@@ -2643,6 +2643,8 @@ coinflip coin-flip/s82-old-d049-risky-move
 coinflip coin-flip/s82-old-d051-skittish-valesk
 coinflip coin-flip/s82-old-d064-goblin-archaeologist
 coinflip coin-flip/s9-02-mirrored-depths
+coinflip coin-flip/saga-of-krark-flip-ahead
+coinflip coin-flip/saga-of-krark-loser
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -3477,6 +3479,8 @@ number number/yusri-fortunes-flame-coins
 number token/attack-split
 number token/settled-split
 option cipher/encode
+option coin/pokey-roll
+option coin/reflip
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
 option conspiracy/pre-deal-secret-mission
@@ -3487,6 +3491,7 @@ option dice/ignore-roll
 option dice/modify
 option dice/modify-more
 option dice/order-replacements
+option dice/pokey-flip
 option dice/reroll-stored
 option meld/order
 option mutate/over-under
@@ -5519,6 +5524,15 @@ tail cmdr2-s43/stolen-goods-grant
 tail coalstoke-gearhulk/entered
 tail coffin-queen/link
 tail cogwork-assembler/haste-and-exile-copy
+tail coin/mana-clash-mine
+tail coin/mana-clash-theirs
+tail coin/odds-counter-or-copy
+tail coin/pandoras-box-copies
+tail coin/rakdos-the-showstopper-tails
+tail coin/ral-zarek-extra-turns
+tail coin/ral-zarek-guest-lecturer-skips
+tail coin/red-and-black-legac-treasure
+tail coin/two-headed-giant
 tail colfenors-urn/return
 tail combine-guildmage/take-one
 tail combustible-gearhulk/burn-total-mana-value
@@ -5769,6 +5783,7 @@ tail dice/overwhelming-encounter-rolled
 tail dice/painiac
 tail dice/pair-o-dice-lost
 tail dice/pick-a-beeble-visit
+tail dice/pippa-duchess-of-dice-die
 tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled

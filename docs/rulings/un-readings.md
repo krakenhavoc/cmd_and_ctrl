@@ -83,3 +83,11 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### Event Horizon
 
 "Nonbasic lands are Wastes": each nonbasic land loses its land types and abilities, is named Wastes and has "{T}: Add {C}". It does not become basic.
+
+### Pippa, Duchess of Dice
+
+"Reroll any die (Activate only any time it makes sense)" rerolls one die roll while S8-04's modify window for it is open, as Goblin Bookie does; the Die token is an S9-01 text-defined row whose P/T is the result when it is created, and a reroll does not change a Die token already made.
+
+### Saga of Krark Losing His Thumb
+
+"Flip a coin with them. The loser of the flip ...": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).

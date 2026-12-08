@@ -33,14 +33,7 @@ func init() {
 			if len(ctx.LegalTargets()) == 0 {
 				return nil
 			}
-			faces, err := ctx.Game.FlipCoinsForEffect(game.RandomDraw{Player: ctx.Controller(), Source: ctx.Source()}, 1)
-			if err != nil || len(faces) != 1 {
-				return err
-			}
-			if faces[0] {
-				return effects.CounterTheFirstLegalStackTarget(ctx)
-			}
-			return effects.CmdrB21CopyTheTargetSpell(item, ctx)
+			return effects.FlipCoins{Prefer: effects.HeadsWanted(1), Then: oddsFlipped}.Apply(ctx)
 		},
 	})
 	effects.Register(effects.Spec{
@@ -61,3 +54,15 @@ func init() {
 		},
 	})
 }
+
+// oddsFlipped is the rest of Odds: heads counters the spell, tails copies it.
+// An on-disk key (S10-07: the flip can wait for a reflip).
+var oddsFlipped = effects.CoinFacesTail("coin/odds-counter-or-copy", func(ctx *effects.Context, faces []bool, _ game.TailOutcome) error {
+	if len(faces) != 1 {
+		return nil
+	}
+	if faces[0] {
+		return effects.CounterTheFirstLegalStackTarget(ctx)
+	}
+	return effects.CmdrB21CopyTheTargetSpell(ctx.Item, ctx)
+})

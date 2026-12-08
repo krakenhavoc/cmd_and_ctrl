@@ -54,14 +54,17 @@ func init() {
 					deathtouch := ok && !effects.SourceIsNewObject(g, item) && game.HasKeyword(&c, "deathtouch")
 					haste := ok && !effects.SourceIsNewObject(g, item) && game.HasKeyword(&c, "haste")
 					ctx := effects.NewContext(g, item)
-					faces, err := g.FlipCoinsPreferringForEffect(effects.RandomDraw(ctx), []bool{deathtouch || !haste})
-					if err != nil || len(faces) != 1 {
-						return err
+					// What it has is read as the ability resolves and rides the
+					// flip (1 deathtouch, 2 haste), so the flip can wait for a
+					// reflip (S10-07).
+					read := 0
+					if deathtouch {
+						read |= 1
 					}
-					if (faces[0] && deathtouch) || (!faces[0] && haste) {
-						return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
+					if haste {
+						read |= 2
 					}
-					return nil
+					return effects.FlipCoins{Prefer: []bool{deathtouch || !haste}, Then: legacFlipped, TailN: read}.Apply(ctx)
 				}),
 		},
 	})
@@ -74,3 +77,16 @@ func legacOnly(m game.ManaSpent, want, not string) int {
 	}
 	return 0
 }
+
+// legacFlipped: heads with deathtouch or tails with haste, a Treasure. An
+// on-disk key.
+var legacFlipped = effects.CoinFacesTail("coin/red-and-black-legac-treasure", func(ctx *effects.Context, faces []bool, o game.TailOutcome) error {
+	if len(faces) != 1 {
+		return nil
+	}
+	deathtouch, haste := o.Tail.N&1 != 0, o.Tail.N&2 != 0
+	if (faces[0] && deathtouch) || (!faces[0] && haste) {
+		return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
+	}
+	return nil
+})

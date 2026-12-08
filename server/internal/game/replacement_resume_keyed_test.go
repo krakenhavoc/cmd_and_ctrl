@@ -59,6 +59,7 @@ func keyedFrameSample() *ReplacementEvent {
 		CounterTarget: id("ct"), CounterName: CounterPlusOne, CounterDelta: 3, CounterPlayer: id("cp"),
 		StartingLoyalty: true, CounterPlacer: id("placer"), CounterFromCombatDamage: true, CounterFromCost: true,
 		CounterFromTurnBasedAction: true,
+		CounterAfterFlip:           true,
 		LifePlayer:                 id("lifer"), LifeDelta: -4, LifeFromRadiation: true, LifeFromDamage: true, LifePayment: true, LifeThenLoses: id("lifelose"),
 		// #4253 slice 9: a discard.
 		DiscardPlayer: id("discarder"), DiscardCause: DiscardCauseEffect, DiscardCauseController: id("dcc"),

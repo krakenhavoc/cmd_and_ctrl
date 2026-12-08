@@ -73,6 +73,9 @@ func (g *Game) diceExchangeOffersLocked(p *diceRollPause) []diceExchange {
 			continue
 		}
 		for die := range p.Rolls {
+			if p.flipped(die) {
+				continue
+			}
 			out = append(out, diceExchange{card: c.InstanceID, die: die}, diceExchange{card: c.InstanceID, die: die, toughness: true})
 		}
 	}
