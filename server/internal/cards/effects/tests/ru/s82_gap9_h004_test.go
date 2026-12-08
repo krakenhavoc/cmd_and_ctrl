@@ -360,15 +360,19 @@ func TestGap9H004OminousTravelerReturnsTheChosenOneOrNothing(t *testing.T) {
 	if err := g.CastSpell(me.ID, drafted, game.CastSpellParams{}); err != nil {
 		t.Fatalf("cast: %v", err)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
-	p := effectstest.Cmdr2WaitForChooseCards(t, g, me.ID)
+	p := gap9H004SettleToReturn(t, g, me.ID)
+	if p == nil {
+		t.Fatal("no return prompt opened with two Travelers on the battlefield")
+	}
 	if len(p.ChooseCards) != 2 {
 		t.Fatalf("offered %v, want both Travelers", p.ChooseCards)
 	}
 	if err := g.ResolveChooseCards(p.ID, me.ID, []uuid.UUID{second}); err != nil {
 		t.Fatalf("ResolveChooseCards: %v", err)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
+	if gap9H004SettleToReturn(t, g, me.ID) != nil {
+		t.Fatal("a second return prompt opened for one cast")
+	}
 	if !g.Battlefield.Contains(first) || !me.Hand.Contains(second) {
 		t.Fatal("the chosen Traveler did not return, or the other one did")
 	}
@@ -378,8 +382,47 @@ func TestGap9H004OminousTravelerReturnsTheChosenOneOrNothing(t *testing.T) {
 	if err := g.CastSpell(me.ID, other, game.CastSpellParams{}); err != nil {
 		t.Fatalf("cast the second drafted card: %v", err)
 	}
-	effectstest.PassPriorityAroundTable(t, g)
-	if effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceChooseCards, me.ID) != nil {
+	if gap9H004SettleToReturn(t, g, me.ID) != nil {
 		t.Error("a return was asked with no Traveler on the battlefield")
 	}
+	if !g.Battlefield.Contains(other) {
+		t.Errorf("the second drafted creature is in %v, want the battlefield", effectstest.ZoneOf(g, other))
+	}
+}
+
+// gap9H004ReturnQuestion is the Traveler return prompt's question.
+const gap9H004ReturnQuestion = "Return a creature named Ominous Traveler you control to its owner's hand"
+
+// gap9H004SettleToReturn passes priority until the stack is empty or the
+// Traveler return prompt opens, and returns that prompt (nil when none
+// opened). A drafted spellbook card can bring its own choose-cards prompt
+// (Shipwreck Sifters' discard, for one): those are answered with the first
+// cards offered, so which card the draft offered does not decide the test.
+func gap9H004SettleToReturn(t *testing.T, g *game.Game, me uuid.UUID) *game.PendingChoice {
+	t.Helper()
+	for i := 0; i < 16; i++ {
+		var other *game.PendingChoice
+		for _, c := range g.PendingChoices {
+			if c == nil || c.Kind != game.PendingChoiceChooseCards || c.Chooser != me {
+				continue
+			}
+			if c.Reason == gap9H004ReturnQuestion {
+				return c
+			}
+			other = c
+		}
+		if other != nil {
+			n := min(max(other.Count, 1), len(other.ChooseCards))
+			if err := g.ResolveChooseCards(other.ID, me, other.ChooseCards[:n]); err != nil {
+				t.Fatalf("answer %q: %v", other.Reason, err)
+			}
+			continue
+		}
+		if len(g.Stack.Cards) == 0 {
+			return nil
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	t.Fatal("the stack did not settle")
+	return nil
 }
