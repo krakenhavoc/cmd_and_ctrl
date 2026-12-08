@@ -65,11 +65,11 @@ func (p *diceRollPause) dropDie(i int) {
 	if i < 0 || i >= len(p.Rolls) {
 		return
 	}
-	rolls := make([]int, 0, len(p.Rolls)-1)
+	rolls := make([]int, 0, len(p.Rolls))
 	rolls = append(rolls, p.Rolls[:i]...)
 	p.Rolls = append(rolls, p.Rolls[i+1:]...)
 	if i < len(p.Pairs) {
-		pairs := make([]bool, 0, len(p.Pairs)-1)
+		pairs := make([]bool, 0, len(p.Pairs))
 		pairs = append(pairs, p.Pairs[:i]...)
 		p.Pairs = append(pairs, p.Pairs[i+1:]...)
 	}

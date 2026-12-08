@@ -311,7 +311,7 @@ var earthbendReturnNamespace = uuid.MustParse("e4a17be4-0000-4000-8000-000000001
 // needs no schema change to answer "is one already watching this
 // object".
 func earthbendReturnTriggerID(land uuid.UUID, enteredAt int64) uuid.UUID {
-	key := make([]byte, 0, len(land)+8)
+	key := make([]byte, 0, len(land))
 	key = append(key, land[:]...)
 	for shift := 56; shift >= 0; shift -= 8 {
 		key = append(key, byte(enteredAt>>shift))

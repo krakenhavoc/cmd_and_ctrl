@@ -62,7 +62,7 @@ func (g *Game) announceRandomTargetsLocked(src TargetSource, d RandomDraw, steps
 			return nil, nil, ErrInvalidParam
 		}
 	}
-	all = make([]TargetRef, 0, len(targets)+1)
+	all = make([]TargetRef, 0, len(targets))
 	for i, s := range steps {
 		if !s.Clause.AtRandom {
 			for _, t := range targets {

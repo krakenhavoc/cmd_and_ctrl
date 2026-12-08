@@ -326,7 +326,7 @@ func (s paperShortfall) tokensFor(d PaperPayment) ([]ManaToken, error) {
 	if len(unpaid) > 0 {
 		return nil, ErrInvalidPaperPayment
 	}
-	out := make([]ManaToken, 0, len(pool)+1)
+	out := make([]ManaToken, 0, len(pool))
 	for i, t := range pool {
 		xu := 0
 		if xUsed != nil {

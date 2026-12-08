@@ -103,7 +103,7 @@ func (r ReflexiveTrigger) Apply(ctx *Context) error {
 	if r.Optional != "" {
 		optional = &game.TriggerOptionalPrompt{Question: r.Optional}
 	}
-	payload := make([]game.TargetRef, 0, len(r.Cards)+len(r.Players))
+	payload := make([]game.TargetRef, 0, len(r.Cards))
 	for _, id := range r.Cards {
 		if id != uuid.Nil {
 			payload = append(payload, game.TargetRef{Kind: game.TargetCard, ID: id})

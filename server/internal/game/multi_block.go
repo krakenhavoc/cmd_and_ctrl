@@ -68,7 +68,7 @@ func (c *Card) BlockedAttackers() []uuid.UUID {
 	if c == nil || c.BlockingTarget == uuid.Nil {
 		return nil
 	}
-	out := make([]uuid.UUID, 0, 1+len(c.AlsoBlocking))
+	out := make([]uuid.UUID, 0, len(c.AlsoBlocking))
 	out = append(out, c.BlockingTarget)
 	return append(out, c.AlsoBlocking...)
 }

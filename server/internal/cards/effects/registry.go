@@ -2717,7 +2717,7 @@ func checkModeCost(name, owner string, i int, cost string, allowed bool) {
 // Refueler's trigger, Boom Scholar's cost modifier, Elvish Refueler's
 // static) say so somewhere other than an ability Label.
 func checkExhaustAbilities(spec Spec) {
-	seen := make(map[string]bool, len(spec.Activated)+len(spec.ManaAbilities))
+	seen := make(map[string]bool, len(spec.Activated))
 	for i, a := range spec.Activated {
 		checkOneExhaustAbility(spec.Name, "activated ability", i, a.Label, a.Exhaust, seen)
 	}

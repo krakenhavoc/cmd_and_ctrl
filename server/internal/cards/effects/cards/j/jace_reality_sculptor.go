@@ -126,7 +126,7 @@ func jaceRealitySculptorZero(g *game.Game, item *game.StackItem) error {
 		if p == nil || p.Eliminated || p.ID == controller || len(p.Library.Cards) < 2 {
 			continue
 		}
-		ids := make([]uuid.UUID, 0, len(p.Library.Cards)-1)
+		ids := make([]uuid.UUID, 0, len(p.Library.Cards))
 		for _, c := range p.Library.Cards[1:] {
 			ids = append(ids, c.InstanceID)
 		}

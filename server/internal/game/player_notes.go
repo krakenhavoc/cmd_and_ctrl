@@ -87,7 +87,7 @@ func (g *Game) AddPlayerNoteForEffect(id, player uuid.UUID, note string) bool {
 	}
 	// Always replaced, never appended in place: a clone shares the
 	// backing array.
-	notes := make([]PlayerNote, 0, len(c.PlayerNotes)+1)
+	notes := make([]PlayerNote, 0, len(c.PlayerNotes))
 	c.PlayerNotes = append(append(notes, c.PlayerNotes...), PlayerNote{Player: player, Note: note})
 	g.layerVersion.Add(1)
 	return true
@@ -108,7 +108,7 @@ func (g *Game) SetPlayerNoteForEffect(id, player uuid.UUID, note string) bool {
 	if c == nil {
 		return false
 	}
-	notes := make([]PlayerNote, 0, len(c.PlayerNotes)+1)
+	notes := make([]PlayerNote, 0, len(c.PlayerNotes))
 	for _, n := range c.PlayerNotes {
 		if n.Player != player {
 			notes = append(notes, n)

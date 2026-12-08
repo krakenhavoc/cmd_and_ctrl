@@ -167,7 +167,7 @@ func becomeNamedModProblem(m Mod) string {
 // setTypes is ModSetTypes' Apply on one characteristic. Every slice it
 // writes is a new one, so a cached baseline is never written through.
 func (c *Characteristic) setTypes(types, subtypes, supertypes []string) {
-	next := make([]string, 0, len(types)+1)
+	next := make([]string, 0, len(types))
 	for _, t := range c.Types {
 		if equalFoldASCII(t, "Instant") || equalFoldASCII(t, "Sorcery") {
 			next = append(next, t)
@@ -184,7 +184,7 @@ func (c *Characteristic) setTypes(types, subtypes, supertypes []string) {
 	for _, s := range subtypes {
 		replaced[subtypeSetOf(s)] = true
 	}
-	kept := make([]string, 0, len(c.Subtypes)+len(subtypes))
+	kept := make([]string, 0, len(c.Subtypes))
 	for _, s := range c.Subtypes {
 		set := subtypeSetOf(s)
 		if replaced[set] || !typeSetCorrelatesWith(set, c.Types) {

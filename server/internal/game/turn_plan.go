@@ -126,7 +126,7 @@ func templateTailAfter(s Step) []PlannedStep {
 	if idx < 0 {
 		return nil
 	}
-	out := make([]PlannedStep, 0, len(turnSequence)-idx-1)
+	out := make([]PlannedStep, 0, len(turnSequence))
 	for _, step := range turnSequence[idx+1:] {
 		out = append(out, PlannedStep{Step: step, PhaseID: templatePhaseID(step)})
 	}

@@ -603,7 +603,7 @@ func revealsEveryPlayersDrawsRows(v reflect.Value) []string {
 // object's name now (a copy's is the copied card's), its printed name,
 // and each face's.
 func abilityRowNames(c *Card) []string {
-	names := make([]string, 0, 3+len(c.Faces))
+	names := make([]string, 0, len(c.Faces))
 	add := func(n string) {
 		if n == "" {
 			return

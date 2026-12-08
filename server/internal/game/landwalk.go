@@ -104,7 +104,7 @@ func SnowLandwalkToken(landType string) string {
 // for an effect that removes "all landwalk abilities" (Hammerheim). A
 // fresh slice; the caller may keep it.
 func LandwalkTokens() []string {
-	out := make([]string, 0, len(landwalkTokens)+len(LandTypes))
+	out := make([]string, 0, len(landwalkTokens))
 	seen := map[string]bool{}
 	for _, t := range landwalkTokens {
 		out = append(out, t.token)

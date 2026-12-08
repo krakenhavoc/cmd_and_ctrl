@@ -190,7 +190,7 @@ func withAddedTypeWords(have, add []string) []string {
 			continue
 		}
 		if !grown {
-			out = append(make([]string, 0, len(have)+len(add)), have...)
+			out = append(make([]string, 0, len(have)), have...)
 			grown = true
 		}
 		out = append(out, w)

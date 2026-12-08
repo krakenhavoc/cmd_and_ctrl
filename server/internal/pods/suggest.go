@@ -240,7 +240,7 @@ func (s *Store) suggestible(ctx context.Context, user string, ids []string,
 		}
 	}
 	// A pod that already holds all of them.
-	args := make([]any, 0, len(ids)+1)
+	args := make([]any, 0, len(ids))
 	marks := make([]string, len(ids))
 	for i, id := range ids {
 		marks[i] = "?"

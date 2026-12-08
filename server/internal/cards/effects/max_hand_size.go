@@ -20,7 +20,7 @@ func handSizeStatics(spec Spec) []game.HandSizeStatic {
 	if !spec.NoMaxHandSize {
 		return spec.HandSize
 	}
-	out := make([]game.HandSizeStatic, 0, 1+len(spec.HandSize))
+	out := make([]game.HandSizeStatic, 0, len(spec.HandSize))
 	out = append(out, game.HandSizeStatic{
 		Players: game.HandSizeYou,
 		Kind:    game.HandSizeNoMaximum,

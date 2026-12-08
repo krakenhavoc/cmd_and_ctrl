@@ -91,7 +91,7 @@ func prebuiltDeckCatalog(c Config) []prebuiltDeckInfo {
 		for _, ch := range d.Identity {
 			colors = append(colors, string(ch))
 		}
-		cards := make([]prebuiltCard, 0, len(d.Mainboard)+1)
+		cards := make([]prebuiltCard, 0, len(d.Mainboard))
 		for _, c := range d.Cards() {
 			cards = append(cards, prebuiltCard{Name: c.Name, Count: c.Copies()})
 		}

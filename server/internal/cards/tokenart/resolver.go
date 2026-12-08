@@ -170,7 +170,7 @@ func (r *Resolver) warnOnce(key string, t game.Card) {
 // string so decision 4's "lowest UUID" is always bucket[0] once
 // decision 3c's keyword filter has run.
 func buildBuckets(pool []cards.Card) map[string][]candidate {
-	buckets := make(map[string][]candidate, len(pool)/4+1)
+	buckets := make(map[string][]candidate, len(pool))
 	for _, c := range pool {
 		key := poolIdentityKey(c)
 		buckets[key] = append(buckets[key], candidate{
@@ -216,7 +216,7 @@ func poolIdentityKey(c cards.Card) string {
 // nothing), the power/toughness pair, and the colour set.
 func identityKey(name, typeLine, pt string, colors []string) string {
 	_, types, subtypes := game.ParseTypeLine(typeLine)
-	typeSet := make([]string, 0, len(types)+len(subtypes))
+	typeSet := make([]string, 0, len(types))
 	typeSet = append(typeSet, types...)
 	typeSet = append(typeSet, subtypes...)
 	sort.Strings(typeSet)

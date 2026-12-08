@@ -115,7 +115,7 @@ func (g *Game) refillRelatedPicksLocked(src TargetSource, step AnnouncedClause, 
 		}
 	}
 	lt := g.LegalTargetsForClauseForEffect(src, step, others)
-	candidates := make([]TargetRef, 0, len(lt.Players)+len(lt.Cards))
+	candidates := make([]TargetRef, 0, len(lt.Players))
 	legal := make(map[uuid.UUID]bool, cap(candidates))
 	for _, id := range lt.Players {
 		candidates = append(candidates, TargetRef{Kind: TargetPlayer, ID: id, Mode: step.Mode, Slot: step.Slot})

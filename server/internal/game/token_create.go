@@ -281,7 +281,7 @@ func (ev *ReplacementEvent) ReplaceTokenKindsWhere(pred func(Card) bool, templat
 	if ev == nil || len(templates) == 0 {
 		return
 	}
-	out := make([]TokenGroup, 0, len(ev.TokenGroups)*len(templates))
+	out := make([]TokenGroup, 0, len(ev.TokenGroups))
 	for _, grp := range ev.TokenGroups {
 		if pred != nil && !pred(grp.Template) {
 			out = append(out, grp)
@@ -603,7 +603,7 @@ func (g *Game) mintTokenLocked(grp TokenGroup, controller uuid.UUID) Card {
 		// Fresh slice: the template's Keywords slice is shared by
 		// every token minted from it, so appending in place would
 		// leak the grant onto the next one.
-		kw := make([]string, 0, len(grp.Template.Keywords)+len(grp.Entry.Keywords))
+		kw := make([]string, 0, len(grp.Template.Keywords))
 		kw = append(kw, grp.Template.Keywords...)
 		kw = append(kw, grp.Entry.Keywords...)
 		tok.Keywords = kw

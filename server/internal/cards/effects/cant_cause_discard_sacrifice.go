@@ -45,7 +45,7 @@ func ExileableByTrigger(g *game.Game, ids []uuid.UUID) []uuid.UUID {
 		if !g.TriggerCantExileForEffect(id) {
 			continue
 		}
-		out := append(make([]uuid.UUID, 0, len(ids)-1), ids[:i]...)
+		out := append(make([]uuid.UUID, 0, len(ids)), ids[:i]...)
 		for _, rest := range ids[i+1:] {
 			if !g.TriggerCantExileForEffect(rest) {
 				out = append(out, rest)

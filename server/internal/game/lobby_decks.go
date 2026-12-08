@@ -33,7 +33,7 @@ func (g *Game) LobbyDecks() map[uuid.UUID][]Card {
 		if g.Settings.FormatSpec().Matches {
 			zones = append(zones, p.Companion, p.Sideboard)
 		}
-		deck := make([]Card, 0, len(p.Command.Cards)+len(p.Library.Cards))
+		deck := make([]Card, 0, len(p.Command.Cards))
 		for _, zone := range zones {
 			if zone == nil {
 				continue

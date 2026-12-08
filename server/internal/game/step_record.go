@@ -96,7 +96,7 @@ func stepRecordItemID(item *StackItem) uuid.UUID {
 // Caller holds g.mu (write).
 func (g *Game) RecordStepForEffect(item *StackItem, key string, rec StepRecord) {
 	id := stepRecordItemID(item)
-	out := make([]stepRecordEntry, 0, len(g.stepRecords)+1)
+	out := make([]stepRecordEntry, 0, len(g.stepRecords))
 	for _, e := range g.stepRecords {
 		if e.Item != id || e.Key != key {
 			out = append(out, e)

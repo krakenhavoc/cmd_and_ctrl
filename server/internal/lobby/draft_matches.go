@@ -249,7 +249,7 @@ func basicLandCard(idx *cards.Index, name, set string) cards.Card {
 // table: the deck, then its sideboard, which is the rest of its pool
 // (CR 100.4b).
 func draftGameCards(idx *cards.Index, set string, s draftMatchSeat) []game.Card {
-	out := make([]game.Card, 0, len(s.main)+len(s.side)+17)
+	out := make([]game.Card, 0, len(s.main))
 	lookup := func(c draft.Card) cards.Card {
 		if idx != nil {
 			if full, ok := idx.Get(c.ScryfallID); ok {

@@ -141,7 +141,7 @@ func (g *Game) spendNextCombatSkipLocked() bool {
 		return false
 	}
 	// Records are in registration order, so this is the oldest.
-	next := make([]ScopedEffect, 0, len(g.ScopedEffects)-1)
+	next := make([]ScopedEffect, 0, len(g.ScopedEffects))
 	next = append(next, g.ScopedEffects[:idx]...)
 	next = append(next, g.ScopedEffects[idx+1:]...)
 	if len(next) == 0 {

@@ -404,7 +404,7 @@ func (g *Game) attackLimitRefusalLocked(decls []AttackDeclaration) *AttackLimitE
 		return nil
 	}
 	before := g.currentAttackAssignmentLocked()
-	after := make(map[uuid.UUID]uuid.UUID, len(before)+len(decls))
+	after := make(map[uuid.UUID]uuid.UUID, len(before))
 	for a, t := range before {
 		after[a] = t
 	}

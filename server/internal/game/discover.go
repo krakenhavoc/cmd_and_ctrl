@@ -547,7 +547,7 @@ func (p CastPermission) spendManaValueBudget(card Card) (CastPermission, bool) {
 		left := max(*p.ManaValueBudget-mv, 0)
 		p.ManaValueBudget = &left
 	}
-	cards := make([]PermissionCardRef, 0, len(p.Cards)-1)
+	cards := make([]PermissionCardRef, 0, len(p.Cards))
 	for _, ref := range p.Cards {
 		if ref.ID == card.InstanceID && ref.Epoch == card.ObjectEpoch {
 			continue

@@ -116,7 +116,7 @@ func (g *Game) putRevealedPlanarCardsOnBottomLocked(player uuid.UUID, ids []uuid
 		for _, n := range names {
 			options = append(options, ChoiceOption{Label: n + " goes to the bottom next"})
 		}
-		carry := make([]uuid.UUID, 0, len(left)+1)
+		carry := make([]uuid.UUID, 0, len(left))
 		carry = append(carry, player)
 		carry = append(carry, left...)
 		g.QueueOptionPickForEffect(OptionPickPrompt{

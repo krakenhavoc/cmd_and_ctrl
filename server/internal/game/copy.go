@@ -682,7 +682,7 @@ func typeLineWithToken(line string, token bool) string {
 		return line
 	}
 	supers, types, subs := ParseTypeLine(line)
-	kept := make([]string, 0, len(supers)+1)
+	kept := make([]string, 0, len(supers))
 	if token {
 		kept = append(kept, "Token")
 	}

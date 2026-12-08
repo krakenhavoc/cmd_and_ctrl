@@ -160,7 +160,7 @@ func expandDifferentColors(slots []ProducedManaEntry, colors []string) ([]Produc
 	if !differentColorsAllowed(slot.Options, slot.DistinctCount(slot.Options), colors) {
 		return nil, false
 	}
-	out := make([]ProducedManaEntry, 0, len(slots)-1+len(colors))
+	out := make([]ProducedManaEntry, 0, len(slots))
 	out = append(out, slots[:idx]...)
 	for _, c := range colors {
 		out = append(out, ProducedManaEntry{Options: []string{c}})

@@ -109,7 +109,7 @@ func (g *Game) sacrificeableLocked(ids []uuid.UUID) []uuid.UUID {
 		if !g.cantBeSacrificedLocked(id) {
 			continue
 		}
-		out := append(make([]uuid.UUID, 0, len(ids)-1), ids[:i]...)
+		out := append(make([]uuid.UUID, 0, len(ids)), ids[:i]...)
 		for _, rest := range ids[i+1:] {
 			if !g.cantBeSacrificedLocked(rest) {
 				out = append(out, rest)

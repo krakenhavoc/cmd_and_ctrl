@@ -177,7 +177,7 @@ func SaheeliArtifactInAddition(printed string) string {
 			return printed
 		}
 	}
-	head := make([]string, 0, len(super)+len(types)+1)
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, "Artifact")
 	head = append(head, types...)

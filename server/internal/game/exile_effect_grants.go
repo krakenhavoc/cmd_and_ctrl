@@ -63,7 +63,7 @@ func (g *Game) GrantAbilityToExiledCardForEffect(cardID, source, activator uuid.
 	}
 	// Always a fresh slice, never written in place: a clone or a view may
 	// share the old one.
-	out := make([]GrantedAbility, 0, len(c.ExileGrants)+1)
+	out := make([]GrantedAbility, 0, len(c.ExileGrants))
 	out = append(out, c.ExileGrants...)
 	c.ExileGrants = append(out, GrantedAbility{Key: gk, Source: source, Activator: activator})
 	return true

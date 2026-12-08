@@ -291,7 +291,7 @@ func (p CombatCostPayment) Empty() bool {
 
 // ids is every permanent named, in kind order.
 func (p CombatCostPayment) ids() []uuid.UUID {
-	out := make([]uuid.UUID, 0, len(p.SacrificeIDs)+len(p.TapIDs)+len(p.ReturnIDs))
+	out := make([]uuid.UUID, 0, len(p.SacrificeIDs))
 	out = append(out, p.SacrificeIDs...)
 	out = append(out, p.TapIDs...)
 	out = append(out, p.ReturnIDs...)

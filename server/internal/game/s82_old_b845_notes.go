@@ -29,7 +29,7 @@ func (g *Game) SetPrefixedNoteForEffect(id uuid.UUID, prefix, value string) bool
 	if c == nil || prefix == "" {
 		return false
 	}
-	notes := make([]string, 0, len(c.Notes)+1)
+	notes := make([]string, 0, len(c.Notes))
 	for _, n := range c.Notes {
 		if !strings.HasPrefix(n, prefix) {
 			notes = append(notes, n)

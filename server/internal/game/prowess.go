@@ -196,7 +196,7 @@ func keywordTriggersOver(walk func(fn func(string) bool)) []TriggeredAbility {
 	if prowess+evolve+exalted+decayed+melee+enlist+flanking+doubleTeam+len(annihilator)+len(renown)+len(rampage) == 0 {
 		return nil
 	}
-	out := make([]TriggeredAbility, 0, prowess+evolve+exalted+decayed+melee+enlist+flanking+doubleTeam+len(annihilator)+len(renown)+len(rampage))
+	out := make([]TriggeredAbility, 0, len(annihilator))
 	for i := 0; i < prowess; i++ {
 		out = append(out, prowessTrigger)
 	}

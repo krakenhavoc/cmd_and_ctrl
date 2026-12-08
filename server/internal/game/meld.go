@@ -234,7 +234,7 @@ func meldPassengers(moved Card) []uuid.UUID {
 	if len(moved.MeldedFrom) < 2 {
 		return nil
 	}
-	out := make([]uuid.UUID, 0, len(moved.MeldedFrom)-1)
+	out := make([]uuid.UUID, 0, len(moved.MeldedFrom))
 	for _, part := range moved.MeldedFrom[1:] {
 		out = append(out, part.InstanceID)
 	}
