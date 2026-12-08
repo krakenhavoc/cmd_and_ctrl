@@ -176,7 +176,7 @@ var (
 	fightRE = regexp.MustCompile(`(?i)\bfights?\b`)
 	// biteRE is "deals damage equal to its power to …" and the older
 	// "deals damage to … equal to its power".
-	biteRE = regexp.MustCompile(`(?i)\bdeals? damage equal to (?:its|their) power to\b|\bdeals? damage to [^.]*?\bequal to (?:its|their) power\b`)
+	biteRE    = regexp.MustCompile(`(?i)\bdeals? damage equal to (?:its|their) power to\b|\bdeals? damage to [^.]*?\bequal to (?:its|their) power\b`)
 	rollDieRE = regexp.MustCompile(`(?i)\brolls?\b[^.]*?(\bdi(?:e|ce)\b|\bd\d+\b)|\broll to visit\b`)
 )
 

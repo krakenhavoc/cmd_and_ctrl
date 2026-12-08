@@ -52,7 +52,7 @@ var (
 	// deck size is N" (The Zonian Brawler, S82 seam S10-20, owner answer
 	// Q27 (a)): N in place of Commander's 100 as the minimum; the maximum
 	// stays 100.
-	commanderMinDeckSize = regexp.MustCompile(`(?i)is your commander, your minimum deck size is (\d+)`)
+	commanderMinDeckSize     = regexp.MustCompile(`(?i)is your commander, your minimum deck size is (\d+)`)
 	commanderAnyNumberOfType = regexp.MustCompile(`(?i)is your commander, (\w+) cards in your deck have ["“]Your deck may contain any number of this card`)
 )
 
