@@ -41,15 +41,7 @@ func init() {
 // purgatoryExiledWith lists the cards exiled with the resolving ability's
 // source object (CR 607.2a), oldest first.
 func purgatoryExiledWith(ctx *effects.Context) []uuid.UUID {
-	ref, ok := ctx.SourceRef()
-	if !ok {
-		return nil
-	}
-	var ids []uuid.UUID
-	for _, c := range ctx.Game.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		ids = append(ids, c.InstanceID)
-	}
-	return ids
+	return effects.CardsExiledWithSource(ctx)
 }
 
 // purgatoryPaid pays the 2 life, then has its controller choose the card. An

@@ -1,8 +1,6 @@
 package cardsn
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -41,7 +39,7 @@ func init() {
 		CaveatIsReading: true,
 		Caveats:         []string{nivMizzetsDiaryReading},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, nivMizzetsDiaryInstantOrSorcery,
+			effects.On(game.EventCast, effects.APlayerCastsInstantOrSorcery,
 				"Niv-Mizzet's Diary — exile that spell as it resolves",
 				effects.MarkTriggeringSpellExilesLinked),
 			effects.AtYourUpkeep("Niv-Mizzet's Diary — you may copy an imprinted card and cast the copy without paying its mana cost",
@@ -59,33 +57,10 @@ const nivMizzetTheFiremindOracleID = "959acb66-84ca-4535-bca2-ad591895735e"
 // nivMizzetsDiaryReading is the owner's Q27 reading, as the card's caveat.
 const nivMizzetsDiaryReading = "Read as the owner ruled: the token is a copy of Niv-Mizzet, the Firemind, and the copied spell can't give you an extra turn."
 
-// nivMizzetsDiaryInstantOrSorcery is "whenever a player casts an instant or
-// sorcery spell".
-func nivMizzetsDiaryInstantOrSorcery(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil {
-		return false
-	}
-	spell, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && (spell.IsInstant() || spell.IsSorcery())
-}
-
-// nivMizzetsDiaryImprinted is the cards exiled with this Diary object.
-func nivMizzetsDiaryImprinted(ctx *effects.Context) []uuid.UUID {
-	ref, ok := ctx.SourceRef()
-	if !ok {
-		return nil
-	}
-	var ids []uuid.UUID
-	for _, c := range ctx.Game.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		ids = append(ids, c.InstanceID)
-	}
-	return ids
-}
-
 // nivMizzetsDiaryUpkeep asks for the imprinted card to copy.
 func nivMizzetsDiaryUpkeep(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	imprinted := nivMizzetsDiaryImprinted(ctx)
+	imprinted := effects.CardsExiledWithSource(ctx)
 	if len(imprinted) == 0 {
 		return nil
 	}
@@ -122,7 +97,7 @@ var nivMizzetsDiaryPicked = effects.AskedPick("choose-cards/niv-mizzets-diary-co
 			g.MarkNoExtraTurnsForEffect(id, controller)
 		}
 	}
-	if len(nivMizzetsDiaryImprinted(ctx)) < 3 {
+	if len(effects.CardsExiledWithSource(ctx)) < 3 {
 		return nil
 	}
 	if err := effects.SacrificeThisIfStillThere(ctx); err != nil {

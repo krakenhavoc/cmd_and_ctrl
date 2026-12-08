@@ -37,12 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 {
-				return nil
-			}
-			return effects.CounterTarget{StackID: item.Targets[0].ID}.Apply(ctx)
-		},
+		OnResolve:    effects.CounterTheTargetSpell,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
 			Zones:   []game.ZoneKind{game.ZoneLibrary},
