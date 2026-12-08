@@ -1637,6 +1637,15 @@ type Spec struct {
 	// or to what it attacks. Judged through CatalogAbilityKey. #6192.
 	UnblockedAssignsToACreature bool
 
+	// DividesAmongDefender declares the printed "You may assign this
+	// creature's combat damage divided as you choose among defending
+	// player and/or any number of creatures they control." (Butcher
+	// Orgg): its controller is asked, in the combat damage step, for any
+	// division among the defending player and that player's creatures,
+	// or for the damage it would assign anyway. Judged through
+	// CatalogAbilityKey. S82 seam S10-19.
+	DividesAmongDefender bool
+
 	// ActivateAsThoughHaste declares the printed static "You may
 	// activate abilities of creatures you control as though those
 	// creatures had haste" (Thousand-Year Elixir, #3928): CR 302.6 no

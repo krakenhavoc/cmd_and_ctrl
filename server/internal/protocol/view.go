@@ -2806,6 +2806,19 @@ type DamageAssignmentView struct {
 	// set, and the answer is all of attacker_power on exactly one of them
 	// or all of it as trample_to_player.
 	OneCreature bool `json:"one_creature,omitempty"`
+	// AmongDefender marks an attacker that may divide its combat damage
+	// as its controller chooses among the defending player and any
+	// creatures that player controls, blocked or not (Butcher Orgg; S82
+	// seam S10-19): blocker_card_ids are those creatures, its blockers
+	// first, and trample_to_player is the defending player's share. Any
+	// split that adds up to attacker_power is accepted, with no lethal
+	// damage owed. usual_target_card_id, when set, is the planeswalker or
+	// battle it attacks, listed last in blocker_card_ids: damage on it is
+	// the ordinary assignment (all of it when unblocked; for a trampler,
+	// lethal on each blocker and the rest on it) and nothing may go to the
+	// player or another creature with it.
+	AmongDefender     bool   `json:"among_defender,omitempty"`
+	UsualTargetCardID string `json:"usual_target_card_id,omitempty"`
 	// #2956 (ADR 0147): the canonical split, legal.CanonicalDamageSplit,
 	// which the bots answer with. The client pre-fills the prompt with
 	// it, and sends it unasked when covers_lethal is set and the
@@ -12585,6 +12598,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				Banding:           frame.Banding,
 				DefenderAssignsBy: frame.DefenderAssignsBy,
 				OneCreature:       frame.OneCreature,
+				AmongDefender:     frame.AmongDefender,
+			}
+			if frame.UsualTarget != uuid.Nil {
+				v.DamageAssignment.UsualTargetCardID = frame.UsualTarget.String()
 			}
 			if split, ok := legal.CanonicalDamageSplit(g, c); ok {
 				shares := make([]DamageShareView, len(split.Assignments))

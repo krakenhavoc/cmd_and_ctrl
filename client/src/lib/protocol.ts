@@ -2809,6 +2809,18 @@ export interface DamageAssignmentView {
   // blocker_card_ids are those creatures, and the answer is all of
   // attacker_power on exactly one of them, or all of it to the player.
   one_creature?: boolean;
+  // S82 seam S10-19: an attacker that may divide its combat damage as its
+  // controller chooses among the defending player and any creatures that
+  // player controls, blocked or not (Butcher Orgg). blocker_card_ids are
+  // those creatures, its blockers first; trample_to_player is the
+  // defending player's share. Any split adding up to attacker_power is
+  // accepted, with no lethal damage owed. usual_target_card_id, when set,
+  // is the planeswalker or battle it attacks, listed last in
+  // blocker_card_ids: damage on it is the ordinary assignment (all of it
+  // when unblocked; for a trampler, lethal on each blocker and the rest on
+  // it), with nothing on the player or another creature.
+  among_defender?: boolean;
+  usual_target_card_id?: string;
   // #2956 (ADR 0147): the server's canonical split
   // (legal.CanonicalDamageSplit), the one the bots answer with. The
   // prompt pre-fills it, and with "Auto-assign combat damage" on the

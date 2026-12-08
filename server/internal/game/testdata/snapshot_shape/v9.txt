@@ -32127,6 +32127,7 @@ heldCombatDamage.answers	array
 heldCombatDamage.answers[]	object
 heldCombatDamage.answers[].frame	object
 heldCombatDamage.answers[].frame.AllowTrample	bool
+heldCombatDamage.answers[].frame.AmongDefender	bool
 heldCombatDamage.answers[].frame.AsThoughUnblocked	bool
 heldCombatDamage.answers[].frame.AttackerID	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.AttackerPower	number:int
@@ -32136,6 +32137,7 @@ heldCombatDamage.answers[].frame.BlockerIDs	array
 heldCombatDamage.answers[].frame.BlockerIDs[]	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.CombatStep	string
 heldCombatDamage.answers[].frame.DefenderAssignsBy	string
+heldCombatDamage.answers[].frame.DefendingPlayer	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.FirstStrike	bool
 heldCombatDamage.answers[].frame.HasDeathtouch	bool
 heldCombatDamage.answers[].frame.OneCreature	bool
@@ -32543,6 +32545,7 @@ heldCombatDamage.answers[].frame.SourceProliferatelink	bool
 heldCombatDamage.answers[].frame.SourceToxic	number:int
 heldCombatDamage.answers[].frame.SourceWither	bool
 heldCombatDamage.answers[].frame.TrampleOverPlaneswalkers	bool
+heldCombatDamage.answers[].frame.UsualTarget	custom(uuid.UUID)
 heldCombatDamage.answers[].ordered	array
 heldCombatDamage.answers[].ordered[]	object
 heldCombatDamage.answers[].ordered[].Amount	number:int
@@ -71449,6 +71452,7 @@ pendingChoices[].count	number:int
 pendingChoices[].creatureCardName	bool
 pendingChoices[].damageAssignment	object
 pendingChoices[].damageAssignment.AllowTrample	bool
+pendingChoices[].damageAssignment.AmongDefender	bool
 pendingChoices[].damageAssignment.AsThoughUnblocked	bool
 pendingChoices[].damageAssignment.AttackerID	custom(uuid.UUID)
 pendingChoices[].damageAssignment.AttackerPower	number:int
@@ -71458,6 +71462,7 @@ pendingChoices[].damageAssignment.BlockerIDs	array
 pendingChoices[].damageAssignment.BlockerIDs[]	custom(uuid.UUID)
 pendingChoices[].damageAssignment.CombatStep	string
 pendingChoices[].damageAssignment.DefenderAssignsBy	string
+pendingChoices[].damageAssignment.DefendingPlayer	custom(uuid.UUID)
 pendingChoices[].damageAssignment.FirstStrike	bool
 pendingChoices[].damageAssignment.HasDeathtouch	bool
 pendingChoices[].damageAssignment.OneCreature	bool
@@ -71865,6 +71870,7 @@ pendingChoices[].damageAssignment.SourceProliferatelink	bool
 pendingChoices[].damageAssignment.SourceToxic	number:int
 pendingChoices[].damageAssignment.SourceWither	bool
 pendingChoices[].damageAssignment.TrampleOverPlaneswalkers	bool
+pendingChoices[].damageAssignment.UsualTarget	custom(uuid.UUID)
 pendingChoices[].declineEndsLoop	bool
 pendingChoices[].declineLabel	string
 pendingChoices[].diceRoll	object
