@@ -2701,6 +2701,9 @@ func (e *enumerator) legalModeSets(src game.TargetSource, ms *game.ModeSpec, q g
 		// and only a selection that reaches the total is a move.
 		out = slices.DeleteFunc(out, func(sel []int) bool { return !ms.TotalReached(sel) })
 	}
+	// S10-10: Far Out's widened count also reaches repeated selections
+	// it does not allow; only what the gate accepts is a move (#544).
+	out = slices.DeleteFunc(out, func(sel []int) bool { return e.g.ValidateModeChoiceForEffect(ms, q, sel) != nil })
 	if len(out) > limit {
 		// ADR 0122 §6.2: the walk was asked for one selection past the
 		// budget, which leaves the first ones as they were; a spare one

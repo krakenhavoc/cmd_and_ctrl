@@ -1837,7 +1837,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "LandCommander": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
 	// BedtimeStory moves a Saga's lore counter to a turn-based action at the end step.
 	"BedtimeStory":   defFieldInert,
-	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert,
+	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert, "ChooseOneOrMoreModes": defFieldInert,
 	"UntapStep": defFieldInert, "UntapStepRestrictions": defFieldInert, "ForetellOnAnyTurn": defFieldInert, "UntapCounterRemovals": defFieldInert,
 	"CounterRemovalLocks": defFieldInert, "UntapCaps": defFieldInert,
 	"UntapOptOuts": defFieldInert, "UntapTypeChoices": defFieldInert, "TurnSkipOffers": defFieldInert, "DrawStep": defFieldInert,

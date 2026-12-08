@@ -2550,6 +2550,7 @@ choose hama/exile-pick
 choose manifest-dread/pick
 choose outside-pick/old-b891-ring-of-maruf
 choose outside-pick/s82-gap7-f185-grizzled-huntmaster
+choose outside-pick/s82-seam10-10-your-wish-is-my-command
 choose outside-pick/s82-seam8-11-charitable-kids-gift
 choose outside-pick/s82-seam8-11-fear-of-the-unknown
 choose outside-pick/s82-seam8-11-wizened-arbiter

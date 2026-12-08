@@ -1428,6 +1428,10 @@ var pendingChoiceFields = plan(
 	"ModeMin", carried, "",
 	"ModeMax", carried, "",
 	"ModeRepeatable", carried, "",
+	// S10-10: Far Out's widened prompt and the count without it.
+	"ModeFarOut", carried, "",
+	"ModePrintedMin", carried, "",
+	"ModePrintedMax", carried, "",
 	// ADR 0097: the used half of the offer and which restriction it
 	// is — shown greyed by the picker, so carried with the offer.
 	"ModeUsedIndex", carried, "",

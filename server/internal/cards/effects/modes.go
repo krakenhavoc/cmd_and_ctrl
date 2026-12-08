@@ -98,6 +98,26 @@ func ChooseOne(options ...game.ModeOption) *game.ModeSpec {
 	return &game.ModeSpec{Prompt: "Choose one", Options: options, Min: 1, Max: 1}
 }
 
+// ResolvingEveryMode marks a spec whose OnResolve performs every chosen
+// occurrence itself, in printed order, each from its own target group
+// (ModeTarget), so a spell with text outside its bullets is never
+// resolved once per mode (S10-10, game.ModeSpec.ResolvesEveryMode).
+func ResolvingEveryMode(ms *game.ModeSpec) *game.ModeSpec {
+	ms.ResolvesEveryMode = true
+	return ms
+}
+
+// ChosenOccurrences is the item's chosen mode occurrences in printed order
+// (CR 700.2, 608.2c): each occurrence index with its option, for an
+// OnResolve that walks every chosen mode (ResolvingEveryMode).
+func ChosenOccurrences(item *game.StackItem) [][2]int {
+	var out [][2]int
+	for _, occ := range game.PrintedModeOrder(item.Modes) {
+		out = append(out, [2]int{occ, item.Modes[occ]})
+	}
+	return out
+}
+
 // ChooseN — "Choose two —" (n, n) or "choose one or both" (1, 2).
 func ChooseN(prompt string, min, max int, options ...game.ModeOption) *game.ModeSpec {
 	return &game.ModeSpec{Prompt: prompt, Options: options, Min: min, Max: max}

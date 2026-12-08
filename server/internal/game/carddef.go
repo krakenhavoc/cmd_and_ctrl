@@ -427,6 +427,12 @@ type CardDef struct {
 	// see special_action_grant.go.
 	SpecialActionGrants []SpecialActionGrant
 
+	// ChooseOneOrMoreModes is Far Out's static rule for its controller
+	// (S10-10, far_out.go): "Rather than choose the indicated number of
+	// modes for spells and abilities you control, you may choose one or
+	// more modes. You can't choose any mode more than once."
+	ChooseOneOrMoreModes bool
+
 	UntapStep             []UntapStepPermission
 	UntapStepRestrictions []UntapStepRestriction
 

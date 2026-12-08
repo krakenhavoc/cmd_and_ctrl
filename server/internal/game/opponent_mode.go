@@ -275,6 +275,8 @@ func (g *Game) queueOpponentModePickLocked(f *opponentTargetFrame, src TargetSou
 		Chooser:       f.controller,
 		OracleID:      g.parkedCardKeyLocked(f),
 		OptionalCosts: f.cast.OptionalCosts,
+		// S10-10: the opponent chooses, so Far Out does not apply.
+		ChosenByOpponent: true,
 	})
 	labels := make([]string, 0, len(options))
 	for _, i := range options {

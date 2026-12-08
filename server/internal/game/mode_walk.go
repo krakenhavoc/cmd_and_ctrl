@@ -66,6 +66,10 @@ type modeWalk struct {
 	// parked (#4019, effects.ModeSteps): that bullet has begun, and
 	// resumes from there. Nil when rest[0] has not begun.
 	inner []int
+	// passes is a spell resolving with more modes than its count whose
+	// bullets have no Effect of their own: each such occurrence runs the
+	// spell's OnResolve for that mode alone (S10-10, far_out.go).
+	passes bool
 }
 
 // spec is the ModeSpec the parked bullets come from.
@@ -85,7 +89,7 @@ func (w *modeWalk) spec() *ModeSpec {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) runModeOccurrencesLocked(item *StackItem, ms *ModeSpec, key string, occs []int) {
-	g.runBodyWalkLocked(item, ms, key, occs, nil, nil)
+	g.runBodyWalkLocked(item, ms, key, occs, nil, nil, false)
 }
 
 // runSpellBodiesLocked runs a resolving spell's chosen bullets, then its
@@ -107,7 +111,9 @@ func (g *Game) runSpellBodiesLocked(item *StackItem, ms *ModeSpec, key string, o
 	for k := range item.Spliced {
 		splices = append(splices, k)
 	}
-	g.runBodyWalkLocked(item, ms, key, occs, splices, nil)
+	// S10-10: more modes than the card's count, on bullets its OnResolve
+	// performs, run that OnResolve once per mode (far_out.go).
+	g.runBodyWalkLocked(item, ms, key, occs, splices, nil, ownText && modePassesFor(item, ms))
 }
 
 // runBodyWalkLocked is the walk itself: the occurrences, then the
@@ -121,11 +127,11 @@ func (g *Game) runSpellBodiesLocked(item *StackItem, ms *ModeSpec, key string, o
 // before the next bullet (CR 608.2c).
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) runBodyWalkLocked(item *StackItem, ms *ModeSpec, key string, occs, splices, inner []int) {
+func (g *Game) runBodyWalkLocked(item *StackItem, ms *ModeSpec, key string, occs, splices, inner []int, passes bool) {
 	for i, occ := range occs {
 		resume := i == 0 && inner != nil
 		if !resume && g.resolutionOpen && g.pausedResolutionChoiceLocked() != nil {
-			g.pausedModeWalk = &modeWalk{item: item, key: key, rest: append([]int(nil), occs[i:]...), splices: copyInts(splices)}
+			g.pausedModeWalk = &modeWalk{item: item, key: key, rest: append([]int(nil), occs[i:]...), splices: copyInts(splices), passes: passes}
 			return
 		}
 		opt := item.Modes[occ]
@@ -134,10 +140,14 @@ func (g *Game) runBodyWalkLocked(item *StackItem, ms *ModeSpec, key string, occs
 		}
 		fn := ms.Options[opt].Effect
 		if fn == nil {
+			if passes {
+				// S10-10: this mode's pass of the spell's OnResolve.
+				g.runModePassLocked(item, key, occ)
+			}
 			continue
 		}
 		if parked := g.runBulletLocked(item, fn, occ, inner, resume); parked != nil {
-			g.pausedModeWalk = &modeWalk{item: item, key: key, rest: append([]int(nil), occs[i:]...), splices: copyInts(splices), inner: parked}
+			g.pausedModeWalk = &modeWalk{item: item, key: key, rest: append([]int(nil), occs[i:]...), splices: copyInts(splices), inner: parked, passes: passes}
 			return
 		}
 	}
@@ -210,7 +220,7 @@ func (g *Game) resumeModeWalkLocked() bool {
 	if ms == nil {
 		w.rest, w.inner = nil, nil
 	}
-	g.runBodyWalkLocked(w.item, ms, w.key, w.rest, w.splices, w.inner)
+	g.runBodyWalkLocked(w.item, ms, w.key, w.rest, w.splices, w.inner, w.passes)
 	return true
 }
 
@@ -219,7 +229,7 @@ func cloneModeWalk(w *modeWalk) *modeWalk {
 	if w == nil {
 		return nil
 	}
-	return &modeWalk{item: cloneStackItem(w.item), key: w.key, rest: append([]int(nil), w.rest...), splices: copyInts(w.splices), inner: copyInts(w.inner)}
+	return &modeWalk{item: cloneStackItem(w.item), key: w.key, rest: append([]int(nil), w.rest...), splices: copyInts(w.splices), inner: copyInts(w.inner), passes: w.passes}
 }
 
 // modeWalkSnapshot is Game.pausedModeWalk on disk.
@@ -234,13 +244,16 @@ type modeWalkSnapshot struct {
 	// parked bullet where its steps parked. Additive within v9; a file
 	// without it parked between bullets, the only kind there was.
 	Inner []int `json:"inner,omitempty"`
+	// Passes is modeWalk.passes (S10-10): the walk runs the spell's
+	// OnResolve once per remaining mode. Additive within v9.
+	Passes bool `json:"passes,omitempty"`
 }
 
 func snapshotModeWalk(g *Game, w *modeWalk, cen *ContinuationCensus) *modeWalkSnapshot {
 	if w == nil || w.item == nil {
 		return nil
 	}
-	return &modeWalkSnapshot{Item: snapshotStackItem(g, w.item, cen), Key: w.key, Rest: copyInts(w.rest), Splices: copyInts(w.splices), Inner: copyInts(w.inner)}
+	return &modeWalkSnapshot{Item: snapshotStackItem(g, w.item, cen), Key: w.key, Rest: copyInts(w.rest), Splices: copyInts(w.splices), Inner: copyInts(w.inner), Passes: w.passes}
 }
 
 func restoreModeWalk(s *modeWalkSnapshot) *modeWalk {
@@ -248,5 +261,5 @@ func restoreModeWalk(s *modeWalkSnapshot) *modeWalk {
 		return nil
 	}
 	item, _ := restoreStackItem(&s.Item)
-	return &modeWalk{item: item, key: s.Key, rest: copyInts(s.Rest), splices: copyInts(s.Splices), inner: copyInts(s.Inner)}
+	return &modeWalk{item: item, key: s.Key, rest: copyInts(s.Rest), splices: copyInts(s.Splices), inner: copyInts(s.Inner), passes: s.Passes}
 }
