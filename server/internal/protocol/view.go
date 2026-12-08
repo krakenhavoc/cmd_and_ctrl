@@ -2209,6 +2209,30 @@ type OptionalCostView struct {
 	TargetMode   string             `json:"target_mode,omitempty"`
 	LegalTargets *LegalTargetsView  `json:"legal_targets,omitempty"`
 	Clauses      []LegalTargetsView `json:"clauses,omitempty"`
+
+	// PaidSetTargets is the target clause for each COMBINATION of
+	// several optional costs paid together (S10-15, Cleaver Blow's
+	// multicleave, game.PaidSetTargets): `costs` are the offer indices
+	// whose payment changes the clause, and `sets[m]` is the clause when
+	// exactly the costs whose bit is set in m are paid (bit k is
+	// costs[k]). Stamped on the first of those offers only; while it is
+	// present no offer carries its own target_mode, and the client picks
+	// the entry the ticked offers name. Absent on every other card.
+	PaidSetTargets *PaidSetTargetsView `json:"paid_set_targets,omitempty"`
+}
+
+// PaidSetTargetsView is OptionalCostView.PaidSetTargets.
+type PaidSetTargetsView struct {
+	Costs []int                 `json:"costs"`
+	Sets  []TargetClauseSetView `json:"sets"`
+}
+
+// TargetClauseSetView is one combination's clause: the target mode,
+// legal set and clause list, in the shape an offer's own clause has.
+type TargetClauseSetView struct {
+	TargetMode   string             `json:"target_mode,omitempty"`
+	LegalTargets *LegalTargetsView  `json:"legal_targets,omitempty"`
+	Clauses      []LegalTargetsView `json:"clauses,omitempty"`
 }
 
 // AlternativeCostView is the wire shape of one game.AlternativeCost
@@ -10108,12 +10132,36 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 		// one function announce, the CR 608.2b re-check and the
 		// enumerator ask — nil base, so an offer that rewrites nothing
 		// stamps nothing and the client keeps the card's own clause.
-		if spec := game.TargetSpecUnderOptionalCosts(nil, costs, []int{i}); spec != nil {
+		// S10-15: a per-combination table is stamped once, whole, on its
+		// first cost, and replaces every offer's own clause.
+		if table := game.OptionalCostsPaidSetTargets(costs); table != nil {
+			if len(table.Costs) > 0 && table.Costs[0] == i {
+				v.PaidSetTargets = viewOfPaidSetTargets(g, src, table)
+			}
+		} else if spec := game.TargetSpecUnderOptionalCosts(nil, costs, []int{i}); spec != nil {
 			v.TargetMode = spec.Mode
 			v.LegalTargets = viewOfTargetClause(g, src, "", g.LegalTargetsForEffect(src, spec), spec)
 			v.Clauses = viewOfClauses(g, src, spec)
 		}
 		out = append(out, v)
+	}
+	return out
+}
+
+// viewOfPaidSetTargets projects a game.PaidSetTargets table: each
+// combination's clause and legal set, asked of the engine's own walk
+// (LegalTargetsForEffect), so the clause the client offers for the
+// ticked offers is the one announce judges (S10-15).
+func viewOfPaidSetTargets(g *game.Game, src game.TargetSource, t *game.PaidSetTargets) *PaidSetTargetsView {
+	out := &PaidSetTargetsView{Costs: append([]int(nil), t.Costs...)}
+	for _, spec := range t.Specs {
+		var set TargetClauseSetView
+		if spec != nil {
+			set.TargetMode = spec.Mode
+			set.LegalTargets = viewOfTargetClause(g, src, "", g.LegalTargetsForEffect(src, spec), spec)
+			set.Clauses = viewOfClauses(g, src, spec)
+		}
+		out.Sets = append(out.Sets, set)
 	}
 	return out
 }

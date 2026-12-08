@@ -1609,6 +1609,24 @@ function carriesClause(offer: OptionalCostView): boolean {
   );
 }
 
+// paidSetTargetOverride is the clause a per-combination table
+// (S10-15, OptionalCostView.paid_set_targets: Cleaver Blow's
+// multicleave) gives the ticked offers: the set whose bits are the
+// table's costs among them. Undefined when no offer carries a table.
+export function paidSetTargetOverride(
+  card: CardView,
+  choices: CastChoices | undefined,
+): TargetClauseOverride | undefined {
+  const table = optionalCostsOf(card).find((o) => o.paid_set_targets)?.paid_set_targets;
+  if (!table) return undefined;
+  const claimed = choices?.optionalCosts ?? [];
+  let mask = 0;
+  table.costs.forEach((index, bit) => {
+    if (claimed.includes(index)) mask |= 1 << bit;
+  });
+  return table.sets[mask];
+}
+
 // castTargetOverride is the clause that replaces the card's own for
 // THIS cast, or undefined when the card's printed clause stands.
 //
@@ -1624,6 +1642,8 @@ export function castTargetOverride(
 ): TargetClauseOverride | undefined {
   const alt = alternativeCostByKey(card, choices?.altCost);
   if (alt) return alt;
+  const byPaidSet = paidSetTargetOverride(card, choices);
+  if (byPaidSet) return byPaidSet;
   for (const index of choices?.optionalCosts ?? []) {
     const offer = optionalCostsOf(card)[index];
     if (offer && carriesClause(offer)) return offer;

@@ -103,7 +103,7 @@ func (g *Game) validateGiftChoiceLocked(caster uuid.UUID, optional []AdditionalC
 // structured targeting even when its printed clause is empty.
 func optionalCostsDeclareTargets(optional []AdditionalCost) bool {
 	for i := range optional {
-		if optional[i].Targets != nil {
+		if optional[i].Targets != nil || optional[i].TargetsByPaidSet != nil {
 			return true
 		}
 	}
@@ -127,6 +127,9 @@ func optionalCostsDeclareTargets(optional []AdditionalCost) bool {
 // gets its count, because it is the one function all three moments, and
 // the move enumerator, already read with the announced optional costs.
 func TargetSpecUnderOptionalCosts(base *TargetSpec, optional []AdditionalCost, paid []int) *TargetSpec {
+	if spec, ok := targetSpecByPaidSet(optional, paid); ok {
+		return spec
+	}
 	for _, i := range paid {
 		if i >= 0 && i < len(optional) && optional[i].Targets != nil {
 			return optional[i].Targets

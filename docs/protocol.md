@@ -3393,6 +3393,18 @@ casts every gift card as its printed ungifted spell.
   the first ticked offer carrying one needs no change. Per viewer, like
   every legal set.
 
+- **`OptionalCostView.paid_set_targets`** (S10-15, #6479:
+  `{ costs: [int, ...], sets: [{ target_mode?, legal_targets?, clauses? }, ...] }`)
+  is the clause for each COMBINATION of several offers paid together,
+  for a card whose brackets rewrite one clause jointly (Cleaver Blow's
+  multicleave: "Destroy target [nonblack] creature [with mana value 3 or
+  less] [an opponent controls]"). `costs` are offer indices; `sets[m]` is
+  the clause when exactly the costs whose bit is set in `m` are announced
+  (bit k is `costs[k]`), so `sets[0]` is the printed clause. It rides the
+  first offer in `costs` only, and while it is present no offer carries
+  its own trio. A client that ignores it takes the card's own clause,
+  which the server refuses for a cast whose brackets widen it. Per viewer.
+
 - **`StackItemView.gift_to`** (player ID string) is who a spell on the
   stack promised its gift to; absent when it promised none. Public: a
   responder needs it, because a promised Long River's Pull counters
