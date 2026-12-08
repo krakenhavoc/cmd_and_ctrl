@@ -30936,6 +30936,7 @@ frozenEntries[].event.zoneRoute.toBottom	bool
 frozenEntries[].event.zoneRoute.viaBattlefieldLeave	bool
 hadToAttack	map:array
 hadToAttack{}	bool
+headChef	custom(uuid.UUID)
 heldCombatDamage	object
 heldCombatDamage.answers	array
 heldCombatDamage.answers[]	object

@@ -227,6 +227,13 @@ type Game struct {
 	// S10.
 	Monarch uuid.UUID
 
+	// HeadChef is the player who is the head chef (S82 seam S9-06, Ms.
+	// Bumbleflower, No Longer Kind: "It's like the monarch but you create
+	// a Food token rather than draw a card."). uuid.Nil means nobody is.
+	// The designation's inherent triggers and its leave-the-game rule
+	// mirror the monarch's (head_chef.go).
+	HeadChef uuid.UUID
+
 	// Initiative is the player ID who has the initiative (CR 726).
 	// uuid.Nil means nobody has taken it yet. Added in S10 as a
 	// sandbox marker; since ADR 0203 (#4096) the engine runs the

@@ -1537,6 +1537,9 @@ export type LogKind =
   // object that gave it, when there is one.
   | "monarch"
   | "initiative"
+  // S82 seam S9-06: a player became the head chef (Ms. Bumbleflower, the
+  // monarch's Food-making twin). `seat` is the new head chef.
+  | "head_chef"
   // ADR 0138 (#2122): a player's speed changed (CR 702.179). `seat` is
   // the player and `amount` the new speed. Narrated because the
   // start-your-engines state-based action has no card behind it.
@@ -3101,6 +3104,10 @@ export interface PlayerView {
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
+  // S82 seam S9-06 (Ms. Bumbleflower): true while the player is the head
+  // chef, "like the monarch but you create a Food token rather than draw
+  // a card"; absent otherwise. Public; the engine moves it itself.
+  head_chef?: boolean;
   // S82 seam S8-13: the player's Ravnican guild as its two colour letters
   // in WUBRG order ("WU"); absent for none. Public.
   guild?: string;

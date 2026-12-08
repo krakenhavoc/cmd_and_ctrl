@@ -128,6 +128,7 @@ var gameFields = plan(
 	"PlanarDeck", carried, "",
 	"PlanarFaceUp", carried, "",
 	"Monarch", carried, "",
+	"HeadChef", carried, "",
 	"Initiative", carried, "",
 	// ADR 0132: the day/night designation and the previous turn's spell
 	// count. Plain data.

@@ -113,3 +113,18 @@ func WhenYouPlaneswalkToThisAtYourUpkeepOrWheneverYouRollThePlanarDie(label stri
 			return youPlaneswalkedToThisOrYourUpkeep(ev, source, lki, g)
 		}, label, effect)
 }
+
+// BecomeHeadChef is "you become the head chef" (Ms. Bumbleflower): the
+// resolving spell or ability's controller becomes the head chef (game.
+// head_chef.go).
+type BecomeHeadChef struct{}
+
+// Apply makes the controller the head chef.
+func (BecomeHeadChef) Apply(ctx *Context) error {
+	return ctx.Game.BecomeHeadChefForEffect(ctx.Controller())
+}
+
+// Footprint declares the step: the controller becomes the head chef.
+func (BecomeHeadChef) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintHeadChef}, true
+}

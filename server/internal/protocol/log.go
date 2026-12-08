@@ -591,6 +591,10 @@ const (
 	// crown cue has a moment to play on; GameView.monarch still carries
 	// the holder. Clearing the crown has no line.
 	LogMonarch LogKind = "monarch"
+	// LogHeadChef — a player became the head chef (S82 seam S9-06, Ms.
+	// Bumbleflower's monarch twin). `Actor` is the new head chef;
+	// PlayerView.head_chef carries the holder. Clearing it has no line.
+	LogHeadChef LogKind = "head_chef"
 	// LogInitiative — a player took the initiative (CR 726.2). `Actor`
 	// is the new holder; `CardID` is the object whose effect gave it,
 	// when there is one (#4450). Clearing the marker has no line.
@@ -2676,6 +2680,13 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogMonarch
 		return base, true
 
+	case game.EventHeadChefChanged:
+		if ev.Actor == uuid.Nil {
+			return LogEvent{}, false
+		}
+		base.Kind = LogHeadChef
+		return base, true
+
 	case game.EventInitiativeTaken:
 		if ev.Actor == uuid.Nil {
 			return LogEvent{}, false
@@ -3869,6 +3880,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s completes %s", actor, e.Label)
 	case LogMonarch:
 		return fmt.Sprintf("%s becomes the monarch", actor)
+	case LogHeadChef:
+		return fmt.Sprintf("%s becomes the head chef", actor)
 	case LogInitiative:
 		return fmt.Sprintf("%s takes the initiative", actor)
 	case LogSpeed:

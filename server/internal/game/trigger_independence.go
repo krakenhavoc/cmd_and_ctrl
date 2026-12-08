@@ -75,6 +75,9 @@ const (
 	FootprintInvestigate FootprintKind = "investigate"
 	// FootprintMonarch: the controller becomes the monarch.
 	FootprintMonarch FootprintKind = "monarch"
+	// FootprintHeadChef: the controller becomes the head chef (S9-06).
+	// Ordered against another designation change as the monarch is.
+	FootprintHeadChef FootprintKind = "head_chef"
 	// FootprintPumpSource: the item's source gets +N/+N until end of
 	// turn, a layer-7c record pinned to that object, if it is still the
 	// object that triggered and still on the battlefield. Declared for
@@ -1290,6 +1293,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintMonarch:
 		a.monarch = true
 		a.emit(EventMonarchChanged)
+	case FootprintHeadChef:
+		a.monarch = true
+		a.emit(EventHeadChefChanged)
 	case FootprintCondition:
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintPumpSource:

@@ -3026,6 +3026,11 @@ type PlayerView struct {
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
+	// HeadChef is set while the player is the head chef (S82 seam S9-06,
+	// Ms. Bumbleflower: "like the monarch but you create a Food token
+	// rather than draw a card"), omitted otherwise. Public. The engine
+	// moves it itself, as it does the monarch.
+	HeadChef bool `json:"head_chef,omitempty"`
 	// Guild is the player's Ravnican guild as its two colour letters in
 	// WUBRG order ("WU"), omitted for none (S82 seam S8-13, The Roaming
 	// Guild Pack). Public.
@@ -12679,6 +12684,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
 		Coolness:              p.Coolness,
+		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
 		Affiliations:          viewOfAffiliations(g.LivePlaneAffiliationsForEffect(p.ID)),
 		Library:               viewOfZone(p.Library, ids),

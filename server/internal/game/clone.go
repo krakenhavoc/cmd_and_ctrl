@@ -47,6 +47,7 @@ func (g *Game) cloneLocked() *Game {
 		PlanarDeck:        cloneZone(g.PlanarDeck),
 		PlanarFaceUp:      cloneZone(g.PlanarFaceUp),
 		Monarch:           g.Monarch,
+		HeadChef:          g.HeadChef,
 		Initiative:        g.Initiative,
 		DayNight:          g.DayNight,
 		Settings:          g.Settings,
@@ -1420,6 +1421,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.PlanarDeck = src.PlanarDeck
 	g.PlanarFaceUp = src.PlanarFaceUp
 	g.Monarch = src.Monarch
+	g.HeadChef = src.HeadChef
 	g.Initiative = src.Initiative
 	g.DayNight = src.DayNight
 	// Settings are NOT restored (ADR 0075 §2.3): the live value is

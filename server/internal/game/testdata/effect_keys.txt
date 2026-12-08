@@ -382,6 +382,8 @@ body halo-forager/cast
 body harald-unites-the-elves/shrink
 body havengul-lich/gains-its-abilities
 body hawkeye/trick-arrows
+body head-chef/crown
+body head-chef/food
 body head-of-the-hunt/wolf
 body heart-piercer-manticore/damage
 body heroic-sacrifice/its-counters-and-draw
@@ -4607,6 +4609,7 @@ run blight/dream-seizer-discard
 run blight/grub-notorious-auntie-copy
 run blight/gutsplitter-gang-lose-life
 run blight/nothing-after
+run blight/s82-seam9-06-ms-bumbleflower
 run blight/scuzzback-scrounger-treasure
 run blight/sourbread-auntie-tokens
 run blight/ward-blight
@@ -5327,6 +5330,7 @@ tail blighted/blight/dream-seizer-discard
 tail blighted/blight/grub-notorious-auntie-copy
 tail blighted/blight/gutsplitter-gang-lose-life
 tail blighted/blight/nothing-after
+tail blighted/blight/s82-seam9-06-ms-bumbleflower
 tail blighted/blight/scuzzback-scrounger-treasure
 tail blighted/blight/sourbread-auntie-tokens
 tail blighted/blight/ward-blight

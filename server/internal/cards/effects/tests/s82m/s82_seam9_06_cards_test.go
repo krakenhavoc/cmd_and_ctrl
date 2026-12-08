@@ -15,15 +15,17 @@ import (
 // and designations II, batch h013, driven through the engine.
 
 const (
-	s906AcorneliaOracle = "c4edcdc0-91de-410c-95dd-219efcef692a"
+	s906AcorneliaOracle    = "c4edcdc0-91de-410c-95dd-219efcef692a"
+	s906BumbleflowerOracle = "fccab581-b198-46aa-97bb-b4ae5e97f7a4"
 )
 
 var s906MerchBooth = effectstest.PlaneFixture{Oracle: "d5ffad08-6601-4186-8b4f-2c22860f1b4d", Name: "The Merch Booth", TypeLine: "Plane — MagicCon"}
 
 func TestS906CardsAreFull(t *testing.T) {
 	for oracle, name := range map[string]string{
-		s906AcorneliaOracle:   "Acornelia, Fashionable Filcher",
-		s906MerchBooth.Oracle: "The Merch Booth",
+		s906AcorneliaOracle:    "Acornelia, Fashionable Filcher",
+		s906MerchBooth.Oracle:  "The Merch Booth",
+		s906BumbleflowerOracle: "Ms. Bumbleflower, No Longer Kind",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok || spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
@@ -294,5 +296,87 @@ func TestMerchBoothSpendsMerch(t *testing.T) {
 	}
 	if got := s906Counters(g, opp, effects.CounterMerch); got != 4 {
 		t.Fatalf("the opponent's ❖ %d, want 4", got)
+	}
+}
+
+// --- Ms. Bumbleflower, No Longer Kind -----------------------------------
+
+const s906BumbleflowerTL = "Legendary Creature — Rabbit Horror"
+
+func s906Poison(g *game.Game, p *game.Player) int {
+	return s906Counters(g, p, game.CounterPoison)
+}
+
+func s906CastFiller(t *testing.T, g *game.Game) {
+	t.Helper()
+	effectstest.CastFromHand(t, g, game.Card{Name: "Filler Trinket", TypeLine: "Artifact", ManaCost: "{1}"}, game.CastSpellParams{})
+	for range 4 {
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+}
+
+// "When Ms. Bumbleflower enters, you become the head chef."
+func TestBumbleflowerMakesYouTheHeadChef(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.CastCatalogSpell(t, g, "Ms. Bumbleflower, No Longer Kind", s906BumbleflowerTL, s906BumbleflowerOracle, nil)
+	for range 3 {
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	if !g.IsHeadChefForEffect(me.ID) {
+		t.Fatalf("head chef = %v, want the caster", g.HeadChef)
+	}
+}
+
+// Each spell you cast makes each opponent blight 1, and the blighted
+// creature loses flying until end of turn. The second spell this turn
+// poisons each opponent while you're the head chef, and only then.
+func TestBumbleflowerBlightsAndPoisonsOnTheSecondSpellAsHeadChef(t *testing.T) {
+	for _, chef := range []bool{true, false} {
+		g, me, opp, _ := s906Acornelia(t) // a main-phase table
+		effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Ms. Bumbleflower, No Longer Kind",
+			TypeLine: s906BumbleflowerTL, ManaCost: "{2}{B}{R}", OracleID: s906BumbleflowerOracle, Power: 5, Toughness: 1,
+			Owner: me.ID, Controller: me.ID})
+		if chef {
+			g.WithWriteLock(func() {
+				if err := g.BecomeHeadChefForEffect(me.ID); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+		bird := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Big Bird",
+			TypeLine: "Creature — Bird", Power: 3, Toughness: 3, Keywords: []string{"flying"}, Owner: opp.ID, Controller: opp.ID})
+		s906CastFiller(t, g)
+		if c := effectstest.FindBattlefieldCardForTest(g, bird); c == nil || c.Counters[game.CounterMinusOne] != 1 {
+			t.Fatal("the Bird was not blighted")
+		}
+		if effectstest.HasEffectiveKeyword(t, g, bird, "flying") {
+			t.Fatal("the blighted creature kept flying")
+		}
+		if got := s906Poison(g, opp); got != 0 {
+			t.Fatalf("poison after the first spell %d, want 0", got)
+		}
+		s906CastFiller(t, g)
+		want := 0
+		if chef {
+			want = 1
+		}
+		for _, p := range g.Seats {
+			if p.ID == me.ID {
+				if got := s906Poison(g, p); got != 0 {
+					t.Fatalf("you got %d poison", got)
+				}
+				continue
+			}
+			if got := s906Poison(g, p); got != want {
+				t.Fatalf("head chef %v: an opponent has %d poison after the second spell, want %d", chef, got, want)
+			}
+		}
+		// The third spell poisons nobody.
+		s906CastFiller(t, g)
+		if got := s906Poison(g, opp); got != want {
+			t.Fatalf("head chef %v: poison after the third spell %d, want %d", chef, got, want)
+		}
 	}
 }
