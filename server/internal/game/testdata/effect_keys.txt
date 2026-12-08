@@ -1794,6 +1794,7 @@ choose choose-cards/nihiloor-tap-for-opponent
 choose choose-cards/ninjas-blades-loot
 choose choose-cards/nissa-of-shadowed-boughs-put
 choose choose-cards/niv-mizzet-reborn-color-pair
+choose choose-cards/niv-mizzets-diary-copy
 choose choose-cards/no-secret-is-hidden-from-me-repeat
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return

@@ -1782,6 +1782,9 @@ type cardSnapshot struct {
 	// CardCopy is a copy of a card made to be cast (CR 707.12, #3258):
 	// the not-a-card marker, carried for PrepareCopy's reason. Additive.
 	CardCopy bool `json:"cardCopy,omitempty"`
+	// NoExtraTurnsFor is Niv-Mizzet's Diary's "It can't cause you to take
+	// extra turns" (S10-16). Additive.
+	NoExtraTurnsFor uuid.UUID `json:"noExtraTurnsFor,omitempty"`
 	// No `omitzero` on PreparedBy or HiddenBy below — see Provenance's
 	// comment above (#1492).
 	PreparedBy PermissionCardRef `json:"preparedBy"`
@@ -3754,6 +3757,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Prepared:                   c.Prepared,
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
+		NoExtraTurnsFor:            c.NoExtraTurnsFor,
 		PreparedBy:                 c.PreparedBy,
 		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
@@ -5048,6 +5052,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Prepared:                   c.Prepared,
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
+		NoExtraTurnsFor:            c.NoExtraTurnsFor,
 		PreparedBy:                 c.PreparedBy,
 		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,

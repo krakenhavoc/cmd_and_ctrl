@@ -61,3 +61,14 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+# Q27 (S82 GAP10)
+
+The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
+answer Q27 (a)), on the same terms as Q23 above. Each card built under one of
+them names its reading in a one-sentence caveat. The text of each reading is
+the planner's, word for word from `s82/GAP10PLAN.md` on `work/s82-cards`.
+
+## Niv-Mizzet's Diary
+
+"Niv-Mizzet, Firemind" means Niv-Mizzet, the Firemind (no card has the printed name; the Firemind is a catalog card). "It can't cause you to take extra turns": the copy's extra-turn effects give you no extra turn.

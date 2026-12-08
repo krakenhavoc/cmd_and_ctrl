@@ -2277,6 +2277,14 @@ type Card struct {
 	// hook — is the original's. Carried by the snapshot.
 	CardCopy bool
 
+	// NoExtraTurnsFor is "It can't cause you to take extra turns" (Niv-
+	// Mizzet's Diary, S82 GAP10 seam S10-16, #6479), stamped on the copy the
+	// Diary offers: while this object resolves as a spell, an extra turn its
+	// effect would give this player is not taken (extraTurnBarredLocked).
+	// Another player's extra turn is not barred. uuid.Nil bars nothing.
+	// Carried by the snapshot; additive.
+	NoExtraTurnsFor uuid.UUID
+
 	// PutInGraveyardThisTurn says the arrival PutInGraveyardFrom records
 	// happened during the current turn. MoveCard sets it with
 	// PutInGraveyardFrom and onTurnBeganLocked clears it for every
