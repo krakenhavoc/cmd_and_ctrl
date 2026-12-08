@@ -380,7 +380,7 @@ func SpecialActionOffered(c Card, kind SpecialActionKind) *SpecialAction {
 // The empty zone is a kind the engine does not carry out.
 func specialActionZone(kind SpecialActionKind) ZoneKind {
 	switch kind {
-	case SpecialActionForetell, SpecialActionSuspend, SpecialActionPlot, SpecialActionDiscard:
+	case SpecialActionForetell, SpecialActionSuspend, SpecialActionPlot, SpecialActionDiscard, SpecialActionSuperHaste:
 		return ZoneHand
 	case SpecialActionTurnFaceUp, SpecialActionUnlock, SpecialActionEndEffect:
 		return ZoneBattlefield
@@ -653,6 +653,11 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		// anything on the stack, and under split second too (CR
 		// 702.61b stops casts and activations only). See licid.go.
 		return g.holdsPriorityLocked(playerID)
+
+	case SpecialActionSuperHaste:
+		// S10-08: "during your declare attackers step", with priority,
+		// on a creature card. See super_haste.go.
+		return card.IsCreature() && g.superHasteWindowOpenLocked(playerID)
 	}
 	return false
 }
@@ -943,6 +948,8 @@ func specialActionPerformer(kind SpecialActionKind) func(*Game, *Player, uuid.UU
 		return (*Game).discardSpecialActionLocked
 	case SpecialActionEndEffect:
 		return (*Game).endEffectLocked
+	case SpecialActionSuperHaste:
+		return (*Game).superHasteLocked
 	case SpecialActionCastAs, SpecialActionCastAsChosen, SpecialActionPlayAsBasicLand:
 		// S8-25: PerformSpecialAction routes these before the generic
 		// path; this entry is what marks them built.

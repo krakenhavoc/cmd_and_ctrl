@@ -68,7 +68,7 @@ func keyedFrameSample() *ReplacementEvent {
 		ExileCounter: "egg", ExileCounterCount: 3, Destruction: true, CantBeRegenerated: true, StateBasedDestruction: true, LeaveCause: LeaveCauseSacrifice,
 		EntersTapped: true, EntersPrepared: true, EntersDevoured: 2, EntersDevouredTally: 1, EntersWithHaste: true, EntersWithHasteTillEOT: true, EntersWithBasePT: true, EntersBasePower: 6, EntersBaseToughness: 4,
 		TributeOpponent: id("tribute"), EntersTributePaid: true,
-		entryRefused: true, EntersUnlocked: DoorMask(3), EntersAttacking: id("defender"),
+		entryRefused: true, EntersUnlocked: DoorMask(3), EntersAttacking: id("defender"), EntersBlocking: id("blocked attacker"),
 		FaceDown: FaceDownKind("morph"), FaceDownListed: &FaceDownListing{Types: []string{"Creature"}, Subtypes: []string{"Elf"}, Power: 2, Toughness: 3},
 		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copySourcesChosen: []uuid.UUID{id("copy"), id("copy2")}, copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
 		auraHost: TargetRef{Kind: TargetCard, ID: id("host")}, auraHostFixed: true, auraHostSettled: true, auraHostCreaturesOnly: true, auraHostYouControlOnly: true,

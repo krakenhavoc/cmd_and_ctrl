@@ -3012,7 +3012,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// are drained ABOVE the ability by the closing state-check pass
 	// (CR 603.3b).
 	returnedRefs := g.sacrificeRefsLocked(params.ReturnIDs) // #5948: which, named before they move
-	returnedAttacking, err := g.payReturnToHandCostLocked(playerID, cardID, params.ReturnIDs, params.commanderAnswers)
+	returnedAttacking, returnedBlocking, err := g.payReturnToHandCostCombatLocked(playerID, cardID, params.ReturnIDs, params.commanderAnswers)
 	if err != nil {
 		return err
 	}
@@ -3022,6 +3022,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// carries no combat state. Ninjutsu's entry reads it back through
 	// Context.ReturnedAttacking(); see PaidCost.ReturnedAttacking.
 	paid.ReturnedAttacking = returnedAttacking
+	// S10-08: and what it was blocking (Reverse Ninja's Ustujnin).
+	paid.ReturnedBlocking = returnedBlocking
 	// #2028: the return-this half, beside the other returns and through
 	// the same payer. The source leaves the battlefield here; the stack
 	// item's SourceObject was stamped above, before any cost was paid, so

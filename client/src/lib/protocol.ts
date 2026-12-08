@@ -3074,6 +3074,11 @@ export interface PayToCancelView {
   label: string;
   source_name?: string;
   at: string;
+  // S10-08 (#6479): super haste's debt ("You may pay its mana cost any time
+  // during your next turn. At the beginning of that turn's end step, if you
+  // haven't paid its mana cost, you lose the game."): payable only during
+  // the seat's next turn. Absent for #6220's "before that step".
+  next_turn_only?: boolean;
 }
 
 // RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin

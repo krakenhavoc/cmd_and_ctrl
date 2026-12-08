@@ -34,6 +34,11 @@ const SpecialActionPayToCancel SpecialActionKind = "pay_to_cancel"
 type PayToCancel struct {
 	Player uuid.UUID `json:"player"`
 	Cost   string    `json:"cost"`
+	// NextTurnOnly narrows the window to Player's own turn from the
+	// trigger's NotBeforeSeq on: super haste's "You may pay its mana cost
+	// any time during your next turn" (S10-08, super_haste.go). False is
+	// #6220's "any time before that step", on any turn.
+	NextTurnOnly bool `json:"nextTurnOnly,omitempty"`
 }
 
 func clonePayToCancel(p *PayToCancel) *PayToCancel {
@@ -54,6 +59,9 @@ type PayToCancelOffer struct {
 	Label      string
 	SourceName string
 	At         Step
+	// NextTurnOnly is PayToCancel.NextTurnOnly: the payment may be made
+	// only during the payer's next turn (super haste).
+	NextTurnOnly bool
 }
 
 // PayToCancelOffersLocked lists the payments waiting on `player`, in queue
@@ -76,6 +84,8 @@ func (g *Game) PayToCancelOffersLocked(player uuid.UUID) []PayToCancelOffer {
 			Label:      dt.Label,
 			SourceName: name,
 			At:         dt.At,
+
+			NextTurnOnly: dt.PayToCancel.NextTurnOnly,
 		})
 	}
 	return out
@@ -86,7 +96,7 @@ func (g *Game) PayToCancelOffersLocked(player uuid.UUID) []PayToCancelOffer {
 // is no such payment. Caller must hold g.mu.
 func (g *Game) PayToCancelCostForEffect(player, id uuid.UUID) (ParsedCost, bool) {
 	dt := g.payToCancelTriggerLocked(player, id)
-	if dt == nil {
+	if dt == nil || !g.payToCancelOpenLocked(dt) {
 		return ParsedCost{}, false
 	}
 	cost, err := ParseCost(dt.PayToCancel.Cost)
@@ -116,6 +126,9 @@ func (g *Game) performPayToCancelLocked(p *Player, id uuid.UUID, params SpecialA
 	if dt == nil {
 		return ErrSpecialActionNotOffered
 	}
+	if !g.payToCancelOpenLocked(dt) {
+		return ErrSpecialActionTiming
+	}
 	cost, err := ParseCost(dt.PayToCancel.Cost)
 	if err != nil {
 		return ErrInvalidParam
@@ -143,6 +156,21 @@ func (g *Game) performPayToCancelLocked(p *Player, id uuid.UUID, params SpecialA
 	g.noteActionTakenLocked(p.ID)
 	g.runStateChecksLocked()
 	return nil
+}
+
+// payToCancelOpenLocked reports whether the payment on `dt` may be made
+// now. Always, for #6220's "before that step"; only during the payer's
+// own turn from the trigger's NotBeforeSeq on for a NextTurnOnly payment
+// (super haste's "any time during your next turn"). Caller must hold
+// g.mu.
+func (g *Game) payToCancelOpenLocked(dt *DelayedTrigger) bool {
+	if dt == nil || dt.PayToCancel == nil {
+		return false
+	}
+	if !dt.PayToCancel.NextTurnOnly {
+		return true
+	}
+	return g.activePlayerIDLocked() == dt.PayToCancel.Player && g.Turn.Seq >= dt.NotBeforeSeq
 }
 
 func payToCancelWhat(dt *DelayedTrigger) string {

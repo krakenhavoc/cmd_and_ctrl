@@ -272,7 +272,16 @@ func (g *Game) validateReturnToHandCostLocked(playerID, sourceID uuid.UUID, rc *
 //
 // Caller must hold g.mu.
 func (g *Game) payReturnToHandCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID, answers map[uuid.UUID]bool) (uuid.UUID, error) {
-	var attacking uuid.UUID
+	attacking, _, err := g.payReturnToHandCostCombatLocked(playerID, sourceID, ids, answers)
+	return attacking, err
+}
+
+// payReturnToHandCostCombatLocked is payReturnToHandCostLocked that also
+// returns what the first returned permanent that was BLOCKING was
+// blocking (S10-08, PaidCost.ReturnedBlocking), read before the bounce
+// for the same reason. Caller must hold g.mu.
+func (g *Game) payReturnToHandCostCombatLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID, answers map[uuid.UUID]bool) (uuid.UUID, uuid.UUID, error) {
+	var attacking, blocking uuid.UUID
 	for _, id := range ids {
 		c := findBattlefieldCard(g, id)
 		if c == nil {
@@ -280,6 +289,9 @@ func (g *Game) payReturnToHandCostLocked(playerID, sourceID uuid.UUID, ids []uui
 		}
 		if attacking == uuid.Nil {
 			attacking = c.AttackingTarget
+		}
+		if blocking == uuid.Nil {
+			blocking = c.BlockingTarget
 		}
 		if _, err := g.routeCardToZoneLocked(zoneRoute{
 			CardID:        id,
@@ -292,8 +304,8 @@ func (g *Game) payReturnToHandCostLocked(playerID, sourceID uuid.UUID, ids []uui
 			// payment by askCostCommanderLocked.
 			commanderAnswer: commanderAnswerFor(answers, id),
 		}); err != nil {
-			return attacking, err
+			return attacking, blocking, err
 		}
 	}
-	return attacking, nil
+	return attacking, blocking, nil
 }

@@ -2265,6 +2265,7 @@ delayedTriggers[].copiesSpell.item.paid.optionalCosts[]	number:int
 delayedTriggers[].copiesSpell.item.paid.paperMana	number:int
 delayedTriggers[].copiesSpell.item.paid.processed	array
 delayedTriggers[].copiesSpell.item.paid.processed[]	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.paid.returnedBlocking	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.paid.returnedObjects	array
 delayedTriggers[].copiesSpell.item.paid.returnedObjects[]	object
 delayedTriggers[].copiesSpell.item.paid.returnedObjects[].epoch	number:int
@@ -2589,6 +2590,7 @@ delayedTriggers[].params.objects[].id	custom(uuid.UUID)
 delayedTriggers[].params.player	custom(uuid.UUID)
 delayedTriggers[].payToCancel	object
 delayedTriggers[].payToCancel.cost	string
+delayedTriggers[].payToCancel.nextTurnOnly	bool
 delayedTriggers[].payToCancel.player	custom(uuid.UUID)
 delayedTriggers[].repeats	bool
 delayedTriggers[].sourceCardId	custom(uuid.UUID)
@@ -9717,6 +9719,7 @@ frozenEntries[].event.entersAsCopyOf.VariableToughness	bool
 frozenEntries[].event.entersAttacking	custom(uuid.UUID)
 frozenEntries[].event.entersBasePower	number:int
 frozenEntries[].event.entersBaseToughness	number:int
+frozenEntries[].event.entersBlocking	custom(uuid.UUID)
 frozenEntries[].event.entersDevoured	number:int
 frozenEntries[].event.entersDevouredTally	number:int
 frozenEntries[].event.entersPrepared	bool
@@ -10601,6 +10604,7 @@ frozenEntries[].event.entryTail.batch.opts.attachedTo.Slot	number:int
 frozenEntries[].event.entryTail.batch.opts.attachedTo.epoch	number:int
 frozenEntries[].event.entryTail.batch.opts.attachedTo.splice	number:int
 frozenEntries[].event.entryTail.batch.opts.attacking	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.opts.blocking	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.opts.controller	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.opts.entersAs	object
 frozenEntries[].event.entryTail.batch.opts.entersAs.addSubtypes	array
@@ -21646,6 +21650,7 @@ frozenEntries[].event.stackItem.paid.optionalCosts[]	number:int
 frozenEntries[].event.stackItem.paid.paperMana	number:int
 frozenEntries[].event.stackItem.paid.processed	array
 frozenEntries[].event.stackItem.paid.processed[]	custom(uuid.UUID)
+frozenEntries[].event.stackItem.paid.returnedBlocking	custom(uuid.UUID)
 frozenEntries[].event.stackItem.paid.returnedObjects	array
 frozenEntries[].event.stackItem.paid.returnedObjects[]	object
 frozenEntries[].event.stackItem.paid.returnedObjects[].epoch	number:int
@@ -34540,6 +34545,7 @@ lastKnownStack[].item.paid.optionalCosts[]	number:int
 lastKnownStack[].item.paid.paperMana	number:int
 lastKnownStack[].item.paid.processed	array
 lastKnownStack[].item.paid.processed[]	custom(uuid.UUID)
+lastKnownStack[].item.paid.returnedBlocking	custom(uuid.UUID)
 lastKnownStack[].item.paid.returnedObjects	array
 lastKnownStack[].item.paid.returnedObjects[]	object
 lastKnownStack[].item.paid.returnedObjects[].epoch	number:int
@@ -41782,6 +41788,7 @@ movesAwaitingTokens[].entersAsCopyOf.VariableToughness	bool
 movesAwaitingTokens[].entersAttacking	custom(uuid.UUID)
 movesAwaitingTokens[].entersBasePower	number:int
 movesAwaitingTokens[].entersBaseToughness	number:int
+movesAwaitingTokens[].entersBlocking	custom(uuid.UUID)
 movesAwaitingTokens[].entersDevoured	number:int
 movesAwaitingTokens[].entersDevouredTally	number:int
 movesAwaitingTokens[].entersPrepared	bool
@@ -42666,6 +42673,7 @@ movesAwaitingTokens[].entryTail.batch.opts.attachedTo.Slot	number:int
 movesAwaitingTokens[].entryTail.batch.opts.attachedTo.epoch	number:int
 movesAwaitingTokens[].entryTail.batch.opts.attachedTo.splice	number:int
 movesAwaitingTokens[].entryTail.batch.opts.attacking	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.opts.blocking	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.opts.controller	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.opts.entersAs	object
 movesAwaitingTokens[].entryTail.batch.opts.entersAs.addSubtypes	array
@@ -53711,6 +53719,7 @@ movesAwaitingTokens[].stackItem.paid.optionalCosts[]	number:int
 movesAwaitingTokens[].stackItem.paid.paperMana	number:int
 movesAwaitingTokens[].stackItem.paid.processed	array
 movesAwaitingTokens[].stackItem.paid.processed[]	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.paid.returnedBlocking	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.paid.returnedObjects	array
 movesAwaitingTokens[].stackItem.paid.returnedObjects[]	object
 movesAwaitingTokens[].stackItem.paid.returnedObjects[].epoch	number:int
@@ -64287,6 +64296,7 @@ pausedModeWalk.item.paid.optionalCosts[]	number:int
 pausedModeWalk.item.paid.paperMana	number:int
 pausedModeWalk.item.paid.processed	array
 pausedModeWalk.item.paid.processed[]	custom(uuid.UUID)
+pausedModeWalk.item.paid.returnedBlocking	custom(uuid.UUID)
 pausedModeWalk.item.paid.returnedObjects	array
 pausedModeWalk.item.paid.returnedObjects[]	object
 pausedModeWalk.item.paid.returnedObjects[].epoch	number:int
@@ -64700,6 +64710,7 @@ pausedResolutionTail.item.paid.optionalCosts[]	number:int
 pausedResolutionTail.item.paid.paperMana	number:int
 pausedResolutionTail.item.paid.processed	array
 pausedResolutionTail.item.paid.processed[]	custom(uuid.UUID)
+pausedResolutionTail.item.paid.returnedBlocking	custom(uuid.UUID)
 pausedResolutionTail.item.paid.returnedObjects	array
 pausedResolutionTail.item.paid.returnedObjects[]	object
 pausedResolutionTail.item.paid.returnedObjects[].epoch	number:int
@@ -65107,6 +65118,7 @@ pausedStepWalk.item.paid.optionalCosts[]	number:int
 pausedStepWalk.item.paid.paperMana	number:int
 pausedStepWalk.item.paid.processed	array
 pausedStepWalk.item.paid.processed[]	custom(uuid.UUID)
+pausedStepWalk.item.paid.returnedBlocking	custom(uuid.UUID)
 pausedStepWalk.item.paid.returnedObjects	array
 pausedStepWalk.item.paid.returnedObjects[]	object
 pausedStepWalk.item.paid.returnedObjects[].epoch	number:int
@@ -69837,6 +69849,7 @@ pendingChoices[].copyWalk.item.paid.optionalCosts[]	number:int
 pendingChoices[].copyWalk.item.paid.paperMana	number:int
 pendingChoices[].copyWalk.item.paid.processed	array
 pendingChoices[].copyWalk.item.paid.processed[]	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.paid.returnedBlocking	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.paid.returnedObjects	array
 pendingChoices[].copyWalk.item.paid.returnedObjects[]	object
 pendingChoices[].copyWalk.item.paid.returnedObjects[].epoch	number:int
@@ -83867,6 +83880,7 @@ pendingChoices[].replacementResume.event.entersAsCopyOf.VariableToughness	bool
 pendingChoices[].replacementResume.event.entersAttacking	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entersBasePower	number:int
 pendingChoices[].replacementResume.event.entersBaseToughness	number:int
+pendingChoices[].replacementResume.event.entersBlocking	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entersDevoured	number:int
 pendingChoices[].replacementResume.event.entersDevouredTally	number:int
 pendingChoices[].replacementResume.event.entersPrepared	bool
@@ -84751,6 +84765,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.opts.attachedTo.Slot	nu
 pendingChoices[].replacementResume.event.entryTail.batch.opts.attachedTo.epoch	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.opts.attachedTo.splice	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.opts.attacking	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.opts.blocking	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.opts.controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.opts.entersAs	object
 pendingChoices[].replacementResume.event.entryTail.batch.opts.entersAs.addSubtypes	array
@@ -95796,6 +95811,7 @@ pendingChoices[].replacementResume.event.stackItem.paid.optionalCosts[]	number:i
 pendingChoices[].replacementResume.event.stackItem.paid.paperMana	number:int
 pendingChoices[].replacementResume.event.stackItem.paid.processed	array
 pendingChoices[].replacementResume.event.stackItem.paid.processed[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.paid.returnedBlocking	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.paid.returnedObjects	array
 pendingChoices[].replacementResume.event.stackItem.paid.returnedObjects[]	object
 pendingChoices[].replacementResume.event.stackItem.paid.returnedObjects[].epoch	number:int
@@ -111637,6 +111653,7 @@ pendingTriggers[].paid.optionalCosts[]	number:int
 pendingTriggers[].paid.paperMana	number:int
 pendingTriggers[].paid.processed	array
 pendingTriggers[].paid.processed[]	custom(uuid.UUID)
+pendingTriggers[].paid.returnedBlocking	custom(uuid.UUID)
 pendingTriggers[].paid.returnedObjects	array
 pendingTriggers[].paid.returnedObjects[]	object
 pendingTriggers[].paid.returnedObjects[].epoch	number:int
@@ -116674,6 +116691,7 @@ resolving.item.paid.optionalCosts[]	number:int
 resolving.item.paid.paperMana	number:int
 resolving.item.paid.processed	array
 resolving.item.paid.processed[]	custom(uuid.UUID)
+resolving.item.paid.returnedBlocking	custom(uuid.UUID)
 resolving.item.paid.returnedObjects	array
 resolving.item.paid.returnedObjects[]	object
 resolving.item.paid.returnedObjects[].epoch	number:int
@@ -132484,6 +132502,7 @@ stackMeta[].paid.optionalCosts[]	number:int
 stackMeta[].paid.paperMana	number:int
 stackMeta[].paid.processed	array
 stackMeta[].paid.processed[]	custom(uuid.UUID)
+stackMeta[].paid.returnedBlocking	custom(uuid.UUID)
 stackMeta[].paid.returnedObjects	array
 stackMeta[].paid.returnedObjects[]	object
 stackMeta[].paid.returnedObjects[].epoch	number:int

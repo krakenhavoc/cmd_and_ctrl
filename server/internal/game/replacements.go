@@ -744,6 +744,17 @@ type ReplacementEvent struct {
 	// entry.
 	EntersAttacking uuid.UUID
 
+	// EntersBlocking is the attacking creature the permanent is put onto
+	// the battlefield BLOCKING (CR 509.4, S10-08) — Reverse Ninja's
+	// Ustujnin, "Put this card onto the battlefield from your hand
+	// blocking the same creature". uuid.Nil, every other entry, enters
+	// blocking nothing. Seeded by the caller (ZoneEntryOptions.Blocking)
+	// and read by the entry, which hands it to stampEntryBlockerLocked
+	// (put_blocking.go) as EntersAttacking is handed to
+	// stampEntryAttackerLocked; it rides the event for EntersAttacking's
+	// reason.
+	EntersBlocking uuid.UUID
+
 	// FaceDown is the CR 708.2 state the permanent ENTERS in —
 	// FaceDownManifested for a manifest (CR 701.40a), FaceDownMorphed
 	// or FaceDownDisguised for a spell that was cast face down
