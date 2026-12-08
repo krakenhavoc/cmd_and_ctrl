@@ -130832,6 +130832,7 @@ turnTally.players{}.nonlandPermanentsEntered	number:int
 turnTally.players{}.nonlandTapped	number:int
 turnTally.players{}.nontokenCreaturesEntered	number:int
 turnTally.players{}.nontokenPermanentsPut	number:int
+turnTally.players{}.otherRankActivations	number:int
 turnTally.players{}.permanentsEnteredFaceDown	number:int
 turnTally.players{}.permanentsLeft	number:int
 turnTally.players{}.permanentsReturnedToHand	number:int

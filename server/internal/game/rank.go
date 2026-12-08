@@ -89,6 +89,13 @@ type RankPregame struct {
 	// created under the owner's control as the opening hands are dealt,
 	// before the first turn begins.
 	StartingTokens []Card
+	// StartingHandSize is "Your starting hand size is N" (First Officer
+	// (Rank), S82 seam S10-04): the owner's starting hand size in place of
+	// seven (CR 103.5). A vanguard's hand modifier still applies on top of
+	// it. Zero changes nothing. The maximum hand size such a rank also sets
+	// is its catalog entry's HandSize static, which works from the command
+	// zone.
+	StartingHandSize int
 }
 
 // IsRank reports whether c is a Rank card: its printed type line's
