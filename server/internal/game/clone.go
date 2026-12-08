@@ -948,6 +948,7 @@ func clonePlayer(p *Player) *Player {
 	out.MaxLife = p.MaxLife
 	out.BuddyList = append([]string(nil), p.BuddyList...)
 	out.Favorites = append([]string(nil), p.Favorites...)
+	out.PsychicDamage = p.PsychicDamage
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))

@@ -8380,6 +8380,7 @@ frozenEntries[].event.damageTail.lifelinkTo	custom(uuid.UUID)
 frozenEntries[].event.damageTail.marks	object
 frozenEntries[].event.damageTail.marks.CantBePrevented	bool
 frozenEntries[].event.damageTail.marks.CantBeRedirected	bool
+frozenEntries[].event.damageTail.marks.Psychic	bool
 frozenEntries[].event.damageTail.redirected	array
 frozenEntries[].event.damageTail.redirected[]	object
 frozenEntries[].event.damageTail.redirected[].amount	number:int
@@ -40456,6 +40457,7 @@ movesAwaitingTokens[].damageTail.lifelinkTo	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.marks	object
 movesAwaitingTokens[].damageTail.marks.CantBePrevented	bool
 movesAwaitingTokens[].damageTail.marks.CantBeRedirected	bool
+movesAwaitingTokens[].damageTail.marks.Psychic	bool
 movesAwaitingTokens[].damageTail.redirected	array
 movesAwaitingTokens[].damageTail.redirected[]	object
 movesAwaitingTokens[].damageTail.redirected[].amount	number:int
@@ -72941,6 +72943,7 @@ pendingChoices[].divideShield.staged[].lki.Types[]	string
 pendingChoices[].divideShield.staged[].marks	object
 pendingChoices[].divideShield.staged[].marks.CantBePrevented	bool
 pendingChoices[].divideShield.staged[].marks.CantBeRedirected	bool
+pendingChoices[].divideShield.staged[].marks.Psychic	bool
 pendingChoices[].divideShield.staged[].result	object
 pendingChoices[].divideShield.staged[].result.Infect	bool
 pendingChoices[].divideShield.staged[].result.Proliferatelink	bool
@@ -80518,6 +80521,7 @@ pendingChoices[].replacementResume.event.damageTail.lifelinkTo	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.marks	object
 pendingChoices[].replacementResume.event.damageTail.marks.CantBePrevented	bool
 pendingChoices[].replacementResume.event.damageTail.marks.CantBeRedirected	bool
+pendingChoices[].replacementResume.event.damageTail.marks.Psychic	bool
 pendingChoices[].replacementResume.event.damageTail.redirected	array
 pendingChoices[].replacementResume.event.damageTail.redirected[]	object
 pendingChoices[].replacementResume.event.damageTail.redirected[].amount	number:int
@@ -125815,6 +125819,7 @@ seats[].nonDeckSpellsCast	number:int
 seats[].openingHandStarts	array
 seats[].openingHandStarts[]	custom(uuid.UUID)
 seats[].poison	number:int
+seats[].psychicDamage	number:int
 seats[].removed	bool
 seats[].schemeDeck	object
 seats[].schemeDeck.cards	array

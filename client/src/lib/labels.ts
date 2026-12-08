@@ -270,6 +270,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "a seat's ticket counters ({TK}, ADR 0208, CR 107.17) in its marker column, drawn only while it has one; a count, no stepper",
   }),
+  psychicDamage: label({
+    name: "psychic damage",
+    kind: "aria",
+    role: "status",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the psychic damage a seat has been dealt (The Countering Runner, S82 seam S10-20) in its marker column, drawn only once it has some; 20 loses the game; a count, no stepper",
+  }),
   enduringStory: label({
     name: "an enduring story",
     kind: "aria",

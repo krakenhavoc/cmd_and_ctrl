@@ -3228,6 +3228,10 @@ export interface PlayerView {
   // "delete the first letter of target player's name until end of turn").
   // Shown in place of display_name / name while it is set.
   game_name?: string;
+  // S82 seam S10-20: the psychic damage the seat has been dealt this game
+  // (The Countering Runner); it costs no life and 20 of it loses the game.
+  // Absent at zero.
+  psychic_damage?: number;
   // Bot seat (S31, ADR 0033). is_bot marks a seat driven by a
   // server-side policy runner rather than a WebSocket client;
   // bot_tier is its difficulty tier ("random", "heuristic", …) and

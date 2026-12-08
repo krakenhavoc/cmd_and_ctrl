@@ -708,6 +708,15 @@
             <Icon name="drop" size={11} />{seat.poison}
           </span>
         {/if}
+        {#if (seat.psychic_damage ?? 0) > 0}
+          <span
+            class="marker psychic"
+            title={`${seat.psychic_damage} ${L.psychicDamage}`}
+            aria-label={L.psychicDamage}
+          >
+            <Icon name="spark" size={11} />{seat.psychic_damage}
+          </span>
+        {/if}
         {#if (seat.energy ?? 0) > 0}
           <span class="marker energy" title={`${seat.energy} energy`} aria-label="energy">
             <Icon name="bolt" size={11} />{seat.energy}
@@ -1334,6 +1343,9 @@
   }
   .marker.energy {
     color: var(--accent);
+  }
+  .marker.psychic {
+    color: var(--magenta);
   }
   .marker.speed {
     color: var(--magenta);

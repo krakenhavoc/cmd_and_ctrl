@@ -152,6 +152,12 @@ type Player struct {
 	// (favorites.go); it belongs to the player for the rest of the game.
 	Favorites []string
 
+	// PsychicDamage is the psychic damage the player has been dealt this
+	// game (The Countering Runner, S82 seam S10-20, psychic_damage.go):
+	// "Psychic damage doesn't cause loss of life, but a player who's been
+	// dealt 20 psychic damage loses the game."
+	PsychicDamage int
+
 	// Private zones.
 	Library   *Zone
 	Hand      *Zone

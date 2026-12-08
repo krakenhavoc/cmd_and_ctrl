@@ -56,6 +56,11 @@ type OracleFacts struct {
 	// Fights: the rules text tells creatures to fight (CR 701.14a).
 	// Reminder text is no instruction and is left out (S10-20, #6479).
 	Fights bool
+	// CountersSpells: the rules text tells a player to counter something
+	// ("counter target spell", "counter it"); with a target that is a
+	// spell, the spell "would counter a spell" (The Countering Runner,
+	// S10-20). Reminder text is left out.
+	CountersSpells bool
 	// Bites: the rules text tells a creature to deal damage equal to its
 	// power to something ("bite", The Zonian Brawler's reminder text).
 	// Reminder text is left out (S10-20, #6479).
@@ -174,6 +179,10 @@ var (
 	// Attractions" (CR 702.159a), within one sentence.
 	// fightRE is an instruction to fight: "fights", "fight each other".
 	fightRE = regexp.MustCompile(`(?i)\bfights?\b`)
+	// counterSpellRE is the verb "counter" with what it counters:
+	// "counter target spell", "counter up to one target spell", "counter
+	// it", "counter that spell", "counter all spells".
+	counterSpellRE = regexp.MustCompile(`(?i)\bcounter (?:target|up to (?:one|two|three|four|x) target|any number of target|it\b|them\b|that spell|those spells|all spells|each spell)`)
 	// biteRE is "deals damage equal to its power to …" and the older
 	// "deals damage to … equal to its power".
 	biteRE    = regexp.MustCompile(`(?i)\bdeals? damage equal to (?:its|their) power to\b|\bdeals? damage to [^.]*?\bequal to (?:its|their) power\b`)
@@ -268,6 +277,7 @@ func OracleFactsFromText(names []string, text string, keywords []string, onlyInT
 	f.RollsDie = rollDieRE.MatchString(rules)
 	f.Fights = fightRE.MatchString(rules)
 	f.Bites = biteRE.MatchString(rules)
+	f.CountersSpells = counterSpellRE.MatchString(rules)
 	depth := 0
 	for _, r := range rules {
 		switch {
@@ -294,6 +304,7 @@ func MergeOracleFacts(parts ...OracleFacts) OracleFacts {
 		out.RollsDie = out.RollsDie || p.RollsDie
 		out.Fights = out.Fights || p.Fights
 		out.Bites = out.Bites || p.Bites
+		out.CountersSpells = out.CountersSpells || p.CountersSpells
 		out.CapitalLetters += p.CapitalLetters
 	}
 	slices.Sort(out.CounterKinds)

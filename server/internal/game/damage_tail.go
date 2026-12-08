@@ -886,6 +886,12 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 	// though its source had infect (Phyrexian Unlife), read as it lands
 	// (damage_as_though.go).
 	poison, lifeLoss := g.damageResultAsThoughLocked(ev, t).DamageToPlayer(ev.DamageAmount, t.combat)
+	// S10-20: psychic damage costs no life and gives no poison; it is
+	// tallied instead (psychic_damage.go).
+	if t.marks.Psychic {
+		poison, lifeLoss = 0, 0
+		p.PsychicDamage += ev.DamageAmount
+	}
 	// ADR 0169: the life the damage costs is a life LOSS (CR 120.3a),
 	// so a "would lose life" replacement (Bloodletter of Aclazotz)
 	// sees it through the CR 614 life window. The damage itself is

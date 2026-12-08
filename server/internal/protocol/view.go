@@ -3159,6 +3159,10 @@ type PlayerView struct {
 	// seam S10-20). The client shows it in place of display_name / name
 	// while it is set. Additive.
 	GameName string `json:"game_name,omitempty"`
+	// PsychicDamage is the psychic damage the seat has been dealt this game
+	// (The Countering Runner, S82 seam S10-20): it costs no life, and 20 of
+	// it loses the game. Public; absent at zero. Additive.
+	PsychicDamage int `json:"psychic_damage,omitempty"`
 
 	// Bot seat (S31 sub-PR 4). IsBot marks a seat driven by an
 	// aiseat runner; BotTier is its policy tier and BotDeck the
@@ -12840,6 +12844,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		DiscordAvatarHash:     p.DiscordAvatarHash,
 		DisplayName:           p.DisplayName,
 		GameName:              g.EditedPlayerNameLocked(p),
+		PsychicDamage:         p.PsychicDamage,
 		IsBot:                 p.IsBot,
 		BotTier:               p.BotTier,
 		BotDeck:               p.BotDeck,
