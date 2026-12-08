@@ -1127,7 +1127,7 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		// game.Card, so commanderIdentityFor fell back to the
 		// printed mana cost — empty for a double-faced commander,
 		// whose cost Scryfall puts on card_faces[0].
-		ColorIdentity: append([]string(nil), c.ColorIdentity...),
+		ColorIdentity: append([]string(nil), commanderColorIdentity(c)...),
 		IsCommander:   isCommander,
 		// ADR 0034 — the printing's layout and its printed faces.
 		// Layout decides what "choose a face" MEANS at announce time

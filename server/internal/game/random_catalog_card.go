@@ -95,6 +95,15 @@ type CatalogCardFilter struct {
 	// empty ManaCost is "no mana cost" (CR 202.1b).
 	ManaCost    string
 	HasManaCost bool
+
+	// CreatesTokenOtherThanCopy is "one that creates a token other than a
+	// copy" (The Traveling Postman, S82 GAP10 seam S10-11): Scryfall's
+	// all_parts links the card to a printed token that is no copy
+	// (CatalogCardFacts.Tokens).
+	CreatesTokenOtherThanCopy bool
+	// NotOracleIDs excludes these cards: "choose cards at random until you
+	// find one that ..." draws again without the cards already drawn.
+	NotOracleIDs []string
 }
 
 // CatalogCardFacts are the characteristics a CatalogCardFilter reads of one
@@ -124,6 +133,9 @@ type CatalogCardFacts struct {
 	Sets []string
 	// ManaCost is the printed mana cost, as the template carries it.
 	ManaCost string
+	// Tokens are the printed tokens the card can create (OracleFacts.Tokens),
+	// filled by the server's pool; a template alone does not carry them.
+	Tokens []PrintedToken
 }
 
 // FactsOfCatalogCard reads a template's CatalogCardFacts.
@@ -180,6 +192,12 @@ func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
 		return false
 	}
 	if f.HasManaCost && !SameManaCost(c.ManaCost, f.ManaCost) {
+		return false
+	}
+	if f.CreatesTokenOtherThanCopy && !slices.ContainsFunc(c.Tokens, func(p PrintedToken) bool { return !p.IsCopyToken() }) {
+		return false
+	}
+	if slices.Contains(f.NotOracleIDs, c.OracleID) {
 		return false
 	}
 	return true
