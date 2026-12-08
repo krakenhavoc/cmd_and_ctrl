@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7aae7c7b-0b31-4b48-a8d3-81c913f604cf",
 		Name:         "Study Break",
-		Purpose:      game.Purpose{Learn: 1},
+		Purpose:      game.Purpose{Learn: 1, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "846ba66c-a4eb-4d00-a0f1-d9f9524b9695",
 		Name:         "Cryogenic Stasis",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

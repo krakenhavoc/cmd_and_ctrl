@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "269208e1-353c-4334-941a-2177f6665fba",
 		Name:             "Feeling of Dread",
+		Purpose:          game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

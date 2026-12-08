@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "f763d95e-87af-473f-9b1f-cf16221e5792",
 		Name:         "Enervate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TapEach(ctx, effects.HoldTargetIDs(ctx)); err != nil {

@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cd271e61-0135-484f-ae02-5aaca57c1124",
 		Name:         "Deluge",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldD009TapAllCreaturesWithoutFlying(ctx.Game, item)

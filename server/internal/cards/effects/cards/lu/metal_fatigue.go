@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f817352a-908a-4cb5-8e10-feeb770540fc",
 		Name:         "Metal Fatigue",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.DstB2TapAllArtifacts)),
 	})

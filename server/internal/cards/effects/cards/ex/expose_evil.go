@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "b5483037-5dd2-4282-a201-de2e08aaa76e",
 		Name:         "Expose Evil",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.TapEachLegalTarget(ctx.Game, ctx.Item) }),

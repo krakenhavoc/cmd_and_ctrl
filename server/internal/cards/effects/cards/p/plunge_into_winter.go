@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a272f15d-caa2-40e9-894f-19638bd5f375",
 		Name:         "Plunge into Winter",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Scry: 1},
+		Purpose:      game.Purpose{Draws: 1, Scry: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TapEachLegalTarget(ctx.Game, item); err != nil {

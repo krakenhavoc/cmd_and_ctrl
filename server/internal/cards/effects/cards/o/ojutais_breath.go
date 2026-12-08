@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2c09d296-5d15-449a-9b98-cf5056a17b91",
 		Name:            "Ojutai's Breath",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature"),
