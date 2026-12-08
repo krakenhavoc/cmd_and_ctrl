@@ -130973,6 +130973,8 @@ turnTally.permissionTypes{}	number:int
 turnTally.phaseStarted	number:int
 turnTally.phasesBegun	map:string
 turnTally.phasesBegun{}	number:int
+turnTally.playerNameEdits	array
+turnTally.playerNameEdits[]	custom(uuid.UUID)
 turnTally.players	map:array
 turnTally.players{}	object
 turnTally.players{}.airbends	number:int

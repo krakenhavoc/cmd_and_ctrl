@@ -358,6 +358,11 @@ type TurnTally struct {
 	// graveyard cards (Microscope, S82 #6479, graveyard_becomes.go). They
 	// end at cleanup (CR 514.2). Additive.
 	GraveyardBecomes []GraveyardBecomesRecord `json:"graveyardBecomes,omitempty"`
+	// PlayerNameEdits is one entry per "delete the first letter of target
+	// player's name until end of turn" this turn (Stet, Draconic
+	// Proofreader, S82 seam S10-20, player_name_edit.go), naming the
+	// player. They end at cleanup (CR 514.2). Additive.
+	PlayerNameEdits []uuid.UUID `json:"playerNameEdits,omitempty"`
 	// TappedToPay records each permanent tapped to pay a cost of an
 	// activated ability this turn, with the ability's source (#6217,
 	// Vodalian War Machine's "destroy all Merfolk tapped this turn to pay
@@ -2556,6 +2561,7 @@ func cloneTurnTally(t TurnTally) TurnTally {
 			out.GraveyardBecomes[i] = r
 		}
 	}
+	out.PlayerNameEdits = append([]uuid.UUID(nil), t.PlayerNameEdits...)
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
 	out.PermanentDamagers = append([]PermanentDamagerRecord(nil), t.PermanentDamagers...)

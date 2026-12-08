@@ -3223,6 +3223,11 @@ export interface PlayerView {
   discord_id?: string;
   discord_avatar_hash?: string;
   display_name?: string;
+  // S82 seam S10-20: the seat's name as the game reads it this turn, set
+  // only while an effect has changed it (Stet, Draconic Proofreader's
+  // "delete the first letter of target player's name until end of turn").
+  // Shown in place of display_name / name while it is set.
+  game_name?: string;
   // Bot seat (S31, ADR 0033). is_bot marks a seat driven by a
   // server-side policy runner rather than a WebSocket client;
   // bot_tier is its difficulty tier ("random", "heuristic", …) and

@@ -159,7 +159,9 @@
   // a creature that can't attack its owner is not offered at the owner.
   const eligible = $derived(defenderSeatID ? eligibleAt(plan, defenderSeatID) : plan.eligible);
   const defender = $derived(plan.defenders.find((s) => s.id === defenderSeatID) ?? null);
-  const defenderName = $derived(defender ? defender.display_name || defender.name : "");
+  const defenderName = $derived(
+    defender ? defender.game_name || defender.display_name || defender.name : "",
+  );
   const each = $derived(defenderSeatID ? attackTaxOn(view, defenderSeatID) : "");
   // #5869: the life one creature pays (Sivitri, Dragon Master's +1).
   const eachLife = $derived(defenderSeatID ? attackTaxLifeOn(view, defenderSeatID) : 0);
