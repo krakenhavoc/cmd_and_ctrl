@@ -72259,6 +72259,7 @@ pendingChoices[].diceRoll.coin.then.permission.filter.powerOrToughnessCapped	boo
 pendingChoices[].diceRoll.coin.then.permission.filter.printedRarity	string
 pendingChoices[].diceRoll.coin.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].diceRoll.coin.then.permission.filter.secretLairOnly	bool
+pendingChoices[].diceRoll.coin.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].diceRoll.coin.then.permission.filter.snowOnly	bool
 pendingChoices[].diceRoll.coin.then.permission.filter.sorceryOnly	bool
 pendingChoices[].diceRoll.coin.then.permission.filter.spellSubtype	string
@@ -73307,6 +73308,7 @@ pendingChoices[].diceRoll.resumeCoin.then.permission.filter.powerOrToughnessCapp
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.printedRarity	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.secretLairOnly	bool
+pendingChoices[].diceRoll.resumeCoin.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.snowOnly	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.sorceryOnly	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.spellSubtype	string
