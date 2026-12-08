@@ -72128,6 +72128,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.converted	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.crime_committed	bool
+pendingChoices[].diceRoll.coin.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].diceRoll.coin.asked.trigger.Event.discard_cause	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -72165,6 +72166,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.leave_cause	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].diceRoll.coin.asked.trigger.Event.lethal	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.life_paid	number:int
 pendingChoices[].diceRoll.coin.asked.trigger.Event.life_payment	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.log_deferred	bool
@@ -72342,6 +72344,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.converted	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -72379,6 +72382,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Event.last_known_types[]	strin
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.lethal	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.log_deferred	bool
@@ -72618,6 +72622,7 @@ pendingChoices[].diceRoll.coin.then.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].diceRoll.coin.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].diceRoll.coin.then.permission.exileOnResolution	bool
 pendingChoices[].diceRoll.coin.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].diceRoll.coin.then.permission.extraModes	number:int
 pendingChoices[].diceRoll.coin.then.permission.faces	array
 pendingChoices[].diceRoll.coin.then.permission.faces[]	number:int
 pendingChoices[].diceRoll.coin.then.permission.filter	object
@@ -72685,6 +72690,8 @@ pendingChoices[].diceRoll.coin.then.permission.filter.spellSubtype	string
 pendingChoices[].diceRoll.coin.then.permission.filter.subtype	string
 pendingChoices[].diceRoll.coin.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].diceRoll.coin.then.permission.filter.withCounter	string
+pendingChoices[].diceRoll.coin.then.permission.fixedTargets	array
+pendingChoices[].diceRoll.coin.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.permission.followUp	string
 pendingChoices[].diceRoll.coin.then.permission.followUpObject	object
 pendingChoices[].diceRoll.coin.then.permission.followUpObject.epoch	number:int
@@ -73177,6 +73184,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.converted	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.crime_committed	bool
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.discard_cause	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -73214,6 +73222,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.last_known_types[]	stri
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.leave_cause	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.lethal	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.life_paid	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.life_payment	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.log_deferred	bool
@@ -73391,6 +73400,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.converted	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -73428,6 +73438,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.last_known_types[]
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.lethal	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.log_deferred	bool
@@ -73667,6 +73678,7 @@ pendingChoices[].diceRoll.resumeCoin.then.permission.exileInsteadOfGraveyard	boo
 pendingChoices[].diceRoll.resumeCoin.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.exileOnResolution	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].diceRoll.resumeCoin.then.permission.extraModes	number:int
 pendingChoices[].diceRoll.resumeCoin.then.permission.faces	array
 pendingChoices[].diceRoll.resumeCoin.then.permission.faces[]	number:int
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter	object
@@ -73734,6 +73746,8 @@ pendingChoices[].diceRoll.resumeCoin.then.permission.filter.spellSubtype	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.subtype	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.filter.withCounter	string
+pendingChoices[].diceRoll.resumeCoin.then.permission.fixedTargets	array
+pendingChoices[].diceRoll.resumeCoin.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.permission.followUp	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.followUpObject	object
 pendingChoices[].diceRoll.resumeCoin.then.permission.followUpObject.epoch	number:int
