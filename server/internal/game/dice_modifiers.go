@@ -120,6 +120,11 @@ type DiceModifier struct {
 	// creature, not summoning-sick (CR 302.6); it is tapped as the
 	// modifier is used.
 	TapSymbol bool
+	// ReflipCoin is "reflip any coin" (S10-07, Goblin Bookie): the
+	// modifier is offered in a coin flip's reflip window
+	// (coin_flip_door.go), one option per coin, and never in a dice
+	// roll's. Its cost is read as a dice modifier's.
+	ReflipCoin bool
 	// Activated marks a modifier that is an activated ability "Activate
 	// only any time it makes sense" (S10-07, the Q27 reading: it is used
 	// in this window): it is refused whenever an activation of the
@@ -241,7 +246,7 @@ func (g *Game) modifyDiceLocked(p diceRollPause) error {
 // finishDiceRollPauseLocked is finishDiceRollLocked with the window's
 // per-die changes.
 func (g *Game) finishDiceRollPauseLocked(p diceRollPause) error {
-	return g.finishDiceRollAdjustedLocked(p.Roll, p.Rolls, p.Adjust)
+	return g.finishDiceRollFlippedLocked(p.Roll, p.Rolls, p.Adjust, p.Flipped)
 }
 
 // diceAskOrderLocked is the players asked in the window: the roller first,
@@ -299,7 +304,7 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 			continue
 		}
 		for slot, m := range CatalogDiceModifiers(key) {
-			if m.Exchange {
+			if m.Exchange || m.ReflipCoin {
 				continue
 			}
 			if (m.Reroll || m.UseStored) != (p.Stage == diceStageReroll) {
@@ -336,6 +341,10 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 				}
 			}
 			for die := range p.Rolls {
+				if p.flipped(die) {
+					// S10-07: a coin flip, not a die.
+					continue
+				}
 				if p.Roll.Planar && (!m.Reroll || m.UseStored || m.Sides != 0 || m.Result != 0) {
 					continue
 				}
@@ -641,7 +650,7 @@ func (g *Game) askDiceModifyMoreLocked(p diceRollPause) error {
 		if s.Slot >= 0 && s.Slot < len(mods) {
 			m := mods[s.Slot]
 			for die := range p.Rolls {
-				if slices.Contains(s.Dice, die) {
+				if slices.Contains(s.Dice, die) || p.flipped(die) {
 					continue
 				}
 				if m.Sides != 0 && p.Roll.Sides != m.Sides {

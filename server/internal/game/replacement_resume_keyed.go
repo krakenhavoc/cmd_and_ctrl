@@ -945,14 +945,16 @@ type replacementEventSnapshot struct {
 	CounterFromCombatDamage    bool                       `json:"counterFromCombatDamage,omitempty"`
 	CounterFromCost            bool                       `json:"counterFromCost,omitempty"`
 	CounterFromTurnBasedAction bool                       `json:"counterFromTurnBasedAction,omitempty"`
-	// S10-07 (additive): the counter a won Flip Ahead flip puts on.
-	CounterAfterFlip bool `json:"counterAfterFlip,omitempty"`
 	LifePlayer                 *uuid.UUID                 `json:"lifePlayer,omitempty"`
 	LifeDelta                  int                        `json:"lifeDelta,omitempty"`
 	LifeFromRadiation          bool                       `json:"lifeFromRadiation,omitempty"`
 	LifeFromDamage             bool                       `json:"lifeFromDamage,omitempty"`
 	LifePayment                bool                       `json:"lifePayment,omitempty"`
 	LifeThenLoses              *uuid.UUID                 `json:"lifeThenLoses,omitempty"`
+
+	// S10-07 (additive): the counter a won Flip Ahead flip puts on.
+	CounterAfterFlip bool `json:"counterAfterFlip,omitempty"`
+
 	// #4253 slice 9: a discard.
 	DiscardPlayer          *uuid.UUID   `json:"discardPlayer,omitempty"`
 	DiscardCause           DiscardCause `json:"discardCause,omitempty"`

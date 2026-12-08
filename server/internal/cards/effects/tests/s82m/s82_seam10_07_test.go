@@ -17,8 +17,44 @@ import (
 // through the prompt a player would see.
 
 const (
-	s1007Pippa = "10d52b6f-8845-4d79-a2db-11456915a177"
-	s1007Saga  = "f4226b45-88c5-429f-bec1-6fbee6ef7c55"
+	s1007Pippa  = "10d52b6f-8845-4d79-a2db-11456915a177"
+	s1007Saga   = "f4226b45-88c5-429f-bec1-6fbee6ef7c55"
+	s1007Bookie = "5160e929-48ea-4620-be54-20ea7b6fc964"
+	s1007Pokey  = "146fe477-129f-42af-825d-6e524089fd5a"
+)
+
+// The j008 cards built: Full, no caveats.
+func TestS1007BatchCardsAreRegisteredFull(t *testing.T) {
+	for _, id := range []string{s1007Bookie, s1007Pokey} {
+		spec, ok := effects.Lookup(id)
+		if !ok {
+			t.Errorf("%s is not registered", id)
+			continue
+		}
+		if spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+			t.Errorf("%s: completeness %s, caveats %v", spec.Name, spec.Completeness, spec.Caveats)
+		}
+	}
+}
+
+// What the test tails heard: an uncalled flip's faces and a roll's results.
+var (
+	s1007Faces []bool
+	s1007Rolls []int
+)
+
+var (
+	s1007FacesTail = effects.CoinFacesTail("test/s10-07-faces", func(_ *effects.Context, faces []bool, _ game.TailOutcome) error {
+		s1007Faces = append([]bool(nil), faces...)
+		return nil
+	})
+	s1007RollsTail = effects.CardTail("test/s10-07-rolls", func(_ *effects.Context, o game.TailOutcome) error {
+		s1007Rolls = nil
+		for i := range o.Rolls {
+			s1007Rolls = append(s1007Rolls, effects.DiceResultAt(o, i))
+		}
+		return nil
+	})
 )
 
 // s1007Q27 lists the Q27 cards: built on their reading, named in's one caveat.
@@ -409,5 +445,248 @@ func TestS1007SagaChaptersTwoAndThree(t *testing.T) {
 		}
 	} else if me.Life != 30 || them.Life != 37 {
 		t.Fatalf("lost: life %d/%d, want 30/37", me.Life, them.Life)
+	}
+}
+
+// s1007Flip has who flip n uncalled coins through the door that can wait.
+func s1007Flip(t *testing.T, g *game.Game, who uuid.UUID, n int) {
+	t.Helper()
+	s1007Faces = nil
+	g.WithWriteLock(func() {
+		err := g.FlipCoinsThenForEffect(game.UncalledFlip{Player: who, Prefer: effects.HeadsWanted(n),
+			Then: game.KeyedTail{Ref: s1007FacesTail, Player: who}})
+		if err != nil {
+			t.Fatalf("flip: %v", err)
+		}
+	})
+}
+
+// Goblin Bookie rerolls any player's die for {R} and {T}.
+func TestS1007BookieRerollsAnyDie(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me, them := g.Seats[0], g.Seats[1]
+	bookie := effectstest.PushCatalogPermanent(g, me.ID, "Goblin Bookie", "Creature — Goblin", s1007Bookie, false)
+	s1007Mana(g, me, "R")
+	from := len(g.Events)
+	s1007Roll(t, g, them.ID, 6, 1)
+	c := s1007Prompt(g, "dice/modify")
+	if c == nil || c.Chooser != me.ID || len(c.PickOptions) != 2 || !strings.Contains(c.PickOptions[1].Label, "reroll") || c.PickOptions[1].ManaCost != "{R}" {
+		t.Fatalf("prompt %+v, want one reroll for {R}", c)
+	}
+	s1007Answer(t, g, c, 1)
+	if c := s1007Prompt(g, "dice/modify"); c != nil {
+		t.Fatalf("offered again once tapped: %+v", c.PickOptions)
+	}
+	if !s1007Tapped(t, g, bookie) {
+		t.Error("Goblin Bookie was not tapped")
+	}
+	if rolls := s1007Events(g, from, game.EventRollDie); len(rolls) != 1 {
+		t.Errorf("announced %+v, want one die", rolls)
+	}
+	// Tapped, it reflips nothing either.
+	s1007Mana(g, me, "R")
+	s1007Flip(t, g, them.ID, 1)
+	if c := s1007Prompt(g, "coin/reflip"); c != nil {
+		t.Fatalf("a tapped Bookie was offered a reflip: %+v", c.PickOptions)
+	}
+}
+
+// Goblin Bookie reflips any player's uncalled coin: the coin is announced
+// once, with its final face, and the rest of the effect is told it.
+func TestS1007BookieReflipsAnUncalledCoin(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me, them := g.Seats[0], g.Seats[1]
+	bookie := effectstest.PushCatalogPermanent(g, me.ID, "Goblin Bookie", "Creature — Goblin", s1007Bookie, false)
+	// Without {R} the flip runs straight through.
+	s1007Flip(t, g, them.ID, 2)
+	if c := s1007Prompt(g, "coin/reflip"); c != nil || len(s1007Faces) != 2 {
+		t.Fatalf("prompt %+v, faces %v: want no question and two faces", c, s1007Faces)
+	}
+	s1007Mana(g, me, "R")
+	from := len(g.Events)
+	s1007Flip(t, g, them.ID, 2)
+	c := s1007Prompt(g, "coin/reflip")
+	if c == nil || c.Chooser != me.ID || len(c.PickOptions) != 3 || c.PickOptions[1].ManaCost != "{R}" {
+		t.Fatalf("prompt %+v, want a reflip of either coin for {R}", c)
+	}
+	if s1007Faces != nil || len(s1007Events(g, from, game.EventFlipCoin)) != 0 {
+		t.Fatal("the flip finished before the window closed")
+	}
+	// A restore point holds the paused flip.
+	restored := effectstest.RestoreRoundTrip(t, g, true)
+	rc := s1007Prompt(restored, "coin/reflip")
+	if rc == nil {
+		t.Fatal("the reflip question did not survive a restore")
+	}
+	s1007Answer(t, restored, rc, 2)
+	flips := s1007Events(restored, from, game.EventFlipCoin)
+	if len(flips) != 2 || len(s1007Faces) != 2 {
+		t.Fatalf("flips %+v, faces %v: want two coins announced once", flips, s1007Faces)
+	}
+	for i, ev := range flips {
+		if (ev.Label == "heads") != s1007Faces[i] {
+			t.Errorf("coin %d announced %s, tail told %v", i, ev.Label, s1007Faces[i])
+		}
+	}
+	if mods := s1007Events(restored, from, game.EventDieModified); len(mods) != 1 || mods[0].Label != "Goblin Bookie" {
+		t.Errorf("modified %+v, want one reflip by the Bookie", mods)
+	}
+	if !s1007Tapped(t, restored, bookie) {
+		t.Error("Goblin Bookie was not tapped")
+	}
+}
+
+// Goblin Bookie reflips a called coin: the reflip is drawn again and the
+// call's continuation sees the final result.
+func TestS1007BookieReflipsACalledCoin(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Goblin Bookie", "Creature — Goblin", s1007Bookie, false)
+	saga := effectstest.PushCatalogPermanent(g, me.ID, "Saga of Krark Losing His Thumb", "Enchantment — Saga", s1007Saga, false)
+	s1007Mana(g, me, "R")
+	g.WithWriteLock(func() {
+		if err := g.AddCounterByForEffect(me.ID, saga, game.CounterLore, 1); err != nil {
+			t.Fatalf("lore: %v", err)
+		}
+	})
+	c := s1007CoinCall(g, me.ID)
+	if c == nil {
+		t.Fatal("no Flip Ahead call")
+	}
+	from := len(g.Events)
+	if err := g.ResolveCoinCall(c.ID, me.ID, "heads"); err != nil {
+		t.Fatalf("call: %v", err)
+	}
+	r := s1007Prompt(g, "coin/reflip")
+	if r == nil || len(r.PickOptions) != 2 {
+		t.Fatalf("prompt %+v, want the Bookie's reflip", r)
+	}
+	s1007Answer(t, g, r, 1)
+	flips := s1007Events(g, from, game.EventFlipCoin)
+	if len(flips) != 1 || flips[0].Call != "heads" {
+		t.Fatalf("flips %+v, want one called coin", flips)
+	}
+	want := 0
+	if flips[0].Won {
+		want = 1
+	}
+	if n := s1007Lore(g, saga); n != want {
+		t.Fatalf("lore %d after a coin won=%v, want %d", n, flips[0].Won, want)
+	}
+}
+
+// Pokey: a coin its controller would flip may be a d20 instead, announced
+// as a die (and rerollable), 11 or more heads; a called coin is won when the
+// face is the call.
+func TestS1007PokeyRollsADieForACoin(t *testing.T) {
+	sawWin, sawLoss := false, false
+	for i := 0; i < 30 && !(sawWin && sawLoss); i++ {
+		g := effectstest.InMainPhase(t)
+		me := g.Seats[0]
+		effectstest.PushCatalogPermanent(g, me.ID, "Pokey, the Scallywagg", "Legendary Creature — Brushwagg Pirate", s1007Pokey, false)
+		saga := effectstest.PushCatalogPermanent(g, me.ID, "Saga of Krark Losing His Thumb", "Enchantment — Saga", s1007Saga, false)
+		g.WithWriteLock(func() {
+			if err := g.AddCounterByForEffect(me.ID, saga, game.CounterLore, 1); err != nil {
+				t.Fatalf("lore: %v", err)
+			}
+		})
+		c := s1007CoinCall(g, me.ID)
+		if c == nil {
+			t.Fatal("no Flip Ahead call")
+		}
+		from := len(g.Events)
+		if err := g.ResolveCoinCall(c.ID, me.ID, "heads"); err != nil {
+			t.Fatalf("call: %v", err)
+		}
+		q := s1007Prompt(g, "coin/pokey-roll")
+		if q == nil || q.Chooser != me.ID || len(q.PickOptions) != 2 {
+			t.Fatalf("prompt %+v, want Pokey's d20 question", q)
+		}
+		s1007Answer(t, g, q, 1)
+		rolls := s1007Events(g, from, game.EventRollDie)
+		if len(rolls) != 1 || rolls[0].Sides != 20 {
+			t.Fatalf("rolled %+v, want one d20", rolls)
+		}
+		if flips := s1007Events(g, from, game.EventFlipCoin); len(flips) != 0 {
+			t.Fatalf("a d20 announced as a flip: %+v", flips)
+		}
+		heads := rolls[0].RollResult() >= 11
+		if heads {
+			sawWin = true
+			if n := s1007Lore(g, saga); n != 1 {
+				t.Fatalf("a %d is heads, the call: lore %d, want 1", rolls[0].RollResult(), n)
+			}
+		} else {
+			sawLoss = true
+			if n := s1007Lore(g, saga); n != 0 {
+				t.Fatalf("a %d is tails: lore %d, want 0", rolls[0].RollResult(), n)
+			}
+		}
+	}
+	if !sawWin || !sawLoss {
+		t.Fatalf("won %v, lost %v: want both", sawWin, sawLoss)
+	}
+	// Declined, the coin is flipped as usual.
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Pokey, the Scallywagg", "Legendary Creature — Brushwagg Pirate", s1007Pokey, false)
+	from := len(g.Events)
+	s1007Flip(t, g, me.ID, 1)
+	q := s1007Prompt(g, "coin/pokey-roll")
+	if q == nil {
+		t.Fatal("no Pokey question on an uncalled flip")
+	}
+	s1007Answer(t, g, q, 0)
+	if flips := s1007Events(g, from, game.EventFlipCoin); len(flips) != 1 || len(s1007Faces) != 1 {
+		t.Fatalf("flips %+v, faces %v: want one coin", flips, s1007Faces)
+	}
+	// An opponent's flip is not Pokey's business.
+	s1007Flip(t, g, g.Seats[1].ID, 1)
+	if q := s1007Prompt(g, "coin/pokey-roll"); q != nil {
+		t.Fatalf("asked about an opponent's coin: %+v", q)
+	}
+}
+
+// Pokey: a d20 its controller would roll may be a coin instead: announced
+// as a flip, never a die, and its result is 1 or 20. Other dice are left
+// alone, and so is a d20 an opponent rolls.
+func TestS1007PokeyFlipsACoinForAD20(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me, them := g.Seats[0], g.Seats[1]
+	effectstest.PushCatalogPermanent(g, me.ID, "Pokey, the Scallywagg", "Legendary Creature — Brushwagg Pirate", s1007Pokey, false)
+	roll := func(who uuid.UUID, sides, n int) {
+		s1007Rolls = nil
+		g.WithWriteLock(func() {
+			if err := g.RollDiceThenForEffect(game.DiceRoll{Player: who, Sides: sides, N: n, Then: game.KeyedTail{Ref: s1007RollsTail, Player: who}}); err != nil {
+				t.Fatalf("roll: %v", err)
+			}
+		})
+	}
+	roll(me.ID, 6, 1)
+	if q := s1007Prompt(g, "dice/pokey-flip"); q != nil || len(s1007Rolls) != 1 {
+		t.Fatalf("asked about a d6: %+v", q)
+	}
+	roll(them.ID, 20, 1)
+	if q := s1007Prompt(g, "dice/pokey-flip"); q != nil || len(s1007Rolls) != 1 {
+		t.Fatalf("asked about an opponent's d20: %+v", q)
+	}
+	from := len(g.Events)
+	roll(me.ID, 20, 2)
+	q := s1007Prompt(g, "dice/pokey-flip")
+	if q == nil || q.Chooser != me.ID || len(q.PickOptions) != 3 {
+		t.Fatalf("prompt %+v, want 0, 1 or 2 of the d20s", q)
+	}
+	s1007Answer(t, g, q, 1)
+	flips := s1007Events(g, from, game.EventFlipCoin)
+	rolls := s1007Events(g, from, game.EventRollDie)
+	if len(flips) != 1 || len(rolls) != 1 || len(s1007Rolls) != 2 {
+		t.Fatalf("flips %+v, rolls %+v, results %v: want one coin and one die", flips, rolls, s1007Rolls)
+	}
+	want := 1
+	if flips[0].Label == "heads" {
+		want = 20
+	}
+	if s1007Rolls[0] != want || s1007Rolls[1] != rolls[0].RollResult() {
+		t.Fatalf("results %v, want [%d %d]", s1007Rolls, want, rolls[0].RollResult())
 	}
 }

@@ -53,25 +53,20 @@ func init() {
 				Effect:  effects.DealDamageToTheTarget(3),
 			},
 			{
-				Label: "−7: Flip five coins. Take an extra turn after this one for each coin that comes up heads.",
-				Cost:  effects.LoyaltyCost(-7),
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					faces, err := g.FlipCoinsForEffect(game.RandomDraw{Player: item.Controller, Source: item.SourceCardID}, 5)
-					if err != nil {
-						return err
-					}
-					heads := 0
-					for _, h := range faces {
-						if h {
-							heads++
-						}
-					}
-					if heads == 0 {
-						return nil
-					}
-					return effects.TakeExtraTurn{N: heads}.Apply(effects.NewContext(g, item))
-				},
+				Label:  "−7: Flip five coins. Take an extra turn after this one for each coin that comes up heads.",
+				Cost:   effects.LoyaltyCost(-7),
+				Effect: effects.Do(effects.FlipCoins{Prefer: effects.HeadsWanted(5), Then: ralZarekFlipped}),
 			},
 		},
 	})
 }
+
+// ralZarekFlipped is the rest of the −7: an extra turn for each head. An
+// on-disk key (S10-07: the flip can wait for a reflip).
+var ralZarekFlipped = effects.CoinFacesTail("coin/ral-zarek-extra-turns", func(ctx *effects.Context, faces []bool, _ game.TailOutcome) error {
+	heads := effects.CountHeads(faces)
+	if heads == 0 {
+		return nil
+	}
+	return effects.TakeExtraTurn{N: heads}.Apply(ctx)
+})

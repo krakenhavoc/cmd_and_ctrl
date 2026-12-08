@@ -181,7 +181,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 			}
 			if c.DiceRoll != nil {
 				// #4307: a paused dice roll's keyed "then".
-				unknown = append(unknown, unknownKeyedTail(c.DiceRoll.Then)...)
+				unknown = append(unknown, unknownDiceRollPauseKeys(c.DiceRoll)...)
 			}
 			// #4253 slice 10b: and the tail it hands on.
 			unknown = append(unknown, unknownKeyedTail(c.PickTail)...)

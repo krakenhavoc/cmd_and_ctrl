@@ -97,18 +97,15 @@ func ralZarekFlipFive(g *game.Game, item *game.StackItem) error {
 	if len(ctx.LegalTargets()) == 0 {
 		return nil
 	}
-	faces, err := g.FlipCoinsForEffect(game.RandomDraw{Player: item.Controller, Source: item.SourceCardID}, 5)
-	if err != nil {
-		return err
-	}
-	heads := 0
-	for _, h := range faces {
-		if h {
-			heads++
-		}
-	}
+	return FlipCoins{Prefer: HeadsWanted(5), Then: ralZarekGuestLecturerFlipped}.Apply(ctx)
+}
+
+// ralZarekGuestLecturerFlipped has the target opponent skip a turn for each
+// head. An on-disk key (S10-07: the flip can wait for a reflip).
+var ralZarekGuestLecturerFlipped = CoinFacesTail("coin/ral-zarek-guest-lecturer-skips", func(ctx *Context, faces []bool, _ game.TailOutcome) error {
+	heads := CountHeads(faces)
 	if heads == 0 {
 		return nil
 	}
 	return TargetPlayerSkipsNextTurns{N: heads}.Apply(ctx)
-}
+})

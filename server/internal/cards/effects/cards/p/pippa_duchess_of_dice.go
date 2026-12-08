@@ -31,7 +31,7 @@ func init() {
 		Caveats:         []string{"\"Reroll any die\" rerolls one die while that roll's result can still be changed, and a Die token keeps the size it was made with."},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}, {T}: Roll a six-sided die. It becomes a green Die creature token with power and toughness each equal to its result.",
-			Purpose: game.Purpose{Tokens: 1},
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.TapCost()),
 			Effect:  effects.Do(effects.RollDice{Sides: 6, N: 1, Then: pippaRolled}),
 		}},
