@@ -898,6 +898,8 @@ var playerFields = plan(
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
 	"StartingLife", carried, "",
+	// S10-02: the Convincing General's two equivalent creature types.
+	"TypeEquivalences", carried, "",
 	"Life", carried, "",
 	"Poison", carried, "",
 	"Energy", carried, "",

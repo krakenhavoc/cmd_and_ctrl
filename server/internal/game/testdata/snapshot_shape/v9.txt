@@ -129074,6 +129074,11 @@ seats[].triggerOrderMemory{}.rows	array
 seats[].triggerOrderMemory{}.rows[]	string
 seats[].triggerOrderMemory{}.used	number:int
 seats[].turnsBegun	number:int
+seats[].typeEquivalences	array
+seats[].typeEquivalences[]	object
+seats[].typeEquivalences[].a	string
+seats[].typeEquivalences[].b	string
+seats[].typeEquivalences[].source	custom(uuid.UUID)
 seats[].undosRemaining	number:int
 seats[].untappedLandsAsTurnBegan	number:int
 seats[].untappedLandsAsTurnBeganSeq	number:int

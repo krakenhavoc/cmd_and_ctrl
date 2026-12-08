@@ -488,6 +488,11 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	if g.askVanguardStartChoicesLocked() {
 		asked = true
 	}
+	// S10-02: and a commander's "as the game begins, choose two creature
+	// types" (The Convincing General, type_equivalence.go).
+	if g.askCommanderTypeEquivalencesLocked() {
+		asked = true
+	}
 	if placed || asked || opening || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
