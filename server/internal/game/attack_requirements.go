@@ -342,7 +342,13 @@ func (g *Game) attackRequirementsOfLocked(c *Card, assign map[uuid.UUID]uuid.UUI
 		return nil
 	}
 	var out []AttackRequirement
+	// The Kami Knight (S10-14): goad effects do nothing to a creature
+	// that can't be goaded, the marker and a continuous goad alike.
+	noGoad := goadsSuppressed(c)
 	for _, r := range c.Effective().AttackRequirements {
+		if noGoad && r.GoadedBy != uuid.Nil {
+			continue
+		}
 		if r.AfterTurn > 0 && g.Turn.Seq <= r.AfterTurn {
 			continue
 		}
@@ -358,6 +364,9 @@ func (g *Game) attackRequirementsOfLocked(c *Card, assign map[uuid.UUID]uuid.UUI
 		out = append(out, r)
 	}
 	for _, gd := range c.Goads {
+		if noGoad {
+			break
+		}
 		out = append(out,
 			AttackRequirement{GoadedBy: gd.By},
 			AttackRequirement{GoadedBy: gd.By, OtherThan: gd.By},

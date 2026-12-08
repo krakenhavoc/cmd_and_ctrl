@@ -61,3 +61,14 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
+answer Q27 (a)). As above, every card built under one of them names its
+reading in a one-sentence caveat, and the text of each reading is the
+planner's, word for word from `s82/GAP10PLAN.md` on `work/s82-cards`.
+
+### The Kami Knight
+
+"Bonuses conferred by equipment" are the parts of an attached Equipment's equipped-creature effects that raise power or toughness or grant a keyword or an ability; restrictions and penalties are not bonuses. "Can't be goaded": goad effects do nothing to those creatures.
