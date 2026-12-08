@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "3006d992-2714-4264-a4c3-953b67dc7347",
 		Name:         "Galestrike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 		OnResolve:    effects.BounceTargetThenDrawACard,
 	})

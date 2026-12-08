@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "2ebe4c68-87eb-474d-a4c4-0468835b4900",
 		Name:         "Shocking Grasp",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

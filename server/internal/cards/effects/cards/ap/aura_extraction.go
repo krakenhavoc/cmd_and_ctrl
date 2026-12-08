@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "84100106-1f97-4859-aadd-a35796ee000f",
 		Name:         "Aura Extraction",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve:    effects.PutTargetOnTopOfOwnersLibrary,

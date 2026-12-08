@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d9c29e6e-5949-4599-bf74-b9539e753f76",
 		Name:         "Bounce Off",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or Vehicle", effects.Or(effects.Creature(), effects.HasSubtype("Vehicle"))),
 		OnResolve:    effects.BounceTheTarget,

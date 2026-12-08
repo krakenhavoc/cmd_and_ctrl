@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b1f2b26c-91b2-4f3c-9f48-6429ec3fde48",
 		Name:         "Repeal",
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent with mana value X", effects.Nonland()).WithManaValueEqualsX(),
 		OnResolve:    effects.BounceTheTargetThenDraw,

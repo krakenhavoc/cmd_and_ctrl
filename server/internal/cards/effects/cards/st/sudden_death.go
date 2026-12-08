@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a3475ca6-d88e-4855-a554-1338624d1635",
 		Name:            "Sudden Death",
-		Purpose:         effects.ForTargets(effects.HarmUntilEOT(0, -4, -4)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, -4)), game.AnswerRemove),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Targets:         effects.TargetCreature("target creature"),

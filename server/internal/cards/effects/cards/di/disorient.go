@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,7 +21,7 @@ func init() {
 		Name:         "Disorient",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -7, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -7, 0)), game.AnswerRemove),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-7, 0, "Disorient — -7/-0 until end of turn"),
 	})
 }

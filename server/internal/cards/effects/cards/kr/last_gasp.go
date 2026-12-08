@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a82c3860-4dd6-4ffd-aa8f-ab8df687db6c",
 		Name:         "Last Gasp",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

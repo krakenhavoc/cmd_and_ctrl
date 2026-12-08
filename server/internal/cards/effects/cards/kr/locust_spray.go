@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f9dce026-2653-4793-b949-357b08a936ea",
 		Name:         "Locust Spray",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

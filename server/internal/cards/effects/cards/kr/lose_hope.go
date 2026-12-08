@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4f6dbd90-f7fe-4adf-a00f-27573c0bd5c4",
 		Name:         "Lose Hope",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.Purpose{Scry: 2}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.Purpose{Scry: 2}), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.Dn5B2BoostTheTargetThenScry2(-1, -1, "Lose Hope — -1/-1 until end of turn"),

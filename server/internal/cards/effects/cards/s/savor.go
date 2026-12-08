@@ -23,7 +23,7 @@ func init() {
 		Name:         "Savor",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -2, -2))},
+		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -2, -2)), Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

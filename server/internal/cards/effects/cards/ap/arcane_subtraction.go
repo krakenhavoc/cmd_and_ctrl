@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4b5806fa-430f-4b78-b874-63d01a8a9de5",
 		Name:         "Arcane Subtraction",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)), game.Purpose{Learn: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)), game.Purpose{Learn: 1}), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

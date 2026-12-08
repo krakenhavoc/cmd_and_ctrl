@@ -21,7 +21,7 @@ func init() {
 		OracleID: "80c7b1b4-4e37-4aef-9432-d629d71b7045",
 		Name:     "Suffocating Fumes",
 		// ADR 0126 §6: the -1/-1 on your opponents' creatures removes the x/1s among them.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}}, game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(effects.BoostUntilEOT{
 			Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -1, Toughness: -1,

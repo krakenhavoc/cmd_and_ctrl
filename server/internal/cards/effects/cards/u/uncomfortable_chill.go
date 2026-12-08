@@ -15,7 +15,7 @@ func init() {
 		OracleID:     "d6596336-8177-4475-95b9-a21858563276",
 		Name:         "Uncomfortable Chill",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(
 			effects.BoostUntilEOT{
 				Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -2,

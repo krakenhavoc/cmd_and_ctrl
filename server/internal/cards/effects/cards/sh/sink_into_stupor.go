@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bcc6eece-75ea-494c-b33a-d4477d504e0b",
 		Name:         "Sink into Stupor",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpellOrPermanent("target spell or nonland permanent an opponent controls",
 			effects.OpponentControls(), effects.And(effects.Nonland(), effects.OpponentControls())),

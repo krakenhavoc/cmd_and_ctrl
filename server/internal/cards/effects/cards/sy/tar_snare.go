@@ -1,6 +1,8 @@
 package cardssy
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,7 +18,7 @@ func init() {
 		OracleID:     "3621bd8c-c883-462f-ad56-c01deecb2720",
 		Name:         "Tar Snare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, -2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -2)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-3, -2, "Tar Snare — -3/-2"),
 	})

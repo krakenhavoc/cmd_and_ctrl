@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "571cb4b6-b4e5-40a2-a970-42c1ab65c8a9",
 		Name:         "Overkill",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, -9999)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, -9999)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		Name:         "Constricting Tendrils",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, 0)), game.AnswerRemove),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-3, 0, "Constricting Tendrils — -3/-0 until end of turn"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 	})

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "84469042-d48d-409f-a2c9-047058f13bc5",
 		Name:         "Bewildering Blizzard",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 3},
 			effects.BoostUntilEOT{

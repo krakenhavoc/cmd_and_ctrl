@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1489551f-5714-471b-a0e6-f40bc3085afc",
 		Name:         "Moment of Craving",
-		Purpose:      game.Purpose{LifeGain: 2, Targets: game.ForTargets(effects.HarmUntilEOT(0, -2, -2))},
+		Purpose:      game.Purpose{LifeGain: 2, Targets: game.ForTargets(effects.HarmUntilEOT(0, -2, -2)), Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

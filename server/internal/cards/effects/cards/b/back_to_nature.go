@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "b8d8ece6-397e-4bc9-b86c-7caa1d675d0f",
 		Name:         "Back to Nature",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.Enchantment()}.Apply(ctx)
 		},
