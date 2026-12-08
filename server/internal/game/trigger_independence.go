@@ -63,6 +63,10 @@ const (
 	FootprintSurveil FootprintKind = "surveil"
 	// FootprintEnergy: the controller gets N energy counters.
 	FootprintEnergy FootprintKind = "energy"
+	// FootprintPlayerCounter: the controller gets N counters of the kind
+	// in Counter, a player counter with no rule of its own (S9-06: acorn
+	// counters, "you get {A}").
+	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
 	// FootprintInvestigate: the controller investigates N times
@@ -1270,7 +1274,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// no EventMill since #2809; the conformance test (#3013) holds
 		// the declaration to what the step really emits.
 		a.emit(EventSurveil, EventZoneMove)
-	case FootprintEnergy:
+	case FootprintEnergy, FootprintPlayerCounter:
 		a.emit(EventPlayerCounterPlaced)
 	case FootprintCreateToken, FootprintInvestigate:
 		if !tokenTemplateInert(s.TokenKey, s.TokenManual) {

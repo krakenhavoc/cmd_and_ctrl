@@ -488,6 +488,12 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.EnergyX {
 			out.EnergyX = true
 		}
+		// S9-06: and the player-counter component ("Pay X {A}"); dropped,
+		// the pump would be free.
+		if c.PlayerCounter != nil {
+			pc := *c.PlayerCounter
+			out.PlayerCounter = &pc
+		}
 		// #2028: and the return-this component. A composed "{1}{G},
 		// {T}, Return Shigeki to its owner's hand" that dropped it would
 		// dig for a land every turn and keep the creature — stronger
