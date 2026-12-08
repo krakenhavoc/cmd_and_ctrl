@@ -420,6 +420,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #5612: Plagiarize's draws-go-to-its-controller replacement, read
 		// by no layer. Its cases are in scoped_draws_to_controller_test.go.
 		ModDrawsGoToController: true,
+		// S10-18: Syr Acha's turn-long draw doubling, read by no layer. Its
+		// cases are in scoped_draws_doubled_test.go and cards/effects.
+		ModDrawsDoubled: true,
 		// S82: Mangara's Tome's next-draw replacement from its linked
 		// pile, read by no layer. Its cases are in draw_modified_test.go
 		// and cards/effects.

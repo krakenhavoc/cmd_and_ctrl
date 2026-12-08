@@ -3952,6 +3952,7 @@ option option-pick/town-razer-tyrant-sacrifice-or-damage
 option option-pick/toymakers-trap-guesser
 option option-pick/tresserhorns-lord-returned-choice
 option option-pick/triarch-stalker-opponent
+option option-pick/trigger-happy-ability
 option option-pick/trigger-opponent-chooser
 option option-pick/truth-or-tale-chooser
 option option-pick/turnabout-type-and-direction

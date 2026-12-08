@@ -99,17 +99,15 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### The Kami Knight
 
 "Bonuses conferred by equipment" are the parts of an attached Equipment's equipped-creature effects that raise power or toughness or grant a keyword or an ability; restrictions and penalties are not bonuses. "Can't be goaded": goad effects do nothing to those creatures.
-# Q27 (S82 GAP10)
 
-The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
-answer Q27 (a)), on the same terms as Q23 above. Each card built under one of
-them names its reading in a one-sentence caveat. The text of each reading is
-the planner's, word for word from `s82/GAP10PLAN.md` on `work/s82-cards`.
-
-## Standard Procedure
+### Standard Procedure
 
 "Becomes that card until end of turn" lasts while it is cast: it is cast as the chosen card (its mana cost, text and types) and stays that card on the stack until end of turn or until it leaves the stack. "Currently legal in Standard" is Scryfall's `legalities.standard` at the catalog's last refresh.
 
-## Niv-Mizzet's Diary
+### Niv-Mizzet's Diary
 
 "Niv-Mizzet, Firemind" means Niv-Mizzet, the Firemind (no card has the printed name; the Firemind is a catalog card). "It can't cause you to take extra turns": the copy's extra-turn effects give you no extra turn.
+
+### Trigger Happy
+
+The chosen triggered ability goes on the stack under your control as though its trigger event had happened with no event objects: words that refer to the event ("that creature", "that player", "that much") refer to nothing and count as 0, and an intervening "if" is checked as usual. Delayed and reflexive triggers can't be chosen.

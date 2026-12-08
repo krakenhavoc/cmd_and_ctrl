@@ -1467,6 +1467,7 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNextDrawFromLinkedPile: {reader: readerReplacement},
 	// #5612: Plagiarize's draws this turn go to its controller.
 	ModDrawsGoToController: {reader: readerReplacement},
+	ModDrawsDoubled:        {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
