@@ -8821,9 +8821,22 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// hand, not a fork.
 	card, srcZone := g.findCardAndZoneLocked(cardID)
 	if card == nil {
+		// S10-06, CR 311.4 / CR 605.1a: a face-up plane's mana ability
+		// (The Food Court). The planar zones are outside the card index;
+		// the plane is found the way the CR 602 path finds it.
+		card, srcZone = g.planarActivationSourceLocked(cardID)
+	}
+	if card == nil {
 		return ErrCardNotFound
 	}
-	if srcZone == ZoneBattlefield {
+	if IsFaceUpPlanarActivationSource(*card, srcZone) {
+		// CR 901.6: only the planar controller, stamped on the card as
+		// its Controller, may activate a plane's abilities. A plane is
+		// not a permanent (CR 311.2), so Arrest and its kin say nothing.
+		if card.Controller != playerID {
+			return ErrCardCallerMismatch
+		}
+	} else if srcZone == ZoneBattlefield {
 		// ADR 0106 §1 amendment 2026-10-16 (#1864): the cheap refusal
 		// for a non-controller, unless some row says "Any player may
 		// activate this ability" (Mana Cache). The row actually named is

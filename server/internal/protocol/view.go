@@ -16771,6 +16771,12 @@ func stampPlanarAbilities(g *game.Game, face []CardView) {
 				continue
 			}
 			face[i].stampZoneAbilitiesFor(controller, viewOfActivatedAbilities(g, src, controller, game.ZoneCommand, restricted))
+			// S10-06: and its mana abilities (CR 605.1a, The Food Court),
+			// on the carrier a graveyard card's mana rows ride (#5896).
+			mana := viewOfManaAbilitiesFromZone(&src, game.ZoneCommand)
+			stampManaSacrificeOptions(g, &src, controller, mana)
+			stampManaConditions(g, &src, controller, mana, restricted)
+			face[i].stampZoneManaAbilitiesFor(controller, mana)
 		}
 	}
 }

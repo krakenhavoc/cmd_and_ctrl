@@ -1249,6 +1249,13 @@ func checkManaAbilityZones(card string, i int, ma ManaAbility) {
 		panic(fmt.Sprintf("effects.Register: %q mana ability %d declares an exile-this cost but names no zone it functions from — set Zones (the hand for ExileFromHandForMana, the battlefield for \"{T}, Exile this artifact\")",
 			card, i))
 	}
+	// S10-06: a face-up plane's mana ability (The Food Court's
+	// "Sacrifice three Foods") functions from the command zone and pays
+	// with OTHER permanents; it is no free source, and a plane cannot
+	// exile itself as a cost.
+	if offBattlefield && !ma.Cost.ExileSelf && slices.Equal(ma.Zones, []game.ZoneKind{game.ZoneCommand}) && ma.Cost.SacrificeOther != nil {
+		return
+	}
 	if offBattlefield && !ma.Cost.ExileSelf {
 		panic(fmt.Sprintf("effects.Register: %q mana ability %d functions off the battlefield but exiles nothing — a mana ability with no cost is a free repeatable source; build it with ExileFromHandForMana",
 			card, i))

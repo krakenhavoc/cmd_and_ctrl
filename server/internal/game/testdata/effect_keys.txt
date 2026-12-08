@@ -1125,6 +1125,7 @@ choose choose-cards/chief-montgomery-scott-put
 choose choose-cards/choco-seeker-of-paradise-take
 choose choose-cards/chomping-mastasaur-discard-then-seek
 choose choose-cards/chrome-courier-take
+choose choose-cards/circus-of-the-sun-return
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
 choose choose-cards/claire-dloon-token-from-graveyard-or-hand
@@ -2884,6 +2885,7 @@ confirm confirm/emet-selch-unsundered-transform
 confirm confirm/end-the-turn
 confirm confirm/endling-pump
 confirm confirm/entrust-the-spark-sacrifice
+confirm confirm/event-horizon-return-creature
 confirm confirm/exiled-creature-battlefield-or-hand
 confirm confirm/expedited-inheritance-exile
 confirm confirm/expel-from-orazca-top-or-hand
@@ -7296,6 +7298,7 @@ tail then/chaos-warp-shuffle-reveal
 tail then/cheering-fanatic-named
 tail then/choose-your-demise-hand-and-bottom
 tail then/cindervines-damage
+tail then/circus-of-the-sun-draw
 tail then/clash-me-outside-cast
 tail then/clash-me-outside-omenpath
 tail then/clone-saga-named
@@ -7451,6 +7454,7 @@ tail then/intrude-on-the-mind-take
 tail then/iron-man-titan-of-innovation-sacrificed
 tail then/izoni-center-of-the-web-draw-two-gain-two
 tail then/jaces-mindseeker-cast
+tail then/jaces-zendikar-add-drained-mana
 tail then/jaliras-show-destroyed
 tail then/jeskai-infiltrator-exiled
 tail then/jinx-delayed-draw

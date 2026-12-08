@@ -167,6 +167,24 @@ func (g *Game) manaPoolRulesLocked(p *Player, endOfTurn bool) manaPoolRules {
 			}
 		}
 	}
+	// S10-06: and the face-up planar cards, whose static abilities function
+	// from the command zone (CR 901.7) under the planar controller (CR
+	// 901.6): Jace's Zendikar's "A player losing unspent mana causes that
+	// player to lose that much life."
+	if CatalogManaPool != nil && g.Planechase != nil && g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			c := &g.PlanarFaceUp.Cards[i]
+			key := catalogAbilityKeyOf(c)
+			if key == "" {
+				continue
+			}
+			for _, s := range CatalogManaPool(key) {
+				if s.reaches(c.Controller, p.ID) && s.When.Active(*c) {
+					add(s)
+				}
+			}
+		}
+	}
 	for _, s := range p.Statics {
 		if len(s.KeepManaColors) == 0 || g.durationExpiredLocked(s.Duration, endOfTurn) {
 			continue

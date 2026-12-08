@@ -75,3 +75,11 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### Barce, Friend Finder
 
 "It replaces one of your commanders": the dead creature goes to your command zone and becomes your commander even if another player owns it (ownership does not change). The replaced commander stops being a commander; if it is in the command zone it goes to its owner's graveyard. Commander tax and commander damage are counted per commander, so the new one starts at zero.
+
+### Circus of the Sun
+
+"Whenever one or more creatures you control with flying deal combat damage to a player, you may return it to your hand": "it" is each such creature. For each, you may return it; if you do, you draw cards equal to its power. The Performer tokens are S9-01 rows.
+
+### Event Horizon
+
+"Nonbasic lands are Wastes": each nonbasic land loses its land types and abilities, is named Wastes and has "{T}: Add {C}". It does not become basic.

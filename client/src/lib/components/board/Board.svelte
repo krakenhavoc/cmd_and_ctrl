@@ -4997,6 +4997,9 @@
         {view}
         hasPriority={viewerID === prioritySeatID}
         onActivateAbility={isSpectator ? undefined : handleActivateAbility}
+        onActivateManaAbility={isSpectator
+          ? undefined
+          : (card, index) => handleMenuActivate(card, { kind: "mana", index })}
       />
     </div>
   {/if}
