@@ -931,6 +931,7 @@ choose any-player-each/cleansing-destroy
 choose any-player-each/killing-wave-sacrifice
 choose avatar-b30/azula-experience-after-discard
 choose avatar-b30/jet-rebel-leader-put-attacking
+choose cast-as/free-cast-undo
 choose chains-of-mephistopheles/discarded
 choose choose-cards/abandon-attachments-draw
 choose choose-cards/abdel-adrian-exile
@@ -5422,6 +5423,7 @@ tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life
 tail cartographers-hawk/search-for-a-plains
 tail cast-as/chosen
+tail cast-as/free-cast
 tail cauldron-dance/entered
 tail cease/gain-and-draw
 tail cemetery-desecrator/exiled
@@ -6123,6 +6125,7 @@ tail if-it-went/spaghetti-junction-atlantakul
 tail ilharg-the-raze-boar/return-at-end-step
 tail illuna-apex-of-wishes/after-exile
 tail illusion/color-chosen
+tail imaginary-friends/after-exile
 tail immortal-obligation/duty-rules
 tail improvisation-capstone/after-mill
 tail impulse-exile/offer-free-casts
