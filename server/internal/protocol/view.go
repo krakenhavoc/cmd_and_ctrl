@@ -4789,6 +4789,14 @@ type CardView struct {
 	// when it leaves. Absent on every other card.
 	MergedFrom []CardFaceView `json:"merged_from,omitempty"`
 
+	// Underneath is the pile of cards underneath this object (S82 seam
+	// S10-12, ADR 0235), bottom first: Mountain Mover's Mountains, the
+	// artifact Weaponized Scrap covers. They are in no zone; the hover
+	// panel lists them, and they go wherever this card goes. Public, as
+	// they were put there. Absent on every other card and on a face-down
+	// object.
+	Underneath []CardFaceView `json:"underneath,omitempty"`
+
 	// Combined marks a COMBINED creature (S8-18): several cards combined
 	// into one (Monster Mash-Up, The Meld Hound), a copy of several
 	// creatures at once (It Came from Planet Glurg), or a host an augment
@@ -14349,6 +14357,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.MeldedFrom = nil
 	out.MeldsInto = nil
 	out.MergedFrom = nil
+	out.Underneath = nil
 	out.Combined = false
 	// #95: everything below is read off the card's own text or type
 	// line — the catalog entry, its abilities, its target prompt — and
@@ -14810,6 +14819,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Faces:      viewOfFaces(c),
 		MeldedFrom: viewOfMeldedFrom(c),
 		MergedFrom: viewOfMergedFrom(c),
+		Underneath: viewOfUnderneath(c),
 		Combined:   game.IsCombinedPtr(c),
 		MeldsInto:  viewOfMeldsInto(c),
 		ActiveFace: c.ActiveFace,
@@ -16404,6 +16414,29 @@ func viewOfMeldedFrom(c *game.Card) []CardFaceView {
 	}
 	out := make([]CardFaceView, 0, len(c.MeldedFrom))
 	for _, part := range c.MeldedFrom {
+		v := CardFaceView{
+			Name:      part.Name,
+			TypeLine:  part.TypeLine,
+			ManaCost:  part.ManaCost,
+			Power:     part.Power,
+			Toughness: part.Toughness,
+		}
+		if part.ScryfallID != "" {
+			v.Image = fmt.Sprintf("/cards/%s/image", part.ScryfallID)
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+// viewOfUnderneath projects the cards underneath an object, bottom first
+// (S82 seam S10-12, ADR 0235). nil for an object with none.
+func viewOfUnderneath(c *game.Card) []CardFaceView {
+	if len(c.Underneath) == 0 {
+		return nil
+	}
+	out := make([]CardFaceView, 0, len(c.Underneath))
+	for _, part := range c.Underneath {
 		v := CardFaceView{
 			Name:      part.Name,
 			TypeLine:  part.TypeLine,

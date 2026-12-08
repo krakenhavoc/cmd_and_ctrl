@@ -789,6 +789,18 @@ type Card struct {
 	// it leaves the battlefield (CR 730.3).
 	MergedFrom []Card
 
+	// Underneath is the pile of cards underneath this object (S82 GAP10
+	// seam S10-12, ADR 0235): Mountain Mover's "put a Mountain card from
+	// outside the game underneath it", the artifact Weaponized Scrap's
+	// upgrade covers. The cards are in no zone (CR 400.1 names none for
+	// them): nothing reads them as cards in a zone, no rule sees them, and
+	// nothing targets or counts them. The pile goes wherever this card goes
+	// ("Anywhere this card goes, cards underneath it also go"): MoveCard
+	// leaves it on the card. Only an effect that says so takes it off
+	// (TakeUnderneathForEffect, PutUnderneathOntoBattlefieldForEffect).
+	// Bottom of the pile first. Empty on every other object.
+	Underneath []Card
+
 	// MeldSplitFrom is, on the card that carried a melded permanent's
 	// identity as it left the battlefield, the OTHER card that permanent
 	// became (CR 712.21c): "if an effect can find the new object that a

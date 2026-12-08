@@ -6454,6 +6454,11 @@ export interface CardView extends CastSurfaceView {
   // of, and what its owner gets back when it leaves. Absent on every
   // other card.
   merged_from?: CardFaceView[];
+  // S82 seam S10-12 (ADR 0235): the cards underneath this object, bottom
+  // first — Mountain Mover's Mountains, the artifact Weaponized Scrap
+  // covers. They are in no zone and go wherever this card goes. Absent on
+  // every other card and on a face-down object.
+  underneath?: CardFaceView[];
   // S8-18: a COMBINED creature — several cards combined into one, a copy
   // of several creatures at once, or an augmented host. Its merged_from,
   // when present, are the cards it is made of. Absent on every other card.

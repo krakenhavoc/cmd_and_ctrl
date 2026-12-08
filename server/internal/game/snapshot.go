@@ -1642,6 +1642,11 @@ type cardSnapshot struct {
 	// MergedFrom is Card.MergedFrom: a mutated permanent's components,
 	// topmost first (ADR 0223).
 	MergedFrom []cardSnapshot `json:"mergedFrom,omitempty"`
+	// Underneath is Card.Underneath: the cards underneath the object, in
+	// no zone (S82 seam S10-12, ADR 0235). Carried: they are cards their
+	// owners will get back. Additive within the schema; an older file has
+	// no key and reads as an empty pile.
+	Underneath []cardSnapshot `json:"underneath,omitempty"`
 	// MeldSplitFrom is CR 712.21c's link from the card that carried a
 	// melded permanent out of play to the other card it became, carried
 	// because a delayed "return it" can outlive a restore. ADR 0145.
@@ -3820,6 +3825,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 	for i := range c.MergedFrom {
 		out.MergedFrom = append(out.MergedFrom, snapshotCard(c.MergedFrom[i], cen))
 	}
+	for i := range c.Underneath {
+		out.Underneath = append(out.Underneath, snapshotCard(c.Underneath[i], cen))
+	}
 	return out
 }
 
@@ -5151,6 +5159,9 @@ func restoreCard(c *cardSnapshot) Card {
 	}
 	for i := range c.MergedFrom {
 		out.MergedFrom = append(out.MergedFrom, restoreCard(&c.MergedFrom[i]))
+	}
+	for i := range c.Underneath {
+		out.Underneath = append(out.Underneath, restoreCard(&c.Underneath[i]))
 	}
 	return out
 }
