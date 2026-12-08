@@ -1752,6 +1752,7 @@ choose choose-cards/moorland-rescuer-total-power-99
 choose choose-cards/moorland-rescuer-total-power-unbounded
 choose choose-cards/mordor-on-the-march-exile
 choose choose-cards/mount-doom-keep
+choose choose-cards/mountain-mover-underneath
 choose choose-cards/msc-m1-romantic-rendezvous-draw
 choose choose-cards/mudslide-untap
 choose choose-cards/mulligan-bottom
@@ -7935,6 +7936,7 @@ tail ultimecia/transform
 tail ultra-magnus-tactician/convert-at-end-of-combat
 tail under-the-skin/offer-return
 tail undercity-throne-of-the-dead-three/hexproof-then-shuffle
+tail underneath/onto-battlefield-next
 tail underrealm-lich/taken
 tail underworld-cerberus/after-exile
 tail undying-flames/damage
