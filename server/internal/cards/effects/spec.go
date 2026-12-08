@@ -1236,6 +1236,15 @@ type Spec struct {
 	// the battlefield any other way costs nothing. Additive.
 	LandPlayPaysManaCost bool
 
+	// LandCommander is "<this land> can be your commander" printed on a
+	// land (The Magical City, New; S82 GAP9, owner answer Q24 a). The deck
+	// checker reads the clause from the Oracle text; in the game, the land
+	// as a commander may be played from the command zone as the turn's land
+	// play, paying its commander tax in generic mana (CR 903.8's {2} per
+	// previous cast or play from there), and it returns to the command zone
+	// as any commander does. Additive.
+	LandCommander bool
+
 	// CastWhileSearchingLibrary is "While you're searching your library, you
 	// may cast this card from your library." (Panglacial Wurm, CR 701.23a,
 	// 608.2g, #6216): while its owner has an open search of their own library
@@ -2414,6 +2423,20 @@ type Spec struct {
 	// reach the harvester. See emblem.go and ADR 0064.
 	Emblem *EmblemSpec
 
+	// MoreEmblems are the further emblems this card's abilities create,
+	// for the rare card with more than one (Kaya, Ghost Haunter's −1 and
+	// −2, S82 S9-20). The i-th is filed under game.EmblemVariantKey(OracleID,
+	// i+2) and made by CreateEmblem{Variant: i+2}. Needs Emblem. Nil for
+	// every other card.
+	MoreEmblems []EmblemSpec
+
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): every mana
+	// value read of the card in a graveyard (a collect evidence total, a
+	// "mana value N or less" predicate) sees N. A graveyard is always its
+	// owner's (CR 404.2). Zero for every other card.
+	GraveyardManaValue int
+
 	// Grants are the ability bundles this card's COPY effect can give
 	// the copy — "except … it has '<ability>'" (CR 707.9a). Nil for
 	// every card that grants none, which is nearly all of them.
@@ -2454,6 +2477,14 @@ type Spec struct {
 	// for the next engineer: the engineering reason belongs in the
 	// file's doc comment, where there is room for it.
 	Caveats []string
+	// CaveatIsReading marks a CompletenessFull card whose one Caveats
+	// sentence states the owner-adopted reading the card is built under
+	// (docs/rulings/un-readings.md, S82 Q23 on #6479), not a clause the
+	// engine leaves out. Every printed clause happens; the sentence tells
+	// the player how text that admits two readings is read. Register
+	// accepts Caveats on a Full card only with this set, and then exactly
+	// one; the catalog publishes it on the card while it stays "full".
+	CaveatIsReading bool
 	// Battle is a battle's printed battle data — its defense and its
 	// subtype (CR 310). Nil for every card that is not a battle,
 	// which is nearly all of them.

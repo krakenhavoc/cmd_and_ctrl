@@ -247,6 +247,14 @@ func Register(spec Spec) {
 		CheckAltCostXBound(spec, ac)
 		checkAltCostExileX(spec, ac)
 		checkAltCostTapOthers(spec.Name, ac)
+		// S9-12: an offer's exile-a-permanent half rides the mandatory
+		// cost's one list, so the two may not both exile permanents.
+		if !ac.ExilePermanents.Empty() && spec.AdditionalCost != nil && !spec.AdditionalCost.ExilePermanents.Empty() {
+			panic(fmt.Sprintf("effects.Register: %q offer %q exiles a permanent beside a mandatory exile-a-permanent cost — one exile_permanent_ids list cannot pay both", spec.Name, ac.Key))
+		}
+		if ec := ac.ExilePermanents; !ec.Empty() && (ec.Count < 1 || ec.Label == "") {
+			panic(fmt.Sprintf("effects.Register: %q offer %q exiles permanents with no count or label — build it with EscapeExilingAPermanent", spec.Name, ac.Key))
+		}
 		checkAltCostExileAnyNumber(spec.Name, ac)
 		checkAltCostRemoveCounters(spec.Name, ac)
 		checkEmerge(spec.Name, ac)
@@ -668,7 +676,10 @@ func Register(spec Spec) {
 	if spec.Completeness == CompletenessCaveats && len(spec.Caveats) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CompletenessCaveats with no Caveats — say what the caveat is", spec.Name))
 	}
-	if spec.Completeness != CompletenessCaveats && len(spec.Caveats) > 0 {
+	if spec.CaveatIsReading && (spec.Completeness != CompletenessFull || len(spec.Caveats) != 1) {
+		panic(fmt.Sprintf("effects.Register: %q sets CaveatIsReading: it needs CompletenessFull and exactly one Caveats sentence naming the reading", spec.Name))
+	}
+	if spec.Completeness != CompletenessCaveats && len(spec.Caveats) > 0 && !spec.CaveatIsReading {
 		panic(fmt.Sprintf("effects.Register: %q lists Caveats but declares %s — use CompletenessCaveats", spec.Name, spec.Completeness))
 	}
 	for _, cv := range spec.Caveats {
@@ -881,6 +892,11 @@ func Register(spec Spec) {
 		}
 		// #4684: "Blight N" puts at least one counter; a negative N is a
 		// card-file mistake (zero is "no component").
+		// S9-12: "Blight X" is the X form of Blight, never beside it, and
+		// shares one announced X with no other X component.
+		if ab.Cost.BlightX && (ab.Cost.Blight != 0 || ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX) {
+			panic(fmt.Sprintf("effects.Register: %q activated ability %d declares Blight X beside Blight N or another X cost — one announced X cannot pay both", spec.Name, i))
+		}
 		if ab.Cost.Blight < 0 {
 			panic(fmt.Sprintf("effects.Register: %q ability %d blights %d — blight N is at least 1 (CR 701.68a)",
 				spec.Name, i, ab.Cost.Blight))
@@ -1162,6 +1178,12 @@ func Register(spec Spec) {
 	// (CR 114.4). See emblem.go and ADR 0064.
 	if spec.Emblem != nil {
 		FileDef(game.EmblemKey(spec.OracleID), buildEmblemDef(*spec.Emblem))
+	}
+	if len(spec.MoreEmblems) > 0 && spec.Emblem == nil {
+		panic("effects: " + spec.Name + " declares MoreEmblems without an Emblem")
+	}
+	for i, e := range spec.MoreEmblems {
+		FileDef(game.EmblemVariantKey(spec.OracleID, i+2), buildEmblemDef(e))
 	}
 	// #665 / CR 707.9a: a card whose copy effect GRANTS an ability
 	// files that ability's own def, under "grant:<key>". Same map,
@@ -2631,6 +2653,9 @@ func checkPawprints(name, owner string, ms *game.ModeSpec, spell bool) {
 		any = any || o.Pawprints != 0
 	}
 	if !any {
+		if ms.ExactTotal {
+			panic(fmt.Sprintf("effects.Register: %q declares an exact mode total with no weights on %s — build it with ChooseTotalExactly", name, owner))
+		}
 		return
 	}
 	if !spell {

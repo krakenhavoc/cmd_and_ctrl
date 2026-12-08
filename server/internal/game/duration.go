@@ -545,6 +545,12 @@ const (
 	// inserted: the enum's integer values are written into snapshot
 	// files.
 	WhilePinnedIsEnchanted
+	// WhilePinnedIsHaunted — "for as long as it remains haunted" (Kaya,
+	// Ghost Haunter's emblem, S82 S9-20): a card in exile haunts the pinned
+	// permanent as the object it is (IsHauntedForEffect, CR 702.55b). Once it
+	// is no longer haunted the effect is over for good (CR 611.2b).
+	// Appended, never inserted.
+	WhilePinnedIsHaunted
 
 	// WhilePinnedRemainsFaceDown — "for as long as it remains face down"
 	// (Roalesk, Prime Specimen, S9-21): the pinned permanent is on the
@@ -567,7 +573,7 @@ func (c DurationCondition) Known() bool { return c >= 0 && c < durationCondition
 // using it must name one.
 func (c DurationCondition) readsPin() bool {
 	return c == WhilePinnedHasCounter || c == WhilePinnedRemainsTapped || c == WhilePinnedPowerAtMostSource ||
-		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted || c == WhilePinnedRemainsFaceDown
+		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted || c == WhilePinnedIsHaunted || c == WhilePinnedRemainsFaceDown
 }
 
 // Known reports whether this binary can interpret the duration: its
@@ -1297,6 +1303,19 @@ func (g *Game) ForAsLongAsPinnedEnchantedDuration(object uuid.UUID) (Duration, b
 	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsEnchanted}, object), true
 }
 
+// ForAsLongAsPinnedHauntedDuration is "for as long as it remains haunted"
+// (Kaya, Ghost Haunter, S82 S9-20), pinned to `object` as the object it is
+// now. False when `object` is not on the battlefield or is not haunted: the
+// duration never starts (CR 611.2b).
+//
+// Caller must hold g.mu.
+func (g *Game) ForAsLongAsPinnedHauntedDuration(object uuid.UUID) (Duration, bool) {
+	if !g.IsHauntedForEffect(object) {
+		return Duration{}, false
+	}
+	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsHaunted}, object), true
+}
+
 // ForAsLongAsPinnedFaceDownDuration is "for as long as it remains face down"
 // (Roalesk, Prime Specimen, S9-21), pinned to `object` as the object it is
 // now (CR 400.7). Returns false when `object` is not on the battlefield face
@@ -1773,6 +1792,9 @@ func (g *Game) conditionHoldsLocked(d Duration, cond DurationCondition) bool {
 	case WhilePinnedIsEnchanted:
 		c, ok := g.pinnedOnBattlefieldLocked(d)
 		return ok && g.isEnchantedLocked(c.InstanceID)
+	case WhilePinnedIsHaunted:
+		c, ok := g.pinnedOnBattlefieldLocked(d)
+		return ok && g.IsHauntedForEffect(c.InstanceID)
 	case WhilePinnedRemainsFaceDown:
 		c, ok := g.pinnedOnBattlefieldLocked(d)
 		return ok && c.FaceDownKind != FaceDownNone

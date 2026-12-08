@@ -88,7 +88,30 @@ func (g *Game) stampBattleEntryLocked(cardID uuid.UUID, oracleID string) {
 		// planeswalker with no loyalty is taken by 704.5i. Inventing a
 		// number here would make battles unbeatable.
 	}
+	// S9-18: a Control Point ("Any opponent may attack this battle")
+	// chooses no protector. CR 310.12 defines no rule for its type, so it
+	// is CR 310.9a's battle with no battle type: only its controller can
+	// protect it, and by CR 310.9b every opponent may attack it. That is
+	// the battle with no protector (defendingPlayerForAttackLocked).
+	if IsControlPoint(card) {
+		return
+	}
 	g.queueChooseProtectorLocked(cardID, controller)
+}
+
+// BattleSubtypeControlPoint is the Unknown Event battle type "Control
+// Point" (Occupation of Kulrath, Occupation of Llanowar): "Any opponent
+// may attack this battle. When an opponent defeats this, exile it, then
+// put it onto the battlefield under that player's control." The first
+// sentence is stampBattleEntryLocked's; the second is each card's own
+// trigger, which reads the defeater off EventBattleDefeated.
+const BattleSubtypeControlPoint = "Control Point"
+
+// IsControlPoint reports whether c is a Control Point battle. The type
+// line's parser splits a subtype at its space, so the two words are
+// read as two subtypes.
+func IsControlPoint(c *Card) bool {
+	return c != nil && c.IsBattle() && hasSubtype(c, "Control") && hasSubtype(c, "Point")
 }
 
 // queueChooseProtectorLocked asks the battle's controller which
@@ -212,10 +235,62 @@ func (g *Game) emitBattleDefeatedLocked(battleID uuid.UUID) {
 		return
 	}
 	g.EmitEvent(Event{
-		Kind:   EventBattleDefeated,
-		Actor:  c.Controller,
-		Source: battleID,
-		Target: battleID,
-		CardID: battleID,
+		Kind:            EventBattleDefeated,
+		Actor:           c.Controller,
+		Source:          battleID,
+		Target:          battleID,
+		CardID:          battleID,
+		CauseController: g.battleDefeaterLocked(battleID),
 	})
+}
+
+// battleDefeaterLocked is the player who defeated a battle (S9-18,
+// Control Point's "when an opponent defeats this"): the one whose damage,
+// or whose effect, removed the last defense counter. The CR names no
+// defeating player, so it is read the plain way, off the log: the latest
+// damage dealt to the battle (its source's controller, the event's Actor)
+// or the latest removal of its defense counters that names who removed
+// them, whichever came last (a removal is read only when it left none).
+// Damage that removes counters is all one
+// player's in practice, since only the active player attacks. uuid.Nil
+// when neither is found (a counter removal that names nobody, such as a
+// rule's), and then no player defeated it.
+//
+// Caller must hold g.mu.
+func (g *Game) battleDefeaterLocked(battleID uuid.UUID) uuid.UUID {
+	for i := len(g.Events) - 1; i >= 0; i-- {
+		ev := &g.Events[i]
+		switch {
+		case ev.Kind == EventETB && ev.CardID == battleID:
+			// Nothing before its entry is about this object (CR 400.7).
+			return uuid.Nil
+		case ev.Target != battleID:
+		case ev.Kind == EventDealDamage && ev.Amount > 0:
+			if ev.Actor != uuid.Nil {
+				return ev.Actor
+			}
+			// An effect's damage names no Actor: its source's controller,
+			// last known if it has left the battlefield.
+			if src, ok := g.LookupCardForEffect(ev.Source); ok {
+				if src.Controller != uuid.Nil {
+					return src.Controller
+				}
+				return src.Owner
+			}
+			return uuid.Nil
+		case ev.Kind == EventCounterPlaced && ev.Label == CounterDefense && ev.Amount <= 0 && ev.Actor != uuid.Nil:
+			// Amount is the count after: this removal took the last one.
+			return ev.Actor
+		}
+	}
+	return uuid.Nil
+}
+
+// BattleDefeaterOf is the player who defeated the battle of an
+// EventBattleDefeated (battleDefeaterLocked), or uuid.Nil.
+func BattleDefeaterOf(ev Event) uuid.UUID {
+	if ev.Kind != EventBattleDefeated {
+		return uuid.Nil
+	}
+	return ev.CauseController
 }

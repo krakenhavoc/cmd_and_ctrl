@@ -290,6 +290,19 @@ type AlternativeCost struct {
 	// variable sacrifice that the announce path could price.
 	Sacrifice *TargetSpec
 
+	// ExilePermanents is a second, battlefield component of an offer
+	// whose card component is elsewhere (S9-12): Lunar Hatchling's
+	// "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards
+	// from your graveyard". The mandatory additional cost's clause and
+	// list (#3402): the caster names the permanents on
+	// CastSpellParams.ExilePermanentIDs, the claimed offer joins the
+	// cast's payment plan (altCostPlanPayments), so the one validator and
+	// the one payer see it, and AlternativeCostPayableLocked withholds
+	// the offer while nothing could pay it (CR 118.3). Data, no func.
+	// effects.Register allows it only on an offer that is not beside a
+	// mandatory exile-a-permanent cost (one list cannot pay two).
+	ExilePermanents *ExilePermanentsCost
+
 	// ReducedBySacrificedManaValue is emerge's "its total cost is reduced
 	// by an amount of generic mana equal to the sacrificed creature's
 	// mana value" (CR 702.119a, ADR 0135 §4, #2416). Only beside a
@@ -1295,6 +1308,10 @@ func (g *Game) AlternativeCostPayableLocked(playerID, castID uuid.UUID, alt *Alt
 	if alt.RemoveCounters != nil && !g.CounterCostPayable(playerID, castID, alt.RemoveCounters) {
 		return false
 	}
+	// S9-12: "Exile a land you control" beside escape's graveyard exile.
+	if !alt.ExilePermanents.Empty() && !g.ExilePermanentsPayable(playerID, castID, alt.ExilePermanents) {
+		return false
+	}
 	// #4689: "behold three Elementals" — enough distinct candidates in
 	// the hand and on the battlefield together. Register keeps any other
 	// card component off a beholding offer.
@@ -2176,4 +2193,17 @@ func sharesAnID(a, b []uuid.UUID) bool {
 		}
 	}
 	return false
+}
+
+// altCostPlanPayments is the claimed offer's components that ride the
+// cast's additional-cost plan (S9-12): its exile-a-permanent half, so the
+// plan's one validator and one payer handle it as they do the mandatory
+// cost's. Index -3 marks it as neither the mandatory cost (-1), an
+// escalate payment (-2) nor an optional cost, so it never lands on
+// PaidCost.OptionalCosts. Nil for every other offer.
+func altCostPlanPayments(alt *AlternativeCost) []costPayment {
+	if alt == nil || alt.ExilePermanents.Empty() {
+		return nil
+	}
+	return []costPayment{{cost: AdditionalCost{ExilePermanents: alt.ExilePermanents, Label: alt.ExilePermanents.Label}, index: -3}}
 }

@@ -458,6 +458,14 @@ func (g *Game) schemeToBottomLocked(p *Player, id uuid.UUID) (Card, bool) {
 	if err != nil {
 		return Card{}, false
 	}
+	// A scheme set in motion from outside the game (The Archenemy's
+	// Charm, archenemy_outside_scheme.go) has no scheme deck to return
+	// to: it leaves the game.
+	if c.NotFromStartingDeck {
+		g.layerVersion.Add(1)
+		g.recomputeLayersLocked()
+		return c, true
+	}
 	c.ClearKnown()
 	c.Counters = nil
 	c.CounterStampedAt = nil
@@ -522,9 +530,13 @@ func (g *Game) schemeAbilityOutstandingLocked() bool {
 //
 // Caller must hold g.mu (write).
 func (g *Game) nonOngoingSchemeSBALocked() bool {
-	if g.Settings.Archenemy == 0 || len(g.PendingChoices) > 0 {
+	if len(g.PendingChoices) > 0 {
 		return false
 	}
+	// At a table that is not playing Archenemy the only scheme there can
+	// be is one set in motion from outside the game (The Archenemy's
+	// Charm, archenemy_outside_scheme.go), and it is swept the same way.
+	archenemy := g.Settings.Archenemy != 0
 	var moves []struct {
 		p  *Player
 		id uuid.UUID
@@ -534,7 +546,7 @@ func (g *Game) nonOngoingSchemeSBALocked() bool {
 			continue
 		}
 		for _, c := range p.Emblems.Cards {
-			if IsScheme(c) && !IsOngoingScheme(c) {
+			if IsScheme(c) && !IsOngoingScheme(c) && (archenemy || c.NotFromStartingDeck) {
 				moves = append(moves, struct {
 					p  *Player
 					id uuid.UUID

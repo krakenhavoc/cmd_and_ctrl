@@ -114,6 +114,10 @@ func (g *Game) CopyCatalogCardsAndOfferCastForEffect(offer CardCopyOffer, templa
 		FollowUp:    offer.FollowUp,
 		Source:      offer.Source,
 		SourceName:  offer.SourceName,
+		Faces:       append([]int(nil), offer.Faces...),
+	}
+	if len(offer.Faces) == 0 {
+		perm.Faces = nil
 	}
 	if offer.MaxCasts > 0 {
 		perm.AnyNumber = true

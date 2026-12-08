@@ -45,6 +45,37 @@ describe("castExilePermanentCost", () => {
   });
 });
 
+describe("castExilePermanentCost — an offer's battlefield half (S9-12)", () => {
+  const lunarHatchling: CardView = {
+    instance_id: "hatchling",
+    name: "Lunar Hatchling",
+    owner: "me",
+    controller: "me",
+    alternative_costs: [
+      {
+        key: "escape",
+        label:
+          "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards from your graveyard",
+        pay_options: { cards: ["g1", "g2", "g3", "g4", "g5"], min: 5, max: 5 },
+        exile_permanent_label: "a land you control",
+        exile_permanent_options: { cards: ["forest", "island"], min: 1, max: 1 },
+      },
+    ],
+  } as unknown as CardView;
+
+  it("asks for the land once escape is claimed", () => {
+    expect(castExilePermanentCost(lunarHatchling, { altCost: "escape" })).toEqual({
+      label: "a land you control",
+      count: 1,
+      options: ["forest", "island"],
+    });
+  });
+
+  it("asks nothing when escape is not claimed", () => {
+    expect(castExilePermanentCost(lunarHatchling, {})).toBeUndefined();
+  });
+});
+
 describe("the exile_permanent_ids wire list", () => {
   it("rides cast_spell, omitted when empty", () => {
     const params: Record<string, unknown> = {};

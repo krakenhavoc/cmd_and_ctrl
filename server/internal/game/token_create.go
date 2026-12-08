@@ -630,6 +630,11 @@ func (g *Game) mintTokenLocked(grp TokenGroup, controller uuid.UUID) Card {
 			tok.TokenArtOnly = true
 		}
 	}
+	// S82 GAP9 (Q25 b): what the token's artwork shows, from the printing
+	// it is drawn with, or nothing when it has none (token_art_tags.go).
+	if tok.Printed == nil {
+		tok.Printed = tokenArtFacts(tok.ScryfallID)
+	}
 	return tok
 }
 

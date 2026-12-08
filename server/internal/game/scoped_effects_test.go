@@ -919,7 +919,7 @@ func TestEveryDurationKindAndConditionIsKnown(t *testing.T) {
 	for _, c := range []DurationCondition{WhileSourceOnBattlefield, WhileYouControlSource,
 		WhileYouControlSourceOnceItLands, WhileSourceRemainsTapped, WhilePinnedHasCounter,
 		WhilePinnedRemainsTapped, WhilePinnedPowerAtMostSource, WhileSourceAttachedToPinned,
-		WhileSourceOnceItLands, WhilePlayerIsMonarch, WhilePinnedIsEnchanted, WhilePinnedRemainsFaceDown} {
+		WhileSourceOnceItLands, WhilePlayerIsMonarch, WhilePinnedIsEnchanted, WhilePinnedIsHaunted, WhilePinnedRemainsFaceDown} {
 		if !c.Known() {
 			t.Errorf("duration condition %d is not Known — is it after durationConditionEnd?", c)
 		}

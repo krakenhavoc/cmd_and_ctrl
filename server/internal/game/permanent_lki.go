@@ -274,6 +274,11 @@ type PermanentInfo struct {
 	// begins. Additive.
 	CastThisTurn bool `json:"castThisTurn,omitempty"`
 
+	// Modified is whether the permanent was "modified" as it left
+	// (modified.go, Louvaq, the Aberrant, S82 S9-20), for a departed
+	// source's "protection from modified creatures".
+	Modified bool `json:"modified,omitempty"`
+
 	// Printed is the part of the printing's facts a protection quality reads
 	// (Card.Printed, S7-10: the border, the watermark and the collector
 	// number) as the permanent last had them: "protection from black borders"
@@ -376,7 +381,8 @@ func permanentInfoOf(c *Card) PermanentInfo {
 		ManaValue:       c.ManaValue(),
 		RingBearer:      IsRingBearerOf(*c, c.Controller),
 		CastThisTurn:    c.Provenance.CastThisTurn,
-		Printed:         c.Printed.ProtectionFacts(),
+		Modified:        c.IsModified(),
+		Printed:         lastKnownPrintedFacts(c),
 		Goaded:          c.Goaded(),
 		Suspected:       c.Suspected,
 		Renowned:        c.Renowned,

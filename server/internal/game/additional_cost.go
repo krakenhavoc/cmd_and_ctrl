@@ -195,6 +195,16 @@ type AdditionalCost struct {
 	// other component paid with X.
 	ChoosesNumber bool
 
+	// Choice marks a branch of an either/or cost that is a named choice
+	// and pays nothing (S9-12): Main Event Horizon's "As an additional
+	// cost to cast this spell, choose A through M or N through Z" is two
+	// Choice branches labelled "A through M" and "N through Z". The
+	// caster names one on CastSpellParams.CostBranch (CR 601.2b), the
+	// spell reads it back with ctx.PaidCostBranch, and a copy keeps it
+	// (CR 707.10). Only on a branch, and every branch of that cost is a
+	// Choice (effects.Register refuses the rest). Data, no func.
+	Choice bool `json:",omitempty"`
+
 	// Label is the cost clause as printed ("Discard a card"), shown
 	// in the client's cost picker so the prompt reads like the card
 	// rather than like a schema.
@@ -463,6 +473,17 @@ type AdditionalCost struct {
 	// the graveyard nor sacrifices a Food.
 	Forage bool
 
+	// ExclusiveGroup names a set of optional costs of which one
+	// announcement may pay at most one (S9-12): Traverse Valley's
+	// "Kicker—Forage" is ONE kicker paid one of forage's two ways
+	// (CR 701.61a), declared as two kicker costs, "exile three cards from
+	// your graveyard" and "sacrifice a Food", both Forage and both in the
+	// group "forage" (effects.KickerForage). Either one makes the spell
+	// kicked; both at once is refused at announce
+	// (validateOptionalCostChoice) and never enumerated. Empty is no
+	// group, every optional cost before it. Data, no func.
+	ExclusiveGroup string `json:",omitempty"`
+
 	// Reveal is "reveal a <type> card from your hand" or "behold a
 	// <type>" (CR 701.20, ADR 0100 amendment 2026-10-07): the caster
 	// names one card on CastSpellParams.RevealIDs and paying shows it to
@@ -638,7 +659,7 @@ func (c *AdditionalCost) Empty() bool {
 	return c == nil || (c.DiscardCards == 0 && !c.DiscardX && !c.DiscardHand && c.Sacrifice == nil && !c.PayLifeX && c.ManaCost == "" && !c.ChoosesOpponent &&
 		c.Teamwork == 0 && c.Blight == 0 && !c.BlightX && c.PayLife == 0 && c.Energy == 0 && c.TapCreatures == 0 && len(c.Either) == 0 &&
 		c.Reveal == nil && c.ExilePermanents.Empty() && c.ExileFromHand == nil && c.ExileCards == nil && c.TapOthers.Empty() &&
-		c.ReturnToHand.Empty() && c.RemoveCounters == nil && !c.ChoosesNumber)
+		c.ReturnToHand.Empty() && c.RemoveCounters == nil && !c.ChoosesNumber && !c.Choice)
 }
 
 // CardsDemanded reports whether paying this cost needs the caster to
@@ -1018,7 +1039,35 @@ func validateOptionalCostChoice(optional []AdditionalCost, chosen []int) error {
 			return ErrInvalidParam
 		}
 	}
+	// S9-12: at most one cost of an exclusive group (Kicker—Forage).
+	groups := map[string]bool{}
+	for i, n := range counts {
+		if g := optional[i].ExclusiveGroup; g != "" && n > 0 {
+			if groups[g] {
+				return ErrInvalidParam
+			}
+			groups[g] = true
+		}
+	}
 	return nil
+}
+
+// SameExclusiveGroup reports whether optional costs i and j share an
+// exclusive group (S9-12), so no announcement pays both.
+func SameExclusiveGroup(optional []AdditionalCost, i, j int) bool {
+	return i >= 0 && j >= 0 && i < len(optional) && j < len(optional) &&
+		optional[i].ExclusiveGroup != "" && optional[i].ExclusiveGroup == optional[j].ExclusiveGroup
+}
+
+// planForagedOptional reports whether the plan pays an optional cost
+// marked Forage (S9-12, Kicker—Forage).
+func planForagedOptional(plan []costPayment) bool {
+	for _, pay := range plan {
+		if pay.index >= 0 && pay.cost.Forage {
+			return true
+		}
+	}
+	return false
 }
 
 // validateAdditionalCostLocked checks that the caster named exactly

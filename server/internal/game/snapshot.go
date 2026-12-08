@@ -1782,6 +1782,11 @@ type cardSnapshot struct {
 	// No `omitzero` on PreparedBy or HiddenBy below — see Provenance's
 	// comment above (#1492).
 	PreparedBy PermissionCardRef `json:"preparedBy"`
+	// Ransom is S9-12's ransom on a card in exile (Card.Ransom, Frogkin
+	// Kidnapper's "{3}"). Carried: a restore that dropped it would leave
+	// the owner unable to pay it. Additive within v9: an older file
+	// decodes as "no ransom", every game before it.
+	Ransom string `json:"ransom,omitempty"`
 	// HiddenBy is ADR 0091's hideaway link: the permanent object that
 	// exiled this card face down. Carried because nothing else records
 	// it — a restore that dropped it would leave the card unplayable by
@@ -3746,6 +3751,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
 		PreparedBy:                 c.PreparedBy,
+		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
 		ExiledWith:                 c.ExiledWith,
 		ExiledWithAbility:          snapshotExiledWithAbility(c.ExiledWithAbility),
@@ -5038,6 +5044,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
 		PreparedBy:                 c.PreparedBy,
+		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
 		ExiledWith:                 c.ExiledWith,
 		ExiledWithAbility:          restoreExiledWithAbility(c.ExiledWithAbility),

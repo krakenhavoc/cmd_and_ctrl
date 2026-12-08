@@ -92,6 +92,7 @@
   import ConspiracySlot from "./ConspiracySlot.svelte";
   import IgnoreEffects from "./IgnoreEffects.svelte";
   import PayToCancel from "./PayToCancel.svelte";
+  import Ransoms from "./Ransoms.svelte";
   import PayToPrevent from "./PayToPrevent.svelte";
   import PlayerManaAbilities from "./PlayerManaAbilities.svelte";
   import type { CastSourceZone } from "../../targeting";
@@ -1364,6 +1365,10 @@
         <!-- #6220: "… unless they pay {N} before that step" (Nafs Asp).
              Renders nothing unless a payment waits on you. -->
         <PayToCancel seatID={seat.id} rows={seat.pay_to_cancel} {view} {sendAction} />
+        <!-- S9-12: "Its owner may pay {3} at any time to return it to their
+             hand" (Frogkin Kidnapper). Renders nothing unless a card of
+             yours is ransomed in exile. -->
+        <Ransoms seatID={seat.id} rows={seat.ransoms} {view} {sendAction} />
         <!-- S82 (#5458): Guardian Angel's "pay {1}: prevent the next 1
              damage". Renders nothing unless you hold such a payment. -->
         <PayToPrevent seatID={seat.id} rows={seat.pay_to_prevent} {view} {sendAction} />
