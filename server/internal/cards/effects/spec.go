@@ -117,6 +117,15 @@ type Spec struct {
 	// its printed self. Nil for every other card.
 	OffBattlefield *game.OffBattlefieldSelf
 
+	// AllZonesSelf is the card's own conditional characteristics in every
+	// zone, "as long as this card's intensity is 3 or more, it has base
+	// power and toughness 4/4, has flying and vigilance, and is named
+	// Radiant Swan" (Awestruck Cygnet, S10-01): Register builds the
+	// battlefield half as the card's statics on itself and files the
+	// record for the other zones (game/all_zones_self.go). Nil for every
+	// other card.
+	AllZonesSelf *game.AllZonesSelf
+
 	// StartingLoyalty is the loyalty counter count a planeswalker
 	// enters the battlefield with. 0 means "not a planeswalker" or
 	// "planeswalker with 0 starting loyalty" (which the SBA would
