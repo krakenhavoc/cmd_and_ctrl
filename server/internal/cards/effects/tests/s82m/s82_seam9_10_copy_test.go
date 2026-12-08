@@ -576,3 +576,28 @@ func TestTheMiniaturizerMakesAnEquipmentTokenCopy(t *testing.T) {
 		t.Errorf("the equipped Bear is %d/%d, want 4/4 (+2/+2, the Ogre's power)", hc.Effective().Power, hc.Effective().Toughness)
 	}
 }
+
+// A triggered ability is copied too: the Cosplayzer entering as a copy of
+// Elvish Visionary has the Visionary's enters trigger, the first ability
+// of it this turn, so it draws twice; its own copy trigger's placement is
+// not the first and copies nothing.
+func TestTheCosplayzerCopiesTheFirstTriggeredAbility(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	visionary := effectstest.B12Push(g, me.ID, "Elvish Visionary", "Creature — Elf Shaman", "c6a3a882-a127-4590-93d7-679ef4313efe", 1, 1)
+	g.WithWriteLock(func() {
+		for i := 0; i < 5; i++ {
+			me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+		}
+	})
+	z := effectstest.CastCatalogSpell(t, g, "The Cosplayzer", "Legendary Creature — Shapeshifter", s910Cosplayzer, nil)
+	hand := len(me.Hand.Cards)
+	effectstest.ResolveWithCopyChoice(t, g, visionary)
+	if c := effectstest.DcCard(t, g, z); c.Name != "Zlvish Visionary" {
+		t.Fatalf("the Cosplayzer is %q, want Zlvish Visionary", c.Name)
+	}
+	if got := len(me.Hand.Cards) - hand; got != 2 {
+		t.Errorf("drew %d, want 2 (the enters trigger and its copy)", got)
+	}
+}
