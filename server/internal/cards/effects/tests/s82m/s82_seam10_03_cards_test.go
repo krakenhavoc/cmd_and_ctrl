@@ -1,6 +1,8 @@
 package testss82m
 
 import (
+	"errors"
+	"math/rand/v2"
 	"testing"
 
 	"github.com/google/uuid"
@@ -13,12 +15,14 @@ import (
 // S82 GAP10 seam S10-03 (#6479): commanders III.
 
 const (
-	seam1003Jimothy = "80811b65-6476-49d0-8aea-37c4af3de537"
+	seam1003Jimothy   = "80811b65-6476-49d0-8aea-37c4af3de537"
+	seam1003Companion = "83e89b97-c83f-4db8-8940-d8b533fe2391"
 )
 
 func TestSeam1003CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
-		seam1003Jimothy: "The Tale of Jimothy",
+		seam1003Jimothy:   "The Tale of Jimothy",
+		seam1003Companion: "The Companion of the Wilds",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -173,4 +177,131 @@ func TestSeam1003JimothyGrowsPerCardMilled(t *testing.T) {
 			}
 		}
 	})
+}
+
+// --- The Companion of the Wilds ----------------------------------------------
+
+// seam1003CompanionGame seats two players, seat 0 with The Companion of
+// the Wilds as its revealed companion (or, with asSideboard, merely in its
+// sideboard), and stops in seat 0's precombat main phase with `mana`
+// colourless mana in its pool.
+func seam1003CompanionGame(t *testing.T, mana int, asSideboard bool) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	g := game.NewGame()
+	var compID uuid.UUID
+	for i, name := range []string{"P1", "P2"} {
+		deck := []game.Card{{
+			InstanceID: uuid.New(), Name: "Test Commander " + name, TypeLine: "Legendary Creature — Test",
+			Power: 3, Toughness: 3, IsCommander: true,
+		}}
+		for range 11 {
+			deck = append(deck, game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest"})
+		}
+		if i == 0 {
+			compID = uuid.New()
+			deck = append(deck, game.Card{
+				InstanceID: compID, Name: "The Companion of the Wilds", OracleID: seam1003Companion,
+				TypeLine: "Legendary Creature — Beast Noble", ManaCost: "{5}", Power: 3, Toughness: 3,
+				IsCompanion: !asSideboard, IsSideboard: asSideboard,
+			})
+		}
+		if _, err := g.AddPlayer(name, deck); err != nil {
+			t.Fatalf("AddPlayer: %v", err)
+		}
+	}
+	if err := g.StartWithSource(rand.NewPCG(1003, 3)); err != nil {
+		t.Fatalf("StartWithSource: %v", err)
+	}
+	for _, p := range g.Seats {
+		if err := g.KeepHand(p.ID); err != nil {
+			t.Fatalf("KeepHand: %v", err)
+		}
+	}
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		g.Turn.ActiveSeat = 0
+		g.Turn.PriorityHolder = 0
+		g.Turn.Phase = game.PhasePrecombatMain
+		g.Turn.Step = game.StepPrecombatMain
+		for range mana {
+			me.ManaPool.AddMana(game.ManaToken{Color: "C"})
+		}
+	})
+	return g, me, compID
+}
+
+func TestSeam1003CompanionOfTheWildsIsCastFromOutsideTheGame(t *testing.T) {
+	g, me, comp := seam1003CompanionGame(t, 5, false)
+	if err := g.CastSpell(me.ID, comp, game.CastSpellParams{FromZone: "outside", Strict: true}); err != nil {
+		t.Fatalf("cast The Companion of the Wilds from outside the game for {5}: %v", err)
+	}
+	g.ReadSnapshot(func() {
+		if _, ok := me.CompanionCard(); ok {
+			t.Error("the companion is still waiting outside the game after its cast")
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	var food, rat, royal int
+	var ratID uuid.UUID
+	g.ReadSnapshot(func() {
+		for _, c := range g.Battlefield.Cards {
+			switch {
+			case c.Name == "Food":
+				food++
+			case c.Name == "Rat" && c.IsToken():
+				rat++
+				ratID = c.InstanceID
+			case c.Name == "Royal Role":
+				royal++
+			}
+		}
+	})
+	if food != 1 || rat != 1 {
+		t.Fatalf("Food %d, Rat %d after the entry trigger, want one each", food, rat)
+	}
+	// Two creatures: the Companion and the Rat. The controller chooses.
+	effectstest.AnswerChooseCards(t, g, me.ID, ratID)
+	g.ReadSnapshot(func() {
+		royal = 0
+		for _, c := range g.Battlefield.Cards {
+			if c.Name == "Royal Role" {
+				royal++
+				if c.AttachedTo.ID != ratID {
+					t.Errorf("the Royal Role is attached to %v, want the Rat", c.AttachedTo)
+				}
+			}
+		}
+	})
+	if royal != 1 {
+		t.Fatalf("Royal Roles = %d, want 1", royal)
+	}
+}
+
+// Four mana is not enough: the cast skips the {3}, not the mana cost.
+func TestSeam1003CompanionOfTheWildsStillCostsItsManaCost(t *testing.T) {
+	g, me, comp := seam1003CompanionGame(t, 4, false)
+	if err := g.CastSpell(me.ID, comp, game.CastSpellParams{FromZone: "outside", Strict: true}); !errors.Is(err, game.ErrInsufficientMana) {
+		t.Fatalf("cast for four mana: err %v, want ErrInsufficientMana", err)
+	}
+}
+
+// Old Companion casts the card only while it is the revealed companion:
+// in a sideboard it is just a card outside the game.
+func TestSeam1003CompanionOfTheWildsInASideboardIsNotCastable(t *testing.T) {
+	g, me, comp := seam1003CompanionGame(t, 5, true)
+	if err := g.CastSpell(me.ID, comp, game.CastSpellParams{FromZone: "outside", Strict: true}); err == nil {
+		t.Fatal("a sideboard copy of The Companion of the Wilds was cast from outside the game")
+	}
+}
+
+// The cast keeps the card's own timing: not on an opponent's turn.
+func TestSeam1003CompanionOfTheWildsHasSorceryTiming(t *testing.T) {
+	g, me, comp := seam1003CompanionGame(t, 5, false)
+	g.WithWriteLock(func() {
+		g.Turn.ActiveSeat = 1
+		g.Turn.PriorityHolder = 0
+	})
+	if err := g.CastSpell(me.ID, comp, game.CastSpellParams{FromZone: "outside", Strict: true}); err == nil {
+		t.Fatal("The Companion of the Wilds was cast on an opponent's turn")
+	}
 }

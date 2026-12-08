@@ -928,6 +928,12 @@ type CardDef struct {
 	// permanent. Zero is no such static.
 	OpponentCommanderDamageMultiplier int
 
+	// OldCompanion is "Old Companion — ... (You may cast this from outside
+	// the game if this is companion without paying {3} first.)" (The
+	// Companion of the Wilds, S10-03): its owner may cast it from their
+	// companion container. Read through CatalogOldCompanion.
+	OldCompanion bool
+
 	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
 	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
 	// ChosenPlayer. Read through CatalogChosenPlayerCommanderLimit off the
@@ -1987,6 +1993,10 @@ func init() {
 			return d.ChosenPlayerCommanderLimit
 		}
 		return 0
+	}
+	CatalogOldCompanion = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.OldCompanion
 	}
 	CatalogOpponentCommanderDamageMultiplier = func(key string) int {
 		if d := catalogDef(key); d != nil {

@@ -13367,6 +13367,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				c.SpecialActions = nil
 			}
 			c.knowers = nil
+			promoteCompanionCastFor(&c, viewerID, playingFor)
 			out.Companion = &c
 		}
 		if len(p.Companions) > 0 {
@@ -13376,6 +13377,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 					c.SpecialActions = nil
 				}
 				c.knowers = nil
+				promoteCompanionCastFor(&c, viewerID, playingFor)
 				cs[i] = c
 			}
 			out.Companions = cs
@@ -14052,6 +14054,20 @@ func applyCastStampsFor(z ZoneView, viewerID string, playingFor ...string) ZoneV
 		applyFaceCastStampsFor(c, viewerID, mine, playingFor)
 	}
 	return z
+}
+
+// promoteCompanionCastFor hands a companion's Old Companion cast stamp
+// (stampCompanionCasts) to the viewer it was filed for, and drops it for
+// everyone else (S10-03).
+func promoteCompanionCastFor(c *CardView, viewerID string, playingFor []string) {
+	if c.castOffers == nil {
+		return
+	}
+	stamps, ok := offerFor(c.castOffers, viewerID, playingFor)
+	c.castOffers = nil
+	if ok && viewerID != "" {
+		stamps.applyTo(c)
+	}
 }
 
 // offerFor picks a per-seat answer out of `offers`: the viewer's own,
@@ -15028,6 +15044,32 @@ func stampOutsideCasts(g *game.Game, seats []PlayerView) {
 			s.applyTo(c)
 			stampCastableFaces(g, caster, c, game.ZoneOutside, grant, false)
 		}
+		stampCompanionCasts(g, caster, seat)
+	}
+}
+
+// stampCompanionCasts files Old Companion's cast (S10-03,
+// game/companion_old.go) on each companion the seat has waiting: the
+// owner's answer only, under castOffers, since the companion is public
+// and the cast is its owner's to make. FilterViewFor promotes it for the
+// owner (or the controller of the owner's turn).
+func stampCompanionCasts(g *game.Game, caster uuid.UUID, seat *PlayerView) {
+	stamp := func(c *CardView) {
+		live, ok := liveCardForView(g, c)
+		if !ok {
+			return
+		}
+		grant := grantedCast(g, caster, live, game.ZoneOutside)
+		if grant == nil {
+			return
+		}
+		c.stampsFor(caster, castStampsFor(g, caster, c, activeFace(c), game.ZoneOutside, grant))
+	}
+	if seat.Companion != nil {
+		stamp(seat.Companion)
+	}
+	for i := range seat.Companions {
+		stamp(&seat.Companions[i])
 	}
 }
 
@@ -15085,7 +15127,12 @@ func liveCardForView(g *game.Game, c *CardView) (game.Card, bool) {
 	// #3955: the owner's sideboard card under a cast permission. The
 	// lookup is read-only and only the view and the enumerator use it
 	// (CR 400.11c is about effects, which cannot reach the container).
-	return g.LookupOutsideCardForEffect(id)
+	if live, ok := g.LookupOutsideCardForEffect(id); ok {
+		return live, true
+	}
+	// S10-03: a companion waiting outside the game, which Old Companion
+	// lets its owner cast.
+	return g.LookupCompanionCardForEffect(id)
 }
 
 // cantCastReason is the printed clause behind a refused cast, for the

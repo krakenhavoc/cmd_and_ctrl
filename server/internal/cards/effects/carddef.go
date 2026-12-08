@@ -355,6 +355,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		PromotesCommanderPartner:                   spec.PromotesCommanderPartner,
 		CommanderTaxInLife:                         spec.CommanderTaxInLife,
 		OpponentCommanderDamageMultiplier:          spec.OpponentCommanderDamageMultiplier,
+		OldCompanion:                               spec.OldCompanion,
 		ChosenPlayerCommanderLimit:                 spec.ChosenPlayerCommanderLimit,
 		XCeiling:                                   spec.XCeiling,
 		DefinedX:                                   spec.DefinedX,

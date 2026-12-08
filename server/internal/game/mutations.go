@@ -4755,6 +4755,11 @@ func (g *Game) castSourceZoneLocked(p *Player, cardID uuid.UUID, fromZone string
 		if p.Sideboard != nil && p.Sideboard.Contains(cardID) {
 			return p.Sideboard, nil
 		}
+		// S10-03: the companion container, which only Old Companion's
+		// derived permission opens (companion_old.go).
+		if p.Companion != nil && p.Companion.Contains(cardID) {
+			return p.Companion, nil
+		}
 		return nil, ErrCardNotFound
 	default:
 		return nil, ErrZoneNotFound
