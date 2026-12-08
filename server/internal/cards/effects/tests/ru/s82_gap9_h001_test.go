@@ -82,7 +82,10 @@ func TestGap9H001DarigaazHatchesAnEggOverThreeUpkeeps(t *testing.T) {
 }
 
 // gap9H001NextUpkeep leaves the current step and settles the stack at the
-// seat's next upkeep.
+// seat's next upkeep. The egg is a random spellbook card, and one of them
+// (Skarrgan Hellkite) asks for its riot choice as it hatches: that is
+// answered (the counter), so which card was conjured does not decide the
+// test.
 func gap9H001NextUpkeep(t *testing.T, g *game.Game, seat int) {
 	t.Helper()
 	effectstest.PassPriorityAroundTable(t, g)
@@ -93,6 +96,11 @@ func gap9H001NextUpkeep(t *testing.T, g *game.Game, seat int) {
 	for i := 0; i < 8; i++ {
 		if effectstest.LatestChoiceOfKind(g, game.PendingChoiceTriggerOrder) != nil {
 			effectstest.AnswerAnyTriggerOrderPrompt(t, g, g.Seats[seat].ID)
+		}
+		if p := effectstest.PendingOfKind(g, game.PendingChoiceEntryRiot); p != nil {
+			if err := g.ResolveEntryRiot(p.ID, p.Chooser, true); err != nil {
+				t.Fatalf("ResolveEntryRiot: %v", err)
+			}
 		}
 		effectstest.PassPriorityAroundTable(t, g)
 	}
