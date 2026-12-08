@@ -48,7 +48,7 @@ func init() {
 			},
 		}, {
 			Label:   "{G}, Pay X {A}: Target creature gets +X/+X until end of turn.",
-			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+			Purpose: effects.ForTargets(effects.PumpXUntilEOT(0)),
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.PayXPlayerCounters(effects.CounterAcorn)),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

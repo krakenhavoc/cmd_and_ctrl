@@ -138,7 +138,7 @@ func TestAcorneliaPaysXAcorns(t *testing.T) {
 	if got := s906Counters(g, me, effects.CounterAcorn); got != 3 {
 		t.Fatalf("a refused activation left %d acorns, want 3", got)
 	}
-	if !game.AbilityCost(effects.PayXPlayerCounters(effects.CounterAcorn)).DemandsX() {
+	if !effects.PayXPlayerCounters(effects.CounterAcorn).DemandsX() {
 		t.Fatal("Pay X {A} does not demand an X")
 	}
 	effectstest.P7Activate(t, g, me, acornelia, 0, game.ActivateAbilityParams{XValue: 2, Targets: at})
