@@ -43,7 +43,7 @@ const (
 var yourTurnMerchToy game.Card
 
 func init() {
-	yourTurnMerchSpent = game.RegisterOptionPickThen("option-pick/s82-seam9-06-your-turn-at-the-merch-booth", yourTurnMerchSpend)
+	yourTurnMerchAnswered = game.RegisterOptionPickThen("option-pick/s82-seam9-06-your-turn-at-the-merch-booth", yourTurnMerchAnswer)
 	yourTurnMerchToy = effects.SelfDefinedTokenRow("1/1 colorless Fblthp Toy artifact creature", yourTurnMerchOracle)
 	effects.Register(effects.Spec{
 		OracleID:     yourTurnMerchOracle,
@@ -86,7 +86,7 @@ func yourTurnMerchAsk(g *game.Game, source uuid.UUID, asked *game.AskedItem, pla
 			Source:   source,
 			Question: yourTurnMerchName + " — spend your @?",
 			Options:  options,
-			ThenKey:  yourTurnMerchSpent,
+			ThenKey:  yourTurnMerchAnswered,
 			Carry:    append([]uuid.UUID(nil), players...),
 			Asked:    asked,
 		})
@@ -95,14 +95,14 @@ func yourTurnMerchAsk(g *game.Game, source uuid.UUID, asked *game.AskedItem, pla
 	return nil
 }
 
-// yourTurnMerchSpent is the keyed continuation of each question,
+// yourTurnMerchAnswered is the keyed continuation of each question,
 // registered in init (it asks again through yourTurnMerchAsk, which names
 // it). An on-disk key.
-var yourTurnMerchSpent game.OptionPickThen
+var yourTurnMerchAnswered game.OptionPickThen
 
-// yourTurnMerchSpend spends the answer's @, does its thing, and asks again:
+// yourTurnMerchAnswer spends the answer's @, does its thing, and asks again:
 // the same player after a spend, the next one after a stop.
-func yourTurnMerchSpend(g *game.Game, r game.OptionPicked) error {
+func yourTurnMerchAnswer(g *game.Game, r game.OptionPicked) error {
 	if len(r.Carry) == 0 {
 		return nil
 	}

@@ -45,6 +45,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "❖ — Create a Food token.",
+			Purpose:   game.Purpose{Answers: game.AnswerValue},
 			Zones:     command,
 			Cost:      effects.SpendPlayerCounters(effects.CounterMerch, 1),
 			Condition: effects.DuringYourTurn(),
@@ -53,6 +54,7 @@ func init() {
 			},
 		}, {
 			Label:     "❖ ❖ — Create a 1/1 colorless Toy artifact creature token named Fblthp.",
+			Purpose:   game.Purpose{Answers: game.AnswerValue},
 			Zones:     command,
 			Cost:      effects.SpendPlayerCounters(effects.CounterMerch, 2),
 			Condition: effects.DuringYourTurn(),
@@ -61,7 +63,7 @@ func init() {
 			},
 		}, {
 			Label:     "❖ ❖ ❖ ❖ — Draw two cards.",
-			Purpose:   game.Purpose{Draws: 2},
+			Purpose:   game.Purpose{Draws: 2, Answers: game.AnswerValue},
 			Zones:     command,
 			Cost:      effects.SpendPlayerCounters(effects.CounterMerch, 4),
 			Condition: effects.DuringYourTurn(),

@@ -40,6 +40,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Tokens defined by a card's own text II (S9-01, #6479)](#tokens-defined-by-a-cards-own-text-ii-s9-01-6479)
+  - [Player resources and designations II (S9-06, #6479)](#player-resources-and-designations-ii-s9-06-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
@@ -1455,6 +1456,32 @@ plain function; nothing adds a route from `Game` to a func.
   Skeleton, Svega's all-colour Attendee, Monet's Turtles with training,
   Phantasmal Angel, Covert Sunglasses, the two Elvish Impersonators tokens,
   the Elf of Elvish Champion Avatar and Deep Dish Pizza.
+
+### Player resources and designations II (S9-06, #6479)
+
+- **A player counter with no rule of its own** (acorn counters, ❖, @) is
+  just a key in `Player.Counters`; the seat shows it with the other player
+  counters. Give it with `effects.GetPlayerCounters{Kind, N}` (footprinted,
+  `game.FootprintPlayerCounter`), spend it as a cost with
+  `effects.SpendPlayerCounters(kind, n)` ("❖ ❖ —"), or as "Pay X {A}" with
+  `effects.PayXPlayerCounters(kind)`: `game.PlayerCounterCost.X`, counted by
+  `AbilityCost.DemandsX` and bounded by what the activator has
+  (`game.PlayerCounterXCeiling`) in the engine and the legal enumerator.
+  `effects.Plus` keeps the player-counter component. Kinds:
+  `effects.CounterAcorn`, `CounterMerch` (❖), `CounterAt` (@).
+- **A resource spent at will on a plane** (The Merch Booth) is the plane's
+  activated abilities (S9-02) with a `SpendPlayerCounters` cost.
+- **A resource spent by every player in turn** (Your Turn at the Merch
+  Booth) is a keyed option pick per answer, carrying the players still to
+  ask, so the table stays a restore point.
+- **The head chef** (`game/head_chef.go`): `Game.HeadChef`, the monarch's
+  two inherent triggers with a Food token for the draw and the monarch's
+  leave-the-game rule, riding the monarch's listener. `effects.
+  BecomeHeadChef` (footprinted); `Game.IsHeadChefForEffect`. On the wire:
+  `PlayerView.head_chef` and the log kind `head_chef`; the seat draws a
+  read-only marker (`L.headChef`).
+
+Not built on this seam: The Snapstone Wielder (see the S9-06 commit).
 
 ### Outside the game II (S8-11, #6479)
 
