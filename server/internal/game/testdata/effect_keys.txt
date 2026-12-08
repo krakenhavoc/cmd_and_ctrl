@@ -3684,6 +3684,8 @@ option option-pick/liliana-of-the-dark-realms-pump
 option option-pick/lim-duls-hex-pay
 option option-pick/linvala-shield-of-sea-gate-keyword
 option option-pick/lunar-avenger-keyword
+option option-pick/maelstrom-archangel-avatar-copy
+option option-pick/maelstrom-archangel-avatar-token
 option option-pick/maitre-tree-opponent-picked
 option option-pick/maitre-tree-you-picked
 option option-pick/mana-vortex-sacrifice-or-counter
@@ -4244,6 +4246,7 @@ payunless pay-unless/lightning-runner-untap-and-extra-combat
 payunless pay-unless/lilianas-devotee-zombie
 payunless pay-unless/limdul-return-as-zombie
 payunless pay-unless/lorthos-tap-and-freeze
+payunless pay-unless/maelstrom-archangel-avatar
 payunless pay-unless/magmatic-sprinter-oil
 payunless pay-unless/magnetic-mountain-untap
 payunless pay-unless/mana-vault-untap
