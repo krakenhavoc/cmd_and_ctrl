@@ -360,6 +360,7 @@ func (g *Game) ResolveColorChoice(choiceID, chooserID uuid.UUID, color string) e
 	}
 	frame := chooseValueFrameOf(choice)
 	source := choice.Source
+	entry := choice.replacementResume
 	g.dequeueChoiceLocked(idx)
 
 	g.EmitEvent(Event{
@@ -368,6 +369,10 @@ func (g *Game) ResolveColorChoice(choiceID, chooserID uuid.UUID, color string) e
 		CardID: source,
 		Label:  color,
 	})
+	if entry != nil && entry.ev != nil {
+		// S9-10: the colours of an entering copy (entry_copy_colors.go).
+		return g.resumeEntryCopyColorsLocked(entry.ev, color)
+	}
 	if frame != nil {
 		if frame.then != nil {
 			if err := frame.then(g, color); err != nil {

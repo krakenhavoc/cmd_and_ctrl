@@ -4816,7 +4816,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.attractionEntering = uuidOrNil(s.AttractionEntering)
 	for i := range s.PendingChoices {
 		rs := s.PendingChoices[i].ReplacementResume
-		if rs == nil || !keyedReplacementPromptKind(s.PendingChoices[i].Kind) {
+		if rs == nil || !keyedReplacementFrameKind(s.PendingChoices[i].Kind) {
 			continue
 		}
 		g.PendingChoices[i].PickThen = ""

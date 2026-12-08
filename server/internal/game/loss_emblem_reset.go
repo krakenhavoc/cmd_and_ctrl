@@ -48,7 +48,7 @@ func (g *Game) replaceLossEmblemResetLocked(p *Player, cause LossCause) bool {
 		_ = g.ChangePlayerLifeForEffect(source, p.ID, delta)
 	}
 	// "you lose all poison counters"
-	if before := p.Counters[CounterPoison]; before > 0 {
+	if before := p.Counters[CounterPoison]; before > 0 && !g.poisonRemovalBarredLocked(p.ID) {
 		setPlayerCounterLocked(p, CounterPoison, 0)
 		mirrorLegacyPlayerCounterLocked(p, CounterPoison, 0)
 		g.emitPlayerCounterDeltaLocked(p.ID, CounterPoison, before, 0, p.ID, source)

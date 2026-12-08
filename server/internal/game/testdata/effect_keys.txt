@@ -1871,6 +1871,7 @@ choose choose-cards/old-d118-sift-through-sands
 choose choose-cards/old-d119-struggle-for-sanity-pick
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
+choose choose-cards/ominous-traveler-return
 choose choose-cards/omnispell-adept-cast
 choose choose-cards/one-last-job-host
 choose choose-cards/only-i-know-what-awaits-type
@@ -2394,6 +2395,7 @@ choose choose-cards/the-grim-captain-put
 choose choose-cards/the-joiner-of-cats-cat
 choose choose-cards/the-karst-enchanted-split
 choose choose-cards/the-key-to-the-vault
+choose choose-cards/the-king-of-grixis-sacrifice
 choose choose-cards/the-mystery-booster-cast
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
@@ -2474,6 +2476,7 @@ choose choose-cards/wake-to-slaughter-settle
 choose choose-cards/wall-of-mourning-pick
 choose choose-cards/war-of-the-spark-pick
 choose choose-cards/ward-discard-enchantment-instant-sorcery
+choose choose-cards/ward-sacrifice-a-blood-artifact
 choose choose-cards/ward-sacrifice-a-creature
 choose choose-cards/ward-sacrifice-a-food
 choose choose-cards/ward-sacrifice-a-legendary-artifact-or-legendary-creature
@@ -2569,6 +2572,7 @@ choose resolution-cast/spellshift-shuffle
 choose resolution-cast/swindlers-scheme-free-cast
 choose resolution-cast/talent-of-the-telepath-first
 choose resolution-cast/talent-of-the-telepath-rest
+choose resolution-cast/the-king-of-grixis-if-not-cast
 choose resolution-cast/the-seventh-doctor-investigate
 choose resolution-cast/treasure-keeper-bottom-rest
 choose resolution-cast/vaan-street-thief-after-cast
@@ -3185,6 +3189,7 @@ confirm confirm/wandering-archaic-copy
 confirm confirm/ward-discard
 confirm confirm/ward-get-poison
 confirm confirm/ward-pay-life
+confirm confirm/ward-sacrifice-a-blood-artifact
 confirm confirm/ward-sacrifice-a-creature
 confirm confirm/ward-sacrifice-a-food
 confirm confirm/ward-sacrifice-a-legendary-artifact-or-legendary-creature
@@ -4371,6 +4376,7 @@ payunless pay-unless/ripples-of-undeath-take-one
 payunless pay-unless/rise-of-the-hobgoblins-goblins
 payunless pay-unless/rith-the-awakener-avatar-dragon
 payunless pay-unless/rith-the-awakener-saprolings
+payunless pay-unless/roalesk-prime-specimen-conjure-cloak
 payunless pay-unless/roar-of-resistance-pump
 payunless pay-unless/rodolf-duskbringer-return
 payunless pay-unless/rogue-skycaptain-wages
@@ -6616,6 +6622,7 @@ tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill
 tail risen-reef/rest-into-hand
 tail riverwheel-sweep/choose-one
+tail roalesk-prime-specimen/cloaked-gains-turn-face-up
 tail rogue-skycaptain/pay-wages
 tail rohirrim-chargers/attach-then-rest
 tail role-tokens/attach-to-host
@@ -7296,6 +7303,7 @@ tail then/crosis-the-purger-discard-the-color
 tail then/crystal-spray-draw
 tail then/curse-of-silence-draw
 tail then/dance-with-calamity-exiled
+tail then/darigaaz-shivan-champion-egg
 tail then/darigaaz-the-igniter-reveal
 tail then/dark-depths-marit-lage
 tail then/deadly-designs-destroy
@@ -7321,6 +7329,7 @@ tail then/doomsday-lose-half-your-life
 tail then/doomsday-put-on-top
 tail then/doors-of-durin-entered
 tail then/doors-of-durin-scried
+tail then/dr-julius-jumblemorph-combine
 tail then/dragons-approach-search
 tail then/drain-power-add-lost-mana
 tail then/draw-a-card
@@ -7550,6 +7559,7 @@ tail then/old-d060-clash-won-return-spell
 tail then/old-d060-recross-the-paths-ordered
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
+tail then/ominous-traveler-drafted
 tail then/one-ring-to-rule-them-all-mill
 tail then/oona-queen-of-the-fae-color-chosen
 tail then/optimus-prime-bolstered
@@ -7795,11 +7805,13 @@ tail then/temporary-lockdown-exiled-one
 tail then/thalia-and-the-gitrog-monster-draw
 tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
+tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
 tail then/the-key-to-the-vault-bottom-then-cast
+tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon
 tail then/the-mouth-of-sauron-milled
 tail then/the-neutrinos-return-attacking

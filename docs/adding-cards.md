@@ -243,6 +243,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
+  - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -5335,6 +5336,11 @@ Replacements: []game.ReplacementEffect{
 | "except it has '\<ability\>'" | `v.GrantAbility("<card>/<what>")` (CR 707.9a), naming a bundle the card declared in `Spec.Grants` — see below |
 | "except … it has flying" (a KEYWORD) | `v.AddKeyword("flying")` (Mockingbird, Cursed Mirror's haste) |
 | "except it doesn't have this ability" / "except it lacks this ability" (one of the copied card's OWN rows) | `v.LoseOwnAbility(game.AbilitySlotTriggered, row)` on a `PrintedValues`, or `Except: effects.ExceptLacksOwnAbility(slot, row)` on `CreateTokenCopy` (S8-23, CR 707.9b). Copiable: a copy of the copy lacks it too (`Card.CopyLostAbilities`). Slots: triggered, replacement, activated, and `game.AbilitySlotAsEnters` (row 0) for the card's "as this enters" clause (Inchblade Companion, Mirrored Lotus) |
+| "and it's the colors of your choice in addition to its other colors" | `r.CopySelector.AddChosenColors = true` on the `EntersAsCopyOf` replacement (S9-10): a colour question over the same paused entry, then `v.AddColors(...)` (Higher Level Zone Monster). `v.AddColors` alone for fixed colours |
+| "the first letter of its name is Z" | `v.SetName(effects.FirstLetterZ(v.Name))` (The Cosplayzer) |
+| "except its name is N and it has its other abilities" | `v.SetName("N")` and `v.GrantAbility(...)` naming a bundle of the other abilities; a bundle may carry `SplitSecondGrants` (The Misty Stepper, S9-10) |
+| "Each creature token you control enters as a copy of this creature" | `effects.CreatureTokensYouControlEnterAsCopyOfThis(label)` (Thunderbond Vanguard; Essence of the Wild's static, narrowed) |
+| an Aura's "Enchanted permanent is a <card>" | `Spec.EnchantedIsCopyOf: &game.EnchantedCopy{OracleID: …, Label: …}`: a static layer-1 copy of that catalog card while attached, at the Aura's timestamp (Ensoul Ring, `game/static_aura_copy.go`) |
 | branch on what was copied | `v.HasCardType("Creature")` / `"Planeswalker"` / `v.HasSubtype("Illusion")` |
 
 **A candidate filter that reads the CAST (#1735).** "Any creature on the
@@ -19423,3 +19429,24 @@ else is needed for that sentence.
 - **"It becomes a black Bird in addition to its other colors and types"** said
   of a spell is `AddColorsMod` and `AddSubtypesMod` in
   `g.ModifySpellForEffect`; the stack step applies both (Wickerwing Effigy).
+
+### Continuous-effect one-offs II (S9-21, #6479)
+
+- **"If a creature would get +N until end of turn, instead it gets -N"** is
+  `InvertsUntilEndOfTurnPumps: true` on the `Spec` (Surprise, Nerd!): every
+  until-end-of-turn `ModModifyPT` record is rewritten as it is registered
+  (`game/inverted_pumps.go`), only its positive halves.
+- **"Gets +1/+0 for each creature it's taller than"** is
+  `PowerPerShorterCreature: 1` (The Judge of Height): applied after the layer
+  pass, since it depends on every toughness change (`game/height_power.go`).
+- **A mark an ability leaves on a permanent** ("this creature shares its
+  feelings") is a note, `g.AddNoteForEffect(id, word)`, read by a static
+  through `game.NotedIn(target.Notes, word)`; adding a note bumps the layer
+  version (The Sad Creaturez).
+- **"For as long as it remains face down"** is
+  `g.ForAsLongAsPinnedFaceDownDuration(id)` (`WhilePinnedRemainsFaceDown`):
+  turning the permanent face up ends the effect for good (Roalesk, Prime
+  Specimen).
+- **"Your opponents can't remove poison counters"** is
+  `OpponentsCantRemovePoisonCounters: true` (`game/poison_removal_gate.go`;
+  Quest Compleated Beast).

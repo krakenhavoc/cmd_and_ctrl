@@ -670,6 +670,12 @@ type CardDef struct {
 	// Shapeshifter, #6233). nil is none. Read from the battlefield by
 	// the layer-1 materialiser; see full_text.go.
 	FullTextOfTopGraveyardCreature *FullTextStatic
+	// EnchantedIsCopyOf is this Aura's printed "Enchanted permanent is a
+	// <card>. (It's no longer anything else.)" (Ensoul Ring, S9-10): a
+	// static layer-1 copy of a catalog card on the enchanted permanent.
+	// nil is none. Read from the battlefield by the layer-1 materialiser;
+	// see static_aura_copy.go.
+	EnchantedIsCopyOf *EnchantedCopy
 	// ExtraVote is this permanent's printed "While voting, you get an
 	// additional vote" or "you may vote an additional time" (CR
 	// 701.38d, ADR 0146). Read from the battlefield through
@@ -1127,6 +1133,26 @@ type CardDef struct {
 	// faceDownLookHoldersLocked through catalogAbilityKeyOf and never
 	// written into KnownBy; see face_down_look.go.
 	LooksAtFaceDownCreatures bool
+
+	// InvertsUntilEndOfTurnPumps is "If a creature would get + some amount
+	// of power or toughness until end of turn, instead it gets - that
+	// amount of power or toughness" (Surprise, Nerd!, S9-21): read as an
+	// until-end-of-turn layer-7c record is registered (inverted_pumps.go),
+	// from a permanent with its abilities.
+	InvertsUntilEndOfTurnPumps bool
+
+	// PowerPerShorterCreature is "~ gets +N/+0 for each creature on the
+	// battlefield that it's taller than. (A creature's height is equal to
+	// its toughness plus its mana value.)" (The Judge of Height, S9-21):
+	// N, read once every other layer-7 effect has applied
+	// (height_power.go). Zero for every other card.
+	PowerPerShorterCreature int
+
+	// OpponentsCantRemovePoisonCounters is "Your opponent can't ... remove
+	// poison counters" (Quest Compleated Beast, S9-21): no effect removes a
+	// poison counter from an opponent of the permanent's controller while
+	// it is on the battlefield with its abilities (poison_removal_gate.go).
+	OpponentsCantRemovePoisonCounters bool
 
 	// DiscardByOpponent and DiscardByOpponentForHand are what the card
 	// declares about "if a spell or ability an opponent controls causes
