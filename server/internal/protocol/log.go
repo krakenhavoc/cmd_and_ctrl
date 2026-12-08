@@ -2070,7 +2070,9 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Choice = ev.Label
 		return base, true
 
-	case game.EventOptionChosen:
+	case game.EventOptionChosen, game.EventWordChosen:
+		// S8-35: a chosen artist or word reads as any other named choice
+		// ("chose Rebecca Guay for Drawn Together").
 		base.Kind = LogChooseOption
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		base.Choice = ev.Label
