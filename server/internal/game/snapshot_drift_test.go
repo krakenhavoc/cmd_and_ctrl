@@ -747,6 +747,7 @@ var cardFields = plan(
 	"Meld", carried, "",
 	"MeldedFrom", carried, "",
 	"MergedFrom", carried, "",
+	"Underneath", carried, "",
 	"MeldSplitFrom", carried, "",
 	// ADR 0071 (#757): the CR 716.2 level and CR 719.3 solved
 	// designations. Carried, and the reason is sharper than for the
