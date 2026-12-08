@@ -3679,6 +3679,18 @@ re-check, the enumerator and the view agree; the view ships it as
 offers name. The brackets outside the clause are read at resolution with
 `ctx.OptionalCostTimes(key)`.
 
+Not built on seam S10-15 (each needs more than a one-off): Ashiok,
+Genderfear's loyalty spent as mana (a payment source on the cast, the
+auto-tapper, the preview and a client picker); Greatest Show in the
+Multiverse's additional cost paid from outside the game (a cast-time pick
+from the card database, ADR 0198's pool, which has no cast-time door, with
+an artist per printing); The Ultimate Nightmare of Wizards of the Coast®
+Customer Service's {Y} and {Z} (the parser reads {Z} as rainbow mana, so the
+card needs a card-aware cost parse at every cost reader); and Yawgmoth's
+Day Planner's "mana produced by abilities that caused you to lose life" (the
+auto-tapper's source restriction is per permanent, and a painland's {C}
+half loses no life).
+
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
 "Each spell or ability that caused one or more players to guess or to
