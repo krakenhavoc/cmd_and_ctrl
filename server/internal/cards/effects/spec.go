@@ -1792,6 +1792,13 @@ type Spec struct {
 	// impulse exile) is CastPermission.AnyColor, not this.
 	AnyColorSpend []game.AnyColorSpendStatic
 
+	// CastAs declares this card's "you may cast <cards> as though they
+	// were <another card>" (S82 GAP8 seam S8-25, game/cast_as.go): Form of
+	// the Mulldrifter, Richard Garfield, Ph.D., Fourth Stage of Magic
+	// Design, Dakkon Blackblade Avatar. Pure data; read from the
+	// battlefield and the command zone through game.CatalogCastAs.
+	CastAs []game.CastAsPermission
+
 	// LifeForMana declares this permanent's printed "for each {B} in a
 	// cost, you may pay 2 life rather than pay that mana" static
 	// (CR 107.4f, ADR 0131):
@@ -2186,6 +2193,28 @@ type Spec struct {
 	// mulligan while a card declaring it is in that hand
 	// (game/mulligan_exile_hand.go, #6126).
 	MulliganExileHand bool
+
+	// MulliganRevealLookTop declares No-Regrets Egret's "Any time you
+	// could mulligan and this card is in your hand, you may reveal it.
+	// If you do, look at the top N cards of your library." N; the engine
+	// offers the deciding seat a further answer in the mulligan window
+	// (game/mulligan_look_top.go, S9-13).
+	MulliganRevealLookTop int
+
+	// ReverseMiracleCost declares Sunimret's "Reverse miracle <cost>": the
+	// search prompt offers the card while it began the search at the
+	// bottom of its owner's library, cast for this cost only
+	// (game/reverse_miracle.go, S9-13). The card also lists the matching
+	// game.AlternativeCost (Key game.AltCostKeyReverseMiracle, SpellCondition
+	// game.ReverseMiracleCastOpen).
+	ReverseMiracleCost string
+
+	// ScrycastCost declares Biting Remark's "Scrycast <cost>": the scry
+	// prompt offers the card while its owner sees it scrying, cast for
+	// this cost only (game/scry_cast.go, S9-13). The card also lists the
+	// matching game.AlternativeCost (Key game.AltCostKeyScrycast,
+	// SpellCondition game.ScrycastOpen).
+	ScrycastCost string
 
 	// LibraryTopVisible declares the printed clause that makes this
 	// permanent's controller's top library card visible (CR 401.5) —

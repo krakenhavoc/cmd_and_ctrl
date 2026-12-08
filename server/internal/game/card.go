@@ -187,6 +187,18 @@ type Card struct {
 	// printing decides them (ADR 0207 §3). Nil on every other card.
 	AttractionLights []int
 
+	// DeckChoices are the choices the card's owner made for this card
+	// while building the deck (S82 seam S9-07, owner answer Q7 (a)): the
+	// colours Cryptic Spires circles, the year The Generational
+	// Historian names, the college and creature type The
+	// Strixhaven-Lorwyn Rover picks. The deck list records them on the
+	// card's row (deck/deck_choices.go) and the importer stamps them
+	// here, in the order the card asks for them, normalised (a colour is
+	// its WUBRG letter). They are the card's in every zone, like
+	// CommanderColor (CR 903.4b), and never copiable values: a copy, a
+	// token or a card no deck named has none. Immutable once stamped.
+	DeckChoices []string
+
 	// Printed is what the deck's chosen printing shows beyond its rules
 	// text (S82 seam S7-10): its set, collector number, rarity, artist,
 	// border, security stamp, watermark, frame and flavor text, from
@@ -503,6 +515,15 @@ type Card struct {
 	// ordinary clock (CR 502.1). uuid.Nil is "no such effect". Additive.
 	PhaseInBarredThroughPlayer uuid.UUID
 	PhaseInBarredThroughTurn   int
+
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost are "phases out
+	// until you roll <n> or less while rolling to visit your Attractions"
+	// (Ferris Wheel, S9-03, dice_visit_phase.go): off the untap step's
+	// clock (CR 502.1), the permanent phases in when that player's roll to
+	// visit has a result of at most n. uuid.Nil is no such effect.
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnVisitRollBy     uuid.UUID
+	PhaseInOnVisitRollAtMost int
 	// PhaseInBarredWhileTapped lives in the bool block at the end of
 	// Card, for alignment.
 
@@ -1099,6 +1120,17 @@ type Card struct {
 	// PermanentInfo.ChosenNumber once the permanent has gone.
 	ChosenNumber int
 
+	// ForetoldOnTurnsBegun is S9-15's stamp on a foretold card (#6479):
+	// its owner's Player.TurnsBegun as the foretell exile landed, so
+	// "the number of turns you've begun since it was foretold" (Lupine
+	// Harbingers) can be counted when the card is cast. Foretelling is
+	// done during its owner's turn (CR 702.143a), so a stamp is at least
+	// 1 and zero is "never foretold". Written by the foretell exile's
+	// tail and nothing else; read only through StackItem.Foretold, so a
+	// stamp left on a card that later left exile some other way is
+	// never read. Additive within a snapshot version.
+	ForetoldOnTurnsBegun int
+
 	// TimesAttacked is how many times this OBJECT has been declared as an
 	// attacker this game (Rampaging Ursaguana's "+2/+2 for each time this
 	// creature attacked this game", S82 GAP7 f098). Counted once per attack
@@ -1194,6 +1226,15 @@ type Card struct {
 	// (player_notes.go).
 	PlayerNotes []PlayerNote
 
+	// StoredDice are the dice results stored ("installed") on this
+	// permanent, in order (S9-03, dice_stored.go): Centaur of Attention's
+	// five d6, Socketed Sprocketer's installed result. Notes' lifecycle:
+	// per INSTANCE, carried by the snapshot and by clone, cleared when this
+	// permanent leaves the battlefield (CR 400.7), NOT a copiable value
+	// (CR 707.2), always replaced and never changed in place. Written by
+	// Game.SetStoredDiceForEffect and read with Game.StoredDiceForEffect.
+	StoredDice []int
+
 	// Devoured is how many creatures this permanent devoured as it
 	// entered (CR 702.82a), the number CR 702.82b's "each creature it
 	// devoured" counts. Stamped at entry from ReplacementEvent.
@@ -1284,6 +1325,8 @@ type Card struct {
 	//
 	// Added in S42 (#653, #664).
 	Provenance CastProvenance
+
+	// Unearthed (S9-14) is in the bool block at the end of Card.
 
 	// CraftedWith is CR 702.167c's link (ADR 0137): the objects the
 	// craft ability that put this permanent onto the battlefield exiled
@@ -1391,6 +1434,22 @@ type Card struct {
 	// for PrintedSelf's reason: nothing else remembers what the card
 	// was.
 	SpecializedFrom *PrintedValues
+
+	// CastAs is set while this card is cast as though it were another
+	// card (S82 GAP8 seam S8-25, cast_as.go): its own printed values, put
+	// back when the object ends (CR 400.7), the permission's source and
+	// whether it is still only declared in hand. nil on every other card.
+	// Carried by the snapshot and deep-copied by clone.go for
+	// PrintedSelf's reason: nothing else remembers what the card was.
+	CastAs *CastAsRecord
+
+	// CastAsChosen and CastAsTurn are a cast-as permission's memory on
+	// its SOURCE object (S8-25): the oracle IDs of the cards chosen so far
+	// ("you can't choose the same card twice") and the turn (Turn.Seq) of
+	// the last cast this way ("once per turn"). Both belong to the object
+	// and end with it (CR 400.7, MoveCard). Zero on every other card.
+	CastAsChosen []string
+	CastAsTurn   int
 
 	// FaceDownListed is the CR 708.2 body an effect LISTED for this
 	// face-down object — Cyber Conversion's "It's a 2/2 Cyberman
@@ -2511,6 +2570,9 @@ type Card struct {
 	// Meaningful only while the card sits in Game.PhasedOut.
 	PhaseInOnPlaneswalk bool
 
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost sit beside
+	// PhaseInBarredThroughTurn, for alignment (S9-03).
+
 	// PlanarTriggersTwice is Fractured Realities' "if a triggered ability
 	// of that plane triggers, that ability triggers an additional time"
 	// (S8-07), on a planar card it planeswalks to: each of the card's own
@@ -2549,6 +2611,13 @@ type Card struct {
 	// face that is up by SetFace, and a copiable value (PrintedValues).
 	// Read through HasNonKeywordAbility.
 	KeywordsOnlyText PrintedFact
+	// Unearthed is "it was unearthed" (S9-14, #6479, Malfegor Avatar): set
+	// on the graveyard card by unearth just before it returns
+	// (MarkUnearthedForEffect), kept by that return and by the unearthed
+	// permanent's move to exile, and cleared by every other move (MoveCard,
+	// unearthedMoveKeepsMark). Carried by the snapshot; not a copiable
+	// value. Additive within the snapshot version (#522).
+	Unearthed bool
 
 	// stackColored says stackColors is the spell's colour (#6088,
 	// spell_colors.go; documented beside stackColors, kept here for

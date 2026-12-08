@@ -481,6 +481,12 @@ type StackItem struct {
 	// that MoveCard's unconditional ClearFaceDown. Added for #658.
 	Foretold bool
 
+	// ForetoldOnTurnsBegun is the foretold card's stamp
+	// (Card.ForetoldOnTurnsBegun), copied at announce with Foretold
+	// (S9-15, #6479): its owner's turn count as it was foretold. Zero
+	// for a spell that was not foretold.
+	ForetoldOnTurnsBegun int
+
 	// OwnFlashCast marks a spell cast with its own "you may cast this
 	// spell as though it had flash" at a time a sorcery couldn't have
 	// been cast, when no other permission would have let it be cast then

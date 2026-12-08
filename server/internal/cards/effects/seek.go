@@ -92,7 +92,7 @@ func (s Seek) Apply(ctx *Context) error {
 // RandomLibraryCards, which emits nothing.
 func SeekPick(ctx *Context, player uuid.UUID, match func(c game.Card) bool, n int) []uuid.UUID {
 	ids := RandomLibraryCards(ctx, player, match, n)
-	NoteSeek(ctx, player, len(ids))
+	NoteSeekCards(ctx, player, ids)
 	return ids
 }
 
@@ -103,6 +103,17 @@ func SeekPick(ctx *Context, player uuid.UUID, match func(c game.Card) bool, n in
 func NoteSeek(ctx *Context, player uuid.UUID, n int) {
 	if n > 0 {
 		ctx.Game.EmitEvent(game.Event{Kind: game.EventSeek, Actor: player, Source: ctx.Source(), Amount: n})
+	}
+}
+
+// NoteSeekCards is NoteSeek naming the cards found (S9-14): the event's
+// CardIDs are the sought cards, for "conjure a duplicate of each of those
+// cards" (Lurker in the Deep). The seek event is engine-internal and never
+// on the wire, so the hidden cards stay hidden.
+func NoteSeekCards(ctx *Context, player uuid.UUID, ids []uuid.UUID) {
+	if len(ids) > 0 {
+		ctx.Game.EmitEvent(game.Event{Kind: game.EventSeek, Actor: player, Source: ctx.Source(), Amount: len(ids),
+			CardIDs: append([]uuid.UUID(nil), ids...)})
 	}
 }
 

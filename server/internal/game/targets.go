@@ -652,9 +652,19 @@ type TargetSpec struct {
 	Players bool
 
 	// Zones lists the card zones a card target may live in
-	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile). Empty means no
-	// card targets.
+	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile, and since
+	// S9-04 ZoneCommand and ZoneHand). Empty means no card targets.
 	Zones []ZoneKind
+
+	// FollowsCommander marks an Aura's enchant clause as a Commander
+	// enchantment's (S9-04, attach_commander.go): "This aura enchants a
+	// commander creature, and remains attached to the creature as it
+	// moves between any face-up zones." The Aura stays attached to the
+	// commander card across its zone changes (no CR 400.7 epoch pin) while
+	// that card is on the battlefield, in a command zone, a graveyard,
+	// face-up exile or on the stack, and is judged by this clause only on
+	// the battlefield.
+	FollowsCommander bool
 
 	// CardOK is the candidate predicate for card targets. Receives
 	// the live game, the caster, the candidate, and the zone it was
@@ -719,6 +729,14 @@ type TargetSpec struct {
 	// 608.2h). With no source at all the clause admits NOTHING. Build
 	// one with effects.ExiledWithThis.
 	ExiledWithSource bool
+
+	// NotPhasedOutWithSource is "that hasn't been phased out with this
+	// <source>" (Ferris Wheel, S9-03, dice_visit_phase.go): the candidate,
+	// as the object it is now, has never been phased out by the source
+	// object's effect (PhasedOutWithForEffect reads the game's log). DATA,
+	// not a closure, for the reason ExiledWithSource is. With no source
+	// object it admits every candidate: nothing was phased out with it.
+	NotPhasedOutWithSource bool
 
 	// OwnedBySourceOwner is "with the same owner as this spell": the
 	// candidate's owner must be the clause's source's owner — mutate's
@@ -2231,6 +2249,17 @@ func (g *Game) zonesOfKindLocked(kind ZoneKind) []*Zone {
 			}
 		}
 		return out
+	case ZoneCommand:
+		// S9-04: "You can cast it on a Commander in your command zone"
+		// (the Commander enchantments). Every seat's command zone, a
+		// public zone, narrowed by the spec's own predicate.
+		out := make([]*Zone, 0, len(g.Seats))
+		for _, p := range g.Seats {
+			if p != nil && p.Command != nil {
+				out = append(out, p.Command)
+			}
+		}
+		return out
 	case ZoneAnte:
 		// "Target card in the ante" (Darkpact): no game here plays for
 		// ante (owner decision #5724, CR 407.1), so there is no ante zone
@@ -2984,7 +3013,7 @@ func triggerActorOf(src TargetSource) uuid.UUID {
 // of them, false when there is one and the walk has no source to be
 // relative to.
 func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
-	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) {
+	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) || !s.notPhasedOutWithSourceAdmits(g, src, c) {
 		return false
 	}
 	if len(s.RelativeToSource) == 0 {

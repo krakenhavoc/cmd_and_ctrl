@@ -1093,6 +1093,9 @@ func singulars(word string) []string {
 	case strings.HasSuffix(word, "s"):
 		// Demons, Dragons, Faeries ("Faerie" + "s"), Zombies.
 		out = append(out, word[:len(word)-1])
+	case strings.HasSuffix(word, "en"):
+		// Oxen (S9-04, Taught by Bruce Tarl's "protection from Oxen").
+		out = append(out, word[:len(word)-2])
 	}
 	return out
 }

@@ -48,6 +48,13 @@ import { isBoardPickedCardSetKind } from "./boardAnsweredChoice";
 //   "card_in_exile" — a card in exile (The Darkness Crystal's "target
 //                     creature card exiled with ~"), picked in the zone
 //                     browser's exile tab like a graveyard card — #3259
+//   "commander_creature" — a commander creature on the battlefield, or a
+//                     commander in your command zone, picked in the zone
+//                     browser's command tab (S9-04, the Commander
+//                     enchantments: Taught by Serra)
+//   "card_in_your_hand" — a card in your own hand (S9-04, Don't Worry
+//                     About It's "Enchant card in your hand"), clicked in
+//                     the hand
 //
 // The three stack modes differ only in the sentence the banner
 // writes. They light the same surface (the stack overlay, which draws
@@ -64,7 +71,9 @@ export type TargetingMode =
   | "stack_ability"
   | "stack_item"
   | "card_in_graveyard"
-  | "card_in_exile";
+  | "card_in_exile"
+  | "commander_creature"
+  | "card_in_your_hand";
 
 // CastChoices bundles every announce-time decision collected before
 // targeting opens, so a cast rides one object instead of a growing
@@ -2922,6 +2931,8 @@ export function opensTargetPicker(mode: string | undefined | null): mode is Targ
     case "stack_item":
     case "card_in_graveyard":
     case "card_in_exile":
+    case "commander_creature":
+    case "card_in_your_hand":
       return true;
     default:
       return false;

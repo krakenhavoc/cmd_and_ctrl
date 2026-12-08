@@ -421,6 +421,10 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.RevealSecretChoice {
 			out.RevealSecretChoice = true
 		}
+		// S9-03: "Uninstall a 6 from this creature" likewise.
+		if c.UninstallResult != 0 {
+			out.UninstallResult = c.UninstallResult
+		}
 		// #1213: the same reasoning again — a composed "{1}, Return a
 		// land you control to its owner's hand" that dropped the
 		// return would be a free token every turn, which is Meloku

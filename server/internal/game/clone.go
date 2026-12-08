@@ -708,6 +708,10 @@ func deepenCard(out *Card) {
 	if len(out.AttractionLights) > 0 {
 		out.AttractionLights = append([]int(nil), out.AttractionLights...)
 	}
+	// S82 seam S9-07: the deck-building choices.
+	if len(out.DeckChoices) > 0 {
+		out.DeckChoices = append([]string(nil), out.DeckChoices...)
+	}
 	// S82 seam S7-10: the printing's facts, plain values.
 	out.Printed = out.Printed.Clone()
 	// ADR 0208: the stickers on the object, plain values.
@@ -757,6 +761,10 @@ func deepenCard(out *Card) {
 	// S7-07: the card's printed values from before it specialized, for
 	// the same reason.
 	out.SpecializedFrom = copyPrintedValues(out.SpecializedFrom)
+	// S8-25: the cast-as record holds the card's own values, for the
+	// same reason; the source's chosen list is a slice.
+	out.CastAs = out.CastAs.clone()
+	out.CastAsChosen = append([]string(nil), out.CastAsChosen...)
 	// #1270: the listed face-down body is a pointer too. Never
 	// mutated through, but copied for PrintedSelf's reason — an undo
 	// snapshot must not share anything with the live card.
@@ -1025,44 +1033,45 @@ func cloneStackItem(s *StackItem) *StackItem {
 		return nil
 	}
 	out := &StackItem{
-		ID:               s.ID,
-		Kind:             s.Kind,
-		Controller:       s.Controller,
-		BaseController:   s.BaseController,
-		Owner:            s.Owner,
-		SourceCardID:     s.SourceCardID,
-		SourceEpoch:      s.SourceEpoch,
-		SourceObject:     s.SourceObject,
-		SourceTurnOvers:  s.SourceTurnOvers,
-		SourceUntapped:   s.SourceUntapped,
-		GrantedBy:        s.GrantedBy,
-		Label:            s.Label,
-		DoubledBy:        s.DoubledBy,
-		DoubledByName:    s.DoubledByName,
-		TargetChoosers:   copyTargetChoosers(s.TargetChoosers),
-		ModeChooser:      s.ModeChooser,
-		XValue:           s.XValue,
-		HoldPriority:     s.HoldPriority,
-		SplitSecond:      s.SplitSecond,
-		AltCost:          s.AltCost,
-		Foretold:         s.Foretold,
-		OwnFlashCast:     s.OwnFlashCast,
-		CastValues:       copyStringIntMap(s.CastValues),
-		EntersTapped:     s.EntersTapped,
-		EntryRolls:       copyInts(s.EntryRolls),
-		FaceDown:         s.FaceDown,
-		AltCostExiles:    s.AltCostExiles,
-		CastFromZone:     s.CastFromZone,
-		CastOrdinal:      s.CastOrdinal,
-		IsCopy:           s.IsCopy,
-		Uncopyable:       s.Uncopyable,
-		Cycling:          s.Cycling,
-		ExileWithCounter: s.ExileWithCounter,
-		ExileAndPlot:     s.ExileAndPlot,
-		ExileAndReturn:   s.ExileAndReturn,
-		ExileAndSuspend:  s.ExileAndSuspend,
-		ExileLinkedTo:    clonePermissionCardRefPtr(s.ExileLinkedTo),
-		Seq:              s.Seq,
+		ID:                   s.ID,
+		Kind:                 s.Kind,
+		Controller:           s.Controller,
+		BaseController:       s.BaseController,
+		Owner:                s.Owner,
+		SourceCardID:         s.SourceCardID,
+		SourceEpoch:          s.SourceEpoch,
+		SourceObject:         s.SourceObject,
+		SourceTurnOvers:      s.SourceTurnOvers,
+		SourceUntapped:       s.SourceUntapped,
+		GrantedBy:            s.GrantedBy,
+		Label:                s.Label,
+		DoubledBy:            s.DoubledBy,
+		DoubledByName:        s.DoubledByName,
+		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		ModeChooser:          s.ModeChooser,
+		XValue:               s.XValue,
+		HoldPriority:         s.HoldPriority,
+		SplitSecond:          s.SplitSecond,
+		AltCost:              s.AltCost,
+		Foretold:             s.Foretold,
+		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,
+		OwnFlashCast:         s.OwnFlashCast,
+		CastValues:           copyStringIntMap(s.CastValues),
+		EntersTapped:         s.EntersTapped,
+		EntryRolls:           copyInts(s.EntryRolls),
+		FaceDown:             s.FaceDown,
+		AltCostExiles:        s.AltCostExiles,
+		CastFromZone:         s.CastFromZone,
+		CastOrdinal:          s.CastOrdinal,
+		IsCopy:               s.IsCopy,
+		Uncopyable:           s.Uncopyable,
+		Cycling:              s.Cycling,
+		ExileWithCounter:     s.ExileWithCounter,
+		ExileAndPlot:         s.ExileAndPlot,
+		ExileAndReturn:       s.ExileAndReturn,
+		ExileAndSuspend:      s.ExileAndSuspend,
+		ExileLinkedTo:        clonePermissionCardRefPtr(s.ExileLinkedTo),
+		Seq:                  s.Seq,
 		// #3863
 		ExileInsteadOfGraveyard:  s.ExileInsteadOfGraveyard,
 		BottomInsteadOfGraveyard: s.BottomInsteadOfGraveyard,

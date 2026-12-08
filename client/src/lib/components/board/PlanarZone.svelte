@@ -16,18 +16,31 @@
   // A planeswalk (a new card in face_up) slides the old plane out and
   // the new one in. With any reduced-motion signal the swap is instant;
   // the log line and the new name carry the news either way.
+  //
+  // S9-02 (CR 311.4): a face-up plane's activated abilities. The server
+  // sends the rows on the plane's `zone_abilities`, to the planar
+  // controller alone (CR 901.6); each is a button under the plane's name
+  // that hands Board's announce chain the plane, so the activation is the
+  // ordinary `activate_ability` with the plane as source.
 
   import type { CardView, GameView } from "../../protocol";
   import Card from "./Card.svelte";
   import { L } from "../../labels";
   import { seatColor } from "../../colors";
   import { settings } from "../../settings";
+  import { emblemAbilityBlocked, emblemAbilityCost } from "../../emblemAbilities";
+  import Icon from "../Icon.svelte";
 
   interface Props {
     view: GameView;
+    // Whether the viewer holds priority, for the ability buttons.
+    hasPriority?: boolean;
+    // S9-02: a plane's activated ability, handed to Board's announce
+    // chain. Undefined where nobody may announce (a spectator).
+    onActivateAbility?: (card: CardView, abilityIndex: number) => void;
   }
 
-  const { view }: Props = $props();
+  const { view, hasPriority = false, onActivateAbility }: Props = $props();
 
   const pc = $derived(view.planechase ?? null);
   const faceUp = $derived<CardView[]>(pc?.face_up ?? []);
@@ -56,6 +69,24 @@
           </div>
         </div>
         <span class="plane-name">{card.name}</span>
+        {#if onActivateAbility}
+          {#each card.zone_abilities ?? [] as row (row.index)}
+            {@const why = emblemAbilityBlocked(row, hasPriority)}
+            <button
+              type="button"
+              class="plane-ability"
+              disabled={why !== ""}
+              aria-label={L.planeAbility(card.name, emblemAbilityCost(row))}
+              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+              onclick={(e) => {
+                e.stopPropagation();
+                onActivateAbility(card, row.index);
+              }}
+            >
+              <Icon name="bolt" size={11} />{emblemAbilityCost(row)}
+            </button>
+          {/each}
+        {/if}
       </div>
     {:else}
       <!-- CR 901.5: the first plane turns up once every hand is kept. -->
@@ -153,6 +184,35 @@
     color: var(--fg-muted);
     font-weight: 400;
     white-space: normal;
+  }
+  .plane-ability {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 2px 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .plane-ability:hover:not(:disabled) {
+    border-color: var(--planar-line);
+  }
+  .plane-ability:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .plane-ability:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
   }
   .tag.deck {
     font-family: var(--font-mono);

@@ -543,7 +543,8 @@ func stackPinProblem(affected []AffectedObject, mods []Mod) string {
 		// S8-32: and creature types set on a spell (layer 4,
 		// spell_creature_types.go), and a colour or subtype added "in
 		// addition to its other colors and types" (Wickerwing Effigy,
-		// spell_colors.go and spell_creature_types.go).
+		// spell_colors.go and spell_creature_types.go; S9-15, Halana and
+		// Alena and Gisa and Geralf's "becomes a Zombie").
 		if m.Kind != ModSetController && m.Kind != ModAddKeywords && m.Kind != ModChangeText && m.Kind != ModSetColors && m.Kind != ModGrantAbilities &&
 			m.Kind != ModSetBasePower && m.Kind != ModSetBaseToughness && m.Kind != ModSetCreatureTypes &&
 			m.Kind != ModAddColors && m.Kind != ModAddSubtypes {

@@ -33,7 +33,9 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
+  - [Deck-building choices on a deck row (S9-07, #6479)](#deck-building-choices-on-a-deck-row-s9-07-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
@@ -221,12 +223,15 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["If you've sacrificed an artifact this turn" (#5224)](#if-youve-sacrificed-an-artifact-this-turn-5224)
   - ["If you haven't cast a spell from your hand this turn" (#5235)](#if-you-havent-cast-a-spell-from-your-hand-this-turn-5235)
   - ["If you control no untapped lands" (#5794)](#if-you-control-no-untapped-lands-5794)
+  - [Triggers and events III (S9-14, #6479)](#triggers-and-events-iii-s9-14-6479)
   - [Attractions (ADR 0207, #2121)](#attractions-adr-0207-2121)
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
+  - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
+  - [Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)](#auras-on-a-card-off-the-battlefield-ii-commander-enchantments-and-a-card-in-hand-s9-04-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
   - [Targets and picks made by another player (S8-08, #6479)](#targets-and-picks-made-by-another-player-s8-08-6479)
@@ -1075,6 +1080,26 @@ card of the quality, nothing is conjured. "A random <quality> card from your
 library / in your hand" is not this seam: pick it with
 `effects.RandomLibraryCards` or `effects.RandomHandCard`.
 
+Seam S8-03 and its batches g011–g012 widened the filter and the doors:
+
+- `CatalogCardFilter` also reads `NameContains`, `Colors`, `LegalIn`
+  (Scryfall legality keys; `effects.TournamentLegal`, `EternalLegal` and
+  `VintageLegal` spell the Un cards' words), `OriginalSet`, `InSet` ("a card
+  from the <set> expansion", a reprint included: `cards.Card.PrintedInSets`),
+  `AnyCardType` ("an instant or sorcery card"), `GameChanger`, `Supertype`
+  and an identical `ManaCost`.
+- A copy of a card that is not in the game: `game.CatalogTemplateForEffect`
+  and `effects.CatalogTemplates`; a token copy of a random one,
+  `effects.CreateTokenCopyOfRandomCatalogCard`, or tapped and attacking,
+  `effects.CreateTappedAttackingTokenCopyOf`; a copy offered for a cast while
+  the effect resolves, `effects.CopyCatalogCardsAndOfferCast`.
+- "Enters as a copy of <a card by name>":
+  `ReplacementEvent.EnterAsCopyOfValuesForEffect` (The Inspector Inspector).
+- "Conjure a random <quality> card into exile. You may cast it this turn
+  without paying its mana cost": `effects.ConjureRandomCatalogCardIntoExileCastFree`;
+  N *different* random cards: `game.RandomCatalogCardsForEffect`, then
+  `game.ConjureCatalogCardsForEffect`.
+
 ### Heist (S7-05, #6479)
 
 Heist is an MTG Arena keyword action with no Comprehensive Rules entry:
@@ -1247,6 +1272,57 @@ face up (CR 903.6), so it holds for every player in the game.
   your deck have "Your deck may contain any number of this card."" (Mister
   Cheddar). "Partner with Knight (You may select any legendary Knight …)" is a
   pair rule in `commander_variants.go`. In the game these lines do nothing.
+
+### Casting a card as another card (S8-25, #6479)
+
+"You may cast creature cards from your hand as though they were the card
+Mulldrifter", "you may play cards as though they were other cards of your
+choice with the same mana cost": declare it as data on the card's `Spec`,
+`CastAs: []game.CastAsPermission{...}`
+([game/cast_as.go](../server/internal/game/cast_as.go)). `To` says what the
+card may be cast as (`CastAsNamedCard` with the catalog oracle ID in `Card`,
+`CastAsSameManaCost`, `CastAsRandomBasicLand`); `CardType`, `NonLand`,
+`Lands`, `Colored` and `FromHand` say which cards it reaches; `SameTypes` and
+`LegalIn` narrow the choice; `OncePerTurn` and `NotTwice` are the source
+object's limits. The engine does the rest: a declaration row on the card
+(`cast_as`, `cast_as_chosen`, `play_as_basic_land`), the closed card-name
+prompt, the card stamped as the other catalog card for its cast and as the
+permanent it becomes, and its own card again on every other move
+(CR 400.7). The permission works from the battlefield and from the command
+zone (a plane, a vanguard). A test declares with `g.PerformSpecialAction`
+and then casts with an ordinary `g.CastSpell`.
+### Deck-building choices on a deck row (S9-07, #6479)
+
+A card that asks for a choice "as you create your deck" or "before the game
+begins" (owner answer Q7 (a)) has it written on its row of the deck text, after
+the name and printing: `1 Cryptic Spires (PLST) 12 {choice: W, U}`. No deck
+site exports such a field, so the marker is C2's own; the deck editor is the
+pasted text, and `List.Text` writes the marker back.
+
+- **Which choice a card asks for** is read off its oracle text by
+  `deckChoiceRules` in `deck/deck_choices.go`: a phrase, what to write, and a
+  normaliser (a colour becomes its WUBRG letter, a college its name). A
+  missing, malformed or unasked-for choice is the fatal `deck_choice`
+  violation; `commanderOnly` rules (the Historian) ask only of a commander and
+  refuse a choice anywhere else, `optional` ones ("you may") accept none.
+- **In the game** every copy of the card carries the normalised values as
+  `game.Card.DeckChoices` (snapshot `deckChoices`, additive), read with
+  `g.DeckChoicesForEffect(id)` or `game.DeckChoiceAt(card, i)`; a copy or a
+  token has none. Helpers: `effects.ProducedDeckChoiceColors` (Cryptic Spires,
+  Unknown Event Shores), `effects.SpellReleasedInSourcesChosenYear` (The
+  Generational Historian), `effects.RoverSpellMatches`.
+- **A choice that changes the deck itself** is applied by the importer:
+  the Rover's colour identity and Awoken Nephilim's (Resolve rewrites the
+  card's `ColorIdentity`), Awoken Nephilim seated as the Guildpact Nephilim it
+  names with Legendary added (`List.seatedCard`), and The Wondrous Architect's
+  `{choice: Mountain=Urza's Mine}` seating each such basic as that card.
+- **Deck rules judged by printing** (`deck/deck_by_printing.go`): The Mystery
+  Booster's (a printing in a set whose name begins "Mystery Booster", a
+  playtest promo, or a basic; as a commander and as its companion condition)
+  and the Historian's year (each printing's `released_at`). In the game,
+  `PermissionFilter.MysteryBoosterOrPlaytestOnly` reads the printing.
+- A choice is deck data, not personal data (ADR 0149): it lives in the deck
+  text the deck library already keeps.
 
 ### Command-zone follow-ups (S8-15, #6479)
 
@@ -18221,6 +18297,43 @@ Effect: ChooseLeftOrRightThenEachPlayerAttacksOnlyThatWayUntilYourNextTurn(name,
   one, and creatures put onto the battlefield attacking are exempt (CR 508.4c). All of that is the engine's, through
   `canAttackTargetWithLocked`; a card file says nothing about it.
 
+### Triggers and events III (S9-14, #6479)
+
+Seven pieces, each built for the card named beside it:
+
+- **One trigger over many moves of its own card** (Syr Konrad's Squire):
+  `effects.WhenThisMoves(label, effect, moves...)` with the `SelfMove`
+  clauses (into a graveyard from anywhere, leaves your graveyard, into
+  exile, into your library, back to your hand from the battlefield or a
+  graveyard, phased out). It watches from every zone the card can land in,
+  from the stack for a cast out of a graveyard and from the phased-out set;
+  each move is one event, so it triggers once per move.
+- **"If it was unearthed"** (Malfegor Avatar): `Card.Unearthed`, stamped
+  by unearth on the graveyard card just before it returns
+  (`Game.MarkUnearthedForEffect`), kept by the return and by the unearthed
+  permanent's move to exile, cleared by every other move. Read it with
+  `g.WasUnearthedForEffect(id)`.
+- **A reflexive modal trigger with a target clause per mode** (The Cobra
+  King) is `game.ReflexiveModalBody` with `ModeDoing` and `Clauses(...)`,
+  as Cemetery Desecrator does; nothing new.
+- **The sought cards** (Lurker in the Deep): `game.EventSeek` names them in
+  `CardIDs` (`effects.NoteSeekCards`; `SeekPick` uses it). The event is
+  engine-internal and never on the wire.
+- **A repeating delayed trigger bound to one Attraction's visits** (Myra
+  the Magnificent): `DelayedTrigger{On: EventVisitAttraction, Repeats:
+  true, Duration: PinnedTo(IndefiniteDuration(), attraction)}` with a
+  condition that checks the Attraction's object epoch.
+- **"If it has any 'Whenever this creature attacks' triggers, those
+  trigger"** (The Vast Scrier): `g.TriggerOwnAttackTriggersForEffect(id,
+  defender)` fires that permanent's own self-attack rows, keyword rows
+  included, as though it had been declared attacking. No EventAttack is
+  emitted, so no other permanent sees an attack.
+- **"Whenever you pay an additional cost while casting a spell"** (Spare
+  Changeling): `Event.AdditionalCostPaid` on `EventCast`
+  (`castPaidAdditionalCostLocked`, CR 118.8): the spell's mandatory
+  additional cost, a paid optional or granted cost, gift, splice,
+  conspire, a Spree or escalate mode cost, or a commander tax (CR 903.8).
+
 ### Attractions (ADR 0207, #2121)
 
 An Attraction card needs nothing to reach its pile: the importer reads the
@@ -18507,6 +18620,53 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   as it finds an emblem, but nothing offers the row: the plane's
   `CardView` carries no `zone_abilities`, the planar panel has no button,
   and the legal-move enumerator does not walk the planar zone.
+
+### Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)
+
+- **A plane's activated ability** (CR 311.4) is an ordinary `Activated` row with
+  `Zones: []game.ZoneKind{game.ZoneCommand}` (Waffle Hovel's `{5}` fight,
+  Mysterious Planet's station). `ActivateCatalogAbility` finds the face-up plane
+  after the card index and the emblems (`game/planar_activation.go`), and only the
+  planar controller may activate it (CR 901.6, `MayActivate`). The legal-move
+  enumerator walks the face-up planes the seat controls, the view stamps the rows
+  on the plane's CardView for that seat alone, and the planar zone draws a button
+  per row (`L.planeAbility`). Counters an ability puts on "this Planet" go through
+  `g.PutCountersOnFaceUpPlanarCardForEffect`; a trigger that reads them reads
+  `source.Counters` (the harvester hands it the face-up card).
+- **Mana abilities of a plane are not walked**: the mana path, its enumerator walk
+  and the view visit only `game.supportedManaAbilityZones`. The Food Court waits on
+  that.
+- **"Any time you could cast a sorcery, you may exile a nonland card from your hand
+  with X time counters on it, where X is its mana value. If the exiled card doesn't
+  have suspend, it gains suspend."** (Talon Gates) is a `SpecialActionGrant` of
+  suspend in the hand with `SuspendAtManaValue`: an offer at cost `"{0}"`
+  (`game.GrantedSuspendCost`) taken at sorcery timing whatever the card's own
+  window (`SpecialActionOfferTimingOKLocked`), exiling the card through
+  `GainSuspendExileTail`.
+- **Still missing after S9-02** (batch h008's skips): a mana ability of a plane
+  (The Food Court); a hook when a mana pool empties and "drain target player's
+  mana" (Jace's Zendikar); "nonbasic lands are Wastes", Wastes being a card name
+  and no land type (Event Horizon); a creature with the abilities of a chosen
+  plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
+  card as a Food artifact with an ability activated from the top of the library,
+  and playing cards from the top of the library (Stroopwafel Cafe).
+### Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)
+
+- **Commander enchantment** (the Taught by cycle) is
+  `effects.Register(effects.CommanderEnchantmentSpec(oracleID, name, statics...))`:
+  the clause `EnchantCommanderCreature()` (a commander creature on the
+  battlefield, or a commander in your own command zone), the cast trigger "When
+  you cast ~, draw a card", and the card's "enchanted creature" statics. The Aura
+  follows the commander across the face-up zones (`TargetSpec.FollowsCommander`,
+  `game/attach_commander.go`, ADR 0154's 2026-12-07 amendment). Append a ward
+  trigger with `WardAttached` (Taught by Narset).
+- **"Enchant card in your hand"** is a clause with `Zones: {ZoneHand}` and an
+  owner check (Don't Worry About It): the link is pinned to the card, so it falls
+  off when the card leaves the hand. "Enchanted card costs {1} less" is a
+  `CostsLess` whose predicate compares `q.Source.AttachedTo.ID` with
+  `q.Card.InstanceID`; "When you cast enchanted card" is an `EventCast` trigger
+  on `ev.CardID == source.AttachedTo.ID`.
+- `"protection from Oxen"` parses (the irregular plural joined `singulars`).
 
 ### Wall-clock timers (S7-27, #6479)
 

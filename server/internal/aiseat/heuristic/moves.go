@@ -752,6 +752,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// needs. This evaluator cannot see the damage coming. Never
 			// taken on its own.
 			return -1, "pay to prevent damage"
+		case "cast_as", "cast_as_chosen", "play_as_basic_land":
+			// S8-25 (#6479): a declaration to cast or play a card as
+			// another card (Form of the Mulldrifter, Richard Garfield,
+			// Ph.D.) is worth only the cast that follows, which this
+			// evaluator prices on the card's own face; declared and not
+			// cast, it is undone at the pass. Never taken on its own.
+			return -1, "cast a card as another card"
 		case "end_effect":
 			// #5781, CR 116.2c: ending a licid's effect (the licids) takes
 			// its Aura off the creature it was put on, which this

@@ -1199,6 +1199,7 @@
       commanderColor={card.commander_color}
       intensity={card.intensity}
       notes={card.notes}
+      storedDice={card.stored_dice}
       protection={card.protection}
       riotHaste={card.riot_haste}
       abilityRows={artTile ? card.ability_rows : null}
@@ -1391,6 +1392,7 @@
       commanderColor={card.commander_color}
       intensity={card.intensity}
       notes={card.notes}
+      storedDice={card.stored_dice}
       protection={card.protection}
       riotHaste={card.riot_haste}
     />
