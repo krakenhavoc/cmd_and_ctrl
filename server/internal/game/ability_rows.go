@@ -360,6 +360,9 @@ var staticRowSlots = []staticRowSlot{
 	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
+	{field: "PowerPerShorterCreature", label: powerPerShorterCreatureRows},
+	{field: "OpponentsCantRemovePoisonCounters", label: boolRow("Your opponents can't remove poison counters.")},
+	{field: "InvertsUntilEndOfTurnPumps", label: boolRow("If a creature would get + some amount of power or toughness until end of turn, instead it gets - that amount of power or toughness.")},
 }
 
 // staticRowSlotIndex is each staticRowSlots entry's field index in
@@ -583,6 +586,14 @@ func handsRevealedRows(v reflect.Value) []string {
 func opponentCommanderDamageMultiplierRows(v reflect.Value) []string {
 	if v.Kind() == reflect.Int && v.Int() > 1 {
 		return []string{fmt.Sprintf("Opponents receive %d times the commander damage they would be dealt.", v.Int())}
+	}
+	return nil
+}
+
+// powerPerShorterCreatureRows is The Judge of Height's static (S9-21).
+func powerPerShorterCreatureRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 0 {
+		return []string{fmt.Sprintf("This creature gets +%d/+0 for each creature on the battlefield that it's taller than. (A creature's height is equal to its toughness plus its mana value.)", v.Int())}
 	}
 	return nil
 }

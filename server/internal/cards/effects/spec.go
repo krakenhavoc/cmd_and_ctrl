@@ -2252,6 +2252,22 @@ type Spec struct {
 	// game.LookAtFaceDownCreaturesThisTurnForEffect.
 	LooksAtFaceDownCreatures bool
 
+	// InvertsUntilEndOfTurnPumps declares "If a creature would get + some
+	// amount of power or toughness until end of turn, instead it gets -
+	// that amount" (Surprise, Nerd!, S9-21;
+	// game.CardDef.InvertsUntilEndOfTurnPumps).
+	InvertsUntilEndOfTurnPumps bool
+
+	// PowerPerShorterCreature declares "~ gets +N/+0 for each creature on
+	// the battlefield that it's taller than" (The Judge of Height, S9-21;
+	// game.CardDef.PowerPerShorterCreature).
+	PowerPerShorterCreature int
+
+	// OpponentsCantRemovePoisonCounters declares "your opponents can't
+	// remove poison counters" (Quest Compleated Beast, S9-21;
+	// game.CardDef.OpponentsCantRemovePoisonCounters).
+	OpponentsCantRemovePoisonCounters bool
+
 	// DiscardByOpponent declares what "if a spell or ability an
 	// opponent controls causes you to discard this card" does for this
 	// card while it sits in a hand: game.DiscardByOpponentBattlefield

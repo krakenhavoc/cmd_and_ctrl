@@ -235,6 +235,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
+  - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -19082,3 +19083,24 @@ else is needed for that sentence.
 - **"It becomes a black Bird in addition to its other colors and types"** said
   of a spell is `AddColorsMod` and `AddSubtypesMod` in
   `g.ModifySpellForEffect`; the stack step applies both (Wickerwing Effigy).
+
+### Continuous-effect one-offs II (S9-21, #6479)
+
+- **"If a creature would get +N until end of turn, instead it gets -N"** is
+  `InvertsUntilEndOfTurnPumps: true` on the `Spec` (Surprise, Nerd!): every
+  until-end-of-turn `ModModifyPT` record is rewritten as it is registered
+  (`game/inverted_pumps.go`), only its positive halves.
+- **"Gets +1/+0 for each creature it's taller than"** is
+  `PowerPerShorterCreature: 1` (The Judge of Height): applied after the layer
+  pass, since it depends on every toughness change (`game/height_power.go`).
+- **A mark an ability leaves on a permanent** ("this creature shares its
+  feelings") is a note, `g.AddNoteForEffect(id, word)`, read by a static
+  through `game.NotedIn(target.Notes, word)`; adding a note bumps the layer
+  version (The Sad Creaturez).
+- **"For as long as it remains face down"** is
+  `g.ForAsLongAsPinnedFaceDownDuration(id)` (`WhilePinnedRemainsFaceDown`):
+  turning the permanent face up ends the effect for good (Roalesk, Prime
+  Specimen).
+- **"Your opponents can't remove poison counters"** is
+  `OpponentsCantRemovePoisonCounters: true` (`game/poison_removal_gate.go`;
+  Quest Compleated Beast).

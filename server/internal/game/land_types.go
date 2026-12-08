@@ -244,6 +244,8 @@ func conditionPhrase(c DurationCondition, counterKind, sourceName string) string
 		return "that permanent remains tapped"
 	case WhilePinnedIsEnchanted:
 		return "that permanent is enchanted"
+	case WhilePinnedRemainsFaceDown:
+		return "that permanent remains face down"
 	}
 	if sourceName == "" {
 		return ""

@@ -546,6 +546,14 @@ const (
 	// files.
 	WhilePinnedIsEnchanted
 
+	// WhilePinnedRemainsFaceDown — "for as long as it remains face down"
+	// (Roalesk, Prime Specimen, S9-21): the pinned permanent is on the
+	// battlefield as the same object and face down. Turning it face up
+	// keeps the object (CR 708.8) but ends the effect for good (CR
+	// 611.2b), even if it is turned face down again. Appended, never
+	// inserted: the enum's integer values are written into snapshot files.
+	WhilePinnedRemainsFaceDown
+
 	// durationConditionEnd is a sentinel, not a condition. Keep it
 	// LAST, for the reason durationKindEnd gives: an unknown condition
 	// would otherwise fall through to a bare "source on battlefield".
@@ -559,7 +567,7 @@ func (c DurationCondition) Known() bool { return c >= 0 && c < durationCondition
 // using it must name one.
 func (c DurationCondition) readsPin() bool {
 	return c == WhilePinnedHasCounter || c == WhilePinnedRemainsTapped || c == WhilePinnedPowerAtMostSource ||
-		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted
+		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted || c == WhilePinnedRemainsFaceDown
 }
 
 // Known reports whether this binary can interpret the duration: its
@@ -1289,6 +1297,21 @@ func (g *Game) ForAsLongAsPinnedEnchantedDuration(object uuid.UUID) (Duration, b
 	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsEnchanted}, object), true
 }
 
+// ForAsLongAsPinnedFaceDownDuration is "for as long as it remains face down"
+// (Roalesk, Prime Specimen, S9-21), pinned to `object` as the object it is
+// now (CR 400.7). Returns false when `object` is not on the battlefield face
+// down: the duration never starts (CR 611.2b), so the caller registers
+// nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) ForAsLongAsPinnedFaceDownDuration(object uuid.UUID) (Duration, bool) {
+	c, ok := g.battlefieldCardLocked(object)
+	if !ok || c.FaceDownKind == FaceDownNone {
+		return Duration{}, false
+	}
+	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedRemainsFaceDown}, object), true
+}
+
 // WhileAttachedToDuration is "for as long as <source> is attached to
 // <host>" (#2709): Dinosaur Headdress's copy of the equipped creature,
 // pinned to the host. False, so nothing is registered, when the source
@@ -1750,6 +1773,9 @@ func (g *Game) conditionHoldsLocked(d Duration, cond DurationCondition) bool {
 	case WhilePinnedIsEnchanted:
 		c, ok := g.pinnedOnBattlefieldLocked(d)
 		return ok && g.isEnchantedLocked(c.InstanceID)
+	case WhilePinnedRemainsFaceDown:
+		c, ok := g.pinnedOnBattlefieldLocked(d)
+		return ok && c.FaceDownKind != FaceDownNone
 	case WhileSourceOnBattlefield, WhileYouControlSource, WhileYouControlSourceOnceItLands, WhileSourceRemainsTapped, WhileSourceOnceItLands:
 		return g.sourceConditionHoldsLocked(d, cond)
 	}

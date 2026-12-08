@@ -2167,6 +2167,9 @@ func (g *Game) RegisterScopedRuleEffectForEffect(sourceID uuid.UUID, scope Affec
 //
 // Caller must hold g.mu (write).
 func (g *Game) appendScopedEffectLocked(sourceID uuid.UUID, affected []AffectedObject, scope AffectedScope, controller uuid.UUID, mods []Mod, d Duration, label string, ts int64) bool {
+	// S9-21: Surprise, Nerd! turns an until-end-of-turn pump into a
+	// shrink as it is created (inverted_pumps.go).
+	mods = g.invertedPumpsLocked(mods, d)
 	g.appendBuiltScopedEffectLocked(g.buildScopedEffectLocked(sourceID, affected, scope, controller, mods, d, label, ts))
 	return true
 }

@@ -1100,6 +1100,26 @@ type CardDef struct {
 	// written into KnownBy; see face_down_look.go.
 	LooksAtFaceDownCreatures bool
 
+	// InvertsUntilEndOfTurnPumps is "If a creature would get + some amount
+	// of power or toughness until end of turn, instead it gets - that
+	// amount of power or toughness" (Surprise, Nerd!, S9-21): read as an
+	// until-end-of-turn layer-7c record is registered (inverted_pumps.go),
+	// from a permanent with its abilities.
+	InvertsUntilEndOfTurnPumps bool
+
+	// PowerPerShorterCreature is "~ gets +N/+0 for each creature on the
+	// battlefield that it's taller than. (A creature's height is equal to
+	// its toughness plus its mana value.)" (The Judge of Height, S9-21):
+	// N, read once every other layer-7 effect has applied
+	// (height_power.go). Zero for every other card.
+	PowerPerShorterCreature int
+
+	// OpponentsCantRemovePoisonCounters is "Your opponent can't ... remove
+	// poison counters" (Quest Compleated Beast, S9-21): no effect removes a
+	// poison counter from an opponent of the permanent's controller while
+	// it is on the battlefield with its abilities (poison_removal_gate.go).
+	OpponentsCantRemovePoisonCounters bool
+
 	// DiscardByOpponent and DiscardByOpponentForHand are what the card
 	// declares about "if a spell or ability an opponent controls causes
 	// you to discard" (ADR 0153 §5): its own shape while it sits in a

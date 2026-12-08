@@ -208,6 +208,11 @@ func (g *Game) applyPlayerCounterLocked(ev *ReplacementEvent) error {
 	if p.Eliminated {
 		return ErrPlayerEliminated
 	}
+	if ev.CounterDelta < 0 && ev.CounterName == CounterPoison && g.poisonRemovalBarredLocked(p.ID) {
+		// S9-21: "can't remove poison counters" (CR 101.2): the
+		// removal does nothing.
+		return nil
+	}
 	before := p.Counters[ev.CounterName]
 	next := SaturatingAdd(before, ev.CounterDelta) // #3040
 	if next < 0 {
