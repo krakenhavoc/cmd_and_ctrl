@@ -18984,8 +18984,16 @@ into the game as a printed fact. It is deck data, not data about a person.
   `ShinyCard()` / `IsShiny` ("foil cards and Secret Lair cards are shiny",
   Secret Lair the plane), and `game.ProtectionFromNonShinyCards`.
 - **"Decorated"** (Topdeck the Halls: "premiums, promos, and cards with
-  alternate frames or art") is not built: which frames and artworks are
-  "alternate" has no closed definition in the data.
+  alternate frames or art"; owner answer Q26 a) is `PrintedFacts.Decorated`,
+  read with `c.PrintedDecorated()`, `effects.DecoratedCard()` or
+  `PermissionFilter{DecoratedOnly: true}`. The importer stamps it from
+  `cards.Card.Decorated()`: the foil mark, Scryfall's `promo`, or Load's
+  derived `AlternateFrame` (`frame_effects` showcase, extendedart or inverted;
+  `border_color` borderless; `full_art`; or a `frame` older than the set's
+  usual one, its most common) and `AlternateArt` (an `illustration_id` other
+  than the first printing's: the earliest English paper release, lowest set
+  code then collector number on a tie). `cards/decorated.go` derives both at
+  import and refresh time.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 

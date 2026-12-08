@@ -81,6 +81,16 @@ type PrintedFacts struct {
 	// by "premium" (Super Secret Tech), "shiny" (Secret Lair) and
 	// "decorated" (Topdeck the Halls). Additive.
 	Foil bool `json:"foil,omitempty"`
+	// Decorated is Topdeck the Halls' "decorated" (premiums, promos, and
+	// cards with alternate frames or art; S82 gap9, owner answer Q26 a):
+	// the copy is foil-marked (Foil), the printing is a promo (Promo), or
+	// it has an alternate frame (a showcase, extended-art or inverted frame
+	// effect, a borderless border, full art, or a frame older than its
+	// set's usual frame) or an alternate art (an illustration other than
+	// the card's first printing's). The importer stamps it from
+	// cards.Card.Decorated, which Load derives from every printing at
+	// import and refresh time. Additive.
+	Decorated bool `json:"decorated,omitempty"`
 }
 
 // Clone returns a deep copy; nil stays nil.
@@ -110,7 +120,7 @@ func (p *PrintedFacts) Empty() bool {
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
 		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText &&
 		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 && len(p.FaceArt) == 0 &&
-		p.OriginalSet == "" && p.PrintingSets == 0 && !p.Foil)
+		p.OriginalSet == "" && p.PrintingSets == 0 && !p.Foil && !p.Decorated)
 }
 
 // Facts returns c's printed facts, or nil when it has none.
@@ -154,6 +164,15 @@ const SecretLairSetPrefix = "Secret Lair"
 func (c *Card) PrintedFoil() bool {
 	p := c.Facts()
 	return p != nil && p.Foil
+}
+
+// PrintedDecorated reports whether the copy c is "decorated" (Topdeck the
+// Halls; S82 gap9, owner answer Q26 a): a premium, a promo, or a printing
+// with an alternate frame or art (PrintedFacts.Decorated). A token, a copy
+// and a card no deck list named have no printing, so they never are.
+func (c *Card) PrintedDecorated() bool {
+	p := c.Facts()
+	return p != nil && p.Decorated
 }
 
 // PrintedSecretLair reports whether c's printing is a Secret Lair one.
