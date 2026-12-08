@@ -405,7 +405,7 @@ func checkGrantedAlternativeCosts(name string, in []game.GrantedAlternativeCost)
 		}
 		if o.Life != 0 || (o.PaysCards() && !emerge && !webSlinging && !evidence && !sharedColorDiscard) || (o.Condition != nil && o.Key != GrantedAltCostFreerunning && o.Key != GrantedAltCostSpectacle) || o.Targets != nil || o.ClearsTargets ||
 			(o.SacrificeOnEntry && o.Key != GrantedAltCostEvoke) || o.FromZone != "" || o.ExileOnLeavingStack || (o.WarpExile && o.Key != game.GrantedAltCostWarp) || o.Dash || (o.Blitz != (o.Key == GrantedAltCostBlitz || o.Key == game.GrantedAltCostBlitzFixed)) || (o.Sneak && !grantedHandSneak) ||
-			o.EntersWithCounterName != "" || o.FaceDown != nil || (o.RequiresGrant && o.Key != GrantedAltCostMiracle) || o.CastsFace != 0 || o.Granted || o.XCeiling != 0 {
+			o.EntersWithCounterName != "" || (o.FaceDown != nil && !grantedDisguiseAtManaCost(gr)) || (o.RequiresGrant && o.Key != GrantedAltCostMiracle) || o.CastsFace != 0 || o.Granted || o.XCeiling != 0 {
 			panic(fmt.Sprintf("effects.Register: %q granted alternative cost %q declares more than a price and a label — narrow its zones with Zones, not FromZone", name, o.Key))
 		}
 	}

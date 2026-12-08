@@ -55,3 +55,31 @@ var roleOnACreatureYouControlPick = game.RegisterChooseCardsThen("choose-cards/r
 	ctx := NewContext(g, &game.StackItem{Kind: game.StackItemTriggered, Controller: r.Chooser, Owner: r.Chooser, SourceCardID: r.Source})
 	return CreateRoleToken{Role: RoleKind(r.Word), Host: r.Picked[0], Controller: r.Chooser}.Apply(ctx)
 })
+
+// GrantedDisguiseAtManaCostForCommandersYouOwn is Disguise Agent's static:
+// "Commanders you own have disguise. Their disguise cost is equal to their
+// mana cost." (CR 702.168a). Each commander its controller owns may be
+// cast face down for {3}, from any zone it could be cast from (the command
+// zone with the commander tax, CR 903.8), as a 2/2 with ward {2}; the
+// permanent turns face up for the card's mana cost, and CR 611.3d keeps
+// that on it after the Agent is gone (game.FaceDownDisguisedGranted).
+func GrantedDisguiseAtManaCostForCommandersYouOwn() game.GrantedAlternativeCost {
+	return game.GrantedAlternativeCost{
+		Offer: game.AlternativeCost{
+			Key:      game.GrantedAltCostDisguiseAtManaCost,
+			Label:    "Disguise {3} (face down, ward {2}; turn face up for its mana cost)",
+			ManaCost: "{3}",
+			FaceDown: &game.FaceDownCast{Kind: game.FaceDownDisguisedGranted},
+		},
+		CommandersYouOwn: true,
+	}
+}
+
+// grantedDisguiseAtManaCost reports whether a granted offer is exactly
+// Disguise Agent's: the one granted offer allowed to cast face down
+// (checkGrantedAlternativeCosts).
+func grantedDisguiseAtManaCost(gr game.GrantedAlternativeCost) bool {
+	o := gr.Offer
+	return o.Key == game.GrantedAltCostDisguiseAtManaCost && o.ManaCost == "{3}" && gr.CommandersYouOwn &&
+		o.FaceDown != nil && *o.FaceDown == (game.FaceDownCast{Kind: game.FaceDownDisguisedGranted})
+}

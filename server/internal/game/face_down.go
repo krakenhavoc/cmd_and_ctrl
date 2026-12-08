@@ -49,6 +49,19 @@ const (
 	// {2}. Not made by anything yet — #95.
 	FaceDownDisguised FaceDownKind = "disguised"
 
+	// FaceDownDisguisedGranted is disguise an effect GRANTED a card that
+	// prints none, whose disguise cost is the card's mana cost (Disguise
+	// Agent's "Commanders you own have disguise. Their disguise cost is
+	// equal to their mana cost.", S82 GAP10 seam S10-03). The body is
+	// disguise's (the 2/2 with ward {2}, CR 702.168a). Its own kind
+	// rather than `disguised` because the cost of turning it face up is
+	// not on the card's catalog row (ADR 0082 decision 4 reads a
+	// disguised permanent's off its declared cast): CR 611.3d keeps the
+	// granted ability with the object until the end of the game, so the
+	// kind is that record, and TurnFaceUpOffers prices it at the card's
+	// mana cost whether or not the granting permanent is still there.
+	FaceDownDisguisedGranted FaceDownKind = "disguised_granted"
+
 	// FaceDownCloaked is CR 701.58's cloak: manifest plus ward {2}.
 	// Not made by anything yet — #95.
 	FaceDownCloaked FaceDownKind = "cloaked"
@@ -203,7 +216,7 @@ func (l *FaceDownListing) characteristic() Characteristic {
 // because the cast out of exile needs it.
 func (k FaceDownKind) IsPermanentState() bool {
 	switch k {
-	case FaceDownManifested, FaceDownMorphed, FaceDownDisguised, FaceDownCloaked, FaceDownTurned, FaceDownMasked:
+	case FaceDownManifested, FaceDownMorphed, FaceDownDisguised, FaceDownDisguisedGranted, FaceDownCloaked, FaceDownTurned, FaceDownMasked:
 		return true
 	}
 	return false
@@ -220,7 +233,7 @@ func (k FaceDownKind) IsPermanentState() bool {
 // it off this predicate when it ships disguise and cloak. See ADR 0069
 // decision 3.
 func (k FaceDownKind) HasWard() bool {
-	return k == FaceDownDisguised || k == FaceDownCloaked
+	return k == FaceDownDisguised || k == FaceDownDisguisedGranted || k == FaceDownCloaked
 }
 
 // CatalogFaceDownWard builds the ward {2} a DISGUISED (CR 702.168a)
@@ -584,7 +597,7 @@ func ParseTurnFaceUpRoute(s string) (TurnFaceUpRoute, bool) {
 
 // keywordRoute is the route a declared face-down cast turns up under.
 func keywordRoute(kind FaceDownKind) TurnFaceUpRoute {
-	if kind == FaceDownDisguised {
+	if kind == FaceDownDisguised || kind == FaceDownDisguisedGranted {
 		return TurnFaceUpByDisguise
 	}
 	return TurnFaceUpByMorph
@@ -690,6 +703,32 @@ func TurnFaceUpOffers(c Card) []SpecialAction {
 			return nil
 		}
 		return []SpecialAction{keywordOffer(alt)}
+	case FaceDownDisguisedGranted:
+		// S10-03: disguise granted with "their disguise cost is equal to
+		// their mana cost" (Disguise Agent). CR 702.168d: "what the
+		// permanent's disguise cost would be if it were face up" is the
+		// card's mana cost, and CR 611.3d keeps the granted ability on
+		// the object, so the offer stands without the granting
+		// permanent. A card that also prints disguise may use its own
+		// cost too, the cheaper offer first.
+		if c.ManaCost == "" {
+			return nil
+		}
+		offers := []SpecialAction{{
+			Kind:  SpecialActionTurnFaceUp,
+			Cost:  c.ManaCost,
+			Route: TurnFaceUpByDisguise,
+			Label: turnFaceUpLabel(c.ManaCost),
+		}}
+		if alt := FaceDownCastFor(faceUpCatalogKey(c)); alt != nil && alt.FaceDown != nil && alt.FaceDown.Kind == FaceDownDisguised {
+			own := keywordOffer(alt)
+			if turnFaceUpMV(own.Cost) < turnFaceUpMV(c.ManaCost) {
+				offers = append([]SpecialAction{own}, offers...)
+			} else {
+				offers = append(offers, own)
+			}
+		}
+		return offers
 	case FaceDownTurned, FaceDownMasked:
 		// #6219: a masked permanent (Illusionary Mask) is one an effect
 		// put face down too, and only its card's own morph or disguise

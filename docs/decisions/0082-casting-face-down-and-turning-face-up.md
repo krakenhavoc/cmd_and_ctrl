@@ -1171,3 +1171,14 @@ on the shape the reveal (#6249) and sacrifice (2026-11-30) amendments set (`face
 - **Snapshot.** Additive: `copyUntilTurnedFaceDown` on a paused replacement event, and the new duration kind on a scoped
   effect (a binary from before refuses it through `Known`). One new on-disk key. No func reachable from `Game`.
 - **Cards.** Gathan Raiders, Fathom Seer, Vesuvan Shapeshifter (Full).
+
+## Amendment 2026-12-08 — a granted disguise whose cost is the mana cost (S82 GAP10 seam S10-03, #6479)
+
+Disguise Agent: "Commanders you own have disguise. Their disguise cost is equal to their mana cost." Decision 4 reads a
+face-down permanent's turn-face-up cost off its card's declared face-down cast, and a commander that prints no disguise
+declares none. So the cast produces its own state, `FaceDownDisguisedGranted` ("disguised_granted"): disguise's body
+(the 2/2 with ward {2}, CR 702.168a), turned face up under the disguise route for the CARD's mana cost
+(`TurnFaceUpOffers`). The kind is the record CR 611.3d asks for: an effect that grants a card an ability letting it be
+cast, and an ability that functions on the battlefield, keeps the latter on the object for the rest of the game with no
+duration stated, so the offer stands after the Agent has left. A card that also prints disguise is offered its own cost
+too, the cheaper first. The offer itself is the granted alternative cost of ADR 0118's amendment below.

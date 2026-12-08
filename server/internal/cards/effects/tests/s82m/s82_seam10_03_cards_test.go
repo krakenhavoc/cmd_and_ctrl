@@ -17,12 +17,14 @@ import (
 const (
 	seam1003Jimothy   = "80811b65-6476-49d0-8aea-37c4af3de537"
 	seam1003Companion = "83e89b97-c83f-4db8-8940-d8b533fe2391"
+	seam1003Agent     = "56ea497a-8b8e-49b3-af3e-ac4c99a9e7c1"
 )
 
 func TestSeam1003CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		seam1003Jimothy:   "The Tale of Jimothy",
 		seam1003Companion: "The Companion of the Wilds",
+		seam1003Agent:     "Disguise Agent",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -303,5 +305,132 @@ func TestSeam1003CompanionOfTheWildsHasSorceryTiming(t *testing.T) {
 	})
 	if err := g.CastSpell(me.ID, comp, game.CastSpellParams{FromZone: "outside", Strict: true}); err == nil {
 		t.Fatal("The Companion of the Wilds was cast on an opponent's turn")
+	}
+}
+
+// --- Disguise Agent -------------------------------------------------------------
+
+// seam1003AgentTable puts a Disguise Agent under seat 0 (unless noAgent)
+// and seat 0's 4/4 commander {2}{U}{U} in its command zone, with
+// `casts` previous casts from there, in seat 0's main phase.
+func seam1003AgentTable(t *testing.T, casts int, noAgent bool) (*game.Game, *game.Player, uuid.UUID, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		g.Turn.ActiveSeat = 0
+		g.Turn.PriorityHolder = 0
+	})
+	effectstest.AdvanceToMain(t, g)
+	agent := uuid.Nil
+	if !noAgent {
+		agent = effectstest.PushCatalogPermanent(g, me.ID, "Disguise Agent", "Creature — Vedalken Detective", seam1003Agent, false)
+	}
+	cmdr := game.NewCommander("Test Commander", me.ID)
+	cmdr.TypeLine = "Legendary Creature — Wizard"
+	cmdr.ManaCost = "{2}{U}{U}"
+	cmdr.Colors = []string{"U"}
+	cmdr.Power, cmdr.Toughness = 4, 4
+	me.Command.PushTop(cmdr)
+	if casts > 0 {
+		me.CommanderCasts = map[uuid.UUID]int{cmdr.InstanceID: casts}
+	}
+	return g, me, agent, cmdr.InstanceID
+}
+
+func seam1003CastDisguised(g *game.Game, me *game.Player, id uuid.UUID) error {
+	return g.CastSpell(me.ID, id, game.CastSpellParams{FromZone: "command", AlternativeCost: game.GrantedAltCostDisguiseAtManaCost, Strict: true})
+}
+
+func TestSeam1003DisguiseAgentCastsACommanderFaceDownFromTheCommandZone(t *testing.T) {
+	g, me, _, cmdr := seam1003AgentTable(t, 0, false)
+	effectstest.FloatForTest(g, me, "CC")
+	if err := seam1003CastDisguised(g, me, cmdr); err == nil {
+		t.Fatal("a disguise cast for two mana was allowed")
+	}
+	effectstest.FloatForTest(g, me, "C")
+	if err := seam1003CastDisguised(g, me, cmdr); err != nil {
+		t.Fatalf("disguise cast for {3}: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	c, ok := effectstest.BattlefieldCard(g, cmdr)
+	if !ok {
+		t.Fatal("the commander did not resolve onto the battlefield")
+	}
+	if !c.FaceDownIsPermanent() || c.FaceDownKind != game.FaceDownDisguisedGranted || c.CurrentPower() != 2 || c.CurrentToughness() != 2 {
+		t.Fatalf("the commander is %v (%s) %d/%d, want a face-down 2/2", c.FaceDown, c.FaceDownKind, c.CurrentPower(), c.CurrentToughness())
+	}
+	if !c.IsCommander {
+		t.Error("the face-down permanent lost its commander designation")
+	}
+	g.ReadSnapshot(func() {
+		if got := me.CommanderCasts[cmdr]; got != 1 {
+			t.Errorf("commander casts = %d, want 1: a face-down cast from the command zone counts", got)
+		}
+	})
+}
+
+// The commander tax applies to the {3} (CR 903.8).
+func TestSeam1003DisguiseAgentCastPaysTheCommanderTax(t *testing.T) {
+	g, me, _, cmdr := seam1003AgentTable(t, 1, false)
+	effectstest.FloatForTest(g, me, "CCCC")
+	if err := seam1003CastDisguised(g, me, cmdr); err == nil {
+		t.Fatal("a taxed disguise cast for four mana was allowed ({3} + {2})")
+	}
+	effectstest.FloatForTest(g, me, "C")
+	if err := seam1003CastDisguised(g, me, cmdr); err != nil {
+		t.Fatalf("taxed disguise cast for {5}: %v", err)
+	}
+}
+
+// It turns face up for its mana cost, even after the Agent has left
+// (CR 611.3d keeps the granted disguise on the object).
+func TestSeam1003DisguisedCommanderTurnsUpForItsManaCostAfterTheAgentLeaves(t *testing.T) {
+	g, me, agent, cmdr := seam1003AgentTable(t, 0, false)
+	effectstest.FloatForTest(g, me, "CCC")
+	if err := seam1003CastDisguised(g, me, cmdr); err != nil {
+		t.Fatalf("disguise cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneBattlefield}, game.ZoneRef{Kind: game.ZoneGraveyard, Owner: me.ID}, agent); err != nil {
+		t.Fatalf("move the Agent to the graveyard: %v", err)
+	}
+	if err := g.PerformSpecialAction(me.ID, cmdr, game.SpecialActionTurnFaceUp, game.SpecialActionParams{Strict: true}); err == nil {
+		t.Fatal("turned face up with an empty pool")
+	}
+	effectstest.FloatForTest(g, me, "CCU")
+	if err := g.PerformSpecialAction(me.ID, cmdr, game.SpecialActionTurnFaceUp, game.SpecialActionParams{Strict: true}); err == nil {
+		t.Fatal("turned face up without the second {U}")
+	}
+	effectstest.FloatForTest(g, me, "U")
+	if err := g.PerformSpecialAction(me.ID, cmdr, game.SpecialActionTurnFaceUp, game.SpecialActionParams{Strict: true}); err != nil {
+		t.Fatalf("turn face up for {2}{U}{U}: %v", err)
+	}
+	c, ok := effectstest.BattlefieldCard(g, cmdr)
+	if !ok || c.FaceDown || c.CurrentPower() != 4 {
+		t.Fatalf("after turning up: face down %v, power %d, want a face-up 4/4", c.FaceDown, c.CurrentPower())
+	}
+}
+
+// Without an Agent, or for a card that is not a commander, there is no
+// disguise to claim.
+func TestSeam1003DisguiseAgentGrantsOnlyItsControllersCommanders(t *testing.T) {
+	g, me, _, cmdr := seam1003AgentTable(t, 0, true)
+	effectstest.FloatForTest(g, me, "CCC")
+	if err := seam1003CastDisguised(g, me, cmdr); err == nil {
+		t.Fatal("a commander was cast with disguise and no Disguise Agent")
+	}
+	g2, me2, _, _ := seam1003AgentTable(t, 0, false)
+	bear := effectstest.HandCardFull(me2, "Bear", "Creature — Bear", "{1}{G}", "", []string{"G"})
+	effectstest.FloatForTest(g2, me2, "CCC")
+	if err := g2.CastSpell(me2.ID, bear, game.CastSpellParams{AlternativeCost: game.GrantedAltCostDisguiseAtManaCost, Strict: true}); err == nil {
+		t.Fatal("a card that is not a commander was cast with the Agent's disguise")
+	}
+	// An opponent's Agent grants nothing to me.
+	g3, me3, _, cmdr3 := seam1003AgentTable(t, 0, true)
+	effectstest.PushCatalogPermanent(g3, g3.Seats[1].ID, "Disguise Agent", "Creature — Vedalken Detective", seam1003Agent, false)
+	effectstest.FloatForTest(g3, me3, "CCC")
+	if err := seam1003CastDisguised(g3, me3, cmdr3); err == nil {
+		t.Fatal("an opponent's Disguise Agent granted my commander disguise")
 	}
 }
