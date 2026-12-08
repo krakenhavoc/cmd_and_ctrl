@@ -203,6 +203,8 @@ var pgReviewed = map[string]string{
 	// S82 seam S8-11: "I guess" in the reminder text's joke is no guess
 	// anyone makes.
 	"416151f2-8913-4b6e-bc66-134f07da92ac": "The Charitable Kids — \"Unless they regift it, I guess\" is flavour in the reminder text",
+	// S82 GAP10 (#6479).
+	"8e8479e2-c073-46bd-ad58-f19f7cfa1f49": "Hangman — notes each guess its ability asks for",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is
