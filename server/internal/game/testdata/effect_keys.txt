@@ -2412,6 +2412,7 @@ choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-trivia-mastermind-chosen
 choose choose-cards/the-ur-sphinx-cast
 choose choose-cards/the-vast-scrier-put
+choose choose-cards/the-waffle-restaurant-foods
 choose choose-cards/the-weaver-king-reanimate
 choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
@@ -3927,6 +3928,7 @@ option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
+option option-pick/the-traveling-postman-token-type
 option option-pick/the-trivia-mastermind-category
 option option-pick/the-trivia-mastermind-guesser
 option option-pick/the-unluckiest-planeswalker-attach

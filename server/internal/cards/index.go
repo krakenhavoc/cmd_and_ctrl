@@ -293,6 +293,13 @@ type Card struct {
 	// and for the back face's own record. Not part of the dump — the
 	// deck importer reads it to stamp game.Card.Meld. ADR 0145.
 	MeldResult *Card `json:"-"`
+	// TokenParts are the related tokens Scryfall's all_parts lists for the
+	// card (component "token": the tokens its text can create), taken off
+	// all_parts as Load decodes it and joined over every printing of the
+	// oracle ID, since one printing's list can miss a token another's has
+	// (S82 GAP10 seam S10-11, #6479). Shared by every printing of the
+	// oracle ID; never mutated. Never on the wire.
+	TokenParts []RelatedCard `json:"-"`
 }
 
 // RelatedCard is one entry of Scryfall's all_parts list.
@@ -300,6 +307,17 @@ type RelatedCard struct {
 	ID        uuid.UUID `json:"id"`
 	Component string    `json:"component"`
 	Name      string    `json:"name"`
+}
+
+// tokenParts keeps the token entries of an all_parts list, nil for none.
+func tokenParts(parts []RelatedCard) []RelatedCard {
+	var out []RelatedCard
+	for _, p := range parts {
+		if p.Component == "token" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // LayoutMeld is Scryfall's layout for a meld card and for the combined
@@ -612,6 +630,7 @@ func (i *Index) Load(path string) (int, error) {
 				setNames[c.SetName] = c.SetName
 			}
 		}
+		c.TokenParts = tokenParts(c.AllParts)
 		c.AllParts = meldParts(c.AllParts)
 		loaded[c.ID] = c
 		indexAliases(byAlias, c)
@@ -672,6 +691,11 @@ func (i *Index) Load(path string) (int, error) {
 	patchPrintHistory(byName, hist)
 	patchPrintHistory(byAlias, hist)
 	patchPrintHistory(byOracle, hist)
+	toks := oracleTokenParts(loaded)
+	patchTokenParts(loaded, toks)
+	patchTokenParts(byName, toks)
+	patchTokenParts(byAlias, toks)
+	patchTokenParts(byOracle, toks)
 	deco := printDecorations(loaded)
 	patchDecorations(loaded, deco)
 	patchDecorations(byName, deco)
@@ -1134,6 +1158,9 @@ func (i *Index) LoadedAt() time.Time {
 func (i *Index) Put(c Card) {
 	i.mu.Lock()
 	defer i.mu.Unlock()
+	if c.TokenParts == nil {
+		c.TokenParts = tokenParts(c.AllParts)
+	}
 	c.AllParts = meldParts(c.AllParts)
 	if c.Layout == LayoutMeld {
 		// Either half of the join may arrive first; the sweep is
@@ -1310,6 +1337,50 @@ func patchPrintHistory[K comparable](m map[K]Card, hist map[uuid.UUID]*printHist
 				sort.Strings(h.list)
 			}
 			c.OriginalSetCode, c.PrintingSets, c.PrintedInSets = h.original, len(h.sets), h.list
+			m[k] = c
+		}
+	}
+}
+
+// oracleTokenParts joins the token parts of every printing of each oracle ID
+// (S82 seam S10-11): one entry per token printing ID, in the order first
+// seen across printings sorted by printing ID, so the list never depends on
+// map order.
+func oracleTokenParts(all map[uuid.UUID]Card) map[uuid.UUID][]RelatedCard {
+	ids := make([]uuid.UUID, 0, len(all))
+	for id, c := range all {
+		if c.OracleID != uuid.Nil && len(c.TokenParts) > 0 {
+			ids = append(ids, id)
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i].String() < ids[j].String() })
+	out := map[uuid.UUID][]RelatedCard{}
+	seen := map[uuid.UUID]map[uuid.UUID]bool{}
+	for _, id := range ids {
+		c := all[id]
+		if seen[c.OracleID] == nil {
+			seen[c.OracleID] = map[uuid.UUID]bool{}
+		}
+		for _, p := range c.TokenParts {
+			if p.ID == c.ID || seen[c.OracleID][p.ID] {
+				continue
+			}
+			seen[c.OracleID][p.ID] = true
+			out[c.OracleID] = append(out[c.OracleID], p)
+		}
+	}
+	return out
+}
+
+// patchTokenParts stamps each card in m with its oracle ID's joined token
+// parts.
+func patchTokenParts[K comparable](m map[K]Card, parts map[uuid.UUID][]RelatedCard) {
+	for k, c := range m {
+		if ps, ok := parts[c.OracleID]; ok {
+			c.TokenParts = ps
+			m[k] = c
+		} else if c.TokenParts != nil {
+			c.TokenParts = nil
 			m[k] = c
 		}
 	}

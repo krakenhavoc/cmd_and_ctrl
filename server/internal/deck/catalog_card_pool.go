@@ -49,12 +49,25 @@ func (col *Collection) CatalogCardFacts() []game.CatalogCardFacts {
 		return cache.facts
 	}
 	facts := []game.CatalogCardFacts{}
+	var makers []cards.Card // read after EachOracle: it holds the index lock
 	col.idx.EachOracle(func(c cards.Card, _ int) {
 		if !collectible(c) || !game.IsCatalogCard(c.OracleID.String()) {
 			return
 		}
 		facts = append(facts, catalogCardFactsOf(c))
+		if len(c.TokenParts) > 0 {
+			makers = append(makers, c)
+		}
 	})
+	// S10-11: the printed tokens each card can create (The Traveling
+	// Postman's "one that creates a token other than a copy").
+	tokens := make(map[string][]game.PrintedToken, len(makers))
+	for _, c := range makers {
+		tokens[c.OracleID.String()] = col.tokensOf(c)
+	}
+	for i := range facts {
+		facts[i].Tokens = tokens[facts[i].OracleID]
+	}
 	sort.Slice(facts, func(i, j int) bool { return facts[i].OracleID < facts[j].OracleID })
 	cache.facts, cache.builtAt = facts, loaded
 	return facts
