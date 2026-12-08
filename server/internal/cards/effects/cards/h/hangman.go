@@ -35,7 +35,8 @@ import (
 // sacrifice is one trigger on the guess itself (game.EventWordChosen about
 // Hangman), judged with that guess: the word, or a letter that completes
 // its letters. With no noted word (a copy that entered without the prompt)
-// there is nothing to guess right, so every guess is wrong.
+// there is nothing to guess right, so every guess is wrong. Each guess is
+// noted for the turn's pile-or-guess tally (effects.NotePileOrGuess).
 //
 // No simplification.
 func init() {
@@ -66,6 +67,7 @@ func init() {
 					return nil
 				}
 				hangman := ctx.Source()
+				effects.NotePileOrGuess(ctx)
 				g.QueueWordPromptForEffect(game.WordPrompt{
 					Chooser: who, Source: hangman,
 					Reason:     "Hangman — guess the noted word or an unguessed letter in it",

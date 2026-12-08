@@ -65,5 +65,5 @@ var thirdStageOfMagicDesignWordChosen = effects.CardTail("then/third-stage-of-ma
 	if n == 0 {
 		return nil
 	}
-	return g.CreateTokenForEffect(me, namelessToken(), n)
+	return g.CreateTokenForEffect(me, ctx.TextToken(namelessToken()), n)
 })
