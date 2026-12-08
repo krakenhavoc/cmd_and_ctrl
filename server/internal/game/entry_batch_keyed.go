@@ -154,7 +154,7 @@ func copyFaceDownListing(l *FaceDownListing) *FaceDownListing {
 	if l == nil {
 		return nil
 	}
-	return &FaceDownListing{Types: copyStrings(l.Types), Subtypes: copyStrings(l.Subtypes), Power: l.Power, Toughness: l.Toughness}
+	return l.clone()
 }
 
 func snapshotZoneEntryOptions(o ZoneEntryOptions) zoneEntryOptionsSnapshot {

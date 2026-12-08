@@ -83,7 +83,8 @@ func printedTextKeyOf(c *Card) string {
 	// static or replacement off a catalog entry (CR 113.6), so
 	// keeping it costs nothing.
 	if c.faceDownPermanent() {
-		return ""
+		// S10-21: a listed body with text has that text and no other.
+		return faceDownListedTextKey(c)
 	}
 	// CR 315.5b (#6102, ADR 0227): a face-down conspiracy card has no
 	// characteristics, so a hidden agenda does nothing until it is

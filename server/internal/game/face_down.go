@@ -182,6 +182,20 @@ type FaceDownListing struct {
 	// "Creature"; a listed land leaves them zero.
 	Power     int `json:"power,omitempty"`
 	Toughness int `json:"toughness,omitempty"`
+	// TextKey is the one listed body that has text (You're Toast!, S82
+	// GAP10 seam S10-21, #6479): "face down as a Food artifact with '{2},
+	// {T}, Sacrifice this artifact: You gain 3 life.'" The listed ability
+	// is a catalog row's text, named by its key (the Food token's,
+	// "token:food"), and the face-down permanent has exactly that text
+	// (printedTextKeyOf): its activated, triggered and static rows and
+	// nothing of the card underneath (CR 708.2). Empty is no text, every
+	// listing before it.
+	TextKey string `json:"textKey,omitempty"`
+	// CantTurnFaceUp is "It can't be turned face up" (You're Toast!): no
+	// special action and no effect turns it up (TurnFaceUpOffers,
+	// CanTurnFaceUpForEffect). It leaves face down as any face-down
+	// permanent does (CR 708.9 reveals it as it leaves).
+	CantTurnFaceUp bool `json:"cantTurnFaceUp,omitempty"`
 }
 
 // clone is the deep copy clone.go and the snapshot take. nil in, nil
@@ -682,7 +696,7 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 // projection would answer "yes, a 2/2 creature" for a manifested
 // Island.
 func TurnFaceUpOffers(c Card) []SpecialAction {
-	if !c.FaceDownIsPermanent() {
+	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() {
 		return nil
 	}
 	switch c.FaceDownKind {
@@ -910,7 +924,7 @@ func (g *Game) turnFaceUpLocked(p *Player, cardID uuid.UUID, sa SpecialAction) e
 // gives: the question is what the CARD says, and the face-down
 // projection would call a manifested Island a 2/2 creature.
 func CanTurnFaceUpForEffect(c Card) bool {
-	if !c.FaceDownIsPermanent() {
+	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() {
 		return false
 	}
 	switch c.FaceDownKind {
@@ -1633,4 +1647,19 @@ func (g *Game) revealFaceDownOwnedByLocked(playerID uuid.UUID) {
 		Reason: "face-down cards revealed as their owner leaves",
 		Cards:  ids,
 	})
+}
+
+// faceDownCantTurnUp reports whether the listing that made `c` face down
+// says it can't be turned face up (S10-21, You're Toast!).
+func (c Card) faceDownCantTurnUp() bool {
+	return c.FaceDownListed != nil && c.FaceDownListed.CantTurnFaceUp
+}
+
+// faceDownListedTextKey is the catalog key of the text a listed face-down
+// body has (FaceDownListing.TextKey), or "".
+func faceDownListedTextKey(c *Card) string {
+	if c.FaceDownListed == nil {
+		return ""
+	}
+	return c.FaceDownListed.TextKey
 }
