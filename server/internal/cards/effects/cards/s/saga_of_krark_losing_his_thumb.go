@@ -35,6 +35,7 @@ import (
 // loser, and if you win, the target opponent is. A quarter of a life total
 // of 0 or less is nothing.
 func init() {
+	krarkSagaFlipped = effects.CoinFlipThen("coin-flip/saga-of-krark-flip-ahead", krarkSagaFlippedBody)
 	const name = "Saga of Krark Losing His Thumb"
 	three := effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "flip a coin with target opponent; the loser loses a quarter of their life, rounded up"), krarkSagaThree)
 	three.Targets = effects.TargetPlayer("target opponent", effects.Opponent())
@@ -97,12 +98,9 @@ func krarkSagaAskFlip(g *game.Game, controller, saga uuid.UUID, n int) {
 
 // krarkSagaFlipped settles one Flip Ahead flip and asks the next
 // (krarkSagaFlippedBody). An on-disk key: never renamed, never reused.
-// Registered from init, since its body asks the next flip with it.
+// Registered at the top of the card's init, since its body asks the next
+// flip with it.
 var krarkSagaFlipped game.CoinFlipThen
-
-func init() {
-	krarkSagaFlipped = effects.CoinFlipThen("coin-flip/saga-of-krark-flip-ahead", krarkSagaFlippedBody)
-}
 
 func krarkSagaFlippedBody(ctx *effects.Context, r game.CoinFlipped) error {
 	saga := effects.CarriedID(r.Carry, 0)

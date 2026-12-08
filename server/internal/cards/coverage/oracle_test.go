@@ -81,6 +81,13 @@ var knownOracleMismatches = map[string]string{
 	// bullet into the cost line above it, so only the first ({T}) reads as a cost line; Buzz's
 	// "{2}, {T}: Draw a card." is printed (the third bullet) and the card has it.
 	"Buzzing Whack-a-Doodle | cost not printed | {2}, {t}": "a bullet after a cost line is folded into it",
+
+	// Goblin Bookie's and Pippa, Duchess of Dice's "Reflip any coin or reroll any die" and "Reroll
+	// any die" ("Activate only any time it makes sense") are used in the dice modify window and the
+	// coin door's reflip window, so they are registered as DiceModifiers rows with the printed cost
+	// (S82 seam S10-07, game/dice_modifiers.go, game/coin_flip_door.go), not as Activated rows.
+	"Goblin Bookie | printed ability not registered | {r}, {t}":             "a DiceModifiers row used in the dice and coin windows (S10-07)",
+	"Pippa, Duchess of Dice | printed ability not registered | {2}{u}, {t}": "a DiceModifiers row used in the dice modify window (S10-07)",
 }
 
 func loadOracleFixture(t *testing.T) map[string]OracleCard {

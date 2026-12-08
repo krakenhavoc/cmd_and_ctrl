@@ -888,15 +888,21 @@ amendment). The roll is a replaceable event that can pause (Squid Fire
 Knight's sticker adds a die and lets its controller ignore one), so never
 read the rolls on the next line, and never call `Game.RollDiceForEffect`
 from a card: that roll is unreplaceable, and
-`TestNoCardRollsAroundTheDiceDoor` fails a catalog file that calls it. Use
-`FlipCoinsForEffect(draw, n)` for uncalled faces, and
-`ChooseAtRandomForEffect(draw, ids, k)` for selections. These consume
+`TestNoCardRollsAroundTheDiceDoor` fails a catalog file that calls it. Flip
+uncalled coins with `effects.FlipCoins{Prefer, Then}`, where `Then` is a
+`CoinFacesTail("coin/<card>-…", func(ctx, faces, o) error)` told the faces
+(S10-07): the flip can wait for a Goblin Bookie's reflip or Pokey's d20, so
+never read the faces on the next line. `FlipCoinsForEffect(draw, n)` is
+only for a flip that cannot wait (an entry replacement), and asks nobody.
+Use `ChooseAtRandomForEffect(draw, ids, k)` for selections. These consume
 keyed, persisted streams that undo rewinds; do not create a private RNG.
 For a won/lost flip, queue `FlipCoinForEffect(CoinFlipSpec{Flipper,
 Source, Coins, Question, Then})`. The player calls heads/tails through
 `coin_call`; `AllowStop`, `Wins` and `MaxUsefulWins` support chains and
-bot stop decisions. Continuations must capture immutable values and use
-the `*Game` they receive, so undo operates on the restored game.
+bot stop decisions; the answered call goes through the same coin door
+(`game/coin_flip_door.go`) before its continuation runs. Continuations must
+capture immutable values and use the `*Game` they receive, so undo operates
+on the restored game.
 `WheneverYouRollDice` triggers once per instruction, including when
 another roll trigger is still pending. See ADR 0054 and the random card
 tests for compositions; clear any caveat made stale by the new mechanic.

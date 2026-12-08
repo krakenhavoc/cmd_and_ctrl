@@ -38,12 +38,22 @@ func oldB611ManaClashRound(ctx *Context, opp uuid.UUID, round int) error {
 	if round >= oldB611ManaClashRounds {
 		return nil
 	}
-	return FlipCoins{Prefer: HeadsWanted(1), Then: oldB611ManaClashMine, TailN: round * 2, TailCarry: []uuid.UUID{opp}}.Apply(ctx)
+	// The first tail is looked up by its key: the last tail starts the
+	// next round, and a package-level reference would be a cycle.
+	mine, ok := game.TailRefByKey(oldB611ManaClashMineKey)
+	if !ok {
+		return nil
+	}
+	return FlipCoins{Prefer: HeadsWanted(1), Then: mine, TailN: round * 2, TailCarry: []uuid.UUID{opp}}.Apply(ctx)
 }
 
-// oldB611ManaClashMine has the opponent flip once the caster's coin landed.
-// An on-disk key.
-var oldB611ManaClashMine = CoinFacesTail("coin/mana-clash-mine", func(ctx *Context, faces []bool, o game.TailOutcome) error {
+// oldB611ManaClashMineKey is oldB611ManaClashMine's on-disk key.
+const oldB611ManaClashMineKey = "coin/mana-clash-mine"
+
+// The tail under oldB611ManaClashMineKey has the opponent flip once the
+// caster's coin landed. Registered here, read back by its key
+// (oldB611ManaClashRound).
+var _ = CoinFacesTail(oldB611ManaClashMineKey, func(ctx *Context, faces []bool, o game.TailOutcome) error {
 	opp := CarriedID(o.Tail.Carry, 0)
 	if len(faces) != 1 || opp == uuid.Nil {
 		return nil
@@ -56,16 +66,9 @@ var oldB611ManaClashMine = CoinFacesTail("coin/mana-clash-mine", func(ctx *Conte
 })
 
 // oldB611ManaClashTheirs deals 1 damage to each player whose coin is tails,
-// as one damage instance, and plays another round unless both are heads
-// (oldB611ManaClashTheirsBody). An on-disk key, registered from init since
-// its body starts the next round with the first tail.
-var oldB611ManaClashTheirs game.TailRef
-
-func init() {
-	oldB611ManaClashTheirs = CoinFacesTail("coin/mana-clash-theirs", oldB611ManaClashTheirsBody)
-}
-
-func oldB611ManaClashTheirsBody(ctx *Context, faces []bool, o game.TailOutcome) error {
+// as one damage instance, and plays another round unless both are heads.
+// An on-disk key.
+var oldB611ManaClashTheirs = CoinFacesTail("coin/mana-clash-theirs", func(ctx *Context, faces []bool, o game.TailOutcome) error {
 	opp := CarriedID(o.Tail.Carry, 0)
 	if len(faces) != 1 || opp == uuid.Nil {
 		return nil
@@ -93,4 +96,4 @@ func oldB611ManaClashTheirsBody(ctx *Context, faces []bool, o game.TailOutcome) 
 		return err
 	}
 	return oldB611ManaClashRound(ctx, opp, round+1)
-}
+})
