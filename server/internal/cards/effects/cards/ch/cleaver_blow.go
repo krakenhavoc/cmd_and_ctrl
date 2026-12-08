@@ -100,29 +100,47 @@ func cleaverBlowResolve(item *game.StackItem, ctx *effects.Context) error {
 	if !ok {
 		return nil
 	}
-	var its uuid.UUID
+	// "Its controller" is the creature's controller as the spell
+	// resolves, carried past the destroy (CR 608.2h), which the rest of
+	// the text follows whether or not the creature was destroyed.
+	tail := ctx.ItemTail(cleaverBlowRest)
+	// The three brackets read after the destroy ride the tail, which
+	// does not see the spell's payment: 1 when that bracket was removed.
+	for _, key := range []string{cleaverBlowController, cleaverBlowLife, cleaverBlowTapped} {
+		tail.Nums = append(tail.Nums, min(ctx.OptionalCostTimes(key), 1))
+	}
 	if c, ok := ctx.Game.LookupCardForEffect(t.ID); ok {
-		its = c.Controller
+		tail.Carry = []uuid.UUID{c.Controller}
 	}
-	if err := (effects.DestroyTarget{Target: t.ID}).Apply(ctx); err != nil {
-		return err
+	return ctx.Game.DestroyPermanentsKeyedForEffect([]uuid.UUID{t.ID}, tail)
+}
+
+// cleaverBlowRest is everything after the destroy: the draws, the life
+// loss and the Spirit, each read off the brackets paid. An on-disk key:
+// never renamed, never reused.
+var cleaverBlowRest = effects.CardTail("then/cleaver-blow-draw-lose-spirit", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.Tail.Nums) < 3 {
+		return nil
 	}
+	removed := func(i int) bool { return o.Tail.Nums[i] > 0 }
 	you := ctx.Controller()
 	players := []uuid.UUID{you}
-	if ctx.OptionalCostTimes(cleaverBlowController) == 0 && its != uuid.Nil && its != you {
-		players = append(players, its)
+	if !removed(0) && len(o.Tail.Carry) > 0 {
+		if its := o.Tail.Carry[0]; its != uuid.Nil && its != you {
+			players = append(players, its)
+		}
 	}
 	for _, p := range players {
 		if err := (effects.DrawCards{Player: p, N: 1}).Apply(ctx); err != nil {
 			return err
 		}
 	}
-	if ctx.OptionalCostTimes(cleaverBlowLife) == 0 {
+	if !removed(1) {
 		if err := ctx.Game.LoseLifeEachKeyedForEffect(ctx.Source(), players, 2, game.KeyedTail{}); err != nil {
 			return err
 		}
 	}
-	entry := game.TokenEntryOptions{Tapped: ctx.OptionalCostTimes(cleaverBlowTapped) == 0}
+	entry := game.TokenEntryOptions{Tapped: !removed(2)}
 	_, err := ctx.Game.CreateTokensForEffect(you, ctx.TextToken(effects.TokenCard("1/1 white Spirit with flying")), 1, entry)
 	return err
-}
+})
