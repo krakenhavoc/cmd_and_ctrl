@@ -40,6 +40,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
+  - [Zone grants II (S9-16, #6479)](#zone-grants-ii-s9-16-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
@@ -1464,6 +1465,34 @@ ability activated from any zone (_____), an as-enters name for *another*
 entering token and a text-defined Hero token (Naming Screen), a colorless 2/2
 token with no name or types (Third Stage of Magic Design, S8-36's kind of
 token) and a named Spacecraft token with station (Pirk, Heroic Captain).
+
+### Zone grants II (S9-16, #6479)
+
+- **A granted sneak over the hand**: `effects.SneakInHandForSpells(cost,
+  text, filters...)` in `GrantedAlternativeCosts` (Bobby, Another Dwarf). It
+  claims `game.AltCostKeyGrantedSneak`, so every "if its sneak cost was paid"
+  reader sees it; `effects.SneakedIn(card)` is "sneaks in" (entered with any
+  sneak cost paid). A granted offer's `SpellsAnyOf` filters are read through
+  the source's changed text like `Spells`.
+- **A granted keyword whose entry trigger fires once**:
+  `game.RegisterGrantedOptionalEntryTriggerOnce(key, t)` (squad, CR 702.157a:
+  one trigger that counts the payments, `game.GrantedOptionalKeyTimesOn`),
+  where offspring's `RegisterGrantedOptionalEntryTrigger` fires once per
+  payment (Robby, Another Dwarf).
+- **A per-colour cast budget**: `CastPermission.PerType` may name
+  `game.ColorPermissionTypes` (Neon Graveyard). A spell spends one colour it
+  has, the caster's choice (`permission_type`); a colourless spell and a land
+  spend none.
+- **A hand grant that reads a chosen word**: `effects.ChooseWordAsEnters`
+  plus `effects.CardHasWordInNameTypeOrText` in the grant's predicate
+  (Bicycle Elemental).
+- **Abilities lost off the battlefield**: a static with `RemovesAbilities`,
+  `Layer6Ability` and `AffectsZones` (Yixlid Jailer's graveyards). The zone
+  layer step stamps the removal, `lostAllAbilities` reads it, and the doors
+  read before or outside that pass (graveyard statics, a card's own text
+  opening a zone to a cast, graveyard replacements such as dredge) ask
+  `game.zoneAbilitiesRemovedLocked`. A permission or grant another object
+  gives the card is untouched.
 
 ### Tokens defined only by a card's own text (S8-36, #6479)
 
