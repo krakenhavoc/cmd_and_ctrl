@@ -3992,6 +3992,26 @@ export interface OptionalCostView {
   target_mode?: string;
   legal_targets?: LegalTargetsView;
   clauses?: LegalTargetsView[];
+  // S10-15: the target clause for each COMBINATION of several offers
+  // paid together (Cleaver Blow's multicleave). `costs` are the offer
+  // indices whose payment changes the clause; `sets[m]` is the clause
+  // when exactly the costs whose bit is set in m are paid (bit k is
+  // costs[k]). Stamped on the first of those offers only; while it is
+  // present no offer carries its own trio. Absent on every other card.
+  paid_set_targets?: PaidSetTargetsView;
+}
+
+// PaidSetTargetsView is OptionalCostView.paid_set_targets.
+export interface PaidSetTargetsView {
+  costs: number[];
+  sets: TargetClauseSetView[];
+}
+
+// TargetClauseSetView is one combination's clause, in an offer's shape.
+export interface TargetClauseSetView {
+  target_mode?: string;
+  legal_targets?: LegalTargetsView;
+  clauses?: LegalTargetsView[];
 }
 
 // AlternativeCostView is one "you may cast this spell for its
@@ -4265,7 +4285,8 @@ export interface PayCardsView {
 
 // A pay-unless payment that names nothing and is not mana (#6189).
 export interface PayStateView {
-  action: "counters_on_source" | "draw" | "exile_library_top";
+  // "land_drop" (S10-15): give up `count` land plays left this turn ({D}).
+  action: "counters_on_source" | "draw" | "exile_library_top" | "land_drop";
   count: number;
   payable: boolean;
 }

@@ -1005,4 +1005,13 @@ describe("#6189 a payment that names nothing and is not mana", () => {
       "put 3 counters on this permanent",
     );
   });
+
+  it("S10-15: {D} reads as giving up a land drop", () => {
+    expect(payStateWords({ action: "land_drop", count: 1, payable: true })).toBe(
+      "give up a land drop this turn",
+    );
+    expect(payStateWords({ action: "land_drop", count: 2, payable: false })).toBe(
+      "give up 2 land drops this turn",
+    );
+  });
 });

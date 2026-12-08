@@ -3269,6 +3269,13 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 		})
 		return paid, note, fmt.Errorf("%w for %s: %w", ErrUnparseableCost, card.Name, err)
 	}
+	// S10-15: {D} is paid by giving up land plays, an engine resource
+	// like life, so it is checked in every mode, before anything is
+	// paid, and given up only once the cast is paid (payLandDrops).
+	if !g.CanGiveUpLandDropsLocked(p.ID, cost.LandDrops) {
+		return paid, note, ErrNoLandDropToGiveUp
+	}
+	payLandDrops := func() error { return g.GiveUpLandDropsLocked(p.ID, cost.LandDrops) }
 	// #1600, CR 609.4b: "you may spend mana as though it were mana of
 	// any color" (Chromatic Orrery) widens what may pay the cost — read
 	// here, after convoke and delve have taken their share and before
@@ -3343,7 +3350,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 			// records the shortfall's amount as paid on paper.
 			recordPaperPayment(&paid, short, declared, note)
 		}
-		return paid, note, nil
+		return paid, note, payLandDrops()
 	}
 	// S32 (#352): the spend context is what lets restricted mana pay
 	// — and what stops it paying for the wrong thing. Ancient
@@ -3376,7 +3383,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	spent, _ := p.ManaPool.SpendManaForWith(cost, params.XValue, spendCtx, spendStrategyForCast(card))
 	paid.Mana = spent
 	g.EmitEvent(manaSpentEvent(p.ID, cardID, spent))
-	return paid, note, nil
+	return paid, note, payLandDrops()
 }
 
 // spendStrategyForCast asks the catalog whether this spell reads the

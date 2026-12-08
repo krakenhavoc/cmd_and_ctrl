@@ -2536,6 +2536,12 @@ func (e *enumerator) canPayExcluding(
 	// 202.3e), so mana spendable only on a spell with mana value N or
 	// greater pays for an X spell whose X is large enough. A no-op for
 	// anything but a cast.
+	// S10-15: a {D} is paid with a land play left this turn, never with
+	// mana (game.GiveUpLandDropsLocked), and the engine refuses a cast
+	// that can't give one up.
+	if !e.g.CanGiveUpLandDropsLocked(e.seat, cost.LandDrops) {
+		return false
+	}
 	spend = spend.WithX(x)
 	cost = e.g.CostAsPaidByExcludingForEffect(e.seat, spend, cost, x, excluded)
 	if e.p.ManaPool.CanPayFor(cost, x, spend) {

@@ -197,6 +197,12 @@ const (
 	// takes the {apply, card_ids} answer; graveyards are public, so the
 	// options go to every seat.
 	PayActionGraveyardToLibraryBottom PayActionKind = "graveyard_library_bottom"
+	// PayActionLandDrop gives up Count of the payer's land plays left this
+	// turn (S10-15, #6479): Boulder Jockey's "you may pay {D}" ("{D} is a
+	// land drop. You may give up one potential land drop this turn to pay
+	// for {D}."), land_drop_cost.go. It names nothing, and is a payment
+	// only while that many land plays are left (CR 118.3).
+	PayActionLandDrop PayActionKind = "land_drop"
 )
 
 // NamesNothing reports whether a "Pay" of this payment names no cards
@@ -208,7 +214,8 @@ func (a *PayAction) NamesNothing() bool {
 	}
 	switch a.Kind {
 	case PayActionEnergy, PayActionLife, PayActionDamage, PayActionNothing, PayActionMana,
-		PayActionDiscardRandom, PayActionCountersOnSource, PayActionDraw, PayActionExileLibraryTop:
+		PayActionDiscardRandom, PayActionCountersOnSource, PayActionDraw, PayActionExileLibraryTop,
+		PayActionLandDrop:
 		return true
 	}
 	return false
@@ -274,6 +281,9 @@ func (g *Game) payActionPayableLocked(chooser uuid.UUID, a *PayAction) bool {
 	case PayActionExileLibraryTop:
 		// #6189, CR 118.3: the library must hold that many cards.
 		return a.Count > 0 && g.LibraryExileCostPayableForEffect(chooser, a.Count)
+	case PayActionLandDrop:
+		// S10-15, CR 118.3: that many land plays left this turn.
+		return a.Count > 0 && g.CanGiveUpLandDropsLocked(chooser, a.Count)
 	case PayActionDiscardRandom:
 		// #6187, CR 118.3: N cards in hand to draw from.
 		return a.Count > 0 && len(g.RandomDiscardPoolForEffect(chooser, uuid.Nil, nil)) >= a.Count
@@ -559,6 +569,11 @@ func PayActionPhrase(a PayAction) string {
 			return "gain control of a land you don't control"
 		}
 		return "gain control of " + n + " lands you don't control"
+	case PayActionLandDrop:
+		if a.Count == 1 {
+			return "give up a land drop"
+		}
+		return "give up " + n + " land drops"
 	case PayActionDraw:
 		if a.Count == 1 {
 			return "draw a card"
@@ -988,6 +1003,11 @@ func (g *Game) payActionLocked(chooser, source uuid.UUID, a *PayAction, picked [
 		// card's own leave trigger gives them back.
 		for _, id := range picked {
 			g.GainControlForEffect(source, id, chooser, IndefiniteDuration(), "cumulative upkeep — gain control")
+		}
+	case PayActionLandDrop:
+		// S10-15: the allowance falls for the rest of the turn.
+		if err := g.GiveUpLandDropsLocked(chooser, a.Count); err != nil {
+			return err
 		}
 	case PayActionDraw:
 		// #6189: the payer draws, through the one draw path, so

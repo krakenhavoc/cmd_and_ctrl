@@ -56,6 +56,14 @@ type ParsedCost struct {
 	// {N} tokens). {X} is tracked separately in XSlots.
 	Generic int
 
+	// LandDrops is the number of {D} symbols (S10-15, #6479, Boulder
+	// Jockey's "{D} is a land drop. You may give up one potential land
+	// drop this turn to pay for {D}."): paid by giving up land plays left
+	// this turn (land_drop_cost.go), never by mana, so no solver reads it
+	// and it adds nothing to the mana value (Scryfall prints {2}{R}{D} as
+	// 3). Zero for every other cost.
+	LandDrops int
+
 	// Required is one ColorRequirement per colored-mana slot in the
 	// cost, in the order they appear in the string. A {1}{R}{R} cost
 	// produces two entries in Required, both with Options = {"R"}.
@@ -378,6 +386,9 @@ func (c ParsedCost) String() string {
 		b.WriteString(c.folded.req.String())
 		b.WriteByte('}')
 	}
+	for range c.LandDrops {
+		b.WriteString("{D}")
+	}
 	return b.String()
 }
 
@@ -496,6 +507,10 @@ func absorbToken(token string, out *ParsedCost) error {
 			// S8-19: {Z}, rainbow mana: one mana from a source that could
 			// add two or more colours.
 			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Rainbow: true})
+			return nil
+		case 'D':
+			// S10-15: {D}, a land drop given up (land_drop_cost.go).
+			out.LandDrops++
 			return nil
 		}
 	}

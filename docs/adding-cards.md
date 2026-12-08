@@ -81,6 +81,8 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
+  - [Paying {D}: a land drop (S82 seam S10-15, #6479)](#paying-d-a-land-drop-s82-seam-s10-15-6479)
+  - [Per-combination target clauses: multicleave (S82 seam S10-15, #6479)](#per-combination-target-clauses-multicleave-s82-seam-s10-15-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
@@ -3750,6 +3752,47 @@ client speaks the pip as "rainbow". The bit is never written into a recorded
 `SourceKinds` value (that would change existing snapshot fixtures): a mana token
 carries it as `ManaToken.Rainbow` and a pending colour pick as
 `PendingChoice.ManaRainbow`; read a token's kinds through `ManaToken.Kinds()`.
+
+### Paying {D}: a land drop (S82 seam S10-15, #6479)
+
+`{D}` (Boulder Jockey, Mystery Booster 2 playtest: "{D} is a land drop. You
+may give up one potential land drop this turn to pay for {D}.") is not mana.
+`ParseCost` counts each on `ParsedCost.LandDrops`, outside `Required` and
+`Generic`, so no solver, auto-tapper, reduction or mana value reads it
+(Scryfall prints {2}{R}{D} as mana value 3), and a cast without paying the
+mana cost pays none. The cast pays it by giving up that many of the caster's
+land plays left this turn (`game/land_drop_cost.go`: a -N one-turn grant on
+`Game.ExtraLandDropsThisTurn`, which the turn boundary clears; it is not a
+land played). `applyCastCostLocked` refuses a cast that can't, before
+anything is paid, and the legal-move probe (`canPayExcluding`) agrees. "You
+may pay {D}" on a trigger is `effects.LandDropPayment(n)` on a `MayPay`
+(`game.PayActionLandDrop`, a `pay_state` payment on the wire). The client
+speaks the pip as "land drop".
+
+### Per-combination target clauses: multicleave (S82 seam S10-15, #6479)
+
+A card whose optional costs each remove a bracket from ONE target clause
+(Cleaver Blow's "Multicleave {1}") declares one optional cost per bracket
+and hangs a `game.PaidSetTargets` on the first: the indices of the costs
+that rewrite the clause and one `*TargetSpec` per combination of them
+(`Specs[mask]`, bit k = `Costs[k]` paid). `TargetSpecUnderOptionalCosts`
+reads it before any cost's own `Targets`, so announce, the CR 608.2b
+re-check, the enumerator and the view agree; the view ships it as
+`OptionalCostView.paid_set_targets` and the client picks the set the ticked
+offers name. The brackets outside the clause are read at resolution with
+`ctx.OptionalCostTimes(key)`.
+
+Not built on seam S10-15 (each needs more than a one-off): Ashiok,
+Genderfear's loyalty spent as mana (a payment source on the cast, the
+auto-tapper, the preview and a client picker); Greatest Show in the
+Multiverse's additional cost paid from outside the game (a cast-time pick
+from the card database, ADR 0198's pool, which has no cast-time door, with
+an artist per printing); The Ultimate Nightmare of Wizards of the Coast®
+Customer Service's {Y} and {Z} (the parser reads {Z} as rainbow mana, so the
+card needs a card-aware cost parse at every cost reader); and Yawgmoth's
+Day Planner's "mana produced by abilities that caused you to lose life" (the
+auto-tapper's source restriction is per permanent, and a painland's {C}
+half loses no life).
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
