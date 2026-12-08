@@ -5926,6 +5926,7 @@ frozenEntries[].event.copySourcesChosen	array
 frozenEntries[].event.copySourcesChosen[]	custom(uuid.UUID)
 frozenEntries[].event.copyUntilEndOfTurn	bool
 frozenEntries[].event.copyUntilTurnedFaceDown	bool
+frozenEntries[].event.counterAfterFlip	bool
 frozenEntries[].event.counterDelta	number:int
 frozenEntries[].event.counterFromCombatDamage	bool
 frozenEntries[].event.counterFromCost	bool
@@ -37958,6 +37959,7 @@ movesAwaitingTokens[].copySourcesChosen	array
 movesAwaitingTokens[].copySourcesChosen[]	custom(uuid.UUID)
 movesAwaitingTokens[].copyUntilEndOfTurn	bool
 movesAwaitingTokens[].copyUntilTurnedFaceDown	bool
+movesAwaitingTokens[].counterAfterFlip	bool
 movesAwaitingTokens[].counterDelta	number:int
 movesAwaitingTokens[].counterFromCombatDamage	bool
 movesAwaitingTokens[].counterFromCost	bool
@@ -77952,6 +77954,7 @@ pendingChoices[].replacementResume.event.copySourcesChosen	array
 pendingChoices[].replacementResume.event.copySourcesChosen[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.copyUntilEndOfTurn	bool
 pendingChoices[].replacementResume.event.copyUntilTurnedFaceDown	bool
+pendingChoices[].replacementResume.event.counterAfterFlip	bool
 pendingChoices[].replacementResume.event.counterDelta	number:int
 pendingChoices[].replacementResume.event.counterFromCombatDamage	bool
 pendingChoices[].replacementResume.event.counterFromCost	bool

@@ -61,3 +61,18 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
+answer Q27 (a)), on the same terms as Q23: each card built under one names its
+reading in a one-sentence caveat. The text of each reading is the planner's,
+word for word from `s82/GAP10PLAN.md` on `work/s82-cards`.
+
+### Pippa, Duchess of Dice
+
+"Reroll any die (Activate only any time it makes sense)" rerolls one die roll while S8-04's modify window for it is open, as Goblin Bookie does; the Die token is an S9-01 text-defined row whose P/T is the result when it is created, and a reroll does not change a Die token already made.
+
+### Saga of Krark Losing His Thumb
+
+"Flip a coin with them. The loser of the flip ...": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).

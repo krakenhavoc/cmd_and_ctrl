@@ -85,6 +85,9 @@ var TokenTable = map[string]game.Card{
 	"1/1 blue Wizard with flying":       {Name: "Wizard", TypeLine: "Token Creature — Wizard", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
 	// S82 seam S9-01: Svega, the Unconventional's Attendee, described in its own text.
 	"1/1 white and blue and black and red and green Attendee": {Name: "Attendee", TypeLine: "Token Creature — Attendee", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
+	// S82 seam S10-07 (#6479, Q27 (a)): Pippa, Duchess of Dice's Die, described in its own
+	// text (SelfDefinedTokens) and sized to the roll's result as it is created.
+	"0/0 green Die": {Name: "Die", TypeLine: "Token Creature — Die", Colors: []string{"G"}, PrintedPTKnown: true},
 	// Sword of Dungeons & Dragons (The List, S82 gap7 batch f021): the printed token is colorless (its "gold" is the frame).
 	"4/4 colorless Dragon with flying": {Name: "Dragon", TypeLine: "Token Creature — Dragon", Power: 4, Toughness: 4, Keywords: []string{"flying"}},
 	// Smelt // Herd // Saw and Start // Fire (S82 gap7 batch f042, #6479). No printed token card is in the dump.

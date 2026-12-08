@@ -1349,6 +1349,12 @@ type ReplacementEvent struct {
 	// Monstrous Raider) applies (#3942).
 	CounterFromTurnBasedAction bool
 
+	// CounterAfterFlip marks the counter a won coin flip puts on in place
+	// of the one a "flip a coin instead" replacement replaced (S10-07,
+	// Saga of Krark Losing His Thumb's Flip Ahead): CR 614.5, the
+	// replacement that flipped for it does not apply to it again.
+	CounterAfterFlip bool
+
 	// --- RepEventLife fields ---
 
 	// LifePlayer / LifeDelta describe the life change.

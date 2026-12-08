@@ -577,6 +577,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"CounterFromCombatDamage":    repFieldCarried,
 	"CounterFromCost":            repFieldCarried,
 	"CounterFromTurnBasedAction": repFieldCarried,
+	"CounterAfterFlip":           repFieldCarried,
 	"LifePlayer":                 repFieldCarried,
 	"LifeDelta":                  repFieldCarried,
 	"LifeFromRadiation":          repFieldCarried,
@@ -944,6 +945,8 @@ type replacementEventSnapshot struct {
 	CounterFromCombatDamage    bool                       `json:"counterFromCombatDamage,omitempty"`
 	CounterFromCost            bool                       `json:"counterFromCost,omitempty"`
 	CounterFromTurnBasedAction bool                       `json:"counterFromTurnBasedAction,omitempty"`
+	// S10-07 (additive): the counter a won Flip Ahead flip puts on.
+	CounterAfterFlip bool `json:"counterAfterFlip,omitempty"`
 	LifePlayer                 *uuid.UUID                 `json:"lifePlayer,omitempty"`
 	LifeDelta                  int                        `json:"lifeDelta,omitempty"`
 	LifeFromRadiation          bool                       `json:"lifeFromRadiation,omitempty"`
@@ -1450,6 +1453,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		CounterFromCombatDamage:    ev.CounterFromCombatDamage,
 		CounterFromCost:            ev.CounterFromCost,
 		CounterFromTurnBasedAction: ev.CounterFromTurnBasedAction,
+		CounterAfterFlip:           ev.CounterAfterFlip,
 		LifePlayer:                 uuidPtrOrNil(ev.LifePlayer),
 		LifeDelta:                  ev.LifeDelta,
 		LifeFromRadiation:          ev.LifeFromRadiation,
@@ -1648,6 +1652,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		CounterFromCombatDamage:    s.CounterFromCombatDamage,
 		CounterFromCost:            s.CounterFromCost,
 		CounterFromTurnBasedAction: s.CounterFromTurnBasedAction,
+		CounterAfterFlip:           s.CounterAfterFlip,
 		LifePlayer:                 uuidOrNil(s.LifePlayer),
 		LifeDelta:                  s.LifeDelta,
 		LifeFromRadiation:          s.LifeFromRadiation,

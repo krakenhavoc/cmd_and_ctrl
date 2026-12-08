@@ -115,6 +115,17 @@ type DiceModifier struct {
 	TapSubtype string
 	// RemoveCounter is "remove a <kind> counter from this creature".
 	RemoveCounter string
+	// TapSymbol is the {T} symbol (S10-07, Pippa, Duchess of Dice and
+	// Goblin Bookie): the permanent must be untapped and, if it is a
+	// creature, not summoning-sick (CR 302.6); it is tapped as the
+	// modifier is used.
+	TapSymbol bool
+	// Activated marks a modifier that is an activated ability "Activate
+	// only any time it makes sense" (S10-07, the Q27 reading: it is used
+	// in this window): it is refused whenever an activation of the
+	// permanent's abilities would be (CR 602.5, ActivationGateLocked,
+	// Arrest and its kin).
+	Activated bool
 
 	// UseStored is "you may uninstall a result from this creature to use
 	// it for a die you rolled" (Socketed Sprocketer, S9-03,
@@ -359,6 +370,12 @@ func (g *Game) diceModifierCostPayableLocked(pl *Player, src *Card, m DiceModifi
 	if m.TapSelf && src.Tapped {
 		return false
 	}
+	if m.TapSymbol && (src.Tapped || g.ActivationSummoningSickLocked(src, pl.ID)) {
+		return false
+	}
+	if m.Activated && (!CanActivateAbilities(src) || g.ActivationGateLocked(pl.ID, *src, ZoneBattlefield, ActivationAbility{Label: m.Label}) != nil) {
+		return false
+	}
 	if m.TapSubtype != "" && len(g.untappedSubtypeLocked(pl.ID, m.TapSubtype)) == 0 {
 		return false
 	}
@@ -425,7 +442,7 @@ func (g *Game) askDiceModifyLocked(p diceRollPause, player uuid.UUID, offers []d
 		if o.m.RemoveCounter != "" {
 			label += " (remove a " + o.m.RemoveCounter + " counter)"
 		}
-		if o.m.TapSelf {
+		if o.m.TapSelf || o.m.TapSymbol {
 			label += " (tap it)"
 		}
 		options = append(options, ChoiceOption{Label: label, Cards: cards, ManaCost: o.m.Mana, LifeCost: o.m.Life})
@@ -527,6 +544,12 @@ func (g *Game) payDiceModifierRestLocked(player uuid.UUID, src *Card, m DiceModi
 	if m.TapSelf && src.Tapped {
 		return false
 	}
+	if m.TapSymbol && (src.Tapped || g.ActivationSummoningSickLocked(src, player)) {
+		return false
+	}
+	if m.Activated && (!CanActivateAbilities(src) || g.ActivationGateLocked(player, *src, ZoneBattlefield, ActivationAbility{Label: m.Label}) != nil) {
+		return false
+	}
 	if m.RemoveCounter != "" && src.Counters[m.RemoveCounter] < 1 {
 		return false
 	}
@@ -542,7 +565,7 @@ func (g *Game) payDiceModifierRestLocked(player uuid.UUID, src *Card, m DiceModi
 			return false
 		}
 	}
-	if m.TapSelf {
+	if m.TapSelf || m.TapSymbol {
 		if err := g.setTapStateLocked(id, true); err != nil {
 			return false
 		}

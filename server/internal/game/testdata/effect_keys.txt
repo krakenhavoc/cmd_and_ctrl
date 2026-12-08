@@ -2638,6 +2638,8 @@ coinflip coin-flip/s82-old-d049-risky-move
 coinflip coin-flip/s82-old-d051-skittish-valesk
 coinflip coin-flip/s82-old-d064-goblin-archaeologist
 coinflip coin-flip/s9-02-mirrored-depths
+coinflip coin-flip/saga-of-krark-flip-ahead
+coinflip coin-flip/saga-of-krark-loser
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -5755,6 +5757,7 @@ tail dice/overwhelming-encounter-rolled
 tail dice/painiac
 tail dice/pair-o-dice-lost
 tail dice/pick-a-beeble-visit
+tail dice/pippa-duchess-of-dice-die
 tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
