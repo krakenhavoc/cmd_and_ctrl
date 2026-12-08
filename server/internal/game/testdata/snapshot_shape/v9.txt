@@ -161,6 +161,7 @@ battlefield.cards[].colors	array
 battlefield.cards[].colors[]	string
 battlefield.cards[].combined	bool
 battlefield.cards[].commanderColor	string
+battlefield.cards[].commanderOf	custom(uuid.UUID)
 battlefield.cards[].commanderReturnDue	bool
 battlefield.cards[].conjured	bool
 battlefield.cards[].contraptionBack	bool
@@ -1236,6 +1237,7 @@ delayedTriggers[].copiesSpell.card.colors	array
 delayedTriggers[].copiesSpell.card.colors[]	string
 delayedTriggers[].copiesSpell.card.combined	bool
 delayedTriggers[].copiesSpell.card.commanderColor	string
+delayedTriggers[].copiesSpell.card.commanderOf	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.commanderReturnDue	bool
 delayedTriggers[].copiesSpell.card.conjured	bool
 delayedTriggers[].copiesSpell.card.contraptionBack	bool
@@ -2733,6 +2735,7 @@ enteringTokens[].colors	array
 enteringTokens[].colors[]	string
 enteringTokens[].combined	bool
 enteringTokens[].commanderColor	string
+enteringTokens[].commanderOf	custom(uuid.UUID)
 enteringTokens[].commanderReturnDue	bool
 enteringTokens[].conjured	bool
 enteringTokens[].contraptionBack	bool
@@ -3868,6 +3871,7 @@ exile.cards[].colors	array
 exile.cards[].colors[]	string
 exile.cards[].combined	bool
 exile.cards[].commanderColor	string
+exile.cards[].commanderOf	custom(uuid.UUID)
 exile.cards[].commanderReturnDue	bool
 exile.cards[].conjured	bool
 exile.cards[].contraptionBack	bool
@@ -14070,6 +14074,7 @@ frozenEntries[].event.keywordActionTail.armyToken.colors	array
 frozenEntries[].event.keywordActionTail.armyToken.colors[]	string
 frozenEntries[].event.keywordActionTail.armyToken.combined	bool
 frozenEntries[].event.keywordActionTail.armyToken.commanderColor	string
+frozenEntries[].event.keywordActionTail.armyToken.commanderOf	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.commanderReturnDue	bool
 frozenEntries[].event.keywordActionTail.armyToken.conjured	bool
 frozenEntries[].event.keywordActionTail.armyToken.contraptionBack	bool
@@ -17543,6 +17548,7 @@ frozenEntries[].event.millTail.run.planned[].colors	array
 frozenEntries[].event.millTail.run.planned[].colors[]	string
 frozenEntries[].event.millTail.run.planned[].combined	bool
 frozenEntries[].event.millTail.run.planned[].commanderColor	string
+frozenEntries[].event.millTail.run.planned[].commanderOf	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].commanderReturnDue	bool
 frozenEntries[].event.millTail.run.planned[].conjured	bool
 frozenEntries[].event.millTail.run.planned[].contraptionBack	bool
@@ -18548,6 +18554,7 @@ frozenEntries[].event.millTail.run.seen[].colors	array
 frozenEntries[].event.millTail.run.seen[].colors[]	string
 frozenEntries[].event.millTail.run.seen[].combined	bool
 frozenEntries[].event.millTail.run.seen[].commanderColor	string
+frozenEntries[].event.millTail.run.seen[].commanderOf	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].commanderReturnDue	bool
 frozenEntries[].event.millTail.run.seen[].conjured	bool
 frozenEntries[].event.millTail.run.seen[].contraptionBack	bool
@@ -22032,6 +22039,7 @@ frozenEntries[].event.tokenGroups[].template.colors	array
 frozenEntries[].event.tokenGroups[].template.colors[]	string
 frozenEntries[].event.tokenGroups[].template.combined	bool
 frozenEntries[].event.tokenGroups[].template.commanderColor	string
+frozenEntries[].event.tokenGroups[].template.commanderOf	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.commanderReturnDue	bool
 frozenEntries[].event.tokenGroups[].template.conjured	bool
 frozenEntries[].event.tokenGroups[].template.contraptionBack	bool
@@ -23865,6 +23873,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.colors	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.colors[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.combined	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.commanderColor	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.commanderOf	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.commanderReturnDue	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.conjured	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.contraptionBack	bool
@@ -24884,6 +24893,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].colors	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].colors[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].combined	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].commanderColor	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].commanderOf	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].commanderReturnDue	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].conjured	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].contraptionBack	bool
@@ -25889,6 +25899,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].colors	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].colors[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].combined	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].commanderColor	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].commanderOf	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].commanderReturnDue	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].conjured	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].contraptionBack	bool
@@ -31081,6 +31092,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].colors	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].colors[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].combined	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].commanderColor	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].commanderOf	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].commanderReturnDue	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].conjured	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].contraptionBack	bool
@@ -33478,6 +33490,7 @@ lastKnownStack[].card.colors	array
 lastKnownStack[].card.colors[]	string
 lastKnownStack[].card.combined	bool
 lastKnownStack[].card.commanderColor	string
+lastKnownStack[].card.commanderOf	custom(uuid.UUID)
 lastKnownStack[].card.commanderReturnDue	bool
 lastKnownStack[].card.conjured	bool
 lastKnownStack[].card.contraptionBack	bool
@@ -35025,6 +35038,7 @@ match.decks[].fixed[].colors	array
 match.decks[].fixed[].colors[]	string
 match.decks[].fixed[].combined	bool
 match.decks[].fixed[].commanderColor	string
+match.decks[].fixed[].commanderOf	custom(uuid.UUID)
 match.decks[].fixed[].commanderReturnDue	bool
 match.decks[].fixed[].conjured	bool
 match.decks[].fixed[].contraptionBack	bool
@@ -36028,6 +36042,7 @@ match.decks[].main[].colors	array
 match.decks[].main[].colors[]	string
 match.decks[].main[].combined	bool
 match.decks[].main[].commanderColor	string
+match.decks[].main[].commanderOf	custom(uuid.UUID)
 match.decks[].main[].commanderReturnDue	bool
 match.decks[].main[].conjured	bool
 match.decks[].main[].contraptionBack	bool
@@ -37034,6 +37049,7 @@ match.decks[].side[].colors	array
 match.decks[].side[].colors[]	string
 match.decks[].side[].combined	bool
 match.decks[].side[].commanderColor	string
+match.decks[].side[].commanderOf	custom(uuid.UUID)
 match.decks[].side[].commanderReturnDue	bool
 match.decks[].side[].conjured	bool
 match.decks[].side[].contraptionBack	bool
@@ -46102,6 +46118,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.colors	array
 movesAwaitingTokens[].keywordActionTail.armyToken.colors[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.combined	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.commanderColor	string
+movesAwaitingTokens[].keywordActionTail.armyToken.commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.commanderReturnDue	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.conjured	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.contraptionBack	bool
@@ -49575,6 +49592,7 @@ movesAwaitingTokens[].millTail.run.planned[].colors	array
 movesAwaitingTokens[].millTail.run.planned[].colors[]	string
 movesAwaitingTokens[].millTail.run.planned[].combined	bool
 movesAwaitingTokens[].millTail.run.planned[].commanderColor	string
+movesAwaitingTokens[].millTail.run.planned[].commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].commanderReturnDue	bool
 movesAwaitingTokens[].millTail.run.planned[].conjured	bool
 movesAwaitingTokens[].millTail.run.planned[].contraptionBack	bool
@@ -50580,6 +50598,7 @@ movesAwaitingTokens[].millTail.run.seen[].colors	array
 movesAwaitingTokens[].millTail.run.seen[].colors[]	string
 movesAwaitingTokens[].millTail.run.seen[].combined	bool
 movesAwaitingTokens[].millTail.run.seen[].commanderColor	string
+movesAwaitingTokens[].millTail.run.seen[].commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].commanderReturnDue	bool
 movesAwaitingTokens[].millTail.run.seen[].conjured	bool
 movesAwaitingTokens[].millTail.run.seen[].contraptionBack	bool
@@ -54064,6 +54083,7 @@ movesAwaitingTokens[].tokenGroups[].template.colors	array
 movesAwaitingTokens[].tokenGroups[].template.colors[]	string
 movesAwaitingTokens[].tokenGroups[].template.combined	bool
 movesAwaitingTokens[].tokenGroups[].template.commanderColor	string
+movesAwaitingTokens[].tokenGroups[].template.commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.commanderReturnDue	bool
 movesAwaitingTokens[].tokenGroups[].template.conjured	bool
 movesAwaitingTokens[].tokenGroups[].template.contraptionBack	bool
@@ -55897,6 +55917,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.colors	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.colors[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.combined	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.commanderColor	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.commanderReturnDue	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.conjured	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.contraptionBack	bool
@@ -56916,6 +56937,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].colors	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].colors[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].combined	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].commanderColor	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].commanderReturnDue	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].conjured	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].contraptionBack	bool
@@ -57921,6 +57943,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].colors	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].colors[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].combined	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].commanderColor	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].commanderReturnDue	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].conjured	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].contraptionBack	bool
@@ -63113,6 +63136,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].colors	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].colors[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].combined	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].commanderColor	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].commanderOf	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].commanderReturnDue	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].conjured	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].contraptionBack	bool
@@ -65861,6 +65885,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.colors	array
 pendingChoices[].attackSplit.settled.chosen[].template.colors[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.combined	bool
 pendingChoices[].attackSplit.settled.chosen[].template.commanderColor	string
+pendingChoices[].attackSplit.settled.chosen[].template.commanderOf	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.commanderReturnDue	bool
 pendingChoices[].attackSplit.settled.chosen[].template.conjured	bool
 pendingChoices[].attackSplit.settled.chosen[].template.contraptionBack	bool
@@ -66886,6 +66911,7 @@ pendingChoices[].attackSplit.settled.groups[].template.colors	array
 pendingChoices[].attackSplit.settled.groups[].template.colors[]	string
 pendingChoices[].attackSplit.settled.groups[].template.combined	bool
 pendingChoices[].attackSplit.settled.groups[].template.commanderColor	string
+pendingChoices[].attackSplit.settled.groups[].template.commanderOf	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.commanderReturnDue	bool
 pendingChoices[].attackSplit.settled.groups[].template.conjured	bool
 pendingChoices[].attackSplit.settled.groups[].template.contraptionBack	bool
@@ -68699,6 +68725,7 @@ pendingChoices[].attackSplit.template.colors	array
 pendingChoices[].attackSplit.template.colors[]	string
 pendingChoices[].attackSplit.template.combined	bool
 pendingChoices[].attackSplit.template.commanderColor	string
+pendingChoices[].attackSplit.template.commanderOf	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.commanderReturnDue	bool
 pendingChoices[].attackSplit.template.conjured	bool
 pendingChoices[].attackSplit.template.contraptionBack	bool
@@ -70163,6 +70190,7 @@ pendingChoices[].copyWalk.src.colors	array
 pendingChoices[].copyWalk.src.colors[]	string
 pendingChoices[].copyWalk.src.combined	bool
 pendingChoices[].copyWalk.src.commanderColor	string
+pendingChoices[].copyWalk.src.commanderOf	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.commanderReturnDue	bool
 pendingChoices[].copyWalk.src.conjured	bool
 pendingChoices[].copyWalk.src.contraptionBack	bool
@@ -86096,6 +86124,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.colors	arra
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.colors[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.combined	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.commanderColor	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.commanderReturnDue	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.conjured	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.contraptionBack	bool
@@ -89569,6 +89598,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].colors	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].colors[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].combined	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].commanderColor	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].commanderReturnDue	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].conjured	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].contraptionBack	bool
@@ -90574,6 +90604,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].colors	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].colors[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].combined	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].commanderColor	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].commanderReturnDue	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].conjured	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].contraptionBack	bool
@@ -94058,6 +94089,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.colors	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.colors[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.combined	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.commanderColor	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.commanderReturnDue	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.conjured	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.contraptionBack	bool
@@ -95891,6 +95923,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.col
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.colors[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.combined	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.commanderColor	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.commanderReturnDue	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.conjured	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.contraptionBack	bool
@@ -96910,6 +96943,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].colo
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].colors[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].combined	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].commanderColor	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].commanderReturnDue	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].conjured	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].contraptionBack	bool
@@ -97915,6 +97949,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].colors	
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].colors[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].combined	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].commanderColor	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].commanderReturnDue	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].conjured	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].contraptionBack	bool
@@ -103107,6 +103142,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].colors	arr
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].colors[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].combined	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].commanderColor	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].commanderOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].commanderReturnDue	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].conjured	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].contraptionBack	bool
@@ -106657,6 +106693,7 @@ pendingChoices[].targetWalk.frame.source.colors	array
 pendingChoices[].targetWalk.frame.source.colors[]	string
 pendingChoices[].targetWalk.frame.source.combined	bool
 pendingChoices[].targetWalk.frame.source.commanderColor	string
+pendingChoices[].targetWalk.frame.source.commanderOf	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.commanderReturnDue	bool
 pendingChoices[].targetWalk.frame.source.conjured	bool
 pendingChoices[].targetWalk.frame.source.contraptionBack	bool
@@ -108273,6 +108310,7 @@ pendingChoices[].triggerFrame.source.colors	array
 pendingChoices[].triggerFrame.source.colors[]	string
 pendingChoices[].triggerFrame.source.combined	bool
 pendingChoices[].triggerFrame.source.commanderColor	string
+pendingChoices[].triggerFrame.source.commanderOf	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.commanderReturnDue	bool
 pendingChoices[].triggerFrame.source.conjured	bool
 pendingChoices[].triggerFrame.source.contraptionBack	bool
@@ -110184,6 +110222,7 @@ phasedOut.cards[].colors	array
 phasedOut.cards[].colors[]	string
 phasedOut.cards[].combined	bool
 phasedOut.cards[].commanderColor	string
+phasedOut.cards[].commanderOf	custom(uuid.UUID)
 phasedOut.cards[].commanderReturnDue	bool
 phasedOut.cards[].conjured	bool
 phasedOut.cards[].contraptionBack	bool
@@ -111195,6 +111234,7 @@ planechase.deck.cards[].colors	array
 planechase.deck.cards[].colors[]	string
 planechase.deck.cards[].combined	bool
 planechase.deck.cards[].commanderColor	string
+planechase.deck.cards[].commanderOf	custom(uuid.UUID)
 planechase.deck.cards[].commanderReturnDue	bool
 planechase.deck.cards[].conjured	bool
 planechase.deck.cards[].contraptionBack	bool
@@ -112203,6 +112243,7 @@ planechase.faceUp.cards[].colors	array
 planechase.faceUp.cards[].colors[]	string
 planechase.faceUp.cards[].combined	bool
 planechase.faceUp.cards[].commanderColor	string
+planechase.faceUp.cards[].commanderOf	custom(uuid.UUID)
 planechase.faceUp.cards[].commanderReturnDue	bool
 planechase.faceUp.cards[].conjured	bool
 planechase.faceUp.cards[].contraptionBack	bool
@@ -113480,6 +113521,7 @@ resolving.card.colors	array
 resolving.card.colors[]	string
 resolving.card.combined	bool
 resolving.card.commanderColor	string
+resolving.card.commanderOf	custom(uuid.UUID)
 resolving.card.commanderReturnDue	bool
 resolving.card.conjured	bool
 resolving.card.contraptionBack	bool
@@ -115247,6 +115289,7 @@ seats[].attractionDeck.cards[].colors	array
 seats[].attractionDeck.cards[].colors[]	string
 seats[].attractionDeck.cards[].combined	bool
 seats[].attractionDeck.cards[].commanderColor	string
+seats[].attractionDeck.cards[].commanderOf	custom(uuid.UUID)
 seats[].attractionDeck.cards[].commanderReturnDue	bool
 seats[].attractionDeck.cards[].conjured	bool
 seats[].attractionDeck.cards[].contraptionBack	bool
@@ -116471,6 +116514,7 @@ seats[].command.cards[].colors	array
 seats[].command.cards[].colors[]	string
 seats[].command.cards[].combined	bool
 seats[].command.cards[].commanderColor	string
+seats[].command.cards[].commanderOf	custom(uuid.UUID)
 seats[].command.cards[].commanderReturnDue	bool
 seats[].command.cards[].conjured	bool
 seats[].command.cards[].contraptionBack	bool
@@ -117481,6 +117525,7 @@ seats[].companion.cards[].colors	array
 seats[].companion.cards[].colors[]	string
 seats[].companion.cards[].combined	bool
 seats[].companion.cards[].commanderColor	string
+seats[].companion.cards[].commanderOf	custom(uuid.UUID)
 seats[].companion.cards[].commanderReturnDue	bool
 seats[].companion.cards[].conjured	bool
 seats[].companion.cards[].contraptionBack	bool
@@ -118489,6 +118534,7 @@ seats[].contraptionDeck.cards[].colors	array
 seats[].contraptionDeck.cards[].colors[]	string
 seats[].contraptionDeck.cards[].combined	bool
 seats[].contraptionDeck.cards[].commanderColor	string
+seats[].contraptionDeck.cards[].commanderOf	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].commanderReturnDue	bool
 seats[].contraptionDeck.cards[].conjured	bool
 seats[].contraptionDeck.cards[].contraptionBack	bool
@@ -119500,6 +119546,7 @@ seats[].departedPermanents[].source.colors	array
 seats[].departedPermanents[].source.colors[]	string
 seats[].departedPermanents[].source.combined	bool
 seats[].departedPermanents[].source.commanderColor	string
+seats[].departedPermanents[].source.commanderOf	custom(uuid.UUID)
 seats[].departedPermanents[].source.commanderReturnDue	bool
 seats[].departedPermanents[].source.conjured	bool
 seats[].departedPermanents[].source.contraptionBack	bool
@@ -120534,6 +120581,7 @@ seats[].emblems.cards[].colors	array
 seats[].emblems.cards[].colors[]	string
 seats[].emblems.cards[].combined	bool
 seats[].emblems.cards[].commanderColor	string
+seats[].emblems.cards[].commanderOf	custom(uuid.UUID)
 seats[].emblems.cards[].commanderReturnDue	bool
 seats[].emblems.cards[].conjured	bool
 seats[].emblems.cards[].contraptionBack	bool
@@ -121642,6 +121690,7 @@ seats[].graveyard.cards[].colors	array
 seats[].graveyard.cards[].colors[]	string
 seats[].graveyard.cards[].combined	bool
 seats[].graveyard.cards[].commanderColor	string
+seats[].graveyard.cards[].commanderOf	custom(uuid.UUID)
 seats[].graveyard.cards[].commanderReturnDue	bool
 seats[].graveyard.cards[].conjured	bool
 seats[].graveyard.cards[].contraptionBack	bool
@@ -122648,6 +122697,7 @@ seats[].hand.cards[].colors	array
 seats[].hand.cards[].colors[]	string
 seats[].hand.cards[].combined	bool
 seats[].hand.cards[].commanderColor	string
+seats[].hand.cards[].commanderOf	custom(uuid.UUID)
 seats[].hand.cards[].commanderReturnDue	bool
 seats[].hand.cards[].conjured	bool
 seats[].hand.cards[].contraptionBack	bool
@@ -123659,6 +123709,7 @@ seats[].junkyard.cards[].colors	array
 seats[].junkyard.cards[].colors[]	string
 seats[].junkyard.cards[].combined	bool
 seats[].junkyard.cards[].commanderColor	string
+seats[].junkyard.cards[].commanderOf	custom(uuid.UUID)
 seats[].junkyard.cards[].commanderReturnDue	bool
 seats[].junkyard.cards[].conjured	bool
 seats[].junkyard.cards[].contraptionBack	bool
@@ -124700,6 +124751,7 @@ seats[].library.cards[].colors	array
 seats[].library.cards[].colors[]	string
 seats[].library.cards[].combined	bool
 seats[].library.cards[].commanderColor	string
+seats[].library.cards[].commanderOf	custom(uuid.UUID)
 seats[].library.cards[].commanderReturnDue	bool
 seats[].library.cards[].conjured	bool
 seats[].library.cards[].contraptionBack	bool
@@ -125760,6 +125812,7 @@ seats[].schemeDeck.cards[].colors	array
 seats[].schemeDeck.cards[].colors[]	string
 seats[].schemeDeck.cards[].combined	bool
 seats[].schemeDeck.cards[].commanderColor	string
+seats[].schemeDeck.cards[].commanderOf	custom(uuid.UUID)
 seats[].schemeDeck.cards[].commanderReturnDue	bool
 seats[].schemeDeck.cards[].conjured	bool
 seats[].schemeDeck.cards[].contraptionBack	bool
@@ -126768,6 +126821,7 @@ seats[].scrapheap.cards[].colors	array
 seats[].scrapheap.cards[].colors[]	string
 seats[].scrapheap.cards[].combined	bool
 seats[].scrapheap.cards[].commanderColor	string
+seats[].scrapheap.cards[].commanderOf	custom(uuid.UUID)
 seats[].scrapheap.cards[].commanderReturnDue	bool
 seats[].scrapheap.cards[].conjured	bool
 seats[].scrapheap.cards[].contraptionBack	bool
@@ -127775,6 +127829,7 @@ seats[].sideboard.cards[].colors	array
 seats[].sideboard.cards[].colors[]	string
 seats[].sideboard.cards[].combined	bool
 seats[].sideboard.cards[].commanderColor	string
+seats[].sideboard.cards[].commanderOf	custom(uuid.UUID)
 seats[].sideboard.cards[].commanderReturnDue	bool
 seats[].sideboard.cards[].conjured	bool
 seats[].sideboard.cards[].contraptionBack	bool
@@ -129263,6 +129318,7 @@ stack.cards[].colors	array
 stack.cards[].colors[]	string
 stack.cards[].combined	bool
 stack.cards[].commanderColor	string
+stack.cards[].commanderOf	custom(uuid.UUID)
 stack.cards[].commanderReturnDue	bool
 stack.cards[].conjured	bool
 stack.cards[].contraptionBack	bool

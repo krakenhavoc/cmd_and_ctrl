@@ -31,7 +31,7 @@ func init() {
 			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.IsCommander && c.Owner == source.Controller
+					return ok && c.IsCommander && c.CommanderPlayer() == source.Controller
 				},
 				"Search for Dagger — look at the top six cards of your library",
 				effects.LookAtTopThenMayTakeToHand(6, effects.And(effects.Legendary(), effects.Creature()), 1,

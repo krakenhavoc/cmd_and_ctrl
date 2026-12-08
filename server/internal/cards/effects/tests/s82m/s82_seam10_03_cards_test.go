@@ -18,6 +18,7 @@ const (
 	seam1003Jimothy   = "80811b65-6476-49d0-8aea-37c4af3de537"
 	seam1003Companion = "83e89b97-c83f-4db8-8940-d8b533fe2391"
 	seam1003Agent     = "56ea497a-8b8e-49b3-af3e-ac4c99a9e7c1"
+	seam1003Barce     = "2991efc4-1ee5-4b9d-a006-e8ebb3d6768a"
 )
 
 func TestSeam1003CardsAreRegisteredFull(t *testing.T) {
@@ -432,5 +433,193 @@ func TestSeam1003DisguiseAgentGrantsOnlyItsControllersCommanders(t *testing.T) {
 	effectstest.FloatForTest(g3, me3, "CCC")
 	if err := seam1003CastDisguised(g3, me3, cmdr3); err == nil {
 		t.Fatal("an opponent's Disguise Agent granted my commander disguise")
+	}
+}
+
+// --- Barce, Friend Finder (owner answer Q27) ----------------------------------
+
+func TestSeam1003BarceCarriesItsQ27ReadingCaveat(t *testing.T) {
+	spec, ok := effects.Lookup(seam1003Barce)
+	if !ok {
+		t.Fatal("Barce, Friend Finder is not in the catalog")
+	}
+	if spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 1 {
+		t.Errorf("Barce: completeness %v, caveats %v, want Full with the one Q27 reading", spec.Completeness, spec.Caveats)
+	}
+}
+
+// seam1003BarceTable: seat 0 controls Barce and has one commander in its
+// command zone (or two, the second on the battlefield).
+func seam1003BarceTable(t *testing.T, two bool) (*game.Game, *game.Player, *game.Player, []uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		g.Turn.ActiveSeat = 0
+		g.Turn.PriorityHolder = 0
+	})
+	effectstest.AdvanceToMain(t, g)
+	effectstest.PushCatalogPermanent(g, me.ID, "Barce, Friend Finder", "Legendary Creature — Human Wizard", seam1003Barce, false)
+	first := game.NewCommander("First Commander", me.ID)
+	first.TypeLine = "Legendary Creature — Elf"
+	first.ManaCost = "{G}"
+	me.Command.PushTop(first)
+	out := []uuid.UUID{first.InstanceID}
+	if two {
+		second := effectstest.PushDiesCreatureForTest(g, me.ID, "Second Commander", "", "Legendary Creature — Elf", 2, 2)
+		g.WithWriteLock(func() {
+			for i := range g.Battlefield.Cards {
+				if g.Battlefield.Cards[i].InstanceID == second {
+					g.Battlefield.Cards[i].IsCommander = true
+				}
+			}
+		})
+		out = append(out, second)
+	}
+	return g, me, opp, out
+}
+
+func seam1003Card(t *testing.T, g *game.Game, id uuid.UUID) game.Card {
+	t.Helper()
+	var c game.Card
+	var ok bool
+	g.ReadSnapshot(func() { c, ok = g.LookupCardForEffect(id) })
+	if !ok {
+		t.Fatalf("card %s is gone", id)
+	}
+	return c
+}
+
+func seam1003ZoneOf(g *game.Game, id uuid.UUID) (game.ZoneKind, uuid.UUID) {
+	var kind game.ZoneKind
+	var owner uuid.UUID
+	g.ReadSnapshot(func() {
+		if z := g.FindCardZoneForEffect(id); z != nil {
+			kind, owner = z.Kind, z.Owner
+		}
+	})
+	return kind, owner
+}
+
+func TestSeam1003BarceSwapsInADeadLegendForYourOnlyCommander(t *testing.T) {
+	g, me, _, cmdrs := seam1003BarceTable(t, false)
+	legend := effectstest.PushDiesCreatureForTest(g, me.ID, "Legend", "", "Legendary Creature — Elf", 2, 2)
+	effectstest.KillCreature(t, g, me.ID, legend)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	effectstest.PassPriorityAroundTable(t, g)
+	if kind, owner := seam1003ZoneOf(g, legend); kind != game.ZoneCommand || owner != me.ID {
+		t.Fatalf("the dead legend is in %s of %s, want your command zone", kind, owner)
+	}
+	if c := seam1003Card(t, g, legend); !c.IsCommander || c.CommanderPlayer() != me.ID {
+		t.Error("the dead legend did not become your commander")
+	}
+	if kind, _ := seam1003ZoneOf(g, cmdrs[0]); kind != game.ZoneGraveyard {
+		t.Errorf("the replaced commander is in %s, want its owner's graveyard", kind)
+	}
+	if c := seam1003Card(t, g, cmdrs[0]); c.IsCommander {
+		t.Error("the replaced commander is still a commander")
+	}
+}
+
+// A legend an opponent owns becomes YOUR commander, in your command zone,
+// cast by you with no tax, and comes back to your command zone (CR 903.9a,
+// asked of you) when it dies again.
+func TestSeam1003BarceMakesAnOpponentsLegendYourCommander(t *testing.T) {
+	g, me, opp, cmdrs := seam1003BarceTable(t, false)
+	legend := effectstest.PushDiesCreatureForTest(g, opp.ID, "Borrowed Legend", "", "Legendary Creature — Elf", 2, 2)
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].InstanceID == legend {
+				g.Battlefield.Cards[i].Controller = me.ID
+				g.Battlefield.Cards[i].ManaCost = "{1}{G}"
+			}
+		}
+	})
+	effectstest.KillCreature(t, g, opp.ID, legend)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	effectstest.PassPriorityAroundTable(t, g)
+	if kind, owner := seam1003ZoneOf(g, legend); kind != game.ZoneCommand || owner != me.ID {
+		t.Fatalf("the opponent's legend is in %s of %s, want your command zone", kind, owner)
+	}
+	c := seam1003Card(t, g, legend)
+	if c.Owner != opp.ID || !c.IsCommander || c.CommanderPlayer() != me.ID {
+		t.Fatalf("owner %s, commander %v of %s; want still the opponent's card and your commander", c.Owner, c.IsCommander, c.CommanderPlayer())
+	}
+	if kind, _ := seam1003ZoneOf(g, cmdrs[0]); kind != game.ZoneGraveyard {
+		t.Errorf("the replaced commander is in %s, want its owner's graveyard", kind)
+	}
+	// Cast it from your command zone for {1}{G}: no tax yet.
+	effectstest.FloatForTest(g, me, "CG")
+	if err := g.CastSpell(me.ID, legend, game.CastSpellParams{FromZone: "command", Strict: true}); err != nil {
+		t.Fatalf("cast your new commander from the command zone for {1}{G}: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if live, ok := effectstest.BattlefieldCard(g, legend); !ok || live.Controller != me.ID {
+		t.Fatal("your new commander did not resolve under your control")
+	}
+	// It dies again: you are asked, and it goes back to your command zone.
+	effectstest.KillCreature(t, g, opp.ID, legend)
+	g.RunStateChecksForTest()
+	effectstest.AnswerCommanderReturn(t, g, me.ID, true)
+	if kind, owner := seam1003ZoneOf(g, legend); kind != game.ZoneCommand || owner != me.ID {
+		t.Fatalf("after dying again it is in %s of %s, want your command zone", kind, owner)
+	}
+	g.ReadSnapshot(func() {
+		if got := me.CommanderCasts[legend]; got != 1 {
+			t.Errorf("your casts of it = %d, want 1", got)
+		}
+	})
+}
+
+// With two commanders you choose the one it replaces. One on the
+// battlefield stops being a commander and stays there.
+func TestSeam1003BarceChoosesWhichOfTwoCommandersIsReplaced(t *testing.T) {
+	g, me, _, cmdrs := seam1003BarceTable(t, true)
+	legend := effectstest.PushDiesCreatureForTest(g, me.ID, "Legend", "", "Legendary Creature — Elf", 2, 2)
+	effectstest.KillCreature(t, g, me.ID, legend)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	effectstest.AnswerChooseCards(t, g, me.ID, cmdrs[1])
+	if kind, _ := seam1003ZoneOf(g, legend); kind != game.ZoneCommand {
+		t.Fatalf("the dead legend is in %s, want your command zone", kind)
+	}
+	if c := seam1003Card(t, g, cmdrs[1]); c.IsCommander {
+		t.Error("the chosen commander is still a commander")
+	}
+	if kind, _ := seam1003ZoneOf(g, cmdrs[1]); kind != game.ZoneBattlefield {
+		t.Errorf("the replaced commander on the battlefield moved to %s", kind)
+	}
+	if c := seam1003Card(t, g, cmdrs[0]); !c.IsCommander {
+		t.Error("the commander not chosen stopped being one")
+	}
+}
+
+// Declining leaves everything as it was; a nonlegendary creature and a
+// legendary token do not ask.
+func TestSeam1003BarceDeclineTokenAndNonlegendary(t *testing.T) {
+	g, me, _, cmdrs := seam1003BarceTable(t, false)
+	legend := effectstest.PushDiesCreatureForTest(g, me.ID, "Legend", "", "Legendary Creature — Elf", 2, 2)
+	effectstest.KillCreature(t, g, me.ID, legend)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayChoice(t, g, me.ID, false)
+	if kind, _ := seam1003ZoneOf(g, legend); kind != game.ZoneGraveyard {
+		t.Errorf("a declined legend is in %s, want the graveyard", kind)
+	}
+	if c := seam1003Card(t, g, cmdrs[0]); !c.IsCommander {
+		t.Error("declining replaced the commander")
+	}
+	bear := effectstest.PushDiesCreatureForTest(g, me.ID, "Bear", "", "Creature — Bear", 2, 2)
+	effectstest.KillCreature(t, g, me.ID, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.LatestConfirmFor(g, me.ID) != nil {
+		t.Error("a nonlegendary creature's death asked")
+	}
+	tok := effectstest.PushDiesCreatureForTest(g, me.ID, "Legendary Token", "", "Legendary Token Creature — Elf", 2, 2)
+	effectstest.KillCreature(t, g, me.ID, tok)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.LatestConfirmFor(g, me.ID) != nil {
+		t.Error("a legendary token's death asked (CR 111.8: it cannot move to the command zone)")
 	}
 }

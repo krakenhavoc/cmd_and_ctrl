@@ -57,7 +57,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					tok := ctx.TextToken(jimothy)
-					if tale, ok := g.LookupCardForEffect(item.SourceCardID); ok && tale.IsCommander && tale.Owner == item.Controller {
+					if tale, ok := g.LookupCardForEffect(item.SourceCardID); ok && tale.IsCommander && tale.CommanderPlayer() == item.Controller {
 						tok.IsCommander = true
 					}
 					return g.CreateTokenForEffect(item.Controller, tok, 1)

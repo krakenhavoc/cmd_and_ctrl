@@ -389,7 +389,7 @@ func (g *Game) commanderPregamesLocked(p *Player) []*ConspiracyPregame {
 	var out []*ConspiracyPregame
 	for i := range p.Command.Cards {
 		c := &p.Command.Cards[i]
-		if !c.IsCommander || c.Owner != p.ID {
+		if !c.IsCommander || c.CommanderPlayer() != p.ID {
 			continue
 		}
 		d := catalogDef(CatalogKey(*c))

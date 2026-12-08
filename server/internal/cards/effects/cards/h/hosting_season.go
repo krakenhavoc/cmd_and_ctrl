@@ -40,7 +40,7 @@ func init() {
 					return false
 				}
 				spell, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && spell.IsCommander && spell.Owner == source.Controller
+				return ok && spell.IsCommander && spell.CommanderPlayer() == source.Controller
 			}, "Hosting Season — create a token that's a copy of your commander, except it isn't legendary",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

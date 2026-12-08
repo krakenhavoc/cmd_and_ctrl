@@ -57,7 +57,7 @@ func (g *Game) OwnCommandersInCommandZoneForEffect(player uuid.UUID) []uuid.UUID
 	var out []uuid.UUID
 	for i := range p.Command.Cards {
 		c := &p.Command.Cards[i]
-		if c.IsCommander && c.Owner == player {
+		if c.IsCommander && c.CommanderPlayer() == player {
 			out = append(out, c.InstanceID)
 		}
 	}
@@ -70,7 +70,7 @@ func (g *Game) OwnCommandersInCommandZoneForEffect(player uuid.UUID) []uuid.UUID
 // 903.8: "a commander they own"). Caller must hold g.mu.
 func (g *Game) storedCommandPermissionLocked(playerID uuid.UUID, card Card, accept func(*CastPermission) bool) *CastPermission {
 	p := g.playerByIDLocked(playerID)
-	if p == nil || !card.IsCommander || card.Owner != playerID {
+	if p == nil || !card.IsCommander || card.CommanderPlayer() != playerID {
 		return nil
 	}
 	for i := range p.CastPermissions {

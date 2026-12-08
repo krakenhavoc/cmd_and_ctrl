@@ -61,3 +61,14 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+# Q27
+
+The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
+answer Q27 (a), for every Q27 card but New Magic Game Plus). The text of each
+reading is the planner's, word for word from `s82/GAP10PLAN.md` on
+`work/s82-cards`; every card built under one names it in a one-sentence caveat.
+
+## Barce, Friend Finder
+
+"It replaces one of your commanders": the dead creature goes to your command zone and becomes your commander even if another player owns it (ownership does not change). The replaced commander stops being a commander; if it is in the command zone it goes to its owner's graveyard. Commander tax and commander damage are counted per commander, so the new one starts at zero.

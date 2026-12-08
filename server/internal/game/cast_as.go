@@ -408,7 +408,7 @@ func (g *Game) castAsZoneOpenLocked(actor uuid.UUID, card Card, zone ZoneKind) b
 	case ZoneHand:
 		return card.Owner == actor && p.Hand != nil && p.Hand.Contains(card.InstanceID)
 	case ZoneCommand:
-		return card.Owner == actor && card.IsCommander && p.Command != nil && p.Command.Contains(card.InstanceID)
+		return card.CommanderPlayer() == actor && card.IsCommander && p.Command != nil && p.Command.Contains(card.InstanceID)
 	case ZoneLibrary, ZoneGraveyard, ZoneExile:
 		return g.CastPermissionForFaceLocked(actor, card, zone, "", 0) != nil
 	}

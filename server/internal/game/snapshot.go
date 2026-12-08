@@ -1313,6 +1313,10 @@ type cardSnapshot struct {
 	// within the version; absent means no colour was chosen, which is
 	// every card in every file written before the choice existed.
 	CommanderColor string `json:"commanderColor,omitempty"`
+	// CommanderOf is Card.CommanderOf (S10-03, Barce). Additive within
+	// the version; absent means the card is its owner's commander, which
+	// is every commander in every file written before it existed.
+	CommanderOf uuid.UUID `json:"commanderOf,omitzero"`
 	// IsCompanion is Card.IsCompanion (ADR 0172 §4). Additive within
 	// v8; absent means not a companion, which is every card in every
 	// file written before companions could be seated. An older binary
@@ -3637,6 +3641,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		CounterStampedAt:           copyStringInt64Map(c.CounterStampedAt),
 		IsCommander:                c.IsCommander,
 		CommanderColor:             c.CommanderColor,
+		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
@@ -4932,6 +4937,7 @@ func restoreCard(c *cardSnapshot) Card {
 		CounterStampedAt:           copyStringInt64Map(c.CounterStampedAt),
 		IsCommander:                c.IsCommander,
 		CommanderColor:             c.CommanderColor,
+		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,

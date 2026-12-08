@@ -59,5 +59,5 @@ func init() {
 // a Background's grant hangs on: OWNED by the Background's controller,
 // whoever controls it now.
 func CommanderCreatureYouOwn(target *game.Card, _ *game.Game, source *game.Card) bool {
-	return target.IsCommander && target.IsCreature() && target.Owner == source.Controller
+	return target.IsCommander && target.IsCreature() && target.CommanderPlayer() == source.Controller
 }
