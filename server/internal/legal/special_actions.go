@@ -153,7 +153,7 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 		if !game.SpecialActionKindBuilt(sa.Kind) {
 			continue
 		}
-		if !g.SpecialActionTimingOKLocked(e.seat, card, sa.Kind) {
+		if !g.SpecialActionOfferTimingOKLocked(e.seat, card, sa) {
 			continue
 		}
 		// The cost is mana and nothing else, and it is the only

@@ -174,6 +174,13 @@ func (e *enumerator) activatedMoves() {
 	if r, ok := g.RankOf(e.seat); ok {
 		e.abilityMovesForSource(&r, game.ZoneCommand, restricted)
 	}
+	// S9-02, CR 901.7: a face-up plane the seat controls as planar
+	// controller, whose activated abilities function from the command
+	// zone. The planar zones are outside the card index; the activation
+	// verb finds the plane the way it finds an emblem.
+	for _, pl := range g.FaceUpPlanarActivationSourcesForEffect(e.seat) {
+		e.abilityMovesForSource(&pl, game.ZoneCommand, restricted)
+	}
 	// CR 113.6 / ADR 0106 §1 amendment 2026-10-16 (#1865): an ability of
 	// a SPELL that functions while it is on the stack (Lightning Storm).
 	// A spell has a controller (CR 112.2), so the walk is the

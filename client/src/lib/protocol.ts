@@ -455,6 +455,9 @@ export interface PlanechaseView {
   deck_count: number;
   // The face-up planar cards, in the order turned up: ordinary
   // CardViews with layout "planar". Empty until every hand is kept.
+  // S9-02 (CR 311.4): a plane's activated abilities are its
+  // `zone_abilities`, on the planar controller's frame alone (CR 901.6),
+  // sent as an ordinary `activate_ability` with the plane as source.
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
