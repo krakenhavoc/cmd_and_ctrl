@@ -3851,6 +3851,20 @@ spell of the same size, so it does not skip a cast for it. The model
 tiers see every seat's companion in the board text, one
 `companion (outside the game): <name>` line per seat that has one.
 
+## Rolling the planar die (ADR 0216 §4, #6519)
+
+On a Planechase table the enumerator offers the planar die special action
+(`kind: "planar_die"`, CR 901.9) to the active seat in its main phase with
+priority and an empty stack, when it can pay the die's `{N}`. The heuristic
+(`valueOfPlanarDie`) reads the cost from the view's
+`planechase.die_cost`, already through the CR 601.2f pass: at `{0}` (the
+first roll of the turn) it takes the roll at the flat special-action price,
+so the seat rolls once it has nothing better to do in that main phase; at
+`{1}` or more it never rolls, because the evaluator cannot see what a chaos
+face or a planeswalk is worth and would otherwise tap its lands into the
+die every turn. `aiseat/planar_die_bot_test.go` holds both halves on a
+two-seat Planechase table of blank planes.
+
 ## Taking a card from the sideboard (ADR 0191)
 
 A deck's sideboard is the cards the seat owns outside the game
