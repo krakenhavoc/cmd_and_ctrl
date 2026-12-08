@@ -37,6 +37,8 @@ func init() {
 					if !effects.SourceIsStillThisPermanent(g, item) {
 						return nil
 					}
+					// The land type is a word of its text (CR 612.2): it rides
+					// on the prompt, so the filter reads the changed word.
 					g.QueueOutsidePickForEffect(game.OutsidePickPrompt{
 						Player:   item.Controller,
 						Source:   item.SourceCardID,
@@ -44,6 +46,7 @@ func init() {
 						Min:      1,
 						Max:      1,
 						Keyed:    mountainMoverTake,
+						MatchArg: effects.NewContext(g, item).TextSubtype("Mountain"),
 					})
 					return nil
 				}),
@@ -64,7 +67,7 @@ func init() {
 // mountainMoverTake is the keyed pick of the Mountain card. An on-disk key:
 // never renamed, never reused.
 var mountainMoverTake = game.RegisterOutsidePick("choose-cards/mountain-mover-underneath",
-	func(c game.Card, _ string) bool { return c.HasSubtype("Mountain") },
+	func(c game.Card, landType string) bool { return landType != "" && c.HasSubtype(landType) },
 	func(g *game.Game, r game.CardsChosen) error {
 		if !r.Answered || len(r.Picked) == 0 {
 			return nil

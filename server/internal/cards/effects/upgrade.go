@@ -31,6 +31,7 @@ func Upgrade(name string) game.ReplacementEffect {
 			Max:     1,
 			Then:    upgradeCover,
 		})
+	r.RowLabel = name + " — upgrade: it enters covering another artifact you control; if it can't, it is exiled"
 	// "If it can't, exile it."
 	r.Replace = func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 		ev.NewZone = game.ZoneExile
