@@ -1861,6 +1861,7 @@ choose choose-cards/old-d118-sift-through-sands
 choose choose-cards/old-d119-struggle-for-sanity-pick
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
+choose choose-cards/ominous-traveler-return
 choose choose-cards/omnispell-adept-cast
 choose choose-cards/one-last-job-host
 choose choose-cards/only-i-know-what-awaits-type
@@ -2459,6 +2460,7 @@ choose choose-cards/wake-to-slaughter-settle
 choose choose-cards/wall-of-mourning-pick
 choose choose-cards/war-of-the-spark-pick
 choose choose-cards/ward-discard-enchantment-instant-sorcery
+choose choose-cards/ward-sacrifice-a-blood-artifact
 choose choose-cards/ward-sacrifice-a-creature
 choose choose-cards/ward-sacrifice-a-food
 choose choose-cards/ward-sacrifice-a-legendary-artifact-or-legendary-creature
@@ -3163,6 +3165,7 @@ confirm confirm/wandering-archaic-copy
 confirm confirm/ward-discard
 confirm confirm/ward-get-poison
 confirm confirm/ward-pay-life
+confirm confirm/ward-sacrifice-a-blood-artifact
 confirm confirm/ward-sacrifice-a-creature
 confirm confirm/ward-sacrifice-a-food
 confirm confirm/ward-sacrifice-a-legendary-artifact-or-legendary-creature
@@ -7244,6 +7247,7 @@ tail then/doomsday-lose-half-your-life
 tail then/doomsday-put-on-top
 tail then/doors-of-durin-entered
 tail then/doors-of-durin-scried
+tail then/dr-julius-jumblemorph-combine
 tail then/dragons-approach-search
 tail then/drain-power-add-lost-mana
 tail then/draw-a-card
@@ -7470,6 +7474,7 @@ tail then/old-d060-clash-won-return-spell
 tail then/old-d060-recross-the-paths-ordered
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
+tail then/ominous-traveler-drafted
 tail then/one-ring-to-rule-them-all-mill
 tail then/oona-queen-of-the-fae-color-chosen
 tail then/optimus-prime-bolstered
@@ -7715,6 +7720,7 @@ tail then/temporary-lockdown-exiled-one
 tail then/thalia-and-the-gitrog-monster-draw
 tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
+tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
