@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
+  - [Tokens a card can create, and a token's own text (S10-11, #6479)](#tokens-a-card-can-create-and-a-tokens-own-text-s10-11-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
@@ -1434,6 +1435,37 @@ and `"protection from hybrid mana"` read the same facts and `ManaCostHasHybrid`.
 "Choose a nonland card name" is `CardNamePrompt{NonlandCardName: true}` or
 `QueueCardNameChoiceKeyedNonlandForEffect`. Card tests install
 `effectstest.InstallOracleFacts(t, effectstest.FakeOracleFacts{...})`.
+
+### Tokens a card can create, and a token's own text (S10-11, #6479)
+
+The card index keeps the tokens Scryfall's `all_parts` links to each card
+(`cards.Card.TokenParts`, component `token`, joined over every printing of the
+oracle ID, never on the wire; `AllParts` itself still holds only meld parts,
+ADR 0145). They reach the engine as Oracle facts:
+
+- `OracleFacts.Tokens` (whole card, `face < 0`) is each printed token the card
+  can create as a `game.PrintedToken` (name, type line, P/T, colours, text). A
+  double-faced printing whose faces do not transform is read as two tokens (a
+  pair of Roles); a transforming one (the Incubator) as one, by its front. A
+  token named for the card (embalm, eternalize) or Scryfall's "Copy" is marked
+  `Copy`.
+- `OracleFacts.CreatesFood` is "can create Food tokens": the text instructs a
+  player to create one, or `all_parts` links a Food token
+  (`deck.CanCreateFoodTokens`). The Waffle Restaurant's deck rule reads it, and
+  judges that commander by the colourless identity CR 903.4 gives it
+  (`deck.symbolColorIdentity`).
+- `game.CatalogCardFilter{CreatesTokenOtherThanCopy: true, NotOracleIDs: ...}`
+  draws a random catalog card that makes a token ("until you find one").
+- `effects.MatchPrintedToken(p)` is the C2 token a printed token is (a
+  `tokens_table.go` row or a catalog template with the same characteristics,
+  keywords and text; a vanilla token with none is built from its printed
+  characteristics; an Aura token is never matched). `TokenTypesACardCanCreate`
+  lists them for one card. `TestRealDumpCatalogTokenPartsMatchATemplate`
+  reports the catalog cards none of whose tokens matches.
+- `game.RulesTextCapitalLetters` reads a token that is no copy through its
+  printed token card (the ADR 0078 art printing, `TokenPrintingFactsSource`),
+  or its template's `Text` and keywords. `effectstest.FakeOracleFacts` answers a
+  printing's text keyed by its Scryfall ID.
 
 ### Combined creatures (S8-18, #6479)
 
