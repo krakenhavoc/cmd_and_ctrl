@@ -225,6 +225,9 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	// answer outstanding, and a table that could walk past the
 	// question would be answering it by doing.
 	PendingChoiceCardName: true,
+	// S8-35: "choose an artist" / "choose a word", as-enters or mid-
+	// resolution; blocks for the card-name prompt's reasons.
+	PendingChoiceWord: true,
 	// #568. "Choose one of the following", addressed to any seat —
 	// Torment of Hailfire's three-way question, and the second half
 	// of a Fact or Fiction pile split. It blocks for the reason every

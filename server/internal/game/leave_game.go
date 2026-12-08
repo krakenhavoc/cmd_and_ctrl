@@ -844,6 +844,10 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	PendingChoiceCreatureType: {onDrop: dropDefault},
 	PendingChoiceCardName:     {},
 	PendingChoiceColor:        {},
+	// S8-35: a word or an artist the departed chooser owed. Nothing was
+	// minted; the as-enters form notes nothing and the resolution-time
+	// form's effect goes with its controller.
+	PendingChoiceWord: {},
 	// The attacker whose damage is being assigned was theirs, and it
 	// left with them.
 	PendingChoiceDamageAssignment: {},

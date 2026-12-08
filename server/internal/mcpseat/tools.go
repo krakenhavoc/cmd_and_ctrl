@@ -996,6 +996,7 @@ func nameWrapperFor(v *protocol.GameView) nameWrapper {
 var valueParamKey = map[string]string{
 	legal.ValueCardName:         "card_name",
 	legal.ValueCreatureCardName: "card_name",
+	legal.ValueWord:             "word",
 	legal.ValueX:                "x_value",
 }
 
