@@ -50,4 +50,18 @@ describe("pay-to-cancel buttons (#6220)", () => {
     expect(payToCancelButtons(viewWith([move]), ME, undefined)).toEqual([]);
     expect(payToCancelButtons(viewWith([move]), null, [row])).toEqual([]);
   });
+
+  it("names the next turn for super haste's debt (S10-08)", () => {
+    const debt: PayToCancelView = {
+      ...row,
+      label: "Rocket-Powered Turbo Slug (super haste) — you lose the game",
+      cost: "{3}{R}",
+      at: "end",
+      next_turn_only: true,
+    };
+    const [live] = payToCancelButtons(viewWith([move]), ME, [{ ...debt, id: "dt1" }]);
+    expect(live.title).toContain("unless you pay {3}{R} during your next turn");
+    const [greyed] = payToCancelButtons(viewWith([]), ME, [debt]);
+    expect(greyed.title).toContain("Pay it during your next turn");
+  });
 });

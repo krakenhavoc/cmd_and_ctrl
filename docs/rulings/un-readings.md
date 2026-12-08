@@ -61,3 +61,33 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted the GAP10 planner's readings on 2026-12-08 for #6479 (GAP10
+plan, owner answer Q27 (a), New Magic Game Plus excluded). The text of each is
+the planner's, from `s82/GAP10PLAN.md` on `work/s82-cards`.
+
+### The Faction Dragon
+
+A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the five Alara shards, the five Tarkir clans and the five Strixhaven colleges. Its mana cost is one coloured symbol of each of that faction's colours (the Abzan example). The faction is a deck-list choice (S9-07) and the watermark comes from `PrintedFacts.Watermark`.
+
+### Barce, Friend Finder
+
+"It replaces one of your commanders": the dead creature goes to your command zone and becomes your commander even if another player owns it (ownership does not change). The replaced commander stops being a commander; if it is in the command zone it goes to its owner's graveyard. Commander tax and commander damage are counted per commander, so the new one starts at zero.
+
+### Circus of the Sun
+
+"Whenever one or more creatures you control with flying deal combat damage to a player, you may return it to your hand": "it" is each such creature. For each, you may return it; if you do, you draw cards equal to its power. The Performer tokens are S9-01 rows.
+
+### Event Horizon
+
+"Nonbasic lands are Wastes": each nonbasic land loses its land types and abilities, is named Wastes and has "{T}: Add {C}". It does not become basic.
+
+### Pippa, Duchess of Dice
+
+"Reroll any die (Activate only any time it makes sense)" rerolls one die roll while S8-04's modify window for it is open, as Goblin Bookie does; the Die token is an S9-01 text-defined row whose P/T is the result when it is created, and a reroll does not change a Die token already made.
+
+### Saga of Krark Losing His Thumb
+
+"Flip a coin with them. The loser of the flip ...": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).

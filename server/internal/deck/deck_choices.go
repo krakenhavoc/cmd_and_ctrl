@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // deck_choices.go — S82 seam S9-07 (#6479, owner answer Q7 (a)): the
@@ -101,6 +102,15 @@ type deckChoiceRule struct {
 	// collegeIdentity is the Rover's "This card has the color identity
 	// of the college chosen this way": the first value is a college.
 	collegeIdentity bool
+	// identity, when set, is the card's colour identity as chosen (S10-01:
+	// The Faction Dragon's mana cost, Your Favorite Missing Character's
+	// colours), applied to the card for every later deck check.
+	identity func(vals []string) []string
+	// seat, when set, writes the choice onto the seated card's printed
+	// values (S10-01, deck_choices_seat.go): a name, colours, a type line,
+	// a mana cost, power and toughness, keywords and granted ability
+	// bundles that are the card's in every zone and copiable (CR 707.2).
+	seat func(vals []string, c *game.Card)
 }
 
 // StrixhavenColleges are the five Strixhaven colleges and their colours,
@@ -384,6 +394,10 @@ func (l *List) applyDeckChoice(idx *cards.Index, c *cards.Card, written []string
 	// chosen this way": every later check reads the card as chosen.
 	if rule.collegeIdentity {
 		c.ColorIdentity = append([]string(nil), StrixhavenColleges[vals[0]]...)
+	}
+	// S10-01: a choice that sets the card's colours sets its identity.
+	if rule.identity != nil {
+		c.ColorIdentity = rule.identity(vals)
 	}
 }
 

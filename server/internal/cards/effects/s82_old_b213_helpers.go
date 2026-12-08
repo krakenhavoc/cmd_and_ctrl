@@ -39,10 +39,17 @@ func S82OldB213PowerstoneShards(g *game.Game, player uuid.UUID) int {
 // end of turn." Two uncalled coins (CR 705.2: only the face matters), and the
 // gain goes to the creature only if it is still the permanent that attacked.
 func S82OldB213TwoHeadedGiantFlips(g *game.Game, item *game.StackItem) error {
-	faces, err := g.FlipCoinsForEffect(game.RandomDraw{Player: item.Controller, Source: item.SourceCardID}, 2)
-	if err != nil {
-		return err
+	// S10-07: the flip can wait for a reflip; the rest is a tail.
+	return FlipCoins{Prefer: HeadsWanted(2), Then: s82OldB213TwoHeadedGiantFlipped}.Apply(NewContext(g, item))
+}
+
+// s82OldB213TwoHeadedGiantFlipped is the rest of Two-Headed Giant's attack
+// trigger, told the two faces. An on-disk key.
+var s82OldB213TwoHeadedGiantFlipped = CoinFacesTail("coin/two-headed-giant", func(ctx *Context, faces []bool, _ game.TailOutcome) error {
+	if len(faces) != 2 {
+		return nil
 	}
+	g, item := ctx.Game, ctx.Item
 	keyword := ""
 	switch {
 	case faces[0] && faces[1]:
@@ -60,7 +67,7 @@ func S82OldB213TwoHeadedGiantFlips(g *game.Game, item *game.StackItem) error {
 		Keywords: []string{keyword},
 		Label:    "Two-Headed Giant — gains " + keyword + " until end of turn",
 	}.Apply(NewContext(g, item))
-}
+})
 
 // S82OldB213RadhaMana is Grand Warlord Radha's trigger body: one mana of {R}
 // or {G} (each pick the player's) for each creature its controller controls

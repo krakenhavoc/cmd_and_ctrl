@@ -1179,6 +1179,11 @@ type playerSnapshot struct {
 	// the version (#522): absent in older saves, read as 0, which
 	// StartingLifeOf reads as the table's starting total.
 	StartingLife int `json:"startingLife,omitempty"`
+
+	// TypeEquivalences is Player.TypeEquivalences (S82 seam S10-02).
+	// Additive within the version (#522): absent in older saves, read as
+	// none, which every game before the field was.
+	TypeEquivalences []TypeEquivalence `json:"typeEquivalences,omitempty"`
 }
 
 type zoneSnapshot struct {
@@ -1313,6 +1318,10 @@ type cardSnapshot struct {
 	// within the version; absent means no colour was chosen, which is
 	// every card in every file written before the choice existed.
 	CommanderColor string `json:"commanderColor,omitempty"`
+	// CommanderOf is Card.CommanderOf (S10-03, Barce). Additive within
+	// the version; absent or nil means the card is its owner's commander,
+	// which is every commander in every file written before it existed.
+	CommanderOf uuid.UUID `json:"commanderOf,omitempty"`
 	// IsCompanion is Card.IsCompanion (ADR 0172 §4). Additive within
 	// v8; absent means not a companion, which is every card in every
 	// file written before companions could be seated. An older binary
@@ -3446,6 +3455,9 @@ type planechaseSnapshot struct {
 	// this turn by roller (seam S7-02). omitempty: additive.
 	RolledTurnSeq int               `json:"rolledTurnSeq,omitempty"`
 	Rolled        []PlanarRollCount `json:"rolled,omitempty"`
+	// NoPlanarDie is PlanechaseState.NoPlanarDie (S82 seam S10-05).
+	// omitempty: additive; absent is a Planechase table's die.
+	NoPlanarDie bool `json:"noPlanarDie,omitempty"`
 }
 
 // snapshotPlanechase captures the planar state, nil for a table that
@@ -3466,6 +3478,7 @@ func snapshotPlanechase(g *Game, cen *ContinuationCensus) *planechaseSnapshot {
 		out.BlankIsChaos = ps.BlankIsChaos
 		out.RolledTurnSeq = ps.RolledTurnSeq
 		out.Rolled = append([]PlanarRollCount(nil), ps.Rolled...)
+		out.NoPlanarDie = ps.NoPlanarDie
 	}
 	return out
 }
@@ -3487,6 +3500,7 @@ func (s *planechaseSnapshot) restoreInto(g *Game) {
 
 		RolledTurnSeq: s.RolledTurnSeq,
 		Rolled:        append([]PlanarRollCount(nil), s.Rolled...),
+		NoPlanarDie:   s.NoPlanarDie,
 	}
 	g.PlanarDeck = restoreCommandPile(s.Deck)
 	g.PlanarFaceUp = restoreCommandPile(s.FaceUp)
@@ -3637,6 +3651,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		CounterStampedAt:           copyStringInt64Map(c.CounterStampedAt),
 		IsCommander:                c.IsCommander,
 		CommanderColor:             c.CommanderColor,
+		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
@@ -3812,6 +3827,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
+		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -4932,6 +4948,7 @@ func restoreCard(c *cardSnapshot) Card {
 		CounterStampedAt:           copyStringInt64Map(c.CounterStampedAt),
 		IsCommander:                c.IsCommander,
 		CommanderColor:             c.CommanderColor,
+		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
@@ -5139,6 +5156,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
+		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,

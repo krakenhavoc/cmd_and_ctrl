@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Deck-building choices on a deck row (S9-07, #6479)](#deck-building-choices-on-a-deck-row-s9-07-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Commanders III (S10-03, #6479)](#commanders-iii-s10-03-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
@@ -236,6 +237,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
+  - [Planar zone III: plane mana abilities and mana-pool statics (S10-06, #6479)](#planar-zone-iii-plane-mana-abilities-and-mana-pool-statics-s10-06-6479)
   - [Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)](#auras-on-a-card-off-the-battlefield-ii-commander-enchantments-and-a-card-in-hand-s9-04-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
@@ -888,15 +890,21 @@ amendment). The roll is a replaceable event that can pause (Squid Fire
 Knight's sticker adds a die and lets its controller ignore one), so never
 read the rolls on the next line, and never call `Game.RollDiceForEffect`
 from a card: that roll is unreplaceable, and
-`TestNoCardRollsAroundTheDiceDoor` fails a catalog file that calls it. Use
-`FlipCoinsForEffect(draw, n)` for uncalled faces, and
-`ChooseAtRandomForEffect(draw, ids, k)` for selections. These consume
+`TestNoCardRollsAroundTheDiceDoor` fails a catalog file that calls it. Flip
+uncalled coins with `effects.FlipCoins{Prefer, Then}`, where `Then` is a
+`CoinFacesTail("coin/<card>-…", func(ctx, faces, o) error)` told the faces
+(S10-07): the flip can wait for a Goblin Bookie's reflip or Pokey's d20, so
+never read the faces on the next line. `FlipCoinsForEffect(draw, n)` is
+only for a flip that cannot wait (an entry replacement), and asks nobody.
+Use `ChooseAtRandomForEffect(draw, ids, k)` for selections. These consume
 keyed, persisted streams that undo rewinds; do not create a private RNG.
 For a won/lost flip, queue `FlipCoinForEffect(CoinFlipSpec{Flipper,
 Source, Coins, Question, Then})`. The player calls heads/tails through
 `coin_call`; `AllowStop`, `Wins` and `MaxUsefulWins` support chains and
-bot stop decisions. Continuations must capture immutable values and use
-the `*Game` they receive, so undo operates on the restored game.
+bot stop decisions; the answered call goes through the same coin door
+(`game/coin_flip_door.go`) before its continuation runs. Continuations must
+capture immutable values and use the `*Game` they receive, so undo operates
+on the restored game.
 `WheneverYouRollDice` triggers once per instruction, including when
 another roll trigger is still pending. See ADR 0054 and the random card
 tests for compositions; clear any caveat made stale by the new mechanic.
@@ -1380,6 +1388,30 @@ from `Game`.
   the battlefield, hand or graveyard into the command zone (Year-End Review, The
   Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
 
+### Commanders III (S10-03, #6479)
+
+- **A token commander**: a token created with `IsCommander` set on its
+  template is a commander for as long as it exists (The Tale of Jimothy's
+  Jimothy); its combat damage is commander damage. A token copy never is.
+- **"Your commander" is `Card.CommanderPlayer()`**, not `Owner`: Barce, Friend
+  Finder makes a card another player owns your commander
+  (`g.SwapCommanderForEffect`, `g.MakeCommanderOfForEffect`, `Card.CommanderOf`).
+  Every commander read compares `c.CommanderPlayer()`; `g.CommandersOfForEffect(p)`
+  is "your commanders", tokens included.
+- **"Commanders you own have disguise"** is
+  `effects.GrantedDisguiseAtManaCostForCommandersYouOwn()`, the one granted
+  alternative cost that casts face down (`game.FaceDownDisguisedGranted`, which
+  turns face up for the card's mana cost).
+- **Old Companion** ("you may cast this from outside the game if this is
+  companion without paying {3} first") is `Spec.OldCompanion` plus its deck
+  condition in `internal/deck/companion_old.go`.
+- "Create a <Role> token attached to a creature you control" with no target is
+  `effects.RoleOnACreatureYouControl`.
+- **Secret commanders** (Command From the Shadows) is `Spec.SecretCommanders`
+  on a face-up conspiracy: commanders are known to their owner alone until
+  first cast (`game/secret_commanders.go`), and the lobby names none but the
+  viewer's own.
+
 ### Perpetual grants that work off the battlefield (S8-02, #6479)
 
 A perpetual grant (`game.GrantAbilitiesMod(key)` through
@@ -1409,12 +1441,19 @@ granting card registers. Where each kind of gained ability works:
 - **Entry replacements** ("enters tapped") and permanent replacements ("if
   this permanent would die, exile it instead"): `Replacements`.
 - **A triggered mana ability**: `AbilityGrant.ManaTriggers`.
+- **"When this card leaves your graveyard, …"** (Oglor, Devoted Assistant,
+  S82 GAP10): a `Zone: game.ZoneGraveyard` bundle whose row is wrapped in
+  `effects.InGraveyard`, watches `effects.LeftGraveyardEvents`, matches the
+  event naming the card itself, and sets
+  `TriggeredAbility.LeavesGraveyardLookBack`. It looks back in time
+  (CR 603.10a): `game/left_graveyard_look_back.go` asks it of the card
+  wherever it went (the battlefield, a hand, a library, exile, the stack),
+  and no zone walk fires it.
 
 Not modelled yet: a damage replacement on a spell ("If this spell would deal
-noncombat damage …", gathered from the stack), a look-back "when this card
-leaves your graveyard", a granted mutate (its target is re-read from the
-printed offers at resolution), and an alternative cost for an activated
-ability ("{0} rather than pay the unearth cost").
+noncombat damage …", gathered from the stack), a granted mutate (its target is
+re-read from the printed offers at resolution), and an alternative cost for an
+activated ability ("{0} rather than pay the unearth cost").
 
 ### Facts of a card's oracle text (S8-12, #6479)
 
@@ -18807,9 +18846,8 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   per row (`L.planeAbility`). Counters an ability puts on "this Planet" go through
   `g.PutCountersOnFaceUpPlanarCardForEffect`; a trigger that reads them reads
   `source.Counters` (the harvester hands it the face-up card).
-- **Mana abilities of a plane are not walked**: the mana path, its enumerator walk
-  and the view visit only `game.supportedManaAbilityZones`. The Food Court waits on
-  that.
+- **Mana abilities of a plane** were not walked after S9-02; S10-06 walks them
+  (Planar zone III below).
 - **"Any time you could cast a sorcery, you may exile a nonland card from your hand
   with X time counters on it, where X is its mana value. If the exiled card doesn't
   have suspend, it gains suspend."** (Talon Gates) is a `SpecialActionGrant` of
@@ -18824,6 +18862,37 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
   card as a Food artifact with an ability activated from the top of the library,
   and playing cards from the top of the library (Stroopwafel Cafe).
+
+### Planar zone III: plane mana abilities and mana-pool statics (S10-06, #6479)
+
+- **A plane's mana ability** (CR 605.1a, The Food Court's "Sacrifice three
+  Foods: Add {W}{U}{B}{R}{G}") is an ordinary `ManaAbilities` row with
+  `Zones: []game.ZoneKind{game.ZoneCommand}`. `game.planarManaAbilityZone`
+  admits the command zone for a plane alone, and `Register` accepts such a row
+  only with a `SacrificeOther` cost (no free source). `ActivateManaAbility`
+  finds the face-up plane as `ActivateCatalogAbility` does and holds it to the
+  planar controller (`MayActivateMana`); the enumerator walks the seat's
+  face-up planes for mana moves, the view stamps the rows on the plane's
+  `zone_mana_abilities` for the planar controller alone, and the planar zone
+  draws a button per row into Board's mana chain (`L.planeAbility`). The
+  auto-tapper does not plan it. Declare `Answers` on it (ADR 0142).
+- **A plane's mana-pool static** (`Spec.ManaPool`, Jace's Zendikar's "A player
+  losing unspent mana causes that player to lose that much life", Yurlok's
+  `ManaPoolLosesLife`) applies from the command zone: `manaPoolRulesLocked`
+  walks the face-up planes after the battlefield.
+- **"Drain target player's mana"** is `effects.UntapEachLandThenDrainTheirMana`:
+  untap each land they control, then Drain Power's walk
+  (`ActivateAManaAbilityOfEachLand`, ADR 0200) with a tail that adds the lost
+  mana.
+- **"Nonbasic lands are Wastes"** (Event Horizon, Q27 reading) is Blood Moon's
+  `SetsBasicLandType(IsNonbasicLand, nil, nil)`, a layer-3 name static and a
+  layer-6 `TapForManaGrant` of `{C}`; the land stays nonbasic.
+- **Still missing after S10-06**: "Players can't commit crimes" as an
+  announcement-only gate on every target-choosing path (Jace's Thuuuuunder
+  Junction); "can't become tapped unless they're being declared as attackers"
+  at every tap site (Ood Sphere); a library card as a Food artifact with an
+  ability activated from the top of the library, and playing cards from it
+  (Stroopwafel Cafe).
 ### Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)
 
 - **Commander enchantment** (the Taught by cycle) is

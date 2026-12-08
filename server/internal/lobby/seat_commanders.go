@@ -152,3 +152,40 @@ func withSeatCommanders(meta GameMeta, reveal bool) GameMeta {
 	meta.Players = seats
 	return meta
 }
+
+// withSecretCommanders takes each seat's commanders back off meta, except
+// the viewer's own seat's, when some seat's deck makes commanders secret
+// until first cast (Command From the Shadows, S82 GAP10 seam S10-03:
+// "Players play with each of their commanders face down and secret").
+// Nobody else is told them, the table's creator, its spectators and the
+// admin included: the game's own view keeps them from every player but
+// their owner too (game/secret_commanders.go). Like withSeatCommanders it
+// copies the seats first.
+func withSecretCommanders(meta GameMeta, p auth.Principal, id uuid.UUID) GameMeta {
+	secret := false
+	for _, s := range meta.Players {
+		secret = secret || s.secretCommanders
+	}
+	if !secret {
+		return meta
+	}
+	seats := make([]SeatInfo, len(meta.Players))
+	copy(seats, meta.Players)
+	for i := range seats {
+		if ownSeat(p, id, seats[i]) {
+			continue
+		}
+		seats[i].CommanderCards, seats[i].ColorIdentity = nil, nil
+	}
+	meta.Players = seats
+	return meta
+}
+
+// ownSeat reports whether seat s at table id is p's own: p's player
+// session there, or p's account's seat.
+func ownSeat(p auth.Principal, id uuid.UUID, s SeatInfo) bool {
+	if p.GameID == id && id != uuid.Nil && p.Role == auth.RolePlayer && p.PlayerID != uuid.Nil && s.PlayerID == p.PlayerID {
+		return true
+	}
+	return p.UserID != uuid.Nil && s.UserID == p.UserID.String()
+}

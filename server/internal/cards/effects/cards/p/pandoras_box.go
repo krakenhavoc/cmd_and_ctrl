@@ -61,22 +61,24 @@ func pandorasBoxResolve(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	chosen := g.ChooseAtRandomForEffect(effects.RandomDraw(ctx), pool, 1)[0]
-	tmpl, ok := effects.TokenCopyTemplate(g, chosen)
+	if _, ok := effects.TokenCopyTemplate(g, chosen); !ok {
+		return nil
+	}
+	return effects.FlipCoins{Prefer: effects.HeadsWanted(players), Then: pandorasBoxFlipped, TailCarry: []uuid.UUID{chosen}}.Apply(ctx)
+}
+
+// pandorasBoxFlipped makes a token copy of the chosen card for each head.
+// The copy is read as the coins land: the card is still in its library
+// (nothing moves it in between). An on-disk key (S10-07: the flip can wait
+// for a reflip).
+var pandorasBoxFlipped = effects.CoinFacesTail("coin/pandoras-box-copies", func(ctx *effects.Context, faces []bool, o game.TailOutcome) error {
+	heads := effects.CountHeads(faces)
+	if heads == 0 || len(o.Tail.Carry) == 0 {
+		return nil
+	}
+	tmpl, ok := effects.TokenCopyTemplate(ctx.Game, o.Tail.Carry[0])
 	if !ok {
 		return nil
 	}
-	faces, err := g.FlipCoinsForEffect(effects.RandomDraw(ctx), players)
-	if err != nil {
-		return err
-	}
-	heads := 0
-	for _, h := range faces {
-		if h {
-			heads++
-		}
-	}
-	if heads == 0 {
-		return nil
-	}
-	return effects.CreateTokenCopies(ctx, item.Controller, tmpl, heads)
-}
+	return effects.CreateTokenCopies(ctx, ctx.Controller(), tmpl, heads)
+})

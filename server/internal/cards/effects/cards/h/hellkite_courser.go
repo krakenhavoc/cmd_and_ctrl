@@ -47,7 +47,7 @@ func hellkiteCourserAsk(g *game.Game, item *game.StackItem) error {
 	}
 	var candidates []uuid.UUID
 	for _, c := range p.Command.Cards {
-		if c.IsCommander && c.Owner == item.Controller && !c.IsToken() {
+		if c.IsCommander && c.CommanderPlayer() == item.Controller && !c.IsToken() {
 			candidates = append(candidates, c.InstanceID)
 		}
 	}

@@ -39,7 +39,7 @@ func init() {
 		}},
 		Static: []game.StaticAbility{
 			effects.GrantAbilities(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCreature() && target.IsCommander && target.Owner == source.Controller
+				return target.IsCreature() && target.IsCommander && target.CommanderPlayer() == source.Controller
 			}, hauntedOneGrant),
 		},
 	})

@@ -110,6 +110,9 @@ type TailOutcome struct {
 	// when nothing changed a result: die i's result is Rolls[i] plus
 	// RollModifier plus RollAdjust[i].
 	RollAdjust []int
+	// Faces is an uncalled coin flip's faces, one per coin, true for
+	// heads (S10-07, FlipCoinsThenForEffect).
+	Faces []bool
 }
 
 // TailFunc is the body of a keyed continuation. It runs with g.mu held,

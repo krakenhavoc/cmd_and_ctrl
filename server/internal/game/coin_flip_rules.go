@@ -35,6 +35,17 @@ type CoinFlipRule struct {
 	// for (FlipCoinsPreferringForEffect). The ignored coins never happened:
 	// they emit no event, so nothing triggers on them.
 	FlipTwoIgnoreOne bool
+	// CoinToD20 is Pokey, the Scallywagg's "If you would flip a coin, you
+	// may instead roll a d20. 1−10 is tails and 11−20 is heads. (It counts
+	// as rolling a die, not flipping a coin.)" (S10-07): the flipper is
+	// asked for each coin a flip that can wait would flip
+	// (coin_flip_door.go).
+	CoinToD20 bool
+	// D20ToCoin is its other half: "If you would roll a d20, you may
+	// instead flip a coin. Tails is 1 and heads is 20. (It counts as
+	// flipping a coin, not rolling a die.)" The roller is asked before
+	// the dice are drawn (dice_roll.go).
+	D20ToCoin bool
 }
 
 // CatalogCoinFlipRules returns the rules a permanent with the catalog key

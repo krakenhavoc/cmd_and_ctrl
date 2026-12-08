@@ -115,6 +115,22 @@ type DiceModifier struct {
 	TapSubtype string
 	// RemoveCounter is "remove a <kind> counter from this creature".
 	RemoveCounter string
+	// TapSymbol is the {T} symbol (S10-07, Pippa, Duchess of Dice and
+	// Goblin Bookie): the permanent must be untapped and, if it is a
+	// creature, not summoning-sick (CR 302.6); it is tapped as the
+	// modifier is used.
+	TapSymbol bool
+	// ReflipCoin is "reflip any coin" (S10-07, Goblin Bookie): the
+	// modifier is offered in a coin flip's reflip window
+	// (coin_flip_door.go), one option per coin, and never in a dice
+	// roll's. Its cost is read as a dice modifier's.
+	ReflipCoin bool
+	// Activated marks a modifier that is an activated ability "Activate
+	// only any time it makes sense" (S10-07, the Q27 reading: it is used
+	// in this window): it is refused whenever an activation of the
+	// permanent's abilities would be (CR 602.5, ActivationGateLocked,
+	// Arrest and its kin).
+	Activated bool
 
 	// UseStored is "you may uninstall a result from this creature to use
 	// it for a die you rolled" (Socketed Sprocketer, S9-03,
@@ -230,7 +246,7 @@ func (g *Game) modifyDiceLocked(p diceRollPause) error {
 // finishDiceRollPauseLocked is finishDiceRollLocked with the window's
 // per-die changes.
 func (g *Game) finishDiceRollPauseLocked(p diceRollPause) error {
-	return g.finishDiceRollAdjustedLocked(p.Roll, p.Rolls, p.Adjust)
+	return g.finishDiceRollFlippedLocked(p.Roll, p.Rolls, p.Adjust, p.Flipped)
 }
 
 // diceAskOrderLocked is the players asked in the window: the roller first,
@@ -288,7 +304,7 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 			continue
 		}
 		for slot, m := range CatalogDiceModifiers(key) {
-			if m.Exchange {
+			if m.Exchange || m.ReflipCoin {
 				continue
 			}
 			if (m.Reroll || m.UseStored) != (p.Stage == diceStageReroll) {
@@ -325,6 +341,10 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 				}
 			}
 			for die := range p.Rolls {
+				if p.flipped(die) {
+					// S10-07: a coin flip, not a die.
+					continue
+				}
 				if p.Roll.Planar && (!m.Reroll || m.UseStored || m.Sides != 0 || m.Result != 0) {
 					continue
 				}
@@ -357,6 +377,12 @@ func (g *Game) diceModifierCostPayableLocked(pl *Player, src *Card, m DiceModifi
 		return false
 	}
 	if m.TapSelf && src.Tapped {
+		return false
+	}
+	if m.TapSymbol && (src.Tapped || g.ActivationSummoningSickLocked(src, pl.ID)) {
+		return false
+	}
+	if m.Activated && (!CanActivateAbilities(src) || g.ActivationGateLocked(pl.ID, *src, ZoneBattlefield, ActivationAbility{Label: m.Label}) != nil) {
 		return false
 	}
 	if m.TapSubtype != "" && len(g.untappedSubtypeLocked(pl.ID, m.TapSubtype)) == 0 {
@@ -425,7 +451,7 @@ func (g *Game) askDiceModifyLocked(p diceRollPause, player uuid.UUID, offers []d
 		if o.m.RemoveCounter != "" {
 			label += " (remove a " + o.m.RemoveCounter + " counter)"
 		}
-		if o.m.TapSelf {
+		if o.m.TapSelf || o.m.TapSymbol {
 			label += " (tap it)"
 		}
 		options = append(options, ChoiceOption{Label: label, Cards: cards, ManaCost: o.m.Mana, LifeCost: o.m.Life})
@@ -527,6 +553,12 @@ func (g *Game) payDiceModifierRestLocked(player uuid.UUID, src *Card, m DiceModi
 	if m.TapSelf && src.Tapped {
 		return false
 	}
+	if m.TapSymbol && (src.Tapped || g.ActivationSummoningSickLocked(src, player)) {
+		return false
+	}
+	if m.Activated && (!CanActivateAbilities(src) || g.ActivationGateLocked(player, *src, ZoneBattlefield, ActivationAbility{Label: m.Label}) != nil) {
+		return false
+	}
 	if m.RemoveCounter != "" && src.Counters[m.RemoveCounter] < 1 {
 		return false
 	}
@@ -542,7 +574,7 @@ func (g *Game) payDiceModifierRestLocked(player uuid.UUID, src *Card, m DiceModi
 			return false
 		}
 	}
-	if m.TapSelf {
+	if m.TapSelf || m.TapSymbol {
 		if err := g.setTapStateLocked(id, true); err != nil {
 			return false
 		}
@@ -618,7 +650,7 @@ func (g *Game) askDiceModifyMoreLocked(p diceRollPause) error {
 		if s.Slot >= 0 && s.Slot < len(mods) {
 			m := mods[s.Slot]
 			for die := range p.Rolls {
-				if slices.Contains(s.Dice, die) {
+				if slices.Contains(s.Dice, die) || p.flipped(die) {
 					continue
 				}
 				if m.Sides != 0 && p.Roll.Sides != m.Sides {

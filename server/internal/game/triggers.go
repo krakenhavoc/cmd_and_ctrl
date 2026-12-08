@@ -500,6 +500,16 @@ type TriggeredAbility struct {
 	// (a declared Effect); effects.Register holds that.
 	NotPutByThisAbility bool
 
+	// LeavesGraveyardLookBack marks a row "When this card leaves your
+	// graveyard" (S82 GAP10, #6479: Oglor, Devoted Assistant's perpetual
+	// grant). It is a leaves-a-graveyard ability that looks back in time
+	// (CR 603.10a): the card has left, so no zone walk finds it where the
+	// ability functions. The row declares the graveyard (Zones) so no walk
+	// fires it from where the card went, and harvestLeftGraveyardSelfLocked
+	// asks it of the card wherever it went. Read only on a card's perpetual
+	// grants. Plain data.
+	LeavesGraveyardLookBack bool
+
 	// SubjectIsEventSource makes the trigger's subject
 	// (TriggerContext.Object) the event's SOURCE rather than its
 	// object: "whenever a creature you control deals combat damage to
@@ -810,6 +820,9 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	// #6201, CR 603.10b: a permanent's own "whenever this phases out",
 	// which the battlefield walk cannot find once it has phased out.
 	g.harvestPhasedOutSelfLocked(&pass)
+	// S82 GAP10, CR 603.10a: a card's own "when this card leaves your
+	// graveyard", asked of the card where it went.
+	g.harvestLeftGraveyardSelfLocked(&pass)
 	// #663: event-conditioned delayed triggers — "when you next cast
 	// an instant or sorcery spell this turn, copy that spell" (CR
 	// 603.7b). Checked LAST, after every zone walk, so the delayed

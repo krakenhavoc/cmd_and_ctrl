@@ -529,6 +529,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"entryRefused":              repFieldCarried,
 	"EntersUnlocked":            repFieldCarried,
 	"EntersAttacking":           repFieldCarried,
+	"EntersBlocking":            repFieldCarried,
 	"FaceDown":                  repFieldCarried,
 	"FaceDownListed":            repFieldCarried,
 	"EntersAsCopyOf":            repFieldCarried,
@@ -577,6 +578,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"CounterFromCombatDamage":    repFieldCarried,
 	"CounterFromCost":            repFieldCarried,
 	"CounterFromTurnBasedAction": repFieldCarried,
+	"CounterAfterFlip":           repFieldCarried,
 	"LifePlayer":                 repFieldCarried,
 	"LifeDelta":                  repFieldCarried,
 	"LifeFromRadiation":          repFieldCarried,
@@ -884,6 +886,7 @@ type replacementEventSnapshot struct {
 	EntryRefused              bool                `json:"entryRefused,omitempty"`
 	EntersUnlocked            DoorMask            `json:"entersUnlocked,omitempty"`
 	EntersAttacking           *uuid.UUID          `json:"entersAttacking,omitempty"`
+	EntersBlocking            *uuid.UUID          `json:"entersBlocking,omitempty"`
 	FaceDown                  FaceDownKind        `json:"faceDown,omitempty"`
 	FaceDownListed            *FaceDownListing    `json:"faceDownListed,omitempty"`
 	EntersAsCopyOf            *PrintedValues      `json:"entersAsCopyOf,omitempty"`
@@ -950,6 +953,10 @@ type replacementEventSnapshot struct {
 	LifeFromDamage             bool                       `json:"lifeFromDamage,omitempty"`
 	LifePayment                bool                       `json:"lifePayment,omitempty"`
 	LifeThenLoses              *uuid.UUID                 `json:"lifeThenLoses,omitempty"`
+
+	// S10-07 (additive): the counter a won Flip Ahead flip puts on.
+	CounterAfterFlip bool `json:"counterAfterFlip,omitempty"`
+
 	// #4253 slice 9: a discard.
 	DiscardPlayer          *uuid.UUID   `json:"discardPlayer,omitempty"`
 	DiscardCause           DiscardCause `json:"discardCause,omitempty"`
@@ -1413,6 +1420,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntryRefused:              ev.entryRefused,
 		EntersUnlocked:            ev.EntersUnlocked,
 		EntersAttacking:           uuidPtrOrNil(ev.EntersAttacking),
+		EntersBlocking:            uuidPtrOrNil(ev.EntersBlocking),
 		FaceDown:                  ev.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
@@ -1450,6 +1458,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		CounterFromCombatDamage:    ev.CounterFromCombatDamage,
 		CounterFromCost:            ev.CounterFromCost,
 		CounterFromTurnBasedAction: ev.CounterFromTurnBasedAction,
+		CounterAfterFlip:           ev.CounterAfterFlip,
 		LifePlayer:                 uuidPtrOrNil(ev.LifePlayer),
 		LifeDelta:                  ev.LifeDelta,
 		LifeFromRadiation:          ev.LifeFromRadiation,
@@ -1614,6 +1623,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		entryRefused:              s.EntryRefused,
 		EntersUnlocked:            s.EntersUnlocked,
 		EntersAttacking:           uuidOrNil(s.EntersAttacking),
+		EntersBlocking:            uuidOrNil(s.EntersBlocking),
 		FaceDown:                  s.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),
@@ -1648,6 +1658,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		CounterFromCombatDamage:    s.CounterFromCombatDamage,
 		CounterFromCost:            s.CounterFromCost,
 		CounterFromTurnBasedAction: s.CounterFromTurnBasedAction,
+		CounterAfterFlip:           s.CounterAfterFlip,
 		LifePlayer:                 uuidOrNil(s.LifePlayer),
 		LifeDelta:                  s.LifeDelta,
 		LifeFromRadiation:          s.LifeFromRadiation,

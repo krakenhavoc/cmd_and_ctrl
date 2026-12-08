@@ -474,6 +474,7 @@ var cardFields = plan(
 	"CounterStampedAt", carried, "",
 	"IsCommander", carried, "",
 	"CommanderColor", carried, "",
+	"CommanderOf", carried, "",
 	// ADR 0172 §4: the companion stamp; the badge reads it.
 	"IsCompanion", carried, "",
 	// ADR 0191 §3: the sideboard stamp; it routes seating only.
@@ -898,6 +899,8 @@ var playerFields = plan(
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
 	"StartingLife", carried, "",
+	// S10-02: the Convincing General's two equivalent creature types.
+	"TypeEquivalences", carried, "",
 	"Life", carried, "",
 	"Poison", carried, "",
 	"Energy", carried, "",

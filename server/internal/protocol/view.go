@@ -10861,7 +10861,18 @@ func stampRankAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
 		return
 	}
 	if c, ok := g.RankOf(owner); ok {
-		seat.Rank.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+		restricted := g.AnyActivationRestrictionsForEffect()
+		seat.Rank.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, restricted)
+		// S10-04: a seat that may activate another player's rank ability
+		// (First Officer (Rank)) gets this rank's rows as its own copy,
+		// stamped with it as the activator; FilterViewFor hands that copy
+		// to that seat alone.
+		for _, p := range g.Seats {
+			if p == nil || p.ID == owner || g.OtherRankActivationsForEffect(p.ID) <= 0 {
+				continue
+			}
+			seat.Rank.stampZoneAbilitiesFor(p.ID, viewOfActivatedAbilities(g, c, p.ID, game.ZoneCommand, restricted))
+		}
 	}
 }
 
@@ -13367,6 +13378,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				c.SpecialActions = nil
 			}
 			c.knowers = nil
+			promoteCompanionCastFor(&c, viewerID, playingFor)
 			out.Companion = &c
 		}
 		if len(p.Companions) > 0 {
@@ -13376,6 +13388,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 					c.SpecialActions = nil
 				}
 				c.knowers = nil
+				promoteCompanionCastFor(&c, viewerID, playingFor)
 				cs[i] = c
 			}
 			out.Companions = cs
@@ -13410,7 +13423,13 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
 				r.ZoneAbilities = nil
 				r.SpecialActions = nil
+				// S10-04: the viewer's own copy of the rows, when the
+				// viewer may activate another player's rank ability.
+				if stamps, ok := offerFor(r.castOffers, viewerID, playingFor); ok {
+					r.ZoneAbilities = stamps.ZoneAbilities
+				}
 			}
+			r.castOffers = nil
 			out.Rank = &r
 		}
 		// ADR 0191 §7: the sideboard is its owner's to read and nobody
@@ -14052,6 +14071,20 @@ func applyCastStampsFor(z ZoneView, viewerID string, playingFor ...string) ZoneV
 		applyFaceCastStampsFor(c, viewerID, mine, playingFor)
 	}
 	return z
+}
+
+// promoteCompanionCastFor hands a companion's Old Companion cast stamp
+// (stampCompanionCasts) to the viewer it was filed for, and drops it for
+// everyone else (S10-03).
+func promoteCompanionCastFor(c *CardView, viewerID string, playingFor []string) {
+	if c.castOffers == nil {
+		return
+	}
+	stamps, ok := offerFor(c.castOffers, viewerID, playingFor)
+	c.castOffers = nil
+	if ok && viewerID != "" {
+		stamps.applyTo(c)
+	}
 }
 
 // offerFor picks a per-seat answer out of `offers`: the viewer's own,
@@ -15028,6 +15061,32 @@ func stampOutsideCasts(g *game.Game, seats []PlayerView) {
 			s.applyTo(c)
 			stampCastableFaces(g, caster, c, game.ZoneOutside, grant, false)
 		}
+		stampCompanionCasts(g, caster, seat)
+	}
+}
+
+// stampCompanionCasts files Old Companion's cast (S10-03,
+// game/companion_old.go) on each companion the seat has waiting: the
+// owner's answer only, under castOffers, since the companion is public
+// and the cast is its owner's to make. FilterViewFor promotes it for the
+// owner (or the controller of the owner's turn).
+func stampCompanionCasts(g *game.Game, caster uuid.UUID, seat *PlayerView) {
+	stamp := func(c *CardView) {
+		live, ok := liveCardForView(g, c)
+		if !ok {
+			return
+		}
+		grant := grantedCast(g, caster, live, game.ZoneOutside)
+		if grant == nil {
+			return
+		}
+		c.stampsFor(caster, castStampsFor(g, caster, c, activeFace(c), game.ZoneOutside, grant))
+	}
+	if seat.Companion != nil {
+		stamp(seat.Companion)
+	}
+	for i := range seat.Companions {
+		stamp(&seat.Companions[i])
 	}
 }
 
@@ -15085,7 +15144,12 @@ func liveCardForView(g *game.Game, c *CardView) (game.Card, bool) {
 	// #3955: the owner's sideboard card under a cast permission. The
 	// lookup is read-only and only the view and the enumerator use it
 	// (CR 400.11c is about effects, which cannot reach the container).
-	return g.LookupOutsideCardForEffect(id)
+	if live, ok := g.LookupOutsideCardForEffect(id); ok {
+		return live, true
+	}
+	// S10-03: a companion waiting outside the game, which Old Companion
+	// lets its owner cast.
+	return g.LookupCompanionCardForEffect(id)
 }
 
 // cantCastReason is the printed clause behind a refused cast, for the
@@ -15589,7 +15653,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		v.PowerUpUsed = g.PowerUpUsed(&c, a)
 		// #5221, CR 602.5b: a plain "Activate only once" already spent,
 		// the reader ActivateCatalogAbility and internal/legal share.
-		v.OnceUsed = g.OnlyOnceSpent(c.InstanceID, a)
+		v.OnceUsed = g.OnlyOnceSpentFor(caster, c, zone, a)
 		// #4980: the resolutions so far of a row that adds mana on one
 		// of them, from the tally the card's effect reads.
 		if a.Purpose.ResolutionMana != nil {
@@ -16648,6 +16712,11 @@ type PlanechaseView struct {
 	// "{1}" and so on.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// NoPlanarDie is set when the table is not playing Planechase and an
+	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
+	// Counsel's Pools of Becoming): there is no planar deck and no planar
+	// die, so no die button is shown.
+	NoPlanarDie bool `json:"no_planar_die,omitempty"`
 }
 
 // viewOfPlanechase projects the planar state, nil when the table is not
@@ -16667,8 +16736,9 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 		FaceUp:           face,
 		DieRolls:         g.PlanarDieRollsThisTurnLocked(),
 		DieCost:          g.PlanarDieCostLocked(),
+		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
-	if seat := g.Turn.ActiveSeat; seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
+	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
 		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
 			out.DieCost = cost.String()
 			if out.DieCost == "" {
@@ -16701,6 +16771,12 @@ func stampPlanarAbilities(g *game.Game, face []CardView) {
 				continue
 			}
 			face[i].stampZoneAbilitiesFor(controller, viewOfActivatedAbilities(g, src, controller, game.ZoneCommand, restricted))
+			// S10-06: and its mana abilities (CR 605.1a, The Food Court),
+			// on the carrier a graveyard card's mana rows ride (#5896).
+			mana := viewOfManaAbilitiesFromZone(&src, game.ZoneCommand)
+			stampManaSacrificeOptions(g, &src, controller, mana)
+			stampManaConditions(g, &src, controller, mana, restricted)
+			face[i].stampZoneManaAbilitiesFor(controller, mana)
 		}
 	}
 }

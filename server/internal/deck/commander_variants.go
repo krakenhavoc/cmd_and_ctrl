@@ -56,6 +56,12 @@ var (
 	// Knight of Land Drops): the second commander is any legendary card
 	// with that subtype.
 	variantPartnerWithType = regexp.MustCompile(`Partner with (\w+) \(You may select any legendary (\w+) to be this creature's partner`)
+	// variantAnyLegendOneColor is "You may play <Self> and any other legend
+	// with one color identity or less as your commanders as though they
+	// each had partner." (Barce, Friend Finder, S10-03): the second
+	// commander is any legendary card whose colour identity has one colour
+	// or none.
+	variantAnyLegendOneColor = regexp.MustCompile(`You may play ([^.]+?) and any other legend with one color identity or less as your commanders as though they each had partner`)
 )
 
 // variantKeyword lines, as Scryfall prints them (reminder text dropped).
@@ -165,6 +171,11 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 				return true, false
 			}
 		}
+		for _, m := range variantAnyLegendOneColor.FindAllStringSubmatch(text, -1) {
+			if nameHasWord(x, lastWord(firstWords(m[1]))) && isLegendaryCard(y) && len(y.ColorIdentity) <= 1 {
+				return true, true
+			}
+		}
 		for _, m := range variantAlongside.FindAllStringSubmatch(text, -1) {
 			self, other := strings.TrimSpace(m[1]), strings.TrimSpace(m[2])
 			if nameHasWord(x, lastWord(self)) && nameHasWord(y, lastWord(other)) {
@@ -188,6 +199,15 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 		return true, false
 	}
 	return false, false
+}
+
+// firstWords is a card's short name: its name before the first comma
+// ("Barce" from "Barce, Friend Finder").
+func firstWords(s string) string {
+	if i := strings.Index(s, ","); i >= 0 {
+		return strings.TrimSpace(s[:i])
+	}
+	return strings.TrimSpace(s)
 }
 
 // lastWord is the last word of a short name ("Kynaios", "King Tiro").

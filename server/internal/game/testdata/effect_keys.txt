@@ -809,6 +809,7 @@ body subira-tulzidi-caravanner/draw
 body summon-kujata/fire-damage
 body sunburst/that-spell-gains
 body sunfire-torch/damage
+body super-haste/debt
 body superior-spider-man/exile-that-card
 body suspend/free-cast
 body suspend/tick
@@ -932,6 +933,7 @@ castfollowup share-the-spoils-played
 castfollowup soundwave/convert-if-cast
 castfollowup spellweaver-volute-exile-and-reattach
 castfollowup summon-brynhildr-gestalt-haste
+castfollowup the-mysterious-sphere/creature-gains-haste-and-sacrifice
 choose any-player-each/cleansing-destroy
 choose any-player-each/killing-wave-sacrifice
 choose avatar-b30/azula-experience-after-discard
@@ -1011,6 +1013,7 @@ choose choose-cards/ballad-of-the-black-flag-historic
 choose choose-cards/bandits-talent-discard
 choose choose-cards/banon-the-returners-leader-draw
 choose choose-cards/barals-expertise-cast
+choose choose-cards/barce-friend-finder-replaced
 choose choose-cards/barrel-down-sokenzan-mountains
 choose choose-cards/barrowin-of-clan-undurr-return
 choose choose-cards/battle-myrsphere-tap
@@ -1123,6 +1126,7 @@ choose choose-cards/chief-montgomery-scott-put
 choose choose-cards/choco-seeker-of-paradise-take
 choose choose-cards/chomping-mastasaur-discard-then-seek
 choose choose-cards/chrome-courier-take
+choose choose-cards/circus-of-the-sun-return
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
 choose choose-cards/claire-dloon-token-from-graveyard-or-hand
@@ -1804,6 +1808,7 @@ choose choose-cards/oath-of-lim-dul-sacrifice-unless-discard-discarded
 choose choose-cards/ob-nixilis-the-adversary-discarded
 choose choose-cards/oblivion-sower-lands
 choose choose-cards/occult-epiphany-spirits
+choose choose-cards/oglor-devoted-assistant-put-one-into-graveyard
 choose choose-cards/old-b029-fast-draw-two
 choose choose-cards/old-b030-sacrifice-unless-discard
 choose choose-cards/old-b032-dihadas-ploy-life
@@ -2003,6 +2008,7 @@ choose choose-cards/rishkars-expertise-cast
 choose choose-cards/riverwheel-sweep-play
 choose choose-cards/riveteers-provocateur-blitz
 choose choose-cards/roads-go-ever-ever-on-put-in-hand
+choose choose-cards/role-on-a-creature-you-control
 choose choose-cards/rooms-b-return-chosen-creature
 choose choose-cards/rooms-d-take-up-to-from-milled
 choose choose-cards/rosecot-knight-take
@@ -2638,6 +2644,8 @@ coinflip coin-flip/s82-old-d049-risky-move
 coinflip coin-flip/s82-old-d051-skittish-valesk
 coinflip coin-flip/s82-old-d064-goblin-archaeologist
 coinflip coin-flip/s9-02-mirrored-depths
+coinflip coin-flip/saga-of-krark-flip-ahead
+coinflip coin-flip/saga-of-krark-loser
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -2880,6 +2888,7 @@ confirm confirm/emet-selch-unsundered-transform
 confirm confirm/end-the-turn
 confirm confirm/endling-pump
 confirm confirm/entrust-the-spark-sacrifice
+confirm confirm/event-horizon-return-creature
 confirm confirm/exiled-creature-battlefield-or-hand
 confirm confirm/expedited-inheritance-exile
 confirm confirm/expel-from-orazca-top-or-hand
@@ -3220,6 +3229,7 @@ confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
 confirm may/alania-divergent-storm-draw-and-copy
+confirm may/barce-friend-finder-command-zone
 confirm may/carpet-of-flowers-add-mana
 confirm may/cemetery-tampering-mill
 confirm may/clive-ifrits-dominant-discard-and-draw
@@ -3470,6 +3480,8 @@ number number/yusri-fortunes-flame-coins
 number token/attack-split
 number token/settled-split
 option cipher/encode
+option coin/pokey-roll
+option coin/reflip
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
 option conspiracy/pre-deal-secret-mission
@@ -3480,6 +3492,7 @@ option dice/ignore-roll
 option dice/modify
 option dice/modify-more
 option dice/order-replacements
+option dice/pokey-flip
 option dice/reroll-stored
 option meld/order
 option mutate/over-under
@@ -3684,6 +3697,8 @@ option option-pick/liliana-of-the-dark-realms-pump
 option option-pick/lim-duls-hex-pay
 option option-pick/linvala-shield-of-sea-gate-keyword
 option option-pick/lunar-avenger-keyword
+option option-pick/maelstrom-archangel-avatar-copy
+option option-pick/maelstrom-archangel-avatar-token
 option option-pick/maitre-tree-opponent-picked
 option option-pick/maitre-tree-you-picked
 option option-pick/mana-vortex-sacrifice-or-counter
@@ -3888,6 +3903,7 @@ option option-pick/steam-augury-chooser
 option option-pick/steel-seraph-keyword
 option option-pick/step-between-worlds-shuffle
 option option-pick/strefan-maurer-progenitor-attacks
+option option-pick/super-haste-attacks
 option option-pick/surrender-your-thoughts-answer
 option option-pick/swiftspears-teachings-keyword
 option option-pick/swine-rebellion-put
@@ -4244,6 +4260,7 @@ payunless pay-unless/lightning-runner-untap-and-extra-combat
 payunless pay-unless/lilianas-devotee-zombie
 payunless pay-unless/limdul-return-as-zombie
 payunless pay-unless/lorthos-tap-and-freeze
+payunless pay-unless/maelstrom-archangel-avatar
 payunless pay-unless/magmatic-sprinter-oil
 payunless pay-unless/magnetic-mountain-untap
 payunless pay-unless/mana-vault-untap
@@ -4500,6 +4517,7 @@ payunless pay-unless/steamflogger-service-rep-assemble
 payunless pay-unless/string-of-disappearances-copy
 payunless pay-unless/subway-train-basic-land
 payunless pay-unless/sunstreak-phoenix-return
+payunless pay-unless/super-haste-debt
 payunless pay-unless/sylvia-tilly-joy-of-discovery-exile
 payunless pay-unless/symmetry-matrix-draw
 payunless pay-unless/t-45-power-armor-untap-and-counter
@@ -4768,6 +4786,7 @@ run prompt-run/each-player-exiles-board-and-hand
 run prompt-run/eldrazi-monument-sacrificed
 run prompt-run/elrond-of-the-white-council-fellowship
 run prompt-run/empower-jace-choose
+run prompt-run/empower-jace-choose-instead
 run prompt-run/empty-the-laboratory-sacrifice
 run prompt-run/enigmatic-incarnation-sacrificed
 run prompt-run/entish-restoration-search
@@ -4966,6 +4985,7 @@ run prompt-run/priest-of-forgotten-gods-payout
 run prompt-run/primeval-force-three-forests
 run prompt-run/promise-of-loyalty-keep
 run prompt-run/proteges-awakening-empower
+run prompt-run/proteges-awakening-empower-instead
 run prompt-run/provisions-merchant-sacrifice-pump
 run prompt-run/put-chosen-permanent-on-top-of-library
 run prompt-run/pyroclastic-hellion-return-land
@@ -5507,9 +5527,20 @@ tail cmdr2-s43/stolen-goods-grant
 tail coalstoke-gearhulk/entered
 tail coffin-queen/link
 tail cogwork-assembler/haste-and-exile-copy
+tail coin/mana-clash-mine
+tail coin/mana-clash-theirs
+tail coin/odds-counter-or-copy
+tail coin/pandoras-box-copies
+tail coin/rakdos-the-showstopper-tails
+tail coin/ral-zarek-extra-turns
+tail coin/ral-zarek-guest-lecturer-skips
+tail coin/red-and-black-legac-treasure
+tail coin/two-headed-giant
 tail colfenors-urn/return
 tail combine-guildmage/take-one
 tail combustible-gearhulk/burn-total-mana-value
+tail commander/pre-deal-type-equivalence-first
+tail commander/pre-deal-type-equivalence-second
 tail compelling-deterrence/discard
 tail condemn/gain-life
 tail conflux/next-search
@@ -5755,6 +5786,7 @@ tail dice/overwhelming-encounter-rolled
 tail dice/painiac
 tail dice/pair-o-dice-lost
 tail dice/pick-a-beeble-visit
+tail dice/pippa-duchess-of-dice-die
 tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
@@ -7284,6 +7316,7 @@ tail then/chaos-warp-shuffle-reveal
 tail then/cheering-fanatic-named
 tail then/choose-your-demise-hand-and-bottom
 tail then/cindervines-damage
+tail then/circus-of-the-sun-draw
 tail then/clash-me-outside-cast
 tail then/clash-me-outside-omenpath
 tail then/clone-saga-named
@@ -7413,6 +7446,7 @@ tail then/hadanas-climb-transform
 tail then/hag-of-ceaseless-torment-punisher-sacrificed
 tail then/halana-and-alena-cast-a-milled-creature
 tail then/hall-of-gemstone-color-chosen
+tail then/hangman-guessed
 tail then/harmonized-crescendo-type-chosen
 tail then/harrowing-swarm-grant-face-down
 tail then/harsh-mercy-type-chosen
@@ -7438,6 +7472,7 @@ tail then/intrude-on-the-mind-take
 tail then/iron-man-titan-of-innovation-sacrificed
 tail then/izoni-center-of-the-web-draw-two-gain-two
 tail then/jaces-mindseeker-cast
+tail then/jaces-zendikar-add-drained-mana
 tail then/jaliras-show-destroyed
 tail then/jeskai-infiltrator-exiled
 tail then/jinx-delayed-draw
@@ -7737,6 +7772,8 @@ tail then/s82-old-d108-feast-of-worms-sacrifice
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
+tail then/s82-seam10-02-convincing-general-draw
+tail then/s82-seam10-05-seek-bolass-counsel-exiled
 tail then/s82-seam5-b-walking-desecration-attack
 tail then/sacrifice-choice-done
 tail then/sans-mercy-punisher-sacrificed
@@ -7807,6 +7844,7 @@ tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
 tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
+tail then/the-companion-of-the-wilds-royal-role
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
@@ -7814,6 +7852,7 @@ tail then/the-key-to-the-vault-bottom-then-cast
 tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon
 tail then/the-mouth-of-sauron-milled
+tail then/the-mysterious-sphere-copies
 tail then/the-neutrinos-return-attacking
 tail then/the-ring-goes-south-reveal
 tail then/the-stone-brain-draw
@@ -7821,6 +7860,7 @@ tail then/the-stone-brain-named
 tail then/the-tale-of-tamiyo-copy-and-cast
 tail then/the-tale-of-tamiyo-milled
 tail then/thief-of-existence-exiled
+tail then/third-stage-of-magic-design-word-chosen
 tail then/this-is-how-it-ends-shuffle-choice
 tail then/thornplate-intimidator-punisher-sacrificed
 tail then/thought-hemorrhage-named
@@ -8001,6 +8041,7 @@ tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
 tail word/noted-as-enters
+tail word/secret-as-enters
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wormhole-warp/reveal

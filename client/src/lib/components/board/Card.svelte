@@ -617,9 +617,15 @@
     !showBack && (card.face_visible === true || card.face_down === true),
   );
   // The kind is public, so a card back can say WHAT it is rather than
-  // just that something is there.
+  // just that something is there. A granted disguise (S10-03, Disguise
+  // Agent) is a disguise to the table.
   const faceDownLabel = $derived(
-    card.face_down_kind ? card.face_down_kind.toUpperCase() : "FACE DOWN",
+    card.face_down_kind
+      ? (card.face_down_kind === "disguised_granted"
+          ? "disguised"
+          : card.face_down_kind
+        ).toUpperCase()
+      : "FACE DOWN",
   );
 
   // Type-aware P/T overlay (S16): every creature card on the table

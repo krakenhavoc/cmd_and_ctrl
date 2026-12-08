@@ -202,6 +202,14 @@ type PermissionFilter struct {
 	// NonLandOnly is Underworld Breach's "each NONLAND card in your
 	// graveyard has escape".
 	NonLandOnly bool `json:"nonLandOnly,omitempty"`
+	// SideboardCardsOnly narrows a permission over the outside-the-game
+	// container to the cards of the deck's own sideboard (Card.IsSideboard),
+	// not a card an earlier effect named from the card database into it:
+	// "You can cast nonland cards from your sideboard" (Seek Bolas's
+	// Counsel's emblem, S82 seam S10-05). Such a right never opens the
+	// database naming pick (OutsidePlayRightLocked), so a deck with no
+	// sideboard has nothing to cast through it.
+	SideboardCardsOnly bool `json:"sideboardCardsOnly,omitempty"`
 
 	// NonLandPermanentOnly is Six's "NONLAND PERMANENT cards in your
 	// graveyard have retrace" (#2528): an artifact, creature,
@@ -610,6 +618,9 @@ type PermissionFilter struct {
 // Matches reports whether a card in the zone qualifies under this
 // filter. The zero filter matches everything.
 func (f PermissionFilter) Matches(c Card) bool {
+	if f.SideboardCardsOnly && !c.IsSideboard {
+		return false
+	}
 	if f.LandsOnly && !c.IsLand() {
 		return false
 	}
@@ -2871,6 +2882,12 @@ func (g *Game) castPermissionLocked(playerID uuid.UUID, card Card, zone ZoneKind
 			return perm
 		}
 	}
+	// S10-03: Old Companion's cast from the companion container.
+	if zone == ZoneOutside {
+		if perm := g.oldCompanionPermissionLocked(playerID, card); acceptsPermission(accept, perm) {
+			return perm
+		}
+	}
 	return nil
 }
 
@@ -3573,6 +3590,27 @@ func (g *Game) AnyCastPermissionsForEffect() bool {
 	// lets its owner cast it from there.
 	if g.anyOwnTextExileCastLocked() {
 		return true
+	}
+	// S10-03: and a companion waiting outside the game with Old
+	// Companion.
+	if g.anyOldCompanionLocked() {
+		return true
+	}
+	// S10-05: and an emblem's or a face-up plane's standing permission
+	// (standingCastPermissionsLocked derives them from the command zone
+	// too): Seek Bolas's Counsel's "You can cast nonland cards from your
+	// sideboard".
+	if CatalogCastPermissions != nil {
+		found := false
+		g.forEachCommandSourceLocked(func(src *Card) bool {
+			if key := CatalogKey(*src); key != "" && len(CatalogCastPermissions(key)) > 0 {
+				found = true
+			}
+			return !found
+		})
+		if found {
+			return true
+		}
 	}
 	if g.Battlefield == nil {
 		return false

@@ -174,6 +174,11 @@ func (e *enumerator) activatedMoves() {
 	if r, ok := g.RankOf(e.seat); ok {
 		e.abilityMovesForSource(&r, game.ZoneCommand, restricted)
 	}
+	// S10-04: another seat's rank, while the seat may activate another
+	// player's rank ability (First Officer (Rank)).
+	for _, r := range g.OtherRanksForEffect(e.seat) {
+		e.abilityMovesForSource(&r, game.ZoneCommand, restricted)
+	}
 	// S9-02, CR 901.7: a face-up plane the seat controls as planar
 	// controller, whose activated abilities function from the command
 	// zone. The planar zones are outside the card index; the activation
@@ -379,7 +384,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		}
 		// #5221, CR 602.5b: a plain "Activate only once" this object
 		// has already spent, the reader ActivateCatalogAbility refuses on.
-		if g.OnlyOnceSpent(source.InstanceID, ab) {
+		if g.OnlyOnceSpentFor(e.seat, *source, zone, ab) {
 			continue
 		}
 		// ADR 0155 Decision 7: a once-each-turn lent row this borrower
@@ -2661,6 +2666,12 @@ func (e *enumerator) manaMoves() {
 			}
 			e.manaMovesForSource(src, zone.kind, restricted)
 		}
+	}
+	// S10-06, CR 311.4 / CR 605.1a: a face-up plane the seat controls as
+	// planar controller, whose mana abilities function from the command
+	// zone (The Food Court), walked as its CR 602 rows are.
+	for _, pl := range g.FaceUpPlanarActivationSourcesForEffect(e.seat) {
+		e.manaMovesForSource(&pl, game.ZoneCommand, restricted)
 	}
 	// #4885: the mana abilities the seat has as a PLAYER (Channel).
 	e.playerManaMoves()

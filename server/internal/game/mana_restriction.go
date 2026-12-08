@@ -1006,7 +1006,7 @@ func ManaSpendForCast(c Card) ManaSpendContext {
 		FreerunningSpell:         !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "freerunning") != nil,
 		ForetellSpell:            (!c.FaceDown || CardIsForetold(c)) && CardHasForetell(c),
 		FlashbackSpell:           !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "flashback") != nil,
-		YourCommander:            c.IsCommander && c.Owner != uuid.Nil && c.Owner == c.Controller,
+		YourCommander:            c.IsCommander && c.CommanderPlayer() != uuid.Nil && c.CommanderPlayer() == c.Controller,
 		SpellOwner:               c.Owner,
 		NotFromStartingDeckSpell: c.NotFromStartingDeck || c.CardCopy || c.PrepareCopy || c.IsToken() || c.Conjured || c.IsSideboard || c.IsCompanion,
 		spellName:                spellNameForSpend(c),

@@ -151,7 +151,7 @@ func (g *Game) OutsidePlayRightLocked(player uuid.UUID) *CastPermission {
 	}
 	for i := range p.CastPermissions {
 		perm := &p.CastPermissions[i]
-		if perm.Zone == ZoneOutside && perm.Scope == ScopeStanding && perm.CastsLeft > 0 &&
+		if perm.Zone == ZoneOutside && perm.Scope == ScopeStanding && perm.CastsLeft > 0 && !perm.Filter.SideboardCardsOnly &&
 			g.CastPermissionActiveForEffect(perm, player) {
 			out := *perm
 			return &out
@@ -164,7 +164,9 @@ func (g *Game) OutsidePlayRightLocked(player uuid.UUID) *CastPermission {
 	// not per zone, so a use spent through the same object's graveyard
 	// permission closes this one too (CastPermission.PerType).
 	for _, perm := range g.standingCastPermissionsLocked(p) {
-		if perm.Zone != ZoneOutside || !perm.derivedUseLeft() {
+		// S10-05: a right over the sideboard's own cards is not a right
+		// to name a card from the database.
+		if perm.Zone != ZoneOutside || perm.Filter.SideboardCardsOnly || !perm.derivedUseLeft() {
 			continue
 		}
 		if perm.Timing == TimingYourTurnOnly && g.activeSeatIDLocked() != player {

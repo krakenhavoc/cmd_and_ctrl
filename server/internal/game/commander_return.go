@@ -80,7 +80,7 @@ func (g *Game) commanderReturnSBALocked() bool {
 				continue
 			}
 			c.CommanderReturnDue = false
-			found = append(found, due{id: c.InstanceID, owner: c.Owner, name: c.Name})
+			found = append(found, due{id: c.InstanceID, owner: c.CommanderPlayer(), name: c.Name})
 		}
 	}
 	for _, p := range g.Seats {
@@ -249,7 +249,7 @@ func (g *Game) returnCommanderLocked(owner, cardID uuid.UUID) bool {
 		if c.InstanceID != cardID {
 			continue
 		}
-		if c.CommanderReturnDue || c.Owner != owner {
+		if c.CommanderReturnDue || c.CommanderPlayer() != owner {
 			// Moved into this zone again since it was asked: a new
 			// object, with its own question.
 			return false
@@ -296,7 +296,7 @@ func (g *Game) returnCommanderPreAnsweredLocked(cardID uuid.UUID) bool {
 	if c == nil || !c.CommanderReturnDue {
 		return false
 	}
-	owner := g.playerByIDLocked(c.Owner)
+	owner := g.playerByIDLocked(c.CommanderPlayer())
 	if owner == nil || owner.Eliminated {
 		return false
 	}

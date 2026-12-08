@@ -99,7 +99,7 @@ func (g *Game) offerCommanderColorChoicesLocked() {
 		for _, z := range commanderColorZones(p) {
 			for i := range z.Cards {
 				c := &z.Cards[i]
-				if c.IsCommander && c.Owner == p.ID && c.CommanderColor == "" && choosesCommanderColor(c) {
+				if c.IsCommander && c.CommanderPlayer() == p.ID && c.CommanderColor == "" && choosesCommanderColor(c) {
 					asks = append(asks, pending{id: c.InstanceID, name: c.Name})
 				}
 			}
@@ -242,7 +242,7 @@ func (g *Game) ownedCommanderLocked(owner, cardID uuid.UUID) *Card {
 		}
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if c.InstanceID == cardID && c.IsCommander && c.Owner == owner {
+			if c.InstanceID == cardID && c.IsCommander && c.CommanderPlayer() == owner {
 				return c
 			}
 		}

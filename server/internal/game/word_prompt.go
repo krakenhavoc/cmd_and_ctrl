@@ -119,6 +119,11 @@ type WordPrompt struct {
 	// resolution-time choice). Zero for an as-enters choice, whose answer
 	// is noted on Source (ChosenWordOf).
 	Then KeyedTail
+	// Secret is "secretly note a word" (Hangman), as-enters only: the
+	// answer is stamped as Source's SecretChoice (SecretChoiceOf), which
+	// no view projects, rather than noted, and no event names it, so no
+	// other player learns it. Ignored when Then is set.
+	Secret bool
 }
 
 // QueueWordPromptForEffect queues the prompt and returns its ID, or
@@ -138,7 +143,10 @@ func (g *Game) QueueWordPromptForEffect(p WordPrompt) uuid.UUID {
 		WordExclude:    append([]string(nil), p.Exclude...),
 	}
 	then := p.Then
-	if then.IsZero() {
+	switch {
+	case then.IsZero() && p.Secret:
+		then = KeyedTail{Ref: wordSecretAsEnters, Source: p.Source, Carry: []uuid.UUID{p.Chooser}}
+	case then.IsZero():
 		then = KeyedTail{Ref: wordNotedAsEnters, Source: p.Source}
 	}
 	g.keyValueThenLocked(&c, then)
@@ -157,6 +165,21 @@ var wordNotedAsEnters = RegisterTail("word/noted-as-enters", func(g *Game, o Tai
 		// ability (Drawn Together's anthem), and nothing else on this
 		// path invalidates the layer cache.
 		g.layerVersion.Add(1)
+	}
+	return nil
+})
+
+// wordSecretAsEnters stamps a secret as-enters answer on its permanent
+// (Tail.Source) as its SecretChoice, by the chooser (Tail.Carry[0]). A
+// permanent that has left keeps nothing (CR 608.2). An on-disk key: never
+// renamed, never reused.
+var wordSecretAsEnters = RegisterTail("word/secret-as-enters", func(g *Game, o TailOutcome) error {
+	if o.Tail.Word == "" || len(o.Tail.Carry) == 0 {
+		return nil
+	}
+	if c := findBattlefieldCard(g, o.Tail.Source); c != nil {
+		c.SecretChoice = o.Tail.Word
+		c.SecretChoiceBy = o.Tail.Carry[0]
 	}
 	return nil
 })
@@ -270,12 +293,15 @@ func (g *Game) ResolveWordChoice(choiceID, chooserID uuid.UUID, typed string) er
 		return fmt.Errorf("%w: %s", ErrInvalidParam, wordRefusal(choice))
 	}
 	g.dequeueChoiceLocked(idx)
-	g.EmitEvent(Event{
-		Kind:   EventWordChosen,
-		Actor:  chooserID,
-		CardID: choice.Source,
-		Label:  word,
-	})
+	if choice.nameThen.Ref != wordSecretAsEnters {
+		// A secret word is announced to no one.
+		g.EmitEvent(Event{
+			Kind:   EventWordChosen,
+			Actor:  chooserID,
+			CardID: choice.Source,
+			Label:  word,
+		})
+	}
 	value := word
 	if choice.nameThen.Ref == wordNotedAsEnters {
 		value = chosenWordNote(choice.WordVocabulary, word)

@@ -382,7 +382,13 @@ func hasCompanionLine(text string) bool {
 // re-stamps them at seat time.
 func (l *List) ToGameCards() []game.Card {
 	out := make([]game.Card, 0, len(l.Commanders))
-	for _, c := range l.Commanders {
+	for i, c := range l.Commanders {
+		// S10-01: a partner commander that is a copy of the other one
+		// (Enolc, Perfect Clone; deck_choices_seat.go).
+		if other, ok := l.partnerCopyOf(i); ok {
+			out = append(out, seatPartnerCopy(c, other))
+			continue
+		}
 		out = append(out, l.seatedCard(c, true))
 	}
 	for _, c := range l.Mainboard {
@@ -440,7 +446,15 @@ func (l *List) ToGameCards() []game.Card {
 func (l *List) seatedCard(c cards.Card, isCommander bool) game.Card {
 	named, ok := l.copiesAs[deckChoiceKey(c)]
 	if !ok {
-		return toGameCard(c, isCommander)
+		out := toGameCard(c, isCommander)
+		// S10-01: a choice that is the card's printed values in every
+		// zone (deck_choices_seat.go).
+		if rule := deckChoiceRuleOf(c); rule != nil && rule.seat != nil {
+			if vals := l.Choices[deckChoiceKey(c)]; len(vals) > 0 {
+				rule.seat(vals, &out)
+			}
+		}
+		return out
 	}
 	out := toGameCard(named, isCommander)
 	out.ScryfallID = c.ID.String()

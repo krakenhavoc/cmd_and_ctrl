@@ -34,6 +34,12 @@ func Register(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: duplicate OracleID %s (existing %q, new %q)",
 			spec.OracleID, existing.Name, spec.Name))
 	}
+	// S10-01: a card's own conditional characteristics in every zone; the
+	// battlefield half is its statics on itself (all_zones_self.go).
+	if spec.AllZonesSelf != nil {
+		spec.Static = append(spec.Static, AllZonesSelfStatics(spec.AllZonesSelf)...)
+		game.IndexAllZonesSelf(spec.OracleID, spec.AllZonesSelf)
+	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)
 	// ADR 0208 §5: a sticker sheet's ability stickers.
@@ -1243,6 +1249,13 @@ func checkManaAbilityZones(card string, i int, ma ManaAbility) {
 		panic(fmt.Sprintf("effects.Register: %q mana ability %d declares an exile-this cost but names no zone it functions from — set Zones (the hand for ExileFromHandForMana, the battlefield for \"{T}, Exile this artifact\")",
 			card, i))
 	}
+	// S10-06: a face-up plane's mana ability (The Food Court's
+	// "Sacrifice three Foods") functions from the command zone and pays
+	// with OTHER permanents; it is no free source, and a plane cannot
+	// exile itself as a cost.
+	if offBattlefield && !ma.Cost.ExileSelf && slices.Equal(ma.Zones, []game.ZoneKind{game.ZoneCommand}) && ma.Cost.SacrificeOther != nil {
+		return
+	}
 	if offBattlefield && !ma.Cost.ExileSelf {
 		panic(fmt.Sprintf("effects.Register: %q mana ability %d functions off the battlefield but exiles nothing — a mana ability with no cost is a free repeatable source; build it with ExileFromHandForMana",
 			card, i))
@@ -2265,6 +2278,13 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				checkOpponentsControlRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByTargetPlayer:
 				checkTargetPlayerControlsRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
+			case game.TargetRolledTypeRandomOpponent:
+				// S10-09: the rolls are made in a trigger's walk between two
+				// random draws, so both clauses are random (and a random
+				// clause beside another is a trigger's, checkActivatedAtRandom).
+				if !spec.Clause(i).AtRandom || !spec.Clause(r.Slot).AtRandom {
+					panic(fmt.Sprintf("effects.Register: %q target clause %d rolls a type and an opponent for a target that is not drawn at random", name, i))
+				}
 			default:
 				panic(fmt.Sprintf("effects.Register: %q target clause %d has an unknown target relation", name, i))
 			}
@@ -2570,6 +2590,12 @@ func checkTargetAtRandom(name, owner string, spec *game.TargetSpec, allowed bool
 		}
 		if !allowed {
 			panic(fmt.Sprintf("effects.Register: %q declares a target chosen at random on %s target clause %d — only a triggered or an activated ability's target is drawn by the engine (#1815, #4051)", name, owner, i))
+		}
+		// S10-09: an X-counted random clause draws X targets, X announced
+		// with the activation (Goblin Polka Band's "any number of random
+		// target creatures" priced per target).
+		if c.CountFromX && c.Divide == nil && c.Relation == nil && owner == "an activated ability's" {
+			continue
 		}
 		if c.Min != 1 || c.Max != 1 || c.Divide != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares a target chosen at random on %s target clause %d that is not exactly one undivided target", name, owner, i))

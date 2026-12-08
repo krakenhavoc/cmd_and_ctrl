@@ -839,6 +839,7 @@ func clonePlayer(p *Player) *Player {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingLife:                p.StartingLife,
+		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -1153,6 +1154,7 @@ func clonePickTargetFrame(f *pickTargetFrame) *pickTargetFrame {
 	out.modes = append([]int(nil), f.modes...)
 	out.dist = cloneDistributionLocked(f.dist)
 	out.choosers = copyTargetChoosers(f.choosers)
+	out.rolls = copyStringIntMap(f.rolls)
 	return &out
 }
 

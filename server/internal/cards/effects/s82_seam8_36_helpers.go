@@ -20,7 +20,7 @@ func EntersOrFirstUpkeepAsYourCommander(ev game.Event, source *game.Card, lki ga
 	case game.EventETB:
 		return Self(ev, source, lki, g) && g.Battlefield.Contains(source.InstanceID)
 	case game.EventBeginUpkeep:
-		if g.Turn.Seq != 1 || !source.IsCommander || source.Owner != source.Controller {
+		if g.Turn.Seq != 1 || !source.IsCommander || source.CommanderPlayer() != source.Controller {
 			return false
 		}
 		z := g.FindCardZoneForEffect(source.InstanceID)

@@ -47,6 +47,11 @@ type PlayerTurnTally struct {
 	// Knight of Lost Causes). A latch, set by noteWayBehindLocked after
 	// every event and as the turn begins. Additive.
 	WayBehind bool `json:"wayBehind,omitempty"`
+	// OtherRankActivations is how many times this player may still
+	// activate another player's rank ability this turn (First Officer
+	// (Rank)'s "Second in Command", S82 seam S10-04, other_rank_activation.go).
+	// Additive.
+	OtherRankActivations int `json:"otherRankActivations,omitempty"`
 	// TappedLandForMana is whether this player tapped a land for mana
 	// this turn (CR 106.12: activated a mana ability of a land with {T}
 	// in its cost; #6217, Desolation). Additive.

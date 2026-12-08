@@ -744,6 +744,17 @@ type ReplacementEvent struct {
 	// entry.
 	EntersAttacking uuid.UUID
 
+	// EntersBlocking is the attacking creature the permanent is put onto
+	// the battlefield BLOCKING (CR 509.4, S10-08) — Reverse Ninja's
+	// Ustujnin, "Put this card onto the battlefield from your hand
+	// blocking the same creature". uuid.Nil, every other entry, enters
+	// blocking nothing. Seeded by the caller (ZoneEntryOptions.Blocking)
+	// and read by the entry, which hands it to stampEntryBlockerLocked
+	// (put_blocking.go) as EntersAttacking is handed to
+	// stampEntryAttackerLocked; it rides the event for EntersAttacking's
+	// reason.
+	EntersBlocking uuid.UUID
+
 	// FaceDown is the CR 708.2 state the permanent ENTERS in —
 	// FaceDownManifested for a manifest (CR 701.40a), FaceDownMorphed
 	// or FaceDownDisguised for a spell that was cast face down
@@ -1348,6 +1359,12 @@ type ReplacementEvent struct {
 	// Season) off it, and a replacement that names no effect (Vorinclex,
 	// Monstrous Raider) applies (#3942).
 	CounterFromTurnBasedAction bool
+
+	// CounterAfterFlip marks the counter a won coin flip puts on in place
+	// of the one a "flip a coin instead" replacement replaced (S10-07,
+	// Saga of Krark Losing His Thumb's Flip Ahead): CR 614.5, the
+	// replacement that flipped for it does not apply to it again.
+	CounterAfterFlip bool
 
 	// --- RepEventLife fields ---
 

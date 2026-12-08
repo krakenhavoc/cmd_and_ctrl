@@ -43,23 +43,30 @@ func init() {
 					for i, c := range flipped {
 						prefer[i] = c.Controller == item.Controller
 					}
-					faces, err := g.FlipCoinsPreferringForEffect(game.RandomDraw{Player: item.Controller, Source: item.SourceCardID}, prefer)
-					if err != nil {
-						return err
-					}
-					tails := map[uuid.UUID]bool{}
+					ids := make([]uuid.UUID, len(flipped))
 					for i, c := range flipped {
-						if !faces[i] {
-							tails[c.InstanceID] = true
-						}
+						ids[i] = c.InstanceID
 					}
-					if len(tails) == 0 {
-						return nil
-					}
-					return effects.DestroyAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-						return tails[c.InstanceID]
-					}}.Apply(ctx)
+					return effects.FlipCoins{Prefer: prefer, Then: rakdosFlipped, TailCarry: ids}.Apply(ctx)
 				}),
 		},
 	})
 }
+
+// rakdosFlipped destroys each creature whose coin came up tails (the
+// creatures ride the tail, in coin order). An on-disk key (S10-07: the flip
+// can wait for a reflip).
+var rakdosFlipped = effects.CoinFacesTail("coin/rakdos-the-showstopper-tails", func(ctx *effects.Context, faces []bool, o game.TailOutcome) error {
+	tails := map[uuid.UUID]bool{}
+	for i, id := range o.Tail.Carry {
+		if i < len(faces) && !faces[i] {
+			tails[id] = true
+		}
+	}
+	if len(tails) == 0 {
+		return nil
+	}
+	return effects.DestroyAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+		return tails[c.InstanceID]
+	}}.Apply(ctx)
+})

@@ -35,7 +35,7 @@ func init() {
 						return false
 					}
 					src, ok := g.LookupCardForEffect(ev.Source)
-					return ok && src.IsCommander && src.Owner == source.Controller && g.Monarch == uuid.Nil
+					return ok && src.IsCommander && src.CommanderPlayer() == source.Controller && g.Monarch == uuid.Nil
 				}, "Archivist of Gondor — you become the monarch", effects.Do(effects.BecomeTheMonarch{}))),
 			effects.On(game.EventStepBegan, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Kind == game.EventStepBegan && ev.Step == game.StepEnd && ev.Actor != uuid.Nil && g.Monarch == ev.Actor

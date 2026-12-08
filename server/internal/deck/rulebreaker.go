@@ -31,6 +31,9 @@ import (
 //   - Grizzlegom, Hurloon Hero (GAP batch 3): "can have any land cards".
 //   - Maular, the Next Evolution (GAP batch 3): "can have creature cards with
 //     mana value 7 or greater of any color identity and any basic land cards."
+//   - Valko Indorian, Researcher (S82 GAP10 seam S10-01): "you may include all
+//     artifacts and enchantments in your deck regardless of color identity."
+//     Read as the type groups "artifact" and "enchantment".
 //
 // A sentence this file does not recognise grants nothing: the strict
 // direction.
@@ -55,6 +58,8 @@ const (
 	rulebreakerAnyLand      = "can have any land cards"
 	rulebreakerBigCreatures = "can have creature cards with mana value 7 or greater of any color identity"
 	rulebreakerBasics       = "any basic land cards"
+	// rulebreakerArtifactsEnchantments is Valko Indorian, Researcher's clause.
+	rulebreakerArtifactsEnchantments = "include all artifacts and enchantments in your deck regardless of color identity"
 	// rulebreakerMinMV is the mana value Maular's creature clause starts at.
 	rulebreakerMinMV = 7
 )
@@ -100,6 +105,9 @@ func commanderRulebreaker(commanders []cards.Card) rulebreaker {
 			}
 			if strings.Contains(text, rulebreakerBigCreatures) {
 				rb.bigCreatures = true
+			}
+			if strings.Contains(text, rulebreakerArtifactsEnchantments) {
+				rb.typeGroups = append(rb.typeGroups, []string{"artifact"}, []string{"enchantment"})
 			}
 			for _, m := range rulebreakerTypes.FindAllStringSubmatch(text, -1) {
 				for _, grp := range strings.Split(strings.ToLower(m[1]), " and ") {

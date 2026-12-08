@@ -921,6 +921,15 @@ func forEachAbilityToken(c *Card, fn func(token string) bool) {
 			return
 		}
 	}
+	// S10-01: the card's own conditional keywords in every zone
+	// (all_zones_self.go); on the battlefield they are in `effective`.
+	if s := allZonesSelfOff(c); s != nil {
+		for _, a := range s.Keywords {
+			if !fn(a) {
+				return
+			}
+		}
+	}
 	if CatalogPrintedKeywords == nil {
 		return
 	}

@@ -467,6 +467,10 @@ export interface PlanechaseView {
   // and what the active player would pay to take it now ("{0}", "{1}").
   die_rolls: number;
   die_cost: string;
+  // S82 seam S10-05: set when the table is not playing Planechase and an
+  // effect put a plane face up anyway (Seek Bolas's Counsel). There is no
+  // planar deck and no planar die: no die button.
+  no_planar_die?: boolean;
 }
 
 /** GameView.archenemy (ADR 0231 §7). */
@@ -3070,6 +3074,11 @@ export interface PayToCancelView {
   label: string;
   source_name?: string;
   at: string;
+  // S10-08 (#6479): super haste's debt ("You may pay its mana cost any time
+  // during your next turn. At the beginning of that turn's end step, if you
+  // haven't paid its mana cost, you lose the game."): payable only during
+  // the seat's next turn. Absent for #6220's "before that step".
+  next_turn_only?: boolean;
 }
 
 // RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin
@@ -5927,7 +5936,9 @@ export interface CardView extends CastSurfaceView {
   // Gonti, Night Minister; Outrageous Robbery), or one of the
   // CR 708.2 permanent states
   // "manifested" / "morphed" / "disguised" / "cloaked" / "turned" /
-  // "masked" (#6219, Illusionary Mask). PUBLIC —
+  // "masked" (#6219, Illusionary Mask) / "disguised_granted" (S10-03:
+  // a commander cast with the disguise Disguise Agent grants, turned face
+  // up for its mana cost; the badge says DISGUISED). PUBLIC —
   // everyone can see that a permanent is a morph — so it survives the
   // non-knower redaction and labels the card back.
   face_down_kind?: string;

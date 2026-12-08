@@ -473,6 +473,15 @@ var spellbooks = map[string][]string{
 		"Shipwreck Sifters", "Steelclad Spirit", "Heron-Blessed Geist", "Archghoul of Thraben",
 		"Champion of the Perished", "Headless Rider", "Bladestitched Skaab",
 	},
+	// Remnants of Beleren (S82 GAP10 batch j001; checked in on work/s82-cards
+	// as s82/spellbooks.json, batch f209):
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Remnants+of+Beleren%22&unique=cards&order=name
+	"Remnants of Beleren": {
+		"Jace, Arcane Strategist", "Jace, Architect of Thought", "Jace Beleren", "Jace, Ingenious Mind-Mage",
+		"Jace, Memory Adept", "Jace, Mirror Mage", "Jace, Reality Sculptor", "Jace Reawakened",
+		"Jace, the Living Guildpact", "Jace, the Mind Sculptor", "Jace, the Perfected Mind", "Jace, Unraveler of Secrets",
+		"Jace, Vryn's Prodigy", "Jace, Wielder of Mysteries", "The Theorist, Jace Beleren",
+	},
 }
 
 // SpellbookDraftSize is how many cards a draft offers: "three random

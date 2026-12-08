@@ -22,7 +22,8 @@ const (
 	rkMedical   = "53310037-4e69-46eb-8025-1126a668700f"
 	rkNavigator = "0bb7c0fe-985f-4734-ae39-aa33e1a036e0"
 	rkSecurity  = "d34d5c46-8c87-4724-b79e-7c950ac91d85"
-	// First Officer (Rank) is skipped: see the batch's commit message.
+	// First Officer (Rank) was skipped here and is built by seam S10-04
+	// (first_officer_rank_test.go).
 	rkFirstOfficer = "6291b9e4-333a-42f5-8d0f-af77f67b8a42"
 )
 
@@ -36,8 +37,9 @@ func TestRanksF236AreRegisteredFull(t *testing.T) {
 			t.Errorf("%s: registered %v as %q (%v, caveats %v)", name, ok, spec.Name, spec.Completeness, spec.Caveats)
 		}
 	}
-	if _, ok := effects.Lookup(rkFirstOfficer); ok {
-		t.Errorf("First Officer (Rank) is registered; it is a declared skip")
+	// S10-04: built on owner answer Q23's reading, which its one caveat names.
+	if spec, ok := effects.Lookup(rkFirstOfficer); !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 1 {
+		t.Errorf("First Officer (Rank): registered %v (%v, caveats %v)", ok, spec.Completeness, spec.Caveats)
 	}
 }
 
@@ -58,7 +60,7 @@ func (rkCatalogRanks) RankCards() []game.Card {
 }
 
 // A four-seat table with the option deals four different catalogued
-// ranks (never First Officer, which the catalog does not run); the Chief
+// ranks; the Chief
 // Medical Officer's owner starts at 50 and, when the Captain is dealt,
 // its owner chooses who starts and gets a Treasure.
 func TestRanksF236TableDealsFromTheCatalog(t *testing.T) {
@@ -90,7 +92,7 @@ func TestRanksF236TableDealsFromTheCatalog(t *testing.T) {
 			if !ok {
 				t.Fatalf("seed %d: seat %d has no rank", seed, p.Seat)
 			}
-			if r.OracleID == rkFirstOfficer || seen[r.OracleID] {
+			if seen[r.OracleID] {
 				t.Fatalf("seed %d: seat %d dealt %s", seed, p.Seat, r.Name)
 			}
 			seen[r.OracleID] = true

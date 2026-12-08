@@ -95,7 +95,7 @@ func (g *Game) PlanarDieRollsThisTurnLocked() int { return g.planarDieTakenThisT
 //
 // Caller must hold g.mu.
 func (g *Game) PlanarDieCostLocked() string {
-	if g.Planechase == nil {
+	if g.Planechase == nil || g.Planechase.NoPlanarDie {
 		return ""
 	}
 	return "{" + strconv.Itoa(g.planarDieTakenThisTurnLocked()) + "}"
@@ -107,7 +107,7 @@ func (g *Game) PlanarDieCostLocked() string {
 //
 // Caller must hold g.mu.
 func (g *Game) PlanarDieOfferLocked() *SpecialAction {
-	if g.Planechase == nil {
+	if g.Planechase == nil || g.Planechase.NoPlanarDie {
 		return nil
 	}
 	cost := g.PlanarDieCostLocked()
@@ -196,7 +196,7 @@ func (g *Game) rollPlanarDieLocked(player, source uuid.UUID) error {
 //
 // Caller must hold g.mu (write).
 func (g *Game) RollPlanarDieForEffect(player, source uuid.UUID) error {
-	if g.Planechase == nil || !g.playerInGameLocked(player) {
+	if g.Planechase == nil || g.Planechase.NoPlanarDie || !g.playerInGameLocked(player) {
 		return ErrInvalidParam
 	}
 	return g.rollPlanarDieLocked(player, source)

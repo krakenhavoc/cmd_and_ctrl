@@ -1343,6 +1343,7 @@
       <CompanionSlot
         {seat}
         onSpecialAction={sendSpecialAction}
+        onCast={(c) => onPlayCard(c, "outside")}
         {legal}
         legalGate={rowGate}
         {sorcerySpeedBlocked}

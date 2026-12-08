@@ -117,6 +117,11 @@ func MayActivateMana(player uuid.UUID, source Card, zone ZoneKind, ab ManaAbilit
 	if zone == ZoneBattlefield {
 		return source.Controller == player || ab.AnyPlayer
 	}
+	// S10-06, CR 901.6: a face-up plane's mana abilities are its planar
+	// controller's, as its other activated abilities are (MayActivate).
+	if IsFaceUpPlanarActivationSource(source, zone) {
+		return source.Controller == player
+	}
 	return source.Owner == player
 }
 

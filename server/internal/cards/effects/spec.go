@@ -117,6 +117,15 @@ type Spec struct {
 	// its printed self. Nil for every other card.
 	OffBattlefield *game.OffBattlefieldSelf
 
+	// AllZonesSelf is the card's own conditional characteristics in every
+	// zone, "as long as this card's intensity is 3 or more, it has base
+	// power and toughness 4/4, has flying and vigilance, and is named
+	// Radiant Swan" (Awestruck Cygnet, S10-01): Register builds the
+	// battlefield half as the card's statics on itself and files the
+	// record for the other zones (game/all_zones_self.go). Nil for every
+	// other card.
+	AllZonesSelf *game.AllZonesSelf
+
 	// StartingLoyalty is the loyalty counter count a planeswalker
 	// enters the battlefield with. 0 means "not a planeswalker" or
 	// "planeswalker with 0 starting loyalty" (which the SBA would
@@ -1352,6 +1361,20 @@ type Spec struct {
 	// damage instead" (Triple Threat, S8-15): 3. A static of the
 	// permanent, read while it is on the battlefield with its abilities.
 	OpponentCommanderDamageMultiplier int
+
+	// OldCompanion is "Old Companion — ... (You may cast this from outside
+	// the game if this is companion without paying {3} first.)" (The
+	// Companion of the Wilds, S10-03): while the card waits outside the
+	// game as its owner's companion, they may cast it from there. The
+	// deck condition is the companion's own (internal/deck).
+	OldCompanion bool
+
+	// SecretCommanders is Command From the Shadows' "Players play with
+	// each of their commanders face down and secret until they cast them
+	// for the first time." (S10-03): on a conspiracy that starts the game
+	// face up, every commander is known to its owner alone until it is
+	// cast (game/secret_commanders.go), and the lobby names none.
+	SecretCommanders bool
 
 	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
 	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
@@ -2846,7 +2869,8 @@ type ManaAbility struct {
 	// hand — the zone, the exile cost and the label travel together
 	// and a declaration missing any of them is refused at boot.
 	//
-	// Only the hand and the graveyard are supported (game.supportedManaAbilityZones);
+	// Only the hand, the graveyard and, for a face-up plane, the command
+	// zone are supported (game.supportedManaAbilityZones, S10-06);
 	// Register refuses the rest, because a zone no consumer walks is
 	// a mana ability the engine would silently never offer.
 	Zones []game.ZoneKind

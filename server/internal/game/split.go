@@ -96,6 +96,11 @@ func NamesOf(c Card) []string {
 	if c.Name == "" {
 		return nil
 	}
+	// S10-01: a card's own "is named <name>" in every zone
+	// (all_zones_self.go), off the battlefield.
+	if n := allZonesSelfName(&c); n != "" {
+		return []string{n}
+	}
 	// S8-18: a combined object has each of its cards' names.
 	if c.Combined {
 		return combinedNames(&c)

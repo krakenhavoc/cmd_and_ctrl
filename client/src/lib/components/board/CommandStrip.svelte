@@ -53,7 +53,14 @@
     {/if}
     {#each cards as card (card.instance_id)}
       {@const tax = commanderTax(seat.commander_casts?.[card.instance_id])}
-      <div class="slot" title={`${card.name} · command zone`}>
+      <!-- S10-03: a commander kept secret until its first cast (Command
+           From the Shadows) reaches other seats as a nameless back. -->
+      <div
+        class="slot"
+        title={card.known_by_you === false
+          ? "Secret commander · command zone"
+          : `${card.name} · command zone`}
+      >
         <Card {card} onClick={browse} />
         {#if tax > 0}
           <span class="tax-badge" title={`commander tax · +${tax} mana`}>+{tax}</span>

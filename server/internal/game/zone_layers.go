@@ -215,7 +215,11 @@ func (g *Game) zoneLayerPassLocked() {
 	// S82 #6479: a one-shot effect on a graveyard card (Microscope) is
 	// applied by this step too, in layer, sublayer and timestamp order
 	// with the statics (graveyard_becomes.go).
-	if extra := g.graveyardBecomesSourcesLocked(); len(extra) > 0 {
+	extra := g.graveyardBecomesSourcesLocked()
+	// S10-02: and a player's two equivalent creature types, the last
+	// layer-4 source for each creature card they own (type_equivalence.go).
+	extra = append(extra, g.typeEquivalenceSourcesLocked()...)
+	if len(extra) > 0 {
 		sources = append(sources, extra...)
 		sort.SliceStable(sources, func(i, j int) bool {
 			if sources[i].layer != sources[j].layer {
@@ -343,7 +347,7 @@ func (g *Game) forEachObjectOffBattlefieldLocked(fn func(c *Card, zone ZoneKind)
 //
 // Caller must hold g.mu.
 func zoneLayerStaticIsLiveLocked(g *Game) bool {
-	if g.graveyardBecomesLive() {
+	if g.graveyardBecomesLive() || g.typeEquivalencesLive() {
 		return true
 	}
 	if g.Battlefield == nil {

@@ -212,7 +212,7 @@ func B26ControlsCommanderCreatureOwnedBy(g *game.Game, controller, owner uuid.UU
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.IsCommander && c.Owner == owner && c.Controller == controller && c.IsCreature() {
+		if c.IsCommander && c.CommanderPlayer() == owner && c.Controller == controller && c.IsCreature() {
 			return true
 		}
 	}

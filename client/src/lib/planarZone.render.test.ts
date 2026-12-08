@@ -130,4 +130,37 @@ describe("PlanarZone", () => {
     );
     expect(container.textContent).toContain("after the mulligans");
   });
+
+  // S10-06 (CR 605.1a): a plane's mana ability is a button too, handed to
+  // the mana chain, and needs no priority (CR 605.3a).
+  it("offers the plane's mana ability without priority", () => {
+    const onActivateManaAbility = vi.fn();
+    const row = {
+      index: 0,
+      label: "Sacrifice three Foods: Add {W}{U}{B}{R}{G}.",
+      produced: "{W}{U}{B}{R}{G}",
+    };
+    const { container } = render(
+      PlanarZone as never,
+      {
+        view: view({
+          planar_controller: "bob",
+          deck_count: 73,
+          face_up: [{ ...PLANE, zone_mana_abilities: [row] } as never],
+          die_rolls: 0,
+          die_cost: "{0}",
+        }),
+        hasPriority: false,
+        onActivateManaAbility,
+      } as never,
+    );
+    const button = container.querySelector<HTMLButtonElement>(
+      `[aria-label="${L.planeAbility("Fixture Plane", "Sacrifice three Foods")}"]`,
+    );
+    expect(button).not.toBeNull();
+    expect(button!.disabled).toBe(false);
+    button!.click();
+    expect(onActivateManaAbility).toHaveBeenCalledOnce();
+    expect(onActivateManaAbility.mock.calls[0][0].instance_id).toBe("p1");
+  });
 });

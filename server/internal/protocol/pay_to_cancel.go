@@ -22,6 +22,10 @@ type PayToCancelView struct {
 	// At is the step it happens at the beginning of ("draw", "upkeep"):
 	// the payment must be made before it.
 	At string `json:"at"`
+	// NextTurnOnly is a payment that may be made only during the seat's
+	// next turn (S10-08, super haste's "You may pay its mana cost any time
+	// during your next turn"). Absent for #6220's "before that step".
+	NextTurnOnly bool `json:"next_turn_only,omitempty"`
 }
 
 // viewOfPayToCancel projects the seat's waiting payments from the engine's
@@ -36,6 +40,8 @@ func viewOfPayToCancel(g *game.Game, seat uuid.UUID) []PayToCancelView {
 			Label:      o.Label,
 			SourceName: o.SourceName,
 			At:         string(o.At),
+
+			NextTurnOnly: o.NextTurnOnly,
 		})
 	}
 	return out
