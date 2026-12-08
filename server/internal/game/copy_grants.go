@@ -436,7 +436,7 @@ func concatTriggered(base, extra []TriggeredAbility) []TriggeredAbility {
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]TriggeredAbility, 0, len(base)+len(extra))
+	out := make([]TriggeredAbility, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }
@@ -445,7 +445,7 @@ func concatStatic(base, extra []StaticAbility) []StaticAbility {
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]StaticAbility, 0, len(base)+len(extra))
+	out := make([]StaticAbility, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }
@@ -454,7 +454,7 @@ func concatMana(base, extra []ManaAbilityShape) []ManaAbilityShape {
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]ManaAbilityShape, 0, len(base)+len(extra))
+	out := make([]ManaAbilityShape, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }
@@ -463,7 +463,7 @@ func concatActivated(base, extra []ActivatedAbilityShape) []ActivatedAbilityShap
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]ActivatedAbilityShape, 0, len(base)+len(extra))
+	out := make([]ActivatedAbilityShape, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }

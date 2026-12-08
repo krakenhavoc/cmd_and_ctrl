@@ -68,7 +68,7 @@ func lizrogAskNext(ctx *effects.Context, name string, source uuid.UUID, queue []
 			queue = queue[1:]
 			continue
 		}
-		options := make([]game.ChoiceOption, 0, c.Counters[game.CounterPlusOne]+1)
+		options := make([]game.ChoiceOption, 0)
 		options = append(options, game.ChoiceOption{Label: "Remove none"})
 		for i := 1; i <= c.Counters[game.CounterPlusOne]; i++ {
 			options = append(options, game.ChoiceOption{Label: "Remove " + strconv.Itoa(i)})

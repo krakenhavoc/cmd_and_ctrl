@@ -302,7 +302,7 @@ func (g *Game) askPlaneswalkOrderTopTwoLocked(player uuid.UUID, sources []uuid.U
 	top, second := &deck.Cards[n-1], &deck.Cards[n-2]
 	top.AddKnower(player)
 	second.AddKnower(player)
-	carry := make([]uuid.UUID, 0, len(sources)+1)
+	carry := make([]uuid.UUID, 0, len(sources))
 	carry = append(carry, player)
 	carry = append(carry, sources[1:]...)
 	g.QueueOptionPickForEffect(OptionPickPrompt{

@@ -192,23 +192,70 @@ func TestF208ThoughtstealSpritesDoesNotDraftOnYourOwnTurn(t *testing.T) {
 	}
 }
 
+// f208PlainEquipment are the Adaptive Armorer spellbook's Equipment with
+// no enters trigger of their own. Maul of the Skyclaves and Thunder Lasso
+// ("attach it to target creature you control") and Citizen's Crowbar
+// (attaches itself to the token it makes) can move off the Armorer's
+// target after its attach resolves, so the draft below is steered onto
+// one of these.
+var f208PlainEquipment = []string{
+	"Amorphous Axe", "Conqueror's Flail", "Fireshrieker", "Fishing Pole",
+	"Leech Gauntlet", "Mace of the Valiant", "Shield of the Realm",
+	"Sigiled Sword of Valeron",
+}
+
+// f208SteerArmorerDraft finds an RNG key under which the Armorer's draft
+// offers at least one plain Equipment, and seeds the table with it. The
+// pick stream is keyed by the Armorer's instance, which is minted fresh
+// each run, so the key is searched on this table before its trigger
+// resolves. It returns the offers that key yields.
+func f208SteerArmorerDraft(t *testing.T, g *game.Game, seat, armorer uuid.UUID) []string {
+	t.Helper()
+	book := effects.Spellbook("Adaptive Armorer")
+	for k := 0; k < 65536; k++ {
+		key := [32]byte{byte(k), byte(k >> 8), 2}
+		g.SetRNGKeyForTest(key)
+		var offers []string
+		g.WithWriteLock(func() {
+			pool := slices.Clone(book)
+			for len(offers) < effects.SpellbookDraftSize && len(pool) > 0 {
+				name := g.ConjureRandomNameForEffect(seat, armorer, pool)
+				offers = append(offers, name)
+				pool = slices.DeleteFunc(pool, func(s string) bool { return s == name })
+			}
+		})
+		if slices.ContainsFunc(offers, func(s string) bool { return slices.Contains(f208PlainEquipment, s) }) {
+			g.SetRNGKeyForTest(key) // fresh counters: the real draft replays these offers
+			return offers
+		}
+	}
+	t.Fatal("no key offers a plain Equipment")
+	return nil
+}
+
 func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToATarget(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
 	bear := effectstest.B12Push(g, me.ID, "Test Bear", "Creature — Bear", "", 2, 2)
-	effectstest.EnterFromHand(t, g, me.ID, "Adaptive Armorer", "Creature — Giant Warrior", f208ArmorerOracle)
+	armorer := effectstest.EnterFromHand(t, g, me.ID, "Adaptive Armorer", "Creature — Giant Warrior", f208ArmorerOracle)
+	want := f208SteerArmorerDraft(t, g, me.ID, armorer)
 	effectstest.PassPriorityAroundTable(t, g)
-	// Citizen's Crowbar re-attaches itself to its own Citizen token as it
-	// enters, so it never stays on the target: take any other offer.
-	index := 0
+	index := -1
 	if pick := effectstest.LatestOptionPickFor(g, me.ID); pick != nil {
+		var got []string
 		for i, o := range pick.PickOptions {
-			if o.Label != "Citizen's Crowbar" {
+			got = append(got, o.Label)
+			if index < 0 && slices.Contains(f208PlainEquipment, o.Label) {
 				index = i
-				break
 			}
 		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("the draft offered %v, want the seeded %v", got, want)
+		}
+	}
+	if index < 0 {
+		t.Fatalf("no plain Equipment offered in %v", want)
 	}
 	_, took := f210Draft(t, g, me.ID, "Adaptive Armorer", index)
 	effectstest.PassPriorityAroundTable(t, g)
@@ -223,40 +270,9 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 	if eq == uuid.Nil {
 		t.Fatalf("the drafted %q is not on the battlefield", took)
 	}
-	// The drafted Equipment can carry its own enters trigger that also
-	// targets a creature (Maul of the Skyclaves), so answer every target
-	// prompt with the bear until the stack settles. Two triggers of one
-	// controller then wait on their order (CR 603.3b): keep the offered one.
 	effectstest.AnswerPickTarget(t, g, bear)
 	effectstest.PassPriorityAroundTable(t, g)
-	for i := 0; i < 3; i++ {
-		effectstest.AnswerPickTargetIfOpen(t, g, bear)
-		if order := effectstest.OpenTriggerOrder(g, me.ID); order != nil {
-			if err := g.ResolveTriggerOrder(order.ID, me.ID, append([]uuid.UUID(nil), order.TriggerOrderIDs...)); err != nil {
-				t.Fatalf("ResolveTriggerOrder: %v", err)
-			}
-		}
-		effectstest.PassPriorityAroundTable(t, g)
-	}
-	if effectstest.AttachedTo(t, g, eq, bear) {
-		return
-	}
-	// An Equipment whose own enters trigger makes a token and attaches
-	// itself to it (Citizen's Crowbar) resolves after the Armorer's
-	// attach and moves on: then it rides that new token.
-	var onToken bool
-	g.ReadSnapshot(func() {
-		for _, c := range g.Battlefield.Cards {
-			if c.InstanceID == eq && c.AttachedTo.ID != uuid.Nil {
-				for _, h := range g.Battlefield.Cards {
-					if h.InstanceID == c.AttachedTo.ID && h.IsToken() {
-						onToken = true
-					}
-				}
-			}
-		}
-	})
-	if !onToken {
+	if !effectstest.AttachedTo(t, g, eq, bear) {
 		t.Fatalf("%q is not attached to the target", took)
 	}
 }

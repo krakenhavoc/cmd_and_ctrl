@@ -2981,7 +2981,7 @@ func announcedXCount(steps []game.AnnouncedClause, xSteps []int, targets []game.
 // creature as a target for its red spell and the server would then
 // refuse the move — the #347 / #544 failure mode.
 func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt game.LegalTargets) (out [][]game.TargetRef) {
-	cands := make([]game.TargetRef, 0, len(lt.Players)+len(lt.Cards))
+	cands := make([]game.TargetRef, 0, len(lt.Players))
 	for _, id := range lt.Players {
 		cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
 	}

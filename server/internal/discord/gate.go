@@ -64,7 +64,7 @@ func (g Gate) Exempts(discordID string) bool { return discordID != "" && g.exemp
 
 // WithExempt returns the gate with ids added to its exemption list.
 func (g Gate) WithExempt(ids ...string) Gate {
-	out := make(map[string]bool, len(g.exempt)+len(ids))
+	out := make(map[string]bool, len(g.exempt))
 	for id := range g.exempt {
 		out[id] = true
 	}

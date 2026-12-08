@@ -30,7 +30,7 @@ func (g *Game) HostForEffect(realm uuid.UUID, creature ObjectRef) {
 			return
 		}
 	}
-	hosted := make([]ObjectRef, 0, len(c.Hosted)+1)
+	hosted := make([]ObjectRef, 0, len(c.Hosted))
 	c.Hosted = append(append(hosted, c.Hosted...), creature)
 	g.layerVersion.Add(1)
 }

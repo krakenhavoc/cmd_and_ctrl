@@ -446,7 +446,7 @@ func (g *Game) adoptSpellControlLocked(records []ScopedEffect, permanentID, base
 	if base != uuid.Nil {
 		perm.BaseController = base
 	}
-	out := make([]ScopedEffect, 0, len(g.ScopedEffects)+len(records))
+	out := make([]ScopedEffect, 0, len(g.ScopedEffects))
 	out = append(out, g.ScopedEffects...)
 	for _, e := range records {
 		e.Affected = append([]AffectedObject(nil), pins...)

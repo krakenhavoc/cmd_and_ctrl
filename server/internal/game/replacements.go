@@ -1604,7 +1604,7 @@ func (ev *ReplacementEvent) MultiplyMana(n int) {
 		ev.ManaColors = nil
 		return
 	}
-	out := make([]string, 0, len(ev.ManaColors)*n)
+	out := make([]string, 0, len(ev.ManaColors))
 	for _, c := range ev.ManaColors {
 		for k := 0; k < n; k++ {
 			out = append(out, c)

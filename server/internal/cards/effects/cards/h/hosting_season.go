@@ -62,7 +62,7 @@ func init() {
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.MultiplyTokens(2)
 				for i := range ev.TokenGroups {
-					counters := make(map[string]int, len(ev.TokenGroups[i].Entry.Counters)+1)
+					counters := make(map[string]int, len(ev.TokenGroups[i].Entry.Counters))
 					for k, n := range ev.TokenGroups[i].Entry.Counters {
 						counters[k] = n
 					}

@@ -215,7 +215,7 @@ func rollExtraDieAppliesLocked(m Mod, ev *ReplacementEvent) bool {
 // Caller must hold g.mu (write).
 func (g *Game) applyRollExtraDieLocked(e ScopedEffect, ev *ReplacementEvent) {
 	ev.RollCount++
-	shields := make([]diceShield, 0, len(ev.rollShields)+1)
+	shields := make([]diceShield, 0, len(ev.rollShields))
 	shields = append(shields, ev.rollShields...)
 	label := e.Label
 	if label == "" {
@@ -239,7 +239,7 @@ func (ev *ReplacementEvent) RollOneMoreAndIgnoreOne(chooser, source uuid.UUID, l
 		return
 	}
 	ev.RollCount++
-	shields := make([]diceShield, 0, len(ev.rollShields)+1)
+	shields := make([]diceShield, 0, len(ev.rollShields))
 	shields = append(shields, ev.rollShields...)
 	ev.rollShields = append(shields, diceShield{Chooser: chooser, Source: source, Label: label})
 }

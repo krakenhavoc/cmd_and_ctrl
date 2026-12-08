@@ -270,7 +270,7 @@ func (s tapSource) withTriggerMana(tm triggerMana) tapSource {
 	if len(tm.slots) == 0 {
 		return s
 	}
-	slots := make([]ProducedManaEntry, 0, len(s.Slots)+len(tm.slots))
+	slots := make([]ProducedManaEntry, 0, len(s.Slots))
 	slots = append(slots, s.Slots...)
 	s.Slots = append(slots, tm.slots...)
 	s.TriggerSlots = len(tm.slots)

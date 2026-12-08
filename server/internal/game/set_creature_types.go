@@ -69,7 +69,7 @@ func (c *Characteristic) SetCreatureTypes(types []string) { c.setCreatureTypes(t
 // every creature type goes, "is every creature type" with them, and the
 // new ones are added when the object can have creature types.
 func (c *Characteristic) setCreatureTypes(types []string) {
-	kept := make([]string, 0, len(c.Subtypes)+len(types))
+	kept := make([]string, 0, len(c.Subtypes))
 	for _, s := range c.Subtypes {
 		if subtypeSetOf(s) != subtypeSetCreature {
 			kept = append(kept, s)

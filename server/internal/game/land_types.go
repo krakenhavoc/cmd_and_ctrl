@@ -69,7 +69,7 @@ func typeIn(s string, list []string) bool {
 // abilities is the same effect's other half: the caller's static or
 // record declares RemovesAbilities in layer 4.
 func (c *Characteristic) SetLandSubtypes(types []string) {
-	kept := make([]string, 0, len(c.Subtypes)+len(types))
+	kept := make([]string, 0, len(c.Subtypes))
 	for _, s := range c.Subtypes {
 		if !IsLandType(s) {
 			kept = append(kept, s)

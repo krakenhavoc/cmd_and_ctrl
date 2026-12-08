@@ -3875,7 +3875,7 @@ func (g *Game) lookAtTopOfLibraryLocked(kind PendingChoiceKind, playerID, owner,
 	}
 	// Library top is the LAST element, so the top n cards are the tail
 	// — collected top-first so the chooser sees them in draw order.
-	ids := make([]uuid.UUID, 0, n)
+	var ids []uuid.UUID
 	for i := 0; i < n; i++ {
 		idx := size - 1 - i
 		p.Library.Cards[idx].AddKnower(playerID)

@@ -291,7 +291,7 @@ func (st *state) gangJoin(a *protocol.CardView, have, cands []*protocol.CardView
 	}
 	cost := 0.0
 	base := st.lossValue(a, have)
-	gang := make([]*protocol.CardView, len(have), len(have)+len(cands))
+	gang := make([]*protocol.CardView, len(have))
 	copy(gang, have)
 	try := func(idx []int) {
 		g := gang[:len(have)]

@@ -523,9 +523,9 @@ func untapChoiceAnswered(g *Game, r CardsChosen) error {
 //
 // with a bool written as 0 or 1. untapChoicePlanOf reads it back.
 func (p *untapChoicePlan) carried() ([]uuid.UUID, []int) {
-	ids := make([]uuid.UUID, 0, len(p.settled)+len(p.candidates))
+	ids := make([]uuid.UUID, 0, len(p.settled))
 	ids = append(append(ids, p.settled...), p.candidates...)
-	nums := make([]int, 0, 2+len(p.capMax)+len(p.candidates)*(1+len(p.capMax)))
+	nums := make([]int, 0, len(p.capMax))
 	nums = append(nums, len(p.settled), len(p.capMax))
 	nums = append(nums, p.capMax...)
 	bit := func(b bool) int {

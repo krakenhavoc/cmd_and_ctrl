@@ -507,7 +507,7 @@ func isBasicLand(c cards.Card) bool {
 // cards-global checks. Sideboard is excluded — we ignore it for
 // gameplay purposes.
 func allCards(list *List) []cards.Card {
-	out := make([]cards.Card, 0, len(list.Commanders)+len(list.Mainboard))
+	out := make([]cards.Card, 0, len(list.Commanders))
 	out = append(out, list.Commanders...)
 	out = append(out, list.Mainboard...)
 	return out

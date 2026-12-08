@@ -381,7 +381,7 @@ func hasCompanionLine(text string) bool {
 // §3). Owner / Controller are left as uuid.Nil — the game package
 // re-stamps them at seat time.
 func (l *List) ToGameCards() []game.Card {
-	out := make([]game.Card, 0, len(l.Commanders)+len(l.Mainboard)+len(l.Sideboard)+1)
+	out := make([]game.Card, 0, len(l.Commanders))
 	for _, c := range l.Commanders {
 		out = append(out, l.seatedCard(c, true))
 	}
@@ -943,7 +943,7 @@ func isSentenceLine(line string, parts []string) bool {
 // without the caller having to know which shape it got.
 // ownNames is the card's own names: its name and each face's.
 func ownNames(c cards.Card) []string {
-	out := make([]string, 0, 1+len(c.CardFaces))
+	out := make([]string, 0, len(c.CardFaces))
 	out = append(out, c.Name)
 	for _, f := range c.CardFaces {
 		out = append(out, f.Name)
@@ -952,7 +952,7 @@ func ownNames(c cards.Card) []string {
 }
 
 func oracleTexts(c cards.Card) []string {
-	out := make([]string, 0, 1+len(c.CardFaces))
+	out := make([]string, 0, len(c.CardFaces))
 	out = append(out, c.OracleText)
 	for _, f := range c.CardFaces {
 		out = append(out, f.OracleText)

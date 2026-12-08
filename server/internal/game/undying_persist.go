@@ -190,7 +190,7 @@ func ltbKeywordTriggersForTokens(tokens []string) []TriggeredAbility {
 	if undying+persist+oildying+modular == 0 {
 		return nil
 	}
-	out := make([]TriggeredAbility, 0, undying+persist+oildying+modular)
+	out := make([]TriggeredAbility, 0)
 	for i := 0; i < undying; i++ {
 		out = append(out, undyingTrigger)
 	}

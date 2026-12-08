@@ -585,7 +585,7 @@ func (g *Game) sweepUntapHoldsLocked() {
 		}
 		var kept []UntapSkip
 		if len(c.NextUntapSkips) > expired {
-			kept = make([]UntapSkip, 0, len(c.NextUntapSkips)-expired)
+			kept = make([]UntapSkip, 0, len(c.NextUntapSkips))
 		}
 		for _, skip := range c.NextUntapSkips {
 			if skip.While == nil || g.untapHoldLiveLocked(skip) {

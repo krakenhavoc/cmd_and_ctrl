@@ -2482,7 +2482,7 @@ func keepSeats(in []ChoiceOption, keep func(uuid.UUID) bool) ([]ChoiceOption, bo
 	if dropped == len(in) {
 		return nil, false
 	}
-	out := make([]ChoiceOption, 0, len(in)-dropped)
+	out := make([]ChoiceOption, 0, len(in))
 	for _, opt := range in {
 		if opt.Player != uuid.Nil && !keep(opt.Player) {
 			continue

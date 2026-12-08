@@ -34,7 +34,7 @@ func HandCard(p *game.Player, name, typeLine string) uuid.UUID {
 }
 
 func LifeOfOpponents(g *game.Game) []int {
-	out := make([]int, 0, len(g.Seats)-1)
+	out := make([]int, 0, len(g.Seats))
 	for _, p := range g.Seats[1:] {
 		out = append(out, p.Life)
 	}

@@ -71,7 +71,7 @@ var TrekB16InfiniteDiversityTail = CardTail("trek-b16/infinite-diversity/copy-x-
 	ctx = NewContext(ctx.Game, item)
 	if len(o.IDs) > 0 {
 		x := trekB16CreatureTypesAmongNonBorg(ctx)
-		cards := make([]uuid.UUID, 0, x*len(o.IDs))
+		cards := make([]uuid.UUID, 0, len(o.IDs))
 		for _, id := range o.IDs {
 			for i := 0; i < x; i++ {
 				cards = append(cards, id)

@@ -318,7 +318,7 @@ func (g *Game) drawTriggerTargetLocked(f *pickTargetFrame, lt LegalTargets) Targ
 // Shared by the trigger walk (#1815, CR 603.3d) and an activation's
 // announcement (#4051, CR 602.2b / 601.2c). Caller must hold g.mu.
 func (g *Game) drawStepTargetLocked(d RandomDraw, step AnnouncedClause, lt LegalTargets) TargetRef {
-	ids := make([]uuid.UUID, 0, len(lt.Players)+len(lt.Cards))
+	ids := make([]uuid.UUID, 0, len(lt.Players))
 	isPlayer := make(map[uuid.UUID]bool, len(lt.Players))
 	for _, p := range lt.Players {
 		ids = append(ids, p)

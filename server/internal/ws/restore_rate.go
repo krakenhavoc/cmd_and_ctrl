@@ -264,7 +264,7 @@ type FlushOutcomes map[uuid.UUID]FlushOutcome
 // earlier. The shutdown flushes twice, before the census and after the
 // last commit can land, and the record wants both.
 func (o FlushOutcomes) Then(later FlushOutcomes) FlushOutcomes {
-	merged := make(FlushOutcomes, len(o)+len(later))
+	merged := make(FlushOutcomes, len(o))
 	for id, v := range o {
 		merged[id] = v
 	}

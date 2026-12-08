@@ -84,7 +84,7 @@ func (e *enumerator) harmonizePayments(
 		e.noteCut(CapCostPayments, len(ranked)-keep, false)
 		ranked = ranked[:max(keep, 0)]
 	}
-	out := make([][]uuid.UUID, 0, len(ranked)+1)
+	out := make([][]uuid.UUID, 0, len(ranked))
 	for _, c := range ranked {
 		out = append(out, []uuid.UUID{c.id})
 	}

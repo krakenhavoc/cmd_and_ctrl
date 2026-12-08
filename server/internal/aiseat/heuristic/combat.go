@@ -955,7 +955,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 		// Wurm one Ogre is chumping turns the chump into a kill, and
 		// the Wurm's damage still kills only one of them.
 		have := blockersOn(st, atk.InstanceID)
-		gang := append(append(make([]*protocol.CardView, 0, len(have)+len(adding)), have...), adding...)
+		gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
 		v := 0.0
 		reason := "trade"
 		if len(adding) > 1 {

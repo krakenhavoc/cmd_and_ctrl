@@ -67,7 +67,7 @@ func (g *Game) lapseOffTopLibraryPermissionsLocked(shuffled uuid.UUID) {
 		if drop < 0 {
 			continue
 		}
-		kept := make([]CastPermission, 0, len(p.CastPermissions)-1)
+		kept := make([]CastPermission, 0, len(p.CastPermissions))
 		for i := range p.CastPermissions {
 			if i == drop || g.offTopPermissionEndedLocked(&p.CastPermissions[i], shuffled) {
 				continue

@@ -1108,7 +1108,7 @@ func (g *Game) attackRequirementRefusalLocked(decls []AttackDeclaration) *Attack
 		return nil
 	}
 	before := g.currentAttackAssignmentLocked()
-	after := make(map[uuid.UUID]uuid.UUID, len(before)+len(decls))
+	after := make(map[uuid.UUID]uuid.UUID, len(before))
 	for a, t := range before {
 		after[a] = t
 	}
@@ -1226,7 +1226,7 @@ func (g *Game) MustAttackForEffect() map[uuid.UUID][]uuid.UUID {
 	out := map[uuid.UUID][]uuid.UUID{}
 	for _, c := range base.cands {
 		for _, p := range c.pairs {
-			after := make(map[uuid.UUID]uuid.UUID, len(before)+1)
+			after := make(map[uuid.UUID]uuid.UUID, len(before))
 			for a, t := range before {
 				after[a] = t
 			}

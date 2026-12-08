@@ -165,7 +165,7 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 			return best
 		}
 		s.budget--
-		swing := make([]*protocol.CardView, 0, len(committed)+k)
+		swing := make([]*protocol.CardView, 0, len(committed))
 		swing = append(swing, committed...)
 		swing = append(swing, joinable[:k]...)
 		e := p.raceNumbers(st, def, swing, blockers)
@@ -461,7 +461,7 @@ func (st *state) afterExchange(def *SeatEval, o outcome, x exchange) (*state, *S
 			if view.Seats[i].ID != st.me {
 				continue
 			}
-			casts := make(map[string]int, len(view.Seats[i].CommanderCasts)+len(o.mineBack))
+			casts := make(map[string]int, len(view.Seats[i].CommanderCasts))
 			for id, n := range view.Seats[i].CommanderCasts {
 				casts[id] = n
 			}

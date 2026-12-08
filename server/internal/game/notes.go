@@ -34,7 +34,7 @@ func (g *Game) AddNoteForEffect(id uuid.UUID, note string) bool {
 	}
 	// Always replaced, never appended in place: a clone shares the
 	// backing array.
-	notes := make([]string, 0, len(c.Notes)+1)
+	notes := make([]string, 0, len(c.Notes))
 	c.Notes = append(append(notes, c.Notes...), note)
 	return true
 }

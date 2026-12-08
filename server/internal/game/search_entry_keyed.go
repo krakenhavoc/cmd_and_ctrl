@@ -146,7 +146,7 @@ func cloneSearchEntryRun(r *searchEntryRun) *searchEntryRun {
 func (g *Game) runSearchEntryStepLocked(r *searchEntryRun, entered uuid.UUID) error {
 	found := r.Found
 	if entered != uuid.Nil {
-		found = append(append(make([]uuid.UUID, 0, len(r.Found)+1), r.Found...), entered)
+		found = append(append(make([]uuid.UUID, 0, len(r.Found)), r.Found...), entered)
 	}
 	return g.searchEnterEachThenFinishLocked(r.Spec.searchSpec(), copyUUIDs(r.Rest), found)
 }

@@ -397,10 +397,10 @@ func (g *Game) diceShown(p *diceRollPause, i int) string {
 // cost through the payer the option pick uses), so the index the answer
 // carries is the offer's index plus one.
 func (g *Game) askDiceModifyLocked(p diceRollPause, player uuid.UUID, offers []diceOffer) error {
-	options := make([]ChoiceOption, 0, len(offers)+1)
+	options := make([]ChoiceOption, 0, len(offers))
 	options = append(options, ChoiceOption{Label: "Don't change the dice"})
-	carry := make([]uuid.UUID, 0, 2*len(offers))
-	nums := make([]int, 0, 3*len(offers))
+	carry := make([]uuid.UUID, 0, len(offers))
+	nums := make([]int, 0, len(offers))
 	roller := g.playerNameLocked(p.Roll.Player)
 	for _, o := range offers {
 		var what string

@@ -44,7 +44,7 @@ func loyaltyXRungs(cost game.AbilityCost, annX, floor, ceiling int) []int {
 	if !cost.LoyaltyX || annX >= 0 || ceiling < floor {
 		return []int{-1}
 	}
-	out := make([]int, 0, ceiling-floor+1)
+	out := make([]int, 0)
 	for x := floor; x <= ceiling; x++ {
 		out = append(out, x)
 	}
@@ -61,7 +61,7 @@ type tapAtRung struct {
 // tapsAtRungs is every tap payment at every rung, rung-major, so the
 // payment loop walks the product without another level of nesting.
 func tapsAtRungs(tapSets [][]uuid.UUID, rungs []int) []tapAtRung {
-	out := make([]tapAtRung, 0, len(tapSets)*len(rungs))
+	out := make([]tapAtRung, 0, len(tapSets))
 	for _, r := range rungs {
 		for _, taps := range tapSets {
 			out = append(out, tapAtRung{taps: taps, rung: r})

@@ -48,7 +48,7 @@ func (g *Game) recordCombatAttackLocked(rec AttackRecord) {
 		return
 	}
 	p := g.Seats[seat]
-	next := make([]AttackRecord, len(p.CombatAttacks), len(p.CombatAttacks)+1)
+	next := make([]AttackRecord, len(p.CombatAttacks))
 	copy(next, p.CombatAttacks)
 	p.CombatAttacks = append(next, rec)
 }

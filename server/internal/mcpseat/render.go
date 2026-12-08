@@ -112,7 +112,7 @@ func newViewerNameWrapper(v *protocol.GameView, me string) nameWrapper {
 	}
 	// Longest first, so "Bob Smith" wins over "Bob".
 	sort.Slice(names, func(i, j int) bool { return len(names[i]) > len(names[j]) })
-	pairs := make([]string, 0, 2*len(names))
+	pairs := make([]string, 0, len(names))
 	nw := nameWrapper{}
 	for _, n := range names {
 		if seat, ok := you[n]; ok {

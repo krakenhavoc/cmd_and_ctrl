@@ -380,7 +380,7 @@ func (g *Game) insertGrantedStaticLocked(queue []ContinuousEffect, from int, eff
 	// A fresh slice, so the bucket applyLayerLocked built is never
 	// written through. Only a pass that grants a layer-6 static gets
 	// here, once per static.
-	out := make([]ContinuousEffect, 0, len(queue)+1)
+	out := make([]ContinuousEffect, 0, len(queue))
 	out = append(out, queue[:pos]...)
 	out = append(out, eff)
 	return append(out, queue[pos:]...)

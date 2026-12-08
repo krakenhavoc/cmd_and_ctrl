@@ -86,7 +86,7 @@ func (g *Game) askDiceExchangeLocked(p diceRollPause, offers []diceExchange) err
 	g.RecomputeLayersIfStaleLocked()
 	options := []ChoiceOption{{Label: "Don't exchange a result"}}
 	carry := make([]uuid.UUID, 0, len(offers))
-	nums := make([]int, 0, 2*len(offers))
+	nums := make([]int, 0, len(offers))
 	for _, o := range offers {
 		c := g.diceBattlefieldCardLocked(o.card)
 		if c == nil {
