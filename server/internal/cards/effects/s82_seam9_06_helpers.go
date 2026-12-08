@@ -88,3 +88,28 @@ func ASubtypeYouControlEnteredOrDied(subtype string) func(ev game.Event, source 
 		return ok && LeftUnderControlOf(ev, dead) == source.Controller && LeftAsSubtype(ev, dead, source.TextSubtype(subtype))
 	}
 }
+
+// CounterMerch is ❖, a counter on a PLAYER with no rule of its own but
+// The Merch Booth's ("you get ❖ … Spend ❖ only during your turn").
+const CounterMerch = "❖"
+
+// CounterAt is @, a counter on a PLAYER with no rule of its own but Your
+// Turn at the Merch Booth's ("each player gets @@@").
+const CounterAt = "@"
+
+// WhenYouPlaneswalkToThisAtYourUpkeepOrWheneverYouRollThePlanarDie is
+// "When you planeswalk here, at the beginning of your upkeep, and whenever
+// you roll the planar die, <effect>" (The Merch Booth): ONE triggered
+// ability with three conditions. The planeswalk and upkeep halves are
+// WhenYouPlaneswalkToThisAndAtYourUpkeep's (CR 901.11b, CR 901.5, CR 901.6);
+// the roll half is any face of a planar die rolled by the planar controller
+// (CR 901.9), never chaos an effect makes ensue (CR 311.7).
+func WhenYouPlaneswalkToThisAtYourUpkeepOrWheneverYouRollThePlanarDie(label string, effect Effect) game.TriggeredAbility {
+	return OnAny([]game.EventKind{game.EventPlaneswalkTo, game.EventBeginUpkeep, game.EventRollDie},
+		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			if ev.Kind == game.EventRollDie {
+				return ev.PlanarFace != "" && ev.Actor == source.Controller
+			}
+			return youPlaneswalkedToThisOrYourUpkeep(ev, source, lki, g)
+		}, label, effect)
+}

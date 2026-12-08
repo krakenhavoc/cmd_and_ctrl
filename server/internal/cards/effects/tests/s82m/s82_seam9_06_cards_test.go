@@ -18,9 +18,12 @@ const (
 	s906AcorneliaOracle = "c4edcdc0-91de-410c-95dd-219efcef692a"
 )
 
+var s906MerchBooth = effectstest.PlaneFixture{Oracle: "d5ffad08-6601-4186-8b4f-2c22860f1b4d", Name: "The Merch Booth", TypeLine: "Plane — MagicCon"}
+
 func TestS906CardsAreFull(t *testing.T) {
 	for oracle, name := range map[string]string{
-		s906AcorneliaOracle: "Acornelia, Fashionable Filcher",
+		s906AcorneliaOracle:   "Acornelia, Fashionable Filcher",
+		s906MerchBooth.Oracle: "The Merch Booth",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok || spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
@@ -154,4 +157,142 @@ func TestAcorneliaPaysXAcorns(t *testing.T) {
 	// X=0 with no acorns is a legal payment of nothing.
 	effectstest.P7Activate(t, g, me, acornelia, 1, game.ActivateAbilityParams{XValue: 0,
 		Targets: []game.TargetRef{{Kind: game.TargetCard, ID: acornelia}}})
+}
+
+// --- The Merch Booth ---------------------------------------------------
+
+func s906Settle(t *testing.T, g *game.Game) {
+	t.Helper()
+	for range 12 {
+		effectstest.PassPriorityAroundTable(t, g)
+		if len(g.PendingChoices) == 0 && len(g.StackMeta) == 0 && len(g.PendingTriggers) == 0 {
+			return
+		}
+	}
+}
+
+func s906RollPlanarDie(t *testing.T, g *game.Game, roller uuid.UUID, face string) {
+	t.Helper()
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventRollDie, Actor: roller, Sides: 6, PlanarFace: face})
+	})
+	g.RunStateChecksForTest()
+	s906Settle(t, g)
+}
+
+// Rolling the planar die, any face, gets the planar controller ❖; another
+// player's roll, or an ordinary die, gets nothing.
+func TestMerchBoothRollingThePlanarDieGetsMerch(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s906MerchBooth)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	s906RollPlanarDie(t, g, me.ID, game.PlanarFaceBlank)
+	s906RollPlanarDie(t, g, me.ID, game.PlanarFaceChaos)
+	if got := s906Counters(g, me, effects.CounterMerch); got != 2 {
+		t.Fatalf("❖ after two planar rolls %d, want 2", got)
+	}
+	g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventRollDie, Actor: me.ID, Sides: 6}) })
+	g.RunStateChecksForTest()
+	s906Settle(t, g)
+	s906RollPlanarDie(t, g, opp.ID, game.PlanarFaceBlank)
+	if got := s906Counters(g, me, effects.CounterMerch); got != 2 {
+		t.Fatalf("❖ after an ordinary roll and an opponent's roll %d, want 2", got)
+	}
+	if got := s906Counters(g, opp, effects.CounterMerch); got != 0 {
+		t.Fatalf("the opponent has %d ❖", got)
+	}
+}
+
+// Planeswalking here gets ❖; so does the planar controller's upkeep.
+func TestMerchBoothPlaneswalkingHereAndYourUpkeepGetMerch(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s906MerchBooth)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	g.WithWriteLock(func() {
+		if err := g.PlaneswalkForEffect(me.ID); err != nil {
+			t.Fatalf("PlaneswalkForEffect: %v", err)
+		}
+		c, err := g.PlanarDeck.Remove(effectstest.PlaneID(g, s906MerchBooth.Oracle))
+		if err != nil {
+			t.Fatalf("The Merch Booth is not in the planar deck: %v", err)
+		}
+		g.PlanarDeck.PushTop(c)
+		if err := g.PlaneswalkForEffect(me.ID); err != nil {
+			t.Fatalf("PlaneswalkForEffect: %v", err)
+		}
+	})
+	s906Settle(t, g)
+	if got := s906Counters(g, me, effects.CounterMerch); got != 1 {
+		t.Fatalf("❖ after planeswalking here %d, want 1", got)
+	}
+	// The next player's upkeep: they are the planar controller now.
+	next := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	for i := 0; !(g.Turn.Step == game.StepUpkeep && g.Seats[g.Turn.ActiveSeat].ID == next.ID); i++ {
+		if i > 40 {
+			t.Fatal("never reached the next player's upkeep")
+		}
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+	}
+	s906Settle(t, g)
+	if got := s906Counters(g, next, effects.CounterMerch); got != 1 {
+		t.Fatalf("❖ after the next player's upkeep %d, want 1", got)
+	}
+	if got := s906Counters(g, me, effects.CounterMerch); got != 1 {
+		t.Fatalf("❖ of the previous planar controller %d, want 1", got)
+	}
+}
+
+// The ❖ abilities spend that many ❖, only the planar controller may
+// activate them, and only during their turn.
+func TestMerchBoothSpendsMerch(t *testing.T) {
+	g, plane := effectstest.NewPlaneGame(t, s906MerchBooth)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true}); !errors.Is(err, game.ErrInsufficientPlayerCounters) {
+		t.Fatalf("❖ with none: err = %v, want ErrInsufficientPlayerCounters", err)
+	}
+	s906Give(t, g, me, effects.CounterMerch, 7)
+	s906Give(t, g, opp, effects.CounterMerch, 4)
+	if err := g.ActivateCatalogAbility(opp.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("a player who is not the planar controller spent ❖ on the opponent's turn")
+	}
+	hand := me.Hand.Size()
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 2, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("❖ ❖ ❖ ❖: %v", err)
+	}
+	s906Settle(t, g)
+	if got := me.Hand.Size() - hand; got != 2 {
+		t.Fatalf("drew %d, want 2", got)
+	}
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 1, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("❖ ❖: %v", err)
+	}
+	s906Settle(t, g)
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("❖: %v", err)
+	}
+	s906Settle(t, g)
+	if got := s906Counters(g, me, effects.CounterMerch); got != 0 {
+		t.Fatalf("❖ left %d, want 0", got)
+	}
+	if n, _ := effectstest.CountTokensNamed(g, me.ID, "Food"); n != 1 {
+		t.Fatalf("%d Foods, want 1", n)
+	}
+	var fblthp *game.Card
+	for i := range g.Battlefield.Cards {
+		if c := &g.Battlefield.Cards[i]; c.Controller == me.ID && c.IsToken() && c.Name == "Fblthp" {
+			fblthp = c
+		}
+	}
+	if fblthp == nil {
+		t.Fatal("no Fblthp token")
+	}
+	if !fblthp.IsCreature() || !fblthp.IsArtifact() || !fblthp.HasSubtype("Toy") || fblthp.Power != 1 || fblthp.Toughness != 1 || len(fblthp.Colors) != 0 {
+		t.Fatalf("Fblthp is %s %d/%d %v, want a 1/1 colorless Toy artifact creature", fblthp.TypeLine, fblthp.Power, fblthp.Toughness, fblthp.Colors)
+	}
+	if got := s906Counters(g, opp, effects.CounterMerch); got != 4 {
+		t.Fatalf("the opponent's ❖ %d, want 4", got)
+	}
 }
