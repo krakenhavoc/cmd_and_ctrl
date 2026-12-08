@@ -79,7 +79,7 @@ func (g *Game) uninstallStoredDieLocked(c *Card, v int) bool {
 	if i < 0 {
 		return false
 	}
-	out := make([]int, 0, len(c.StoredDice)-1)
+	out := make([]int, 0, len(c.StoredDice))
 	out = append(out, c.StoredDice[:i]...)
 	out = append(out, c.StoredDice[i+1:]...)
 	if len(out) == 0 {

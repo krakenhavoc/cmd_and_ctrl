@@ -134,7 +134,7 @@ func glyphOfReincarnationNext(g *game.Game, item *game.StackItem, chosen, player
 			chosen = append(chosen, cands[0])
 			continue
 		}
-		carry := make([]uuid.UUID, 0, len(chosen)+len(players))
+		carry := make([]uuid.UUID, 0, len(chosen))
 		carry = append(append(carry, chosen...), players...)
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 			Chooser:    item.Controller,

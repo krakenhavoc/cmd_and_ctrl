@@ -167,7 +167,7 @@ func SocB19WithCreatureAndSubtypeInAddition(printed, subtype string) string {
 			hasCreature = true
 		}
 	}
-	head := make([]string, 0, len(super)+len(types)+1)
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	if !hasCreature {

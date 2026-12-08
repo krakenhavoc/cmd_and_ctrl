@@ -256,7 +256,7 @@ func (g *Game) settleRunLegLocked(runID, seat uuid.UUID, landed []uuid.UUID) err
 		// continuation (an undo, then the same answer again) must not
 		// see each other's entry.
 		prev := run.landed[seat]
-		next := make([]uuid.UUID, 0, len(prev)+len(landed))
+		next := make([]uuid.UUID, 0, len(prev))
 		next = append(append(next, prev...), landed...)
 		run.landed[seat] = next
 	}

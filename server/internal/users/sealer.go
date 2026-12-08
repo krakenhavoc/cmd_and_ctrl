@@ -82,7 +82,7 @@ func NewSealer(rawKey string) (*Sealer, error) {
 // Seal encrypts plaintext, binding ad into the tag.
 func (s *Sealer) Seal(plaintext, ad []byte) ([]byte, error) {
 	ns := s.aead.NonceSize()
-	out := make([]byte, 1+ns, 1+ns+len(plaintext)+s.aead.Overhead())
+	out := make([]byte, 1+ns)
 	out[0] = sealVersion1
 	if _, err := io.ReadFull(rand.Reader, out[1:1+ns]); err != nil {
 		return nil, fmt.Errorf("users: nonce: %w", err)

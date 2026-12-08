@@ -108,7 +108,7 @@ func WithSubtypeInAddition(printed, subtype string) string {
 			return printed
 		}
 	}
-	head := make([]string, 0, len(super)+len(types))
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	return strings.Join(head, " ") + " — " + strings.Join(append(append([]string(nil), subs...), subtype), " ")

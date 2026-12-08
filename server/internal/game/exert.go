@@ -134,7 +134,7 @@ func (g *Game) exertLocked(cardID, player, target uuid.UUID) bool {
 	}
 	// A fresh slice every time, never an append into shared capacity:
 	// the undo clone holds this backing array too (#1238's reason).
-	exerts := make([]ExertRecord, len(g.TurnTally.Exerts), len(g.TurnTally.Exerts)+1)
+	exerts := make([]ExertRecord, len(g.TurnTally.Exerts))
 	copy(exerts, g.TurnTally.Exerts)
 	g.TurnTally.Exerts = append(exerts, rec)
 	g.EmitEvent(Event{

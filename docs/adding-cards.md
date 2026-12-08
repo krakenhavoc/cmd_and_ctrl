@@ -2734,6 +2734,29 @@ grant or when the recipient loses its abilities. Hish of the Snake Cult's
 `CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
 in a bundle given by `TribalAbilityGrant`.
 
+### S9-20 continuous-effect one-offs (S82 #6479)
+
+Small seams built for the S9-20 cards; reuse them before writing another.
+
+- **Ratmanship** (`game.KeywordRatmanship`): a keyword in the table and in
+  the block-pair check, refused as `cant_be_blocked_except_by`. Mister Cheddar.
+- **Protection from a name sticker's letter** and **from modified creatures**
+  (`game.ProtectionFromNameStickerLetters`, `game.ProtectionFromModifiedCreatures`):
+  two protection qualities. "Modified" is Louvaq's reminder text, judged by
+  `modified.go` only while a permanent has the quality.
+- **A random amount per damage event** (`DamageShield.EachRandomUpTo`): a
+  never-spent preventFromSource shield. Tornellan Protector.
+- **"Haunted creature"** (`IsHauntedForEffect`, `MarkHauntingForEffect`, the
+  duration condition `WhilePinnedIsHaunted`) and **a card's second emblem**
+  (`Spec.MoreEmblems`, `CreateEmblem{Variant: 2}`). Kaya, Ghost Haunter.
+- **A graveyard mana value** (`Spec.GraveyardManaValue`), read by
+  `manaCostForValue` for a card in a graveyard. Irrefutable Evidence.
+- **"Spells and abilities you control can't destroy, exile, target, or cause
+  you to sacrifice"** (`Characteristic.BarsControllersEffects` plus
+  `SourceTargetingBar.ControllersOwn`, `self_effects_bar.go`): read against
+  the resolving effect's controller at the same call sites as The Master,
+  Multiplied's bar. A Good Thing.
+
 ### "Target card in a graveyard becomes …" until end of turn (S82 #6479)
 
 `game.GraveyardCardBecomesForEffect(source, card, GraveyardBecomesRecord{…})`
@@ -3739,6 +3762,44 @@ any `reveal_pick`.
   with no "if you don't" is `RevealTopMayPlayFree` (the card stays on top).
   **"Reveal until a card that shares a mana value with it; cast it free"** is
   `RevealUntilSharesManaValueMustCastFreeThenShuffle`.
+
+### S9-18 combat one-offs (S82 #6479)
+
+- **A Control Point battle** ("Any opponent may attack this battle. When an
+  opponent defeats this, exile it, then put it onto the battlefield under
+  that player's control") chooses no protector: `game.IsControlPoint` skips
+  the prompt in `stampBattleEntryLocked`, so its controller defends it and
+  every opponent may attack it (CR 310.9a-b). The defeat half is
+  `WhenAnOpponentDefeatsThisControlPoint(label, defense)`, which reads the
+  defeater off `EventBattleDefeated` (`game.BattleDefeaterOf`, carried as
+  `CauseController`): the controller of the source whose damage, or the
+  player whose effect, removed the last defense counter. Pass `defense`
+  for "with N defense counters", 0 for the printed defense. See
+  `occupation_of_kulrath.go`, `occupation_of_llanowar.go`.
+- **Battlebond** ("You may pair this creature with an unpaired battle you
+  control when either enters the battlefield") is `Battlebond(name)`, on
+  soulbond's link (`game.PairBattlebondForEffect`); a pair with a battle in
+  it lasts while one player controls both. Grant to the pair with
+  `PairedPermanentsHave`. "Whenever this permanent is dealt combat damage"
+  is `WheneverThisIsDealtCombatDamage`, once per batch. See
+  `azra_matchthrower.go`.
+
+### S9-19 counter one-offs (S82 #6479)
+
+- **"The number of <kind> counters that were on it"** for a permanent that
+  came from exile, directly or cast from there (Vamping Vampire's stall
+  counters gathered while plotted), is `CountersItHadInExile(g, id, kind)`:
+  counters stay behind when a card changes zones (CR 400.7), so it is read
+  off the log, the count when the card last left exile, zero when it came
+  from anywhere else. A trigger that gathers them while the card is exiled
+  sets `Zones: []game.ZoneKind{game.ZoneExile}`. See `vamping_vampire.go`.
+- **A long "each player … then … then …" chain** (Largepox) is one keyed
+  step per clause: `EachPlayerDiscardsThenKeyedForEffect`, a chain of
+  `EachPlayerSacrifices` (one edict per listed type, so one permanent stands
+  for one type, as Oubliette reads its list), a keyed choose_cards run for
+  the graveyard pick and the permanent with counters, `MillEachPlayerInTurn`,
+  and a `PickOption` for the counter kind. "Tribal permanent" is
+  `Kindred()`. See `largepox.go`.
 
 ### "Players can't pay life to cast spells or to activate abilities" (#5660)
 
@@ -5898,6 +5959,7 @@ canonicalised forms the engine expects. Canonical tokens:
 | `"shadow"` | Shadow (CR 702.28b) — attacker and blocker must both have it or both lack it |
 | `"horsemanship"` | Horsemanship (CR 702.31b) — requires horsemanship on the blocker |
 | `"skulk"` | Skulk (CR 702.118b) — blocker power cannot exceed attacker power |
+| `"ratmanship"` | Ratmanship (no CR entry; its reminder text, S82 S9-20) — blocked only by Cats, Rats or creatures with ratmanship (`game.KeywordRatmanship`). The refusal reuses `cant_be_blocked_except_by`, so the wire gains no token |
 | `"protection from <quality>"` | Protection (CR 702.16) — #662, all four DEBT checks. The one PARAMETERISED token; see "Protection" below before writing one |
 | `"infect"` | Infect (CR 702.90) — #748, the damage tail: -1/-1 counters on a creature, poison on a player |
 | `"wither"` | Wither (CR 702.80) — #748, the damage tail: -1/-1 counters on a creature. It works from the stack (CR 702.80c), printed or given: "those spells gain wither" for a spell and the copy a trigger makes of it (Spinerock Tyrant, #4693) is `g.CopyLastKnownSpellGainingKeywordsForEffect(…, []string{game.KeywordWither}, …)` for the copy and `g.GrantKeywordsToSpellForEffect` for the original, and the damage tail reads the granted keyword like a printed one. A copy some other effect makes does not have it (CR 707.2) |
@@ -16741,6 +16803,15 @@ On(game.EventClashWon, youWonAClash, label, effect)     // "Whenever you win a c
   yet.
 - A clasher who leaves the game with their question open leaves their
   card on top, and the clash still finishes.
+- **"Clash with each opponent"** (Clash Me Outside, S9-17) is
+  `ClashWithEachOpponent{Then: …}` (`Game.ClashWithEachOpponentForEffect`):
+  ONE clash among the controller and every opponent still in the game. All
+  reveal at once and decide in APNAP order, each question saying what the
+  earlier clashers did; the one card higher than every other revealed card
+  wins (CR 701.30d), so a tie for the highest has no winner. `Then` is told
+  the winner and their revealed card, read with `ClashWinner(o)`; its
+  `Amount` is still 1 when the controller won. In the events, an opponent's
+  `Target` is the controller and the controller's is `uuid.Nil`.
 - Not built: a replacement window on the action.
 
 ### Reconfigure (CR 702.151, #2639)

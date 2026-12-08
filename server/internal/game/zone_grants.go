@@ -267,7 +267,7 @@ func abilityGrantsOf(c *Card) []GrantedAbility {
 	if len(c.zoneGranted) == 0 && len(perpetual) == 0 {
 		return c.ExileGrants
 	}
-	out := make([]GrantedAbility, 0, len(c.zoneGranted)+len(c.ExileGrants)+len(perpetual))
+	out := make([]GrantedAbility, 0, len(c.zoneGranted))
 	out = append(out, c.zoneGranted...)
 	out = append(out, c.ExileGrants...)
 	return append(out, perpetual...)

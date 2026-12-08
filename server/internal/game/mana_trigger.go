@@ -259,7 +259,7 @@ func manaTriggersOf(c *Card) []ManaTrigger {
 	if len(lent) == 0 {
 		return own
 	}
-	return append(append(make([]ManaTrigger, 0, len(own)+len(lent)), own...), lent...)
+	return append(append(make([]ManaTrigger, 0, len(own)), own...), lent...)
 }
 
 // ownManaTriggersOf is manaTriggersOf without the lent half.

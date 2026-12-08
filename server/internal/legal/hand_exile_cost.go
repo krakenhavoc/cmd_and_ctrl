@@ -30,7 +30,7 @@ func (e *enumerator) handExilePayments(card game.Card) [][]uuid.UUID {
 	if len(pool) > n {
 		e.noteCut(CapCostPayments, len(pool)-n, false)
 	}
-	out := make([][]uuid.UUID, 0, n+1)
+	out := make([][]uuid.UUID, 0)
 	out = append(out, nil)
 	for k := 1; k <= n; k++ {
 		out = append(out, append([]uuid.UUID(nil), pool[:k]...))

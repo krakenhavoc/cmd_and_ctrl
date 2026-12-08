@@ -296,7 +296,7 @@ func (g *Game) reselectAttackOptionsLocked(attacker uuid.UUID) []ChoiceOption {
 	if len(refs) == 0 || c == nil {
 		return nil
 	}
-	options := make([]ChoiceOption, 0, len(refs)+1)
+	options := make([]ChoiceOption, 0, len(refs))
 	options = append(options, ChoiceOption{
 		Label: "Keep attacking " + g.attackTargetLabelLocked(c.AttackingTarget),
 	})

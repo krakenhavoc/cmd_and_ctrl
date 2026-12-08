@@ -275,7 +275,7 @@ func (g *Game) searchFloorLocked(choice *PendingChoice, p *Player) int {
 		return 0
 	}
 	inLibrary, inGraveyard := 0, 0
-	inGY := make(map[uuid.UUID]bool, len(choice.SearchGraveyardCards)+len(choice.SearchHandCards))
+	inGY := make(map[uuid.UUID]bool, len(choice.SearchGraveyardCards))
 	for _, id := range choice.SearchGraveyardCards {
 		inGY[id] = true
 		if p.Graveyard.Contains(id) {
@@ -422,7 +422,7 @@ func (g *Game) ChooseSearchZones(choiceID, chooserID uuid.UUID, zones []string) 
 	}
 	// Which of the zones beside the library each candidate is in, and
 	// whether that zone was chosen.
-	outside := make(map[uuid.UUID]bool, len(choice.SearchGraveyardCards)+len(choice.SearchHandCards))
+	outside := make(map[uuid.UUID]bool, len(choice.SearchGraveyardCards))
 	for _, id := range choice.SearchGraveyardCards {
 		outside[id] = graveyard
 	}

@@ -57,7 +57,7 @@ func DeathCloudResolve(_ *game.StackItem, ctx *Context) error {
 			return err
 		}
 	}
-	carry := make([]uuid.UUID, 1, x+1)
+	carry := make([]uuid.UUID, 1)
 	carry[0] = ctx.Controller()
 	for i := 0; i < x; i++ {
 		carry = append(carry, uuid.Nil)

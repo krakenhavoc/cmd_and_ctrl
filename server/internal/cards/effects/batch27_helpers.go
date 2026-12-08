@@ -302,7 +302,7 @@ func B27LastCreatureCardExiledWith(g *game.Game, source *game.Card) (game.Card, 
 // reads it (TextSubtype, CR 612.2, #3984).
 func b27CreatureTypesPlusShapeshifter(exiled game.Card, shapeshifter string) []string {
 	_, _, subtypes := game.ParseTypeLine(exiled.TypeLine)
-	out := make([]string, 0, len(subtypes)+1)
+	out := make([]string, 0, len(subtypes))
 	for _, s := range subtypes {
 		if game.IsCreatureType(s) && !HasFold(out, s) {
 			out = append(out, s)

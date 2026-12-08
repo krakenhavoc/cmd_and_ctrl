@@ -413,7 +413,7 @@ type libraryOrderLeg struct {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) placeInLibraryInOrderLocked(chooser uuid.UUID, how libraryOrderHow, top, bottom []uuid.UUID, tail KeyedTail) error {
-	legs := make([]libraryOrderLeg, 0, len(top)+len(bottom))
+	legs := make([]libraryOrderLeg, 0, len(top))
 	for _, id := range bottom {
 		legs = append(legs, libraryOrderLeg{id: id, toBottom: true, laneSize: len(bottom)})
 	}

@@ -160,6 +160,13 @@ func (e *CantPlayLandError) Unwrap() error { return ErrCantPlayLand }
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) LandPlayGateLocked(player uuid.UUID, card Card, fromZone ZoneKind) error {
+	// S82 GAP9 (Q24 a): a land in the command zone may be played only if
+	// it is a commander whose printed text lets it be your commander
+	// (land_commander.go). CR 903.8 lets a commander be CAST from there,
+	// and a land is never cast (CR 305.1).
+	if fromZone == ZoneCommand && !landCommanderPlayable(card) {
+		return &CantPlayLandError{Reason: "Only a land commander can be played from the command zone"}
+	}
 	q := LandPlayQuery{Game: g, Card: card, Player: player, FromZone: fromZone}
 	// A pointer, so the walk copies a permanent only when it actually
 	// carries a restriction (#1498).

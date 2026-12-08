@@ -211,7 +211,7 @@ func (g *Game) entryCharacteristicsLocked(ev *ReplacementEvent) (Card, bool) {
 	}
 
 	orig := g.Battlefield.Cards
-	dry := make([]Card, len(orig), len(orig)+1)
+	dry := make([]Card, len(orig))
 	copy(dry, orig)
 	dry = append(dry, perm)
 	g.Battlefield.Cards = dry

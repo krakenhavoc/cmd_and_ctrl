@@ -505,7 +505,7 @@ func triggersOf(c *Card) []TriggeredAbility {
 	if len(lent) == 0 {
 		return own
 	}
-	return append(append(make([]TriggeredAbility, 0, len(own)+len(lent)), own...), lent...)
+	return append(append(make([]TriggeredAbility, 0, len(own)), own...), lent...)
 }
 
 // ownTriggersOf is triggersOf without the lent half: the triggered

@@ -131,7 +131,7 @@ func WithSacrificeNamedExclusions(base map[uuid.UUID]bool, ids ...[]uuid.UUID) m
 	if n == 0 {
 		return base
 	}
-	out := make(map[uuid.UUID]bool, len(base)+n)
+	out := make(map[uuid.UUID]bool, len(base))
 	for id, full := range base {
 		out[id] = full
 	}
@@ -273,7 +273,7 @@ func WithAutoTapExclusions(base map[uuid.UUID]bool, ids ...[]uuid.UUID) map[uuid
 	if n == 0 {
 		return base
 	}
-	out := make(map[uuid.UUID]bool, len(base)+n)
+	out := make(map[uuid.UUID]bool, len(base))
 	// ADR 0135 §4: a copy keeps a sacrifice-named entry's meaning, and an
 	// ID named here is excluded outright whatever it was.
 	for id, full := range base {

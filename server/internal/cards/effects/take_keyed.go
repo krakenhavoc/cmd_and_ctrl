@@ -362,7 +362,7 @@ func eachTakeMovedBody(g *game.Game, o game.TailOutcome) error {
 	if e, ok := eachTakeDefs[s.runKey]; ok && e.def.Then != nil {
 		ownErr = e.def.Then(g, res)
 	}
-	s.done = append(append(make([]TakeFromLibraryResult, 0, i+1), s.done...), res)
+	s.done = append(append(make([]TakeFromLibraryResult, 0), s.done...), res)
 	if err := unwrapTakeThen(s.move(g)); err != nil {
 		return TakeThenErr(err)
 	}

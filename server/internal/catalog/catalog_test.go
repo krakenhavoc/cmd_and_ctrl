@@ -91,6 +91,26 @@ func TestFullAndCaveatsAreReportedSeparately(t *testing.T) {
 	}
 }
 
+// A Full card built under an owner-adopted reading (S82 Q23) publishes
+// its one reading sentence and still counts as full.
+func TestAFullCardPublishesItsReading(t *testing.T) {
+	idx := testIndex(t,
+		cards.Card{ID: printA, OracleID: oracleA, Name: "Read Card", TypeLine: "Instant", Layout: "normal"},
+	)
+	got := build([]effects.Spec{{
+		OracleID: oracleA.String(), Name: "Read Card",
+		Completeness: effects.CompletenessFull, CaveatIsReading: true,
+		Caveats: []string{"Read as this game only."},
+	}}, idx)
+	if got.Counts.Full != 1 || got.Counts.Caveats != 0 {
+		t.Fatalf("counts = %+v", got.Counts)
+	}
+	e := entryByName(t, got, "Read Card")
+	if e.Completeness != "full" || len(e.Caveats) != 1 || e.Caveats[0] != "Read as this game only." {
+		t.Fatalf("entry = %s %v", e.Completeness, e.Caveats)
+	}
+}
+
 // Sorted by name so the page has a stable order without sorting
 // several hundred entries in the browser on every load.
 func TestBuildSortsByName(t *testing.T) {
@@ -270,8 +290,13 @@ func TestCatalogRouteNeedsNoSession(t *testing.T) {
 		if e.Completeness == "caveats" && len(e.Caveats) == 0 {
 			t.Fatalf("%q says it has caveats but names none", e.Name)
 		}
-		if e.Completeness != "caveats" && len(e.Caveats) > 0 {
+		// A full card may carry its one reading sentence (S82 Q23);
+		// an unreviewed card never carries any.
+		if e.Completeness == "unreviewed" && len(e.Caveats) > 0 {
 			t.Fatalf("%q lists caveats but reads as %q", e.Name, e.Completeness)
+		}
+		if e.Completeness == "full" && len(e.Caveats) > 1 {
+			t.Fatalf("%q is full and lists %d sentences; a reading is one", e.Name, len(e.Caveats))
 		}
 	}
 }

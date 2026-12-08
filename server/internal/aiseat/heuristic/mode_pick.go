@@ -164,7 +164,7 @@ func (st *state) bestClausePicks(cfg Config, c *protocol.LegalTargetsView) float
 		}
 		return st.targetsValue(cfg, []targetRef{t})
 	}
-	vals := make([]float64, 0, len(c.Players)+len(c.Cards))
+	vals := make([]float64, 0, len(c.Players))
 	for _, id := range c.Players {
 		vals = append(vals, price(targetRef{Kind: "player", ID: id}))
 	}

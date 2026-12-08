@@ -2901,7 +2901,7 @@ func resolveLogNames(entries []LogEvent, v *GameView) {
 	if v == nil {
 		return
 	}
-	wanted := make(map[string]bool, len(entries)*2)
+	wanted := make(map[string]bool, len(entries))
 	for i := range entries {
 		addLogWanted(wanted, &entries[i])
 	}
@@ -3038,7 +3038,7 @@ func logStillResolves(ring *logRing, finished []LogEvent, v *GameView) bool {
 	if v == nil || ring == nil || len(finished) == 0 || len(finished) != ring.n {
 		return false
 	}
-	wanted := make(map[string]bool, ring.n*2)
+	wanted := make(map[string]bool)
 	for i := 0; i < ring.n; i++ {
 		addLogWanted(wanted, ring.at(i))
 	}

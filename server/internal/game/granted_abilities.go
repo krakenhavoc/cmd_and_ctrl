@@ -340,7 +340,7 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 			continue
 		}
 		if out == nil {
-			out = make([]ActivatedAbilityShape, 0, len(own)+len(abs))
+			out = make([]ActivatedAbilityShape, 0, len(own))
 			out = append(out, own...)
 			if wantOrigins {
 				origins = ownOrigins(len(own), ownIdx)
@@ -396,7 +396,7 @@ func withBorrowedActivated(c *Card, rows []ActivatedAbilityShape, origins Abilit
 	if len(rows) == 0 {
 		return lent, lentOrigins
 	}
-	out := make([]ActivatedAbilityShape, 0, len(rows)+len(lent))
+	out := make([]ActivatedAbilityShape, 0, len(rows))
 	out = append(out, rows...)
 	out = append(out, lent...)
 	if !wantOrigins {
@@ -535,7 +535,7 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	// ability is a different ability, and a Forest under Chromatic
 	// Lantern has both (ADR 0093 Decision 5).
 	covered := producibleColors(declared)
-	out := make([]ManaAbilityShape, 0, len(declared)+len(intrinsic)+len(granted)+len(borrowed))
+	out := make([]ManaAbilityShape, 0, len(declared))
 	var origins AbilityOrigins
 	if wantOrigins {
 		origins = make(AbilityOrigins, 0, cap(out))

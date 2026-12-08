@@ -161,7 +161,7 @@ func (g *Game) recordDamageInstanceLifeLocked(inst DamageInstance) {
 	if len(keep) >= maxDamageInstanceLives {
 		keep = keep[len(keep)-maxDamageInstanceLives+1:]
 	}
-	next := make([]damageInstanceLife, 0, len(keep)+1)
+	next := make([]damageInstanceLife, 0, len(keep))
 	next = append(next, keep...)
 	g.damageInstanceLives = append(next, rec)
 }

@@ -658,7 +658,7 @@ func (e *enumerator) choiceMoves() bool {
 		// per candidate host.
 		case game.PendingChoicePickTarget, game.PendingChoiceChooseProtector, game.PendingChoiceLegendRule,
 			game.PendingChoiceAuraHost:
-			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers)+len(c.PickTargetCards))
+			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers))
 			for _, id := range c.PickTargetPlayers {
 				cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
 			}
@@ -723,7 +723,7 @@ func (e *enumerator) choiceMoves() bool {
 		// it is should have "leave it" in the list at all, and it is
 		// also the answer that always terminates.
 		case game.PendingChoiceRetarget:
-			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers)+len(c.PickTargetCards))
+			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers))
 			for _, id := range c.PickTargetPlayers {
 				cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
 			}
@@ -3331,7 +3331,7 @@ func proliferatePool(c *game.PendingChoice) []uuid.UUID {
 	for _, id := range c.ChooseSuggested {
 		suggested[id] = true
 	}
-	out := make([]uuid.UUID, 0, len(c.ChooseCards)+len(c.ChoosePlayers))
+	out := make([]uuid.UUID, 0, len(c.ChooseCards))
 	for _, want := range []bool{true, false} {
 		for _, group := range [][]uuid.UUID{c.ChooseCards, c.ChoosePlayers} {
 			for _, id := range group {
@@ -3374,7 +3374,7 @@ func withSuggestedFirst(g *game.Game, c *game.PendingChoice, sets [][]uuid.UUID)
 		}
 		return true
 	}
-	out := make([][]uuid.UUID, 0, len(sets)+1)
+	out := make([][]uuid.UUID, 0, len(sets))
 	out = append(out, append([]uuid.UUID(nil), c.ChooseSuggested...))
 	for _, set := range sets {
 		if !same(set, c.ChooseSuggested) {

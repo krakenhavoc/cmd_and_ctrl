@@ -332,7 +332,7 @@ func (g *Game) chooseResolutionExitLocked(c Card, item *StackItem, exits []resol
 		chooser = item.Controller
 	}
 	options := make([]ChoiceOption, len(exits))
-	words := make([]string, 1, len(exits)+1)
+	words := make([]string, 1)
 	for i, e := range exits {
 		options[i] = ChoiceOption{Label: e.label}
 		words = append(words, e.kind)

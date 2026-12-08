@@ -93,7 +93,7 @@ func (s GrantAbilitiesFor) Apply(ctx *Context) error {
 	if d.IsZero() {
 		d = DurationUntilEndOfTurn(ctx)
 	}
-	mods := make([]game.Mod, 0, len(s.Also)+1)
+	mods := make([]game.Mod, 0, len(s.Also))
 	mods = append(mods, s.Also...)
 	mods = append(mods, game.GrantAbilitiesMod(s.Keys...))
 	return ScopedEffectFor{

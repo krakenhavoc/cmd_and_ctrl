@@ -1017,6 +1017,14 @@ type Mod struct {
 	// would prevent nothing (damage N or less) is not applied, and so is
 	// not used up (CR 609.7b). Refused beside Half and on every other kind.
 	AllBut int `json:"allBut,omitempty"`
+	// EachRandomUpTo is ModPreventFromSource's "each time damage is dealt
+	// to <protected>, prevent X of that damage, where X is a number from 1
+	// to N chosen at random each time" (Tornellan Protector, S82 S9-20; CR
+	// 615.10's per-event amount): N, and a fresh X from the keyed pick
+	// stream (rng.go) for every damage event the shield meets. The shield
+	// is never spent. Zero is unset; refused beside a charge (Amount),
+	// with AndDealtBy and on every other kind.
+	EachRandomUpTo int `json:"eachRandomUpTo,omitempty"`
 	// AndDealtBy is ModPreventFromSource's "dealt to and dealt by" (ADR
 	// 0108 Delivery PR 7, #1904): the record's pinned objects are both
 	// what the shield protects and the sources whose damage it prevents.

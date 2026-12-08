@@ -210,7 +210,7 @@ func (g *Game) pauseForTurnSkipOrderLocked(et ExtraTurn, others []string) bool {
 	}
 	// A fresh slice, never an in-place append: an undo snapshot may share
 	// the backing array (TakeExtraTurnsForEffect's rule).
-	queue := make([]ExtraTurn, len(g.ExtraTurns), len(g.ExtraTurns)+1)
+	queue := make([]ExtraTurn, len(g.ExtraTurns))
 	copy(queue, g.ExtraTurns)
 	g.ExtraTurns = append(queue, et)
 	g.TurnChangePending = true
@@ -332,7 +332,7 @@ func (g *Game) settleTurnSkipOrderLocked(o TurnSkipOrder, useSkip bool) {
 	}
 	// Neither skip applies any more: the turn is taken. Back on top, for
 	// the selection loop.
-	queue := make([]ExtraTurn, len(g.ExtraTurns), len(g.ExtraTurns)+1)
+	queue := make([]ExtraTurn, len(g.ExtraTurns))
 	copy(queue, g.ExtraTurns)
 	g.ExtraTurns = append(queue, et)
 }

@@ -107,7 +107,7 @@ type SplicePayment struct {
 
 // objects is every object the payment spends.
 func (p SplicePayment) objects() []uuid.UUID {
-	out := make([]uuid.UUID, 0, len(p.SacrificeIDs)+len(p.ExileIDs)+len(p.TapIDs)+len(p.ReturnIDs))
+	out := make([]uuid.UUID, 0, len(p.SacrificeIDs))
 	out = append(out, p.SacrificeIDs...)
 	out = append(out, p.ExileIDs...)
 	out = append(out, p.TapIDs...)

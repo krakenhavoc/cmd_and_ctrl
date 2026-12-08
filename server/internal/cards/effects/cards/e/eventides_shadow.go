@@ -83,9 +83,9 @@ func eventidesShadowAskNext(ctx *effects.Context, itemID uuid.UUID) error {
 		}
 		rec.Ns[0] = next + 1
 		g.RecordStepForEffect(holder, eventidesShadowRecord, rec)
-		opts := make([]game.ChoiceOption, n+1)
-		for i := range opts {
-			opts[i] = game.ChoiceOption{Label: fmt.Sprintf("Remove %d", i)}
+		var opts []game.ChoiceOption
+		for i := 0; i <= n; i++ {
+			opts = append(opts, game.ChoiceOption{Label: fmt.Sprintf("Remove %d", i)})
 		}
 		return effects.PickOption{
 			Question: fmt.Sprintf("Eventide's Shadow — remove how many %s counters from %s?", kind, c.Name),

@@ -163,7 +163,7 @@ func (g *Game) PerpetuallyModifyForEffect(cardID uuid.UUID, sourceName string, m
 	}
 	ts := timeNowUnixNano()
 	// A fresh slice: a clone may share the old one.
-	next := make([]PerpetualMod, 0, len(c.Perpetual)+len(mods))
+	next := make([]PerpetualMod, 0, len(c.Perpetual))
 	next = append(next, c.Perpetual...)
 	for _, m := range mods {
 		next = append(next, PerpetualMod{Mod: cloneMod(m), Timestamp: ts, SourceName: sourceName})

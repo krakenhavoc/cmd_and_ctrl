@@ -482,6 +482,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// "Pay X life" (Krumar Initiate): the life left after the printed
 		// part bounds X the way the energy does (CR 119.4).
 		lifeCeiling := g.LifeXCeilingLocked(p, ab.Cost, life, e.opts.MaxX)
+		// S9-12: "Blight X" — X no greater than the greatest toughness
+		// among the seat's creatures (BlightXCeilingForEffect).
+		blightCeiling := -1
+		if ab.Cost.BlightX {
+			blightCeiling = min(g.BlightXCeilingForEffect(e.seat), max(e.opts.MaxX, 0))
+		}
 		// CR 602.2b: X is announced with the activation, so the
 		// enumerator has to pick one. It picks the LARGEST
 		// affordable value at or above the cost's printed floor,
@@ -940,7 +946,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				// for, floor up, as the mana ladder below does.
 				// #1944: and a −X loyalty cost (Liliana, Defiant
 				// Necromancer's "mana value X") every X the loyalty pays.
-				if (ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX || playerCounterX(ab.Cost)) && ab.Cost.XSlots() == 0 && !game.StepsBoundByCountersRemoved(steps) {
+				if (ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX || playerCounterX(ab.Cost) || ab.Cost.BlightX) && ab.Cost.XSlots() == 0 && !game.StepsBoundByCountersRemoved(steps) {
 					floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
 					ceiling := energyCeiling
 					if ab.Cost.LifeX {
@@ -948,6 +954,9 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					}
 					if playerCounterX(ab.Cost) {
 						ceiling = counterCeiling
+					}
+					if ab.Cost.BlightX {
+						ceiling = blightCeiling
 					}
 					if ab.Cost.LoyaltyX {
 						ceiling = loyaltyCeiling

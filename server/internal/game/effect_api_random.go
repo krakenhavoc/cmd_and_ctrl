@@ -71,7 +71,7 @@ func keepAllButLowest(rolled []int, drop int) []int {
 		}
 		ignored[low] = true
 	}
-	kept := make([]int, 0, len(rolled)-drop)
+	kept := make([]int, 0, len(rolled))
 	for i, v := range rolled {
 		if !ignored[i] {
 			kept = append(kept, v)

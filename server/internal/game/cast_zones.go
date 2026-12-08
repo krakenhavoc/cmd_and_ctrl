@@ -186,7 +186,7 @@ func CastableZonesFor(oracleID string) []ZoneKind {
 	if len(declared) == 0 {
 		return defaultCastableZones
 	}
-	out := make([]ZoneKind, 0, len(declared)+1)
+	out := make([]ZoneKind, 0, len(declared))
 	out = append(out, ZoneHand)
 	for _, z := range declared {
 		if z == ZoneHand {

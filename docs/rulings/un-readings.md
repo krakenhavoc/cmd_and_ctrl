@@ -1,0 +1,63 @@
+# Readings for Un text (S82 GAP9 Q23)
+
+The owner adopted these readings on 2026-12-07 for #6479 (GAP9 plan, owner
+answer Q23 (a)). Each card below has one plain reading where its printed text
+admits two or names something C2 has not defined. Every card built under one
+of them names its reading in a one-sentence caveat. The text of each reading is
+the planner's, word for word from `s82/GAP9PLAN.md` on `work/s82-cards`.
+
+## The Sabertooth Wizard
+
+"If you can't choose a creature card this way" is read literally. You get a Treasure when, after the mill, your graveyard holds no creature card whose name begins with "The". A planeswalker card may still be chosen and returned.
+
+## First Officer (Rank)
+
+"activate another player's rank ability" means once this turn, as though you controlled it, paying its cost. This needs activation from another player's command zone (protocol and client).
+
+## The Archenemy's Charm
+
+the chosen scheme comes from the catalog, outside the game, and is set in motion by its caster under ADR 0231's rules even when the caster is not the archenemy. Afterwards it leaves the game, since there is no scheme deck to return it to.
+
+## Mojave Desert
+
+"that player" in the chaos ability is the player for whom chaos ensues.
+
+## Power Struggle
+
+"the same type" is the card type rolled for the first target (artifact, creature or land). The second target must have that type.
+
+## Interrogation Robot
+
+"hasn't been chosen" is scoped to this object for this game. The copy is the named half of the five-way split card, cast as that half.
+
+## Concert Kaboomist
+
+on your own turn, "since the beginning of your last turn" counts from the start of the current turn.
+
+## Guilded Lotus
+
+pledge happens as the permanent enters, once per player per game, as their reminder text says ("if you haven't already this game").
+
+## Guildmark
+
+pledge happens as the permanent enters, once per player per game, as their reminder text says ("if you haven't already this game").
+
+## Ral, Smitten with Order
+
+the −8's flashback and storm stay with each card as it is cast from the graveyard. The granted storm works on the stack, the way a granted flashback does.
+
+## Preston's Stage
+
+a creature spell cast with the granted flash counts as "a spell with flash".
+
+## Seek Bolas's Counsel
+
+outside Planechase, the planeswalk mode puts Pools of Becoming face up in the command zone as the current plane, with no planar deck and no planar die, as the reminder text allows. In a Planechase game it planeswalks normally. Pools of Becoming must be a catalog card (S8-07).
+
+## Oddric, Lunar Marquis
+
+a creature granted devoid is colourless from the grant's timestamp. Ingest becomes a grantable keyword, converting the ingest cards as flanking was converted in #5784.
+
+## Ass Whuppin'
+
+"in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.

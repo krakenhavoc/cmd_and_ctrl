@@ -296,7 +296,7 @@ func IDs() []string {
 // in picker order, then the other formats'. The pickers serve this,
 // each row carrying its format, and offer the rows of the table's.
 func Every() []Deck {
-	out := make([]Deck, 0, len(all)+len(constructed))
+	out := make([]Deck, 0, len(all))
 	out = append(out, all...)
 	out = append(out, constructed...)
 	return out
@@ -358,7 +358,7 @@ func Lookup(id string) (Deck, bool) {
 // Cards returns the commander followed by the mainboard, one entry per
 // row (not per copy). Used by the tests and by Decklist.
 func (d Deck) Cards() []Card {
-	out := make([]Card, 0, len(d.Mainboard)+1)
+	out := make([]Card, 0, len(d.Mainboard))
 	if d.HasCommander() {
 		out = append(out, d.Commander)
 	}
@@ -474,14 +474,14 @@ func frontFace(name string) string {
 // keeps decklist order per section but the caller should not have to
 // rely on that.
 func (d Deck) checkOracleIDs(list *deck.List) error {
-	want := make(map[string]string, len(d.Mainboard)+1)
+	want := make(map[string]string, len(d.Mainboard))
 	for _, c := range d.WithCompanion() {
 		if c.Basic {
 			continue
 		}
 		want[c.Name] = c.OracleID
 	}
-	resolved := make([]cards.Card, 0, len(list.Commanders)+len(list.Mainboard)+1)
+	resolved := make([]cards.Card, 0, len(list.Commanders))
 	resolved = append(resolved, list.Commanders...)
 	resolved = append(resolved, list.Mainboard...)
 	if list.Companion != nil {

@@ -129,7 +129,7 @@ func (e *enumerator) tapAnyPayments(card game.Card) [][]uuid.UUID {
 	}
 	pool := e.cheapestTapFirst(e.g.TapOthersOptionsForEffect(e.seat, card.InstanceID, ac.TapOthers))
 	n := min(len(pool), e.capOr(maxEnumeratedCostPayments))
-	out := make([][]uuid.UUID, 0, n+2)
+	out := make([][]uuid.UUID, 0)
 	out = append(out, nil)
 	for k := 1; k <= n; k++ {
 		out = append(out, append([]uuid.UUID(nil), pool[:k]...))

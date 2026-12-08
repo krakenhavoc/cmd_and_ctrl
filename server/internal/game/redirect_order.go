@@ -64,7 +64,7 @@ func (g *Game) rememberRedirectOrderLocked(ev *ReplacementEvent, applicable []ac
 	if ev == nil || ev.Kind != RepEventDamage || ev.DamageInstance == 0 || !onlyRedirections(applicable) {
 		return
 	}
-	next := make([]redirectOrder, 0, len(g.redirectOrders)+1)
+	next := make([]redirectOrder, 0, len(g.redirectOrders))
 	for _, r := range g.redirectOrders {
 		if r.instance != ev.DamageInstance || (r.chooser != chooser && r.chooser != uuid.Nil) {
 			next = append(next, r)

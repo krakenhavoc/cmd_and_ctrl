@@ -816,7 +816,7 @@ func (g *Game) freezeEntryChoiceLocked(ev *ReplacementEvent, chosen activeReplac
 		ev:         ev,
 		applicable: []activeReplacement{chosen},
 	})
-	next := make([]*replacementResumeFrame, 0, len(g.frozenEntries)+1)
+	next := make([]*replacementResumeFrame, 0, len(g.frozenEntries))
 	for _, old := range g.frozenEntries {
 		if old.ev.ID != ev.ID {
 			next = append(next, old)

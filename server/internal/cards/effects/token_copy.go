@@ -350,7 +350,7 @@ func tokenTypeLine(printed string) string {
 // and the legend rule applies to it.
 func RetypedTypeLine(printed string, subtypes ...string) string {
 	super, types, _ := game.ParseTypeLine(printed)
-	head := make([]string, 0, len(super)+len(types))
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	line := strings.Join(head, " ")

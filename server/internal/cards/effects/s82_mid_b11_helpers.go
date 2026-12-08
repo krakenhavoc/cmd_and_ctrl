@@ -51,7 +51,7 @@ func S82MidB11FlashbackYouOwn() CardPredicate {
 // and non-creature subtypes (a land type) stay (CR 707.9b).
 func S82MidB11TypeLineWithCreatureType(printed, creatureType string) string {
 	super, types, subs := game.ParseTypeLine(printed)
-	head := make([]string, 0, len(super)+len(types))
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	var kept []string

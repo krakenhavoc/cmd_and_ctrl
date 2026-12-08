@@ -80,7 +80,7 @@ var BehaviourTokens = map[string]func() game.Card{
 
 // TokenKeys lists every spawnable template key, sorted.
 func (TokenLibrary) TokenKeys() []string {
-	keys := make([]string, 0, len(TokenTable)+len(PredefinedTokens)+len(BehaviourTokens))
+	keys := make([]string, 0, len(TokenTable))
 	for k := range TokenTable {
 		keys = append(keys, k)
 	}

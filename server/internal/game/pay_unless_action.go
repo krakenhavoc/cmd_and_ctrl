@@ -682,7 +682,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 			// #6099: "unless you sacrifice" offered by a triggered
 			// ability can't take a creature token The Master, Multiplied
 			// protects (as Sigarda's ruling reads an offered sacrifice).
-			if g.triggerProtectsTokenLocked(c) {
+			if g.triggerProtectsTokenLocked(c) || g.barsResolvingEffectLocked(c) {
 				continue
 			}
 			out = append(out, c.InstanceID)

@@ -55,7 +55,7 @@ func Reconfigure(cost string) []ActivatedAbility {
 // costs, "Reconfigure—Pay {2} or {E}{E}{E}": `printed` is that line, and
 // each option adds an attach row and an unattach row.
 func ReconfigureOneOf(printed string, options ...ReconfigureOption) []ActivatedAbility {
-	out := make([]ActivatedAbility, 0, 2*len(options))
+	out := make([]ActivatedAbility, 0, len(options))
 	for _, o := range options {
 		out = append(out, reconfigurePair(
 			printed+" (pay "+o.Pay+", attach)",

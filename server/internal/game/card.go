@@ -1562,6 +1562,15 @@ type Card struct {
 	// gone or unprepared. Carried by the snapshot.
 	PreparedBy PermissionCardRef
 
+	// Ransom is the cost (brace notation, "{3}") its owner may pay at any
+	// time to return this card from exile to their hand (S9-12, Frogkin
+	// Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at
+	// any time to return it to their hand.)"). Set as the card is exiled
+	// by RansomExiledCardForEffect; MoveCard clears it on every move, so
+	// it names the card only as it sits in that exile. Carried by the
+	// snapshot. Empty on every other card. See ransom.go.
+	Ransom string `json:"ransom,omitempty"`
+
 	// HiddenBy is set on a card exiled face down by HIDEAWAY (CR
 	// 702.75a, ADR 0091): the permanent OBJECT — instance and CR 400.7
 	// epoch — whose hideaway exiled it. Two rules read it:
@@ -1738,6 +1747,15 @@ type Card struct {
 	// printed value. A derived cache like `effective`: never
 	// snapshotted, rebuilt by the recompute a restore forces.
 	basePower int
+
+	// modified is what the last layer pass found about whether this
+	// permanent is "modified" as Louvaq, the Aberrant's reminder text
+	// defines it (modified.go): its printed power and toughness, and
+	// whether its abilities differ from its printed ones. Written at the
+	// end of a layer pass only while some permanent has protection from
+	// modified creatures, and zero otherwise; IsModified reads it with the
+	// live counters. A derived cache like basePower: never snapshotted.
+	modified modifiedFacts
 
 	// baseToughness is basePower's twin for toughness: the toughness after
 	// layer 7b (CR 208.4b), read through BaseToughness. A derived cache like
