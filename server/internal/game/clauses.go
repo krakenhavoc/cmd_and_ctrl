@@ -112,6 +112,8 @@ func (g *Game) itemAnnouncedClauses(item *StackItem) []AnnouncedClause {
 	// #2055: "… they control" on an opponent's clause reads the opponent
 	// who chose it, at the re-check and at a retarget alike.
 	bindStepChoosers(steps, item.TargetChoosers)
+	// S10-09: a rolled relation reads the rolls the walk stamped.
+	bindStepRolls(steps, item.CastValues)
 	return steps
 }
 

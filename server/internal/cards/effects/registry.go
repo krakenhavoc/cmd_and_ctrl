@@ -2278,6 +2278,13 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				checkOpponentsControlRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByTargetPlayer:
 				checkTargetPlayerControlsRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
+			case game.TargetRolledTypeRandomOpponent:
+				// S10-09: the rolls are made in a trigger's walk between two
+				// random draws, so both clauses are random (and a random
+				// clause beside another is a trigger's, checkActivatedAtRandom).
+				if !spec.Clause(i).AtRandom || !spec.Clause(r.Slot).AtRandom {
+					panic(fmt.Sprintf("effects.Register: %q target clause %d rolls a type and an opponent for a target that is not drawn at random", name, i))
+				}
 			default:
 				panic(fmt.Sprintf("effects.Register: %q target clause %d has an unknown target relation", name, i))
 			}
@@ -2583,6 +2590,12 @@ func checkTargetAtRandom(name, owner string, spec *game.TargetSpec, allowed bool
 		}
 		if !allowed {
 			panic(fmt.Sprintf("effects.Register: %q declares a target chosen at random on %s target clause %d — only a triggered or an activated ability's target is drawn by the engine (#1815, #4051)", name, owner, i))
+		}
+		// S10-09: an X-counted random clause draws X targets, X announced
+		// with the activation (Goblin Polka Band's "any number of random
+		// target creatures" priced per target).
+		if c.CountFromX && c.Divide == nil && c.Relation == nil && owner == "an activated ability's" {
+			continue
 		}
 		if c.Min != 1 || c.Max != 1 || c.Divide != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares a target chosen at random on %s target clause %d that is not exactly one undivided target", name, owner, i))

@@ -14,6 +14,12 @@ import (
 type TargetRelation struct {
 	Slot int
 	Kind TargetRelationKind
+	// RolledType and RolledOpponent are what a TargetRolledTypeRandomOpponent
+	// relation rolled for its anchor (S10-09, rolled_target.go). Never set
+	// on the catalog's relation: bound onto a copy by bindStepRolls, in the
+	// walk and at the re-check.
+	RolledType     string
+	RolledOpponent uuid.UUID
 }
 
 type TargetRelationKind string
@@ -206,6 +212,9 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		return false
 	}
 	switch r.Kind {
+	case TargetRolledTypeRandomOpponent:
+		// S10-09: Power Struggle's rolled type and opponent.
+		return g.rolledRelationAdmitsLocked(r, anchor, z, c)
 	case TargetInControllersGraveyard:
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneGraveyard && z.Owner == a.Controller

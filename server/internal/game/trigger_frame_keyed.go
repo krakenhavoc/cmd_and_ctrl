@@ -468,6 +468,9 @@ type targetWalkSnapshot struct {
 	// Choosers are the opponents named for "of an opponent's choice"
 	// steps so far (#2055).
 	Choosers []TargetChooser `json:"choosers,omitempty"`
+	// Rolls are a rolled relation's rolls so far (S10-09,
+	// rolled_target.go). Additive within the version.
+	Rolls map[string]int `json:"rolls,omitempty"`
 	// Divides are the divided steps' amounts as the walk's start fixed
 	// them (#1657, CR 601.2d): one per step whose clause divides.
 	Divides []boundDivideSnapshot `json:"divides,omitempty"`
@@ -528,6 +531,7 @@ func snapshotTargetWalkOf(c *PendingChoice, cen *ContinuationCensus) *targetWalk
 		Picked:   append([]TargetRef(nil), f.picked...),
 		Dist:     cloneDistributionLocked(f.dist),
 		Choosers: copyTargetChoosers(f.choosers),
+		Rolls:    copyStringIntMap(f.rolls),
 	}
 	for i := range f.steps {
 		if d := f.steps[i].Clause.Divide; d != nil {
@@ -589,6 +593,7 @@ func (g *Game) rebuildTargetWalkLocked(s *targetWalkSnapshot) (*pickTargetFrame,
 		picked:    append([]TargetRef(nil), s.Picked...),
 		dist:      cloneDistributionLocked(s.Dist),
 		choosers:  copyTargetChoosers(s.Choosers),
+		rolls:     copyStringIntMap(s.Rolls),
 		doubledBy: p.doubledBy,
 	}, true
 }
