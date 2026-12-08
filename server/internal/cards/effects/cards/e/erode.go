@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2e467fab-e808-44d3-99bf-e3621baeb7cb",
 		Name:         "Erode",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

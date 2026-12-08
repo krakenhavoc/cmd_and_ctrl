@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2038138e-2e52-41e4-90fc-443fa054c5c0",
 		Name:         "Shoot the Sheriff",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target non-outlaw creature", effects.Not(effects.B40Outlaw())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

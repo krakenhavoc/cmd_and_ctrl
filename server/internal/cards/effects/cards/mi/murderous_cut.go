@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c0ce7d5a-68fd-41f3-b5ba-a1a178cee9ec",
 		Name:         "Murderous Cut",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		Targets:      effects.TargetCreature("target creature"),

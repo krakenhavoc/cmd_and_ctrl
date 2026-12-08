@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ee7150d1-8b38-4387-9b9c-a40180430170",
 		Name:         "He's Dead, Jim",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.DestroyTargetThenSurveil(1),

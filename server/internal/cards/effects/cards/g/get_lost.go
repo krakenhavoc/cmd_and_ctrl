@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "522dd417-364b-44ab-8ca9-fb55db5f26a6",
 		Name:         "Get Lost",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target creature, enchantment, or planeswalker",
 			effects.Or(effects.Creature(), effects.Enchantment(), effects.Planeswalker())),

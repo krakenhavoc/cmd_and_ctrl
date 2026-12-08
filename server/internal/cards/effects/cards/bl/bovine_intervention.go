@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		// #2679: what the target's controller is given back.
-		Purpose:   effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 2, TokenToughness: 2})),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 2, TokenToughness: 2})), game.AnswerRemove),
 		OnResolve: msc4DestroyThenGiveOx,
 	})
 }

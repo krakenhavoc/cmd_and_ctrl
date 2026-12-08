@@ -40,6 +40,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5cf18398-9552-415e-a61f-2c149e35ec3d",
 		Name:         "Zuko's Exile",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact, creature, or enchantment",
 			effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment())),

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d3264482-2a5a-45e8-987f-593b8aceac12",
 		Name:         "Excise the Imperfect",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Not(effects.Land())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45d5cd4c-7285-4507-8cbf-eace7a734f41",
 		Name:         "Price of Fame",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{

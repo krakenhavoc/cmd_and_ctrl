@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f1eafb69-e7c0-4a22-9e73-6bc32168a7c5",
 		Name:         "Hideous End",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 		OnResolve:    effects.JmpB2DestroyTargetCreatureItsControllerLosesTwo,

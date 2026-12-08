@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7b47891f-130a-4d76-b262-53f5e3bb6b95",
 		Name:         "Killing Glare",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with power X or less").WithPowerAtMostX(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
