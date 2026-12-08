@@ -69,3 +69,19 @@ func FlyingCombatDamageDealersToThatPlayer(g *game.Game, first game.Event, contr
 	}
 	return out
 }
+
+// UntapEachLandThenDrainTheirMana is Jace's Zendikar's "drain target
+// player's mana" spelled out by its reminder text: "They untap each land
+// they control, then activate a mana ability of each of those lands, then
+// they lose all unspent mana. You add the mana they lost this way." The
+// untap is every land `player` controls as it resolves; the rest is Drain
+// Power's walk (ActivateAManaAbilityOfEachLand, ADR 0200), whose `then`
+// adds the lost mana to the resolving ability's controller.
+func UntapEachLandThenDrainTheirMana(ctx *Context, player uuid.UUID, card string, then game.TailRef) error {
+	for _, land := range ctx.Game.LandsControlledForEffect(player) {
+		if err := ctx.Game.UntapTargetForEffect(land); err != nil {
+			return err
+		}
+	}
+	return ActivateAManaAbilityOfEachLand{Player: player, Card: card, Then: then}.Apply(ctx)
+}

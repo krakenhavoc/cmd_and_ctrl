@@ -19,6 +19,7 @@ var (
 	s1006EventHorizon = effectstest.PlaneFixture{Oracle: "41babf95-a5f8-42a8-92f5-df2032b1ba2a", Name: "Event Horizon", TypeLine: "Plane — Blind Eternities"}
 	s1006Circus       = effectstest.PlaneFixture{Oracle: "fb061505-a3d6-45a4-a9ba-2adb1883c77d", Name: "Circus of the Sun", TypeLine: "Plane — Las Vegas"}
 	s1006FoodCourt    = effectstest.PlaneFixture{Oracle: "5c28d927-7c8b-4a31-8767-ce053159dfdc", Name: "The Food Court", TypeLine: "Plane — Eldraine"}
+	s1006Zendikar     = effectstest.PlaneFixture{Oracle: "da13491e-a6f6-49ec-bcc6-30d70f6c0224", Name: "Jace's Zendikar", TypeLine: "Plane — Zendikar"}
 	s1006Preston      = effectstest.PlaneFixture{Oracle: "804c913e-7dcd-4e83-a8d2-47b26e796c2e", Name: "Preston's Stage", TypeLine: "Plane — Las Vegas"}
 )
 
@@ -335,7 +336,7 @@ func TestS1006PrestonsStageTurningFaceUpIsATrickForWhoeverDoesIt(t *testing.T) {
 }
 
 func TestS1006FullPlanesAreRegistered(t *testing.T) {
-	requirePlaneRegisteredFull(t, s1006FoodCourt)
+	requirePlaneRegisteredFull(t, s1006FoodCourt, s1006Zendikar)
 }
 
 // The Food Court: every artifact is a Food with the Food ability. The
@@ -442,5 +443,54 @@ func TestS1006FoodCourtChaosCrownsOrDraws(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Monarch != me.ID || me.Hand.Size() != hand+1 {
 		t.Errorf("after the second chaos: monarch %v, hand %d -> %d (want one draw)", g.Monarch, hand, me.Hand.Size())
+	}
+}
+
+// Jace's Zendikar: mana lost as a step ends costs that much life, for any
+// player, while the plane is face up.
+func TestS1006JacesZendikarLostManaBurns(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Zendikar)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006Zendikar)
+	effectstest.FillPoolColored(me, "R", 2)
+	effectstest.FillPoolColored(opp, "U", 3)
+	mine, theirs := me.Life, opp.Life
+	if _, err := g.AdvanceStep(); err != nil {
+		t.Fatalf("AdvanceStep: %v", err)
+	}
+	if me.Life != mine-2 || opp.Life != theirs-3 {
+		t.Errorf("life %d -> %d and %d -> %d; want each player burned for the mana they lost (2 and 3)", mine, me.Life, theirs, opp.Life)
+	}
+}
+
+// Jace's Zendikar's chaos drains the target: their tapped lands untap, each
+// taps for mana (doubled by the plane's own trigger), they lose it all and
+// burn for it, and the planar controller adds it.
+func TestS1006JacesZendikarChaosDrainsTargetPlayersMana(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Zendikar)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006Zendikar)
+	a := effectstest.B12Permanent(g, opp.ID, "Forest", "Basic Land — Forest")
+	b := effectstest.B12Permanent(g, opp.ID, "Forest", "Basic Land — Forest")
+	g.WithWriteLock(func() {
+		_ = g.TapTargetForEffect(a)
+		_ = g.TapTargetForEffect(b)
+	})
+	theirs := opp.Life
+	rollChaos(t, g, me.ID)
+	ch := effectstest.PickTargetPrompt(t, g)
+	if err := g.ResolvePickTargets(ch.ID, ch.Chooser, []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}}); err != nil {
+		t.Fatalf("ResolvePickTargets: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.SortedPool(me); len(got) != 4 || got[0] != "G" || got[3] != "G" {
+		t.Errorf("planar controller's pool = %v, want the four {G} drained", got)
+	}
+	if len(opp.ManaPool) != 0 || opp.Life != theirs-4 {
+		t.Errorf("target: pool %v, life %d -> %d; want an empty pool and 4 life burned", opp.ManaPool, theirs, opp.Life)
 	}
 }
