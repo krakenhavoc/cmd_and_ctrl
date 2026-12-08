@@ -5448,6 +5448,7 @@ tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
 tail card-name/svega-copy
+tail card-name/the-keeper-of-favorite-cards
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
 tail card-tail/im-going-on-an-adventure-exiled

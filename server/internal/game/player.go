@@ -146,6 +146,12 @@ type Player struct {
 	// player for the rest of the game.
 	BuddyList []string
 
+	// Favorites is the card names on the player's favorites list (The
+	// Keeper of Favorite Cards, S82 seam S10-20, #6479), in the order
+	// added, each once. Written only by AddFavoriteForEffect
+	// (favorites.go); it belongs to the player for the rest of the game.
+	Favorites []string
+
 	// Private zones.
 	Library   *Zone
 	Hand      *Zone

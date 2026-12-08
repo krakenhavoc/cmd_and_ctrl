@@ -121598,6 +121598,8 @@ seats[].endStepTurn	number:int
 seats[].enduringStory	bool
 seats[].energy	number:int
 seats[].extraTurnsBegun	number:int
+seats[].favorites	array
+seats[].favorites[]	string
 seats[].finalBoard	object
 seats[].finalBoard.battlefield	array
 seats[].finalBoard.battlefield[]	object
