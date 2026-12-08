@@ -420,6 +420,7 @@ body jace-architect-of-thought/attacker-gets-minus-one-zero
 body jace-reality-sculptor/attacker-gets-minus-five
 body jaces-bloomburrow/bite
 body jailbreak/return-equal-or-lesser
+body jaliras-show/reveal-until-creature
 body jaya-fiery-negotiator/damage
 body kardum-patron-of-flames/discard-those-cards
 body kardurs-vicious-return/damage
@@ -1016,6 +1017,7 @@ choose choose-cards/blocks-by-piles
 choose choose-cards/blood-for-bones-first
 choose choose-cards/blood-for-bones-second
 choose choose-cards/blossom-prancer-take
+choose choose-cards/boareskyr-tollkeeper-grant
 choose choose-cards/body-snatcher-discard
 choose choose-cards/bolster
 choose choose-cards/bonny-pall-land-from-hand-or-graveyard
@@ -1149,6 +1151,7 @@ choose choose-cards/coral-atoll-return-an-untapped-island
 choose choose-cards/corpse-appraiser-take
 choose choose-cards/cosmic-cube-cast
 choose choose-cards/cosmium-confluence-animate-cave
+choose choose-cards/cottontail-caretaker-offspring
 choose choose-cards/counterlash-cast
 choose choose-cards/court-of-ambition-discarded-3
 choose choose-cards/court-of-ambition-discarded-6
@@ -1405,6 +1408,7 @@ choose choose-cards/industrial-advancement-sacrifice
 choose choose-cards/infernal-tutor-reveal
 choose choose-cards/ink-treader-nephilim-copy-order
 choose choose-cards/inscribed-tablet-take
+choose choose-cards/inspiring-easel-grant
 choose choose-cards/intuition-settle
 choose choose-cards/invasion-of-alara-put-one
 choose choose-cards/invasion-of-arcavios-outside
@@ -1986,6 +1990,7 @@ choose choose-cards/ripples-of-potential-phase-out
 choose choose-cards/riptide-survivor-discarded
 choose choose-cards/rishkars-expertise-cast
 choose choose-cards/riverwheel-sweep-play
+choose choose-cards/riveteers-provocateur-blitz
 choose choose-cards/roads-go-ever-ever-on-put-in-hand
 choose choose-cards/rooms-b-return-chosen-creature
 choose choose-cards/rooms-d-take-up-to-from-milled
@@ -2254,6 +2259,7 @@ choose choose-cards/sarkhan-dragon-ascendant-behold
 choose choose-cards/scavengers-talent-return
 choose choose-cards/scion-of-halaster-pick
 choose choose-cards/scroll-rack-exile
+choose choose-cards/scrutiny-of-the-guildpact-grant
 choose choose-cards/search-for-blex-take
 choose choose-cards/season-of-gathering-creature
 choose choose-cards/seasoned-cryomancer-discarded
@@ -2300,6 +2306,7 @@ choose choose-cards/spear-of-leonidas-draw
 choose choose-cards/specter-of-mortality-exile
 choose choose-cards/specters-shriek-exile-from-hand
 choose choose-cards/spellbound-dragon-pump
+choose choose-cards/spelldrain-assassin-casualty
 choose choose-cards/spellweaver-volute-reattach
 choose choose-cards/sphinxs-approach-exile-four
 choose choose-cards/spirit-of-resilience-copy
@@ -2468,6 +2475,7 @@ choose choose-cards/wicked-slumber-first-stun
 choose choose-cards/wicked-slumber-second-stun
 choose choose-cards/wildfire-devils-exile
 choose choose-cards/wildfire-eternal-cast
+choose choose-cards/wingbright-thief-grant
 choose choose-cards/winota-joiner-of-forces-human
 choose choose-cards/winter-cynical-opportunist-exile
 choose choose-cards/winter-cynical-opportunist-put
@@ -3019,6 +3027,7 @@ confirm confirm/s82-gap5-d116-petals-of-insight
 confirm confirm/s82-gap7-f111-choice-of-fortunes
 confirm confirm/s82-gap7-f186-sheoldreds-assimilator
 confirm confirm/s82-gap7-f188-hellion-discard-hand
+confirm confirm/s82-gap8-put-exiled-card-onto-battlefield
 confirm confirm/s82-mom-b12-guerrilla-exile
 confirm confirm/s82-old-b104-sweep-away
 confirm confirm/s82-old-b105-sanctum-of-calm-waters
@@ -3568,6 +3577,7 @@ option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
 option option-pick/forbidden-ritual-punisher
+option option-pick/framed-tap-or-untap
 option option-pick/galloping-lizrog-how-many
 option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
@@ -3877,6 +3887,7 @@ option option-pick/tomb-of-annihilation-veils-of-fear
 option option-pick/torment-of-hailfire-punisher
 option option-pick/torment-of-scarabs-answer
 option option-pick/torment-of-venom-pay-or-lose
+option option-pick/town-razer-tyrant-sacrifice-or-damage
 option option-pick/toymakers-trap-guesser
 option option-pick/tresserhorns-lord-returned-choice
 option option-pick/triarch-stalker-opponent
@@ -3921,6 +3932,7 @@ option option-pick/withercrown-sacrifice-or-lose-life
 option option-pick/words-of-war-kind
 option option-pick/words-of-war-player
 option option-pick/world-bottling-kit-set
+option option-pick/xantcha-keyword
 option option-pick/your-inescapable-doom-chosen
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
@@ -5731,6 +5743,7 @@ tail dire-strain-rampage/search
 tail distant-memories/offer
 tail distorting-lens/color-chosen
 tail divine-gambit/after-exile
+tail divine-purge/exiled
 tail dmu-b07/haste-then-sacrifice
 tail dominion-infiltration/haste-and-exile-copies
 tail dose-of-dawnglow/blight
@@ -5905,6 +5918,7 @@ tail f195/orchard-land-then-next-player
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
+tail fallaji-antiquarian/duplicate
 tail fang-rokus-companion/spirit
 tail fated-return/entered
 tail fear-of-change/exiled
@@ -5930,6 +5944,8 @@ tail first-responder/counters
 tail fishing-gear/after-exile
 tail fishing-gear/entered
 tail five-finger-discount/any-color
+tail flames-of-moradin/destroyed
+tail flames-of-moradin/duplicates
 tail flameshadow-conjuring/haste-and-exile-copy
 tail flameskull/after-exile
 tail flare-of-cultivation/basic-land-to-hand
@@ -6086,6 +6102,7 @@ tail incarnation-technique/milled
 tail incubate/next-round
 tail incubate/transform-all-incubators
 tail indoctrination-attendant/mite
+tail indris-the-hydrostatic-surge/conjured
 tail infernal-reckoning/gain-life
 tail infernal-vessel/demon
 tail inquisitorial-rosette/menace
@@ -6281,6 +6298,7 @@ tail mill-then/trystan-callous-cultivator
 tail mill-then/trystan-penitent-culler
 tail mimic-vat/return-others
 tail mindshrieker/boost-by-milled-mana-value
+tail mine-security/conjured
 tail minion-of-the-mighty/entered
 tail mirkwood-nurturer/counter
 tail mirror-mad-phantasm/shuffled-in-then-reveal
@@ -6800,6 +6818,7 @@ tail saheeli-the-suns-brilliance/haste-and-sacrifice-copy
 tail salt-road-skirmish/warriors-haste-and-sacrifice
 tail sandbox-black-market/cast-exiled
 tail sandbox-black-market/chaos-exiled
+tail sanguine-soothsayer/conjured
 tail sanwell-avenger-ace/after-exile
 tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
@@ -7079,6 +7098,7 @@ tail tashas-hideous-laughter/exile-step
 tail taster-of-wares/grant-cast-of-exiled-spell
 tail tatsumasa/the-dragon-is-created
 tail tavern-brawler/pump
+tail tawnos-endures/exiled
 tail tawnos-solemn-survivor/mill-two
 tail tazri-stalwart-survivor/after-mill
 tail tchaka/after-mill
@@ -7114,6 +7134,7 @@ tail then/abdel-adrian-exiled-one
 tail then/academic-probation-named
 tail then/acolyte-hybrid-controller-draws
 tail then/addle-color-chosen
+tail then/aesthetic-consultation-artist-chosen
 tail then/ajani-inspiring-leader-controller-gains
 tail then/ajanis-last-stand-avatar
 tail then/ancient-vendetta-named
@@ -7251,6 +7272,7 @@ tail then/face-down-piles-to-hand
 tail then/fact-or-fiction-take
 tail then/faiths-shield-fateful-hour-protection
 tail then/fandaniel-telophoroi-ascian-next-opponent
+tail then/fascist-art-director-artist-chosen
 tail then/fateful-tempest-past-then-present
 tail then/feral-encounter-bottom-then-permission
 tail then/fight-or-flight-chosen-pile
@@ -7263,6 +7285,7 @@ tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
 tail then/forbidden-ritual-punisher-sacrificed
 tail then/forbidden-ritual-sacrificed
+tail then/framed-artist-chosen
 tail then/frodo-adventurous-hobbit-draw
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
@@ -7290,6 +7313,7 @@ tail then/goblin-recruiter-order
 tail then/god-pharaohs-gift-copy
 tail then/god-pharaohs-gift-haste
 tail then/gorbag-sacrificed
+tail then/graphic-violence-artist-chosen
 tail then/grasp-of-fate-exiled-one
 tail then/grave-endeavor-drain
 tail then/grave-sifter-type-chosen
@@ -7327,6 +7351,7 @@ tail then/intrude-on-the-mind-take
 tail then/iron-man-titan-of-innovation-sacrificed
 tail then/izoni-center-of-the-web-draw-two-gain-two
 tail then/jaces-mindseeker-cast
+tail then/jaliras-show-destroyed
 tail then/jeskai-infiltrator-exiled
 tail then/jinx-delayed-draw
 tail then/kaito-dancing-shadow-bounced
@@ -7362,6 +7387,7 @@ tail then/lumbering-battlement-exiled-one
 tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
 tail then/make-yourself-useful-gain-life
+tail then/mana-flair-artist-chosen
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
@@ -7459,6 +7485,7 @@ tail then/patient-rebuilding-draw
 tail then/patriarchs-bidding-type-chosen
 tail then/perforating-artist-punisher-sacrificed
 tail then/perish-the-thought-shuffled
+tail then/persecute-artist-chosen
 tail then/persecute-color-chosen
 tail then/phenomenon-investigators-draw
 tail then/photon-mighty-marvel-color-chosen
@@ -7679,6 +7706,8 @@ tail then/sway-of-the-stars-shuffle-draw-life
 tail then/sylvan-library-next-card
 tail then/sylvia-tilly-joy-of-discovery-when-you-do
 tail then/synth-eradicator-ask
+tail then/tainted-monkey-milled
+tail then/tainted-monkey-word-chosen
 tail then/tamiyo-collector-named
 tail then/tamiyo-compleated-sage-copy
 tail then/teferi-temporal-pilgrim-shuffle-nonland
@@ -7753,6 +7782,7 @@ tail then/witchs-vengeance-type-chosen
 tail then/woodland-guidance-clashed
 tail then/worldpurge-after-the-bounce
 tail then/worldpurge-shuffle
+tail then/xantcha-name-chosen
 tail then/xenagos-the-reveler-exiled
 tail then/young-necromancer-when-you-do
 tail then/zaffai-after-scry
@@ -7876,6 +7906,7 @@ tail winota/entered-indestructible
 tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
+tail word/noted-as-enters
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wormhole-warp/reveal
