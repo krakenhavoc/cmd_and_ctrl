@@ -81,6 +81,16 @@ type ZoneEntryOptions struct {
 	// four counts for a CR 506.3c entry.
 	Attacking uuid.UUID
 
+	// Blocking is the putting effect's own "onto the battlefield
+	// BLOCKING <that creature>" clause (CR 509.4, S10-08): Reverse
+	// Ninja's Ustujnin. It names the attacking creature the permanent
+	// blocks; the zero value enters blocking nothing. Seeded onto the
+	// replacement event exactly as Attacking is (EntersBlocking), and
+	// stamped by stampEntryBlockerLocked, the door a token created
+	// blocking already takes: never declared as a blocker, so it fires
+	// no "whenever ~ blocks" trigger (CR 509.4).
+	Blocking uuid.UUID
+
 	// FaceDown enters the permanent FACE DOWN in this state (CR 708,
 	// ADR 0069) — FaceDownManifested for manifest, and later
 	// FaceDownCloaked for cloak. The zero value is an ordinary face-up

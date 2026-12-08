@@ -61,14 +61,19 @@ export function payToCancelButtons(
   return rows.map((row) => {
     const when = STEP_WORDS[row.at] ?? "that step";
     const what = row.source_name ? `${row.cost} (${row.source_name})` : row.cost;
-    const unless = `${row.label}, at the beginning of ${when}, unless you pay ${row.cost} before then`;
+    const unless = row.next_turn_only
+      ? `${row.label}, at the beginning of your next end step, unless you pay ${row.cost} during your next turn`
+      : `${row.label}, at the beginning of ${when}, unless you pay ${row.cost} before then`;
     const move = payToCancelMove(view, viewerID, row.id);
+    const greyed = row.next_turn_only
+      ? "Pay it during your next turn, when you have priority and the mana"
+      : "Pay it when you have priority and the mana";
     return {
       id: row.id,
       text: `Pay ${row.cost}`,
       what,
       enabled: move !== null,
-      title: move ? unless : `${unless}. Pay it when you have priority and the mana`,
+      title: move ? unless : `${unless}. ${greyed}`,
       params: move ? (move.params ?? null) : null,
     };
   });

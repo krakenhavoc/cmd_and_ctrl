@@ -538,6 +538,9 @@ func (g *Game) landEntryLocked(ev *ReplacementEvent) (l entryLanding, ok bool, e
 	// card that reaches this door. Before phase 3's EventETB, so an
 	// entering attacker's own ETB trigger finds it attacking.
 	g.stampEntryAttackerLocked(entered, ev.EntersAttacking)
+	// S10-08 (CR 509.4): put onto the battlefield blocking, never
+	// declared, read off the settled event for the same reason.
+	g.stampEntryBlockerLocked(entered, ev.EntersBlocking)
 	if ev.FaceDown != FaceDownNone {
 		// CR 708.5, ADR 0082 decision 3: a FACE-DOWN entry — a
 		// manifest, or a spell cast face down — lands as a CR 708.2

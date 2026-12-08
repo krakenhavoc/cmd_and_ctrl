@@ -809,6 +809,7 @@ body subira-tulzidi-caravanner/draw
 body summon-kujata/fire-damage
 body sunburst/that-spell-gains
 body sunfire-torch/damage
+body super-haste/debt
 body superior-spider-man/exile-that-card
 body suspend/free-cast
 body suspend/tick
@@ -3888,6 +3889,7 @@ option option-pick/steam-augury-chooser
 option option-pick/steel-seraph-keyword
 option option-pick/step-between-worlds-shuffle
 option option-pick/strefan-maurer-progenitor-attacks
+option option-pick/super-haste-attacks
 option option-pick/surrender-your-thoughts-answer
 option option-pick/swiftspears-teachings-keyword
 option option-pick/swine-rebellion-put
@@ -4500,6 +4502,7 @@ payunless pay-unless/steamflogger-service-rep-assemble
 payunless pay-unless/string-of-disappearances-copy
 payunless pay-unless/subway-train-basic-land
 payunless pay-unless/sunstreak-phoenix-return
+payunless pay-unless/super-haste-debt
 payunless pay-unless/sylvia-tilly-joy-of-discovery-exile
 payunless pay-unless/symmetry-matrix-draw
 payunless pay-unless/t-45-power-armor-untap-and-counter

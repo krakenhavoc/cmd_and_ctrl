@@ -529,6 +529,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"entryRefused":              repFieldCarried,
 	"EntersUnlocked":            repFieldCarried,
 	"EntersAttacking":           repFieldCarried,
+	"EntersBlocking":            repFieldCarried,
 	"FaceDown":                  repFieldCarried,
 	"FaceDownListed":            repFieldCarried,
 	"EntersAsCopyOf":            repFieldCarried,
@@ -884,6 +885,7 @@ type replacementEventSnapshot struct {
 	EntryRefused              bool                `json:"entryRefused,omitempty"`
 	EntersUnlocked            DoorMask            `json:"entersUnlocked,omitempty"`
 	EntersAttacking           *uuid.UUID          `json:"entersAttacking,omitempty"`
+	EntersBlocking            *uuid.UUID          `json:"entersBlocking,omitempty"`
 	FaceDown                  FaceDownKind        `json:"faceDown,omitempty"`
 	FaceDownListed            *FaceDownListing    `json:"faceDownListed,omitempty"`
 	EntersAsCopyOf            *PrintedValues      `json:"entersAsCopyOf,omitempty"`
@@ -1413,6 +1415,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntryRefused:              ev.entryRefused,
 		EntersUnlocked:            ev.EntersUnlocked,
 		EntersAttacking:           uuidPtrOrNil(ev.EntersAttacking),
+		EntersBlocking:            uuidPtrOrNil(ev.EntersBlocking),
 		FaceDown:                  ev.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
@@ -1614,6 +1617,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		entryRefused:              s.EntryRefused,
 		EntersUnlocked:            s.EntersUnlocked,
 		EntersAttacking:           uuidOrNil(s.EntersAttacking),
+		EntersBlocking:            uuidOrNil(s.EntersBlocking),
 		FaceDown:                  s.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),

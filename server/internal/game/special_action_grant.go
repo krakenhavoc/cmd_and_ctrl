@@ -89,6 +89,12 @@ type SpecialActionGrant struct {
 	// and Zone ZoneHand. A card that prints suspend keeps its own offer
 	// beside this one.
 	SuspendAtManaValue bool
+
+	// MinSpeed is the speed (CR 702.179) the grant's controller must have
+	// for it to apply: Need for Speed's "speed 4 and higher and super
+	// haste" (S10-08). Read only by the super haste hand grant
+	// (handSuperHasteGrantOffersLocked); zero is no condition.
+	MinSpeed int
 }
 
 // CatalogSpecialActionGrants is the catalog hook for
@@ -103,7 +109,8 @@ var CatalogSpecialActionGrants func(oracleID string) []SpecialActionGrant
 func SpecialActionGrantBuilt(kind SpecialActionKind, zone ZoneKind) bool {
 	return kind == SpecialActionPlot && zone == ZoneLibrary ||
 		kind == SpecialActionForetell && zone == ZoneHand ||
-		kind == SpecialActionSuspend && zone == ZoneHand
+		kind == SpecialActionSuspend && zone == ZoneHand ||
+		kind == SpecialActionSuperHaste && zone == ZoneHand
 }
 
 // specialActionGrantsLocked is every grant made by a permanent `actor`
@@ -204,6 +211,8 @@ func (g *Game) SpecialActionsOfferedLocked(actor uuid.UUID, card Card, zone Zone
 	// S8-25: the declarations of a cast as another card (cast_as.go).
 	out = append(out, g.castAsOffersLocked(actor, card, zone)...)
 	out = append(out, g.handSuspendGrantOffersLocked(actor, card, zone)...)
+	// S10-08: Need for Speed's super haste on the creature cards in hand.
+	out = append(out, g.handSuperHasteGrantOffersLocked(actor, card, zone, own)...)
 	top, ok := grantedZoneCard(g.playerByIDLocked(actor), zone)
 	if !ok || top.InstanceID != card.InstanceID {
 		return out
