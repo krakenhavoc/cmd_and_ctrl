@@ -95,26 +95,34 @@ func circusOfTheSunOffer(g *game.Game, item *game.StackItem) error {
 	return nil
 }
 
-// circusOfTheSunReturned returns each chosen creature to its owner's hand and,
-// for each that got there, draws cards equal to the power it had as it left.
-// An on-disk key: never renamed, never reused.
+// circusOfTheSunReturned returns the chosen creatures to their owners' hands
+// as one move. An on-disk key: never renamed, never reused.
 var circusOfTheSunReturned = effects.AskedPick("choose-cards/circus-of-the-sun-return", func(ctx *effects.Context, r game.CardsChosen) error {
+	var ids []uuid.UUID
 	for _, id := range r.Picked {
-		c, ok := ctx.Game.LookupCardForEffect(id)
-		if !ok || !ctx.Game.Battlefield.Contains(id) {
-			continue
-		}
-		power, owner := c.CurrentPower(), c.Owner
-		if err := (effects.BounceToHand{Target: id}).Apply(ctx); err != nil {
-			return err
-		}
-		p := ctx.Game.PlayerByIDForEffect(owner)
-		if p == nil || !p.Hand.Contains(id) || power <= 0 {
-			continue
-		}
-		if err := (effects.DrawCards{N: power}).Apply(ctx); err != nil {
-			return err
+		if ctx.Game.Battlefield.Contains(id) {
+			ids = append(ids, id)
 		}
 	}
-	return nil
+	if len(ids) == 0 {
+		return nil
+	}
+	return ctx.Game.BounceCardsToHandKeyedForEffect(ids, ctx.ItemTail(circusOfTheSunDraw))
+})
+
+// circusOfTheSunDraw is "if you do, draw cards equal to its power", for each
+// creature that reached a hand (o.IDs: not one a replacement sent elsewhere),
+// its power as it last existed on the battlefield (CR 608.2h). An on-disk
+// key: never renamed, never reused.
+var circusOfTheSunDraw = effects.CardTail("then/circus-of-the-sun-draw", func(ctx *effects.Context, o game.TailOutcome) error {
+	n := 0
+	for _, id := range o.IDs {
+		if info, ok := ctx.Game.LastKnownPermanentForEffect(id); ok && info.Power > 0 {
+			n += info.Power
+		}
+	}
+	if n == 0 {
+		return nil
+	}
+	return effects.DrawCards{N: n}.Apply(ctx)
 })

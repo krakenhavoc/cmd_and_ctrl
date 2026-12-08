@@ -62,6 +62,7 @@ func init() {
 			Cost:        effects.ManaAbilityCost{SacrificeOther: effects.SacrificeN(3, "three Foods", effects.HasSubtype("Food")).SacrificeOther},
 			Produced:    "{W}{U}{B}{R}{G}",
 			OncePerTurn: true,
+			Answers:     game.AnswerValue, // ADR 0142: mana answers nothing
 			Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 				return effects.IsYourTurn(g, controller)
 			},
