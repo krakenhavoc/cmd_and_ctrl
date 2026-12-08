@@ -25,14 +25,14 @@ import (
 //   - trample_to_player is the share dealt to the DEFENDING PLAYER
 //     (DamageAssignmentFrame.DefendingPlayer). When the attacker attacks a
 //     planeswalker or a battle that share is the ability's, dealt to the
-//     player, never to the permanent (CR 506.2, 506.3: the defending player
+//     player, never to the permanent (CR 508.5, 310.9d: the defending player
 //     is that permanent's controller or protector).
 //   - So that the damage it would assign anyway can still reach an attacked
 //     planeswalker or battle, that permanent is listed last in BlockerIDs
 //     (UsualTarget) when the attacker is unblocked or has trample. Damage
 //     on it is the ordinary assignment: all of the power for an unblocked
 //     attacker, or, for a blocked trampler, lethal damage on every live
-//     blocker and the rest on it (CR 702.19b-c), with nothing on the
+//     blocker and the rest on it (CR 702.19b, 702.19d), with nothing on the
 //     defending player or another creature.
 //
 // A blocked attacker with no blocker left assigns no combat damage unless
@@ -142,7 +142,7 @@ func (g *Game) amongDefenderAnswerOKLocked(frame *DamageAssignmentFrame, ordered
 	}
 	// UsualTarget is listed only for an unblocked attacker or a trampler,
 	// so a trampler whose blockers have all left puts all of it there (CR
-	// 702.19e) and an unblocked one has no blocker to owe anything.
+	// 702.19d) and an unblocked one has no blocker to owe anything.
 	live := g.liveBlockersOfLocked(frame.AttackerID, frame.BlockerIDs)
 	for _, e := range ordered {
 		if e.BlockerID == frame.UsualTarget || e.Amount == 0 {

@@ -244,6 +244,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
   - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
+  - [Combat one-offs (S10-19, #6479)](#combat-one-offs-s10-19-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -19450,3 +19451,19 @@ else is needed for that sentence.
 - **"Your opponents can't remove poison counters"** is
   `OpponentsCantRemovePoisonCounters: true` (`game/poison_removal_gate.go`;
   Quest Compleated Beast).
+
+### Combat one-offs (S10-19, #6479)
+
+- **"You may assign this creature's combat damage divided as you choose
+  among defending player and/or any number of creatures they control"** is
+  `DividesAmongDefender: true` on the Spec (`game/divide_among_defender.go`;
+  Butcher Orgg). In the combat damage step its controller gets a
+  `damage_assignment` prompt with `among_defender` set: every creature the
+  defending player controls, its blockers first, and the player's share,
+  which always goes to the defending player. Any split that adds up is
+  accepted, with no lethal damage owed. When it attacks a planeswalker or
+  battle and is unblocked or has trample, that permanent is listed last
+  (`usual_target_card_id`) as the ordinary assignment, refused beside
+  damage to the player. Banding and Defensive Formation, which take the
+  assignment away from its controller, win; nothing is asked when the
+  ability changes nothing.
