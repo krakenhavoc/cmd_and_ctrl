@@ -138,6 +138,9 @@ type EmpowerJace struct {
 type EmpowerThen struct {
 	pick PermanentsThen
 	then func(ctx *Context) error
+	// instead is the "you may instead put that many loyalty counters on a
+	// Jace you control" question (EmpowerJaceInstead), with this rest.
+	instead PermanentsThen
 }
 
 // RegisterEmpowerThen registers the rest of an Empower Jace under key
@@ -160,6 +163,23 @@ func RegisterEmpowerThen(key string, then func(ctx *Context) error) EmpowerThen 
 		},
 	})
 	rest := EmpowerThen{pick: pick, then: then}
+	// Remnants of Beleren's "you may instead": the same rest, asked first
+	// whether the counters go on a Jace you control in place of the
+	// action. An on-disk key, derived from the rest's own.
+	rest.instead = RegisterPermanentsPick(key+"-instead", PermanentsDef{
+		ThenRun: func(ctx *Context, picked game.PromptedPicks, r game.RunDone) error {
+			n := 0
+			if len(r.Nums) > 0 {
+				n = r.Nums[0]
+			}
+			own := empowerThens[key]
+			if chosen := picked.Cards(); len(chosen) > 0 {
+				return empowerPutOn(ctx.Game, ctx.Item, ctx.Controller(), chosen[0], n, own)
+			}
+			// Declined: Empower Jace as printed.
+			return empowerJaceAsPrinted(ctx, n, own)
+		},
+	})
 	empowerThens[key] = rest
 	return rest
 }
@@ -170,7 +190,11 @@ func RegisterEmpowerThen(key string, then func(ctx *Context) error) EmpowerThen 
 var empowerThens = map[string]EmpowerThen{}
 
 // empowerNoThen is Empower Jace with nothing after it.
-var empowerNoThen = RegisterEmpowerThen("prompt-run/empower-jace-choose", nil)
+var empowerNoThen = RegisterEmpowerThen(empowerNoThenKey, nil)
+
+// empowerNoThenKey is empowerNoThen's key, which a tail looks up by name
+// (a direct reference would be an initialisation cycle).
+const empowerNoThenKey = "prompt-run/empower-jace-choose"
 
 // empowerPutOn puts n loyalty counters on the chosen Jace, then finishes.
 //
@@ -202,11 +226,31 @@ func (e EmpowerJace) Apply(ctx *Context) error {
 	if n < 0 {
 		n = 0
 	}
-	item := ctx.Item
 	rest := e.Then
 	if !rest.pick.Run.Valid() {
 		rest = empowerNoThen
 	}
+	if EmpowerJaceInsteadOffered(ctx.Game, player) {
+		// CR 614.1a: "If you would empower Jace, you may instead ...".
+		// The controller of the replacement is the player who would
+		// empower, so they are asked; choosing no Jace declines it.
+		return ChoosePermanents{
+			Player:   player,
+			Question: fmt.Sprintf("Empower Jace %d — you may instead put %d loyalty counters on a Jace you control (choose none to empower Jace)", n, n),
+			Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
+				return JacesControlledBy(g, of), 0, 1
+			},
+			Keyed: rest.instead,
+			Nums:  []int{n},
+		}.Apply(ctx)
+	}
+	return empowerJaceAsPrinted(ctx, n, rest)
+}
+
+// empowerJaceAsPrinted is CR 701.71a itself, for n counters, then rest.
+func empowerJaceAsPrinted(ctx *Context, n int, rest EmpowerThen) error {
+	player := ctx.Controller()
+	item := ctx.Item
 	if len(JaceTokensControlledBy(ctx.Game, player)) > 0 {
 		return empowerJacePlaceCounters(ctx.Game, item, player, n, rest)
 	}
@@ -233,7 +277,7 @@ func (e EmpowerJace) Apply(ctx *Context) error {
 var empowerJacePlace = CardTail("empower-jace/place-counters", func(ctx *Context, o game.TailOutcome) error {
 	rest, ok := empowerThens[o.Tail.Word]
 	if !ok {
-		rest = empowerNoThen
+		rest = empowerThens[empowerNoThenKey]
 	}
 	return empowerJacePlaceCounters(ctx.Game, ctx.Item, o.Tail.Player, o.Tail.N, rest)
 })
@@ -292,4 +336,48 @@ func JaceLoyaltyAmong(g *game.Game, player uuid.UUID) int {
 		}
 	}
 	return total
+}
+
+// empowerJaceInsteadSources are the oracle IDs of the permanents whose
+// text is "If you would empower Jace, you may instead put that many
+// loyalty counters on a Jace you control." (Remnants of Beleren).
+// Written only by RegisterEmpowerJaceInstead, from a card's init.
+var empowerJaceInsteadSources = map[string]bool{}
+
+// RegisterEmpowerJaceInstead marks the card with this oracle ID as having
+// "If you would empower Jace, you may instead put that many loyalty
+// counters on a Jace you control." It is a replacement effect (CR 614.1a)
+// that applies while the permanent is on the battlefield: Empower Jace
+// asks its controller first, through the rest's own keyed pick.
+func RegisterEmpowerJaceInstead(oracleID string) { empowerJaceInsteadSources[oracleID] = true }
+
+// EmpowerJaceInsteadOffered reports whether player, about to empower
+// Jace, controls a permanent with that replacement (not a face-down one,
+// CR 708.2a, nor one that has lost its abilities) and a Jace to put the
+// counters on. With no Jace the replacement would place nothing, so it is
+// not offered. Caller must hold g.mu.
+func EmpowerJaceInsteadOffered(g *game.Game, player uuid.UUID) bool {
+	if len(empowerJaceInsteadSources) == 0 || len(JacesControlledBy(g, player)) == 0 {
+		return false
+	}
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.Controller == player && empowerJaceInsteadSources[game.CatalogKey(c)] && !c.HasLostAllAbilities() {
+			return true
+		}
+	}
+	return false
+}
+
+// JacesControlledBy lists every permanent with the Jace subtype player
+// controls, token or card ("a Jace you control"), in battlefield order.
+// Caller must hold g.mu.
+func JacesControlledBy(g *game.Game, player uuid.UUID) []uuid.UUID {
+	g.RecomputeLayersIfStaleLocked()
+	var out []uuid.UUID
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == player && c.HasSubtype(JaceTokenSubtype) {
+			out = append(out, c.InstanceID)
+		}
+	}
+	return out
 }
