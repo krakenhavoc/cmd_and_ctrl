@@ -1409,12 +1409,19 @@ granting card registers. Where each kind of gained ability works:
 - **Entry replacements** ("enters tapped") and permanent replacements ("if
   this permanent would die, exile it instead"): `Replacements`.
 - **A triggered mana ability**: `AbilityGrant.ManaTriggers`.
+- **"When this card leaves your graveyard, …"** (Oglor, Devoted Assistant,
+  S82 GAP10): a `Zone: game.ZoneGraveyard` bundle whose row is wrapped in
+  `effects.InGraveyard`, watches `effects.LeftGraveyardEvents`, matches the
+  event naming the card itself, and sets
+  `TriggeredAbility.LeavesGraveyardLookBack`. It looks back in time
+  (CR 603.10a): `game/left_graveyard_look_back.go` asks it of the card
+  wherever it went (the battlefield, a hand, a library, exile, the stack),
+  and no zone walk fires it.
 
 Not modelled yet: a damage replacement on a spell ("If this spell would deal
-noncombat damage …", gathered from the stack), a look-back "when this card
-leaves your graveyard", a granted mutate (its target is re-read from the
-printed offers at resolution), and an alternative cost for an activated
-ability ("{0} rather than pay the unearth cost").
+noncombat damage …", gathered from the stack), a granted mutate (its target is
+re-read from the printed offers at resolution), and an alternative cost for an
+activated ability ("{0} rather than pay the unearth cost").
 
 ### Facts of a card's oracle text (S8-12, #6479)
 
