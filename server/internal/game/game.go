@@ -1894,6 +1894,11 @@ func (g *Game) beginPregameLocked() {
 		if p.Archenemy {
 			base = ArchenemyStartingLife
 		}
+		// S10-20: a commander's "your starting life total is N" (The
+		// Zonian Brawler) replaces the table's total.
+		if n, _ := g.commanderRuleNumbersLocked(p); n > 0 && !p.Archenemy {
+			base = n
+		}
 		// S7-21: a rank that sets the starting life ("You start at 50
 		// life") replaces the base, and a vanguard's modifier still
 		// applies on top of it.

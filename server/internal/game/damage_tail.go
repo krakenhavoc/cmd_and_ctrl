@@ -152,6 +152,12 @@ type damageTail struct {
 	// as lethal when ASSIGNING combat damage.)
 	deathtouch bool
 
+	// lethal is set by applyDamageToPermanentLocked when the damage it
+	// marks on a creature is lethal damage (CR 120.6) and copied onto
+	// Event.Lethal by emitDealDamageLocked. Transient: written and read
+	// in one call chain, after any pause has settled (S10-20, #6479).
+	lethal bool
+
 	// lifelinkTo is the player CR 702.15b credits with life equal to
 	// the damage dealt — the source's controller. uuid.Nil means the
 	// source has no lifelink, or is not a permanent at all (a spell,
@@ -1118,6 +1124,8 @@ func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLife
 	if ev.DamageAmount > 0 {
 		g.markDealtDamageLocked(ev.DamageSource)
 	}
+	lethal := t.lethal
+	t.lethal = false
 	g.EmitEvent(Event{
 		Kind:              EventDealDamage,
 		Actor:             t.actor,
@@ -1126,6 +1134,8 @@ func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLife
 		Amount:            ev.DamageAmount,
 		DamageNotLifeLoss: notLifeLoss,
 		ExcessDamage:      excess,
+		Lethal:            lethal,
+		DamageCause:       g.damageCauseLocked(ev, t),
 		DamageInstance:    ev.DamageInstance,
 		Combat:            t.combat,
 		CombatStep:        t.combatStep,

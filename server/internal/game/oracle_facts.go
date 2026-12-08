@@ -53,6 +53,13 @@ type OracleFacts struct {
 	// CapitalLetters is how many capital letters the rules text has,
 	// reminder text and mana symbols ({T}, {W}) left out.
 	CapitalLetters int
+	// Fights: the rules text tells creatures to fight (CR 701.14a).
+	// Reminder text is no instruction and is left out (S10-20, #6479).
+	Fights bool
+	// Bites: the rules text tells a creature to deal damage equal to its
+	// power to something ("bite", The Zonian Brawler's reminder text).
+	// Reminder text is left out (S10-20, #6479).
+	Bites bool
 }
 
 // OracleFactsSource is the card database's oracle-text reader. Installed by
@@ -165,6 +172,11 @@ var (
 	// rollDieRE is an instruction to roll a die: "roll a d20", "roll two
 	// six-sided dice", "roll the planar die", "roll to visit your
 	// Attractions" (CR 702.159a), within one sentence.
+	// fightRE is an instruction to fight: "fights", "fight each other".
+	fightRE = regexp.MustCompile(`(?i)\bfights?\b`)
+	// biteRE is "deals damage equal to its power to …" and the older
+	// "deals damage to … equal to its power".
+	biteRE = regexp.MustCompile(`(?i)\bdeals? damage equal to (?:its|their) power to\b|\bdeals? damage to [^.]*?\bequal to (?:its|their) power\b`)
 	rollDieRE = regexp.MustCompile(`(?i)\brolls?\b[^.]*?(\bdi(?:e|ce)\b|\bd\d+\b)|\broll to visit\b`)
 )
 
@@ -254,6 +266,8 @@ func OracleFactsFromText(names []string, text string, keywords []string, onlyInT
 	slices.Sort(f.Keywords)
 	f.MakesToken = createTokenRE.MatchString(text)
 	f.RollsDie = rollDieRE.MatchString(rules)
+	f.Fights = fightRE.MatchString(rules)
+	f.Bites = biteRE.MatchString(rules)
 	depth := 0
 	for _, r := range rules {
 		switch {
@@ -278,6 +292,8 @@ func MergeOracleFacts(parts ...OracleFacts) OracleFacts {
 		out.Keywords = append(out.Keywords, p.Keywords...)
 		out.MakesToken = out.MakesToken || p.MakesToken
 		out.RollsDie = out.RollsDie || p.RollsDie
+		out.Fights = out.Fights || p.Fights
+		out.Bites = out.Bites || p.Bites
 		out.CapitalLetters += p.CapitalLetters
 	}
 	slices.Sort(out.CounterKinds)

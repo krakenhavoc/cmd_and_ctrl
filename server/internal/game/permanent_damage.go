@@ -113,6 +113,8 @@ func (g *Game) applyDamageToPermanentLocked(cardID, sourceID uuid.UUID, amount i
 	// #5663: whether this is excess damage (CR 120.10) is read off the
 	// permanent as the damage finds it, before anything is marked.
 	excess = g.recordExcessDamageLocked(c, amount, t.deathtouch)
+	// S10-20: and whether it is lethal damage (CR 120.6), read the same way.
+	t.lethal = isCreature && creatureDamageIsLethal(c, amount, t.deathtouch)
 
 	if isCreature {
 		// CR 120.3d / 120.3e: counters or marked damage, never both.
