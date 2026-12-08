@@ -30,9 +30,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "{T}: Empower Jace 1.",
-				Cost:   effects.TapCost(),
-				Effect: effects.Do(effects.EmpowerJace{N: 1}),
+				Label:   "{T}: Empower Jace 1.",
+				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Cost:    effects.TapCost(),
+				Effect:  effects.Do(effects.EmpowerJace{N: 1}),
 			},
 			{
 				Label:   "{1}{U}, {T}: Draft a card from the Beleren Spellbook.",
