@@ -37,6 +37,11 @@ func (g *Game) spellSetColorsLocked(c *Card) ([]string, bool) {
 		colors []string
 		ts     int64
 		found  bool
+		// S8-32 (Wickerwing Effigy): "it becomes a black Bird in addition
+		// to its other colors": addColors records pinned to the spell,
+		// applied after a set with an earlier timestamp and dropped by a
+		// later one (CR 613.7).
+		adds []timedColors
 	)
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
@@ -44,13 +49,40 @@ func (g *Game) spellSetColorsLocked(c *Card) ([]string, bool) {
 			continue
 		}
 		for _, m := range e.Mods {
-			if m.Kind != ModSetColors || (found && e.Timestamp < ts) {
-				continue
+			switch m.Kind {
+			case ModAddColors:
+				adds = append(adds, timedColors{ts: e.Timestamp, colors: m.Colors})
+			case ModSetColors:
+				if found && e.Timestamp < ts {
+					continue
+				}
+				colors, ts, found = copyStrings(m.Colors), e.Timestamp, true
 			}
-			colors, ts, found = copyStrings(m.Colors), e.Timestamp, true
 		}
 	}
-	return colors, found
+	if len(adds) == 0 {
+		return colors, found
+	}
+	if !found {
+		colors = copyStrings(effectiveOf(c).Colors)
+	}
+	for _, a := range adds {
+		if found && a.ts < ts {
+			continue
+		}
+		for _, col := range a.colors {
+			if !typeListHas(colors, col) {
+				colors = append(colors, col)
+			}
+		}
+	}
+	return colors, true
+}
+
+// timedColors is one addColors record's colours and timestamp.
+type timedColors struct {
+	ts     int64
+	colors []string
 }
 
 // SetSpellColorsForEffect makes the spell `spellID` on the stack the

@@ -627,6 +627,9 @@ func (q PermanentQuery) matchesCharacteristic(ch *Characteristic) bool {
 	if len(q.Names) > 0 && !fold(q.Names)(ch.Name) {
 		return false
 	}
+	if q.Artist != "" && (ch.SourcePrinted == nil || !ArtistCredited(ch.SourcePrinted.Artist, q.Artist)) {
+		return false
+	}
 	return true
 }
 

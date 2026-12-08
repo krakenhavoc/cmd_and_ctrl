@@ -37,6 +37,16 @@ import (
 // (CR 613.6, ContinuesAfterRemoval).
 //
 // No simplification.
+// The equipped creature's name and creature type are the last chosen
+// ones, and stay so after the Paper is unattached (ContinuesAfterRemoval).
+var chosenNameStatic, chosenTypeStatic = func() (game.StaticAbility, game.StaticAbility) {
+	n := effects.HasTheChosenNameStatic("Equipped creature's name is the last chosen name.", effects.AttachedToSource)
+	n.ContinuesAfterRemoval = true
+	ty := effects.IsTheChosenCreatureTypeStatic("Equipped creature's creature type is the last chosen creature type.", effects.AttachedToSource)
+	ty.ContinuesAfterRemoval = true
+	return n, ty
+}()
+
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "110b601c-bf38-4985-8de6-fcb477f543a8",
@@ -45,33 +55,8 @@ func init() {
 		AsAttached:   psychicPaperChoose,
 		Static: []game.StaticAbility{
 			effects.RestrictAttached(game.CantBeBlocked),
-			{
-				Label:                 "Equipped creature's name is the last chosen name.",
-				Layer:                 game.Layer3Text,
-				ContinuesAfterRemoval: true,
-				AppliesTo:             effects.AttachedToSource,
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-					if source == nil || source.ChosenName == "" {
-						return
-					}
-					// CR 612.8: only the specified name, so no other name
-					// it was given in an earlier timestamp either.
-					c.Name = source.ChosenName
-					c.AllNonlegendaryCreatureNames = false
-				},
-			},
-			{
-				Label:                 "Equipped creature's creature type is the last chosen creature type.",
-				Layer:                 game.Layer4Type,
-				ContinuesAfterRemoval: true,
-				AppliesTo:             effects.AttachedToSource,
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-					if source == nil || source.NamedTribe == "" {
-						return
-					}
-					c.SetCreatureTypes([]string{source.NamedTribe})
-				},
-			},
+			chosenNameStatic,
+			chosenTypeStatic,
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WardAttached(effects.WardMana("{1}"), "Psychic Paper — ward {1}"),

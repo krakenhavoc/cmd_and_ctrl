@@ -373,7 +373,20 @@ func removeStrings(a, b []string) []string {
 // to go through the fold (applyPerpetualOffBattlefield) and not the type line.
 func perpetualChangesTypes(c *Card) bool {
 	for i := range c.Perpetual {
-		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModRemoveTypes || k == ModAddSubtypes {
+		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModRemoveTypes || k == ModAddSubtypes || k == ModSetCreatureTypes {
+			return true
+		}
+	}
+	return false
+}
+
+// perpetualSetsCreatureTypes reports whether c carries a perpetual "becomes a
+// <creature type>" that replaces its creature types (S8-02: Veko, Death's
+// Doorkeeper), so a creature type read off the battlefield is the fold's
+// answer alone.
+func perpetualSetsCreatureTypes(c *Card) bool {
+	for i := range c.Perpetual {
+		if c.Perpetual[i].Mod.Kind == ModSetCreatureTypes {
 			return true
 		}
 	}

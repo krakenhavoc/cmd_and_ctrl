@@ -128,7 +128,13 @@
     payAmountStart,
   } from "../../payEnergy";
   import { L } from "../../labels";
-  import { searchCreatureNames, searchOutsideCards, type DevCardResult } from "../../api";
+  import {
+    searchCreatureNames,
+    searchOutsideCards,
+    searchWordOptions,
+    type DevCardResult,
+  } from "../../api";
+  import { WORD_MIN_QUERY, wordProblem, wordRule } from "../../wordPrompt";
   import {
     CREATURE_NAME_MIN_QUERY,
     creatureNameAnswer,
@@ -980,6 +986,79 @@
     if (e.key !== "Enter") return;
     e.preventDefault();
     pickCardName(typedCardName);
+  }
+
+  // S8-35 choose_word branch (#6479) — "choose an artist" (Drawn
+  // Together, Aesthetic Consultation) and "choose a word" (Meddling
+  // Kids, Tainted Monkey). An artist is a closed vocabulary the server
+  // checks, so that picker works like the creature-name one: suggestions,
+  // a debounced search, and only listed names are sent. A word is free
+  // letters within the card's bounds, checked here before it is sent.
+  const isWordPick = $derived(active?.kind === "choose_word");
+  const isArtistPick = $derived(isWordPick && active?.word_vocabulary === "artist");
+  let wordTyped = $state("");
+  let artistResults = $state<string[]>([]);
+  let lastWordID: string | null = null;
+  $effect(() => {
+    const id = isWordPick ? (active?.id ?? null) : null;
+    if (id !== lastWordID) {
+      lastWordID = id;
+      wordTyped = "";
+      artistResults = [];
+    }
+  });
+  const artistRows = $derived(
+    isArtistPick ? creatureNameRows(active?.word_options ?? [], artistResults, wordTyped) : [],
+  );
+  const wordIssue = $derived(
+    isWordPick && !isArtistPick
+      ? wordProblem(wordTyped, active?.word_min, active?.word_max, active?.word_exclude ?? [])
+      : undefined,
+  );
+  // What Enter and the dock's button send: the listed artist the typing
+  // spells (or the only one listed), or the typed word once it passes.
+  const typedWord = $derived(
+    isArtistPick
+      ? (creatureNameAnswer(wordTyped, artistRows) ?? "")
+      : wordIssue === undefined
+        ? wordTyped.trim()
+        : "",
+  );
+  let artistTimer: ReturnType<typeof setTimeout> | null = null;
+  let artistInflight: AbortController | null = null;
+  $effect(() => {
+    const q = wordTyped.trim();
+    const choiceID = isArtistPick ? (active?.id ?? "") : "";
+    if (artistTimer) clearTimeout(artistTimer);
+    if (!choiceID || q.length < WORD_MIN_QUERY) {
+      artistResults = [];
+      return;
+    }
+    const gameID = snap.id;
+    artistTimer = setTimeout(() => {
+      artistInflight?.abort();
+      const ctrl = new AbortController();
+      artistInflight = ctrl;
+      searchWordOptions(gameID, choiceID, q, ctrl.signal).then((options) => {
+        if (!ctrl.signal.aborted) artistResults = options;
+      });
+    }, 200);
+    return () => {
+      if (artistTimer) clearTimeout(artistTimer);
+    };
+  });
+
+  function pickWord(word: string): void {
+    const trimmed = word.trim();
+    if (!active || !viewerID || !trimmed) return;
+    wordTyped = "";
+    answer({ word: trimmed });
+  }
+
+  function onWordKey(e: KeyboardEvent): void {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    pickWord(typedWord);
   }
 
   // ADR 0198 outside_collection branch — "a card you own from outside
@@ -2221,6 +2300,20 @@
         secondary: [],
       };
     }
+    if (isWordPick) {
+      const typed = typedWord;
+      return {
+        label: c.reason || (isArtistPick ? "Choose an artist" : "Choose a word"),
+        src: isArtistPick
+          ? "choose an artist"
+          : `choose a word · ${wordRule(c.word_min, c.word_max)}`,
+        width: 560,
+        primary: confirmAction(`Choose “${typed || "…"}”`, () => pickWord(typed), {
+          disabled: typed === "",
+        }),
+        secondary: [],
+      };
+    }
     if (isOptionPick) {
       return {
         label: c.reason || "Choose one",
@@ -3045,6 +3138,54 @@
           <p class="prompt-hint">No visible card matches — press Enter to name it anyway.</p>
         {/each}
       </div>
+    {:else if isArtistPick}
+      <p class="prompt-hint">
+        Choose an artist. The suggestions are the artists of the cards everyone can currently see;
+        type to search every artist credited on a card.
+      </p>
+      <input
+        class="type-filter"
+        type="text"
+        data-sheet-focus
+        placeholder="Search artists…"
+        aria-label={L.wordArtistSearch}
+        autocomplete="off"
+        spellcheck="false"
+        bind:value={wordTyped}
+        onkeydown={onWordKey}
+      />
+      <div class="type-list">
+        {#each artistRows as a (a)}
+          <button type="button" class="type-pick" onclick={() => pickWord(a)}>{a}</button>
+        {:else}
+          <p class="prompt-hint">
+            {wordTyped.trim().length >= WORD_MIN_QUERY
+              ? `No artist matches “${wordTyped.trim()}”.`
+              : "Type at least two letters to search."}
+          </p>
+        {/each}
+      </div>
+    {:else if isWordPick}
+      <p class="prompt-hint">
+        Type a word: {wordRule(active?.word_min, active?.word_max)}. It is matched against cards'
+        rules text, ignoring capitals.
+      </p>
+      <input
+        class="type-filter"
+        type="text"
+        data-sheet-focus
+        placeholder="Type a word…"
+        aria-label={L.wordLettersInput}
+        aria-invalid={wordTyped.trim() !== "" && wordIssue !== undefined}
+        aria-describedby="word-issue"
+        autocomplete="off"
+        spellcheck="false"
+        bind:value={wordTyped}
+        onkeydown={onWordKey}
+      />
+      <p class="prompt-hint" id="word-issue" aria-live="polite">
+        {wordTyped.trim() !== "" && wordIssue !== undefined ? wordIssue : ""}
+      </p>
     {:else if isOptionPick}
       <p class="prompt-hint">
         Someone else's spell or ability is asking you. Every option listed is one you can take, and

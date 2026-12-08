@@ -218,6 +218,10 @@ func (g *Game) copySpellFromLocked(src Card, item *StackItem, controller uuid.UU
 		// never reach the spell being copied.
 		src.setPrintedValues(v)
 	}
+	// S8-39: "A copy of a spell is itself a spell, even though it has no
+	// spell card associated with it" (CR 707.10), so it has no printing:
+	// no finish, set, border or watermark of a card (PrintedFacts).
+	src.Printed = nil
 	spec := castTargetSpecForItem(CatalogKey(src), item)
 	g.offerCopyTargetsLocked(src, item, controller, spec, mayChooseNewTargets, gains)
 }

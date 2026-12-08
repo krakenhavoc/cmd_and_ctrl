@@ -323,7 +323,40 @@ const (
 	// 107.4e, ManaCostHasHybrid). Appended last so every earlier kind keeps
 	// its value.
 	ProtectionQualityHybridMana
+	// ProtectionQualityArtist is "protection from the artist <name>"
+	// (Fascist Art Director's "protection from the artist of your choice",
+	// S82 seam S8-35): the source card's printing credits that artist
+	// (ArtBy). A token, a copy and an ability of a source with no printing
+	// have art by no one. Value is the artist's name. Appended last so
+	// every earlier kind keeps its value.
+	ProtectionQualityArtist
+	// ProtectionQualityNonShinyCards is "protection from non-shiny cards"
+	// (Secret Lair, the plane; S82 seam S8-39, owner answer Q21 c): the
+	// source is a CARD that is not shiny. "Foil cards and Secret Lair cards
+	// are shiny": a copy whose deck entry was marked foil
+	// (PrintedFacts.Foil) or whose printing is a Secret Lair one. Only a
+	// card has a printing (a token, a copy of a card or spell and an
+	// ability of either have none, CR 707.10), so a source with no printing
+	// is not a card and is not stopped. Appended last so every earlier kind
+	// keeps its value.
+	ProtectionQualityNonShinyCards
 )
+
+// protectionArtist heads the token of ProtectionQualityArtist, lowercase.
+const protectionArtist = "the artist "
+
+// ProtectionFromArtist is the token for "protection from the artist
+// <name>". Empty for an empty name.
+func ProtectionFromArtist(name string) string {
+	if strings.TrimSpace(name) == "" {
+		return ""
+	}
+	return protectionPrefix + protectionArtist + strings.TrimSpace(name)
+}
+
+// ProtectionFromNonShinyCards is the token for "protection from non-shiny
+// cards" (Secret Lair, the plane).
+const ProtectionFromNonShinyCards = protectionPrefix + "non-shiny cards"
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
 // with no names" (Fear of Forgetting Names).
@@ -461,6 +494,10 @@ func (k ProtectionQualityKind) String() string {
 		return "two_word_names"
 	case ProtectionQualityNamelessCreatures:
 		return "nameless_creatures"
+	case ProtectionQualityArtist:
+		return "artist"
+	case ProtectionQualityNonShinyCards:
+		return "non_shiny_cards"
 	case ProtectionQualityDieRolls:
 		return "die_rolls"
 	case ProtectionQualityHybridMana:
@@ -779,6 +816,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityLegendaryCreatures, Printed: printed}, true
 	case "creatures with no names":
 		return ProtectionQuality{Kind: ProtectionQualityNamelessCreatures, Printed: printed}, true
+	case "non-shiny cards":
+		return ProtectionQuality{Kind: ProtectionQualityNonShinyCards, Printed: printed}, true
 	case "snow":
 		return ProtectionQuality{Kind: ProtectionQualitySnow, Printed: printed}, true
 	case "black borders":
@@ -807,6 +846,13 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 	}
 	if ct, ok := protectionCardTypes[lower]; ok {
 		return ProtectionQuality{Kind: ProtectionQualityCardType, Value: ct, Printed: printed}, true
+	}
+	if strings.HasPrefix(lower, protectionArtist) {
+		// The name keeps its printed case; matching ignores it.
+		if name := strings.TrimSpace(printed[len(protectionArtist):]); name != "" {
+			return ProtectionQuality{Kind: ProtectionQualityArtist, Value: name, Printed: printed}, true
+		}
+		return ProtectionQuality{}, false
 	}
 	if strings.HasPrefix(lower, protectionCardNamed) {
 		// The name keeps its printed case; matching ignores it.
@@ -1290,6 +1336,9 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return typeListHas(src.Types, "creature") && typeListHas(src.Supertypes, "legendary")
 	case ProtectionQualityNamelessCreatures:
 		return typeListHas(src.Types, "creature") && strings.TrimSpace(src.Name) == ""
+	case ProtectionQualityNonShinyCards:
+		p := src.SourcePrinted
+		return p != nil && !p.Foil && !strings.HasPrefix(p.SetName, SecretLairSetPrefix)
 	case ProtectionQualitySnow:
 		return typeListHas(src.Supertypes, "snow")
 	case ProtectionQualityOpponentsCreatures:
@@ -1311,6 +1360,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityArtist:
+		return src.SourcePrinted != nil && ArtistCredited(src.SourcePrinted.Artist, q.Value)
 	case ProtectionQualityDieRolls:
 		return src.SourceRollsDie
 	case ProtectionQualityHybridMana:
