@@ -34,8 +34,11 @@ func init() {
 		Caveats:         []string{standardProcedureReading},
 		Activated: []effects.ActivatedAbility{{
 			Label: "{1}, Reveal Standard Procedure from your hand: Choose an instant or sorcery card with mana value 3 or less currently legal in the Standard format. Standard Procedure becomes that card until end of turn.",
-			Zones: []game.ZoneKind{game.ZoneHand},
-			Cost:  effects.Plus(effects.ManaCost("{1}"), game.AbilityCost{RevealThis: true}),
+			// It answers nothing as it resolves: it only changes the card in
+			// hand, which is then cast as an ordinary spell (ADR 0142).
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Zones:   []game.ZoneKind{game.ZoneHand},
+			Cost:    effects.Plus(effects.ManaCost("{1}"), game.AbilityCost{RevealThis: true}),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				g.QueueCatalogCardNameChoiceKeyedForEffect(ctx.Controller(), ctx.Source(),
