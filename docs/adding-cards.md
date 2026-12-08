@@ -3665,6 +3665,13 @@ The search keeps no predicate, so a permanent shuffled in mid-search joins
 the candidates only if it was judged to match, as its library self, when the
 search opened (`PendingChoice.SearchAdmitsShuffled`).
 
+Not built on seam S10-17: Omnipresent Impostor's "has all card names". Spy
+Kit's flag (#6257) is read by `CardNameMatches`, `PermanentHasName` and the
+legend rule only; "all card names" must also reach every reader that compares
+two objects' names or tallies names directly (about 34 pairwise comparisons
+and 75 name-keyed tallies, "same name" and "different names", across the
+engine and card files), which is an audit, not a one-off.
+
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
 "Each spell or ability that caused one or more players to guess or to
