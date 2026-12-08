@@ -61,3 +61,13 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted the GAP10 planner's readings on 2026-12-08 for #6479 (GAP10
+plan, owner answer Q27 (a), New Magic Game Plus excluded). The text of each is
+the planner's, from `s82/GAP10PLAN.md` on `work/s82-cards`.
+
+### The Faction Dragon
+
+A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the five Alara shards, the five Tarkir clans and the five Strixhaven colleges. Its mana cost is one coloured symbol of each of that faction's colours (the Abzan example). The faction is a deck-list choice (S9-07) and the watermark comes from `PrintedFacts.Watermark`.

@@ -34,6 +34,12 @@ func Register(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: duplicate OracleID %s (existing %q, new %q)",
 			spec.OracleID, existing.Name, spec.Name))
 	}
+	// S10-01: a card's own conditional characteristics in every zone; the
+	// battlefield half is its statics on itself (all_zones_self.go).
+	if spec.AllZonesSelf != nil {
+		spec.Static = append(spec.Static, AllZonesSelfStatics(spec.AllZonesSelf)...)
+		game.IndexAllZonesSelf(spec.OracleID, spec.AllZonesSelf)
+	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)
 	// ADR 0208 §5: a sticker sheet's ability stickers.

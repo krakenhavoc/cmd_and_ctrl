@@ -16,7 +16,6 @@ import (
 const (
 	f188Minthara  = "587fb8c0-ba33-4c5e-9ab3-dc75eb30da5f"
 	f188Discharge = "cdbe8211-1d52-4857-8ed8-134a46095168"
-	f188Cygnet    = "8562a27c-f858-460c-a57e-2a45edb668b3"
 	f188Skull     = "323b642e-d709-4768-a130-30b4389c66e2"
 	f188Hellion   = "b78dd31f-cc1e-4e7e-8930-dd3378dcb772"
 	f188Jarsyl    = "a38ee1da-bdc7-4893-88f6-d23ed30b7418"
@@ -62,14 +61,9 @@ func TestF188F189IntensityCardsAreRegisteredFull(t *testing.T) {
 			t.Errorf("%s: starting intensity %v, want %d", want.name, spec.StartingIntensity, want.start)
 		}
 	}
-	// Skipped with their clause (see the batch's commit message).
 	// Summitfest Closing Ceremony was built by S82 GAP9 seam S9-22
-	// (summitfest_closing_ceremony_test.go).
-	for _, oracle := range []string{f188Cygnet} {
-		if _, ok := effects.Lookup(oracle); ok {
-			t.Errorf("%s is registered but was skipped", oracle)
-		}
-	}
+	// (summitfest_closing_ceremony_test.go), Awestruck Cygnet by S82 GAP10
+	// seam S10-01 (s82_seam10_01_test.go).
 }
 
 // --- helpers -------------------------------------------------------------
