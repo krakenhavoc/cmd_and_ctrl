@@ -1065,6 +1065,8 @@ var playerFields = plan(
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",
+	"Favorites", carried, "",
+	"PsychicDamage", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not

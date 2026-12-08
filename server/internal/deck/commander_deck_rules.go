@@ -48,6 +48,11 @@ var (
 	// commanderAnyNumberOfType is "As long as <Name> is your commander, <Type>
 	// cards in your deck have "Your deck may contain any number of this
 	// card.""
+	// commanderMinDeckSize is "If <Name> is your commander, your minimum
+	// deck size is N" (The Zonian Brawler, S82 seam S10-20, owner answer
+	// Q27 (a)): N in place of Commander's 100 as the minimum; the maximum
+	// stays 100.
+	commanderMinDeckSize     = regexp.MustCompile(`(?i)is your commander, your minimum deck size is (\d+)`)
 	commanderAnyNumberOfType = regexp.MustCompile(`(?i)is your commander, (\w+) cards in your deck have ["“]Your deck may contain any number of this card`)
 	// commanderFoodMakers is The Waffle Restaurant's "<Name> can be your
 	// commander. If it is, your deck can contain any basic land cards and
@@ -81,6 +86,10 @@ type commanderDeckRules struct {
 	// and cards that can create Food tokens (CanCreateFoodTokens), of any
 	// colour identity.
 	basicsAndFoodMakers bool
+
+	// minDeckSize is a commander's "your minimum deck size is N" (The
+	// Zonian Brawler); zero is Commander's own minimum. The smallest wins.
+	minDeckSize int
 }
 
 func commanderDeckRulesOf(commanders []cards.Card) commanderDeckRules {
@@ -95,6 +104,11 @@ func commanderDeckRulesOf(commanders []cards.Card) commanderDeckRules {
 			}
 			if commanderFoodMakers.MatchString(text) {
 				r.basicsAndFoodMakers = true
+			}
+			if m := commanderMinDeckSize.FindStringSubmatch(text); m != nil {
+				if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && (r.minDeckSize == 0 || n < r.minDeckSize) {
+					r.minDeckSize = n
+				}
 			}
 			for _, m := range commanderAnyColorClass.FindAllStringSubmatch(text, -1) {
 				switch strings.ToLower(strings.TrimSpace(m[1])) {

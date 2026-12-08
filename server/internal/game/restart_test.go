@@ -455,6 +455,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"MaxLife": true,
 		// #5465: a new game starts every buddy list empty.
 		"BuddyList": true,
+		// S10-20: a new game starts with no favorites and no psychic damage.
+		"Favorites": true, "PsychicDamage": true,
 		// ADR 0231: the new game's archenemy is chosen and dealt a scheme
 		// deck afresh (setUpArchenemyLocked).
 		"Archenemy": true, "SchemeDeck": true,

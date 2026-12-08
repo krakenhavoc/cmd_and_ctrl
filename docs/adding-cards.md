@@ -51,6 +51,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Zone grants II (S9-16, #6479)](#zone-grants-ii-s9-16-6479)
   - [One-offs: zones, emblems and printed facts (S9-22, #6479)](#one-offs-zones-emblems-and-printed-facts-s9-22-6479)
+  - [One-offs: players (S10-20, #6479)](#one-offs-players-s10-20-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
@@ -1817,6 +1818,44 @@ token) and a named Spacecraft token with station (Pirk, Heroic Captain).
   fires while the source is a spell on the stack, for EventCast of another
   spell (Summitfest Closing Ceremony's covercast, CR 113.6).
   `effects.IntensifyThisCard{N}` intensifies the source card wherever it is.
+
+### One-offs: players (S10-20, #6479)
+
+- **Fight and bite damage, lethal damage**: a noncombat `EventDealDamage` a
+  creature deals to another creature carries `Event.DamageCause`
+  (`game.DamageCauseFight` / `DamageCauseBite`) when the resolving spell or
+  ability's Oracle text fights or bites (`OracleFacts.Fights`, `Bites`;
+  `game/damage_cause.go`), and every damage event to a creature carries
+  `Event.Lethal` (CR 120.6). The Zonian Brawler reads both.
+- **A commander's numbers**: "If <this> is your commander, your minimum deck
+  size is N and your starting life total is M" is
+  `Pregame: &game.ConspiracyPregame{CommanderStartingLife: M, CommanderMinDeckSize: N}`;
+  the deck checker reads the deck half off the oracle text
+  (`deck/commander_deck_rules.go`).
+- **Counts as commander damage**: `Spec.DamageCountsAsYourCommanderDamage`
+  (The Good Gamers): damage the permanent deals to an opponent is added to
+  its controller's commander's tally; with two commanders its controller
+  picks one (CR 702.124e).
+- **Engine-assigned unique names**: `g.GiveUniqueNamesForEffect(source, base,
+  first, others)` names a group "<base>", "<base> 2", … unique on the
+  battlefield (owner answer Q28 (b)).
+- **A favorites list**: `g.AddFavoriteForEffect`, `g.FavoritesForEffect`,
+  `game.IsFavoritePermanent` / `IsFavoriteSpell` (The Keeper of Favorite
+  Cards; the buddy list's shape).
+- **"You become the starting player"** from an opening hand:
+  `OpeningHand: effects.RevealToBecomeTheStartingPlayer()` (Impatient
+  Iguana; `game/starting_player_reveal.go`). A table where a seat holds one
+  holds turn one on its untap step until the seats are asked, one at a time.
+- **A player's name**: `g.PlayerNameForEffect(p)` is the name the game reads;
+  `g.DeleteFirstLetterOfPlayerNameForEffect` and
+  `g.DeleteFirstLetterOfPermanentNameForEffect` delete a first letter until
+  end of turn, and `game.FirstLetter` / `NameBeginsWithLetter` compare (Stet,
+  Draconic Proofreader). The seat's view carries the edited name as
+  `game_name`.
+- **Psychic damage**: `g.DealPsychicDamageToPlayerForEffect` (no life loss,
+  `Player.PsychicDamage`, 20 loses the game; the view's `psychic_damage`), and
+  `g.SpellWouldCounterASpell(card, targets)` for "spells that would counter a
+  spell" in a cost modifier that sets `ReadsTargets` (The Countering Runner).
 
 ### Tokens defined only by a card's own text (S8-36, #6479)
 

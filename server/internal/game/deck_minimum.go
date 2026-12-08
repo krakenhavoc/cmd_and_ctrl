@@ -26,6 +26,11 @@ func (g *Game) MinimumDeckSizeOf(playerID uuid.UUID) int {
 		return 0
 	}
 	n := spec.Deck.MinCards
+	// S10-20: a commander's "your minimum deck size is N" (The Zonian
+	// Brawler) is the minimum in place of the format's.
+	if _, m := g.commanderRuleNumbersLocked(g.playerByIDLocked(playerID)); m > 0 {
+		n = m
+	}
 	if p := g.playerByIDLocked(playerID); p != nil && p.Emblems != nil {
 		for _, c := range p.Emblems.Cards {
 			if pg := pregameOf(c); pg != nil {

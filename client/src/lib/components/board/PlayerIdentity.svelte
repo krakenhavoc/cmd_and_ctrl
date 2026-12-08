@@ -167,7 +167,11 @@
     if (commanderArt && failedAvatarURL !== commanderArt) return commanderArt;
     return null;
   });
-  const displayLabel = $derived(seat.display_name ?? seat.name);
+  // S10-20: a name an effect changed this turn (game_name) is the one the
+  // game reads, so it is the one shown; the seat's own name stays in the
+  // tooltip.
+  const ownLabel = $derived(seat.display_name ?? seat.name);
+  const displayLabel = $derived(seat.game_name || ownLabel);
 
   // #1201: hexproof / protection-on-a-player badges (CR 702.11d, CR
   // 702.16i), and since #1200 the life-total lock (CR 119.7, CR
@@ -356,7 +360,7 @@
   <!-- ADR 0204: the name and its tags. `display: contents` in a rail,
        so each is its own line as before; one wrapping line when seated. -->
   <div class="name-line">
-    <span class="name" data-dice-avoid title={displayLabel}>{displayLabel}</span>
+    <span class="name" data-dice-avoid title={ownLabel}>{displayLabel}</span>
     <!-- ADR 0075 §2.1: the table's host, visible to everyone. It is a
        seat ROLE — who may change the house rules and spawn — and is
        unrelated to the monarch, whose crown sits in the marker column
@@ -702,6 +706,15 @@
         {#if (seat.poison ?? 0) > 0}
           <span class="marker poison" title={`${seat.poison} poison`} aria-label="poison">
             <Icon name="drop" size={11} />{seat.poison}
+          </span>
+        {/if}
+        {#if (seat.psychic_damage ?? 0) > 0}
+          <span
+            class="marker psychic"
+            title={`${seat.psychic_damage} ${L.psychicDamage}`}
+            aria-label={L.psychicDamage}
+          >
+            <Icon name="spark" size={11} />{seat.psychic_damage}
           </span>
         {/if}
         {#if (seat.energy ?? 0) > 0}
@@ -1330,6 +1343,9 @@
   }
   .marker.energy {
     color: var(--accent);
+  }
+  .marker.psychic {
+    color: var(--magenta);
   }
   .marker.speed {
     color: var(--magenta);

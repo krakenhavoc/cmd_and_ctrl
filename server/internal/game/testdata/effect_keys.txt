@@ -640,6 +640,7 @@ body red-hulk/damage
 body redirection/that-much-to-the-sources-controller
 body rediscover-the-way/double-strike
 body reflexive/gap7-f119-richlau-headmaster
+body reflexive/stet-draconic-proofreader
 body reflexive/the-cobra-king-modes
 body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
@@ -1181,6 +1182,7 @@ choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
 choose choose-cards/cyclonus-connive-discarded
 choose choose-cards/cytoshape-copy
+choose choose-cards/damage-counts-as-commander-damage
 choose choose-cards/dance-pathetic-marionette-picked
 choose choose-cards/danitha-benalias-hope-attach
 choose choose-cards/danse-macabre-return
@@ -2342,6 +2344,7 @@ choose choose-cards/std-b15-strongbox-raider-play
 choose choose-cards/std-b26-nashi-to-hand
 choose choose-cards/std-b40-exile-from-hand
 choose choose-cards/steamcore-scholar-discard
+choose choose-cards/stet-draconic-proofreader
 choose choose-cards/stillness-in-motion-restack
 choose choose-cards/stitcher-geralf-exile
 choose choose-cards/stonehewer-giant-attach
@@ -3018,6 +3021,7 @@ confirm confirm/old-b898-natural-selection-shuffle
 confirm confirm/opening-hand-exile
 confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
+confirm confirm/opening-hand-starting-player
 confirm confirm/ophidian-draw
 confirm confirm/orcish-squatters-gain-control
 confirm confirm/ordinary-pony-flicker
@@ -5477,6 +5481,7 @@ tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
 tail card-name/standard-procedure-becomes
 tail card-name/svega-copy
+tail card-name/the-keeper-of-favorite-cards
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
 tail card-tail/im-going-on-an-adventure-exiled
@@ -5485,6 +5490,7 @@ tail card/cosmic-horror-damage
 tail card/deepfathom-echo-then
 tail card/gloomlance-discard
 tail card/poison-the-well-damage
+tail card/the-good-gamers/unique-names
 tail carnival-of-souls/add-mana
 tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life

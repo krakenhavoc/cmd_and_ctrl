@@ -95,6 +95,11 @@ func (g *Game) sweepTurnEndLocked() {
 		g.TurnTally.GraveyardBecomes = nil
 		g.layerVersion.Add(1)
 	}
+	// S10-20: and the turn's edits to players' names (player_name_edit.go).
+	if len(g.TurnTally.PlayerNameEdits) > 0 {
+		g.TurnTally.PlayerNameEdits = nil
+		g.layerVersion.Add(1)
+	}
 	keepAll, keepFor := g.cleanupDamageScopesLocked()
 	for i := range g.Battlefield.Cards {
 		// #2058: Ancient Adamantoise's printed "damage isn't removed

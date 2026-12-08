@@ -2421,6 +2421,7 @@ delayedTriggers[].copiesSpell.item.trigger.Event.combat	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.combat_step	string
 delayedTriggers[].copiesSpell.item.trigger.Event.converted	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.crime_committed	bool
+delayedTriggers[].copiesSpell.item.trigger.Event.damage_cause	string
 delayedTriggers[].copiesSpell.item.trigger.Event.damage_not_life_loss	number:int
 delayedTriggers[].copiesSpell.item.trigger.Event.discard_cause	string
 delayedTriggers[].copiesSpell.item.trigger.Event.effectController	custom(uuid.UUID)
@@ -2458,6 +2459,7 @@ delayedTriggers[].copiesSpell.item.trigger.Event.last_known_types[]	string
 delayedTriggers[].copiesSpell.item.trigger.Event.leave_cause	string
 delayedTriggers[].copiesSpell.item.trigger.Event.leave_controller	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.leave_source	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.trigger.Event.lethal	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.life_paid	number:int
 delayedTriggers[].copiesSpell.item.trigger.Event.life_payment	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.log_deferred	bool
@@ -3680,6 +3682,7 @@ events[].combat	bool
 events[].combat_step	string
 events[].converted	bool
 events[].crime_committed	bool
+events[].damage_cause	string
 events[].damage_not_life_loss	number:int
 events[].discard_cause	string
 events[].effectController	custom(uuid.UUID)
@@ -3717,6 +3720,7 @@ events[].last_known_types[]	string
 events[].leave_cause	string
 events[].leave_controller	custom(uuid.UUID)
 events[].leave_source	custom(uuid.UUID)
+events[].lethal	bool
 events[].life_paid	number:int
 events[].life_payment	bool
 events[].log_deferred	bool
@@ -5190,6 +5194,7 @@ followUpParks[].then.asked.trigger.Event.combat	bool
 followUpParks[].then.asked.trigger.Event.combat_step	string
 followUpParks[].then.asked.trigger.Event.converted	bool
 followUpParks[].then.asked.trigger.Event.crime_committed	bool
+followUpParks[].then.asked.trigger.Event.damage_cause	string
 followUpParks[].then.asked.trigger.Event.damage_not_life_loss	number:int
 followUpParks[].then.asked.trigger.Event.discard_cause	string
 followUpParks[].then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -5227,6 +5232,7 @@ followUpParks[].then.asked.trigger.Event.last_known_types[]	string
 followUpParks[].then.asked.trigger.Event.leave_cause	string
 followUpParks[].then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+followUpParks[].then.asked.trigger.Event.lethal	bool
 followUpParks[].then.asked.trigger.Event.life_paid	number:int
 followUpParks[].then.asked.trigger.Event.life_payment	bool
 followUpParks[].then.asked.trigger.Event.log_deferred	bool
@@ -6038,6 +6044,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.counterTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -6075,6 +6082,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.last_known_types[]	st
 frozenEntries[].event.counterTail.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.log_deferred	bool
@@ -6859,6 +6867,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.combat	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.combat_step	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.converted	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -6896,6 +6905,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.last_known_types[
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.lethal	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.log_deferred	bool
@@ -7671,6 +7681,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -7708,6 +7719,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.last_known_types[
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.log_deferred	bool
@@ -8407,6 +8419,7 @@ frozenEntries[].event.damageTail.lifelinkTo	custom(uuid.UUID)
 frozenEntries[].event.damageTail.marks	object
 frozenEntries[].event.damageTail.marks.CantBePrevented	bool
 frozenEntries[].event.damageTail.marks.CantBeRedirected	bool
+frozenEntries[].event.damageTail.marks.Psychic	bool
 frozenEntries[].event.damageTail.redirected	array
 frozenEntries[].event.damageTail.redirected[]	object
 frozenEntries[].event.damageTail.redirected[].amount	number:int
@@ -8894,6 +8907,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.damageTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -8931,6 +8945,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.last_known_types[]	str
 frozenEntries[].event.damageTail.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.log_deferred	bool
@@ -9870,6 +9885,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.comb
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -9907,6 +9923,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.last
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.log_deferred	bool
@@ -10764,6 +10781,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -10801,6 +10819,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.last_known_types[
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.log_deferred	bool
@@ -11576,6 +11595,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -11613,6 +11633,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.last_known_types[]	str
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.lethal	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.log_deferred	bool
@@ -12424,6 +12445,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.combat	
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -12461,6 +12483,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.last_kn
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.lethal	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.log_deferred	bool
@@ -13258,6 +13281,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -13295,6 +13319,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.last_known_types
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.log_deferred	bool
@@ -15108,6 +15133,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -15145,6 +15171,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.last_known_type
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.log_deferred	bool
@@ -15949,6 +15976,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -15986,6 +16014,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.last_known_types[]	
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.log_deferred	bool
@@ -16764,6 +16793,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -16801,6 +16831,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.last_known_types[]	strin
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.log_deferred	bool
@@ -19601,6 +19632,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -19638,6 +19670,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.last_known_types[]	s
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.log_deferred	bool
@@ -20411,6 +20444,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.millTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.millTail.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -20448,6 +20482,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.last_known_types[]	strin
 frozenEntries[].event.millTail.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.millTail.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.log_deferred	bool
@@ -21871,6 +21906,7 @@ frozenEntries[].event.stackItem.trigger.Event.combat	bool
 frozenEntries[].event.stackItem.trigger.Event.combat_step	string
 frozenEntries[].event.stackItem.trigger.Event.converted	bool
 frozenEntries[].event.stackItem.trigger.Event.crime_committed	bool
+frozenEntries[].event.stackItem.trigger.Event.damage_cause	string
 frozenEntries[].event.stackItem.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.stackItem.trigger.Event.discard_cause	string
 frozenEntries[].event.stackItem.trigger.Event.effectController	custom(uuid.UUID)
@@ -21908,6 +21944,7 @@ frozenEntries[].event.stackItem.trigger.Event.last_known_types[]	string
 frozenEntries[].event.stackItem.trigger.Event.leave_cause	string
 frozenEntries[].event.stackItem.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.stackItem.trigger.Event.lethal	bool
 frozenEntries[].event.stackItem.trigger.Event.life_paid	number:int
 frozenEntries[].event.stackItem.trigger.Event.life_payment	bool
 frozenEntries[].event.stackItem.trigger.Event.log_deferred	bool
@@ -23100,6 +23137,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -23137,6 +23175,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.last_known_types[]	stri
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.log_deferred	bool
@@ -26975,6 +27014,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat	b
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -27012,6 +27052,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.last_kno
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.log_deferred	bool
@@ -27823,6 +27864,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.co
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.converted	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -27860,6 +27902,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.la
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.lethal	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.log_deferred	bool
@@ -28633,6 +28676,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -28670,6 +28714,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.last_known_ty
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.log_deferred	bool
@@ -29463,6 +29508,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.combat	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -29500,6 +29546,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.last_known_
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.log_deferred	bool
@@ -30370,6 +30417,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat	boo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat_step	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_cause	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.discard_cause	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -30407,6 +30455,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.last_known
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_cause	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.lethal	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.life_paid	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.life_payment	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.log_deferred	bool
@@ -34811,6 +34860,7 @@ lastKnownStack[].item.trigger.Event.combat	bool
 lastKnownStack[].item.trigger.Event.combat_step	string
 lastKnownStack[].item.trigger.Event.converted	bool
 lastKnownStack[].item.trigger.Event.crime_committed	bool
+lastKnownStack[].item.trigger.Event.damage_cause	string
 lastKnownStack[].item.trigger.Event.damage_not_life_loss	number:int
 lastKnownStack[].item.trigger.Event.discard_cause	string
 lastKnownStack[].item.trigger.Event.effectController	custom(uuid.UUID)
@@ -34848,6 +34898,7 @@ lastKnownStack[].item.trigger.Event.last_known_types[]	string
 lastKnownStack[].item.trigger.Event.leave_cause	string
 lastKnownStack[].item.trigger.Event.leave_controller	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.leave_source	custom(uuid.UUID)
+lastKnownStack[].item.trigger.Event.lethal	bool
 lastKnownStack[].item.trigger.Event.life_paid	number:int
 lastKnownStack[].item.trigger.Event.life_payment	bool
 lastKnownStack[].item.trigger.Event.log_deferred	bool
@@ -38218,6 +38269,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -38255,6 +38307,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.last_known_types[]	st
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.log_deferred	bool
@@ -39039,6 +39092,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -39076,6 +39130,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.last_known_types[
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.log_deferred	bool
@@ -39851,6 +39906,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -39888,6 +39944,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.last_known_types[
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.log_deferred	bool
@@ -40587,6 +40644,7 @@ movesAwaitingTokens[].damageTail.lifelinkTo	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.marks	object
 movesAwaitingTokens[].damageTail.marks.CantBePrevented	bool
 movesAwaitingTokens[].damageTail.marks.CantBeRedirected	bool
+movesAwaitingTokens[].damageTail.marks.Psychic	bool
 movesAwaitingTokens[].damageTail.redirected	array
 movesAwaitingTokens[].damageTail.redirected[]	object
 movesAwaitingTokens[].damageTail.redirected[].amount	number:int
@@ -41074,6 +41132,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -41111,6 +41170,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.last_known_types[]	str
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.log_deferred	bool
@@ -42050,6 +42110,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.comb
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -42087,6 +42148,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.last
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.log_deferred	bool
@@ -42944,6 +43006,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -42981,6 +43044,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.last_known_types[
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.log_deferred	bool
@@ -43756,6 +43820,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -43793,6 +43858,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.last_known_types[]	str
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.log_deferred	bool
@@ -44604,6 +44670,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.combat	
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -44641,6 +44708,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.last_kn
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.log_deferred	bool
@@ -45438,6 +45506,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -45475,6 +45544,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.last_known_types
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.log_deferred	bool
@@ -47288,6 +47358,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -47325,6 +47396,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.last_known_type
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.log_deferred	bool
@@ -48129,6 +48201,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -48166,6 +48239,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.last_known_types[]	
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.log_deferred	bool
@@ -48944,6 +49018,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -48981,6 +49056,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.last_known_types[]	strin
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.log_deferred	bool
@@ -51781,6 +51857,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -51818,6 +51895,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.last_known_types[]	s
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.log_deferred	bool
@@ -52591,6 +52669,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -52628,6 +52707,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.last_known_types[]	strin
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.log_deferred	bool
@@ -54051,6 +54131,7 @@ movesAwaitingTokens[].stackItem.trigger.Event.combat	bool
 movesAwaitingTokens[].stackItem.trigger.Event.combat_step	string
 movesAwaitingTokens[].stackItem.trigger.Event.converted	bool
 movesAwaitingTokens[].stackItem.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].stackItem.trigger.Event.damage_cause	string
 movesAwaitingTokens[].stackItem.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].stackItem.trigger.Event.discard_cause	string
 movesAwaitingTokens[].stackItem.trigger.Event.effectController	custom(uuid.UUID)
@@ -54088,6 +54169,7 @@ movesAwaitingTokens[].stackItem.trigger.Event.last_known_types[]	string
 movesAwaitingTokens[].stackItem.trigger.Event.leave_cause	string
 movesAwaitingTokens[].stackItem.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.trigger.Event.lethal	bool
 movesAwaitingTokens[].stackItem.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].stackItem.trigger.Event.life_payment	bool
 movesAwaitingTokens[].stackItem.trigger.Event.log_deferred	bool
@@ -55280,6 +55362,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -55317,6 +55400,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.last_known_types[]	stri
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.log_deferred	bool
@@ -59155,6 +59239,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat	b
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -59192,6 +59277,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.last_kno
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.log_deferred	bool
@@ -60003,6 +60089,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.co
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -60040,6 +60127,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.la
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.log_deferred	bool
@@ -60813,6 +60901,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -60850,6 +60939,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.last_known_ty
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.log_deferred	bool
@@ -61643,6 +61733,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.combat	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -61680,6 +61771,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.last_known_
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.log_deferred	bool
@@ -62550,6 +62642,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.combat	boo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.combat_step	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_cause	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.discard_cause	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -62587,6 +62680,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.last_known
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_cause	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.lethal	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.life_paid	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.life_payment	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.log_deferred	bool
@@ -64666,6 +64760,7 @@ pausedModeWalk.item.trigger.Event.combat	bool
 pausedModeWalk.item.trigger.Event.combat_step	string
 pausedModeWalk.item.trigger.Event.converted	bool
 pausedModeWalk.item.trigger.Event.crime_committed	bool
+pausedModeWalk.item.trigger.Event.damage_cause	string
 pausedModeWalk.item.trigger.Event.damage_not_life_loss	number:int
 pausedModeWalk.item.trigger.Event.discard_cause	string
 pausedModeWalk.item.trigger.Event.effectController	custom(uuid.UUID)
@@ -64703,6 +64798,7 @@ pausedModeWalk.item.trigger.Event.last_known_types[]	string
 pausedModeWalk.item.trigger.Event.leave_cause	string
 pausedModeWalk.item.trigger.Event.leave_controller	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.leave_source	custom(uuid.UUID)
+pausedModeWalk.item.trigger.Event.lethal	bool
 pausedModeWalk.item.trigger.Event.life_paid	number:int
 pausedModeWalk.item.trigger.Event.life_payment	bool
 pausedModeWalk.item.trigger.Event.log_deferred	bool
@@ -65081,6 +65177,7 @@ pausedResolutionTail.item.trigger.Event.combat	bool
 pausedResolutionTail.item.trigger.Event.combat_step	string
 pausedResolutionTail.item.trigger.Event.converted	bool
 pausedResolutionTail.item.trigger.Event.crime_committed	bool
+pausedResolutionTail.item.trigger.Event.damage_cause	string
 pausedResolutionTail.item.trigger.Event.damage_not_life_loss	number:int
 pausedResolutionTail.item.trigger.Event.discard_cause	string
 pausedResolutionTail.item.trigger.Event.effectController	custom(uuid.UUID)
@@ -65118,6 +65215,7 @@ pausedResolutionTail.item.trigger.Event.last_known_types[]	string
 pausedResolutionTail.item.trigger.Event.leave_cause	string
 pausedResolutionTail.item.trigger.Event.leave_controller	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.leave_source	custom(uuid.UUID)
+pausedResolutionTail.item.trigger.Event.lethal	bool
 pausedResolutionTail.item.trigger.Event.life_paid	number:int
 pausedResolutionTail.item.trigger.Event.life_payment	bool
 pausedResolutionTail.item.trigger.Event.log_deferred	bool
@@ -65489,6 +65587,7 @@ pausedStepWalk.item.trigger.Event.combat	bool
 pausedStepWalk.item.trigger.Event.combat_step	string
 pausedStepWalk.item.trigger.Event.converted	bool
 pausedStepWalk.item.trigger.Event.crime_committed	bool
+pausedStepWalk.item.trigger.Event.damage_cause	string
 pausedStepWalk.item.trigger.Event.damage_not_life_loss	number:int
 pausedStepWalk.item.trigger.Event.discard_cause	string
 pausedStepWalk.item.trigger.Event.effectController	custom(uuid.UUID)
@@ -65526,6 +65625,7 @@ pausedStepWalk.item.trigger.Event.last_known_types[]	string
 pausedStepWalk.item.trigger.Event.leave_cause	string
 pausedStepWalk.item.trigger.Event.leave_controller	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.leave_source	custom(uuid.UUID)
+pausedStepWalk.item.trigger.Event.lethal	bool
 pausedStepWalk.item.trigger.Event.life_paid	number:int
 pausedStepWalk.item.trigger.Event.life_payment	bool
 pausedStepWalk.item.trigger.Event.log_deferred	bool
@@ -65710,6 +65810,7 @@ pendingChoices[].asked.trigger.Event.combat	bool
 pendingChoices[].asked.trigger.Event.combat_step	string
 pendingChoices[].asked.trigger.Event.converted	bool
 pendingChoices[].asked.trigger.Event.crime_committed	bool
+pendingChoices[].asked.trigger.Event.damage_cause	string
 pendingChoices[].asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].asked.trigger.Event.discard_cause	string
 pendingChoices[].asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -65747,6 +65848,7 @@ pendingChoices[].asked.trigger.Event.last_known_types[]	string
 pendingChoices[].asked.trigger.Event.leave_cause	string
 pendingChoices[].asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].asked.trigger.Event.lethal	bool
 pendingChoices[].asked.trigger.Event.life_paid	number:int
 pendingChoices[].asked.trigger.Event.life_payment	bool
 pendingChoices[].asked.trigger.Event.log_deferred	bool
@@ -68164,6 +68266,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.combat	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.combat_step	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.converted	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.crime_committed	bool
+pendingChoices[].attackSplit.tail.asked.trigger.Event.damage_cause	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.Event.discard_cause	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -68201,6 +68304,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.leave_cause	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.asked.trigger.Event.lethal	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.life_paid	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.Event.life_payment	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.log_deferred	bool
@@ -70235,6 +70339,7 @@ pendingChoices[].copyWalk.item.trigger.Event.combat	bool
 pendingChoices[].copyWalk.item.trigger.Event.combat_step	string
 pendingChoices[].copyWalk.item.trigger.Event.converted	bool
 pendingChoices[].copyWalk.item.trigger.Event.crime_committed	bool
+pendingChoices[].copyWalk.item.trigger.Event.damage_cause	string
 pendingChoices[].copyWalk.item.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].copyWalk.item.trigger.Event.discard_cause	string
 pendingChoices[].copyWalk.item.trigger.Event.effectController	custom(uuid.UUID)
@@ -70272,6 +70377,7 @@ pendingChoices[].copyWalk.item.trigger.Event.last_known_types[]	string
 pendingChoices[].copyWalk.item.trigger.Event.leave_cause	string
 pendingChoices[].copyWalk.item.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.trigger.Event.lethal	bool
 pendingChoices[].copyWalk.item.trigger.Event.life_paid	number:int
 pendingChoices[].copyWalk.item.trigger.Event.life_payment	bool
 pendingChoices[].copyWalk.item.trigger.Event.log_deferred	bool
@@ -74038,6 +74144,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.combat	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.combat_step	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.converted	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].diceRoll.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].diceRoll.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -74075,6 +74182,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.asked.trigger.Event.lethal	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].diceRoll.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.log_deferred	bool
@@ -75222,6 +75330,7 @@ pendingChoices[].divideShield.staged[].lki.Types[]	string
 pendingChoices[].divideShield.staged[].marks	object
 pendingChoices[].divideShield.staged[].marks.CantBePrevented	bool
 pendingChoices[].divideShield.staged[].marks.CantBeRedirected	bool
+pendingChoices[].divideShield.staged[].marks.Psychic	bool
 pendingChoices[].divideShield.staged[].result	object
 pendingChoices[].divideShield.staged[].result.Infect	bool
 pendingChoices[].divideShield.staged[].result.Proliferatelink	bool
@@ -75710,6 +75819,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.combat	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.combat_step	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.converted	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.crime_committed	bool
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.damage_cause	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.discard_cause	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -75747,6 +75857,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.last_known_types[]	s
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.leave_cause	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.lethal	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.life_paid	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.life_payment	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.log_deferred	bool
@@ -76522,6 +76633,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.combat	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.combat_step	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.converted	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -76559,6 +76671,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.last_known_types[]	s
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.lethal	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.log_deferred	bool
@@ -77340,6 +77453,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.combat	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.combat_step	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.converted	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].libraryOrder.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -77377,6 +77491,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.asked.trigger.Event.lethal	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.log_deferred	bool
@@ -78221,6 +78336,7 @@ pendingChoices[].nameThen.asked.trigger.Event.combat	bool
 pendingChoices[].nameThen.asked.trigger.Event.combat_step	string
 pendingChoices[].nameThen.asked.trigger.Event.converted	bool
 pendingChoices[].nameThen.asked.trigger.Event.crime_committed	bool
+pendingChoices[].nameThen.asked.trigger.Event.damage_cause	string
 pendingChoices[].nameThen.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].nameThen.asked.trigger.Event.discard_cause	string
 pendingChoices[].nameThen.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -78258,6 +78374,7 @@ pendingChoices[].nameThen.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].nameThen.asked.trigger.Event.leave_cause	string
 pendingChoices[].nameThen.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].nameThen.asked.trigger.Event.lethal	bool
 pendingChoices[].nameThen.asked.trigger.Event.life_paid	number:int
 pendingChoices[].nameThen.asked.trigger.Event.life_payment	bool
 pendingChoices[].nameThen.asked.trigger.Event.log_deferred	bool
@@ -79043,6 +79160,7 @@ pendingChoices[].ordered.asked.trigger.Event.combat	bool
 pendingChoices[].ordered.asked.trigger.Event.combat_step	string
 pendingChoices[].ordered.asked.trigger.Event.converted	bool
 pendingChoices[].ordered.asked.trigger.Event.crime_committed	bool
+pendingChoices[].ordered.asked.trigger.Event.damage_cause	string
 pendingChoices[].ordered.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].ordered.asked.trigger.Event.discard_cause	string
 pendingChoices[].ordered.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -79080,6 +79198,7 @@ pendingChoices[].ordered.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].ordered.asked.trigger.Event.leave_cause	string
 pendingChoices[].ordered.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].ordered.asked.trigger.Event.lethal	bool
 pendingChoices[].ordered.asked.trigger.Event.life_paid	number:int
 pendingChoices[].ordered.asked.trigger.Event.life_payment	bool
 pendingChoices[].ordered.asked.trigger.Event.log_deferred	bool
@@ -79585,6 +79704,7 @@ pendingChoices[].pickTail.asked.trigger.Event.combat	bool
 pendingChoices[].pickTail.asked.trigger.Event.combat_step	string
 pendingChoices[].pickTail.asked.trigger.Event.converted	bool
 pendingChoices[].pickTail.asked.trigger.Event.crime_committed	bool
+pendingChoices[].pickTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].pickTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].pickTail.asked.trigger.Event.discard_cause	string
 pendingChoices[].pickTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -79622,6 +79742,7 @@ pendingChoices[].pickTail.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].pickTail.asked.trigger.Event.leave_cause	string
 pendingChoices[].pickTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].pickTail.asked.trigger.Event.lethal	bool
 pendingChoices[].pickTail.asked.trigger.Event.life_paid	number:int
 pendingChoices[].pickTail.asked.trigger.Event.life_payment	bool
 pendingChoices[].pickTail.asked.trigger.Event.log_deferred	bool
@@ -80448,6 +80569,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.co
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -80485,6 +80607,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.la
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.log_deferred	bool
@@ -81269,6 +81392,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -81306,6 +81430,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.log_deferred	bool
@@ -82081,6 +82206,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -82118,6 +82244,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.log_deferred	bool
@@ -82817,6 +82944,7 @@ pendingChoices[].replacementResume.event.damageTail.lifelinkTo	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.marks	object
 pendingChoices[].replacementResume.event.damageTail.marks.CantBePrevented	bool
 pendingChoices[].replacementResume.event.damageTail.marks.CantBeRedirected	bool
+pendingChoices[].replacementResume.event.damageTail.marks.Psychic	bool
 pendingChoices[].replacementResume.event.damageTail.redirected	array
 pendingChoices[].replacementResume.event.damageTail.redirected[]	object
 pendingChoices[].replacementResume.event.damageTail.redirected[].amount	number:int
@@ -83304,6 +83432,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.com
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -83341,6 +83470,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.las
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.log_deferred	bool
@@ -84280,6 +84410,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -84317,6 +84448,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.log_deferred	bool
@@ -85174,6 +85306,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -85211,6 +85344,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.log_deferred	bool
@@ -85986,6 +86120,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.com
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -86023,6 +86158,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.las
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.log_deferred	bool
@@ -86834,6 +86970,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -86871,6 +87008,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.log_deferred	bool
@@ -87668,6 +87806,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -87705,6 +87844,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.log_deferred	bool
@@ -89518,6 +89658,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -89555,6 +89696,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.log_deferred	bool
@@ -90359,6 +90501,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -90396,6 +90539,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.log_deferred	bool
@@ -91174,6 +91318,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.comba
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -91211,6 +91356,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.last_
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.log_deferred	bool
@@ -94011,6 +94157,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.c
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -94048,6 +94195,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.l
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.log_deferred	bool
@@ -94821,6 +94969,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.comba
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -94858,6 +95007,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.last_
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.log_deferred	bool
@@ -96281,6 +96431,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.combat	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.effectController	custom(uuid.UUID)
@@ -96318,6 +96469,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.last_known_type
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.log_deferred	bool
@@ -97510,6 +97662,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.comb
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -97547,6 +97700,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.last
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.log_deferred	bool
@@ -101385,6 +101539,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -101422,6 +101577,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.log_deferred	bool
@@ -102233,6 +102389,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -102270,6 +102427,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.log_deferred	bool
@@ -103043,6 +103201,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -103080,6 +103239,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.log_deferred	bool
@@ -103873,6 +104033,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -103910,6 +104071,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.log_deferred	bool
@@ -104780,6 +104942,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.combat_step	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.discard_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -104817,6 +104980,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_cause	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.lethal	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.life_paid	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.life_payment	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.log_deferred	bool
@@ -106634,6 +106798,7 @@ pendingChoices[].scryThen.asked.trigger.Event.combat	bool
 pendingChoices[].scryThen.asked.trigger.Event.combat_step	string
 pendingChoices[].scryThen.asked.trigger.Event.converted	bool
 pendingChoices[].scryThen.asked.trigger.Event.crime_committed	bool
+pendingChoices[].scryThen.asked.trigger.Event.damage_cause	string
 pendingChoices[].scryThen.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].scryThen.asked.trigger.Event.discard_cause	string
 pendingChoices[].scryThen.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -106671,6 +106836,7 @@ pendingChoices[].scryThen.asked.trigger.Event.last_known_types[]	string
 pendingChoices[].scryThen.asked.trigger.Event.leave_cause	string
 pendingChoices[].scryThen.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].scryThen.asked.trigger.Event.lethal	bool
 pendingChoices[].scryThen.asked.trigger.Event.life_paid	number:int
 pendingChoices[].scryThen.asked.trigger.Event.life_payment	bool
 pendingChoices[].scryThen.asked.trigger.Event.log_deferred	bool
@@ -107501,6 +107667,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.combat	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.combat_step	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.converted	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.crime_committed	bool
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.damage_cause	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.discard_cause	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -107538,6 +107705,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.last_known_types
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.leave_cause	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.lethal	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.life_paid	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.life_payment	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.log_deferred	bool
@@ -110134,6 +110302,7 @@ pendingChoices[].targetWalk.frame.trigger.Event.combat	bool
 pendingChoices[].targetWalk.frame.trigger.Event.combat_step	string
 pendingChoices[].targetWalk.frame.trigger.Event.converted	bool
 pendingChoices[].targetWalk.frame.trigger.Event.crime_committed	bool
+pendingChoices[].targetWalk.frame.trigger.Event.damage_cause	string
 pendingChoices[].targetWalk.frame.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].targetWalk.frame.trigger.Event.discard_cause	string
 pendingChoices[].targetWalk.frame.trigger.Event.effectController	custom(uuid.UUID)
@@ -110171,6 +110340,7 @@ pendingChoices[].targetWalk.frame.trigger.Event.last_known_types[]	string
 pendingChoices[].targetWalk.frame.trigger.Event.leave_cause	string
 pendingChoices[].targetWalk.frame.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.trigger.Event.lethal	bool
 pendingChoices[].targetWalk.frame.trigger.Event.life_paid	number:int
 pendingChoices[].targetWalk.frame.trigger.Event.life_payment	bool
 pendingChoices[].targetWalk.frame.trigger.Event.log_deferred	bool
@@ -111757,6 +111927,7 @@ pendingChoices[].triggerFrame.trigger.Event.combat	bool
 pendingChoices[].triggerFrame.trigger.Event.combat_step	string
 pendingChoices[].triggerFrame.trigger.Event.converted	bool
 pendingChoices[].triggerFrame.trigger.Event.crime_committed	bool
+pendingChoices[].triggerFrame.trigger.Event.damage_cause	string
 pendingChoices[].triggerFrame.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].triggerFrame.trigger.Event.discard_cause	string
 pendingChoices[].triggerFrame.trigger.Event.effectController	custom(uuid.UUID)
@@ -111794,6 +111965,7 @@ pendingChoices[].triggerFrame.trigger.Event.last_known_types[]	string
 pendingChoices[].triggerFrame.trigger.Event.leave_cause	string
 pendingChoices[].triggerFrame.trigger.Event.leave_controller	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.leave_source	custom(uuid.UUID)
+pendingChoices[].triggerFrame.trigger.Event.lethal	bool
 pendingChoices[].triggerFrame.trigger.Event.life_paid	number:int
 pendingChoices[].triggerFrame.trigger.Event.life_payment	bool
 pendingChoices[].triggerFrame.trigger.Event.log_deferred	bool
@@ -112179,6 +112351,7 @@ pendingTriggers[].trigger.Event.combat	bool
 pendingTriggers[].trigger.Event.combat_step	string
 pendingTriggers[].trigger.Event.converted	bool
 pendingTriggers[].trigger.Event.crime_committed	bool
+pendingTriggers[].trigger.Event.damage_cause	string
 pendingTriggers[].trigger.Event.damage_not_life_loss	number:int
 pendingTriggers[].trigger.Event.discard_cause	string
 pendingTriggers[].trigger.Event.effectController	custom(uuid.UUID)
@@ -112216,6 +112389,7 @@ pendingTriggers[].trigger.Event.last_known_types[]	string
 pendingTriggers[].trigger.Event.leave_cause	string
 pendingTriggers[].trigger.Event.leave_controller	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.leave_source	custom(uuid.UUID)
+pendingTriggers[].trigger.Event.lethal	bool
 pendingTriggers[].trigger.Event.life_paid	number:int
 pendingTriggers[].trigger.Event.life_payment	bool
 pendingTriggers[].trigger.Event.log_deferred	bool
@@ -115791,6 +115965,7 @@ promptRuns[].asked.trigger.Event.combat	bool
 promptRuns[].asked.trigger.Event.combat_step	string
 promptRuns[].asked.trigger.Event.converted	bool
 promptRuns[].asked.trigger.Event.crime_committed	bool
+promptRuns[].asked.trigger.Event.damage_cause	string
 promptRuns[].asked.trigger.Event.damage_not_life_loss	number:int
 promptRuns[].asked.trigger.Event.discard_cause	string
 promptRuns[].asked.trigger.Event.effectController	custom(uuid.UUID)
@@ -115828,6 +116003,7 @@ promptRuns[].asked.trigger.Event.last_known_types[]	string
 promptRuns[].asked.trigger.Event.leave_cause	string
 promptRuns[].asked.trigger.Event.leave_controller	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.leave_source	custom(uuid.UUID)
+promptRuns[].asked.trigger.Event.lethal	bool
 promptRuns[].asked.trigger.Event.life_paid	number:int
 promptRuns[].asked.trigger.Event.life_payment	bool
 promptRuns[].asked.trigger.Event.log_deferred	bool
@@ -117233,6 +117409,7 @@ resolving.item.trigger.Event.combat	bool
 resolving.item.trigger.Event.combat_step	string
 resolving.item.trigger.Event.converted	bool
 resolving.item.trigger.Event.crime_committed	bool
+resolving.item.trigger.Event.damage_cause	string
 resolving.item.trigger.Event.damage_not_life_loss	number:int
 resolving.item.trigger.Event.discard_cause	string
 resolving.item.trigger.Event.effectController	custom(uuid.UUID)
@@ -117270,6 +117447,7 @@ resolving.item.trigger.Event.last_known_types[]	string
 resolving.item.trigger.Event.leave_cause	string
 resolving.item.trigger.Event.leave_controller	custom(uuid.UUID)
 resolving.item.trigger.Event.leave_source	custom(uuid.UUID)
+resolving.item.trigger.Event.lethal	bool
 resolving.item.trigger.Event.life_paid	number:int
 resolving.item.trigger.Event.life_payment	bool
 resolving.item.trigger.Event.log_deferred	bool
@@ -124037,6 +124215,8 @@ seats[].endStepTurn	number:int
 seats[].enduringStory	bool
 seats[].energy	number:int
 seats[].extraTurnsBegun	number:int
+seats[].favorites	array
+seats[].favorites[]	string
 seats[].finalBoard	object
 seats[].finalBoard.battlefield	array
 seats[].finalBoard.battlefield[]	object
@@ -128272,6 +128452,7 @@ seats[].nonDeckSpellsCast	number:int
 seats[].openingHandStarts	array
 seats[].openingHandStarts[]	custom(uuid.UUID)
 seats[].poison	number:int
+seats[].psychicDamage	number:int
 seats[].removed	bool
 seats[].schemeDeck	object
 seats[].schemeDeck.cards	array
@@ -133103,6 +133284,7 @@ stackMeta[].trigger.Event.combat	bool
 stackMeta[].trigger.Event.combat_step	string
 stackMeta[].trigger.Event.converted	bool
 stackMeta[].trigger.Event.crime_committed	bool
+stackMeta[].trigger.Event.damage_cause	string
 stackMeta[].trigger.Event.damage_not_life_loss	number:int
 stackMeta[].trigger.Event.discard_cause	string
 stackMeta[].trigger.Event.effectController	custom(uuid.UUID)
@@ -133140,6 +133322,7 @@ stackMeta[].trigger.Event.last_known_types[]	string
 stackMeta[].trigger.Event.leave_cause	string
 stackMeta[].trigger.Event.leave_controller	custom(uuid.UUID)
 stackMeta[].trigger.Event.leave_source	custom(uuid.UUID)
+stackMeta[].trigger.Event.lethal	bool
 stackMeta[].trigger.Event.life_paid	number:int
 stackMeta[].trigger.Event.life_payment	bool
 stackMeta[].trigger.Event.log_deferred	bool
@@ -133458,6 +133641,8 @@ turnTally.permissionTypes{}	number:int
 turnTally.phaseStarted	number:int
 turnTally.phasesBegun	map:string
 turnTally.phasesBegun{}	number:int
+turnTally.playerNameEdits	array
+turnTally.playerNameEdits[]	custom(uuid.UUID)
 turnTally.players	map:array
 turnTally.players{}	object
 turnTally.players{}.airbends	number:int

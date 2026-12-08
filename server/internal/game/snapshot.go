@@ -1133,6 +1133,13 @@ type playerSnapshot struct {
 	// Additive within the version: a file without it restores as an
 	// empty list.
 	BuddyList []string `json:"buddyList,omitempty"`
+	// Favorites is Player.Favorites (The Keeper of Favorite Cards, S10-20).
+	// Additive within the version: a file without it restores as an empty
+	// list.
+	Favorites []string `json:"favorites,omitempty"`
+	// PsychicDamage is Player.PsychicDamage (S10-20). Additive within the
+	// version: a file without it restores as none dealt.
+	PsychicDamage int `json:"psychicDamage,omitempty"`
 	// FirstSpellCast is Player.FirstSpellCast (#4973). Additive within
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
@@ -3930,6 +3937,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Affiliations:                p.Affiliations.Clone(),
 		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
+		Favorites:                   append([]string(nil), p.Favorites...),
+		PsychicDamage:               p.PsychicDamage,
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	if p.FirstSpellCast.ID != uuid.Nil {
@@ -5264,6 +5273,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Affiliations:                p.Affiliations.Clone(),
 		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
+		Favorites:                   append([]string(nil), p.Favorites...),
+		PsychicDamage:               p.PsychicDamage,
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	// ADR 0018's eighth amendment (#3016): additive, absent restores empty.

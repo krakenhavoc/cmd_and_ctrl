@@ -6810,6 +6810,11 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
 		return LossCommanderDamage, true
 	}
+	// S10-20: "a player who's been dealt 20 psychic damage loses the
+	// game" (psychic_damage.go), a loss the card's own text states.
+	if p.PsychicDamage >= PsychicDamageLethal && g.canLoseLocked(p, LossEffect) {
+		return LossEffect, true
+	}
 	return "", false
 }
 
@@ -7000,6 +7005,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 	for _, frame := range dropped {
 		g.finishDroppedReplacementLocked(playerID, frame)
 	}
+	// S10-20: a starting-player reveal the departed seat was asked
+	// (starting_player_reveal.go) no longer holds turn one.
+	g.releaseHeldFirstStepLocked()
 }
 
 // dropChoicesForPlayerLocked settles every PendingChoice owed by

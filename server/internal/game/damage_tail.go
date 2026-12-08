@@ -880,6 +880,12 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 	// though its source had infect (Phyrexian Unlife), read as it lands
 	// (damage_as_though.go).
 	poison, lifeLoss := g.damageResultAsThoughLocked(ev, t).DamageToPlayer(ev.DamageAmount, t.combat)
+	// S10-20: psychic damage costs no life and gives no poison; it is
+	// tallied instead (psychic_damage.go).
+	if t.marks.Psychic {
+		poison, lifeLoss = 0, 0
+		p.PsychicDamage += ev.DamageAmount
+	}
 	// ADR 0169: the life the damage costs is a life LOSS (CR 120.3a),
 	// so a "would lose life" replacement (Bloodletter of Aclazotz)
 	// sees it through the CR 614 life window. The damage itself is
@@ -907,9 +913,11 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 		if t.commanderSource != uuid.Nil {
 			p.RecordCommanderDamage(t.commanderSource, g.commanderDamageTallyLocked(p.ID, ev.DamageAmount))
 		}
-		g.emitDealDamageLocked(ev, t, notLost, 0)
+		g.damageCountsAsCommanderDamageLocked(ev, t, p)
+		g.emitDealDamageLocked(ev, t, notLost, 0, false)
 	} else {
-		g.emitDealDamageLocked(ev, t, notLost, 0)
+		g.damageCountsAsCommanderDamageLocked(ev, t, p)
+		g.emitDealDamageLocked(ev, t, notLost, 0, false)
 		if loseLife {
 			p.ChangeLife(-lifeLoss)
 			g.noteLifeLostLocked(p.ID, lifeLoss)
@@ -1003,11 +1011,11 @@ func (g *Game) applyResolvedDamageToPermanentLocked(ev *ReplacementEvent, t *dam
 	// ADR 0108 §10: a battlefield static can make the damage dealt as
 	// though its source had wither (Everlasting Torment), read as it
 	// lands (damage_as_though.go).
-	ok, minusOne, excess := g.applyDamageToPermanentLocked(ev.DamageTarget, ev.DamageSource, ev.DamageAmount, t, g.damageResultAsThoughLocked(ev, t), ev.DamageInstance)
+	ok, minusOne, excess, lethal := g.applyDamageToPermanentLocked(ev.DamageTarget, ev.DamageSource, ev.DamageAmount, t, g.damageResultAsThoughLocked(ev, t), ev.DamageInstance)
 	if !ok {
 		return 0, ErrCardNotFound
 	}
-	g.emitDealDamageLocked(ev, t, 0, excess)
+	g.emitDealDamageLocked(ev, t, 0, excess, lethal)
 	// ADR 0056 Decision 3, CR 120.3d: damage to a creature from a
 	// source with infect or wither is -1/-1 counters rather than marked
 	// damage. They are a RESULT, not a write, so they go through the
@@ -1106,7 +1114,7 @@ func (g *Game) placeDamageResultCountersLocked(ev *ReplacementEvent, t *damageTa
 // planeswalker, 0 for any other.
 //
 // Caller must hold g.mu.
-func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLifeLoss, excess int) {
+func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLifeLoss, excess int, lethal bool) {
 	// #2662: the noncombat amount, recorded here rather than by the
 	// tally listener because the event's source snapshot is in hand
 	// here and gone from the emitted Event.
@@ -1126,6 +1134,8 @@ func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLife
 		Amount:            ev.DamageAmount,
 		DamageNotLifeLoss: notLifeLoss,
 		ExcessDamage:      excess,
+		Lethal:            lethal,
+		DamageCause:       g.damageCauseLocked(ev, t),
 		DamageInstance:    ev.DamageInstance,
 		Combat:            t.combat,
 		CombatStep:        t.combatStep,
