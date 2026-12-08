@@ -21,7 +21,7 @@ func init() {
 		Name:         "Moonrager's Slash",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if it's night.", effects.ItsNightCost()),
 		},

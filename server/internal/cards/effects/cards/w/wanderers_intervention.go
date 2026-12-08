@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "4497d0b9-cf4b-4c9d-bf7e-8ed85aa6b5b8",
 		Name:         "Wanderer's Intervention",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {

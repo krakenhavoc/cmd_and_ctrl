@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,7 +20,7 @@ func init() {
 		OracleID:     "46e311ef-c86e-4aad-8b42-ef0d68a90c2e",
 		Name:         "Arrows of Justice",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OnResolve:    effects.DamageToFirstTargetStep(4),
 	})

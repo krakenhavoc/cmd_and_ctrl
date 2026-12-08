@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,7 +21,7 @@ func init() {
 		OracleID:     "41ed9b02-5926-4af0-bcee-7f41bbb3fdd6",
 		Name:         "Sandblast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OnResolve:    effects.DamageToFirstTargetStep(5),
 	})

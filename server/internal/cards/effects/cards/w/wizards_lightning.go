@@ -21,7 +21,7 @@ func init() {
 		Name:         "Wizard's Lightning",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if you control a Wizard.",
 				effects.YouControlA(effects.HasSubtype("Wizard"))),

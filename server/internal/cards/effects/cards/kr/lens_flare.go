@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "e39bcfb8-cc45-42ab-a4b6-003f44d6b578",
 		Name:         "Lens Flare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for artifacts", effects.Artifact()),
 		},

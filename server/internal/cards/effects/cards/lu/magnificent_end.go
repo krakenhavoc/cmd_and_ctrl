@@ -26,7 +26,7 @@ func init() {
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(3, "This spell costs {3} less to cast if it targets a tapped creature.", effects.HobB3TappedCreature()),
 		},
-		Purpose:   effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: effects.DamageToFirstTargetStep(5),
 	})
 }

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "19c22e08-29b6-4b3d-bf6e-28a5add620bb",
 		Name:         "Bitter Downfall",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{

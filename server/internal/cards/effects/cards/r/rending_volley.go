@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,7 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets:         effects.TargetCreature("target white or blue creature", effects.Or(effects.OfColor("W"), effects.OfColor("U"))),
-		Purpose:         effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve:       effects.DamageToFirstTargetStep(4),
 	})
 }

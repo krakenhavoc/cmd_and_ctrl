@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1aa8fdc3-efeb-450d-9540-2ef0efaf270d",
 		Name:         "Aura Barbs",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := ctx.Game.DamageInstanceForEffect(func() error {

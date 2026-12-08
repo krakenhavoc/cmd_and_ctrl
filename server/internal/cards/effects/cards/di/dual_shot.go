@@ -20,7 +20,7 @@ func init() {
 		Name:         "Dual Shot",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SourceDealsDamageToEachLegalTarget(1)(ctx.Game, item)
 		},

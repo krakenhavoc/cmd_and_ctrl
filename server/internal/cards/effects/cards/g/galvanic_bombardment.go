@@ -22,7 +22,7 @@ func init() {
 		Name:         "Galvanic Bombardment",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := 2 + effects.S82OldB276NamedInGraveyard(ctx.Game, ctx.Controller(), "Galvanic Bombardment")
 			return effects.SourceDealsDamageToEachLegalTarget(x)(ctx.Game, item)

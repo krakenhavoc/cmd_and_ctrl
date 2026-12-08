@@ -1,6 +1,8 @@
 package cardsfl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,7 +23,7 @@ func init() {
 		CantBeCountered: true,
 		Targets: effects.TargetPermanent("target creature or planeswalker that's white or blue",
 			effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.Or(effects.OfColor("W"), effects.OfColor("U")))),
-		Purpose:   effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: effects.DamageToFirstTargetStep(5),
 	})
 }

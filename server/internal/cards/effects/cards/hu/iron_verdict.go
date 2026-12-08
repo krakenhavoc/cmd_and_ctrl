@@ -24,7 +24,7 @@ func init() {
 		Name:           "Iron Verdict",
 		Completeness:   effects.CompletenessFull,
 		Targets:        effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
-		Purpose:        effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		SpecialActions: []game.SpecialAction{effects.Foretell("{W}")},
 		OnResolve:      effects.DamageToFirstTargetStep(5),
 	})

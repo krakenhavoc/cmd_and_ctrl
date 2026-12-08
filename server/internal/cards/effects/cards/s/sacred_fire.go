@@ -22,7 +22,7 @@ func init() {
 		Name:             "Sacred Fire",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetAny(),
-		Purpose:          effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{R}{W}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

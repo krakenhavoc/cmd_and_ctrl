@@ -23,7 +23,7 @@ func init() {
 		Name:           "Demon Bolt",
 		Completeness:   effects.CompletenessFull,
 		Targets:        effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:        effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		SpecialActions: []game.SpecialAction{effects.Foretell("{R}")},
 		OnResolve:      effects.DamageToFirstTargetStep(4),
 	})

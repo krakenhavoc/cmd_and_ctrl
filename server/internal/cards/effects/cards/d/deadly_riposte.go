@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,7 +25,7 @@ func init() {
 		Name:         "Deadly Riposte",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target tapped creature", effects.B751Tapped()),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.DamageTheClauseTarget(0, 3),
 			effects.GainLife{Amount: 2},

@@ -21,7 +21,7 @@ func init() {
 		Name:             "Geistflame",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetAny(),
-		Purpose:          effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},
 		OnResolve:        effects.DamageToFirstTargetStep(1),

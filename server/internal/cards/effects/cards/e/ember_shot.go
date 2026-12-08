@@ -22,7 +22,7 @@ func init() {
 		Name:         "Ember Shot",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.DamageToTarget(0, 3))},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.DamageToTarget(0, 3)), Answers: game.AnswerRemove},
 		OnResolve:    effects.ResolveSteps(effects.DamageTheClauseTarget(0, 3), effects.DrawCards{N: 1}),
 	})
 }

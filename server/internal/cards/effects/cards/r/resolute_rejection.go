@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "3c1083c2-180a-4e26-96ba-24b3da2770ea",
 		Name:         "Resolute Rejection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove|game.AnswerRestrict),
 		Targets:      effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -24,7 +24,7 @@ func init() {
 		Name:         "Thunder Salvo",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			other := ctx.Game.CastTallyFor(ctx.Controller()).Total
 			if !item.IsCopy {

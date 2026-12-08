@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "37e44e1c-481d-4f5d-b76b-036f40e9124e",
 		Name:         "Flame Burst",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

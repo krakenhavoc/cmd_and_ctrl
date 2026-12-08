@@ -24,7 +24,7 @@ func init() {
 		Name:         "Neonate's Rush",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Vampire.", youControlAVampireOtherThanTheSpell),
 		},

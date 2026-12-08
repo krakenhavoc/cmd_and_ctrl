@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "ed3652da-0127-4c9e-9913-f20becdd0ba9",
 		Name:         "Scattershot",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve:    effects.DamageToFirstTargetStep(1),

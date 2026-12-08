@@ -40,7 +40,7 @@ func init() {
 			effects.TargetCreature("target creature you don't control", effects.Not(effects.YouControl())),
 			effects.OfAnOpponentsChoice(effects.TargetCreature("target creature of an opponent's choice you don't control", effects.Not(effects.YouControl()))),
 		),
-		Purpose: effects.ForTargets(effects.DamageToTarget(2, 7), effects.DamageToTarget(3, 7)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(2, 7), effects.DamageToTarget(3, 7)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			// The two lands are destroyed together, and once when both
 			// clauses named the same one; then the 7s are dealt, the two

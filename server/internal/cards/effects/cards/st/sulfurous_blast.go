@@ -22,7 +22,7 @@ func init() {
 		Name:         "Sulfurous Blast",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: two damage to every creature is the floor.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
+		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 2
 			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {

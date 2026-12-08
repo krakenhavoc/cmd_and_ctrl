@@ -21,7 +21,7 @@ func init() {
 		OracleID: "37f5d022-2989-4b44-9bca-dc6b606afe10",
 		Name:     "Retaliate",
 		// ADR 0126 §6: only the creatures that dealt damage to you this turn.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, OpponentsOnly: true, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, OpponentsOnly: true, Partial: true}}, game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.DealtDamageToPlayerThisTurn(item.Controller))}.Apply(ctx)

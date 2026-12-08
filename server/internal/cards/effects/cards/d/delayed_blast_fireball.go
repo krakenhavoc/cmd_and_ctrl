@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "99915b5a-5092-4900-8824-6de2aab1b2c1",
 		Name:           "Delayed Blast Fireball",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Foretell("{4}{R}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
