@@ -225,11 +225,17 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 	}
 	// The drafted Equipment can carry its own enters trigger that also
 	// targets a creature (Maul of the Skyclaves), so answer every target
-	// prompt with the bear until the stack settles.
+	// prompt with the bear until the stack settles. Two triggers of one
+	// controller then wait on their order (CR 603.3b): keep the offered one.
 	effectstest.AnswerPickTarget(t, g, bear)
 	effectstest.PassPriorityAroundTable(t, g)
 	for i := 0; i < 3; i++ {
 		effectstest.AnswerPickTargetIfOpen(t, g, bear)
+		if order := effectstest.OpenTriggerOrder(g, me.ID); order != nil {
+			if err := g.ResolveTriggerOrder(order.ID, me.ID, append([]uuid.UUID(nil), order.TriggerOrderIDs...)); err != nil {
+				t.Fatalf("ResolveTriggerOrder: %v", err)
+			}
+		}
 		effectstest.PassPriorityAroundTable(t, g)
 	}
 	if effectstest.AttachedTo(t, g, eq, bear) {

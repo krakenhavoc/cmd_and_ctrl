@@ -23,6 +23,7 @@ var allTypes = []Type{
 	TypeConcede,
 	TypeKeepHand,
 	TypeMulliganExileHand,
+	TypeMulliganRevealLook,
 	TypeDeclareAttacker,
 	TypeDeclareAttackers,
 	TypeDeclareBlocker,

@@ -1720,6 +1720,25 @@
     scryTop = all.slice(0, keep);
     scryBottom = all.slice(keep);
   });
+  // S9-13: a card cast while scrying (scrycast) leaves the same prompt's
+  // options; drop it from both lanes, keeping the player's placements.
+  $effect(() => {
+    if (!isLookAtTop || !active) return;
+    const live = new Set((active.options ?? []).map((c) => c.instance_id));
+    if (scryTop.some((id) => !live.has(id))) scryTop = scryTop.filter((id) => live.has(id));
+    if (scryBottom.some((id) => !live.has(id)))
+      scryBottom = scryBottom.filter((id) => live.has(id));
+  });
+  // S9-13, CR 608.2g: cast a card the player sees while scrying for its
+  // scrycast cost (Biting Remark). The prompt stays open without it.
+  function castWhileScrying(instanceID: string) {
+    if (!active || !viewerID) return;
+    sendAction(
+      "cast_spell",
+      { instance_id: instanceID, from_zone: "library", scry_cast: active.id, auto_tap: true },
+      viewerID,
+    );
+  }
 
   function scryToBottom(id: string): void {
     scryTop = scryTop.filter((x) => x !== id);
@@ -2894,6 +2913,26 @@
             ? "Nobody else learns the order."
             : "Only you can see them."}
       </p>
+      {#if isScry && (active?.scry_castable?.length ?? 0) > 0}
+        <!-- S9-13, CR 608.2g: scrycast. A card the player sees while
+             scrying may be revealed and cast for its scrycast cost; it
+             goes on the stack and the scry carries on without it. -->
+        <section class="search-cast" aria-label="Cast while scrying">
+          <p class="prompt-hint">
+            You may reveal {active?.scry_castable?.length === 1 ? "this card" : "these cards"} and cast
+            it for its scrycast cost. The scry carries on afterwards.
+          </p>
+          {#each active?.scry_castable ?? [] as card (card.instance_id)}
+            <button
+              type="button"
+              class="search-cast-button"
+              onclick={() => castWhileScrying(card.instance_id)}
+            >
+              {L.castWhileScrying(card.name)}
+            </button>
+          {/each}
+        </section>
+      {/if}
       {#if !isBottomOnly}
         <div class="scry-lane">
           <h3 class="lane-label">

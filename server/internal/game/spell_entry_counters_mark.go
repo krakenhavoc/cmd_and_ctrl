@@ -46,7 +46,7 @@ package game
 //
 // The *ForEffect surface: caller must hold g.mu (write).
 func (g *Game) MarkSpellEntersWithCountersForEffect(spell ObjectRef, mark PromisedCounter) bool {
-	if mark.Count <= 0 || mark.Kind == "" {
+	if mark.Count <= 0 || (mark.Kind == "" && mark.Choose == "") {
 		return false
 	}
 	item := g.StackMeta[spell.ID]

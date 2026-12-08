@@ -35,7 +35,8 @@ export interface ChosenValueChip {
     | "number"
     | "commander-color"
     | "intensity"
-    | "notes";
+    | "notes"
+    | "stored-dice";
   /**
    * The rendered text — "Green", "Elf" for colour/tribe, which read
    * fine bare in context. "Temur" and "Sol Ring" alone do not (a
@@ -77,6 +78,7 @@ export function chosenValueChips(
     | "commander_color"
     | "intensity"
     | "notes"
+    | "stored_dice"
   >,
 ): ChosenValueChip[] {
   const chips: ChosenValueChip[] = [];
@@ -162,6 +164,18 @@ export function chosenValueChips(
       kind: "notes",
       label: `Noted: ${all.length > NOTES_LABEL_MAX ? all.slice(0, NOTES_LABEL_MAX - 1) + "…" : all}`,
       title: `noted for this permanent: ${all}`,
+    });
+  }
+  // S9-03 (#6479): dice results stored on the permanent — Centaur of
+  // Attention's five d6, Socketed Sprocketer's installed result. Public
+  // (the dice sit on the card) and read by its own abilities, so they are
+  // on the card for the same reason as the notes.
+  const dice = card.stored_dice ?? [];
+  if (dice.length > 0) {
+    chips.push({
+      kind: "stored-dice",
+      label: `Dice: ${dice.join(" · ")}`,
+      title: `dice results stored on this permanent: ${dice.join(", ")}`,
     });
   }
   return chips;

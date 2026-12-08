@@ -1006,6 +1006,13 @@ type PendingChoiceView struct {
 	// Panglacial Wurm). Each is cast with a cast_spell naming this prompt
 	// as `search_cast`; the search then goes on. Chooser-only.
 	SearchCastable []CardView `json:"search_castable,omitempty"`
+	// ScryCastable (S9-13) are the cards a scry prompt's chooser sees in
+	// their own library and may cast right now for their scrycast cost
+	// ("If you see this card while scrying, you may reveal it and cast it
+	// by paying {0}", Biting Remark). Each is cast with a cast_spell
+	// naming this prompt as `scry_cast`; the scry then goes on without
+	// it. Chooser-only.
+	ScryCastable []CardView `json:"scry_castable,omitempty"`
 	// ExchangesText marks a "copy_target" prompt whose pick is the
 	// creature to exchange text boxes with, not the object to copy (ADR
 	// 0160 Decision 6, Deadpool, Trading Card). Same answer, same empty
@@ -4512,6 +4519,12 @@ type CardView struct {
 	// crossed out (#5948). Every one is public. Absent when none, and
 	// cleared by the non-knower redaction with the chosen values above.
 	Notes []string `json:"notes,omitempty"`
+	// StoredDice are the dice results stored on this permanent, in order
+	// (game.Card.StoredDice, S9-03): Centaur of Attention's five d6,
+	// Socketed Sprocketer's installed result. Public (the dice sit on the
+	// card). Absent when none, and cleared by the non-knower redaction
+	// with the chosen values above.
+	StoredDice []int `json:"stored_dice,omitempty"`
 	// CommanderColor is the colour this commander's owner chose for it
 	// before the game began (CR 903.4b, #5948): one uppercase letter, on
 	// The Prismatic Piper, Faceless One and Clara Oswald when they are
@@ -10575,6 +10588,11 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		if kind == game.ZoneCommand {
 			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
 		}
+		// S8-25: a graveyard or exile card a cast permission opens may be
+		// declared as another card (game/cast_as.go), by its owner.
+		if (kind == game.ZoneGraveyard || kind == game.ZoneExile) && g.HasCastAsPermissionLocked(you) {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 
@@ -11843,6 +11861,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			for _, id := range c.ScryCards {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					v.Options = append(v.Options, viewOfCard(card))
+				}
+			}
+		}
+		// S9-13: the cards the scrying player may cast for their
+		// scrycast cost (game/scry_cast.go).
+		if c.Kind == game.PendingChoiceScry {
+			for _, id := range g.ScryCastableLocked(c.Chooser) {
+				if card, ok := g.LookupCardForEffect(id); ok {
+					v.ScryCastable = append(v.ScryCastable, viewOfCard(card))
 				}
 			}
 		}
@@ -13561,6 +13588,10 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].DistinctNames = false
 			continue
 		}
+		// S9-13: what a scrying player may cast is theirs alone.
+		if c.Chooser != viewerID {
+			out[i].ScryCastable = nil
+		}
 		if c.Kind == string(game.PendingChoiceSearchLibrary) && c.Chooser != viewerID {
 			out[i].Options = nil
 			out[i].SearchMax = 0
@@ -14282,6 +14313,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.ChosenOption = ""
 	out.ChosenNumber = 0
 	out.Notes = nil
+	out.StoredDice = nil
 	out.CommanderColor = ""
 	out.Intensity = nil
 	// ADR 0083: a token's printed text is public on a token the
@@ -14616,6 +14648,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		ChosenOption: c.ChosenOption,
 		ChosenNumber: c.ChosenNumber,
 		Notes:        append([]string(nil), c.Notes...),
+		StoredDice:   append([]int(nil), c.StoredDice...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
 		// S7-14: an attribute of the card, kept in every zone.

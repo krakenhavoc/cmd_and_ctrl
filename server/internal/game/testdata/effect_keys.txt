@@ -116,6 +116,7 @@ body breeches/copy-that-spell
 body bullseye-death-dealer/damage
 body burning-cinder-fury/give-control
 body caesar-legions-emperor/modes
+body caffeinated-runner/untap-that-creature
 body cait-sith/boost
 body caldera-breaker/strike
 body calibrated-blast/damage
@@ -377,6 +378,7 @@ body grishnakh-brash-instigator/steal-body
 body grist-the-hunger-tide/destroy
 body guide-of-souls/angel
 body gurmag-drowner/look
+body halana-and-alena/it-gains-haste-becomes-a-zombie-enters-with-counters
 body halana-kessig-ranger/damage
 body halo-forager/cast
 body harald-unites-the-elves/shrink
@@ -491,6 +493,7 @@ body monarch/crown
 body monarch/draw
 body msc-m5/origin-of-thor-counter
 body my-undead-horde-awakens/abandon
+body myra-the-magnificent/copy-and-cast
 body narset-of-the-ancient-way/damage
 body nature-shields-its-own/abandon
 body necropotence/deliver-exiled
@@ -634,6 +637,7 @@ body red-hulk/damage
 body redirection/that-much-to-the-sources-controller
 body rediscover-the-way/double-strike
 body reflexive/gap7-f119-richlau-headmaster
+body reflexive/the-cobra-king-modes
 body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
 body renown/grow
@@ -2328,6 +2332,7 @@ choose choose-cards/stillness-in-motion-restack
 choose choose-cards/stitcher-geralf-exile
 choose choose-cards/stonehewer-giant-attach
 choose choose-cards/storm-herald-auras
+choose choose-cards/stormkeld-curator-auras
 choose choose-cards/strategic-betrayal-exile
 choose choose-cards/strefan-maurer-progenitor-put
 choose choose-cards/stroke-of-luck-pick
@@ -2382,7 +2387,10 @@ choose choose-cards/the-first-tyrannic-war-put-creature
 choose choose-cards/the-gitrog-ravenous-ride-sacrifice
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
+choose choose-cards/the-joiner-of-cats-cat
+choose choose-cards/the-karst-enchanted-split
 choose choose-cards/the-key-to-the-vault
+choose choose-cards/the-mystery-booster-cast
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
 choose choose-cards/the-ruinous-wrecking-crew-draw
@@ -2390,6 +2398,7 @@ choose choose-cards/the-seventh-doctor-chosen
 choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-trivia-mastermind-chosen
 choose choose-cards/the-ur-sphinx-cast
+choose choose-cards/the-vast-scrier-put
 choose choose-cards/the-weaver-king-reanimate
 choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
@@ -2511,6 +2520,7 @@ choose choose-cards/zimones-experiment-reveal
 choose choose-cards/zndrsplts-judgment-creature
 choose choose-cards/zoological-study-take
 choose choose-cards/zurgo-and-ojutai-return
+choose choose-cards/zyym-mesmeric-lord-next
 choose choose-source/desperate-gambit
 choose choose-source/shield
 choose contraption/crank
@@ -2561,6 +2571,7 @@ choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
 choose take/s82-old-f169-sneak-dispatcher
+choose then/halana-and-alena-when-you-do
 choose year-end-review/command-zone
 choose year-end-review/promote
 coinflip coin-flip/aleatory
@@ -2736,6 +2747,7 @@ condition ltb/mechtitan-token
 condition ltb/the-listed-object
 condition ltb/ugin-the-ineffable-spirit
 condition monarch/an-opponent-became
+condition myra-the-magnificent/visited
 condition noyd-keeper-of-the-void/timer-ran-out
 condition nuka-nuke-launcher/defender-casts-a-spell
 condition ogre-geargrabber/lost-control-of-the-equipment
@@ -2751,6 +2763,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition s82-old-d043/false-cure-a-player-gains-life
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
+condition tap/caffeinated-runner-that-creature-becomes-tapped
 condition tap/impressive-rat-that-land
 condition the-doctors-childhood-barn/a-player-planeswalks
 condition the-pandorica/untapped-or-left
@@ -3135,6 +3148,7 @@ confirm confirm/the-meld-hound-new-name
 confirm confirm/the-second-doctor-draw
 confirm confirm/the-seventh-doctor-guess
 confirm confirm/the-trickster-gods-heist-exchange
+confirm confirm/the-wheeling-runner-discard-hand
 confirm confirm/thicket-elemental-reveal
 confirm confirm/thran-turbine-add-cc
 confirm confirm/titan-of-littjara-loot
@@ -3189,6 +3203,7 @@ confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
 confirm confirm/zinnia-born-for-the-stage-give
+confirm confirm/zyym-mesmeric-lord-stop
 confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
@@ -3448,10 +3463,12 @@ option conspiracy/pre-deal-number
 option conspiracy/pre-deal-secret-mission
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
+option dice/exchange
 option dice/ignore-roll
 option dice/modify
 option dice/modify-more
 option dice/order-replacements
+option dice/reroll-stored
 option meld/order
 option mutate/over-under
 option option-pick/abstract-performance-opponent
@@ -3829,6 +3846,7 @@ option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
 option option-pick/scheme-set-in-motion-choose-opponent
 option option-pick/scrying-sheets-top-card
+option option-pick/seam8-03b-tapped-attacking-catalog-copy
 option option-pick/season-of-gathering-type
 option option-pick/secret-choice
 option option-pick/seize-the-spotlight-answer
@@ -3872,6 +3890,7 @@ option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
 option option-pick/the-fallen-apart-remove-a-body-part
 option option-pick/the-fate-of-the-flammable-answer
+option option-pick/the-joiner-of-cats-attack
 option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
@@ -3949,6 +3968,7 @@ option planechase/bottom-order
 option planechase/order-top-two
 option planechase/revealed-bottom-order
 option retarget/pinned-slot
+option spell-mark/enters-with-chosen-counter
 option starting-deck/start-in-opening-hand
 option sticker/choose-sticker
 option sticker/name-position
@@ -4871,6 +4891,7 @@ run prompt-run/mirkwood-trapper-pump
 run prompt-run/momentum-breaker-discard
 run prompt-run/mukotai-soulripper-grow
 run prompt-run/multiple-choice-bounce
+run prompt-run/myra-the-magnificent-attraction
 run prompt-run/myrkuls-edict-done
 run prompt-run/nahiris-lithoforming-sacrifice
 run prompt-run/namazu-trader-surveil
@@ -5131,6 +5152,7 @@ searchrule search/one-card-per-color
 searchrule search/s82-old-b428-island-swamp-mountain
 searchrule search/s82-old-b506-plains-island-swamp-mountain
 searchrule search/s82-old-b629-land-of-each-basic-type
+searchrule search/the-karst-enchanted-pairwise-distinct
 searchrule search/total-mana-value-at-most
 searchrule search/yasharn-forest-and-plains
 steps steps/ad-nauseam-pass
@@ -5406,6 +5428,7 @@ tail carnival-of-souls/add-mana
 tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life
 tail cartographers-hawk/search-for-a-plains
+tail cast-as/chosen
 tail cauldron-dance/entered
 tail cease/gain-and-draw
 tail cemetery-desecrator/exiled
@@ -5640,6 +5663,7 @@ tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
 tail dice/celebr-8000
+tail dice/centaur-of-attention-store
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
 tail dice/circuits-act
@@ -5649,6 +5673,7 @@ tail dice/comet-stellar-pup-roll
 tail dice/component-pouch-counters
 tail dice/cone-of-cold-rolled
 tail dice/contact-other-plane-table
+tail dice/contested-lowest
 tail dice/contraband-livestock-rolled
 tail dice/danse-macabre-result
 tail dice/delina-rolled
@@ -5701,7 +5726,9 @@ tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
 tail dice/recruitment-drive-table
+tail dice/reroll-stored-rolled
 tail dice/revivify-result
+tail dice/ricochet-retarget
 tail dice/roll-cost
 tail dice/roll-to-visit
 tail dice/s82-gap7-f145-boomflinger
@@ -5719,6 +5746,7 @@ tail dice/scion-of-stygia-table
 tail dice/six-sided-die-table
 tail dice/slight-malfunction-rolled
 tail dice/sly-spy-life-loss
+tail dice/socketed-sprocketer-install
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
 tail dice/steamfloggery-assemble
@@ -5728,6 +5756,7 @@ tail dice/swarming-goblins-tokens
 tail dice/sword-of-dungeons-and-dragons
 tail dice/sword-of-hours-double
 tail dice/sylvan-shepherd-life
+tail dice/the-big-idea-brainiacs
 tail dice/the-deck-of-many-things-result
 tail dice/thud-for-duds-damage
 tail dice/thunderwave-rolled
@@ -6197,6 +6226,7 @@ tail lucius-the-eternal/exiled
 tail lucy-maclean/draw-if-an-opponent-created
 tail lukka-coppercoat-outcast/reveal-greater-creature
 tail lulu-loyal-hollyphant/untap
+tail lurker-in-the-deep/manifest
 tail macabre-mockery/pump-haste-sacrifice
 tail maestros-hideout/sacrificed
 tail make-your-own-luck/plot-then-rest
@@ -6468,6 +6498,7 @@ tail portent/ask-shuffle
 tail possibility-storm/walk
 tail postmortem-lunge/haste-and-exile
 tail power-pack/after-exile
+tail praetorhoof-behemoth/showing
 tail predict/milled
 tail predict/named
 tail preeminent-captain/entered
@@ -7121,6 +7152,7 @@ tail thada-adel/play-the-exiled-card
 tail the-binding-of-the-titans/gain-per-creature-exiled
 tail the-day-of-the-doctor/after-mill
 tail the-deck-of-many-things/curse
+tail the-disciple-of-vess/if-you-dont
 tail the-dragon-kami-reborn/after-exile
 tail the-end/after-exile
 tail the-end/draw-for-hand
@@ -7128,11 +7160,16 @@ tail the-fifteenth-doctor/after-mill
 tail the-gitrog-ravenous-ride/sacrificed
 tail the-grand-evolution/after-mill
 tail the-invincible-iron-man/attach-equipment
+tail the-joiner-of-cats/entered
+tail the-karst-enchanted/found
+tail the-karst-enchanted/shuffle
+tail the-karst-enchanted/to-hand
 tail the-kenriths-royal-funeral/draw-and-lose
 tail the-master-transcendent/green-mutant
 tail the-parting-of-the-ways/time-counters
 tail the-ring/tempts-you-next
 tail the-rise-of-sozin/named
+tail the-vast-scrier/entered
 tail the-war-games/exiled
 tail the-wrath-of-khan/draw-if-exiled
 tail then/aangs-iceberg-scry
@@ -7331,6 +7368,7 @@ tail then/gut-sacrifice-at-your-next-end-step
 tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
 tail then/hag-of-ceaseless-torment-punisher-sacrificed
+tail then/halana-and-alena-cast-a-milled-creature
 tail then/hall-of-gemstone-color-chosen
 tail then/harmonized-crescendo-type-chosen
 tail then/harrowing-swarm-grant-face-down

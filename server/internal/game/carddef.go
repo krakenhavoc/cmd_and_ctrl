@@ -751,6 +751,11 @@ type CardDef struct {
 	// Chromatic Orrery, Mycosynth Lattice, Oath of Nissa. Read from the
 	// battlefield through CatalogAnyColorSpend; see spend_any_color.go.
 	AnyColorSpend []AnyColorSpendStatic
+	// CastAs are this card's printed "you may cast <cards> as though they
+	// were <another card>" permissions (S82 GAP8 seam S8-25, cast_as.go):
+	// Form of the Mulldrifter, Richard Garfield, Ph.D. Read from the
+	// battlefield and the command zone through CatalogCastAs.
+	CastAs []CastAsPermission
 	// LifeForMana are this permanent's printed "for each {B} in a cost,
 	// you may pay 2 life rather than pay that mana" statics (CR 107.4f,
 	// ADR 0131) — K'rrik, Son of Yawgmoth. Read from the battlefield
@@ -1030,6 +1035,25 @@ type CardDef struct {
 	// CatalogMulliganExileHand while the mulligan window is open; see
 	// mulligan_exile_hand.go (#6126).
 	MulliganExileHand bool
+
+	// MulliganRevealLookTop is No-Regrets Egret's "Any time you could
+	// mulligan and this card is in your hand, you may reveal it. If you
+	// do, look at the top N cards of your library." N, or 0 for every
+	// other card; see mulligan_look_top.go (S9-13, #6479).
+	MulliganRevealLookTop int
+
+	// ReverseMiracleCost is Sunimret's "Reverse miracle {B} (If this card
+	// is on the bottom of your library as you begin searching it, you may
+	// cast it by paying its reverse miracle cost.)": the cost, or "" for
+	// every other card. Read through catalogDef while a library search is
+	// open; see reverse_miracle.go (S9-13, #6479).
+	ReverseMiracleCost string
+
+	// ScrycastCost is Biting Remark's "Scrycast {0} (If you see this card
+	// while scrying, you may reveal it and cast it by paying {0}.)": the
+	// cost, or "" for every other card. Read through catalogDef while a
+	// scry prompt is open; see scry_cast.go (S9-13, #6479).
+	ScrycastCost string
 
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
@@ -1801,6 +1825,12 @@ func init() {
 	CatalogAnyColorSpend = func(key string) []AnyColorSpendStatic {
 		if d := catalogDef(key); d != nil {
 			return d.AnyColorSpend
+		}
+		return nil
+	}
+	CatalogCastAs = func(key string) []CastAsPermission {
+		if d := catalogDef(key); d != nil {
+			return d.CastAs
 		}
 		return nil
 	}

@@ -201,6 +201,8 @@ func (g *Game) SpecialActionsOfferedLocked(actor uuid.UUID, card Card, zone Zone
 		}
 	}
 	out = append(out, g.handForetellGrantOffersLocked(actor, card, zone, own)...)
+	// S8-25: the declarations of a cast as another card (cast_as.go).
+	out = append(out, g.castAsOffersLocked(actor, card, zone)...)
 	out = append(out, g.handSuspendGrantOffersLocked(actor, card, zone)...)
 	top, ok := grantedZoneCard(g.playerByIDLocked(actor), zone)
 	if !ok || top.InstanceID != card.InstanceID {

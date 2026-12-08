@@ -69,6 +69,9 @@ func TestCatalogCardFilterReadsTypeSubtypeLandAndManaValue(t *testing.T) {
 		{"MV 2 is less than 3", CatalogCardFilter{LessThanManaValue: 3, HasLessThanManaValue: true}, bears, true},
 		{"MV 2 is not less than 2", CatalogCardFilter{LessThanManaValue: 2, HasLessThanManaValue: true}, bears, false},
 		{"nothing is less than 0", CatalogCardFilter{LessThanManaValue: 0, HasLessThanManaValue: true}, land, false},
+		// "an instant or sorcery card" (S82 GAP8 g012).
+		{"instant or sorcery: a creature", CatalogCardFilter{AnyCardType: []string{"instant", "sorcery"}}, bears, false},
+		{"instant or sorcery: a sorcery", CatalogCardFilter{AnyCardType: []string{"instant", "sorcery"}}, CatalogCardFacts{TypeLine: "Kindred Sorcery — Elemental"}, true},
 	}
 	for _, tc := range cases {
 		if got := tc.f.Matches(tc.c); got != tc.want {
@@ -124,6 +127,23 @@ func TestConjureRandomCatalogCardLandsOneMatchingCard(t *testing.T) {
 	perm := g.findCardByIDLocked(ids[0])
 	if perm == nil || !g.Battlefield.Contains(ids[0]) || perm.Name != "Gray Ogre" || !perm.Tapped || perm.Controller != me.ID {
 		t.Fatalf("battlefield card %+v, want a tapped Gray Ogre I control", perm)
+	}
+	// Into exile (S82 GAP8 g012): the shared exile zone, face up.
+	g.WithWriteLock(func() {
+		ids, err = g.ConjureRandomCatalogCardForEffect(ConjureSpec{Player: me.ID, Zone: ZoneExile}, CatalogCardFilter{CardType: "instant"})
+	})
+	if err != nil || len(ids) != 1 {
+		t.Fatalf("exile conjure: ids %v err %v", ids, err)
+	}
+	ex := g.findCardByIDLocked(ids[0])
+	if ex == nil || !g.Exile.Contains(ids[0]) || ex.Name != "Shock" || !ex.Conjured || ex.Owner != me.ID || !ex.IsKnownTo(g.Seats[1].ID) {
+		t.Fatalf("exiled card %+v, want a conjured Shock I own, face up in exile", ex)
+	}
+	g.WithWriteLock(func() {
+		ids, err = g.ConjureRandomCatalogCardForEffect(ConjureSpec{Player: me.ID, Zone: ZoneExile, TokenCard: true}, CatalogCardFilter{CardType: "instant"})
+	})
+	if err == nil {
+		t.Error("a token card was conjured into exile")
 	}
 }
 

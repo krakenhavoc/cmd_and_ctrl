@@ -249,6 +249,26 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// of a bestowed spell seeds it afresh (bestow.go), and a countered
 	// or bounced one is an ordinary creature card in its new zone.
 	c.Bestowed = false
+	// S8-25 / CR 400.7: a card cast as though it were another card is
+	// that card only as the cast, the spell and the permanent it becomes
+	// (cast_as.go); every other move ends it. The memory of a cast-as
+	// permission belongs to its source object.
+	if dst != nil {
+		c.castAsAfterMove(src.Kind, dst.Kind, true)
+	} else {
+		c.castAsAfterMove(src.Kind, "", false)
+	}
+	c.CastAsChosen = nil
+	c.CastAsTurn = 0
+	// S9-14 (#6479): "if it was unearthed" (Malfegor Avatar). Unearth marks
+	// the card in its graveyard just before it returns (MarkUnearthedForEffect),
+	// so the mark rides the move to the battlefield, where the enters trigger
+	// reads it, and the move from there to exile (the unearth replacement),
+	// where "whenever a creature you control is exiled, if it was unearthed"
+	// reads it. Every other move forgets it (CR 400.7).
+	if !unearthedMoveKeepsMark(src, dst) {
+		c.Unearthed = false
+	}
 	// #4455 / CR 400.7: suspend an effect gave an exiled card belonged to
 	// that object. The card in its new zone has only what it prints.
 	c.SuspendGranted = false
@@ -386,6 +406,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.ChosenCard = ObjectRef{}
 		c.Notes = nil
 		c.PlayerNotes = nil
+		c.StoredDice = nil
 		c.Devoured = 0
 		c.DevouredTally = 0
 		c.TributePaid = false
@@ -718,4 +739,15 @@ func countersRemainOn(oracleID string) bool {
 	}
 	_, ok := countersRemainCards[oracleID]
 	return ok
+}
+
+// unearthedMoveKeepsMark reports whether a move keeps Card.Unearthed: the
+// unearth return itself (graveyard to battlefield) and the unearthed
+// permanent's exile (battlefield to exile). S9-14.
+func unearthedMoveKeepsMark(src, dst *Zone) bool {
+	if src == nil || dst == nil {
+		return false
+	}
+	return (src.Kind == ZoneGraveyard && dst.Kind == ZoneBattlefield) ||
+		(src.Kind == ZoneBattlefield && dst.Kind == ZoneExile)
 }

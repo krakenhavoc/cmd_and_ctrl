@@ -1536,6 +1536,11 @@ type ReplacementEvent struct {
 	// you roll by N" replacements (Squirrel-Powered Scheme) add to every
 	// die of the roll. Set only through RollIncreaseEachResult.
 	rollModifier int
+	// rollSummed counts the applied "instead roll two six-sided dice and
+	// use the total" replacements (The Big Idea, S9-03, dice_summed.go):
+	// that many of the roll's dice are each two dice summed. Set only
+	// through applyRollTwoSummedLocked.
+	rollSummed int
 
 	// mustSettleNow marks an event that CANNOT pause: the pipeline
 	// must reach a settled answer before applyReplacementsLocked

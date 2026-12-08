@@ -977,6 +977,20 @@ export const LABEL_SPECS = {
     owners: ["routes/Game.svelte"],
     doc: "#6126: the opening hand sheet's Serum Powder button, shown only while the server offers the move; exiles the hand and draws as many, not a mulligan",
   }),
+  mulliganRevealLook: label({
+    name: "Reveal and look at the top",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Game.svelte"],
+    doc: "S9-13: the opening hand sheet's No-Regrets Egret button, shown only while the server offers the move; reveals the card and looks at the top of the library, not a mulligan",
+  }),
+  libraryTopSeen: label({
+    name: "Top of your library",
+    kind: "text",
+    role: "generic",
+    owners: ["routes/Game.svelte"],
+    doc: "S9-13: the opening hand sheet's line naming the top library cards the viewer has looked at (No-Regrets Egret), top first",
+  }),
   openingHandDecisions: label({
     name: "opening hand decisions",
     kind: "aria",
@@ -2726,6 +2740,17 @@ export const LABEL_SPECS = {
     role: "button",
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: "a search prompt's cast of a card its owner may cast while searching their library (#6216, CR 608.2g, Panglacial Wurm): casts it, auto-tapping, and the search goes on",
+  }),
+  castWhileScrying: dynamicLabel({
+    stem: " for its scrycast cost",
+    match: "suffix",
+    shape: "Reveal and cast <name> for its scrycast cost",
+    make: (name: string) => `Reveal and cast ${name} for its scrycast cost`,
+    example: ["Biting Remark"],
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "a scry prompt's cast of a card its owner sees while scrying (S9-13, scrycast, CR 608.2g, Biting Remark): casts it for its scrycast cost, and the scry goes on",
   }),
   searchGraveyardAndHand: label({
     name: "Graveyard and hand",

@@ -104,6 +104,21 @@ type List struct {
 	// (SeatedStickerSheets, CR 123.2a).
 	StickerSheets []cards.Card `json:"sticker_sheets,omitempty"`
 
+	// Choices are the deck-building choices the list makes for its cards
+	// (S82 seam S9-07, deck_choices.go), normalised, keyed by the card's
+	// oracle ID. Every copy of a card carries its choice into the game
+	// (game.Card.DeckChoices). Deck data, not personal data (ADR 0149).
+	Choices map[string][]string `json:"choices,omitempty"`
+
+	// badChoices are the written choices Resolve refused, for Validate.
+	badChoices []Violation
+	// becomes maps a basic land card's lower-case name to the card it is
+	// seated as (The Wondrous Architect's choice, deck_choices.go).
+	becomes map[string]cards.Card
+	// copiesAs maps a card's deck-choice key to the card it is a copy of
+	// in every zone (Awoken Nephilim's choice, deck_choices.go).
+	copiesAs map[string]cards.Card
+
 	// ParsedAt is wall-clock time when this list was resolved against
 	// the Scryfall index. The validator uses this to cross-check
 	// against the game's format-pin date.
@@ -136,6 +151,12 @@ type Entry struct {
 	PrintingID  uuid.UUID
 	SetCode     string
 	CollectorNo string
+	// Choice is the text of the row's "{choice: ...}" marker (S82 seam
+	// S9-07, deck_choices.go), its values separated by commas, as
+	// written; HasChoice says the row had one. Resolve normalises it for
+	// the card. A string, so Entry stays comparable.
+	Choice    string
+	HasChoice bool
 	// Foil is the deck source's foil mark on the row: a premium finish
 	// (foil or etched foil) on the copies it names, as Moxfield and
 	// Archidekt record it and their text exports write it ("*F*",
@@ -207,6 +228,8 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 		if p, found := idx.FindPrintingOf(c, e.PrintingID, e.SetCode, e.CollectorNo); found {
 			c = p
 		}
+		// S9-07: the row's deck-building choice (deck_choices.go).
+		list.applyDeckChoice(idx, &c, splitDeckChoice(e.Choice), e.HasChoice, e.IsCommander)
 		// S8-39: the row's foil mark rides on its copies.
 		c.Foil = e.Foil
 		switch {
@@ -339,8 +362,11 @@ func printsCompanion(c cards.Card) bool {
 
 // hasCompanionLine is the oracle-text half of printsCompanion. Scryfall
 // introduces the condition with an em dash (U+2014).
+//
+// "Rulebreaker companion — " (The Mystery Booster, S82 seam S9-07) is a
+// companion ability whose condition is a Rulebreaker deck rule.
 func hasCompanionLine(text string) bool {
-	return strings.Contains(text, "Companion — ")
+	return strings.Contains(text, "Companion — ") || strings.Contains(text, "Rulebreaker companion — ")
 }
 
 // ToGameCards converts a resolved List into the []game.Card slice
@@ -357,18 +383,23 @@ func hasCompanionLine(text string) bool {
 func (l *List) ToGameCards() []game.Card {
 	out := make([]game.Card, 0, len(l.Commanders)+len(l.Mainboard)+len(l.Sideboard)+1)
 	for _, c := range l.Commanders {
-		out = append(out, toGameCard(c, true))
+		out = append(out, l.seatedCard(c, true))
 	}
 	for _, c := range l.Mainboard {
-		out = append(out, toGameCard(c, false))
+		// S9-07: a basic land card the commander's choice turns into
+		// another card (The Wondrous Architect) is seated as that card.
+		if into, ok := l.becomes[strings.ToLower(c.Name)]; ok && isBasicLand(c) {
+			c = into
+		}
+		out = append(out, l.seatedCard(c, false))
 	}
 	if l.Companion != nil {
-		companion := toGameCard(*l.Companion, false)
+		companion := l.seatedCard(*l.Companion, false)
 		companion.IsCompanion = true
 		out = append(out, companion)
 	}
 	for _, c := range l.SeatedSideboard() {
-		card := toGameCard(c, false)
+		card := l.seatedCard(c, false)
 		card.IsSideboard = true
 		out = append(out, card)
 	}
@@ -386,6 +417,35 @@ func (l *List) ToGameCards() []game.Card {
 	// as data (game.Player.StickerSheetPool), never in a zone.
 	for _, c := range l.SeatedStickerSheets() {
 		out = append(out, stickerSheetCard(c))
+	}
+	// S82 seam S9-07: every copy carries its card's deck-building choice.
+	if len(l.Choices) > 0 {
+		for i := range out {
+			key := out[i].OracleID
+			if key == "" {
+				key = strings.ToLower(out[i].Name)
+			}
+			if ch := l.Choices[key]; len(ch) > 0 {
+				out[i].DeckChoices = append([]string(nil), ch...)
+			}
+		}
+	}
+	return out
+}
+
+// seatedCard is toGameCard with the deck's choices applied (S82 seam
+// S9-07): a card that is a copy of the card its choice names in every zone
+// (Awoken Nephilim) is seated as that card, "except it's also Legendary",
+// keeping its own printing's picture.
+func (l *List) seatedCard(c cards.Card, isCommander bool) game.Card {
+	named, ok := l.copiesAs[deckChoiceKey(c)]
+	if !ok {
+		return toGameCard(c, isCommander)
+	}
+	out := toGameCard(named, isCommander)
+	out.ScryfallID = c.ID.String()
+	if !strings.Contains(out.TypeLine, "Legendary") {
+		out.TypeLine = "Legendary " + out.TypeLine
 	}
 	return out
 }

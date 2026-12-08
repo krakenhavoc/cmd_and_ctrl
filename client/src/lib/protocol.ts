@@ -290,6 +290,10 @@ export type ActionType =
   // #6126: Serum Powder's clause, the mulligan window's third answer.
   // Params `{card_id}`; offered as a legal_moves entry of the same type.
   | "mulligan_exile_hand"
+  // S9-13: No-Regrets Egret's clause, a further mulligan-window answer:
+  // reveal the card, look at the top of the library. Params `{card_id}`;
+  // offered as a legal_moves entry of the same type.
+  | "mulligan_reveal_look"
   | "pass_priority"
   | "pass_turn"
   | "end_turn"
@@ -2432,6 +2436,11 @@ export interface PendingChoiceView {
   // cast with a cast_spell naming this prompt as `search_cast`; the search
   // then goes on. Chooser-only.
   search_castable?: CardView[];
+  // S9-13: on a scry prompt, the cards the chooser sees and may cast right
+  // now for their scrycast cost (Biting Remark), each with a cast_spell
+  // naming this prompt as `scry_cast`; the scry then goes on without it.
+  // Chooser-only.
+  scry_castable?: CardView[];
   // #3217: on a "search your library and/or graveyard" prompt, the
   // instance IDs among `options` that are in the searcher's graveyard.
   // Everything else is a library card. Absent for a library-only search.
@@ -4295,6 +4304,9 @@ export interface TapCostView {
 // client greys the row rather than re-deriving a rule it would get
 // backwards (foretell is legal under split second; suspend is not).
 export interface SpecialActionView {
+  // S8-25 (#6479): also "cast_as", "cast_as_chosen" and
+  // "play_as_basic_land", the free declarations of a cast as another card
+  // (game/cast_as.go): sent like any other row, with no cost, door or route.
   kind: string;
   label: string;
   cost?: string;
@@ -6232,6 +6244,11 @@ export interface CardView extends CastSurfaceView {
   // International wrote down and the digits it crossed out. Public;
   // absent when none. Same lifecycle and redaction as chosen_color.
   notes?: string[];
+  // S9-03 (#6479): the dice results stored on this permanent, in order —
+  // Centaur of Attention's five d6, Socketed Sprocketer's installed
+  // result. Public; absent when none. Same lifecycle and redaction as
+  // notes. Rendered through `chosenValueChips`.
+  stored_dice?: number[];
   // #5948 (CR 903.4b): the colour this commander's owner chose for it
   // before the game began — The Prismatic Piper, Faceless One, Clara
   // Oswald. One uppercase letter. PUBLIC in every zone (the rule has it
