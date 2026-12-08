@@ -61,3 +61,14 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
+answer Q27 (a)). As with Q23, each card built under one names its reading in a
+one-sentence caveat, and the text of each is the planner's, word for word from
+`s82/GAP10PLAN.md` on `work/s82-cards`.
+
+### Trigger Happy
+
+The chosen triggered ability goes on the stack under your control as though its trigger event had happened with no event objects: words that refer to the event ("that creature", "that player", "that much") refer to nothing and count as 0, and an intervening "if" is checked as usual. Delayed and reflexive triggers can't be chosen.
