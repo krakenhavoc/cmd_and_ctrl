@@ -344,6 +344,14 @@ type PermissionFilter struct {
 	// Additive.
 	ColorCountExactly int `json:"colorCountExactly,omitempty"`
 
+	// ColorsExactly is The King of Grixis's "a Grixis spell" ("exactly
+	// blue, black, and red"): a card qualifies when its effective colours
+	// (as ColorsAny reads them) are exactly the named ones, no more and no
+	// fewer (CR 105.1, 105.2). Colour letters upper case ("UBR"), in any
+	// order. Empty constrains nothing. It composes with every other clause
+	// as a further AND. Additive (S82 GAP9 batch h002, #6479).
+	ColorsExactly string `json:"colorsExactly,omitempty"`
+
 	// KeywordsAny is Errant and Giada's "spells with flash or flying": the
 	// card has AT LEAST ONE of these keywords, lowercase and joined by
 	// spaces ("flash flying"), read through the layered keyword view of the
@@ -686,6 +694,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.ColorCountExactly != 0 && len(c.EffectiveColors()) != f.ColorCountExactly {
+		return false
+	}
+	if f.ColorsExactly != "" && !sameColorLetters(c.EffectiveColors(), strings.Split(f.ColorsExactly, "")) {
 		return false
 	}
 	if f.KeywordsAny != "" && !cardHasAnyKeyword(c, f.KeywordsAny) {

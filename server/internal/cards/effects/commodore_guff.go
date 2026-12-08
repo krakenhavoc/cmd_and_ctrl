@@ -1,10 +1,6 @@
 package effects
 
-import (
-	"github.com/google/uuid"
-
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-)
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // Commodore Guff — Legendary Planeswalker — Guff {1}{U}{R}{W},
 // loyalty 5:
@@ -44,14 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			Targeting(
 				AtYourEndStep("Commodore Guff — put a loyalty counter on another target planeswalker you control",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := NewContext(g, item)
-						id := FirstLegalBattlefieldTarget(ctx)
-						if id == uuid.Nil {
-							return nil
-						}
-						return AddCounter{Target: id, Kind: game.CounterLoyalty, N: 1}.Apply(ctx)
-					}),
+					PutALoyaltyCounterOnTheTarget),
 				Another(TargetPermanent("another target planeswalker you control", Planeswalker(), YouControl())),
 			),
 		},

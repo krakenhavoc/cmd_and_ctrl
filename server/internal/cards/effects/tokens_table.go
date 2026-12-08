@@ -77,6 +77,14 @@ var TokenTable = map[string]game.Card{
 	"1/1 green Donkey":     {Name: "Donkey", TypeLine: "Token Creature — Donkey", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"3/3 green Ogre Noble": {Name: "Ogre Noble", TypeLine: "Token Creature — Ogre Noble", Power: 3, Toughness: 3, Colors: []string{"G"}},
 	"colorless Swamp land": {Name: "Swamp", TypeLine: "Token Land — Swamp"},
+	// S82 seam S9-01 (#6479, Q18 (a)): Dungeon Master's adventuring party, described in
+	// its own reminder text (SelfDefinedTokens). No token card was printed for them.
+	"3/3 red Fighter with first strike": {Name: "Fighter", TypeLine: "Token Creature — Fighter", Power: 3, Toughness: 3, Colors: []string{"R"}, Keywords: []string{"first strike"}},
+	"1/1 white Cleric with lifelink":    {Name: "Cleric", TypeLine: "Token Creature — Cleric", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"lifelink"}},
+	"2/2 black Rogue with hexproof":     {Name: "Rogue", TypeLine: "Token Creature — Rogue", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"hexproof"}},
+	"1/1 blue Wizard with flying":       {Name: "Wizard", TypeLine: "Token Creature — Wizard", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
+	// S82 seam S9-01: Svega, the Unconventional's Attendee, described in its own text.
+	"1/1 white and blue and black and red and green Attendee": {Name: "Attendee", TypeLine: "Token Creature — Attendee", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
 	// Sword of Dungeons & Dragons (The List, S82 gap7 batch f021): the printed token is colorless (its "gold" is the frame).
 	"4/4 colorless Dragon with flying": {Name: "Dragon", TypeLine: "Token Creature — Dragon", Power: 4, Toughness: 4, Keywords: []string{"flying"}},
 	// Smelt // Herd // Saw and Start // Fire (S82 gap7 batch f042, #6479). No printed token card is in the dump.

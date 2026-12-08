@@ -1843,6 +1843,8 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "CastAs": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
 	// #6233: the permanent's whole text follows its controller's graveyard, which an item can write.
 	"FullTextOfTopGraveyardCreature": defFieldOwnRules,
+	// S9-10: the enchanted permanent's whole copiable values follow the Aura.
+	"EnchantedIsCopyOf": defFieldOwnRules,
 	// ADR 0146: an extra vote changes how a vote resolves while its
 	// permanent is there.
 	"ExtraVote": defFieldOwnRules,
@@ -1882,7 +1884,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,
 	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert, "MulliganRevealLookTop": defFieldInert, "ReverseMiracleCost": defFieldInert, "ScrycastCost": defFieldInert,
-	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "RevealsEveryPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
+	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "RevealsEveryPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "InvertsUntilEndOfTurnPumps": defFieldInert, "PowerPerShorterCreature": defFieldInert, "OpponentsCantRemovePoisonCounters": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
 	// PrintedColorless (Ghostfire) is a colour CDA read into the printed baseline.
 	"PrintedColorless": defFieldInert,
 	// TeachCost is read as the spell resolves and by the taught creature's grant (teach.go).

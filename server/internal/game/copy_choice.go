@@ -129,6 +129,15 @@ type CopySelector struct {
 	// entry (AddCounterAtETB).
 	ExileWithAnother bool
 
+	// AddChosenColors is "and it's the colors of your choice in addition
+	// to its other colors" (Higher Level Zone Monster, S9-10): once the
+	// copy is picked, the chooser names one or more colours over the
+	// same paused entry (a ColorMulti choose_color prompt carrying the
+	// entry's frame), and they join the copied colours in the copiable
+	// values (CR 707.9b) before the permanent enters. See
+	// entry_copy_colors.go.
+	AddChosenColors bool
+
 	// CopyOfX makes the copy a choice of X DIFFERENT candidates, X being
 	// the entering spell's announced X (S8-18): "You may have It Came from
 	// Planet Glurg enter as a copy of X different creatures on the
@@ -320,6 +329,11 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 			ev.EntersAsCopyOf = &values
 			ev.copyUntilEndOfTurn = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilEndOfTurn
 			ev.copyUntilTurnedFaceDown = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilTurnedFaceDown
+			if sel := chosen.effect.CopySelector; sel != nil && sel.AddChosenColors {
+				// S9-10: the colours are asked over the same paused entry.
+				g.queueEntryCopyColorsLocked(ev, chosen, chooserID)
+				return nil
+			}
 		}
 	}
 

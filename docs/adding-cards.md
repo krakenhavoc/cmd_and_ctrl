@@ -40,6 +40,8 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
+  - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
+  - [Tokens defined by a card's own text II (S9-01, #6479)](#tokens-defined-by-a-cards-own-text-ii-s9-01-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
@@ -238,6 +240,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
+  - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -1469,6 +1472,65 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Tokens defined only by a card's own text (S8-36, #6479)
+
+Owner answer Q18 (a) (GAP8 plan): a token no printed token card stands behind
+is allowed when the card that makes it describes it in full in its own text
+(Jalira's Show's "1/1 red Performer creature token with flying", Gunk Slug's
+reminder-text Gunk, Item Crate's four). A token the text only *names*
+(Wurmcoil Broodmother's "Wurmcoil Engine token", Fleem) stays out.
+
+- **The exemption is data**: `effects.SelfDefinedTokens` maps the token (a
+  `TokenTable` key, or a token's or token card's name) to the oracle ID of the
+  card whose text defines it. `TestRealDumpEveryTokenTemplateMatchesAPrintedToken`
+  skips exactly these keys, and `TestSelfDefinedTokensAreDefinedByTheirCard`
+  (cards/coverage) checks each one's defining card is in the dump and its
+  Oracle text names the token. Never add such a row to `knownUnmatchedTokens`.
+- **A plain token**: add the row to `tokens_table.go` and take it with
+  `effects.SelfDefinedTokenRow(key, oracle)` in the card's `init`.
+- **A token with abilities**: `effects.RegisterSelfDefinedToken(oracle,
+  TokenTemplate{...})` files its abilities under `game.TokenKey(slug)` and
+  returns the template (Item Crate). `effects.ManaShapes` converts a
+  `ManaAbility` so its riders survive.
+- **A token card** (a card off the battlefield, a token on it):
+  `effects.RegisterSelfDefinedTokenCard(oracle, TokenTemplate{...})` files it as
+  a conjurable record with its abilities under its token key, so
+  `CreateTokenCards` and `ConjureSpec{TokenCard: true}` build it like a printed
+  one. Gunk is `effects.DefineGunk(oracle)`; `effects.ShuffleGunkInto` shuffles N
+  into a player's library.
+
+Not built on this seam: Circus of the Sun, whose "one or more creatures ...
+return it to your hand" has no single referent for "it". (A vanguard's "you
+begin the game with" token came with S9-01, below.)
+
+### Tokens defined by a card's own text II (S9-01, #6479)
+
+S9-01 extends S8-36 with the pieces its cards needed. Each is data or a
+plain function; nothing adds a route from `Game` to a func.
+
+- **Choices made as the token is created** (The Tokenator): the colours
+  (`ChooseColorsTail`), the creature type (`ChooseCreatureTypeTail`) and a
+  number (`ChooseNumber`) are chained registered tails carrying what was
+  chosen before them (`KeyedTail.Words`, `Nums`); the token is a
+  `RuleDefinedToken` built from the answers.
+- **A token a vanguard begins the game with** (Elvish Champion Avatar):
+  `game.ConspiracyPregame.BeginWithTokens` on the vanguard's `Spec.Pregame`.
+  The engine creates each template under the owner's control as the
+  mulligan window closes on a Vanguard table, before `EventBeginGame`, with
+  no stack, and clears its summoning-sick marker (CR 302.6).
+- **"If ~ was ninjutsu'd"** (Monet, Sensei of the Sewers):
+  `game.EnteredByNinjutsu(ev)` reads the ETB's stamped cause ability (#3933)
+  and reports whether it was a ninjutsu ability.
+- **"Spend this mana only to cast your second spell in a turn"** (Second
+  City): `game.ManaRestrictSecondSpellThisTurn`, read off
+  `ManaSpendContext.SpellNumber`, which `Game.WithSpellNumberForEffect`
+  stamps at the cast payment sites and the legal-move probe. A context
+  nobody stamped (an assist helper's payment) is refused.
+- **Self-defined rows and templates added**: Dungeon Master's party and
+  Skeleton, Svega's all-colour Attendee, Monet's Turtles with training,
+  Phantasmal Angel, Covert Sunglasses, the two Elvish Impersonators tokens,
+  the Elf of Elvish Champion Avatar and Deep Dish Pizza.
 
 ### Outside the game II (S8-11, #6479)
 
@@ -5167,6 +5229,11 @@ Replacements: []game.ReplacementEffect{
 | "except it has '\<ability\>'" | `v.GrantAbility("<card>/<what>")` (CR 707.9a), naming a bundle the card declared in `Spec.Grants` — see below |
 | "except … it has flying" (a KEYWORD) | `v.AddKeyword("flying")` (Mockingbird, Cursed Mirror's haste) |
 | "except it doesn't have this ability" / "except it lacks this ability" (one of the copied card's OWN rows) | `v.LoseOwnAbility(game.AbilitySlotTriggered, row)` on a `PrintedValues`, or `Except: effects.ExceptLacksOwnAbility(slot, row)` on `CreateTokenCopy` (S8-23, CR 707.9b). Copiable: a copy of the copy lacks it too (`Card.CopyLostAbilities`). Slots: triggered, replacement, activated, and `game.AbilitySlotAsEnters` (row 0) for the card's "as this enters" clause (Inchblade Companion, Mirrored Lotus) |
+| "and it's the colors of your choice in addition to its other colors" | `r.CopySelector.AddChosenColors = true` on the `EntersAsCopyOf` replacement (S9-10): a colour question over the same paused entry, then `v.AddColors(...)` (Higher Level Zone Monster). `v.AddColors` alone for fixed colours |
+| "the first letter of its name is Z" | `v.SetName(effects.FirstLetterZ(v.Name))` (The Cosplayzer) |
+| "except its name is N and it has its other abilities" | `v.SetName("N")` and `v.GrantAbility(...)` naming a bundle of the other abilities; a bundle may carry `SplitSecondGrants` (The Misty Stepper, S9-10) |
+| "Each creature token you control enters as a copy of this creature" | `effects.CreatureTokensYouControlEnterAsCopyOfThis(label)` (Thunderbond Vanguard; Essence of the Wild's static, narrowed) |
+| an Aura's "Enchanted permanent is a <card>" | `Spec.EnchantedIsCopyOf: &game.EnchantedCopy{OracleID: …, Label: …}`: a static layer-1 copy of that catalog card while attached, at the Aura's timestamp (Ensoul Ring, `game/static_aura_copy.go`) |
 | branch on what was copied | `v.HasCardType("Creature")` / `"Planeswalker"` / `v.HasSubtype("Illusion")` |
 
 **A candidate filter that reads the CAST (#1735).** "Any creature on the
@@ -18885,7 +18952,12 @@ into the game as a printed fact. It is deck data, not data about a person.
   Secret Lair the plane), and `game.ProtectionFromNonShinyCards`.
 - **"Decorated"** (Topdeck the Halls: "premiums, promos, and cards with
   alternate frames or art") is not built: which frames and artworks are
-  "alternate" has no closed definition in the data.
+  "alternate" has no closed definition in the data. Premiums are the foil
+  mark and promos Scryfall's `promo` (both already in `PrintedFacts`), but an
+  "alternate frame" (a `frame_effects` treatment? a borderless or full-art
+  printing? a frame older than the set's own?) and an "alternate art" (art
+  other than which printing's?) need an owner ruling before the card can be
+  built (S9-24, #6479).
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
@@ -19247,3 +19319,24 @@ else is needed for that sentence.
 - **"It becomes a black Bird in addition to its other colors and types"** said
   of a spell is `AddColorsMod` and `AddSubtypesMod` in
   `g.ModifySpellForEffect`; the stack step applies both (Wickerwing Effigy).
+
+### Continuous-effect one-offs II (S9-21, #6479)
+
+- **"If a creature would get +N until end of turn, instead it gets -N"** is
+  `InvertsUntilEndOfTurnPumps: true` on the `Spec` (Surprise, Nerd!): every
+  until-end-of-turn `ModModifyPT` record is rewritten as it is registered
+  (`game/inverted_pumps.go`), only its positive halves.
+- **"Gets +1/+0 for each creature it's taller than"** is
+  `PowerPerShorterCreature: 1` (The Judge of Height): applied after the layer
+  pass, since it depends on every toughness change (`game/height_power.go`).
+- **A mark an ability leaves on a permanent** ("this creature shares its
+  feelings") is a note, `g.AddNoteForEffect(id, word)`, read by a static
+  through `game.NotedIn(target.Notes, word)`; adding a note bumps the layer
+  version (The Sad Creaturez).
+- **"For as long as it remains face down"** is
+  `g.ForAsLongAsPinnedFaceDownDuration(id)` (`WhilePinnedRemainsFaceDown`):
+  turning the permanent face up ends the effect for good (Roalesk, Prime
+  Specimen).
+- **"Your opponents can't remove poison counters"** is
+  `OpponentsCantRemovePoisonCounters: true` (`game/poison_removal_gate.go`;
+  Quest Compleated Beast).

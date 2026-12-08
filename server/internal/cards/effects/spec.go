@@ -1630,6 +1630,13 @@ type Spec struct {
 	// on top of the copies on every layer recompute (game/full_text.go).
 	FullTextOfTopGraveyardCreature *game.FullTextStatic
 
+	// EnchantedIsCopyOf declares an Aura's printed static "Enchanted
+	// permanent is a <card>. (It's no longer anything else.)" (Ensoul
+	// Ring, S9-10): the enchanted permanent is a copy of that catalog
+	// card in layer 1 for as long as the Aura is attached to it
+	// (game/static_aura_copy.go).
+	EnchantedIsCopyOf *game.EnchantedCopy
+
 	// ExtraVote declares the printed static "While voting, you get an
 	// additional vote" (game.ExtraVoteYouGet, Brago's Representative)
 	// or "While voting, you may vote an additional time"
@@ -2282,6 +2289,22 @@ type Spec struct {
 	// until-end-of-turn form a resolved ability calls
 	// game.LookAtFaceDownCreaturesThisTurnForEffect.
 	LooksAtFaceDownCreatures bool
+
+	// InvertsUntilEndOfTurnPumps declares "If a creature would get + some
+	// amount of power or toughness until end of turn, instead it gets -
+	// that amount" (Surprise, Nerd!, S9-21;
+	// game.CardDef.InvertsUntilEndOfTurnPumps).
+	InvertsUntilEndOfTurnPumps bool
+
+	// PowerPerShorterCreature declares "~ gets +N/+0 for each creature on
+	// the battlefield that it's taller than" (The Judge of Height, S9-21;
+	// game.CardDef.PowerPerShorterCreature).
+	PowerPerShorterCreature int
+
+	// OpponentsCantRemovePoisonCounters declares "your opponents can't
+	// remove poison counters" (Quest Compleated Beast, S9-21;
+	// game.CardDef.OpponentsCantRemovePoisonCounters).
+	OpponentsCantRemovePoisonCounters bool
 
 	// DiscardByOpponent declares what "if a spell or ability an
 	// opponent controls causes you to discard this card" does for this
