@@ -2247,6 +2247,7 @@ func redactMetaFor(p auth.Principal, admin bool, id uuid.UUID, meta GameMeta) Ga
 	meta.IsCreator = p.UserID != uuid.Nil && meta.CreatedBy != uuid.Nil && p.UserID == meta.CreatedBy
 	meta.CreatedBy = uuid.Nil
 	meta = withSeatCommanders(meta, tablesOwnPeople(p, admin, meta.IsCreator, id, meta))
+	meta = withSecretCommanders(meta, p, id)
 	// The game's creator keeps both invites wherever they are (ADR
 	// 0110 §5 item 4): sharing them is what a creator is for, and
 	// rotating them (CanRotateInvites) would hand over fresh ones

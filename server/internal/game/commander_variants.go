@@ -170,14 +170,40 @@ func (g *Game) OwnedCommandersForEffect(owner uuid.UUID) []uuid.UUID {
 // revealed" (the Unknown Event detectives). Every commander begins the game
 // face up in the command zone (CR 903.6), so it has been revealed, and a
 // commander made later (MakeCommanderForEffect) is a card the game already
-// shows or one put into the public command zone. The engine has no way to
-// designate a hidden commander, so the answer is yes for every player in the
-// game, including one with no commander at all ("all" of none). A player who
-// is not seated has none to reveal and answers no.
+// shows or one put into the public command zone. The one hidden commander
+// is a secret one (Command From the Shadows, S10-03, secret_commanders.go),
+// revealed by its first cast: at such a table, a commander of `owner`'s in
+// a command zone or a hand that some seated player does not yet know is
+// not revealed. The answer is yes for a player
+// with no commander at all ("all" of none). A player who is not seated has
+// none to reveal and answers no.
 //
 // Caller must hold g.mu.
 func (g *Game) CommandersAllRevealedForEffect(owner uuid.UUID) bool {
-	return g.playerByIDLocked(owner) != nil
+	if g.playerByIDLocked(owner) == nil {
+		return false
+	}
+	if !g.secretCommandersLocked() {
+		return true
+	}
+	// A secret commander not yet revealed waits in its command zone, or
+	// in a hand an effect put it into: the zones where it can be one some
+	// player has never seen. Anywhere else it has been public.
+	revealed := true
+	g.eachIndexedZoneLocked(func(_ cardSlot, _ int, z *Zone) bool {
+		if z.Kind != ZoneCommand && z.Kind != ZoneHand {
+			return false
+		}
+		for i := range z.Cards {
+			c := &z.Cards[i]
+			if c.IsCommander && c.CommanderPlayer() == owner && !g.commanderRevealedLocked(c) {
+				revealed = false
+				return true
+			}
+		}
+		return false
+	})
+	return revealed
 }
 
 // CatalogPromotesCommanderPartner is the catalog hook for a card whose text

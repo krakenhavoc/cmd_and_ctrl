@@ -19,6 +19,7 @@ const (
 	seam1003Companion = "83e89b97-c83f-4db8-8940-d8b533fe2391"
 	seam1003Agent     = "56ea497a-8b8e-49b3-af3e-ac4c99a9e7c1"
 	seam1003Barce     = "2991efc4-1ee5-4b9d-a006-e8ebb3d6768a"
+	seam1003Shadows   = "2874b19b-8b22-48a2-a410-f7a29f8f738b"
 )
 
 func TestSeam1003CardsAreRegisteredFull(t *testing.T) {
@@ -26,6 +27,7 @@ func TestSeam1003CardsAreRegisteredFull(t *testing.T) {
 		seam1003Jimothy:   "The Tale of Jimothy",
 		seam1003Companion: "The Companion of the Wilds",
 		seam1003Agent:     "Disguise Agent",
+		seam1003Shadows:   "Command From the Shadows",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -622,4 +624,107 @@ func TestSeam1003BarceDeclineTokenAndNonlegendary(t *testing.T) {
 	if effectstest.LatestConfirmFor(g, me.ID) != nil {
 		t.Error("a legendary token's death asked (CR 111.8: it cannot move to the command zone)")
 	}
+}
+
+// --- Command From the Shadows -------------------------------------------------
+
+// seam1003ShadowsGame seats two players with a commander each; seat 0's
+// sideboard holds Command From the Shadows when `conspiracy`.
+func seam1003ShadowsGame(t *testing.T, conspiracy bool) (*game.Game, [2]uuid.UUID) {
+	t.Helper()
+	g := game.NewGame()
+	var cmdrs [2]uuid.UUID
+	for i, name := range []string{"P1", "P2"} {
+		cmdr := game.Card{
+			InstanceID: uuid.New(), Name: "Secret Commander " + name, TypeLine: "Legendary Creature — Test",
+			ManaCost: "{1}", Power: 3, Toughness: 3, IsCommander: true,
+		}
+		cmdrs[i] = cmdr.InstanceID
+		deck := []game.Card{cmdr}
+		for range 11 {
+			deck = append(deck, game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest"})
+		}
+		if i == 0 && conspiracy {
+			deck = append(deck, game.Card{
+				InstanceID: uuid.New(), Name: "Command From the Shadows", TypeLine: "Conspiracy",
+				OracleID: seam1003Shadows, IsSideboard: true,
+			})
+		}
+		if _, err := g.AddPlayer(name, deck); err != nil {
+			t.Fatalf("AddPlayer: %v", err)
+		}
+	}
+	if err := g.StartWithSource(rand.NewPCG(1003, 9)); err != nil {
+		t.Fatalf("StartWithSource: %v", err)
+	}
+	return g, cmdrs
+}
+
+func TestSeam1003CommandFromTheShadowsKeepsCommandersSecretUntilCast(t *testing.T) {
+	g, cmdrs := seam1003ShadowsGame(t, true)
+	p0, p1 := g.Seats[0], g.Seats[1]
+	if !g.SecretCommanders() {
+		t.Fatal("the table does not have secret commanders")
+	}
+	known := func(card, viewer uuid.UUID) bool {
+		var out bool
+		g.ReadSnapshot(func() {
+			c, ok := g.LookupCardForEffect(card)
+			out = ok && c.IsKnownTo(viewer)
+		})
+		return out
+	}
+	// Each commander is its owner's alone, the conspiracy's owner's
+	// included, from the mulligans on.
+	for i, own := range []*game.Player{p0, p1} {
+		other := []*game.Player{p1, p0}[i]
+		if !known(cmdrs[i], own.ID) || known(cmdrs[i], other.ID) {
+			t.Errorf("commander %d: known to owner %v, to the other %v; want owner only", i, known(cmdrs[i], own.ID), known(cmdrs[i], other.ID))
+		}
+	}
+	for _, p := range g.Seats {
+		if err := g.KeepHand(p.ID); err != nil {
+			t.Fatalf("KeepHand: %v", err)
+		}
+	}
+	revealed := func(p uuid.UUID) bool {
+		var out bool
+		g.WithWriteLock(func() { out = g.CommandersAllRevealedForEffect(p) })
+		return out
+	}
+	if revealed(p1.ID) {
+		t.Error("a secret commander counts as revealed before its first cast")
+	}
+	// The first cast reveals it to everyone, and it stays known.
+	g.WithWriteLock(func() {
+		g.Turn.ActiveSeat = 1
+		g.Turn.PriorityHolder = 1
+		g.Turn.Phase = game.PhasePrecombatMain
+		g.Turn.Step = game.StepPrecombatMain
+	})
+	if err := g.CastSpell(p1.ID, cmdrs[1], game.CastSpellParams{FromZone: "command"}); err != nil {
+		t.Fatalf("cast the secret commander: %v", err)
+	}
+	if !known(cmdrs[1], p0.ID) {
+		t.Error("the cast commander is still secret from the other player")
+	}
+	if !revealed(p1.ID) {
+		t.Error("a cast commander does not count as revealed")
+	}
+	if known(cmdrs[0], p1.ID) {
+		t.Error("casting one commander revealed another")
+	}
+}
+
+func TestSeam1003WithoutTheConspiracyCommandersArePublic(t *testing.T) {
+	g, cmdrs := seam1003ShadowsGame(t, false)
+	if g.SecretCommanders() {
+		t.Fatal("secret commanders without the conspiracy")
+	}
+	g.ReadSnapshot(func() {
+		c, ok := g.LookupCardForEffect(cmdrs[0])
+		if !ok || !c.IsKnownTo(g.Seats[1].ID) {
+			t.Error("a commander is hidden at an ordinary table")
+		}
+	})
 }

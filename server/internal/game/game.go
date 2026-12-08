@@ -1882,6 +1882,9 @@ func (g *Game) beginPregameLocked() {
 			allSeatedIDs = append(allSeatedIDs, p.ID)
 		}
 	}
+	// S10-03: Command From the Shadows keeps each commander its owner's
+	// secret until its first cast (secret_commanders.go).
+	secret := g.secretCommandersLocked()
 	for _, p := range g.Seats {
 		if p == nil || p.Eliminated {
 			continue
@@ -1903,9 +1906,10 @@ func (g *Game) beginPregameLocked() {
 		p.Life = vanguardStartingLife(p, rankStartingLife(p, base)) + g.commanderPregameLifeLocked(p)
 		p.StartingLife = p.Life
 		// Command-zone cards are public — every seated player sees
-		// them per CR 400.2.
+		// them per CR 400.2 — but for a secret commander, its owner's.
 		for i := range p.Command.Cards {
-			p.Command.Cards[i].AddKnowersAll(allSeatedIDs)
+			c := &p.Command.Cards[i]
+			c.AddKnowersAll(g.commandZoneKnowersLocked(p, c, allSeatedIDs, secret))
 		}
 	}
 	g.State = StateActive

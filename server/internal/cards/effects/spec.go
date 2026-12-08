@@ -1360,6 +1360,13 @@ type Spec struct {
 	// deck condition is the companion's own (internal/deck).
 	OldCompanion bool
 
+	// SecretCommanders is Command From the Shadows' "Players play with
+	// each of their commanders face down and secret until they cast them
+	// for the first time." (S10-03): on a conspiracy that starts the game
+	// face up, every commander is known to its owner alone until it is
+	// cast (game/secret_commanders.go), and the lobby names none.
+	SecretCommanders bool
+
 	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
 	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
 	// chosen player (AsEnters ChoosePlayerAsEnters). A static of the

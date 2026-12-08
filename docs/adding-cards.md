@@ -1400,6 +1400,10 @@ from `Game`.
   condition in `internal/deck/companion_old.go`.
 - "Create a <Role> token attached to a creature you control" with no target is
   `effects.RoleOnACreatureYouControl`.
+- **Secret commanders** (Command From the Shadows) is `Spec.SecretCommanders`
+  on a face-up conspiracy: commanders are known to their owner alone until
+  first cast (`game/secret_commanders.go`), and the lobby names none but the
+  viewer's own.
 
 ### Perpetual grants that work off the battlefield (S8-02, #6479)
 
