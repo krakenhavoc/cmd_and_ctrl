@@ -3430,6 +3430,7 @@ number number/suppression-ray-stun-counters
 number number/temporary-truce-draw-up-to-two
 number number/territorial-aetherkite-damage-each-other-creature
 number number/the-trivia-mastermind-guess
+number number/tokenator-power
 number number/truce-draw-up-to-two
 number number/vault-112-shuffle-exile-play-one-free
 number number/volcano-hellion-damage-to-you-and-target
@@ -5387,6 +5388,7 @@ tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
+tail card-name/svega-copy
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
@@ -5647,6 +5649,7 @@ tail dice/delina-rolled
 tail dice/dissatisfied-customer
 tail dice/diviners-portent-result
 tail dice/djinni-windseer-scry
+tail dice/dungeon-master-d20
 tail dice/earth-cult-elemental-table
 tail dice/ebony-fly-rolled
 tail dice/entry-roll
@@ -7731,6 +7734,8 @@ tail then/thornplate-intimidator-punisher-sacrificed
 tail then/thought-hemorrhage-named
 tail then/tibalts-trickery-exile-until
 tail then/tinybones-joins-up-lose-life
+tail then/tokenator-colors
+tail then/tokenator-type
 tail then/torment-of-hailfire-punisher-sacrificed
 tail then/transforming-flourish-cast
 tail then/trench-gorger-searched

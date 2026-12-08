@@ -277,6 +277,12 @@ func (g *Game) settleMulliganLocked() {
 		}
 	}
 	if hasVanguard {
+		// "You begin the game with … on the battlefield" (a vanguard's
+		// ability, Elvish Champion Avatar): there before anything at the
+		// beginning of the game triggers.
+		if err := g.createVanguardStartingTokensLocked(); err != nil {
+			g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: "vanguard starting tokens: " + err.Error()})
+		}
 		var starter uuid.UUID
 		if sp := g.Seats[g.StartingSeat%len(g.Seats)]; sp != nil {
 			starter = sp.ID

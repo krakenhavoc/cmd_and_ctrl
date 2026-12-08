@@ -31,15 +31,7 @@ func init() {
 	effects.DefineGunk(oracle)
 	ew := effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.EntersOrFirstUpkeepAsYourCommander,
 		"Ew-minance — The Gunky Runner — shuffle three Gunk cards into each opponent's library",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			for _, opp := range ctx.Opponents() {
-				if err := effects.ShuffleGunkInto(ctx, opp, 3); err != nil {
-					return err
-				}
-			}
-			return nil
-		})
+		effects.ShuffleThreeGunkIntoEachOpponentsLibrary)
 	ew.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand}
 	effects.Register(effects.Spec{
 		OracleID:     oracle,

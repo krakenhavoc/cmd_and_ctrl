@@ -104,3 +104,43 @@ func (g *Game) vanguardTypePromptsOpenLocked() bool {
 	}
 	return false
 }
+
+// createVanguardStartingTokensLocked creates, for each seat in turn order
+// from the starting seat, the tokens its vanguard says it begins the game
+// with (ConspiracyPregame.BeginWithTokens). Called once, as the mulligan
+// window closes and the game begins (mulligan_order.go).
+//
+// Caller must hold g.mu (write).
+func (g *Game) createVanguardStartingTokensLocked() error {
+	n := len(g.Seats)
+	for k := 0; k < n; k++ {
+		p := g.Seats[(g.StartingSeat+k)%n]
+		if p == nil || p.Eliminated {
+			continue
+		}
+		v := vanguardOf(p)
+		if v == nil {
+			continue
+		}
+		pre := vanguardPregameOf(*v)
+		if pre == nil {
+			continue
+		}
+		for _, tmpl := range pre.BeginWithTokens {
+			made, err := g.CreateTokensForEffect(p.ID, tmpl, 1, TokenEntryOptions{})
+			if err != nil {
+				return err
+			}
+			// CR 302.6: there before the first turn began, so its
+			// controller has controlled it since their most recent turn
+			// began; the first turn does not clear the marker
+			// (restartTailEntered's reason).
+			for _, id := range made {
+				if z, pos := g.locateCardLocked(id); z != nil && z.Kind == ZoneBattlefield && pos >= 0 {
+					z.Cards[pos].SummonedThisTurn = false
+				}
+			}
+		}
+	}
+	return nil
+}
