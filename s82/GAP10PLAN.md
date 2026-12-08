@@ -352,6 +352,11 @@ GAP7's Q0–Q15, GAP8's Q16–Q22 and GAP9's Q23–Q26 are answered and stand. Q
 - **Your Favorite Missing Character** (unk): Your Favorite Missing Character (h015): "During deckbuilding, choose ... a new name" is a free-text card name (outside Q17 (a)'s closed vocabularies), and a name, colours and types set by a deck choice in every zone have no engine form.
 - **The Good Gamers** (unk): The Good Gamers: "Give this creature and the tokens unique names" (an object-naming choice no seam defines) and "All damage dealt by this creature to an opponent counts as commander damage for your commander"; with two commanders CR 702.124e asks which at each damage event, a prompt inside the damage tail the engine does not have.
 
+## Owner answers (2026-12-08)
+
+- **Q27:** (a) for 13 cards: adopt the planner's readings above, add them to `docs/rulings/un-readings.md` (S9's Q23 file) under a Q27 heading, and build each card with a one-sentence caveat naming its reading. **New Magic Game Plus stays out** (owner: the restart variant is too heavy for one card); it is excluded under Q20.
+- **Q28:** (b). The Good Gamers' unique names are assigned by the engine ("The Good Gamers", "The Good Gamers 2", ...). Your Favorite Missing Character is named in the deck editor (a deck-list choice, S9-07), by its owner only, before the game, on a letters-and-spaces, length-capped name prompt; nobody types free text into a live game.
+
 ## Data pending
 
 - **"Zekes, Acid Rock Fan"** (nac): all-cards.json.gz on work/s82-cards (re-checked for this plan) still prints power and toughness "?". Re-check after the next Scryfall refresh.
