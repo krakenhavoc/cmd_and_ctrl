@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6944261c-9f35-4a51-9b1a-c29e24f292e1",
 		Name:         "Volcanic Rush",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.BoostUntilEOT{Match: effects.AttackingCreature(), Power: 2, Label: "Volcanic Rush — attacking creatures get +2/+0"}).Apply(ctx); err != nil {

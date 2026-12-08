@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8af9d623-efa3-4cbc-a903-aaec32d78b0a",
 		Name:         "Morale",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.AttackingCreature(), Power: 1, Toughness: 1, Label: "Morale — attacking creatures get +1/+1"}.Apply(ctx)

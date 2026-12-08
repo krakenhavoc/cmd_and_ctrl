@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "90c97fc4-597c-45cf-96c6-3ba9558ede0d",
 		Name:         "To Arms!",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		OnResolve:    effects.EffectThenDrawACard(effects.B34UntapAllCreaturesYouControl),
 	})
 }

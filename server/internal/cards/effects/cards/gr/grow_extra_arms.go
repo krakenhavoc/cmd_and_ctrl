@@ -20,7 +20,7 @@ func init() {
 		Name:         "Grow Extra Arms",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)), game.AnswerPump),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(1, "This spell costs {1} less to cast if it targets a Spider.",
 				effects.And(effects.Creature(), effects.OfCreatureType("Spider"))),

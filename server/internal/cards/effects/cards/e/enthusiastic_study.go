@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4233334d-bb19-41e4-a203-2b7bb0c48f52",
 		Name:         "Enthusiastic Study",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "trample")), game.Purpose{Learn: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "trample")), game.Purpose{Learn: 1}), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
