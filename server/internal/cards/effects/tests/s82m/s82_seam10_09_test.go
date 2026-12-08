@@ -144,14 +144,10 @@ func TestSeam1009PowerStruggleExchangesSameRolledTypeWithARandomOpponent(t *test
 		}
 	}
 	if item == nil {
-		for _, ev := range g.Events {
-			t.Logf("%s %s", ev.Kind, ev.Label)
-		}
-		for _, pc := range g.PendingChoices {
-			t.Logf("pending %+v", *pc)
-		}
-		t.Logf("pending triggers %d", len(g.PendingTriggers))
 		t.Fatalf("no Power Struggle trigger with two targets: %+v", g.StackMeta)
+	}
+	if _, ok := item.CastValues["rolled-target-type"]; !ok {
+		t.Error("the rolled type is not stamped on the item for the re-check")
 	}
 	if item.Targets[0].ID != mine {
 		t.Fatalf("first target %v, want the Bear", item.Targets[0].ID)
