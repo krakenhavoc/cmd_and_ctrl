@@ -47,8 +47,6 @@ func init() {
 // control unless …": the planeswalker scope, with attacks on the player
 // left free.
 func onakkeOathkeeperTax() game.AttackTax {
-	t := effects.ProtectingPlaneswalkers(effects.AttackTax("{1}",
-		"Creatures can't attack planeswalkers you control unless their controller pays {1} for each creature they control that's attacking a planeswalker you control."))
-	t.AppliesTo = func(q game.AttackTaxQuery) bool { return q.TargetKind == game.AttackTargetPlaneswalker }
-	return t
+	return effects.PlaneswalkersOnlyAttackTax("{1}",
+		"Creatures can't attack planeswalkers you control unless their controller pays {1} for each creature they control that's attacking a planeswalker you control.")
 }

@@ -1248,7 +1248,14 @@ type cardSnapshot struct {
 	// means the card has not specialized, which is what every older file
 	// says.
 	SpecializedFrom *PrintedValues `json:"specializedFrom,omitempty"`
-	NeedsEffect     bool           `json:"needsEffect"`
+	// CastAs is Card.CastAs (S82 GAP8 seam S8-25, #6479): a card cast as
+	// though it were another card, with its own values. CastAsChosen and
+	// CastAsTurn are a cast-as permission's memory on its source object.
+	// Additive; absent means none, which is what every older file says.
+	CastAs       *CastAsRecord `json:"castAs,omitempty"`
+	CastAsChosen []string      `json:"castAsChosen,omitempty"`
+	CastAsTurn   int           `json:"castAsTurn,omitempty"`
+	NeedsEffect  bool          `json:"needsEffect"`
 	// PrintsManaAbility is Card.PrintsManaAbility (#2258). Additive;
 	// absent means false, which is what every older file says.
 	PrintsManaAbility bool `json:"printsManaAbility,omitempty"`
@@ -1320,6 +1327,11 @@ type cardSnapshot struct {
 	// visit, and a junkyard-bound one goes to its graveyard.
 	AstrotoriumBack  bool  `json:"astrotoriumBack,omitempty"`
 	AttractionLights []int `json:"attractionLights,omitempty"`
+	// DeckChoices is Card.DeckChoices (S82 seam S9-07): the choices made
+	// for the card while building the deck. Additive within the version;
+	// absent means none, which every card in an older file is. An older
+	// binary drops them and the card reads as unchosen.
+	DeckChoices []string `json:"deckChoices,omitempty"`
 	// Printed is Card.Printed (S82 seam S7-10): the printing's own facts
 	// (set, rarity, artist, border, watermark, ...). Additive within v9;
 	// absent means none, which every card in an older file and every
@@ -1514,6 +1526,10 @@ type cardSnapshot struct {
 	// paid. Carried for ChosenPlayer's reason: a player chose it and
 	// nothing can re-derive it. Old snapshots have no key and read zero.
 	ChosenNumber int `json:"chosenNumber,omitempty"`
+	// ForetoldOnTurnsBegun is Card.ForetoldOnTurnsBegun (S9-15, #6479):
+	// the owner's turn count as the card was foretold. Old snapshots
+	// have no key and read zero ("never foretold").
+	ForetoldOnTurnsBegun int `json:"foretoldOnTurnsBegun,omitempty"`
 	// TimesAttacked is how many times this object has attacked this game
 	// (Rampaging Ursaguana). Carried because nothing can re-derive it. Old
 	// snapshots have no key and read zero.
@@ -1547,6 +1563,11 @@ type cardSnapshot struct {
 	// Vermin's damaged players. Carried for Notes' reason. Old snapshots
 	// have no key and read "nothing recorded".
 	PlayerNotes []PlayerNote `json:"playerNotes,omitempty"`
+	// StoredDice are the dice results stored on this permanent (S9-03):
+	// Centaur of Attention's, Socketed Sprocketer's. Carried for Notes'
+	// reason: they were rolled and nothing can re-derive them. Old
+	// snapshots have no key and read "none stored".
+	StoredDice []int `json:"storedDice,omitempty"`
 	// Devoured is CR 702.82b's count of creatures this permanent
 	// devoured as it entered. Old snapshots have no key and read zero.
 	Devoured int `json:"devoured,omitempty"`
@@ -1556,6 +1577,9 @@ type cardSnapshot struct {
 	// TributePaid is CR 702.104a's paid tribute (#6251). Old snapshots
 	// have no key and read "not paid", which only a tribute card reads.
 	TributePaid bool `json:"tributePaid,omitempty"`
+	// Unearthed is S9-14's "it was unearthed" mark (Card.Unearthed). Old
+	// snapshots have no key and read "not unearthed".
+	Unearthed bool `json:"unearthed,omitempty"`
 	// ModesChosen is ADR 0097's "hasn't been chosen" memory with no
 	// duration. Carried for ChosenPlayer's reason: a player made the
 	// choices and nothing can re-derive them, so a restore that lost
@@ -1833,6 +1857,11 @@ type cardSnapshot struct {
 	// S8-07: Unyaro's "phase out until a player planeswalks". Additive;
 	// absent on every card no such effect names.
 	PhaseInOnPlaneswalk bool `json:"phaseInOnPlaneswalk,omitempty"`
+	// S9-03: Ferris Wheel's "phases out until you roll a 3 or less while
+	// rolling to visit your Attractions". Additive; absent on every card
+	// no such effect names.
+	PhaseInOnVisitRollBy     *uuid.UUID `json:"phaseInOnVisitRollBy,omitempty"`
+	PhaseInOnVisitRollAtMost int        `json:"phaseInOnVisitRollAtMost,omitempty"`
 	// S8-07: Fractured Realities' planes, whose triggers trigger twice.
 	// Additive; absent on every other card.
 	PlanarTriggersTwice bool `json:"planarTriggersTwice,omitempty"`
@@ -2115,6 +2144,9 @@ type stackItemSnapshot struct {
 	CastOrdinal    int             `json:"castOrdinal,omitempty"`
 	AltCost        string          `json:"altCost,omitempty"`
 	Foretold       bool            `json:"foretold,omitempty"`
+	// ForetoldOnTurnsBegun is StackItem.ForetoldOnTurnsBegun (S9-15,
+	// #6479). Additive within the version; old snapshots read zero.
+	ForetoldOnTurnsBegun int `json:"foretoldOnTurnsBegun,omitempty"`
 
 	// ModeChooser is StackItem.ModeChooser (#5771): the opponent who
 	// chose an "An opponent chooses one" spell's mode. Additive within
@@ -2482,6 +2514,7 @@ type pendingChoiceSnapshot struct {
 	SearchCards          []uuid.UUID `json:"searchCards,omitempty"`
 	SearchGraveyardCards []uuid.UUID `json:"searchGraveyardCards,omitempty"`
 	SearchHandCards      []uuid.UUID `json:"searchHandCards,omitempty"`
+	SearchLibraryBottom  uuid.UUID   `json:"searchLibraryBottom,omitempty"`
 	SearchMax            int         `json:"searchMax"`
 	SearchMin            int         `json:"searchMin,omitempty"`
 	MayCastCard          uuid.UUID   `json:"mayCastCard,omitempty"`
@@ -3571,6 +3604,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
 		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
+		CastAs:                     c.CastAs.clone(),
+		CastAsChosen:               copyStrings(c.CastAsChosen),
+		CastAsTurn:                 c.CastAsTurn,
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
@@ -3596,6 +3632,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
@@ -3662,6 +3699,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
 		ChosenNumber:               c.ChosenNumber,
+		ForetoldOnTurnsBegun:       c.ForetoldOnTurnsBegun,
 		TimesAttacked:              c.TimesAttacked,
 		ChosenPermanent:            objectRefPtr(c.ChosenPermanent),
 		LinkedPermanent:            objectRefPtr(c.LinkedPermanent),
@@ -3669,9 +3707,11 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Notes:                      append([]string(nil), c.Notes...),
 		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
+		StoredDice:                 append([]int(nil), c.StoredDice...),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
+		Unearthed:                  c.Unearthed,
 		ModesChosen:                copyModesChosen(c.ModesChosen),
 		ClassLevel:                 c.ClassLevel,
 		Solved:                     c.Solved,
@@ -3723,6 +3763,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PhaseInOnVisitRollBy:       uuidPtrOrNil(c.PhaseInOnVisitRollBy),
+		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
 		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
@@ -3882,52 +3924,53 @@ func snapshotStackItem(g *Game, s *StackItem, cen *ContinuationCensus) stackItem
 // no zone at all).
 func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus) stackItemSnapshot {
 	out := stackItemSnapshot{
-		ID:               s.ID,
-		Kind:             s.Kind,
-		Controller:       s.Controller,
-		BaseController:   s.BaseController,
-		Owner:            s.Owner,
-		SourceCardID:     s.SourceCardID,
-		SourceEpoch:      s.SourceEpoch,
-		SourceObject:     s.SourceObject.stamped(),
-		SourceTurnOvers:  s.SourceTurnOvers,
-		SourceUntapped:   s.SourceUntapped,
-		GrantedBy:        uuidPtrOrNil(s.GrantedBy),
-		Label:            s.Label,
-		DoubledBy:        s.DoubledBy,
-		DoubledByName:    s.DoubledByName,
-		Targets:          copyTargetRefs(s.Targets),
-		Spliced:          cloneSplicedTexts(s.Spliced),
-		Payload:          copyTargetRefs(s.Payload),
-		Trigger:          cloneTriggerContext(s.Trigger),
-		Modes:            copyInts(s.Modes),
-		XValue:           s.XValue,
-		Distribution:     copyIntMap(s.Distribution),
-		TargetChoosers:   copyTargetChoosers(s.TargetChoosers),
-		ModeChooser:      uuidPtrOrNil(s.ModeChooser),
-		HoldPriority:     s.HoldPriority,
-		CastFromZone:     s.CastFromZone,
-		CastOrdinal:      s.CastOrdinal,
-		AltCost:          s.AltCost,
-		MutateUnder:      s.MutateUnder,
-		Foretold:         s.Foretold,
-		OwnFlashCast:     s.OwnFlashCast,
-		CastValues:       copyStringIntMap(s.CastValues),
-		EntersTapped:     s.EntersTapped,
-		EntryRolls:       copyInts(s.EntryRolls),
-		FaceDown:         s.FaceDown,
-		AltCostExiles:    s.AltCostExiles,
-		SplitSecond:      s.SplitSecond,
-		IsCopy:           s.IsCopy,
-		Uncopyable:       s.Uncopyable,
-		Cycling:          s.Cycling,
-		ExileWithCounter: s.ExileWithCounter,
-		ExileAndPlot:     s.ExileAndPlot,
-		ExileAndReturn:   s.ExileAndReturn,
-		ExileAndSuspend:  s.ExileAndSuspend,
-		ExileLinkedTo:    clonePermissionCardRefPtr(s.ExileLinkedTo),
-		Seq:              s.Seq,
-		Ordered:          s.Ordered,
+		ID:                   s.ID,
+		Kind:                 s.Kind,
+		Controller:           s.Controller,
+		BaseController:       s.BaseController,
+		Owner:                s.Owner,
+		SourceCardID:         s.SourceCardID,
+		SourceEpoch:          s.SourceEpoch,
+		SourceObject:         s.SourceObject.stamped(),
+		SourceTurnOvers:      s.SourceTurnOvers,
+		SourceUntapped:       s.SourceUntapped,
+		GrantedBy:            uuidPtrOrNil(s.GrantedBy),
+		Label:                s.Label,
+		DoubledBy:            s.DoubledBy,
+		DoubledByName:        s.DoubledByName,
+		Targets:              copyTargetRefs(s.Targets),
+		Spliced:              cloneSplicedTexts(s.Spliced),
+		Payload:              copyTargetRefs(s.Payload),
+		Trigger:              cloneTriggerContext(s.Trigger),
+		Modes:                copyInts(s.Modes),
+		XValue:               s.XValue,
+		Distribution:         copyIntMap(s.Distribution),
+		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		ModeChooser:          uuidPtrOrNil(s.ModeChooser),
+		HoldPriority:         s.HoldPriority,
+		CastFromZone:         s.CastFromZone,
+		CastOrdinal:          s.CastOrdinal,
+		AltCost:              s.AltCost,
+		MutateUnder:          s.MutateUnder,
+		Foretold:             s.Foretold,
+		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,
+		OwnFlashCast:         s.OwnFlashCast,
+		CastValues:           copyStringIntMap(s.CastValues),
+		EntersTapped:         s.EntersTapped,
+		EntryRolls:           copyInts(s.EntryRolls),
+		FaceDown:             s.FaceDown,
+		AltCostExiles:        s.AltCostExiles,
+		SplitSecond:          s.SplitSecond,
+		IsCopy:               s.IsCopy,
+		Uncopyable:           s.Uncopyable,
+		Cycling:              s.Cycling,
+		ExileWithCounter:     s.ExileWithCounter,
+		ExileAndPlot:         s.ExileAndPlot,
+		ExileAndReturn:       s.ExileAndReturn,
+		ExileAndSuspend:      s.ExileAndSuspend,
+		ExileLinkedTo:        clonePermissionCardRefPtr(s.ExileLinkedTo),
+		Seq:                  s.Seq,
+		Ordered:              s.Ordered,
 		// #3863
 		ExileInsteadOfGraveyard:  s.ExileInsteadOfGraveyard,
 		BottomInsteadOfGraveyard: s.BottomInsteadOfGraveyard,
@@ -4199,6 +4242,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SearchCards:           copyUUIDs(c.SearchCards),
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
+		SearchLibraryBottom:   c.SearchLibraryBottom,
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
@@ -4853,6 +4897,9 @@ func restoreCard(c *cardSnapshot) Card {
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
 		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
+		CastAs:                     c.CastAs.clone(),
+		CastAsChosen:               copyStrings(c.CastAsChosen),
+		CastAsTurn:                 c.CastAsTurn,
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
@@ -4878,6 +4925,7 @@ func restoreCard(c *cardSnapshot) Card {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
@@ -4943,6 +4991,7 @@ func restoreCard(c *cardSnapshot) Card {
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
 		ChosenNumber:               c.ChosenNumber,
+		ForetoldOnTurnsBegun:       c.ForetoldOnTurnsBegun,
 		TimesAttacked:              c.TimesAttacked,
 		ChosenPermanent:            objectRefValue(c.ChosenPermanent),
 		LinkedPermanent:            objectRefValue(c.LinkedPermanent),
@@ -4950,9 +4999,11 @@ func restoreCard(c *cardSnapshot) Card {
 		Notes:                      append([]string(nil), c.Notes...),
 		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
+		StoredDice:                 append([]int(nil), c.StoredDice...),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
+		Unearthed:                  c.Unearthed,
 		ModesChosen:                copyModesChosen(c.ModesChosen),
 		ClassLevel:                 c.ClassLevel,
 		Solved:                     c.Solved,
@@ -5004,6 +5055,8 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PhaseInOnVisitRollBy:       uuidOrNil(c.PhaseInOnVisitRollBy),
+		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
 		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
@@ -5210,52 +5263,53 @@ func restorePlayer(p *playerSnapshot) *Player {
 // caller flags its source.
 func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 	out := &StackItem{
-		ID:               s.ID,
-		Kind:             s.Kind,
-		Controller:       s.Controller,
-		BaseController:   s.BaseController,
-		Owner:            s.Owner,
-		SourceCardID:     s.SourceCardID,
-		SourceEpoch:      s.SourceEpoch,
-		SourceObject:     s.SourceObject.value(),
-		SourceTurnOvers:  s.SourceTurnOvers,
-		SourceUntapped:   s.SourceUntapped,
-		GrantedBy:        uuidOrNil(s.GrantedBy),
-		Label:            s.Label,
-		DoubledBy:        s.DoubledBy,
-		DoubledByName:    s.DoubledByName,
-		Targets:          copyTargetRefs(s.Targets),
-		Spliced:          cloneSplicedTexts(s.Spliced),
-		Payload:          copyTargetRefs(s.Payload),
-		Trigger:          cloneTriggerContext(s.Trigger),
-		Modes:            copyInts(s.Modes),
-		XValue:           s.XValue,
-		Distribution:     copyIntMap(s.Distribution),
-		TargetChoosers:   copyTargetChoosers(s.TargetChoosers),
-		ModeChooser:      uuidOrNil(s.ModeChooser),
-		HoldPriority:     s.HoldPriority,
-		CastFromZone:     s.CastFromZone,
-		CastOrdinal:      s.CastOrdinal,
-		AltCost:          s.AltCost,
-		MutateUnder:      s.MutateUnder,
-		Foretold:         s.Foretold,
-		OwnFlashCast:     s.OwnFlashCast,
-		CastValues:       copyStringIntMap(s.CastValues),
-		EntersTapped:     s.EntersTapped,
-		EntryRolls:       copyInts(s.EntryRolls),
-		FaceDown:         s.FaceDown,
-		AltCostExiles:    s.AltCostExiles,
-		SplitSecond:      s.SplitSecond,
-		IsCopy:           s.IsCopy,
-		Uncopyable:       s.Uncopyable,
-		Cycling:          s.Cycling,
-		ExileWithCounter: s.ExileWithCounter,
-		ExileAndPlot:     s.ExileAndPlot,
-		ExileAndReturn:   s.ExileAndReturn,
-		ExileAndSuspend:  s.ExileAndSuspend,
-		ExileLinkedTo:    clonePermissionCardRefPtr(s.ExileLinkedTo),
-		Seq:              s.Seq,
-		Ordered:          s.Ordered,
+		ID:                   s.ID,
+		Kind:                 s.Kind,
+		Controller:           s.Controller,
+		BaseController:       s.BaseController,
+		Owner:                s.Owner,
+		SourceCardID:         s.SourceCardID,
+		SourceEpoch:          s.SourceEpoch,
+		SourceObject:         s.SourceObject.value(),
+		SourceTurnOvers:      s.SourceTurnOvers,
+		SourceUntapped:       s.SourceUntapped,
+		GrantedBy:            uuidOrNil(s.GrantedBy),
+		Label:                s.Label,
+		DoubledBy:            s.DoubledBy,
+		DoubledByName:        s.DoubledByName,
+		Targets:              copyTargetRefs(s.Targets),
+		Spliced:              cloneSplicedTexts(s.Spliced),
+		Payload:              copyTargetRefs(s.Payload),
+		Trigger:              cloneTriggerContext(s.Trigger),
+		Modes:                copyInts(s.Modes),
+		XValue:               s.XValue,
+		Distribution:         copyIntMap(s.Distribution),
+		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		ModeChooser:          uuidOrNil(s.ModeChooser),
+		HoldPriority:         s.HoldPriority,
+		CastFromZone:         s.CastFromZone,
+		CastOrdinal:          s.CastOrdinal,
+		AltCost:              s.AltCost,
+		MutateUnder:          s.MutateUnder,
+		Foretold:             s.Foretold,
+		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,
+		OwnFlashCast:         s.OwnFlashCast,
+		CastValues:           copyStringIntMap(s.CastValues),
+		EntersTapped:         s.EntersTapped,
+		EntryRolls:           copyInts(s.EntryRolls),
+		FaceDown:             s.FaceDown,
+		AltCostExiles:        s.AltCostExiles,
+		SplitSecond:          s.SplitSecond,
+		IsCopy:               s.IsCopy,
+		Uncopyable:           s.Uncopyable,
+		Cycling:              s.Cycling,
+		ExileWithCounter:     s.ExileWithCounter,
+		ExileAndPlot:         s.ExileAndPlot,
+		ExileAndReturn:       s.ExileAndReturn,
+		ExileAndSuspend:      s.ExileAndSuspend,
+		ExileLinkedTo:        clonePermissionCardRefPtr(s.ExileLinkedTo),
+		Seq:                  s.Seq,
+		Ordered:              s.Ordered,
 		// #3863
 		ExileInsteadOfGraveyard:  s.ExileInsteadOfGraveyard,
 		BottomInsteadOfGraveyard: s.BottomInsteadOfGraveyard,
@@ -5456,6 +5510,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SearchCards:           copyUUIDs(c.SearchCards),
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
+		SearchLibraryBottom:   c.SearchLibraryBottom,
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,

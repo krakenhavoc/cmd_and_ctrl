@@ -36,6 +36,7 @@ func TestProtectionGrammarParsesTheClosedSet(t *testing.T) {
 		{"protection from Dragons", ProtectionQualitySubtype, "Dragon"},
 		{"protection from Faeries", ProtectionQualitySubtype, "Faerie"},
 		{"protection from Elves", ProtectionQualitySubtype, "Elf"},
+		{"protection from Oxen", ProtectionQualitySubtype, "Ox"},
 		{"protection from Goblin", ProtectionQualitySubtype, "Goblin"},
 		// Kitsune Riftwalker: a spell type, not a creature type.
 		{"protection from Arcane", ProtectionQualitySubtype, "Arcane"},

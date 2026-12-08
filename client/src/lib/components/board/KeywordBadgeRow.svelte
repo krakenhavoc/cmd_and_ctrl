@@ -65,6 +65,8 @@
     intensity?: number;
     // #6097, #5948: what the permanent's abilities have noted for it.
     notes?: string[];
+    // S9-03: the dice results stored on the permanent.
+    storedDice?: number[];
     // #662, CR 702.16. The qualities the SERVER parsed; the client
     // owns no protection grammar.
     protection?: ProtectionView[];
@@ -86,6 +88,7 @@
     commanderColor,
     intensity,
     notes,
+    storedDice,
     protection = [],
     riotHaste = false,
     abilityRows = null,
@@ -101,6 +104,7 @@
       commander_color: commanderColor,
       intensity,
       notes,
+      stored_dice: storedDice,
     }),
   );
 

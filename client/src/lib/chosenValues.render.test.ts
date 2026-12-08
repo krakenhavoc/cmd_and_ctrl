@@ -84,6 +84,14 @@ describe("chosenValueChips", () => {
     expect(chosenValueChips({})).toEqual([]);
   });
 
+  it("lists the dice results stored on the permanent (S9-03), and nothing without any", () => {
+    const chip = chosenValueChips({ stored_dice: [3, 3, 6] })[0];
+    expect(chip.kind).toBe("stored-dice");
+    expect(chip.label).toBe("Dice: 3 · 3 · 6");
+    expect(chip.title).toContain("3, 3, 6");
+    expect(chosenValueChips({ stored_dice: [] })).toEqual([]);
+  });
+
   it("lists what was noted for the permanent (#6097, #5948), shortened on the chip", () => {
     const chip = chosenValueChips({ notes: ["1", "4"] })[0];
     expect(chip.kind).toBe("notes");

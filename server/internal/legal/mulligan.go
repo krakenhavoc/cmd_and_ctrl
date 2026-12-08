@@ -71,6 +71,19 @@ func (e *enumerator) mulliganMoves() {
 			Params: mustJSON(mulliganExileHandParams{CardID: card.String()}),
 		})
 	}
+	// S9-13: No-Regrets Egret's "any time you could mulligan … you may
+	// reveal [it]. If you do, look at the top two cards of your
+	// library". Offered while the look would show something new.
+	if card := e.g.MulliganRevealLookOfferLocked(p); card != uuid.Nil {
+		e.add(Move{
+			Type:   TypeMulliganRevealLook,
+			Player: e.seat,
+			Kind:   KindMulligan,
+			Label:  fmt.Sprintf("Reveal %s and look at the top of your library (not a mulligan)", cardName(e.g, card)),
+			Source: card,
+			Params: mustJSON(mulliganExileHandParams{CardID: card.String()}),
+		})
+	}
 	bottom := e.g.MulliganNextBottomLocked(p)
 	// CR 103.5: the new hand is the starting hand size (Sovereign's
 	// Realm makes it five).

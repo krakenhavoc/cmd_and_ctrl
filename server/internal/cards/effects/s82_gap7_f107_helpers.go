@@ -39,6 +39,6 @@ func (s SeekFromTop) Apply(ctx *Context) error {
 		return nil
 	}
 	ids := ctx.Game.ChooseAtRandomForEffect(RandomDraw(ctx), cands, s.N)
-	NoteSeek(ctx, player, len(ids))
+	NoteSeekCards(ctx, player, ids)
 	return ctx.Game.TakeFromLibraryToHandKeyedForEffect(player, ids, game.KeyedTail{})
 }

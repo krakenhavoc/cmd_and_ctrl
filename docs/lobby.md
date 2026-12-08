@@ -2321,6 +2321,11 @@ Violation codes (stable strings, keyable by the client):
   printed limit the message names it, e.g. `"Nazgûl" appears 10 times;
   a deck can have up to 9 cards named Nazgûl`.
 - `not_legal_in_format` — card is banned or not legal in Commander
+- `deck_choice` — a card's deck-building choice (S82 seam S9-07) is
+  missing, malformed, or written on a card that asks for none (carries
+  `card`). A choice is written after the card on its text row,
+  `1 Cryptic Spires {choice: W, U}`, and the message says what that card
+  wants. Fatal
 - `unknown_card` — decklist name that did not resolve against the
   Scryfall index (carries `card`)
 - `invalid_partner_pair` — two commanders that no partner ability pairs,

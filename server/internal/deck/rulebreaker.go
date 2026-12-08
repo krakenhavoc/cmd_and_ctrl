@@ -190,6 +190,8 @@ func colorIdentityViolations(list *List, allowed map[string]struct{}) []Violatio
 			continue
 		case rb.typeExempt(c), rb.bigCreatureExempt(c), deckRules.identityExempt(c):
 			continue
+		case mysteryBoosterIdentityExempt(list, c): // S9-07, deck_by_printing.go
+			continue
 		case rb.oneSpellColor && isInstantOrSorcery(c) && len(off) == 1:
 			spellColor[off[0]] = append(spellColor[off[0]], c)
 			continue

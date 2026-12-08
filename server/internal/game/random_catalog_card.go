@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -39,6 +40,10 @@ type CatalogCardFilter struct {
 	// CardType is a card type the card has ("creature", "artifact"), read
 	// whole-word and case-insensitively; empty is any.
 	CardType string
+	// AnyCardType is "an instant or sorcery card": the card has at least one
+	// of these card types, read as CardType is (S82 GAP8 g012, Limitless
+	// Rekindling); empty is any.
+	AnyCardType []string
 	// Subtype is a subtype the card has ("Shrine"); empty is any.
 	Subtype string
 	// NotSubtype excludes a card that has this subtype ("a random
@@ -74,6 +79,10 @@ type CatalogCardFilter struct {
 	// OriginalSet is "from the <set> expansion" read as the set the card was
 	// first printed in (Scryfall set code, "leg"); empty is any.
 	OriginalSet string
+	// InSet is "from the <set> expansion" read as printed in that set, a
+	// reprint included (Scryfall set code, "ecl"; S82 GAP8 g012, Limitless
+	// Rekindling); empty is any.
+	InSet string
 	// GameChanger is "a game changer": Scryfall's game_changer flag, the
 	// Commander format's list.
 	GameChanger bool
@@ -111,6 +120,8 @@ type CatalogCardFacts struct {
 	Legal       []string
 	OriginalSet string
 	GameChanger bool
+	// Sets lists the codes of the sets the card was printed in (InSet).
+	Sets []string
 	// ManaCost is the printed mana cost, as the template carries it.
 	ManaCost string
 }
@@ -127,6 +138,9 @@ func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
 		return false
 	}
 	if f.CardType != "" && !typeLineHas(c.TypeLine, f.CardType) {
+		return false
+	}
+	if len(f.AnyCardType) > 0 && !slices.ContainsFunc(f.AnyCardType, func(t string) bool { return typeLineHas(c.TypeLine, t) }) {
 		return false
 	}
 	if f.Subtype != "" && !catalogSubtypeHas(c.TypeLine, f.Subtype) {
@@ -154,6 +168,9 @@ func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
 		return false
 	}
 	if f.OriginalSet != "" && !strings.EqualFold(f.OriginalSet, c.OriginalSet) {
+		return false
+	}
+	if f.InSet != "" && !anyFoldIn([]string{f.InSet}, c.Sets) {
 		return false
 	}
 	if f.GameChanger && !c.GameChanger {
@@ -302,11 +319,36 @@ func (g *Game) ConjureRandomCatalogCardForEffect(spec ConjureSpec, filters ...Ca
 			templates = append(templates, t)
 		}
 	}
+	return g.ConjureCatalogCardsForEffect(spec, templates)
+}
+
+// ConjureCatalogCardsForEffect conjures one card from each catalog template
+// (CatalogTemplateForEffect, RandomCatalogCardsForEffect) into spec.Zone for
+// spec.Player, exactly as ConjureRandomCatalogCardForEffect lands its picks:
+// "choose four Vintage-legal cards at random. Add those cards to your hand"
+// (S82 GAP8 g012, The Wheeling Runner) draws four different cards first.
+// With no templates nothing is conjured and spec.Then runs with no cards.
+//
+// Caller must hold g.mu (write).
+func (g *Game) ConjureCatalogCardsForEffect(spec ConjureSpec, templates []Card) ([]uuid.UUID, error) {
+	p := g.playerByIDLocked(spec.Player)
+	if p == nil {
+		return nil, ErrPlayerNotFound
+	}
 	if len(templates) == 0 {
 		return nil, g.runKeyedTailLocked(spec.Then, nil, 0)
 	}
 	switch spec.Zone {
 	case ZoneHand, ZoneLibrary, ZoneGraveyard:
+		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
+	case ZoneExile:
+		// "Conjure a random <quality> card into exile" (S82 GAP8 g012:
+		// Limitless Rekindling, Oko, Lord of the Fae's emblem; S9-15,
+		// Etali, Primal Garden): the shared exile zone, face up, as
+		// ConjureForEffect does for a named card.
+		if spec.TokenCard {
+			return nil, ErrInvalidParam
+		}
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		return g.conjureOntoBattlefieldLocked(p, spec, templates)

@@ -107,6 +107,21 @@ func (e *enumerator) specialActionMoves() {
 			e.specialActionMovesForCard(p.Command.Cards[i], game.ZoneCommand)
 		}
 	}
+	// S8-25: a graveyard or exile card a cast permission opens may be
+	// declared as another card (game/cast_as.go). Walked only while a
+	// cast-as permission is in force for the seat.
+	if g.HasCastAsPermissionLocked(e.seat) {
+		if p.Graveyard != nil {
+			for i := range p.Graveyard.Cards {
+				e.specialActionMovesForCard(p.Graveyard.Cards[i], game.ZoneGraveyard)
+			}
+		}
+		if g.Exile != nil {
+			for i := range g.Exile.Cards {
+				e.specialActionMovesForCard(g.Exile.Cards[i], game.ZoneExile)
+			}
+		}
+	}
 	// ADR 0227: the seat's face-down conspiracies, revealed with
 	// reveal_agenda (CR 702.106c), asked about the command zone.
 	for _, c := range g.ConspiraciesOf(e.seat) {
@@ -153,7 +168,7 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 		if !game.SpecialActionKindBuilt(sa.Kind) {
 			continue
 		}
-		if !g.SpecialActionTimingOKLocked(e.seat, card, sa.Kind) {
+		if !g.SpecialActionOfferTimingOKLocked(e.seat, card, sa) {
 			continue
 		}
 		// The cost is mana and nothing else, and it is the only

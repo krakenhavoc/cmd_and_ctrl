@@ -65,6 +65,7 @@ func TestCatalogCardPoolFactsCarryTheS803Fields(t *testing.T) {
 	crypt.Colors = []string{"U", "B", "R"}
 	crypt.Legalities = map[string]string{"vintage": "restricted", "legacy": "banned", "commander": "legal", "standard": "not_legal"}
 	crypt.GameChanger = true
+	crypt.PrintedInSets = []string{"aaa", "ecl"}
 	idx.Put(crypt)
 	prev := game.IsCatalogCard
 	game.IsCatalogCard = func(key string) bool { return key == crypt.OracleID.String() }
@@ -84,5 +85,8 @@ func TestCatalogCardPoolFactsCarryTheS803Fields(t *testing.T) {
 	grixis := game.CatalogCardFilter{Colors: []string{"U", "B", "R"}, HasColors: true, LegalIn: []string{"vintage"}, GameChanger: true, NameContains: "crypt"}
 	if !grixis.Matches(f) {
 		t.Error("a Vintage-legal Grixis game changer with \"crypt\" in its name does not match")
+	}
+	if !(game.CatalogCardFilter{InSet: "ECL"}).Matches(f) || (game.CatalogCardFilter{InSet: "bbb"}).Matches(f) {
+		t.Errorf("printed in %v: the set filter reads it wrong", f.Sets)
 	}
 }

@@ -384,3 +384,12 @@ The grant is declared first. It and the removal are one effect with one timestam
 
 Not built here: the twelve licid cards. Their OLD batches (737–758) wait on this issue and build them with `effects.LicidAbility(cost, endCost)`, `effects.LicidForm(0)` and `ReturnedAura: effects.EnchantCreature()`.
 
+
+## Amendment 2026-12-07 (S82 GAP9 seam S9-04, [#6479](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6479)): a command zone, a hand, and a host that moves
+
+Two kinds of Aura extend this ADR's off-battlefield host, with no new container and no new route from `Game` to a func (the closure census does not move):
+
+- **An Aura on a card in its caster's hand** (Don't Worry About It, "Enchant card in your hand"). Its clause lists `ZoneHand`, and the host is admitted by `offBattlefieldHostLocked` like a graveyard card: pinned to its CR 400.7 epoch, so once the card is played or leaves the hand the Aura is illegal (CR 704.5m), which is the card's reminder text. The hand stays hidden: `attached_to` names the card's instance ID, which every viewer already sees in the hand's list, and its characteristics stay redacted to anyone who does not know the card. The client picks the target in the caster's own hand (target mode `card_in_your_hand`).
+- **The Commander enchantment** (the Taught by cycle: "This aura enchants a commander creature, and remains attached to the creature as it moves between any face-up zones. You can cast it on a Commander in your command zone."). Its clause (`TargetSpec.FollowsCommander`, target mode `commander_creature`) admits a commander creature on the battlefield or a commander in its caster's own command zone (`zonesOfKindLocked` now walks the command zones). Decision 3's epoch pin does not apply to it: `commanderEnchantmentLegalLocked` (game/attach_commander.go) keeps it legal while its card is a commander on the battlefield that the clause accepts, or a commander card face up in a command zone, a graveyard, exile or on the stack; a hand, a library or a face-down card make it illegal. The head of the CR 704.5m pass re-pins its epoch to the commander's current object, so every reader of a pinned link sees the commander it is on now. Decision 10 still holds: every "enchanted creature" static reads the battlefield only.
+
+The board draws such an Aura with the badge decision 8 gave a graveyard host, now also "… in <seat>'s command zone", "… in exile", "… on the stack" and "… in <seat>'s hand" (a hidden card reads "a card").
