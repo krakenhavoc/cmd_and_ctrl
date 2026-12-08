@@ -990,4 +990,10 @@ var TokenTable = map[string]game.Card{
 	"4/6 colorless Golem artifact creature": {Name: "Golem", TypeLine: "Token Artifact Creature — Golem", Power: 4, Toughness: 6},
 	// S82 gap8 g014 (#6479): Night Shift of the Living Dead's Zombie Employee.
 	"2/2 black Zombie Employee": {Name: "Zombie Employee", TypeLine: "Token Creature — Zombie Employee", Power: 2, Toughness: 2, Colors: []string{"B"}},
+	// S82 GAP9 h013, seam S9-06 (#6479): defined by their cards' own text
+	// (SelfDefinedTokens). The Merch Booth's "1/1 colorless Toy artifact
+	// creature token named Fblthp", and Your Turn at the Merch Booth's "1/1
+	// Fblthp Toy artifact creature token" (no colour given: colourless).
+	"1/1 colorless Toy artifact creature named Fblthp": {Name: "Fblthp", TypeLine: "Token Artifact Creature — Toy", Power: 1, Toughness: 1},
+	"1/1 colorless Fblthp Toy artifact creature":       {Name: "Fblthp Toy", TypeLine: "Token Artifact Creature — Fblthp Toy", Power: 1, Toughness: 1},
 }

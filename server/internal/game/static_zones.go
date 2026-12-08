@@ -278,6 +278,11 @@ func (g *Game) declaredZoneStaticsLocked() []ContinuousEffect {
 				if !staticZones.declares(CatalogKey(z.Cards[i])) {
 					continue
 				}
+				// S9-16: a card that lost all its abilities where it is
+				// (Yixlid Jailer) has no static there (CR 613.1f).
+				if g.zoneAbilitiesRemovedLocked(&z.Cards[i], kind) {
+					continue
+				}
 				src := z.Cards[i]
 				src.Controller = src.Owner
 				// CR 108.4: a spell on the stack has a controller, and

@@ -794,6 +794,7 @@ battlefield.cards[].printed.artTags[]	string
 battlefield.cards[].printed.artist	string
 battlefield.cards[].printed.borderColor	string
 battlefield.cards[].printed.collectorNumber	string
+battlefield.cards[].printed.decorated	bool
 battlefield.cards[].printed.faceArt	array
 battlefield.cards[].printed.faceArt[]	object
 battlefield.cards[].printed.faceArt[].artTagged	bool
@@ -1868,6 +1869,7 @@ delayedTriggers[].copiesSpell.card.printed.artTags[]	string
 delayedTriggers[].copiesSpell.card.printed.artist	string
 delayedTriggers[].copiesSpell.card.printed.borderColor	string
 delayedTriggers[].copiesSpell.card.printed.collectorNumber	string
+delayedTriggers[].copiesSpell.card.printed.decorated	bool
 delayedTriggers[].copiesSpell.card.printed.faceArt	array
 delayedTriggers[].copiesSpell.card.printed.faceArt[]	object
 delayedTriggers[].copiesSpell.card.printed.faceArt[].artTagged	bool
@@ -3364,6 +3366,7 @@ enteringTokens[].printed.artTags[]	string
 enteringTokens[].printed.artist	string
 enteringTokens[].printed.borderColor	string
 enteringTokens[].printed.collectorNumber	string
+enteringTokens[].printed.decorated	bool
 enteringTokens[].printed.faceArt	array
 enteringTokens[].printed.faceArt[]	object
 enteringTokens[].printed.faceArt[].artTagged	bool
@@ -4498,6 +4501,7 @@ exile.cards[].printed.artTags[]	string
 exile.cards[].printed.artist	string
 exile.cards[].printed.borderColor	string
 exile.cards[].printed.collectorNumber	string
+exile.cards[].printed.decorated	bool
 exile.cards[].printed.faceArt	array
 exile.cards[].printed.faceArt[]	object
 exile.cards[].printed.faceArt[].artTagged	bool
@@ -5459,6 +5463,7 @@ followUpParks[].then.permission.filter.creatureOnly	bool
 followUpParks[].then.permission.filter.creatureType	string
 followUpParks[].then.permission.filter.creatureTypesAny	array
 followUpParks[].then.permission.filter.creatureTypesAny[]	string
+followUpParks[].then.permission.filter.decoratedOnly	bool
 followUpParks[].then.permission.filter.enchantsCreatureOnly	bool
 followUpParks[].then.permission.filter.exiledByHolderAbility	bool
 followUpParks[].then.permission.filter.exiledOnTurn	number:int
@@ -5534,6 +5539,7 @@ followUpParks[].then.permission.maxSpellManaValueCountersOnSource	string
 followUpParks[].then.permission.minSpellManaValue	number:int
 followUpParks[].then.permission.notBeforeSeq	number:int
 followUpParks[].then.permission.notBeforeTurn	number:int
+followUpParks[].then.permission.onAdventure	bool
 followUpParks[].then.permission.perType	array
 followUpParks[].then.permission.perTypeUsed	array
 followUpParks[].then.permission.perTypeUsed[]	string
@@ -6300,6 +6306,7 @@ frozenEntries[].event.counterTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.creatureType	string
 frozenEntries[].event.counterTail.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.counterTail.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.counterTail.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.counterTail.then.permission.filter.exiledOnTurn	number:int
@@ -6375,6 +6382,7 @@ frozenEntries[].event.counterTail.then.permission.maxSpellManaValueCountersOnSou
 frozenEntries[].event.counterTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.counterTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.counterTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.counterTail.then.permission.onAdventure	bool
 frozenEntries[].event.counterTail.then.permission.perType	array
 frozenEntries[].event.counterTail.then.permission.perTypeUsed	array
 frozenEntries[].event.counterTail.then.permission.perTypeUsed[]	string
@@ -7115,6 +7123,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.creatureOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.creatureType	string
 frozenEntries[].event.damageTail.each.each.permission.filter.creatureTypesAny	array
 frozenEntries[].event.damageTail.each.each.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.damageTail.each.each.permission.filter.decoratedOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.exiledOnTurn	number:int
@@ -7190,6 +7199,7 @@ frozenEntries[].event.damageTail.each.each.permission.maxSpellManaValueCountersO
 frozenEntries[].event.damageTail.each.each.permission.minSpellManaValue	number:int
 frozenEntries[].event.damageTail.each.each.permission.notBeforeSeq	number:int
 frozenEntries[].event.damageTail.each.each.permission.notBeforeTurn	number:int
+frozenEntries[].event.damageTail.each.each.permission.onAdventure	bool
 frozenEntries[].event.damageTail.each.each.permission.perType	array
 frozenEntries[].event.damageTail.each.each.permission.perTypeUsed	array
 frozenEntries[].event.damageTail.each.each.permission.perTypeUsed[]	string
@@ -7921,6 +7931,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.creatureType	string
 frozenEntries[].event.damageTail.each.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.damageTail.each.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.damageTail.each.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.exiledOnTurn	number:int
@@ -7996,6 +8007,7 @@ frozenEntries[].event.damageTail.each.then.permission.maxSpellManaValueCountersO
 frozenEntries[].event.damageTail.each.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.damageTail.each.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.damageTail.each.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.damageTail.each.then.permission.onAdventure	bool
 frozenEntries[].event.damageTail.each.then.permission.perType	array
 frozenEntries[].event.damageTail.each.then.permission.perTypeUsed	array
 frozenEntries[].event.damageTail.each.then.permission.perTypeUsed[]	string
@@ -9138,6 +9150,7 @@ frozenEntries[].event.damageTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.creatureType	string
 frozenEntries[].event.damageTail.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.damageTail.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.damageTail.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.damageTail.then.permission.filter.exiledOnTurn	number:int
@@ -9213,6 +9226,7 @@ frozenEntries[].event.damageTail.then.permission.maxSpellManaValueCountersOnSour
 frozenEntries[].event.damageTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.damageTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.damageTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.damageTail.then.permission.onAdventure	bool
 frozenEntries[].event.damageTail.then.permission.perType	array
 frozenEntries[].event.damageTail.then.permission.perTypeUsed	array
 frozenEntries[].event.damageTail.then.permission.perTypeUsed[]	string
@@ -10107,6 +10121,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatu
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.exiledOnTurn	number:int
@@ -10182,6 +10197,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.maxSpellManaV
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.onAdventure	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.perType	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.perTypeUsed[]	string
@@ -10994,6 +11010,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.entryTail.batch.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.entryTail.batch.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.exiledOnTurn	number:int
@@ -11069,6 +11086,7 @@ frozenEntries[].event.entryTail.batch.then.permission.maxSpellManaValueCountersO
 frozenEntries[].event.entryTail.batch.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.batch.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.batch.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.batch.then.permission.onAdventure	bool
 frozenEntries[].event.entryTail.batch.then.permission.perType	array
 frozenEntries[].event.entryTail.batch.then.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.batch.then.permission.perTypeUsed[]	string
@@ -11800,6 +11818,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.keyed.permission.filter.creatureTypesAny	array
 frozenEntries[].event.entryTail.keyed.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.entryTail.keyed.permission.filter.decoratedOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.exiledOnTurn	number:int
@@ -11875,6 +11894,7 @@ frozenEntries[].event.entryTail.keyed.permission.maxSpellManaValueCountersOnSour
 frozenEntries[].event.entryTail.keyed.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.keyed.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.keyed.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.keyed.permission.onAdventure	bool
 frozenEntries[].event.entryTail.keyed.permission.perType	array
 frozenEntries[].event.entryTail.keyed.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.keyed.permission.perTypeUsed[]	string
@@ -12642,6 +12662,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureO
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureTypesAny	array
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.decoratedOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.exiledOnTurn	number:int
@@ -12717,6 +12738,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.maxSpellManaValu
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.onAdventure	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.perType	array
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.perTypeUsed[]	string
@@ -13470,6 +13492,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.entryTail.tokens.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.exiledOnTurn	number:int
@@ -13545,6 +13568,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.maxSpellManaValueCounters
 frozenEntries[].event.entryTail.tokens.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.tokens.then.permission.onAdventure	bool
 frozenEntries[].event.entryTail.tokens.then.permission.perType	array
 frozenEntries[].event.entryTail.tokens.then.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.tokens.then.permission.perTypeUsed[]	string
@@ -14679,6 +14703,7 @@ frozenEntries[].event.keywordActionTail.armyToken.printed.artTags[]	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.artist	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.borderColor	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.collectorNumber	string
+frozenEntries[].event.keywordActionTail.armyToken.printed.decorated	bool
 frozenEntries[].event.keywordActionTail.armyToken.printed.faceArt	array
 frozenEntries[].event.keywordActionTail.armyToken.printed.faceArt[]	object
 frozenEntries[].event.keywordActionTail.armyToken.printed.faceArt[].artTagged	bool
@@ -15308,6 +15333,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.creatureType	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.keywordActionTail.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.keywordActionTail.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.exiledOnTurn	number:int
@@ -15383,6 +15409,7 @@ frozenEntries[].event.keywordActionTail.then.permission.maxSpellManaValueCounter
 frozenEntries[].event.keywordActionTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.keywordActionTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.keywordActionTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.keywordActionTail.then.permission.onAdventure	bool
 frozenEntries[].event.keywordActionTail.then.permission.perType	array
 frozenEntries[].event.keywordActionTail.then.permission.perTypeUsed	array
 frozenEntries[].event.keywordActionTail.then.permission.perTypeUsed[]	string
@@ -16143,6 +16170,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.creatureType	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.lifeTail.each.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.lifeTail.each.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.exiledOnTurn	number:int
@@ -16218,6 +16246,7 @@ frozenEntries[].event.lifeTail.each.then.permission.maxSpellManaValueCountersOnS
 frozenEntries[].event.lifeTail.each.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.lifeTail.each.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.lifeTail.each.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.lifeTail.each.then.permission.onAdventure	bool
 frozenEntries[].event.lifeTail.each.then.permission.perType	array
 frozenEntries[].event.lifeTail.each.then.permission.perTypeUsed	array
 frozenEntries[].event.lifeTail.each.then.permission.perTypeUsed[]	string
@@ -16952,6 +16981,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.creatureType	string
 frozenEntries[].event.lifeTail.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.lifeTail.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.lifeTail.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.lifeTail.then.permission.filter.exiledOnTurn	number:int
@@ -17027,6 +17057,7 @@ frozenEntries[].event.lifeTail.then.permission.maxSpellManaValueCountersOnSource
 frozenEntries[].event.lifeTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.lifeTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.lifeTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.lifeTail.then.permission.onAdventure	bool
 frozenEntries[].event.lifeTail.then.permission.perType	array
 frozenEntries[].event.lifeTail.then.permission.perTypeUsed	array
 frozenEntries[].event.lifeTail.then.permission.perTypeUsed[]	string
@@ -18145,6 +18176,7 @@ frozenEntries[].event.millTail.run.planned[].printed.artTags[]	string
 frozenEntries[].event.millTail.run.planned[].printed.artist	string
 frozenEntries[].event.millTail.run.planned[].printed.borderColor	string
 frozenEntries[].event.millTail.run.planned[].printed.collectorNumber	string
+frozenEntries[].event.millTail.run.planned[].printed.decorated	bool
 frozenEntries[].event.millTail.run.planned[].printed.faceArt	array
 frozenEntries[].event.millTail.run.planned[].printed.faceArt[]	object
 frozenEntries[].event.millTail.run.planned[].printed.faceArt[].artTagged	bool
@@ -19149,6 +19181,7 @@ frozenEntries[].event.millTail.run.seen[].printed.artTags[]	string
 frozenEntries[].event.millTail.run.seen[].printed.artist	string
 frozenEntries[].event.millTail.run.seen[].printed.borderColor	string
 frozenEntries[].event.millTail.run.seen[].printed.collectorNumber	string
+frozenEntries[].event.millTail.run.seen[].printed.decorated	bool
 frozenEntries[].event.millTail.run.seen[].printed.faceArt	array
 frozenEntries[].event.millTail.run.seen[].printed.faceArt[]	object
 frozenEntries[].event.millTail.run.seen[].printed.faceArt[].artTagged	bool
@@ -19771,6 +19804,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.creatureType	string
 frozenEntries[].event.millTail.run.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.millTail.run.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.millTail.run.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.millTail.run.then.permission.filter.exiledOnTurn	number:int
@@ -19846,6 +19880,7 @@ frozenEntries[].event.millTail.run.then.permission.maxSpellManaValueCountersOnSo
 frozenEntries[].event.millTail.run.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.millTail.run.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.millTail.run.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.millTail.run.then.permission.onAdventure	bool
 frozenEntries[].event.millTail.run.then.permission.perType	array
 frozenEntries[].event.millTail.run.then.permission.perTypeUsed	array
 frozenEntries[].event.millTail.run.then.permission.perTypeUsed[]	string
@@ -20575,6 +20610,7 @@ frozenEntries[].event.millTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.creatureType	string
 frozenEntries[].event.millTail.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.millTail.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.millTail.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.millTail.then.permission.filter.exiledOnTurn	number:int
@@ -20650,6 +20686,7 @@ frozenEntries[].event.millTail.then.permission.maxSpellManaValueCountersOnSource
 frozenEntries[].event.millTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.millTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.millTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.millTail.then.permission.onAdventure	bool
 frozenEntries[].event.millTail.then.permission.perType	array
 frozenEntries[].event.millTail.then.permission.perTypeUsed	array
 frozenEntries[].event.millTail.then.permission.perTypeUsed[]	string
@@ -22628,6 +22665,7 @@ frozenEntries[].event.tokenGroups[].template.printed.artTags[]	string
 frozenEntries[].event.tokenGroups[].template.printed.artist	string
 frozenEntries[].event.tokenGroups[].template.printed.borderColor	string
 frozenEntries[].event.tokenGroups[].template.printed.collectorNumber	string
+frozenEntries[].event.tokenGroups[].template.printed.decorated	bool
 frozenEntries[].event.tokenGroups[].template.printed.faceArt	array
 frozenEntries[].event.tokenGroups[].template.printed.faceArt[]	object
 frozenEntries[].event.tokenGroups[].template.printed.faceArt[].artTagged	bool
@@ -23251,6 +23289,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.creatureType	string
 frozenEntries[].event.tokenTail.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.tokenTail.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.tokenTail.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.tokenTail.then.permission.filter.exiledOnTurn	number:int
@@ -23326,6 +23365,7 @@ frozenEntries[].event.tokenTail.then.permission.maxSpellManaValueCountersOnSourc
 frozenEntries[].event.tokenTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.tokenTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.tokenTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.tokenTail.then.permission.onAdventure	bool
 frozenEntries[].event.tokenTail.then.permission.perType	array
 frozenEntries[].event.tokenTail.then.permission.perTypeUsed	array
 frozenEntries[].event.tokenTail.then.permission.perTypeUsed[]	string
@@ -24458,6 +24498,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.printed.artTags[]	stri
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.artist	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.borderColor	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.collectorNumber	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.decorated	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.faceArt	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.faceArt[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.faceArt[].artTagged	bool
@@ -25476,6 +25517,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.artTags[]	strin
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.artist	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.borderColor	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.collectorNumber	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.decorated	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.faceArt	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.faceArt[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.faceArt[].artTagged	bool
@@ -26480,6 +26522,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.artTags[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.artist	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.borderColor	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.collectorNumber	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.decorated	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.faceArt	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.faceArt[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.faceArt[].artTagged	bool
@@ -27102,6 +27145,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureOn
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.exiledOnTurn	number:int
@@ -27177,6 +27221,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.perType	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed[]	string
@@ -27944,6 +27989,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.crea
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.decoratedOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.exiledOnTurn	number:int
@@ -28019,6 +28065,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.maxSpellMan
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.perType	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed[]	string
@@ -28748,6 +28795,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureOnly	bo
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.exiledOnTurn	number:int
@@ -28823,6 +28871,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.maxSpellManaValueCount
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.perType	array
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.perTypeUsed[]	string
@@ -29572,6 +29621,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureOnly	
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.exiledOnTurn	number:int
@@ -29647,6 +29697,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.maxSpellManaValueCou
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.perType	array
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.perTypeUsed[]	string
@@ -30473,6 +30524,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureOnly
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny[]	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.decoratedOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.enchantsCreatureOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.exiledByHolderAbility	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.exiledOnTurn	number:int
@@ -30548,6 +30600,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.perType	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.perTypeUsed[]	string
@@ -31661,6 +31714,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].printed.artTags[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.artist	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.borderColor	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.collectorNumber	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.decorated	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.faceArt	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.faceArt[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.faceArt[].artTagged	bool
@@ -31917,6 +31971,7 @@ frozenEntries[].event.zoneRoute.toBottom	bool
 frozenEntries[].event.zoneRoute.viaBattlefieldLeave	bool
 hadToAttack	map:array
 hadToAttack{}	bool
+headChef	custom(uuid.UUID)
 heldCombatDamage	object
 heldCombatDamage.answers	array
 heldCombatDamage.answers[]	object
@@ -33266,6 +33321,7 @@ lastKnownPermanents{}[].printed.artTags[]	string
 lastKnownPermanents{}[].printed.artist	string
 lastKnownPermanents{}[].printed.borderColor	string
 lastKnownPermanents{}[].printed.collectorNumber	string
+lastKnownPermanents{}[].printed.decorated	bool
 lastKnownPermanents{}[].printed.faceArt	array
 lastKnownPermanents{}[].printed.faceArt[]	object
 lastKnownPermanents{}[].printed.faceArt[].artTagged	bool
@@ -34055,6 +34111,7 @@ lastKnownStack[].card.printed.artTags[]	string
 lastKnownStack[].card.printed.artist	string
 lastKnownStack[].card.printed.borderColor	string
 lastKnownStack[].card.printed.collectorNumber	string
+lastKnownStack[].card.printed.decorated	bool
 lastKnownStack[].card.printed.faceArt	array
 lastKnownStack[].card.printed.faceArt[]	object
 lastKnownStack[].card.printed.faceArt[].artTagged	bool
@@ -35601,6 +35658,7 @@ match.decks[].fixed[].printed.artTags[]	string
 match.decks[].fixed[].printed.artist	string
 match.decks[].fixed[].printed.borderColor	string
 match.decks[].fixed[].printed.collectorNumber	string
+match.decks[].fixed[].printed.decorated	bool
 match.decks[].fixed[].printed.faceArt	array
 match.decks[].fixed[].printed.faceArt[]	object
 match.decks[].fixed[].printed.faceArt[].artTagged	bool
@@ -36603,6 +36661,7 @@ match.decks[].main[].printed.artTags[]	string
 match.decks[].main[].printed.artist	string
 match.decks[].main[].printed.borderColor	string
 match.decks[].main[].printed.collectorNumber	string
+match.decks[].main[].printed.decorated	bool
 match.decks[].main[].printed.faceArt	array
 match.decks[].main[].printed.faceArt[]	object
 match.decks[].main[].printed.faceArt[].artTagged	bool
@@ -37608,6 +37667,7 @@ match.decks[].side[].printed.artTags[]	string
 match.decks[].side[].printed.artist	string
 match.decks[].side[].printed.borderColor	string
 match.decks[].side[].printed.collectorNumber	string
+match.decks[].side[].printed.decorated	bool
 match.decks[].side[].printed.faceArt	array
 match.decks[].side[].printed.faceArt[]	object
 match.decks[].side[].printed.faceArt[].artTagged	bool
@@ -38278,6 +38338,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].counterTail.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].counterTail.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].counterTail.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.exiledOnTurn	number:int
@@ -38353,6 +38414,7 @@ movesAwaitingTokens[].counterTail.then.permission.maxSpellManaValueCountersOnSou
 movesAwaitingTokens[].counterTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].counterTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].counterTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].counterTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].counterTail.then.permission.perType	array
 movesAwaitingTokens[].counterTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].counterTail.then.permission.perTypeUsed[]	string
@@ -39093,6 +39155,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureType	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].damageTail.each.each.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.exiledOnTurn	number:int
@@ -39168,6 +39231,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.maxSpellManaValueCountersO
 movesAwaitingTokens[].damageTail.each.each.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].damageTail.each.each.permission.onAdventure	bool
 movesAwaitingTokens[].damageTail.each.each.permission.perType	array
 movesAwaitingTokens[].damageTail.each.each.permission.perTypeUsed	array
 movesAwaitingTokens[].damageTail.each.each.permission.perTypeUsed[]	string
@@ -39899,6 +39963,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureType	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].damageTail.each.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.exiledOnTurn	number:int
@@ -39974,6 +40039,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.maxSpellManaValueCountersO
 movesAwaitingTokens[].damageTail.each.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].damageTail.each.then.permission.onAdventure	bool
 movesAwaitingTokens[].damageTail.each.then.permission.perType	array
 movesAwaitingTokens[].damageTail.each.then.permission.perTypeUsed	array
 movesAwaitingTokens[].damageTail.each.then.permission.perTypeUsed[]	string
@@ -41116,6 +41182,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].damageTail.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].damageTail.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].damageTail.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.exiledOnTurn	number:int
@@ -41191,6 +41258,7 @@ movesAwaitingTokens[].damageTail.then.permission.maxSpellManaValueCountersOnSour
 movesAwaitingTokens[].damageTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].damageTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].damageTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].damageTail.then.permission.perType	array
 movesAwaitingTokens[].damageTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].damageTail.then.permission.perTypeUsed[]	string
@@ -42085,6 +42153,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatu
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.exiledOnTurn	number:int
@@ -42160,6 +42229,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.maxSpellManaV
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.perType	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.perTypeUsed[]	string
@@ -42972,6 +43042,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.exiledOnTurn	number:int
@@ -43047,6 +43118,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.maxSpellManaValueCountersO
 movesAwaitingTokens[].entryTail.batch.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.batch.then.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.perType	array
 movesAwaitingTokens[].entryTail.batch.then.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.batch.then.permission.perTypeUsed[]	string
@@ -43778,6 +43850,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].entryTail.keyed.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.exiledOnTurn	number:int
@@ -43853,6 +43926,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.maxSpellManaValueCountersOnSour
 movesAwaitingTokens[].entryTail.keyed.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.keyed.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.keyed.permission.perType	array
 movesAwaitingTokens[].entryTail.keyed.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.keyed.permission.perTypeUsed[]	string
@@ -44620,6 +44694,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureO
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.exiledOnTurn	number:int
@@ -44695,6 +44770,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.maxSpellManaValu
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.perType	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.perTypeUsed[]	string
@@ -45448,6 +45524,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.exiledOnTurn	number:int
@@ -45523,6 +45600,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.maxSpellManaValueCounters
 movesAwaitingTokens[].entryTail.tokens.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.tokens.then.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.perType	array
 movesAwaitingTokens[].entryTail.tokens.then.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.tokens.then.permission.perTypeUsed[]	string
@@ -46657,6 +46735,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.printed.artTags[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.artist	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.borderColor	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.collectorNumber	string
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.decorated	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.faceArt	array
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.faceArt[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.faceArt[].artTagged	bool
@@ -47286,6 +47365,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.exiledOnTurn	number:int
@@ -47361,6 +47441,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.maxSpellManaValueCounter
 movesAwaitingTokens[].keywordActionTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].keywordActionTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.perType	array
 movesAwaitingTokens[].keywordActionTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].keywordActionTail.then.permission.perTypeUsed[]	string
@@ -48121,6 +48202,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureType	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.exiledOnTurn	number:int
@@ -48196,6 +48278,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.maxSpellManaValueCountersOnS
 movesAwaitingTokens[].lifeTail.each.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].lifeTail.each.then.permission.onAdventure	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.perType	array
 movesAwaitingTokens[].lifeTail.each.then.permission.perTypeUsed	array
 movesAwaitingTokens[].lifeTail.each.then.permission.perTypeUsed[]	string
@@ -48930,6 +49013,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].lifeTail.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].lifeTail.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.exiledOnTurn	number:int
@@ -49005,6 +49089,7 @@ movesAwaitingTokens[].lifeTail.then.permission.maxSpellManaValueCountersOnSource
 movesAwaitingTokens[].lifeTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].lifeTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].lifeTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].lifeTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].lifeTail.then.permission.perType	array
 movesAwaitingTokens[].lifeTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].lifeTail.then.permission.perTypeUsed[]	string
@@ -50123,6 +50208,7 @@ movesAwaitingTokens[].millTail.run.planned[].printed.artTags[]	string
 movesAwaitingTokens[].millTail.run.planned[].printed.artist	string
 movesAwaitingTokens[].millTail.run.planned[].printed.borderColor	string
 movesAwaitingTokens[].millTail.run.planned[].printed.collectorNumber	string
+movesAwaitingTokens[].millTail.run.planned[].printed.decorated	bool
 movesAwaitingTokens[].millTail.run.planned[].printed.faceArt	array
 movesAwaitingTokens[].millTail.run.planned[].printed.faceArt[]	object
 movesAwaitingTokens[].millTail.run.planned[].printed.faceArt[].artTagged	bool
@@ -51127,6 +51213,7 @@ movesAwaitingTokens[].millTail.run.seen[].printed.artTags[]	string
 movesAwaitingTokens[].millTail.run.seen[].printed.artist	string
 movesAwaitingTokens[].millTail.run.seen[].printed.borderColor	string
 movesAwaitingTokens[].millTail.run.seen[].printed.collectorNumber	string
+movesAwaitingTokens[].millTail.run.seen[].printed.decorated	bool
 movesAwaitingTokens[].millTail.run.seen[].printed.faceArt	array
 movesAwaitingTokens[].millTail.run.seen[].printed.faceArt[]	object
 movesAwaitingTokens[].millTail.run.seen[].printed.faceArt[].artTagged	bool
@@ -51749,6 +51836,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.creatureType	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].millTail.run.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].millTail.run.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.exiledOnTurn	number:int
@@ -51824,6 +51912,7 @@ movesAwaitingTokens[].millTail.run.then.permission.maxSpellManaValueCountersOnSo
 movesAwaitingTokens[].millTail.run.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].millTail.run.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].millTail.run.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].millTail.run.then.permission.onAdventure	bool
 movesAwaitingTokens[].millTail.run.then.permission.perType	array
 movesAwaitingTokens[].millTail.run.then.permission.perTypeUsed	array
 movesAwaitingTokens[].millTail.run.then.permission.perTypeUsed[]	string
@@ -52553,6 +52642,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].millTail.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].millTail.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].millTail.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].millTail.then.permission.filter.exiledOnTurn	number:int
@@ -52628,6 +52718,7 @@ movesAwaitingTokens[].millTail.then.permission.maxSpellManaValueCountersOnSource
 movesAwaitingTokens[].millTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].millTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].millTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].millTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].millTail.then.permission.perType	array
 movesAwaitingTokens[].millTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].millTail.then.permission.perTypeUsed[]	string
@@ -54606,6 +54697,7 @@ movesAwaitingTokens[].tokenGroups[].template.printed.artTags[]	string
 movesAwaitingTokens[].tokenGroups[].template.printed.artist	string
 movesAwaitingTokens[].tokenGroups[].template.printed.borderColor	string
 movesAwaitingTokens[].tokenGroups[].template.printed.collectorNumber	string
+movesAwaitingTokens[].tokenGroups[].template.printed.decorated	bool
 movesAwaitingTokens[].tokenGroups[].template.printed.faceArt	array
 movesAwaitingTokens[].tokenGroups[].template.printed.faceArt[]	object
 movesAwaitingTokens[].tokenGroups[].template.printed.faceArt[].artTagged	bool
@@ -55229,6 +55321,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].tokenTail.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].tokenTail.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.exiledOnTurn	number:int
@@ -55304,6 +55397,7 @@ movesAwaitingTokens[].tokenTail.then.permission.maxSpellManaValueCountersOnSourc
 movesAwaitingTokens[].tokenTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].tokenTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].tokenTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].tokenTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].tokenTail.then.permission.perType	array
 movesAwaitingTokens[].tokenTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].tokenTail.then.permission.perTypeUsed[]	string
@@ -56436,6 +56530,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.artTags[]	stri
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.artist	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.borderColor	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.collectorNumber	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.decorated	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.faceArt	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.faceArt[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.faceArt[].artTagged	bool
@@ -57454,6 +57549,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.artTags[]	strin
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.artist	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.borderColor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.collectorNumber	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.decorated	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.faceArt	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.faceArt[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.faceArt[].artTagged	bool
@@ -58458,6 +58554,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.artTags[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.artist	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.borderColor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.collectorNumber	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.decorated	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.faceArt	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.faceArt[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.faceArt[].artTagged	bool
@@ -59080,6 +59177,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureOn
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.exiledOnTurn	number:int
@@ -59155,6 +59253,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.perTypeUsed[]	string
@@ -59922,6 +60021,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.crea
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.exiledOnTurn	number:int
@@ -59997,6 +60097,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.maxSpellMan
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.perType	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed[]	string
@@ -60726,6 +60827,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureOnly	bo
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.exiledOnTurn	number:int
@@ -60801,6 +60903,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.maxSpellManaValueCount
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.perTypeUsed[]	string
@@ -61550,6 +61653,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureOnly	
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.exiledOnTurn	number:int
@@ -61625,6 +61729,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.maxSpellManaValueCou
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.perTypeUsed[]	string
@@ -62451,6 +62556,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureOnly
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny[]	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.decoratedOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.enchantsCreatureOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.exiledByHolderAbility	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.exiledOnTurn	number:int
@@ -62526,6 +62632,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.perTypeUsed[]	string
@@ -63639,6 +63746,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.artTags[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.artist	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.borderColor	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.collectorNumber	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.decorated	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.faceArt	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.faceArt[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.faceArt[].artTagged	bool
@@ -66386,6 +66494,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.printed.artTags[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.artist	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.borderColor	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.collectorNumber	string
+pendingChoices[].attackSplit.settled.chosen[].template.printed.decorated	bool
 pendingChoices[].attackSplit.settled.chosen[].template.printed.faceArt	array
 pendingChoices[].attackSplit.settled.chosen[].template.printed.faceArt[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.printed.faceArt[].artTagged	bool
@@ -67410,6 +67519,7 @@ pendingChoices[].attackSplit.settled.groups[].template.printed.artTags[]	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.artist	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.borderColor	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.collectorNumber	string
+pendingChoices[].attackSplit.settled.groups[].template.printed.decorated	bool
 pendingChoices[].attackSplit.settled.groups[].template.printed.faceArt	array
 pendingChoices[].attackSplit.settled.groups[].template.printed.faceArt[]	object
 pendingChoices[].attackSplit.settled.groups[].template.printed.faceArt[].artTagged	bool
@@ -68037,6 +68147,7 @@ pendingChoices[].attackSplit.tail.permission.filter.creatureOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.creatureType	string
 pendingChoices[].attackSplit.tail.permission.filter.creatureTypesAny	array
 pendingChoices[].attackSplit.tail.permission.filter.creatureTypesAny[]	string
+pendingChoices[].attackSplit.tail.permission.filter.decoratedOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].attackSplit.tail.permission.filter.exiledOnTurn	number:int
@@ -68112,6 +68223,7 @@ pendingChoices[].attackSplit.tail.permission.maxSpellManaValueCountersOnSource	s
 pendingChoices[].attackSplit.tail.permission.minSpellManaValue	number:int
 pendingChoices[].attackSplit.tail.permission.notBeforeSeq	number:int
 pendingChoices[].attackSplit.tail.permission.notBeforeTurn	number:int
+pendingChoices[].attackSplit.tail.permission.onAdventure	bool
 pendingChoices[].attackSplit.tail.permission.perType	array
 pendingChoices[].attackSplit.tail.permission.perTypeUsed	array
 pendingChoices[].attackSplit.tail.permission.perTypeUsed[]	string
@@ -69220,6 +69332,7 @@ pendingChoices[].attackSplit.template.printed.artTags[]	string
 pendingChoices[].attackSplit.template.printed.artist	string
 pendingChoices[].attackSplit.template.printed.borderColor	string
 pendingChoices[].attackSplit.template.printed.collectorNumber	string
+pendingChoices[].attackSplit.template.printed.decorated	bool
 pendingChoices[].attackSplit.template.printed.faceArt	array
 pendingChoices[].attackSplit.template.printed.faceArt[]	object
 pendingChoices[].attackSplit.template.printed.faceArt[].artTagged	bool
@@ -70683,6 +70796,7 @@ pendingChoices[].copyWalk.src.printed.artTags[]	string
 pendingChoices[].copyWalk.src.printed.artist	string
 pendingChoices[].copyWalk.src.printed.borderColor	string
 pendingChoices[].copyWalk.src.printed.collectorNumber	string
+pendingChoices[].copyWalk.src.printed.decorated	bool
 pendingChoices[].copyWalk.src.printed.faceArt	array
 pendingChoices[].copyWalk.src.printed.faceArt[]	object
 pendingChoices[].copyWalk.src.printed.faceArt[].artTagged	bool
@@ -71836,6 +71950,7 @@ pendingChoices[].diceRoll.then.permission.filter.creatureOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.creatureType	string
 pendingChoices[].diceRoll.then.permission.filter.creatureTypesAny	array
 pendingChoices[].diceRoll.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].diceRoll.then.permission.filter.decoratedOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].diceRoll.then.permission.filter.exiledOnTurn	number:int
@@ -71911,6 +72026,7 @@ pendingChoices[].diceRoll.then.permission.maxSpellManaValueCountersOnSource	stri
 pendingChoices[].diceRoll.then.permission.minSpellManaValue	number:int
 pendingChoices[].diceRoll.then.permission.notBeforeSeq	number:int
 pendingChoices[].diceRoll.then.permission.notBeforeTurn	number:int
+pendingChoices[].diceRoll.then.permission.onAdventure	bool
 pendingChoices[].diceRoll.then.permission.perType	array
 pendingChoices[].diceRoll.then.permission.perTypeUsed	array
 pendingChoices[].diceRoll.then.permission.perTypeUsed[]	string
@@ -73502,6 +73618,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.creatureOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.creatureType	string
 pendingChoices[].divideShield.walk.each.permission.filter.creatureTypesAny	array
 pendingChoices[].divideShield.walk.each.permission.filter.creatureTypesAny[]	string
+pendingChoices[].divideShield.walk.each.permission.filter.decoratedOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].divideShield.walk.each.permission.filter.exiledOnTurn	number:int
@@ -73577,6 +73694,7 @@ pendingChoices[].divideShield.walk.each.permission.maxSpellManaValueCountersOnSo
 pendingChoices[].divideShield.walk.each.permission.minSpellManaValue	number:int
 pendingChoices[].divideShield.walk.each.permission.notBeforeSeq	number:int
 pendingChoices[].divideShield.walk.each.permission.notBeforeTurn	number:int
+pendingChoices[].divideShield.walk.each.permission.onAdventure	bool
 pendingChoices[].divideShield.walk.each.permission.perType	array
 pendingChoices[].divideShield.walk.each.permission.perTypeUsed	array
 pendingChoices[].divideShield.walk.each.permission.perTypeUsed[]	string
@@ -74308,6 +74426,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.creatureOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.creatureType	string
 pendingChoices[].divideShield.walk.then.permission.filter.creatureTypesAny	array
 pendingChoices[].divideShield.walk.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].divideShield.walk.then.permission.filter.decoratedOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].divideShield.walk.then.permission.filter.exiledOnTurn	number:int
@@ -74383,6 +74502,7 @@ pendingChoices[].divideShield.walk.then.permission.maxSpellManaValueCountersOnSo
 pendingChoices[].divideShield.walk.then.permission.minSpellManaValue	number:int
 pendingChoices[].divideShield.walk.then.permission.notBeforeSeq	number:int
 pendingChoices[].divideShield.walk.then.permission.notBeforeTurn	number:int
+pendingChoices[].divideShield.walk.then.permission.onAdventure	bool
 pendingChoices[].divideShield.walk.then.permission.perType	array
 pendingChoices[].divideShield.walk.then.permission.perTypeUsed	array
 pendingChoices[].divideShield.walk.then.permission.perTypeUsed[]	string
@@ -75120,6 +75240,7 @@ pendingChoices[].libraryOrder.then.permission.filter.creatureOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.creatureType	string
 pendingChoices[].libraryOrder.then.permission.filter.creatureTypesAny	array
 pendingChoices[].libraryOrder.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].libraryOrder.then.permission.filter.decoratedOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].libraryOrder.then.permission.filter.exiledOnTurn	number:int
@@ -75195,6 +75316,7 @@ pendingChoices[].libraryOrder.then.permission.maxSpellManaValueCountersOnSource	
 pendingChoices[].libraryOrder.then.permission.minSpellManaValue	number:int
 pendingChoices[].libraryOrder.then.permission.notBeforeSeq	number:int
 pendingChoices[].libraryOrder.then.permission.notBeforeTurn	number:int
+pendingChoices[].libraryOrder.then.permission.onAdventure	bool
 pendingChoices[].libraryOrder.then.permission.perType	array
 pendingChoices[].libraryOrder.then.permission.perTypeUsed	array
 pendingChoices[].libraryOrder.then.permission.perTypeUsed[]	string
@@ -75992,6 +76114,7 @@ pendingChoices[].nameThen.permission.filter.creatureOnly	bool
 pendingChoices[].nameThen.permission.filter.creatureType	string
 pendingChoices[].nameThen.permission.filter.creatureTypesAny	array
 pendingChoices[].nameThen.permission.filter.creatureTypesAny[]	string
+pendingChoices[].nameThen.permission.filter.decoratedOnly	bool
 pendingChoices[].nameThen.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].nameThen.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].nameThen.permission.filter.exiledOnTurn	number:int
@@ -76067,6 +76190,7 @@ pendingChoices[].nameThen.permission.maxSpellManaValueCountersOnSource	string
 pendingChoices[].nameThen.permission.minSpellManaValue	number:int
 pendingChoices[].nameThen.permission.notBeforeSeq	number:int
 pendingChoices[].nameThen.permission.notBeforeTurn	number:int
+pendingChoices[].nameThen.permission.onAdventure	bool
 pendingChoices[].nameThen.permission.perType	array
 pendingChoices[].nameThen.permission.perTypeUsed	array
 pendingChoices[].nameThen.permission.perTypeUsed[]	string
@@ -77350,6 +77474,7 @@ pendingChoices[].pickTail.permission.filter.creatureOnly	bool
 pendingChoices[].pickTail.permission.filter.creatureType	string
 pendingChoices[].pickTail.permission.filter.creatureTypesAny	array
 pendingChoices[].pickTail.permission.filter.creatureTypesAny[]	string
+pendingChoices[].pickTail.permission.filter.decoratedOnly	bool
 pendingChoices[].pickTail.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].pickTail.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].pickTail.permission.filter.exiledOnTurn	number:int
@@ -77425,6 +77550,7 @@ pendingChoices[].pickTail.permission.maxSpellManaValueCountersOnSource	string
 pendingChoices[].pickTail.permission.minSpellManaValue	number:int
 pendingChoices[].pickTail.permission.notBeforeSeq	number:int
 pendingChoices[].pickTail.permission.notBeforeTurn	number:int
+pendingChoices[].pickTail.permission.onAdventure	bool
 pendingChoices[].pickTail.permission.perType	array
 pendingChoices[].pickTail.permission.perTypeUsed	array
 pendingChoices[].pickTail.permission.perTypeUsed[]	string
@@ -78206,6 +78332,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.crea
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.exiledOnTurn	number:int
@@ -78281,6 +78408,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.maxSpellMan
 pendingChoices[].replacementResume.event.counterTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.counterTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.counterTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.counterTail.then.permission.perTypeUsed[]	string
@@ -79021,6 +79149,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.exiledOnTurn	number:int
@@ -79096,6 +79225,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.maxSpel
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.perType	array
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.perTypeUsed[]	string
@@ -79827,6 +79957,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.exiledOnTurn	number:int
@@ -79902,6 +80033,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.maxSpel
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.perType	array
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.perTypeUsed[]	string
@@ -81044,6 +81176,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creat
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.exiledOnTurn	number:int
@@ -81119,6 +81252,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.maxSpellMana
 pendingChoices[].replacementResume.event.damageTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.damageTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.damageTail.then.permission.perTypeUsed[]	string
@@ -82013,6 +82147,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.exiledOnTurn	number:int
@@ -82088,6 +82223,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.perTypeUsed[]	string
@@ -82900,6 +83036,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.exiledOnTurn	number:int
@@ -82975,6 +83112,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.maxSpel
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.perTypeUsed[]	string
@@ -83706,6 +83844,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creat
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.exiledOnTurn	number:int
@@ -83781,6 +83920,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.maxSpellMana
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.perTypeUsed[]	string
@@ -84548,6 +84688,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.exiledOnTurn	number:int
@@ -84623,6 +84764,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.perTypeUsed[]	string
@@ -85376,6 +85518,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.exiledOnTurn	number:int
@@ -85451,6 +85594,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.maxSpe
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.perTypeUsed[]	string
@@ -86585,6 +86729,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.art
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.artist	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.borderColor	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.collectorNumber	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.decorated	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.faceArt	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.faceArt[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.faceArt[].artTagged	bool
@@ -87214,6 +87359,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.exiledOnTurn	number:int
@@ -87289,6 +87435,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.maxSp
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.perTypeUsed[]	string
@@ -88049,6 +88196,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.cr
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.exiledOnTurn	number:int
@@ -88124,6 +88272,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.maxSpellM
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.perType	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.perTypeUsed[]	string
@@ -88858,6 +89007,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatur
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.exiledOnTurn	number:int
@@ -88933,6 +89083,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.maxSpellManaVa
 pendingChoices[].replacementResume.event.lifeTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.lifeTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.lifeTail.then.permission.perTypeUsed[]	string
@@ -90051,6 +90202,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].printed.artTags[
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.artist	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.borderColor	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.collectorNumber	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.decorated	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.faceArt	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.faceArt[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.faceArt[].artTagged	bool
@@ -91055,6 +91207,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].printed.artTags[]	s
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.artist	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.borderColor	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.collectorNumber	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.decorated	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.faceArt	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.faceArt[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.faceArt[].artTagged	bool
@@ -91677,6 +91830,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.cre
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.exiledOnTurn	number:int
@@ -91752,6 +91906,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.maxSpellMa
 pendingChoices[].replacementResume.event.millTail.run.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.perType	array
 pendingChoices[].replacementResume.event.millTail.run.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.millTail.run.then.permission.perTypeUsed[]	string
@@ -92481,6 +92636,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatur
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.exiledOnTurn	number:int
@@ -92556,6 +92712,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.maxSpellManaVa
 pendingChoices[].replacementResume.event.millTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.millTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.millTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.millTail.then.permission.perTypeUsed[]	string
@@ -94534,6 +94691,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.printed.artTags[
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.artist	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.borderColor	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.collectorNumber	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.decorated	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.faceArt	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.faceArt[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.faceArt[].artTagged	bool
@@ -95157,6 +95315,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatu
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.exiledOnTurn	number:int
@@ -95232,6 +95391,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.maxSpellManaV
 pendingChoices[].replacementResume.event.tokenTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.tokenTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.tokenTail.then.permission.perTypeUsed[]	string
@@ -96364,6 +96524,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pri
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.artist	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.borderColor	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.collectorNumber	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.decorated	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.faceArt	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.faceArt[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.faceArt[].artTagged	bool
@@ -97382,6 +97543,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prin
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.artist	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.borderColor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.collectorNumber	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.decorated	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.faceArt	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.faceArt[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.faceArt[].artTagged	bool
@@ -98386,6 +98548,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.artist	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.borderColor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.collectorNumber	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.decorated	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.faceArt	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.faceArt[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.faceArt[].artTagged	bool
@@ -99008,6 +99171,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.exiledOnTurn	number:int
@@ -99083,6 +99247,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed[]	string
@@ -99850,6 +100015,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.exiledOnTurn	number:int
@@ -99925,6 +100091,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed[]	string
@@ -100654,6 +100821,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.exiledOnTurn	number:int
@@ -100729,6 +100897,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.max
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.perTypeUsed[]	string
@@ -101478,6 +101647,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.exiledOnTurn	number:int
@@ -101553,6 +101723,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.m
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.perTypeUsed[]	string
@@ -102379,6 +102550,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny[]	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.decoratedOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.exiledOnTurn	number:int
@@ -102454,6 +102626,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.perTypeUsed[]	string
@@ -103567,6 +103740,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.ar
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.artist	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.borderColor	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.collectorNumber	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.decorated	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.faceArt	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.faceArt[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.faceArt[].artTagged	bool
@@ -104221,6 +104395,7 @@ pendingChoices[].scryThen.permission.filter.creatureOnly	bool
 pendingChoices[].scryThen.permission.filter.creatureType	string
 pendingChoices[].scryThen.permission.filter.creatureTypesAny	array
 pendingChoices[].scryThen.permission.filter.creatureTypesAny[]	string
+pendingChoices[].scryThen.permission.filter.decoratedOnly	bool
 pendingChoices[].scryThen.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].scryThen.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].scryThen.permission.filter.exiledOnTurn	number:int
@@ -104296,6 +104471,7 @@ pendingChoices[].scryThen.permission.maxSpellManaValueCountersOnSource	string
 pendingChoices[].scryThen.permission.minSpellManaValue	number:int
 pendingChoices[].scryThen.permission.notBeforeSeq	number:int
 pendingChoices[].scryThen.permission.notBeforeTurn	number:int
+pendingChoices[].scryThen.permission.onAdventure	bool
 pendingChoices[].scryThen.permission.perType	array
 pendingChoices[].scryThen.permission.perTypeUsed	array
 pendingChoices[].scryThen.permission.perTypeUsed[]	string
@@ -105080,6 +105256,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureType	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureTypesAny	array
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureTypesAny[]	string
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.decoratedOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.enchantsCreatureOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.exiledByHolderAbility	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.exiledOnTurn	number:int
@@ -105155,6 +105332,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.maxSpellManaValueCounters
 pendingChoices[].searchPrompt.spec.thenTail.permission.minSpellManaValue	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.notBeforeSeq	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.notBeforeTurn	number:int
+pendingChoices[].searchPrompt.spec.thenTail.permission.onAdventure	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.perType	array
 pendingChoices[].searchPrompt.spec.thenTail.permission.perTypeUsed	array
 pendingChoices[].searchPrompt.spec.thenTail.permission.perTypeUsed[]	string
@@ -107112,6 +107290,7 @@ pendingChoices[].targetWalk.frame.source.printed.artTags[]	string
 pendingChoices[].targetWalk.frame.source.printed.artist	string
 pendingChoices[].targetWalk.frame.source.printed.borderColor	string
 pendingChoices[].targetWalk.frame.source.printed.collectorNumber	string
+pendingChoices[].targetWalk.frame.source.printed.decorated	bool
 pendingChoices[].targetWalk.frame.source.printed.faceArt	array
 pendingChoices[].targetWalk.frame.source.printed.faceArt[]	object
 pendingChoices[].targetWalk.frame.source.printed.faceArt[].artTagged	bool
@@ -108727,6 +108906,7 @@ pendingChoices[].triggerFrame.source.printed.artTags[]	string
 pendingChoices[].triggerFrame.source.printed.artist	string
 pendingChoices[].triggerFrame.source.printed.borderColor	string
 pendingChoices[].triggerFrame.source.printed.collectorNumber	string
+pendingChoices[].triggerFrame.source.printed.decorated	bool
 pendingChoices[].triggerFrame.source.printed.faceArt	array
 pendingChoices[].triggerFrame.source.printed.faceArt[]	object
 pendingChoices[].triggerFrame.source.printed.faceArt[].artTagged	bool
@@ -110637,6 +110817,7 @@ phasedOut.cards[].printed.artTags[]	string
 phasedOut.cards[].printed.artist	string
 phasedOut.cards[].printed.borderColor	string
 phasedOut.cards[].printed.collectorNumber	string
+phasedOut.cards[].printed.decorated	bool
 phasedOut.cards[].printed.faceArt	array
 phasedOut.cards[].printed.faceArt[]	object
 phasedOut.cards[].printed.faceArt[].artTagged	bool
@@ -111647,6 +111828,7 @@ planechase.deck.cards[].printed.artTags[]	string
 planechase.deck.cards[].printed.artist	string
 planechase.deck.cards[].printed.borderColor	string
 planechase.deck.cards[].printed.collectorNumber	string
+planechase.deck.cards[].printed.decorated	bool
 planechase.deck.cards[].printed.faceArt	array
 planechase.deck.cards[].printed.faceArt[]	object
 planechase.deck.cards[].printed.faceArt[].artTagged	bool
@@ -112654,6 +112836,7 @@ planechase.faceUp.cards[].printed.artTags[]	string
 planechase.faceUp.cards[].printed.artist	string
 planechase.faceUp.cards[].printed.borderColor	string
 planechase.faceUp.cards[].printed.collectorNumber	string
+planechase.faceUp.cards[].printed.decorated	bool
 planechase.faceUp.cards[].printed.faceArt	array
 planechase.faceUp.cards[].printed.faceArt[]	object
 planechase.faceUp.cards[].printed.faceArt[].artTagged	bool
@@ -113930,6 +114113,7 @@ resolving.card.printed.artTags[]	string
 resolving.card.printed.artist	string
 resolving.card.printed.borderColor	string
 resolving.card.printed.collectorNumber	string
+resolving.card.printed.decorated	bool
 resolving.card.printed.faceArt	array
 resolving.card.printed.faceArt[]	object
 resolving.card.printed.faceArt[].artTagged	bool
@@ -115696,6 +115880,7 @@ seats[].attractionDeck.cards[].printed.artTags[]	string
 seats[].attractionDeck.cards[].printed.artist	string
 seats[].attractionDeck.cards[].printed.borderColor	string
 seats[].attractionDeck.cards[].printed.collectorNumber	string
+seats[].attractionDeck.cards[].printed.decorated	bool
 seats[].attractionDeck.cards[].printed.faceArt	array
 seats[].attractionDeck.cards[].printed.faceArt[]	object
 seats[].attractionDeck.cards[].printed.faceArt[].artTagged	bool
@@ -116044,6 +116229,7 @@ seats[].castPermissions[].filter.creatureOnly	bool
 seats[].castPermissions[].filter.creatureType	string
 seats[].castPermissions[].filter.creatureTypesAny	array
 seats[].castPermissions[].filter.creatureTypesAny[]	string
+seats[].castPermissions[].filter.decoratedOnly	bool
 seats[].castPermissions[].filter.enchantsCreatureOnly	bool
 seats[].castPermissions[].filter.exiledByHolderAbility	bool
 seats[].castPermissions[].filter.exiledOnTurn	number:int
@@ -116119,6 +116305,7 @@ seats[].castPermissions[].maxSpellManaValueCountersOnSource	string
 seats[].castPermissions[].minSpellManaValue	number:int
 seats[].castPermissions[].notBeforeSeq	number:int
 seats[].castPermissions[].notBeforeTurn	number:int
+seats[].castPermissions[].onAdventure	bool
 seats[].castPermissions[].perType	array
 seats[].castPermissions[].perTypeUsed	array
 seats[].castPermissions[].perTypeUsed[]	string
@@ -116917,6 +117104,7 @@ seats[].command.cards[].printed.artTags[]	string
 seats[].command.cards[].printed.artist	string
 seats[].command.cards[].printed.borderColor	string
 seats[].command.cards[].printed.collectorNumber	string
+seats[].command.cards[].printed.decorated	bool
 seats[].command.cards[].printed.faceArt	array
 seats[].command.cards[].printed.faceArt[]	object
 seats[].command.cards[].printed.faceArt[].artTagged	bool
@@ -117926,6 +118114,7 @@ seats[].companion.cards[].printed.artTags[]	string
 seats[].companion.cards[].printed.artist	string
 seats[].companion.cards[].printed.borderColor	string
 seats[].companion.cards[].printed.collectorNumber	string
+seats[].companion.cards[].printed.decorated	bool
 seats[].companion.cards[].printed.faceArt	array
 seats[].companion.cards[].printed.faceArt[]	object
 seats[].companion.cards[].printed.faceArt[].artTagged	bool
@@ -118933,6 +119122,7 @@ seats[].contraptionDeck.cards[].printed.artTags[]	string
 seats[].contraptionDeck.cards[].printed.artist	string
 seats[].contraptionDeck.cards[].printed.borderColor	string
 seats[].contraptionDeck.cards[].printed.collectorNumber	string
+seats[].contraptionDeck.cards[].printed.decorated	bool
 seats[].contraptionDeck.cards[].printed.faceArt	array
 seats[].contraptionDeck.cards[].printed.faceArt[]	object
 seats[].contraptionDeck.cards[].printed.faceArt[].artTagged	bool
@@ -119943,6 +120133,7 @@ seats[].departedPermanents[].source.printed.artTags[]	string
 seats[].departedPermanents[].source.printed.artist	string
 seats[].departedPermanents[].source.printed.borderColor	string
 seats[].departedPermanents[].source.printed.collectorNumber	string
+seats[].departedPermanents[].source.printed.decorated	bool
 seats[].departedPermanents[].source.printed.faceArt	array
 seats[].departedPermanents[].source.printed.faceArt[]	object
 seats[].departedPermanents[].source.printed.faceArt[].artTagged	bool
@@ -120976,6 +121167,7 @@ seats[].emblems.cards[].printed.artTags[]	string
 seats[].emblems.cards[].printed.artist	string
 seats[].emblems.cards[].printed.borderColor	string
 seats[].emblems.cards[].printed.collectorNumber	string
+seats[].emblems.cards[].printed.decorated	bool
 seats[].emblems.cards[].printed.faceArt	array
 seats[].emblems.cards[].printed.faceArt[]	object
 seats[].emblems.cards[].printed.faceArt[].artTagged	bool
@@ -122083,6 +122275,7 @@ seats[].graveyard.cards[].printed.artTags[]	string
 seats[].graveyard.cards[].printed.artist	string
 seats[].graveyard.cards[].printed.borderColor	string
 seats[].graveyard.cards[].printed.collectorNumber	string
+seats[].graveyard.cards[].printed.decorated	bool
 seats[].graveyard.cards[].printed.faceArt	array
 seats[].graveyard.cards[].printed.faceArt[]	object
 seats[].graveyard.cards[].printed.faceArt[].artTagged	bool
@@ -123088,6 +123281,7 @@ seats[].hand.cards[].printed.artTags[]	string
 seats[].hand.cards[].printed.artist	string
 seats[].hand.cards[].printed.borderColor	string
 seats[].hand.cards[].printed.collectorNumber	string
+seats[].hand.cards[].printed.decorated	bool
 seats[].hand.cards[].printed.faceArt	array
 seats[].hand.cards[].printed.faceArt[]	object
 seats[].hand.cards[].printed.faceArt[].artTagged	bool
@@ -124098,6 +124292,7 @@ seats[].junkyard.cards[].printed.artTags[]	string
 seats[].junkyard.cards[].printed.artist	string
 seats[].junkyard.cards[].printed.borderColor	string
 seats[].junkyard.cards[].printed.collectorNumber	string
+seats[].junkyard.cards[].printed.decorated	bool
 seats[].junkyard.cards[].printed.faceArt	array
 seats[].junkyard.cards[].printed.faceArt[]	object
 seats[].junkyard.cards[].printed.faceArt[].artTagged	bool
@@ -125138,6 +125333,7 @@ seats[].library.cards[].printed.artTags[]	string
 seats[].library.cards[].printed.artist	string
 seats[].library.cards[].printed.borderColor	string
 seats[].library.cards[].printed.collectorNumber	string
+seats[].library.cards[].printed.decorated	bool
 seats[].library.cards[].printed.faceArt	array
 seats[].library.cards[].printed.faceArt[]	object
 seats[].library.cards[].printed.faceArt[].artTagged	bool
@@ -126197,6 +126393,7 @@ seats[].schemeDeck.cards[].printed.artTags[]	string
 seats[].schemeDeck.cards[].printed.artist	string
 seats[].schemeDeck.cards[].printed.borderColor	string
 seats[].schemeDeck.cards[].printed.collectorNumber	string
+seats[].schemeDeck.cards[].printed.decorated	bool
 seats[].schemeDeck.cards[].printed.faceArt	array
 seats[].schemeDeck.cards[].printed.faceArt[]	object
 seats[].schemeDeck.cards[].printed.faceArt[].artTagged	bool
@@ -127204,6 +127401,7 @@ seats[].scrapheap.cards[].printed.artTags[]	string
 seats[].scrapheap.cards[].printed.artist	string
 seats[].scrapheap.cards[].printed.borderColor	string
 seats[].scrapheap.cards[].printed.collectorNumber	string
+seats[].scrapheap.cards[].printed.decorated	bool
 seats[].scrapheap.cards[].printed.faceArt	array
 seats[].scrapheap.cards[].printed.faceArt[]	object
 seats[].scrapheap.cards[].printed.faceArt[].artTagged	bool
@@ -128210,6 +128408,7 @@ seats[].sideboard.cards[].printed.artTags[]	string
 seats[].sideboard.cards[].printed.artist	string
 seats[].sideboard.cards[].printed.borderColor	string
 seats[].sideboard.cards[].printed.collectorNumber	string
+seats[].sideboard.cards[].printed.decorated	bool
 seats[].sideboard.cards[].printed.faceArt	array
 seats[].sideboard.cards[].printed.faceArt[]	object
 seats[].sideboard.cards[].printed.faceArt[].artTagged	bool
@@ -128506,6 +128705,7 @@ seats[].statics[].cantBeCountered.filter.creatureOnly	bool
 seats[].statics[].cantBeCountered.filter.creatureType	string
 seats[].statics[].cantBeCountered.filter.creatureTypesAny	array
 seats[].statics[].cantBeCountered.filter.creatureTypesAny[]	string
+seats[].statics[].cantBeCountered.filter.decoratedOnly	bool
 seats[].statics[].cantBeCountered.filter.enchantsCreatureOnly	bool
 seats[].statics[].cantBeCountered.filter.exiledByHolderAbility	bool
 seats[].statics[].cantBeCountered.filter.exiledOnTurn	number:int
@@ -128575,6 +128775,7 @@ seats[].statics[].castBan.filter.creatureOnly	bool
 seats[].statics[].castBan.filter.creatureType	string
 seats[].statics[].castBan.filter.creatureTypesAny	array
 seats[].statics[].castBan.filter.creatureTypesAny[]	string
+seats[].statics[].castBan.filter.decoratedOnly	bool
 seats[].statics[].castBan.filter.enchantsCreatureOnly	bool
 seats[].statics[].castBan.filter.exiledByHolderAbility	bool
 seats[].statics[].castBan.filter.exiledOnTurn	number:int
@@ -128701,6 +128902,7 @@ seats[].statics[].nextSpell.filter.creatureOnly	bool
 seats[].statics[].nextSpell.filter.creatureType	string
 seats[].statics[].nextSpell.filter.creatureTypesAny	array
 seats[].statics[].nextSpell.filter.creatureTypesAny[]	string
+seats[].statics[].nextSpell.filter.decoratedOnly	bool
 seats[].statics[].nextSpell.filter.enchantsCreatureOnly	bool
 seats[].statics[].nextSpell.filter.exiledByHolderAbility	bool
 seats[].statics[].nextSpell.filter.exiledOnTurn	number:int
@@ -128781,6 +128983,7 @@ seats[].statics[].timing.filter.creatureOnly	bool
 seats[].statics[].timing.filter.creatureType	string
 seats[].statics[].timing.filter.creatureTypesAny	array
 seats[].statics[].timing.filter.creatureTypesAny[]	string
+seats[].statics[].timing.filter.decoratedOnly	bool
 seats[].statics[].timing.filter.enchantsCreatureOnly	bool
 seats[].statics[].timing.filter.exiledByHolderAbility	bool
 seats[].statics[].timing.filter.exiledOnTurn	number:int
@@ -129693,6 +129896,7 @@ stack.cards[].printed.artTags[]	string
 stack.cards[].printed.artist	string
 stack.cards[].printed.borderColor	string
 stack.cards[].printed.collectorNumber	string
+stack.cards[].printed.decorated	bool
 stack.cards[].printed.faceArt	array
 stack.cards[].printed.faceArt[]	object
 stack.cards[].printed.faceArt[].artTagged	bool
@@ -130707,6 +130911,7 @@ wallTimers[].controller	custom(uuid.UUID)
 wallTimers[].fired	bool
 wallTimers[].id	custom(uuid.UUID)
 wallTimers[].lengthMs	number:int64
+wallTimers[].prompt	custom(uuid.UUID)
 wallTimers[].ranMs	number:int64
 wallTimers[].source	custom(uuid.UUID)
 wallTimers[].sourceName	string

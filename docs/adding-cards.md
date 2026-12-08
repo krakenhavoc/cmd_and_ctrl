@@ -42,8 +42,11 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Tokens defined by a card's own text II (S9-01, #6479)](#tokens-defined-by-a-cards-own-text-ii-s9-01-6479)
+  - [Player resources and designations II (S9-06, #6479)](#player-resources-and-designations-ii-s9-06-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
+  - [Zone grants II (S9-16, #6479)](#zone-grants-ii-s9-16-6479)
+  - [One-offs: zones, emblems and printed facts (S9-22, #6479)](#one-offs-zones-emblems-and-printed-facts-s9-22-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
@@ -1294,6 +1297,27 @@ permanent it becomes, and its own card again on every other move
 (CR 400.7). The permission works from the battlefield and from the command
 zone (a plane, a vanguard). A test declares with `g.PerformSpecialAction`
 and then casts with an ordinary `g.CastSpell`.
+
+A free cast an effect offers during its resolution "but only as another
+card following" a cast-as permission (Imaginary Friends' chaos ability,
+seam S9-11) is `g.OfferCastAsAnotherCardFreeForEffect(player, source, slot,
+card, name)` ([game/cast_as_free.go](../server/internal/game/cast_as_free.go)):
+the closed card-name prompt of that permission is asked first, the card is
+stamped as the card named, and only then is its free cast offered through
+the ordinary resolution_cast prompt; a card not cast is its own card again.
+`effects.ExileUntilNonlandMayCastFreeAsAnotherCard` is the exile-until run
+around it.
+
+Companions added in the middle of a game ("add Helm of Kaldra, Shield of
+Kaldra, and Sword of Kaldra as your companions", The Keeper of Kaldra, seam
+S9-05) are `g.AddCompanionsFromOutsideForEffect(player, names)`
+([game/companions_added.go](../server/internal/game/companions_added.go)):
+each named card is minted from the card database into the player's
+companion container, revealed, and offers the companion special action on
+its own; the view lists them all in `companions`. "If it's the first time
+this ability has resolved this game" is `g.ResolvedThisGameForEffect` and
+`g.NoteResolvedThisGameForEffect`, keyed by the physical card.
+
 ### Deck-building choices on a deck row (S9-07, #6479)
 
 A card that asks for a choice "as you create your deck" or "before the game
@@ -1451,6 +1475,12 @@ source, length)`; "if you don't have a timer running" is
   counts down.
 - **"Can't create <subtype> tokens"** for a duration is
   `g.CantCreateTokensOfSubtypeForEffect` (`ModPlayerCantCreateTokensOfSubtype`).
+- **A timed prompt** (S9-09): "you have ten seconds to search your library" is
+  `SearchLibrarySpec.TimeLimit`. The prompt is bounded by a timer on the table
+  clock (`WallTimer.Prompt`, `game/timed_prompt.go`), shown on the seat and in
+  the chooser's sheet. When it runs out the search ends having found nothing
+  (CR 701.23b), the library is still shuffled and `ThenTail` runs with no card;
+  a pick the server receives after time is up counts as the same.
 
 ### What a card's art shows (S7-31, #6479)
 
@@ -1532,6 +1562,32 @@ plain function; nothing adds a route from `Game` to a func.
   Phantasmal Angel, Covert Sunglasses, the two Elvish Impersonators tokens,
   the Elf of Elvish Champion Avatar and Deep Dish Pizza.
 
+### Player resources and designations II (S9-06, #6479)
+
+- **A player counter with no rule of its own** (acorn counters, ❖, @) is
+  just a key in `Player.Counters`; the seat shows it with the other player
+  counters. Give it with `effects.GetPlayerCounters{Kind, N}` (footprinted,
+  `game.FootprintPlayerCounter`), spend it as a cost with
+  `effects.SpendPlayerCounters(kind, n)` ("❖ ❖ —"), or as "Pay X {A}" with
+  `effects.PayXPlayerCounters(kind)`: `game.PlayerCounterCost.X`, counted by
+  `AbilityCost.DemandsX` and bounded by what the activator has
+  (`game.PlayerCounterXCeiling`) in the engine and the legal enumerator.
+  `effects.Plus` keeps the player-counter component. Kinds:
+  `effects.CounterAcorn`, `CounterMerch` (❖), `CounterAt` (@).
+- **A resource spent at will on a plane** (The Merch Booth) is the plane's
+  activated abilities (S9-02) with a `SpendPlayerCounters` cost.
+- **A resource spent by every player in turn** (Your Turn at the Merch
+  Booth) is a keyed option pick per answer, carrying the players still to
+  ask, so the table stays a restore point.
+- **The head chef** (`game/head_chef.go`): `Game.HeadChef`, the monarch's
+  two inherent triggers with a Food token for the draw and the monarch's
+  leave-the-game rule, riding the monarch's listener. `effects.
+  BecomeHeadChef` (footprinted); `Game.IsHeadChefForEffect`. On the wire:
+  `PlayerView.head_chef` and the log kind `head_chef`; the seat draws a
+  read-only marker (`L.headChef`).
+
+Not built on this seam: The Snapstone Wielder (see the S9-06 commit).
+
 ### Outside the game II (S8-11, #6479)
 
 The doors `game/outside_game_2.go` adds to the outside-the-game container
@@ -1561,6 +1617,15 @@ answered by the tag's list alone; a question with an "otherwise", or one that
 can reach a token, an art sticker or a player, still needs every artwork it
 can reach to be known. To add a slug, add it to `vocabulary` and give each
 listed illustration its tag from the same lists.
+S9-08 (#6479, GAP9 plan) made every basic land artwork known: each
+illustration in the lead's `s82/data/basic_land_illustrations.json` (every
+basic land printing in the 2026-12-07 bulk file) is listed, and one in no
+slug's list shows none of them (Selfie Preservation's "otherwise").
+`TestEveryBasicLandArtworkIsKnown` checks a basic land printing a dump
+refresh brings. The file is still made the same way: illustrations = the
+union of every slug list and the basic land list, each with the vocabulary
+slugs whose lists hold it. Scavenger Hunt's items are `effects.ScavengerItem`
+(any of several all-of slug sets); its ten seconds are S9-09's timed prompt.
 
 ### Choose an artist, choose a word (S8-35, #6479)
 
@@ -1602,6 +1667,48 @@ ability activated from any zone (_____), an as-enters name for *another*
 entering token and a text-defined Hero token (Naming Screen), a colorless 2/2
 token with no name or types (Third Stage of Magic Design, S8-36's kind of
 token) and a named Spacecraft token with station (Pirk, Heroic Captain).
+
+### Zone grants II (S9-16, #6479)
+
+- **A granted sneak over the hand**: `effects.SneakInHandForSpells(cost,
+  text, filters...)` in `GrantedAlternativeCosts` (Bobby, Another Dwarf). It
+  claims `game.AltCostKeyGrantedSneak`, so every "if its sneak cost was paid"
+  reader sees it; `effects.SneakedIn(card)` is "sneaks in" (entered with any
+  sneak cost paid). A granted offer's `SpellsAnyOf` filters are read through
+  the source's changed text like `Spells`.
+- **A granted keyword whose entry trigger fires once**:
+  `game.RegisterGrantedOptionalEntryTriggerOnce(key, t)` (squad, CR 702.157a:
+  one trigger that counts the payments, `game.GrantedOptionalKeyTimesOn`),
+  where offspring's `RegisterGrantedOptionalEntryTrigger` fires once per
+  payment (Robby, Another Dwarf).
+- **A per-colour cast budget**: `CastPermission.PerType` may name
+  `game.ColorPermissionTypes` (Neon Graveyard). A spell spends one colour it
+  has, the caster's choice (`permission_type`); a colourless spell and a land
+  spend none.
+- **A hand grant that reads a chosen word**: `effects.ChooseWordAsEnters`
+  plus `effects.CardHasWordInNameTypeOrText` in the grant's predicate
+  (Bicycle Elemental).
+- **Abilities lost off the battlefield**: a static with `RemovesAbilities`,
+  `Layer6Ability` and `AffectsZones` (Yixlid Jailer's graveyards). The zone
+  layer step stamps the removal, `lostAllAbilities` reads it, and the doors
+  read before or outside that pass (graveyard statics, a card's own text
+  opening a zone to a cast, graveyard replacements such as dredge) ask
+  `game.zoneAbilitiesRemovedLocked`. A permission or grant another object
+  gives the card is untouched.
+
+### One-offs: zones, emblems and printed facts (S9-22, #6479)
+
+- **On an adventure**: CR 715.3d's permission is marked
+  `CastPermission.OnAdventure`, and that permission is the status
+  (`game/adventure_status.go`). `effects.OnAnAdventure()` is the target
+  predicate, `g.SendOnAnAdventureForEffect(card, player, source, name)` sends
+  an exiled card on one (I'm Going On An Adventure!), and
+  `g.MoveAdventureToPlayerForEffect(card, player)` is "that card is now on an
+  adventure for you" (Adventurer Beguiler).
+- **A spell's trigger on other casts**: `TriggeredAbility.FromStackOnOtherCasts`
+  fires while the source is a spell on the stack, for EventCast of another
+  spell (Summitfest Closing Ceremony's covercast, CR 113.6).
+  `effects.IntensifyThisCard{N}` intensifies the source card wherever it is.
 
 ### Tokens defined only by a card's own text (S8-36, #6479)
 
@@ -18951,13 +19058,16 @@ into the game as a printed fact. It is deck data, not data about a person.
   `ShinyCard()` / `IsShiny` ("foil cards and Secret Lair cards are shiny",
   Secret Lair the plane), and `game.ProtectionFromNonShinyCards`.
 - **"Decorated"** (Topdeck the Halls: "premiums, promos, and cards with
-  alternate frames or art") is not built: which frames and artworks are
-  "alternate" has no closed definition in the data. Premiums are the foil
-  mark and promos Scryfall's `promo` (both already in `PrintedFacts`), but an
-  "alternate frame" (a `frame_effects` treatment? a borderless or full-art
-  printing? a frame older than the set's own?) and an "alternate art" (art
-  other than which printing's?) need an owner ruling before the card can be
-  built (S9-24, #6479).
+  alternate frames or art"; owner answer Q26 a) is `PrintedFacts.Decorated`,
+  read with `c.PrintedDecorated()`, `effects.DecoratedCard()` or
+  `PermissionFilter{DecoratedOnly: true}`. The importer stamps it from
+  `cards.Card.Decorated()`: the foil mark, Scryfall's `promo`, or Load's
+  derived `AlternateFrame` (`frame_effects` showcase, extendedart or inverted;
+  `border_color` borderless; `full_art`; or a `frame` older than the set's
+  usual one, its most common) and `AlternateArt` (an `illustration_id` other
+  than the first printing's: the earliest English paper release, lowest set
+  code then collector number on a tie). `cards/decorated.go` derives both at
+  import and refresh time.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 

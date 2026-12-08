@@ -35,5 +35,12 @@ export function permissionTypeLabel(t: string): string {
 export function permissionTypeVerb(card: CardView, t: string): string {
   const verb = t === "land" ? "Play" : "Cast";
   const article = /^[aeiou]/.test(t) ? "an" : "a";
-  return `${verb} ${card.name} as ${article} ${t}`;
+  // S82 seam S9-16: a colour budget (Neon Graveyard) names the colour the
+  // spell spends — "Cast Azorius Bird as a blue spell".
+  const noun = PERMISSION_COLORS.includes(t) ? `${t} spell` : t;
+  return `${verb} ${card.name} as ${article} ${noun}`;
 }
+
+// PERMISSION_COLORS are the colour entries a per-type budget may name
+// (game.ColorPermissionTypes).
+const PERMISSION_COLORS = ["white", "blue", "black", "red", "green"];

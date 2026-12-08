@@ -15,7 +15,8 @@
   // row sends. A right-click opens the card's popover with the same row.
   //
   // Renders nothing once the companion has been taken: the server drops
-  // `companion` and the card is in the hand like any other.
+  // `companion` and the card is in the hand like any other. Several
+  // companions (`companions`, S9-05) render one slot each.
   import type { CardView, PlayerView } from "../../protocol";
   import type { MenuAction } from "../../contextMenu.logic";
   import { specialActionItems } from "../../contextMenu.logic";
@@ -24,7 +25,7 @@
   import Card from "./Card.svelte";
 
   interface Props {
-    seat: Pick<PlayerView, "id" | "name" | "companion">;
+    seat: Pick<PlayerView, "id" | "name" | "companion" | "companions">;
     // The viewer's own seat: sends the special action. Undefined for
     // everyone else's companion, which is view only.
     onSpecialAction?: (action: MenuAction) => void;
@@ -44,24 +45,34 @@
     compact = false,
   }: Props = $props();
 
-  const card: CardView | undefined = $derived(seat.companion);
-  const take = $derived(
-    card && onSpecialAction
+  // S9-05 (#6479): a seat may have several companions waiting (The
+  // Keeper of Kaldra adds three mid-game); the server then lists them all
+  // in `companions`, and each gets its own slot and button.
+  const cards: CardView[] = $derived(
+    seat.companions?.length ? seat.companions : seat.companion ? [seat.companion] : [],
+  );
+
+  function takeFor(card: CardView) {
+    return onSpecialAction
       ? specialActionItems(card, card.owner || seat.id, legal, legalGate).find(
           (row) => row.action?.params?.kind === "companion",
         )
-      : undefined,
-  );
-  const cost = $derived(
-    card?.special_actions?.find((sa) => sa.kind === "companion")?.cost ?? "{3}",
-  );
+      : undefined;
+  }
 
-  function send(): void {
+  function costFor(card: CardView): string {
+    return card.special_actions?.find((sa) => sa.kind === "companion")?.cost ?? "{3}";
+  }
+
+  function send(card: CardView): void {
+    const take = takeFor(card);
     if (take?.action && !take.disabled) onSpecialAction?.(take.action);
   }
 </script>
 
-{#if card}
+{#each cards as card (card.instance_id)}
+  {@const take = takeFor(card)}
+  {@const cost = costFor(card)}
   <div
     class="companion-slot"
     class:compact
@@ -80,13 +91,13 @@
         disabled={take.disabled}
         title={take.hint ?? take.label}
         aria-label={L.takeCompanion(cost, card.name)}
-        onclick={send}
+        onclick={() => send(card)}
       >
         {cost} · to hand
       </button>
     {/if}
   </div>
-{/if}
+{/each}
 
 <style>
   /* Sized like CommandStrip's commander: 42% of a creature card beside

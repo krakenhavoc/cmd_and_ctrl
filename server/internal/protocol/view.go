@@ -3055,6 +3055,11 @@ type PlayerView struct {
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
+	// HeadChef is set while the player is the head chef (S82 seam S9-06,
+	// Ms. Bumbleflower: "like the monarch but you create a Food token
+	// rather than draw a card"), omitted otherwise. Public. The engine
+	// moves it itself, as it does the monarch.
+	HeadChef bool `json:"head_chef,omitempty"`
 	// Guild is the player's Ravnican guild as its two colour letters in
 	// WUBRG order ("WU"), omitted for none (S82 seam S8-13, The Roaming
 	// Guild Pack). Public.
@@ -3359,6 +3364,15 @@ type PlayerView struct {
 	// hand card someone else can see. Its `card_id` is what the
 	// owner's `special_action {kind: "companion"}` names.
 	Companion *CardView `json:"companion,omitempty"`
+
+	// Companions lists EVERY companion this seat has waiting outside the
+	// game, in order, when there is more than one (S9-05, #6479: The
+	// Keeper of Kaldra adds three mid-game). Absent with one or none, so
+	// a seat with a single companion carries only `companion`; when it is
+	// present its first entry is `companion`. Same posture as
+	// `companion`: public, each entry's `special_actions` the owner's
+	// alone.
+	Companions []CardView `json:"companions,omitempty"`
 
 	// Conspiracies are this seat's conspiracy cards in the command zone
 	// (CR 315, #6102, ADR 0227), in the order they were put there. Absent
@@ -10788,6 +10802,12 @@ func stampCompanionSpecialActions(g *game.Game, seat *PlayerView, owner uuid.UUI
 		if card, ok := p.CompanionCard(); ok {
 			seat.Companion.SpecialActions = viewOfSpecialActions(g, card, owner, game.ZoneOutside)
 		}
+		cards := p.CompanionCards()
+		for i := range seat.Companions {
+			if i < len(cards) && cards[i].InstanceID.String() == seat.Companions[i].InstanceID {
+				seat.Companions[i].SpecialActions = viewOfSpecialActions(g, cards[i], owner, game.ZoneOutside)
+			}
+		}
 		return
 	}
 }
@@ -12740,6 +12760,13 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		cv := viewOfCard(c)
 		companion = &cv
 	}
+	// S9-05: every companion waiting, when there is more than one.
+	var companions []CardView
+	if all := p.CompanionCards(); len(all) > 1 {
+		for _, c := range all {
+			companions = append(companions, viewOfCard(c))
+		}
+	}
 	// ADR 0227: the conspiracies in the command zone. FilterViewFor
 	// redacts a face-down one for every viewer but its owner.
 	var conspiracies []CardView
@@ -12782,6 +12809,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
 		Coolness:              p.Coolness,
+		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
 		Affiliations:          viewOfAffiliations(g.LivePlaneAffiliationsForEffect(p.ID)),
 		Library:               viewOfZone(p.Library, ids),
@@ -12829,6 +12857,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		ManaAbilities:        viewOfPlayerManaAbilities(g, p.ID),
 		Emblems:              emblems,
 		Companion:            companion,
+		Companions:           companions,
 		Conspiracies:         conspiracies,
 		Vanguard:             vanguard,
 		Rank:                 rank,
@@ -13339,6 +13368,17 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			}
 			c.knowers = nil
 			out.Companion = &c
+		}
+		if len(p.Companions) > 0 {
+			cs := make([]CardView, len(p.Companions))
+			for i, c := range p.Companions {
+				if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+					c.SpecialActions = nil
+				}
+				c.knowers = nil
+				cs[i] = c
+			}
+			out.Companions = cs
 		}
 		// ADR 0227: a face-down conspiracy is its owner's to look at
 		// (CR 315.7); its reveal row is the owner's (or the controller's
@@ -17174,6 +17214,10 @@ type WallTimerView struct {
 	// while the table clock is held (a seat disconnected, the table
 	// paused).
 	Running bool `json:"running,omitempty"`
+	// PromptID is the pending choice this timer bounds (S9-09, a timed
+	// prompt: "you have ten seconds to ..."). Absent for a card's own
+	// timer.
+	PromptID string `json:"prompt_id,omitempty"`
 }
 
 // viewOfWallTimers projects a player's timers (S8-20). nil for none.
@@ -17183,13 +17227,17 @@ func viewOfWallTimers(in []game.WallTimerStatus) []WallTimerView {
 	}
 	out := make([]WallTimerView, 0, len(in))
 	for _, t := range in {
-		out = append(out, WallTimerView{
+		v := WallTimerView{
 			ID:          t.ID.String(),
 			SourceName:  t.SourceName,
 			LengthMS:    t.LengthMS,
 			RemainingMS: t.RemainingMS,
 			Running:     t.Running,
-		})
+		}
+		if t.Prompt != uuid.Nil {
+			v.PromptID = t.Prompt.String()
+		}
+		out = append(out, v)
 	}
 	return out
 }

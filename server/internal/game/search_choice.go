@@ -136,6 +136,14 @@ func (g *Game) ResolveSearchLibrary(choiceID, chooserID uuid.UUID, picks []uuid.
 	if choice.searchResume == nil {
 		return ErrInvalidParam
 	}
+	// S9-09: an answer sent after a timed search's time ran out is too
+	// late. The table clock says so before the lobby's tick has closed
+	// the prompt, so close it now, as time running out does.
+	if g.PromptTimedOutLocked(choice.ID) {
+		g.timeOutPromptLocked(choice.ID)
+		g.runStateChecksLocked()
+		return nil
+	}
 	spec := choice.searchResume.spec()
 	// #1230: the library read here is the SEARCHED one, not necessarily
 	// the chooser's own — Bribery's caster picks, but the pile is

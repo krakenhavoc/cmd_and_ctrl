@@ -72,4 +72,11 @@ describe("permission types", () => {
     expect(needsPermissionTypePicker(cardAsFace(mdfc, 0))).toBe(false);
     expect(needsPermissionTypePicker(cardAsFace(mdfc, 1))).toBe(true);
   });
+
+  it("words a colour budget's choice as a spell of that colour", () => {
+    expect(permissionTypeVerb(card({ name: "Azorius Bird" }), "blue")).toBe(
+      "Cast Azorius Bird as a blue spell",
+    );
+    expect(permissionTypeVerb(card({ name: "Rock" }), "artifact")).toBe("Cast Rock as an artifact");
+  });
 });

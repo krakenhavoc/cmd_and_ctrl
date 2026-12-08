@@ -199,6 +199,7 @@ body delayed/gap7-f084-swashbuckler-return
 body delayed/gap7-f113-alora-scout-return
 body delayed/gap7-f113-alora-thief-return
 body delayed/gap7-f120-housemeld-return
+body delayed/im-going-on-an-adventure-explores
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -385,6 +386,8 @@ body halo-forager/cast
 body harald-unites-the-elves/shrink
 body havengul-lich/gains-its-abilities
 body hawkeye/trick-arrows
+body head-chef/crown
+body head-chef/food
 body head-of-the-hunt/wolf
 body heart-piercer-manticore/damage
 body heroic-sacrifice/its-counters-and-draw
@@ -794,6 +797,7 @@ body spellbook-vendor/sorcerer-role
 body sphinx-of-foresight/first-upkeep-scry
 body spider-man-to-the-rescue/indestructible
 body spined-tyrranax/counter
+body squad/granted-tokens-not-legendary
 body stensia-uprising/damage
 body stitched-assistant/scry-draw
 body stolen-uniform/unattach-the-equipment
@@ -932,6 +936,7 @@ choose any-player-each/cleansing-destroy
 choose any-player-each/killing-wave-sacrifice
 choose avatar-b30/azula-experience-after-discard
 choose avatar-b30/jet-rebel-leader-put-attacking
+choose cast-as/free-cast-undo
 choose chains-of-mephistopheles/discarded
 choose choose-cards/abandon-attachments-draw
 choose choose-cards/abdel-adrian-exile
@@ -2699,6 +2704,7 @@ condition combat/vigorous-charge-creature-dealt-combat-damage
 condition combat/your-creature-hit-a-player
 condition combat/your-creature-hit-a-player-or-planeswalker
 condition combat/your-creature-hit-the-player
+condition condition/im-going-on-an-adventure-enters
 condition damage/a-creature-combat-to-you
 condition damage/a-creature-deals-combat-damage-to-this-planeswalker
 condition damage/acidic-dagger-non-wall
@@ -3842,6 +3848,7 @@ option option-pick/s82-seam8-13-plane-affiliation-college
 option option-pick/s82-seam8-13-plane-affiliation-super
 option option-pick/s82-seam8-34-random-card-from-an-opponents-library
 option option-pick/s82-seam8-34-random-creature-from-an-opponents-library
+option option-pick/s82-seam9-06-your-turn-at-the-merch-booth
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
@@ -4641,6 +4648,7 @@ run blight/dream-seizer-discard
 run blight/grub-notorious-auntie-copy
 run blight/gutsplitter-gang-lose-life
 run blight/nothing-after
+run blight/s82-seam9-06-ms-bumbleflower
 run blight/scuzzback-scrounger-treasure
 run blight/sourbread-auntie-tokens
 run blight/ward-blight
@@ -4690,6 +4698,7 @@ run prompt-run/bloodcrazed-socialite-pump
 run prompt-run/bloodmist-infiltrator-unblockable
 run prompt-run/bns-b52-sutina-return-land
 run prompt-run/bob-bevy-of-beebles-sacrifice
+run prompt-run/bobby-another-dwarf-attach
 run prompt-run/boilerbilges-ripper-sacrifice
 run prompt-run/bolg-of-the-north-sacrifice
 run prompt-run/bound-sacrificed
@@ -5227,6 +5236,7 @@ steps then-steps/replicating-ring-replicate
 steps then-steps/ruin-grinder-wheel
 steps then-steps/sail-into-the-west-embark
 steps then-steps/sauron-the-dark-lord-wheel
+steps then-steps/scavenger-hunt-prize
 steps then-steps/scavenging-ooze-grow
 steps then-steps/seize-the-spotlight-fortune
 steps then-steps/shadow-kin-payoff
@@ -5372,6 +5382,7 @@ tail blighted/blight/dream-seizer-discard
 tail blighted/blight/grub-notorious-auntie-copy
 tail blighted/blight/gutsplitter-gang-lose-life
 tail blighted/blight/nothing-after
+tail blighted/blight/s82-seam9-06-ms-bumbleflower
 tail blighted/blight/scuzzback-scrounger-treasure
 tail blighted/blight/sourbread-auntie-tokens
 tail blighted/blight/ward-blight
@@ -5438,6 +5449,7 @@ tail card-name/s82-old-d107-cranial-extraction
 tail card-name/svega-copy
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
+tail card-tail/im-going-on-an-adventure-exiled
 tail card/break-the-spell-draw
 tail card/cosmic-horror-damage
 tail card/deepfathom-echo-then
@@ -5448,6 +5460,7 @@ tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life
 tail cartographers-hawk/search-for-a-plains
 tail cast-as/chosen
+tail cast-as/free-cast
 tail cauldron-dance/entered
 tail cease/gain-and-draw
 tail cemetery-desecrator/exiled
@@ -6151,6 +6164,7 @@ tail if-it-went/spaghetti-junction-atlantakul
 tail ilharg-the-raze-boar/return-at-end-step
 tail illuna-apex-of-wishes/after-exile
 tail illusion/color-chosen
+tail imaginary-friends/after-exile
 tail immortal-obligation/duty-rules
 tail improvisation-capstone/after-mill
 tail impulse-exile/offer-free-casts
@@ -6885,6 +6899,7 @@ tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
 tail saruman-of-many-colors/copy-exiled
 tail sauron-lord-of-the-rings/mill-then-return
+tail scavenger-hunt/found
 tail scheme/f221-bind-tokens-to-their-opponent
 tail scheme/f222-revealed-rest-to-hand
 tail scholar-of-new-horizons/battlefield-or-hand
@@ -6903,6 +6918,7 @@ tail seek-discard-later/next-end-step
 tail seek-discard-later/your-next-turn-end-step
 tail seek-thrills/after-mill
 tail selesnya-eulogist/after-exile
+tail selfie-preservation/found
 tail selvalas-stampede/shuffle-then-free
 tail senu-keen-eyed-protector/entered
 tail shadow-kin/after-exile

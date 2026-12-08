@@ -402,6 +402,15 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 			// Rooftop Storm's "Zombie creature spells" is a word of the
 			// source's text (CR 612.2, #4005).
 			gr.Spells = gr.Spells.ThroughTextOf(src)
+			// And each filter of a union (Bobby, Another Dwarf's "Dwarf
+			// creature cards", S82 seam S9-16), on a copy of the slice.
+			if len(gr.SpellsAnyOf) > 0 {
+				anyOf := make([]PermissionFilter, len(gr.SpellsAnyOf))
+				for i, f := range gr.SpellsAnyOf {
+					anyOf[i] = f.ThroughTextOf(src)
+				}
+				gr.SpellsAnyOf = anyOf
+			}
 			if gr.Offer.Key == "" || !gr.reaches(zone) || !gr.covers(g, playerID, card) || seen[gr.Offer.Key] {
 				continue
 			}

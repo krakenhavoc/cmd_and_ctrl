@@ -1541,6 +1541,9 @@ export type LogKind =
   // object that gave it, when there is one.
   | "monarch"
   | "initiative"
+  // S82 seam S9-06: a player became the head chef (Ms. Bumbleflower, the
+  // monarch's Food-making twin). `seat` is the new head chef.
+  | "head_chef"
   // ADR 0138 (#2122): a player's speed changed (CR 702.179). `seat` is
   // the player and `amount` the new speed. Narrated because the
   // start-your-engines state-based action has no card behind it.
@@ -3121,6 +3124,10 @@ export interface PlayerView {
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
+  // S82 seam S9-06 (Ms. Bumbleflower): true while the player is the head
+  // chef, "like the monarch but you create a Food token rather than draw
+  // a card"; absent otherwise. Public; the engine moves it itself.
+  head_chef?: boolean;
   // S82 seam S8-13: the player's Ravnican guild as its two colour letters
   // in WUBRG order ("WU"); absent for none. Public.
   guild?: string;
@@ -3332,6 +3339,11 @@ export interface PlayerView {
   // (companion)", kind "companion") for the owner only, and the row
   // sends `special_action { card_id, kind: "companion" }`.
   companion?: CardView;
+  // S9-05 (#6479): every companion this seat has waiting outside the
+  // game, in order, when there is more than one (The Keeper of Kaldra
+  // adds three mid-game). Absent with one or none; when present its first
+  // entry is `companion`. Same posture as `companion`.
+  companions?: CardView[];
   // ADR 0227: this seat's conspiracy cards in the command zone (CR 315).
   // Absent for a seat with none. A face-up one is public; a face-down
   // one (hidden agenda) is redacted for everyone but its owner, who sees
@@ -7179,6 +7191,10 @@ export interface WallTimerView {
   // True while it counts down: false once it has run out, and while the
   // table clock is held (a seat disconnected, the table paused).
   running?: boolean;
+  // S9-09: a timed prompt's timer names the PendingChoiceView.id it
+  // bounds ("you have ten seconds to search your library"); absent for a
+  // card's own timer.
+  prompt_id?: string;
 }
 
 // S82 seam S8-13: one plane affiliation of a player.

@@ -314,6 +314,13 @@ type PermissionFilter struct {
 	// printing never qualifies. Additive.
 	MysteryBoosterOrPlaytestOnly bool `json:"mysteryBoosterOrPlaytestOnly,omitempty"`
 
+	// DecoratedOnly is Topdeck the Halls' "DECORATED cards in your hand"
+	// (S82 gap9, owner answer Q26 a): the card is a premium, a promo, or a
+	// printing with an alternate frame or art (Card.PrintedDecorated). A
+	// card with no printing never qualifies. Additive within the snapshot
+	// version (#522).
+	DecoratedOnly bool `json:"decoratedOnly,omitempty"`
+
 	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
 	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
 	// ("common"). A card with no printing never qualifies. Additive.
@@ -670,6 +677,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.PlaytestOnly && !c.PrintedPlaytest() {
+		return false
+	}
+	if f.DecoratedOnly && !c.PrintedDecorated() {
 		return false
 	}
 	if f.PrintedRarity != "" && !strings.EqualFold(c.PrintedRarity(), f.PrintedRarity) {
@@ -1397,6 +1407,17 @@ type CastPermission struct {
 	// Additive within a snapshot version; false is the creature-only
 	// rider every earlier permission has.
 	EntersWithCountersPermanent bool `json:"entersWithCountersPermanent,omitempty"`
+
+	// OnAdventure marks the permission that makes a card in exile "on an
+	// adventure" (S82 GAP9 seam S9-22, #6479): CR 715.3d's grant to the
+	// Adventure spell's controller (grantAdventureCastFromExileLocked),
+	// and a card an effect sends on an adventure (I'm Going On An
+	// Adventure!). The status is the permission: a card is on an
+	// adventure for the holder of a live one (OnAnAdventureLocked), and
+	// Adventurer Beguiler's "That card is now on an adventure for you"
+	// hands the permission to another player (MoveAdventureToPlayerForEffect).
+	// Additive within a snapshot version (omitted when false).
+	OnAdventure bool `json:"onAdventure,omitempty"`
 
 	// MaxSpellManaValue caps the mana value of the SPELL this
 	// permission lets a player cast (ADR 0099 §3). Discover's "if the

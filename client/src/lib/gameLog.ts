@@ -252,6 +252,8 @@ const LOG_TONE: Record<LogKind, string> = {
   // The crown and the initiative are designations, toned like the others (#4450).
   monarch: "tone-zone",
   initiative: "tone-zone",
+  // S9-06: the head chef, the crown's twin.
+  head_chef: "tone-zone",
   // A player's speed changed (ADR 0138): a fact about a player, like
   // the turn line, not about a card.
   speed: "tone-zone",

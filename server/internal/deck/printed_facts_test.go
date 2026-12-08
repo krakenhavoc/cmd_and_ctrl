@@ -163,3 +163,37 @@ func TestToGameCardStampsEachFacesArt(t *testing.T) {
 		t.Errorf("single-art card: Printed = %+v", p)
 	}
 }
+
+// S82 gap9 Q26 (#6479): "decorated" (Topdeck the Halls) is stamped from the
+// record's promo flag and Load's derived alternate frame and art, and from
+// the deck entry's foil mark; a plain printing is not decorated.
+func TestToGameCardStampsDecorated(t *testing.T) {
+	plain := basicLegal("Plain Spatula", "Artifact")
+	plain.SetCode = "xyz"
+	if g := toGameCard(plain, false); g.PrintedDecorated() {
+		t.Errorf("a plain printing is decorated: %+v", g.Printed)
+	}
+	for name, mod := range map[string]func(*cards.Card){
+		"foil":  func(c *cards.Card) { c.Foil = true },
+		"promo": func(c *cards.Card) { c.Promo = true },
+		"frame": func(c *cards.Card) { c.AlternateFrame = true },
+		"art":   func(c *cards.Card) { c.AlternateArt = true },
+	} {
+		c := plain
+		mod(&c)
+		g := toGameCard(c, false)
+		if !g.PrintedDecorated() || g.Printed == nil || !g.Printed.Decorated {
+			t.Errorf("%s: not decorated: %+v", name, g.Printed)
+		}
+	}
+	// Decorated alone is a printed fact: the record is not "no printing".
+	only := basicLegal("Bare Spatula", "Artifact")
+	only.AlternateArt = true
+	if g := toGameCard(only, false); g.Printed == nil || !g.Printed.Decorated {
+		t.Errorf("a record whose only fact is its alternate art stamped %+v", g.Printed)
+	}
+	var none *game.Card
+	if none.PrintedDecorated() {
+		t.Error("a nil card is decorated")
+	}
+}

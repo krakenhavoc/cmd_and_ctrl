@@ -241,6 +241,19 @@ type Card struct {
 	// FrameEffects is Scryfall's frame_effects list ("showcase",
 	// "extendedart", "legendary", ...).
 	FrameEffects []string `json:"frame_effects,omitempty"`
+	// Frame is Scryfall's frame edition ("1993", "1997", "2003", "2015",
+	// "future"). Read by Load's decorated pass (S82 Q26): a printing whose
+	// frame is older than its set's usual one has an alternate frame.
+	// Omitted on the wire when empty.
+	Frame string `json:"frame,omitempty"`
+	// AlternateFrame and AlternateArt are derived by Load from every
+	// printing, never read from the record (S82 gap9 Q26, Topdeck the
+	// Halls' "decorated"): the printing has an alternate frame (a showcase,
+	// extended-art or inverted frame effect, a borderless border, full art,
+	// or a frame older than its set's usual frame) or an alternate art (its
+	// illustration is not the card's first printing's). See decorated.go.
+	AlternateFrame bool `json:"-"`
+	AlternateArt   bool `json:"-"`
 	// Rarity, Booster and PromoTypes are Scryfall's rarity ("common",
 	// "uncommon", "rare", "mythic", "special", "bonus"), its booster flag
 	// (this printing is found in the set's boosters) and its promo_types
@@ -659,6 +672,11 @@ func (i *Index) Load(path string) (int, error) {
 	patchPrintHistory(byName, hist)
 	patchPrintHistory(byAlias, hist)
 	patchPrintHistory(byOracle, hist)
+	deco := printDecorations(loaded)
+	patchDecorations(loaded, deco)
+	patchDecorations(byName, deco)
+	patchDecorations(byAlias, deco)
+	patchDecorations(byOracle, deco)
 
 	i.mu.Lock()
 	i.byID = loaded

@@ -40,8 +40,49 @@ import (
 type PlayerCounterCost struct {
 	// Counter is the kind ("spark"). Required.
 	Counter string `json:",omitempty"`
-	// N is the signed amount; never zero.
+	// N is the signed amount; never zero unless X is set.
 	N int `json:",omitempty"`
+	// X is "Pay X <counter>" (S9-06, Acornelia, Fashionable Filcher's
+	// "{2}{B}, Pay X {A}"): the activation also spends the announced X
+	// (CR 107.3a) counters of the kind, on top of a spending N. EnergyX's
+	// sibling: AbilityCost.DemandsX counts it, and X may not exceed what
+	// the activator has (CR 118.3).
+	X bool `json:",omitempty"`
+}
+
+// PlayerCounterCostAtX is c with an announced X folded into N: "Pay X
+// {A}" at X=3 spends three acorn counters. A cost with no X, or a nil
+// one, is returned as it is.
+func PlayerCounterCostAtX(c *PlayerCounterCost, x int) *PlayerCounterCost {
+	if c == nil || !c.X {
+		return c
+	}
+	out := *c
+	out.X = false
+	if x > 0 {
+		out.N -= x
+	}
+	return &out
+}
+
+// PlayerCounterXCeiling is the largest X a "Pay X <counter>" cost lets p
+// announce: the counters p has less the printed part. -1 when c has no X
+// or p cannot pay even the printed part.
+func PlayerCounterXCeiling(p *Player, c *PlayerCounterCost) int {
+	if c == nil || !c.X {
+		return -1
+	}
+	have := 0
+	if p != nil {
+		have = p.Counters[c.Counter]
+	}
+	if c.N < 0 {
+		have += c.N
+	}
+	if have < 0 {
+		return -1
+	}
+	return have
 }
 
 // ErrInsufficientPlayerCounters is the sentinel for a spending cost the

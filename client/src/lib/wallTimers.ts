@@ -32,3 +32,23 @@ export function timerTitle(t: WallTimerView, leftMs: number): string {
   if (!t.running) return `${whose}: ${formatTimerLeft(leftMs)} left (paused while a seat is away)`;
   return `${whose}: ${formatTimerLeft(leftMs)} left`;
 }
+
+/**
+ * S9-09: the timer that bounds a timed prompt ("you have ten seconds to
+ * search your library"), found on the chooser's seat by the prompt's id.
+ */
+export function promptTimer(
+  seats: readonly { id: string; timers?: WallTimerView[] }[],
+  chooser: string,
+  promptId: string,
+): WallTimerView | null {
+  const seat = seats.find((s) => s.id === chooser);
+  return seat?.timers?.find((t) => t.prompt_id === promptId) ?? null;
+}
+
+/** The timed prompt's countdown line. */
+export function promptTimerText(t: WallTimerView, leftMs: number): string {
+  if (leftMs <= 0) return "Time is up";
+  if (!t.running) return `${formatTimerLeft(leftMs)} left (paused while a seat is away)`;
+  return `${formatTimerLeft(leftMs)} left`;
+}

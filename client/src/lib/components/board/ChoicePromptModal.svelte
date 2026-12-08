@@ -171,6 +171,8 @@
     isOutsideCastPick,
     outsideCastRequest,
   } from "../../freeCastRequest";
+  import { promptTimer, promptTimerText, timerLeftNow } from "../../wallTimers";
+  import Icon from "../Icon.svelte";
 
   interface Props {
     snap: GameView;
@@ -237,6 +239,28 @@
   });
 
   const open = $derived(active !== null);
+  // S9-09: a timed prompt ("you have ten seconds to search your
+  // library") is bounded by a timer on the chooser's seat, which names
+  // it. The sheet counts the same seconds down between frames.
+  const activeTimer = $derived(
+    active && viewerID ? promptTimer(snap.seats, active.chooser, active.id) : null,
+  );
+  let promptTimerAt = $state(Date.now());
+  let promptTimerNow = $state(Date.now());
+  $effect(() => {
+    void activeTimer;
+    const at = Date.now();
+    promptTimerAt = at;
+    promptTimerNow = at;
+  });
+  $effect(() => {
+    if (!activeTimer?.running) return;
+    const tick = setInterval(() => (promptTimerNow = Date.now()), 250);
+    return () => clearInterval(tick);
+  });
+  const promptTimerLeft = $derived(
+    activeTimer ? timerLeftNow(activeTimer, promptTimerAt, promptTimerNow) : 0,
+  );
   // ADR 0111 PR 5: answered in the action dock, not in this modal.
   const inline = $derived(isInlineChoice(active));
 
@@ -2854,6 +2878,17 @@
       ? { tag: "Not accepted", text: rejection.message, actions: [], tone: "danger" }
       : null}
   >
+    {#if activeTimer}
+      <p
+        class="prompt-hint prompt-timer"
+        class:warn={promptTimerLeft <= 3000}
+        role="timer"
+        data-prompt-timer={activeTimer.id}
+      >
+        <Icon name="clock" size={12} />
+        {promptTimerText(activeTimer, promptTimerLeft)}
+      </p>
+    {/if}
     {#if isRedistributeLife}
       <p class="prompt-hint">
         Give each player one of the table's life totals. A player who keeps their own total is not
@@ -4495,6 +4530,12 @@
   }
   .prompt-hint.warn {
     color: var(--danger);
+  }
+  .prompt-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
   }
   .prompt-why {
     color: var(--fg);

@@ -120,6 +120,7 @@ func IndexZoneLayers(key string, statics []StaticAbility) {
 	if key == "" {
 		return
 	}
+	indexZoneRemoval(key, statics)
 	for _, s := range statics {
 		if len(s.AffectsZones) > 0 {
 			zoneLayerIndex.Lock()
@@ -243,16 +244,37 @@ func (g *Game) zoneLayerPassLocked() {
 func (g *Game) stampZoneLayersLocked(c *Card, zone ZoneKind, sources []zoneLayerSource) {
 	c.zoneLayered = nil
 	var ch *Characteristic
+	removed := g.zoneAbilitiesRemovedLocked(c, zone)
 	for _, s := range sources {
 		if !s.covers(zone) || !s.eff.ability.AppliesTo(c, g, s.eff.source) {
 			continue
 		}
 		if ch == nil {
+			if removed {
+				// The removal is in the stamp before the baseline is
+				// built, so the card's own off-battlefield sentence
+				// (offBattlefieldSelfOf, Grist) is not in it, whatever
+				// layer-4 effect is applied before the removal's layer.
+				c.zoneLayered = &Characteristic{AbilitiesRemoved: true}
+			}
 			base := zoneLayerBaseline(c)
 			ch = &base
 			// The characteristic in progress is what a later static's
 			// AppliesTo reads (see the file comment).
 			c.zoneLayered = ch
+		}
+		if s.eff.ability.RemovesAbilities {
+			// S82 seam S9-16 (#6479): a CR 613.1f removal over cards
+			// off the battlefield (Yixlid Jailer's "Cards in graveyards
+			// lose all abilities"). The card's own abilities and every
+			// keyword it has so far go; lostAllAbilities reads the
+			// stamp, so each door that asks a card's ability key (its
+			// graveyard triggers, statics, activations and own casts)
+			// finds none. A grant another static makes to the card here
+			// (zone_grants.go) is that static's own, and stays.
+			ch.Abilities = nil
+			ch.BorrowedAbilities = nil
+			ch.AbilitiesRemoved = true
 		}
 		if s.layer == Layer4Type {
 			applyTypeChange(s.eff, ch, c, g)

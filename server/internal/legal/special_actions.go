@@ -95,10 +95,11 @@ func (e *enumerator) specialActionMoves() {
 	if p.Library != nil && len(p.Library.Cards) > 0 {
 		e.specialActionMovesForCard(p.Library.Cards[len(p.Library.Cards)-1], game.ZoneLibrary)
 	}
-	// ADR 0172 §7: the seat's companion, outside the game. The same
+	// ADR 0172 §7: the seat's companions, outside the game. The same
 	// walk as the hand, asked about ZoneOutside, so the engine's own
-	// timing table and pricing decide the move (#544).
-	if c, ok := p.CompanionCard(); ok {
+	// timing table and pricing decide the move (#544). S9-05: every one
+	// of them (The Keeper of Kaldra adds three).
+	for _, c := range p.CompanionCards() {
 		e.specialActionMovesForCard(c, game.ZoneOutside)
 	}
 	// S8-15: the seat's own command zone, where a card may declare its

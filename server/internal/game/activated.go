@@ -1013,7 +1013,7 @@ type AbilityCost struct {
 // ADR 0129 §2: "Pay X {E}" (EnergyX) is a third such owner — Sphinx of
 // the Revelation's "{W}{U}{U}, {T}, Pay X {E}: Draw X cards".
 func (c AbilityCost) DemandsX() bool {
-	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || c.BlightX || SacrificeManaValueX(c.SacrificeOther) ||
+	return c.XSlots() > 0 || (c.PlayerCounter != nil && c.PlayerCounter.X) || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || c.BlightX || SacrificeManaValueX(c.SacrificeOther) ||
 		DiscardCountFromX(c.DiscardCards) || DiscardManaValueX(c.DiscardCards) || RevealCardsCountFromX(c.RevealCards) ||
 		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
 }
@@ -2535,8 +2535,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := EnergyShortfall(p, energyCost); err != nil {
 		return err
 	}
-	// S7-12: and the counters a "−N" spark cost spends.
-	if err := PlayerCounterShortfall(p, ab.Cost.PlayerCounter); err != nil {
+	// S7-12: and the counters a "−N" spark cost spends (S9-06: plus the
+	// announced X of a "Pay X {A}").
+	playerCounterCost := PlayerCounterCostAtX(ab.Cost.PlayerCounter, params.XValue)
+	if err := PlayerCounterShortfall(p, playerCounterCost); err != nil {
 		return err
 	}
 	// CR 602.2b / 700.2: the modes are announced with the targets, in
@@ -2910,7 +2912,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return err
 	}
 	// S7-12: the player-counter component, beside the energy.
-	if err := g.payPlayerCounterCostLocked(playerID, ab.Cost.PlayerCounter, cardID); err != nil {
+	if err := g.payPlayerCounterCostLocked(playerID, playerCounterCost, cardID); err != nil {
 		return err
 	}
 	if ab.Cost.Loyalty != nil {

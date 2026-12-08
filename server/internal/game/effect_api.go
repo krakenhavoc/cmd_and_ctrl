@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -2401,6 +2402,14 @@ type SearchLibrarySpec struct {
 	// "Search your library".
 	Reason string
 
+	// TimeLimit is "you have ten seconds to search your library" (S9-09,
+	// owner answer Q11 (a)): the prompt is timed on the table clock
+	// (timed_prompt.go). When it runs out the search ends having found
+	// nothing (CR 701.23b), and the library is still shuffled. Zero is
+	// untimed. Read only as the prompt opens; a search that needs no
+	// prompt is not timed.
+	TimeLimit time.Duration
+
 	// Rule is an extra legality check on the picked SET, for clauses
 	// the per-card predicate cannot express: a registered set rule
 	// (RegisterSearchRule, #4253 slice 5) and the number it reads.
@@ -3064,6 +3073,11 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 		// #4361 S4: as data, the same frame a restore point rebuilds.
 		searchResume: newSearchResumeFrame(spec, undecided),
 	})
+	// S9-09: a timed search ("you have ten seconds to search") bounds
+	// the prompt with a timer on the table clock.
+	if spec.TimeLimit > 0 && id != uuid.Nil {
+		g.startPromptTimerLocked(spec.Player, spec.Source, id, spec.TimeLimit)
+	}
 	// #3998: "You control your opponents while they're searching their
 	// libraries" — for as long as this prompt is open. Only a search of
 	// the searcher's own library is "searching their library". An

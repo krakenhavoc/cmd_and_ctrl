@@ -79,6 +79,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// with the same events.
 	"FoodOrTreasureStep": {step: cardsa.FoodOrTreasureStep{Question: "Food or Treasure?"}},
 	"BecomeTheMonarch":   {step: effects.BecomeTheMonarch{}},
+	// S9-06: the head chef and a player counter with no rule of its own.
+	"BecomeHeadChef":     {step: effects.BecomeHeadChef{}},
+	"GetPlayerCounters":  {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":      {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
 	"DamageEachOpponent:departed": {

@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 
-import { formatTimerLeft, timerLeftNow, timerTitle } from "./wallTimers";
+import {
+  formatTimerLeft,
+  promptTimer,
+  promptTimerText,
+  timerLeftNow,
+  timerTitle,
+} from "./wallTimers";
 import type { WallTimerView } from "./protocol";
 
 const running: WallTimerView = {
@@ -31,5 +37,34 @@ describe("wall timers (S8-20)", () => {
     expect(timerTitle({ ...running, running: false, remaining_ms: 0 }, 0)).toBe(
       "Noyd, Keeper of the Void's timer has run out",
     );
+  });
+});
+
+describe("timed prompts (S9-09)", () => {
+  const timed: WallTimerView = {
+    id: "p",
+    source_name: "Scavenger Hunt",
+    length_ms: 10_000,
+    remaining_ms: 7_400,
+    running: true,
+    prompt_id: "choice-1",
+  };
+  const seats = [
+    { id: "me", timers: [running, timed] },
+    { id: "them", timers: [{ ...timed, prompt_id: "choice-2" }] },
+  ];
+
+  it("finds the prompt's timer on the chooser's seat only", () => {
+    expect(promptTimer(seats, "me", "choice-1")).toBe(timed);
+    expect(promptTimer(seats, "me", "choice-2")).toBeNull();
+    expect(promptTimer(seats, "nobody", "choice-1")).toBeNull();
+  });
+
+  it("words the countdown", () => {
+    expect(promptTimerText(timed, 7_400)).toBe("0:08 left");
+    expect(promptTimerText({ ...timed, running: false }, 7_400)).toBe(
+      "0:08 left (paused while a seat is away)",
+    );
+    expect(promptTimerText(timed, 0)).toBe("Time is up");
   });
 });
