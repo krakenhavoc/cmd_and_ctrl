@@ -308,6 +308,11 @@ type PermissionFilter struct {
 	// (Card.PrintedPlaytest). A card with no printing never qualifies.
 	// Additive within the snapshot version (#522).
 	PlaytestOnly bool `json:"playtestOnly,omitempty"`
+	// MysteryBoosterOrPlaytestOnly is The Mystery Booster's "a Mystery
+	// Booster or playtest spell" (S82 seam S9-07): the card's printing is
+	// from a Mystery Booster set or is a playtest card. A card with no
+	// printing never qualifies. Additive.
+	MysteryBoosterOrPlaytestOnly bool `json:"mysteryBoosterOrPlaytestOnly,omitempty"`
 
 	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
 	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
@@ -648,6 +653,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.AuraOrEquipmentOnly && !c.HasSubtype("Aura") && !c.HasSubtype("Equipment") {
+		return false
+	}
+	if f.MysteryBoosterOrPlaytestOnly && !c.PrintedMysteryBooster() && !c.PrintedPlaytest() {
 		return false
 	}
 	if f.SecretLairOnly && !c.PrintedSecretLair() {
@@ -1641,6 +1649,14 @@ type CastPermission struct {
 	// is data (cast_permission_condition.go); nil is unconditional, which
 	// is every permission written before the field existed.
 	Condition *PermissionCondition `json:"condition,omitempty"`
+
+	// XIs is "If that spell has X in its mana cost, X is N" (Twenty
+	// Lessons, S9-15, #6479): the effect, not the caster, defines X
+	// (CR 107.3c), so a cast this permission is the reason for has X
+	// set to N whatever was announced, and CR 107.3b's lock at 0 does
+	// not apply to it. Zero leaves X to the caster (or to 107.3b's lock).
+	// Additive within a snapshot version.
+	XIs int `json:"xIs,omitempty"`
 
 	// --- provenance ------------------------------------------------
 

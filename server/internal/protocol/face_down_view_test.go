@@ -363,6 +363,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		ChosenOption:   "Khans",
 		ChosenNumber:   7,
 		Notes:          []string{"Number 3141592653"},
+		StoredDice:     []int{3, 3, 6},
 		CommanderColor: "R",
 		Intensity:      &one,
 		ManaCost:       "{2}{U}",

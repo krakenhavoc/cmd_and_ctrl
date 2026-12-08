@@ -35,6 +35,9 @@ func TestLoadDerivesTheOriginalSetAndTheNumberOfSets(t *testing.T) {
 	if c.OriginalSetCode != "aaa" || c.PrintingSets != 3 {
 		t.Errorf("original %q sets %d, want aaa and 3", c.OriginalSetCode, c.PrintingSets)
 	}
+	if got := c.PrintedInSets; len(got) != 3 || got[0] != "aaa" || got[1] != "bbb" || got[2] != "eee" {
+		t.Errorf("printed in %v, want [aaa bbb eee]", got)
+	}
 	if o, ok := idx.FindByOracleID(c.OracleID); !ok || o.OriginalSetCode != "aaa" {
 		t.Errorf("the oracle lookup carries %q", o.OriginalSetCode)
 	}

@@ -294,6 +294,28 @@ describe("a card grid is a sheet", () => {
     ]);
   });
 
+  it("scry: a card seen with scrycast is cast from the sheet, naming the prompt (S9-13)", () => {
+    const { sent } = mount(
+      snap({
+        kind: "scry",
+        reason: "Scry 2",
+        options: [card("i", "Island"), card("r", "Biting Remark")],
+        scry_castable: [card("r", "Biting Remark")],
+      }),
+    );
+    expectSheet("Scry 2");
+    const cast = inSheet("button.search-cast-button");
+    expect(cast).toHaveLength(1);
+    expect(cast[0].textContent?.trim()).toBe(L.castWhileScrying("Biting Remark"));
+    click(cast[0]);
+    expect(sent).toEqual([
+      {
+        type: "cast_spell",
+        params: { instance_id: "r", from_zone: "library", scry_cast: "choice-1", auto_tap: true },
+      },
+    ]);
+  });
+
   it("search: a search that must find offers no Find nothing and waits for the pick (#3053)", () => {
     const opts = [card("a", "Bear"), card("b", "Elf")];
     const { sent } = mount(

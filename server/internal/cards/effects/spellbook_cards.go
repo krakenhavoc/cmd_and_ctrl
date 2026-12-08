@@ -158,6 +158,25 @@ const spellbookRecordsJSON = `[
 		"toughness": "3"
 	},
 	{
+		"id": "5d6178ed-6353-4733-81e1-7b3dc592c3bd",
+		"oracle_id": "0a90d1fb-7a76-4b62-b001-4a539a8e5df1",
+		"name": "Aether Tunnel",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+0 and can't be blocked."
+	},
+	{
 		"id": "40a3e817-0533-43b9-9350-2872e029ec50",
 		"oracle_id": "7b3e74ad-0179-480b-871c-9e3bc30a43ff",
 		"name": "Aethersphere Harvester",
@@ -1591,6 +1610,23 @@ const spellbookRecordsJSON = `[
 		"toughness": "2"
 	},
 	{
+		"id": "1ede3080-8c47-48a0-b757-92c3fa91fac0",
+		"oracle_id": "36cd2364-d113-47d1-b2c4-b088d9eb88dd",
+		"name": "Brainstorm",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "Draw three cards, then put two cards from your hand on top of your library in any order."
+	},
+	{
 		"id": "275f8721-a6e5-489b-851f-1676aad5ec39",
 		"oracle_id": "3e41648f-c5a9-4b26-b97e-8176fe5e9c85",
 		"name": "Brash Taunter",
@@ -1981,6 +2017,26 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Lifelink\nWhen this creature enters, you may sacrifice another creature. When you do, destroy target creature an opponent controls.\nWhen this creature dies, return target creature card with mana value 3 or less from your graveyard to the battlefield.",
 		"power": "4",
 		"toughness": "5"
+	},
+	{
+		"id": "136dfcf5-130a-4d75-9785-a090215a29b1",
+		"oracle_id": "7417bc73-a75a-4c3a-88d2-17b43e225c2c",
+		"name": "Celestial Mantle",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{3}{W}{W}{W}",
+		"cmc": 6.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant",
+			"Double"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +3/+3.\nWhenever enchanted creature deals combat damage to a player, double its controller's life total."
 	},
 	{
 		"id": "779fa44a-444b-47fc-882b-d9da7714bd02",
@@ -2416,6 +2472,25 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Equipped creature gets +1/+1 for each color among permanents you control.\nAs long as this Equipment is attached to a creature, your opponents can't cast spells during your turn.\nEquip {2}"
 	},
 	{
+		"id": "8fcce60c-6baa-4f55-907a-4acc2a597030",
+		"oracle_id": "4c9bcba6-87b5-4fb3-97ee-6fe5b739337d",
+		"name": "Consider",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Surveil"
+		],
+		"oracle_text": "Surveil 1. (Look at the top card of your library. You may put it into your graveyard.)\nDraw a card."
+	},
+	{
 		"id": "edd7f08a-3baf-4fb0-921e-b0e7b4a1a545",
 		"oracle_id": "43f2d81e-aa01-4fa9-9046-6a27a05dbd2d",
 		"name": "Contagion Clasp",
@@ -2595,6 +2670,44 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "{T}: Add one mana of any color.\nCrew 3 (Tap any number of creatures you control with total power 3 or more: This Vehicle becomes an artifact creature until end of turn.)",
 		"power": "5",
 		"toughness": "5"
+	},
+	{
+		"id": "10cc417f-0ea7-47a8-b7d0-aa8d20168faf",
+		"oracle_id": "a89ad91e-2bc2-45f4-b32c-fb2b67a2019e",
+		"name": "Curator's Ward",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{2}{U}",
+		"cmc": 3.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant permanent\nEnchanted permanent has hexproof.\nWhen enchanted permanent leaves the battlefield, if it was historic, draw two cards. (Artifacts, legendaries, and Sagas are historic.)"
+	},
+	{
+		"id": "1558852b-c4e7-454b-8d9f-7b64aac38f40",
+		"oracle_id": "223fa044-d387-4884-bf4e-75f1b61c6a46",
+		"name": "Curiosity",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nWhenever enchanted creature deals damage to an opponent, you may draw a card."
 	},
 	{
 		"id": "3327a287-a6db-49a4-9d25-315f3c93a930",
@@ -3688,6 +3801,25 @@ const spellbookRecordsJSON = `[
 		]
 	},
 	{
+		"id": "fd0e8a82-0201-483e-a976-5f29764b35a4",
+		"oracle_id": "dbba75f5-2404-4bd5-982b-f6c4effa5316",
+		"name": "Ethereal Armor",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 for each enchantment you control and has first strike."
+	},
+	{
 		"id": "064255cc-445f-4794-aa64-3aee34e11181",
 		"oracle_id": "83161d59-2520-4741-9328-e2a4a8b5d5bc",
 		"name": "Evendo, Waking Haven",
@@ -3805,6 +3937,25 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever this creature attacks, you may have the base power and toughness of target Human you control become equal to this creature's power and toughness until end of turn.",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "207b7c60-ecf0-4661-8022-1e1714237e9f",
+		"oracle_id": "90b5ed05-7a67-4bd3-a8c4-2a4565d084fc",
+		"name": "Face of Divinity",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +2/+2.\nAs long as another Aura is attached to enchanted creature, it has first strike and lifelink."
 	},
 	{
 		"id": "0c3bee8f-f5be-4404-a696-c902637799c3",
@@ -6099,6 +6250,25 @@ const spellbookRecordsJSON = `[
 		"toughness": "4"
 	},
 	{
+		"id": "5ca1bf37-b372-400d-ba2d-3d456bcec393",
+		"oracle_id": "9ba6cec6-97bf-4a83-9ffa-77e187d0945b",
+		"name": "Knightly Valor",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{4}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nWhen this Aura enters, create a 2/2 white Knight creature token with vigilance. (Attacking doesn't cause it to tap.)\nEnchanted creature gets +2/+2 and has vigilance."
+	},
+	{
 		"id": "42d90959-b88c-4321-b2af-78ac7aab9909",
 		"oracle_id": "7e4931f4-f518-4200-aad4-4ac8acf202e5",
 		"name": "Knockout Maneuver",
@@ -6793,6 +6963,25 @@ const spellbookRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "e3e2218b-7472-49fa-8b85-590586f293bf",
+		"oracle_id": "2518a4f2-607f-41bb-9389-2009138d6b09",
+		"name": "Metamorphic Alteration",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nAs this Aura enters, choose a creature.\nEnchanted creature is a copy of the chosen creature."
+	},
+	{
 		"id": "95bea61d-986c-4e01-a82d-25e47986375e",
 		"oracle_id": "e8c7566d-7cc0-48af-a986-83223ec7e06c",
 		"name": "Midnight Reaper",
@@ -7344,6 +7533,25 @@ const spellbookRecordsJSON = `[
 		"toughness": "2"
 	},
 	{
+		"id": "1d97436e-329a-49a4-a7c9-671ec9ba90cc",
+		"oracle_id": "116ee88e-9e13-4f21-bc6a-efa994b5bf75",
+		"name": "Obsessive Search",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Madness"
+		],
+		"oracle_text": "Draw a card.\nMadness {U} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)"
+	},
+	{
 		"id": "49998b89-61ae-4b10-903b-9eb24ce50d4b",
 		"oracle_id": "c834c4b5-c122-4c63-81c7-884ca4c0dc3b",
 		"name": "Ogre Battledriver",
@@ -7361,6 +7569,44 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever another creature you control enters, that creature gets +2/+0 and gains haste until end of turn. (It can attack and {T} this turn.)",
 		"power": "3",
 		"toughness": "3"
+	},
+	{
+		"id": "41c2a75f-29bc-4ffd-a2db-d13f1d020a04",
+		"oracle_id": "f43584de-4f60-46e6-9e6b-e704bc3ecd59",
+		"name": "On Serra's Wings",
+		"layout": "normal",
+		"type_line": "Legendary Enchantment — Aura",
+		"mana_cost": "{3}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature is legendary, gets +1/+1, and has flying, vigilance, and lifelink."
+	},
+	{
+		"id": "f1de6f4a-ec3f-4bdb-902f-2e04f36ad7f4",
+		"oracle_id": "713332c1-5bd8-400f-bfff-c1ca0697a043",
+		"name": "Opt",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Scry"
+		],
+		"oracle_text": "Scry 1. (Look at the top card of your library. You may put that card on the bottom.)\nDraw a card."
 	},
 	{
 		"id": "fd9e5b05-11b5-46fc-a1c8-484f41a0cee6",
@@ -7569,6 +7815,23 @@ const spellbookRecordsJSON = `[
 		"toughness": "3"
 	},
 	{
+		"id": "f252e55c-03ee-44f7-ae07-067ace8e49ed",
+		"oracle_id": "873abbf4-c9b5-4b8f-8cd0-613cf3b9b1d5",
+		"name": "Peek",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "Look at target player's hand.\nDraw a card."
+	},
+	{
 		"id": "247c362c-bf21-4bca-89d4-54eb60806f10",
 		"oracle_id": "fe3b0393-dc50-4fa6-9b3f-1175a6a825e4",
 		"name": "Peerless Samurai",
@@ -7774,6 +8037,25 @@ const spellbookRecordsJSON = `[
 		]
 	},
 	{
+		"id": "7292b7cd-78bf-4566-aeb1-3d36b37dfe19",
+		"oracle_id": "bdf4c82b-b3bd-4d57-8c2c-c99f1270577a",
+		"name": "Piece It Together",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Intensity"
+		],
+		"oracle_text": "Starting intensity 1\nDraw a card. If Piece It Together's intensity is 4, instead take an extra turn after this one.\nCards you own named Piece It Together intensify by 1."
+	},
+	{
 		"id": "7d509f73-cd62-4116-9652-0ed801ed8b36",
 		"oracle_id": "6ee2a7ba-a676-4d05-b214-7db52e41afe7",
 		"name": "Pillardrop Warden",
@@ -7928,6 +8210,25 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Vigilance (Attacking doesn't cause this creature to tap.)\nThis creature gets +2/+2 as long as you control a Garruk planeswalker.",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "86318db6-0d57-4cab-8a53-14ce519c1b1d",
+		"oracle_id": "ac641490-ca14-48d7-8cc4-b69ce984befa",
+		"name": "Preordain",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Scry"
+		],
+		"oracle_text": "Scry 2, then draw a card. (To scry 2, look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)"
 	},
 	{
 		"id": "3c8c721f-93b8-4c43-9054-2168f66726db",
@@ -8134,6 +8435,23 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Trample\nWhenever one or more creatures you control with trample deal combat damage to a player, create an X/X green Dinosaur Beast creature token with trample, where X is the amount of damage those creatures dealt to that player.",
 		"power": "6",
 		"toughness": "6"
+	},
+	{
+		"id": "67751745-61c9-488f-b5b3-310c0bafdda7",
+		"oracle_id": "cf188dd3-1927-481b-b8c0-93b1222dbf53",
+		"name": "Quicken",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "The next sorcery spell you cast this turn can be cast as though it had flash. (It can be cast any time you could cast an instant.)\nDraw a card."
 	},
 	{
 		"id": "9ab17fb1-98ed-4c8e-985d-a453d236095d",
@@ -8681,6 +8999,25 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever equipped creature deals combat damage to a player, you may draw a card.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
 	},
 	{
+		"id": "c82be2ca-8350-4cf5-83b6-e8b60a9e21c6",
+		"oracle_id": "306549ad-84c7-4983-840b-9663799e9f40",
+		"name": "Rousing Read",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{2}{U}",
+		"cmc": 3.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nWhen this Aura enters, draw two cards, then discard a card.\nEnchanted creature gets +1/+1 and has flying."
+	},
+	{
 		"id": "f754499b-8b56-4be7-aecd-fdebde81fb41",
 		"oracle_id": "8afc00d4-a1c6-4329-af2c-a7f58a0c33e7",
 		"name": "Ruin Crab",
@@ -9163,6 +9500,25 @@ const spellbookRecordsJSON = `[
 		"toughness": "4"
 	},
 	{
+		"id": "9a55b4e9-bbe7-4f12-909e-77082f54c1bb",
+		"oracle_id": "56956afd-db53-4542-816b-490c8b0bbcf7",
+		"name": "Serum Visions",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Scry"
+		],
+		"oracle_text": "Draw a card. Scry 2."
+	},
+	{
 		"id": "db3b5708-9f41-48f7-99b5-cb30b191ee71",
 		"oracle_id": "d1d171de-1c6d-4fb9-817a-9c689c709f3d",
 		"name": "Shamanic Revelation",
@@ -9546,6 +9902,23 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "When this creature enters, each opponent creates a 1/1 white Human creature token.\nWhenever a creature an opponent controls dies, put a +1/+1 counter on this creature.",
 		"power": "3",
 		"toughness": "3"
+	},
+	{
+		"id": "c837c418-2fe9-4ce8-b76d-c37241579a93",
+		"oracle_id": "05a039ad-1689-4d13-b393-6c1219583b5d",
+		"name": "Sleight of Hand",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library."
 	},
 	{
 		"id": "2b902f64-7795-4f1f-81e6-26db7c78a10c",
@@ -10094,6 +10467,27 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Flying\nWhen this creature enters, create a Map token. (It's an artifact with \"{1}, {T}, Sacrifice this token: Target creature you control explores. Activate only as a sorcery.\")",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "fe50be3b-7d22-49c1-a2f1-b2c5786090be",
+		"oracle_id": "09071f5f-c9cb-43a9-b41d-faf6caf3beff",
+		"name": "Staggering Insight",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{W}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U",
+			"W"
+		],
+		"color_identity": [
+			"U",
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 and has lifelink and \"Whenever this creature deals combat damage to a player, draw a card.\""
 	},
 	{
 		"id": "0af326f4-2eaa-44d1-b8d6-2e835f3850b7",
@@ -10737,6 +11131,25 @@ const spellbookRecordsJSON = `[
 		"toughness": "2"
 	},
 	{
+		"id": "46a2108e-e45e-4b21-a03b-5f644b6043be",
+		"oracle_id": "b4cf61e5-b2b7-4fb9-addf-db84dec49681",
+		"name": "Take Flight",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{3}{U}",
+		"cmc": 4.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+0 and has flying and \"Whenever this creature attacks, draw a card.\""
+	},
+	{
 		"id": "b17114ed-f98f-4b82-ba03-ef7ec5f572ba",
 		"oracle_id": "81674138-08d0-4126-9e6d-27f6e7dd2403",
 		"name": "Tavern Swindler",
@@ -11067,6 +11480,25 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever you conjure one or more other cards, Third Little Pig perpetually gets +1/+1. This ability also triggers if Third Little Pig is in your graveyard.",
 		"power": "2",
 		"toughness": "2"
+	},
+	{
+		"id": "1bb1eb5f-acab-4c2e-ad86-43f5207e6336",
+		"oracle_id": "83101ba8-a569-4827-8c53-9ca0dfcd59a7",
+		"name": "Thought Scour",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "Target player mills two cards.\nDraw a card."
 	},
 	{
 		"id": "17bfb8c5-9105-41e4-a58f-9c9eee32b18a",

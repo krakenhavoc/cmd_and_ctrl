@@ -783,6 +783,11 @@ func (g *Game) CastSpell(playerID, cardID uuid.UUID, params CastSpellParams) err
 		if g.searchCastChoiceForCardLocked(playerID, cardID) {
 			return g.castWhileSearchingLocked(playerID, cardID, params)
 		}
+		// S9-13: likewise a card cast while its owner scries (scrycast,
+		// scry_cast.go).
+		if g.scryCastChoiceForCardLocked(playerID, cardID) {
+			return g.castWhileScryingLocked(playerID, cardID, params)
+		}
 	}
 	if err := g.castSpellLocked(playerID, cardID, params); err != nil {
 		return err
@@ -846,6 +851,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	}
 	src, err := g.castSourceZoneLocked(p, cardID, params.FromZone)
 	if err != nil {
+		return err
+	}
+	// S8-25: a card declared as another card (cast_as.go) is cast as
+	// that card only while its permission still allows it.
+	if err := g.checkCastAsDeclarationLocked(playerID, cardID, src); err != nil {
 		return err
 	}
 	// Find the card in the source zone so we can inspect its type
@@ -923,6 +933,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// gets the first one, as before, so a grant naming one face still
 	// settles it below.
 	grant := g.CastPermissionForFaceLocked(playerID, card, src.Kind, params.AlternativeCost, params.Face)
+	// S9-15, CR 107.3c: a permission that says what X is sets it.
+	params = withPermissionX(card, grant, params)
 	// CR 702.143c, #658. Asked here, of the card as it sits in its
 	// source zone, because the answer stops being readable the moment
 	// the card moves: CR 406.3a turns a foretold card face up as it is
@@ -1223,6 +1235,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// An alternative cost that says what X is (XIs, "If you do, X is 5") is
 	// the exception: the text, not the caster, makes X that number.
 	if params.XValue != 0 && (alt == nil || alt.XIs != params.XValue) &&
+		(grant == nil || grant.XIs != params.XValue) &&
 		CastCostFor(card, alt, grant).LocksXAtZero() {
 		slog.Warn("cast_spell rejected: X must be 0 when the mana cost isn't paid",
 			"card_name", card.Name,
@@ -2185,6 +2198,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// #2167: the play is made; only its entry waits on a
 			// prompt, so the type it used is spent now.
 			g.spendPermissionTypeLocked(playerID, grantCard, grant, permType)
+			if card.CastAs != nil {
+				g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+			}
 			if spendsGrant {
 				g.consumeLimitedGrantLocked(playerID, grantCard, grant)
 			}
@@ -2224,6 +2240,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// #2167: Muldrotha's land play spends "land" — beside the turn's
 		// land drop, which the entry above has already counted.
 		g.spendPermissionTypeLocked(playerID, grantCard, grant, permType)
+		// S8-25: so does a land played as another card.
+		if card.CastAs != nil {
+			g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+		}
 		// #3955: a land played under a one-use permission (Wish) spends
 		// it, as a spell cast through it does at the end of this function.
 		if spendsGrant {
@@ -2412,6 +2432,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if _, err := MoveCard(src, g.Stack, cardID); err != nil {
 		return err
 	}
+	// S8-25: a cast as another card spends its permission's limits.
+	if card.CastAs != nil {
+		g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+	}
 	for i := range g.Stack.Cards {
 		if g.Stack.Cards[i].InstanceID == cardID {
 			// ADR 0034: the spell on the stack IS the chosen face.
@@ -2497,6 +2521,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// CR 406.3a turns the card face up as it is cast, and
 		// MoveCard has already done so by here.
 		Foretold: foretold,
+		// S9-15 (#6479): the foretell's turn stamp, from the same value
+		// copy (Lupine Harbingers' "turns you've begun since it was
+		// foretold").
+		ForetoldOnTurnsBegun: foretoldStamp(card, foretold),
 		// #3156: cast with its own flash when a sorcery couldn't have
 		// been (flash_cleanup_sacrifice.go).
 		OwnFlashCast: ownFlashCast,
@@ -3095,6 +3123,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		PaperPaid:     paperLogSymbols(params, paper),
 		PaperDeclared: paper.Declared && !paper.Free,
 	}
+	// S9-14: "whenever you pay an additional cost while casting a spell".
+	castEv.AdditionalCostPaid = g.castPaidAdditionalCostLocked(playerID, cardID, card, params, modeSpec)
 	// Amount is the spell's mana value as it was cast (CR 202.3, with the X
 	// chosen: CR 202.3e), for "whenever you cast a spell, ... target permanent
 	// with mana value less than or equal to that spell's mana value" (Hammerhead
@@ -10810,6 +10840,11 @@ func (g *Game) passPriorityAsHolderLocked() error {
 func (g *Game) passPriorityLocked() error {
 	if g.State != StateActive {
 		return ErrGameNotActive
+	}
+	// S8-25: a declaration to cast a card as another card that its
+	// holder passes on without casting is undone (cast_as.go).
+	if h := g.Turn.PriorityHolder; h >= 0 && h < len(g.Seats) && g.Seats[h] != nil {
+		g.revertCastAsDeclarationsLocked(g.Seats[h].ID)
 	}
 	// #730: an unanswered prompt gates the table. Every pass is
 	// refused, not only the one that would wrap into a step advance —

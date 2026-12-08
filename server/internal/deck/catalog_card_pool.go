@@ -90,6 +90,7 @@ func catalogCardFactsOf(c cards.Card) game.CatalogCardFacts {
 	}
 	sort.Strings(f.Legal)
 	f.OriginalSet = c.OriginalSetCode
+	f.Sets = c.PrintedInSets
 	f.GameChanger = c.GameChanger
 	return f
 }

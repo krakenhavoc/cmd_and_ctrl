@@ -450,6 +450,14 @@ var knownUnmatchedTokens = map[string]string{
 	// colorless Golem artifact creature token". No 4/6 Golem token card was
 	// printed (the Golem tokens are 4/4); the template follows the oracle text.
 	"4/6 colorless Golem artifact creature": "no 4/6 Golem token card was printed for The Iron Guardian Stirs",
+	// The Cobra King (Unknown Event) creates "a 1/1 blue Serpent creature
+	// token named Cobra Coil": no token card was printed for it, and the
+	// card's own text gives every characteristic (owner answer Q18 a).
+	"1/1 blue Serpent named Cobra Coil": "The Cobra King: a token its own text defines (Q18 a)",
+	// The Big Idea (Unstable, S82 S9-03, #6479) creates "1/1 red Brainiac
+	// creature tokens". Its only token card (Unstable tokens) is silver-bordered, which
+	// the ADR 0078 pool leaves out; the template matches that card.
+	"1/1 red Brainiac": "The Big Idea: the Brainiac token card is silver-bordered (Unstable tokens)",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

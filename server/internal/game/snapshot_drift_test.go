@@ -480,6 +480,7 @@ var cardFields = plan(
 	// ADR 0207 §5: printed facts about an Attraction card.
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
+	"DeckChoices", carried, "",
 	"Printed", carried, "",
 	"HandModifier", carried, "",
 	"LifeModifier", carried, "",
@@ -632,6 +633,12 @@ var cardFields = plan(
 	// S7-07 (#6479): the card's own printed values from before it
 	// specialized. Carried for DurationCopyBase's reason.
 	"SpecializedFrom", carried, "",
+	// S8-25 (#6479): a card cast as another card keeps its own values
+	// here, and a cast-as source its memory. Carried for
+	// DurationCopyBase's reason.
+	"CastAs", carried, "",
+	"CastAsChosen", carried, "",
+	"CastAsTurn", carried, "",
 	// #665 / CR 707.9a: the ability bundles a copy effect's "except"
 	// clause granted. Carried, and carriable at all, because it holds
 	// catalog KEYS rather than closures — the abilities themselves
@@ -687,6 +694,7 @@ var cardFields = plan(
 	// (Phyrexian Processor's life paid). A player's choice, so nothing
 	// can rebuild it — and it is the size of every token it makes.
 	"ChosenNumber", carried, "",
+	"ForetoldOnTurnsBegun", carried, "",
 	// S82 GAP7 f098: how many times the object has attacked this game
 	// (Rampaging Ursaguana). Nothing can rebuild it.
 	"TimesAttacked", carried, "",
@@ -705,10 +713,15 @@ var cardFields = plan(
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",
+	// S9-03: dice results stored on this permanent (Centaur of
+	// Attention, Socketed Sprocketer). Rolled; nothing can re-derive them.
+	"StoredDice", carried, "",
 	"Devoured", carried, "",
 	"DevouredTally", carried, "",
 	// #6251, CR 702.104b: whether the chosen opponent paid the tribute.
 	"TributePaid", carried, "",
+	// S9-14: the unearthed mark, kept from the unearth return to the exile.
+	"Unearthed", carried, "",
 	// ADR 0097: the "hasn't been chosen" memory with no duration —
 	// player choices nothing can re-derive.
 	"ModesChosen", carried, "",
@@ -840,6 +853,9 @@ var cardFields = plan(
 	// S8-07: Unyaro's phase-out until a player planeswalks, and
 	// Fractured Realities' planes whose triggers trigger twice.
 	"PhaseInOnPlaneswalk", carried, "",
+	// S9-03: Ferris Wheel's phase-out until a roll to visit of n or less.
+	"PhaseInOnVisitRollBy", carried, "",
+	"PhaseInOnVisitRollAtMost", carried, "",
 	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp
@@ -1165,6 +1181,7 @@ var stackItemFields = plan(
 	// stack, and the fact cannot be recomputed — the card turned face
 	// up as it was cast, so the object it was read from is gone.
 	"Foretold", carried, "",
+	"ForetoldOnTurnsBegun", carried, "",
 	// #3156. Carried: whether a spell was cast with its own flash at a
 	// time a sorcery couldn't have been is known only at announce.
 	"OwnFlashCast", carried, "",
@@ -1479,6 +1496,9 @@ var pendingChoiceFields = plan(
 	"SearchCards", carried, "",
 	"SearchGraveyardCards", carried, "",
 	"SearchHandCards", carried, "",
+	// S9-13: the bottom card as the search began, which a reverse
+	// miracle (Sunimret) reads for as long as the search is open.
+	"SearchLibraryBottom", carried, "",
 	"SearchMax", carried, "",
 	"SearchMin", carried, "",
 	// S28 cascade: which card the "you may cast it without paying

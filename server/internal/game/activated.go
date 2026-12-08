@@ -632,6 +632,10 @@ type AbilityCost struct {
 	// controller secretly chose for it is shown to the table as the cost
 	// is paid. Payable only by the player who chose it.
 	RevealSecretChoice bool
+	// UninstallResult is "Uninstall a <n> from this creature" (Socketed
+	// Sprocketer, S9-03, dice_stored.go): one result n stored on the source
+	// (Card.StoredDice) is removed. Zero is no such component.
+	UninstallResult int
 
 	// ReturnToHand returns permanents the activator controls to their
 	// OWNERS' hands as part of the cost (#1213) — Quirion Ranger's
@@ -1847,6 +1851,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		source, srcZone = g.emblemByIDLocked(cardID)
 	}
 	if source == nil {
+		// S9-02, CR 311.4 / CR 901.7: a face-up plane's activated
+		// ability functions from the command zone. The planar zones are
+		// outside the card index too, so the plane is found here.
+		source, srcZone = g.planarActivationSourceLocked(cardID)
+	}
+	if source == nil {
 		return ErrCardNotFound
 	}
 	if srcZone == ZoneBattlefield {
@@ -1880,6 +1890,14 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// has nothing to say about a spell, so CanActivateAbilities is
 		// not asked.
 		if source.Controller != playerID && !HasAnyPlayerAbility(*source) {
+			return ErrCardCallerMismatch
+		}
+	} else if IsFaceUpPlanarActivationSource(*source, srcZone) {
+		// S9-02, CR 901.6: a face-up plane is controlled by the planar
+		// controller, stamped on the card, and only that player may
+		// activate its abilities. Arrest and its kin restrict a
+		// permanent; a plane is not one (CR 311.2).
+		if source.Controller != playerID {
 			return ErrCardCallerMismatch
 		}
 	} else if source.Owner != playerID {
@@ -2421,6 +2439,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := g.validateRevealSecretChoiceCostLocked(playerID, cardID, ab.Cost); err != nil {
 		return err
 	}
+	// S9-03: "Uninstall a 6 from this creature" (Socketed Sprocketer).
+	if err := g.validateUninstallResultCostLocked(cardID, ab.Cost); err != nil {
+		return err
+	}
 	// #1297: "Exile two cards from your graveyard" (Grim Lavamancer)
 	// and "Exile a card from your hand" (Holistic Wisdom). The SAME
 	// validator the mana ability's owner uses (#1283), against the
@@ -2935,6 +2957,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// And "Reveal the creature type you chose", while the source is still
 	// on the battlefield to be read.
 	g.payRevealSecretChoiceCostLocked(playerID, cardID, ab.Cost)
+	// S9-03: and the uninstalled result, while the source is there.
+	g.payUninstallResultCostLocked(cardID, ab.Cost)
 	// #4799: the unattach component, at the same point: the Equipment
 	// stays on the battlefield, attached to nothing (CR 701.3d).
 	g.payUnattachCostLocked(params.UnattachIDs)

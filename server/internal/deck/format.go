@@ -148,6 +148,8 @@ func validateConstructed(list *List, spec game.FormatSpec, casual bool) error {
 	vs = append(vs, unsupportedLayoutViolations(list)...)
 	vs = append(vs, meldBackFaceViolations(list)...)
 	vs = append(vs, companionViolations(list, spec, casual)...)
+	// S82 seam S9-07: the cards' deck-building choices.
+	vs = append(vs, deckChoiceViolations(list)...)
 
 	if len(vs) == 0 {
 		return nil

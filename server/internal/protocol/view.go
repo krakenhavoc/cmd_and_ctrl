@@ -1006,6 +1006,13 @@ type PendingChoiceView struct {
 	// Panglacial Wurm). Each is cast with a cast_spell naming this prompt
 	// as `search_cast`; the search then goes on. Chooser-only.
 	SearchCastable []CardView `json:"search_castable,omitempty"`
+	// ScryCastable (S9-13) are the cards a scry prompt's chooser sees in
+	// their own library and may cast right now for their scrycast cost
+	// ("If you see this card while scrying, you may reveal it and cast it
+	// by paying {0}", Biting Remark). Each is cast with a cast_spell
+	// naming this prompt as `scry_cast`; the scry then goes on without
+	// it. Chooser-only.
+	ScryCastable []CardView `json:"scry_castable,omitempty"`
 	// ExchangesText marks a "copy_target" prompt whose pick is the
 	// creature to exchange text boxes with, not the object to copy (ADR
 	// 0160 Decision 6, Deadpool, Trading Card). Same answer, same empty
@@ -4507,6 +4514,12 @@ type CardView struct {
 	// crossed out (#5948). Every one is public. Absent when none, and
 	// cleared by the non-knower redaction with the chosen values above.
 	Notes []string `json:"notes,omitempty"`
+	// StoredDice are the dice results stored on this permanent, in order
+	// (game.Card.StoredDice, S9-03): Centaur of Attention's five d6,
+	// Socketed Sprocketer's installed result. Public (the dice sit on the
+	// card). Absent when none, and cleared by the non-knower redaction
+	// with the chosen values above.
+	StoredDice []int `json:"stored_dice,omitempty"`
 	// CommanderColor is the colour this commander's owner chose for it
 	// before the game began (CR 903.4b, #5948): one uppercase letter, on
 	// The Prismatic Piper, Faceless One and Clara Oswald when they are
@@ -10570,6 +10583,11 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		if kind == game.ZoneCommand {
 			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
 		}
+		// S8-25: a graveyard or exile card a cast permission opens may be
+		// declared as another card (game/cast_as.go), by its owner.
+		if (kind == game.ZoneGraveyard || kind == game.ZoneExile) && g.HasCastAsPermissionLocked(you) {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 
@@ -10792,7 +10810,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 			Kind:      string(sa.Kind),
 			Label:     sa.Label,
 			Cost:      sa.Cost,
-			Available: g.SpecialActionTimingOKLocked(owner, card, sa.Kind),
+			Available: g.SpecialActionOfferTimingOKLocked(owner, card, sa),
 			Door:      game.DoorName(sa.Door),
 			Route:     string(sa.Route),
 		}
@@ -11838,6 +11856,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			for _, id := range c.ScryCards {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					v.Options = append(v.Options, viewOfCard(card))
+				}
+			}
+		}
+		// S9-13: the cards the scrying player may cast for their
+		// scrycast cost (game/scry_cast.go).
+		if c.Kind == game.PendingChoiceScry {
+			for _, id := range g.ScryCastableLocked(c.Chooser) {
+				if card, ok := g.LookupCardForEffect(id); ok {
+					v.ScryCastable = append(v.ScryCastable, viewOfCard(card))
 				}
 			}
 		}
@@ -13370,7 +13397,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// ADR 0121 §3: every die is public the moment it lands.
 		OpeningRoll: v.OpeningRoll,
 		// ADR 0216 §9: the face-up planar cards are public.
-		Planechase: filterPlanechaseFor(v.Planechase, isKnower),
+		Planechase: filterPlanechaseFor(v.Planechase, isKnower, viewerID, playingFor...),
 		// ADR 0231 §7: the face-up schemes are public.
 		Archenemy: filterArchenemyFor(v.Archenemy, isKnower),
 		// ADR 0222 §3: a pool is its owner's, and so is the choice of
@@ -13554,6 +13581,10 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseDestination = ""
 			out[i].DistinctNames = false
 			continue
+		}
+		// S9-13: what a scrying player may cast is theirs alone.
+		if c.Chooser != viewerID {
+			out[i].ScryCastable = nil
 		}
 		if c.Kind == string(game.PendingChoiceSearchLibrary) && c.Chooser != viewerID {
 			out[i].Options = nil
@@ -14276,6 +14307,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.ChosenOption = ""
 	out.ChosenNumber = 0
 	out.Notes = nil
+	out.StoredDice = nil
 	out.CommanderColor = ""
 	out.Intensity = nil
 	// ADR 0083: a token's printed text is public on a token the
@@ -14610,6 +14642,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		ChosenOption: c.ChosenOption,
 		ChosenNumber: c.ChosenNumber,
 		Notes:        append([]string(nil), c.Notes...),
+		StoredDice:   append([]int(nil), c.StoredDice...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
 		// S7-14: an attribute of the card, kept in every zone.
@@ -16500,6 +16533,7 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 	if face == nil {
 		face = []CardView{}
 	}
+	stampPlanarAbilities(g, face)
 	out := &PlanechaseView{
 		PlanarController: uuidStringOrEmpty(g.Planechase.Controller),
 		DeckCount:        len(g.PlanarDeckCards()),
@@ -16518,16 +16552,43 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 	return out
 }
 
+// stampPlanarAbilities files each face-up plane's CR 602 activation rows
+// (S9-02, CR 311.4 / CR 901.7) for its planar controller alone, on the
+// per-seat carrier a graveyard card's rows ride (#1055): the target sets
+// are narrowed by who is asking. CR 901.6 makes the planar controller
+// the only player who may activate them. Runs under the read lock
+// ViewOfGame already holds.
+func stampPlanarAbilities(g *game.Game, face []CardView) {
+	if g.Planechase == nil || g.Planechase.Controller == uuid.Nil || len(face) == 0 {
+		return
+	}
+	controller := g.Planechase.Controller
+	sources := g.FaceUpPlanarActivationSourcesForEffect(controller)
+	if len(sources) == 0 {
+		return
+	}
+	restricted := g.AnyActivationRestrictionsForEffect()
+	for i := range face {
+		for _, src := range sources {
+			if face[i].InstanceID != src.InstanceID.String() {
+				continue
+			}
+			face[i].stampZoneAbilitiesFor(controller, viewOfActivatedAbilities(g, src, controller, game.ZoneCommand, restricted))
+		}
+	}
+}
+
 // filterPlanechaseFor is the per-viewer copy. The face-up cards are
 // known to every seat (turnUpStartingPlaneLocked), so redaction leaves
 // them as they are; it runs anyway so a card a seat could not know
-// would never be shown to it.
-func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool) *PlanechaseView {
+// would never be shown to it. A plane's activation rows (S9-02) reach
+// only the planar controller, or the seat playing for them (ADR 0167 §9).
+func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewerID string, playingFor ...string) *PlanechaseView {
 	if v == nil {
 		return nil
 	}
 	out := *v
-	out.FaceUp = redactZone(ZoneView{Cards: v.FaceUp}, isKnower).Cards
+	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }
 

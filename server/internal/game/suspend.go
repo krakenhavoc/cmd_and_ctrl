@@ -101,6 +101,17 @@ const SuspendFreeCastLabel = "Suspend — cast it without paying its mana cost"
 // Caller must hold g.mu (write).
 func (g *Game) suspendLocked(p *Player, cardID uuid.UUID, sa SpecialAction) error {
 	n := sa.Counters
+	if sa.GrantedSuspend {
+		// S9-02, Talon Gates: exiled with its mana value in time
+		// counters, none for a card of mana value 0, and it gains
+		// suspend in exile if it has none (GainSuspendExileTail).
+		owner := p.ID
+		return g.routeAllKeyedLocked(zoneRoute{
+			Dst:   ZoneExile,
+			Actor: owner,
+			Cause: MoveCause{Kind: MoveCauseSpecialAction, Controller: owner},
+		}, []uuid.UUID{cardID}, KeyedTail{Ref: GainSuspendExileTail, Player: owner, N: n})
+	}
 	if sa.CountersFromX {
 		// #5537: "Suspend X": X time counters, X chosen and paid as the
 		// action was taken (CR 107.3d); the floor of 1 was checked then.
@@ -441,11 +452,16 @@ func CardHasSuspend(c Card) bool {
 // Caller must hold g.mu (write).
 func (g *Game) GainSuspendForEffect(player, cardID uuid.UUID, n int) error {
 	c := exiledCardByIDLocked(g, cardID)
-	if c == nil || n <= 0 {
+	if c == nil || n < 0 {
 		return nil
 	}
-	if err := g.AddCounterByForEffect(player, cardID, CounterTime, n); err != nil {
-		return err
+	// S9-02: Talon Gates exiles a card of mana value 0 with no time
+	// counters; it still gains suspend, and is not suspended (CR
+	// 702.62b).
+	if n > 0 {
+		if err := g.AddCounterByForEffect(player, cardID, CounterTime, n); err != nil {
+			return err
+		}
 	}
 	// Re-read: the counter placement may have rewritten the zone's slice.
 	c = exiledCardByIDLocked(g, cardID)

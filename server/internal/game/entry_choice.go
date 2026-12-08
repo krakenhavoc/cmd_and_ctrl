@@ -804,6 +804,9 @@ func (g *Game) runEntryHooksLocked(l entryLanding) {
 	}
 	g.fireETBHookLocked(l.entered, key)
 	if l.ev.stackItem != nil {
+		// S9-15: "enters with your choice of" a counter kind, a spell
+		// mark's choice, asked as it enters (spell_entry_choice_mark.go).
+		g.queueChosenEntryCountersLocked(l.entered, l.ev.stackItem)
 		g.queueAltCostEntryTriggerLocked(l.moved, l.ev.stackItem)
 		// #3156: a spell cast with its own flash when a sorcery
 		// couldn't have been is sacrificed at the next cleanup step.

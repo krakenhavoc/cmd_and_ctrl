@@ -2211,6 +2211,15 @@ type Event struct {
 	PaperPaid     string `json:"paperPaid,omitempty"`
 	PaperDeclared bool   `json:"paperDeclared,omitempty"`
 
+	// AdditionalCostPaid marks an EventCast whose caster paid an additional
+	// cost while casting it (CR 118.8, 601.2f; S9-14, Spare Changeling):
+	// the spell's own mandatory additional cost, an optional additional cost
+	// it or a permanent offered (kicker, buyback, gift, casualty, …),
+	// splice, conspire, a Spree or escalate mode cost, or the commander tax
+	// (CR 903.8 calls it an additional cost). See
+	// castPaidAdditionalCostLocked. Additive within the snapshot version.
+	AdditionalCostPaid bool `json:"additional_cost_paid,omitempty"`
+
 	// DiscardCause is why a discard happened, on EventDiscardCard: an
 	// effect's instruction, a cost, or the cleanup step's turn-based
 	// action (CR 701.9a, 601.2h, 514.1). Empty on every other kind.
