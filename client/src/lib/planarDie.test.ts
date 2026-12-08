@@ -42,7 +42,9 @@ describe("planarDieButton", () => {
 
   it("is absent when a plane was put face up outside Planechase (no planar die)", () => {
     const pc = { deck_count: 0, face_up: [], die_rolls: 0, die_cost: "", no_planar_die: true };
-    expect(planarDieButton(view({ planechase: pc, legal_moves: [] } as Partial<GameView>), ALICE)).toBeNull();
+    expect(
+      planarDieButton(view({ planechase: pc, legal_moves: [] } as Partial<GameView>), ALICE),
+    ).toBeNull();
   });
 
   it("sends the server's own move, with its cost", () => {
