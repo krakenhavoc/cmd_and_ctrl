@@ -6973,6 +6973,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 	for _, frame := range dropped {
 		g.finishDroppedReplacementLocked(playerID, frame)
 	}
+	// S10-20: a starting-player reveal the departed seat was asked
+	// (starting_player_reveal.go) no longer holds turn one.
+	g.releaseHeldFirstStepLocked()
 }
 
 // dropChoicesForPlayerLocked settles every PendingChoice owed by

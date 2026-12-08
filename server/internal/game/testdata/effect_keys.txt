@@ -3005,6 +3005,7 @@ confirm confirm/old-b898-natural-selection-shuffle
 confirm confirm/opening-hand-exile
 confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
+confirm confirm/opening-hand-starting-player
 confirm confirm/ophidian-draw
 confirm confirm/orcish-squatters-gain-control
 confirm confirm/ordinary-pony-flicker

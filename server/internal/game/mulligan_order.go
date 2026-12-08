@@ -261,7 +261,10 @@ func (g *Game) settleMulliganLocked() {
 	// card that lets them begin the game with it on the battlefield are
 	// asked, in turn order from the starting player (ADR 0133). The
 	// prompts hold the table the way any open choice does.
-	g.offerOpeningHandActionsLocked()
+	// S10-20: a "you become the starting player" reveal (Impatient
+	// Iguana) holds the first step until it is answered
+	// (starting_player_reveal.go).
+	holdFirstStep := g.offerOpeningHandActionsLocked()
 	// CR 901.5 (ADR 0216 §3): a Planechase table's starting plane is
 	// turned face up once the hands are kept. See planechase.go for why
 	// this comes as the opening-hand prompts are queued.
@@ -293,6 +296,9 @@ func (g *Game) settleMulliganLocked() {
 	// it finishes resolving now, just before the first turn's untap
 	// step. Its entry begins that step when it is done (restart.go).
 	if g.runRestartTailLocked() {
+		return
+	}
+	if holdFirstStep {
 		return
 	}
 	// First-step entry happens here, not at Start: the cursor has been
