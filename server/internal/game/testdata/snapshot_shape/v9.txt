@@ -1040,6 +1040,8 @@ battlefield.cards[].toughness	number:int
 battlefield.cards[].tributePaid	bool
 battlefield.cards[].turnOvers	number:int
 battlefield.cards[].typeLine	string
+battlefield.cards[].underneath	array
+battlefield.cards[].underneath[]	recursive(game.cardSnapshot)
 battlefield.cards[].unearthed	bool
 battlefield.cards[].unlocked	number:uint8
 battlefield.cards[].untappedAsTurnBeganSeq	number:int
@@ -2115,6 +2117,8 @@ delayedTriggers[].copiesSpell.card.toughness	number:int
 delayedTriggers[].copiesSpell.card.tributePaid	bool
 delayedTriggers[].copiesSpell.card.turnOvers	number:int
 delayedTriggers[].copiesSpell.card.typeLine	string
+delayedTriggers[].copiesSpell.card.underneath	array
+delayedTriggers[].copiesSpell.card.underneath[]	recursive(game.cardSnapshot)
 delayedTriggers[].copiesSpell.card.unearthed	bool
 delayedTriggers[].copiesSpell.card.unlocked	number:uint8
 delayedTriggers[].copiesSpell.card.untappedAsTurnBeganSeq	number:int
@@ -3612,6 +3616,8 @@ enteringTokens[].toughness	number:int
 enteringTokens[].tributePaid	bool
 enteringTokens[].turnOvers	number:int
 enteringTokens[].typeLine	string
+enteringTokens[].underneath	array
+enteringTokens[].underneath[]	recursive(game.cardSnapshot)
 enteringTokens[].unearthed	bool
 enteringTokens[].unlocked	number:uint8
 enteringTokens[].untappedAsTurnBeganSeq	number:int
@@ -4747,6 +4753,8 @@ exile.cards[].toughness	number:int
 exile.cards[].tributePaid	bool
 exile.cards[].turnOvers	number:int
 exile.cards[].typeLine	string
+exile.cards[].underneath	array
+exile.cards[].underneath[]	recursive(game.cardSnapshot)
 exile.cards[].unearthed	bool
 exile.cards[].unlocked	number:uint8
 exile.cards[].untappedAsTurnBeganSeq	number:int
@@ -14949,6 +14957,8 @@ frozenEntries[].event.keywordActionTail.armyToken.toughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.tributePaid	bool
 frozenEntries[].event.keywordActionTail.armyToken.turnOvers	number:int
 frozenEntries[].event.keywordActionTail.armyToken.typeLine	string
+frozenEntries[].event.keywordActionTail.armyToken.underneath	array
+frozenEntries[].event.keywordActionTail.armyToken.underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.keywordActionTail.armyToken.unearthed	bool
 frozenEntries[].event.keywordActionTail.armyToken.unlocked	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.untappedAsTurnBeganSeq	number:int
@@ -18422,6 +18432,8 @@ frozenEntries[].event.millTail.run.planned[].toughness	number:int
 frozenEntries[].event.millTail.run.planned[].tributePaid	bool
 frozenEntries[].event.millTail.run.planned[].turnOvers	number:int
 frozenEntries[].event.millTail.run.planned[].typeLine	string
+frozenEntries[].event.millTail.run.planned[].underneath	array
+frozenEntries[].event.millTail.run.planned[].underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.millTail.run.planned[].unearthed	bool
 frozenEntries[].event.millTail.run.planned[].unlocked	number:uint8
 frozenEntries[].event.millTail.run.planned[].untappedAsTurnBeganSeq	number:int
@@ -19427,6 +19439,8 @@ frozenEntries[].event.millTail.run.seen[].toughness	number:int
 frozenEntries[].event.millTail.run.seen[].tributePaid	bool
 frozenEntries[].event.millTail.run.seen[].turnOvers	number:int
 frozenEntries[].event.millTail.run.seen[].typeLine	string
+frozenEntries[].event.millTail.run.seen[].underneath	array
+frozenEntries[].event.millTail.run.seen[].underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.millTail.run.seen[].unearthed	bool
 frozenEntries[].event.millTail.run.seen[].unlocked	number:uint8
 frozenEntries[].event.millTail.run.seen[].untappedAsTurnBeganSeq	number:int
@@ -22911,6 +22925,8 @@ frozenEntries[].event.tokenGroups[].template.toughness	number:int
 frozenEntries[].event.tokenGroups[].template.tributePaid	bool
 frozenEntries[].event.tokenGroups[].template.turnOvers	number:int
 frozenEntries[].event.tokenGroups[].template.typeLine	string
+frozenEntries[].event.tokenGroups[].template.underneath	array
+frozenEntries[].event.tokenGroups[].template.underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.tokenGroups[].template.unearthed	bool
 frozenEntries[].event.tokenGroups[].template.unlocked	number:uint8
 frozenEntries[].event.tokenGroups[].template.untappedAsTurnBeganSeq	number:int
@@ -24744,6 +24760,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.toughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.tributePaid	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.turnOvers	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.typeLine	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.underneath	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.tokensAfterMove[].groups[].template.unearthed	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.unlocked	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.untappedAsTurnBeganSeq	number:int
@@ -25763,6 +25781,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].turnOvers	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].typeLine	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].underneath	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].unearthed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].unlocked	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].untappedAsTurnBeganSeq	number:int
@@ -26768,6 +26788,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].turnOvers	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].typeLine	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].underneath	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].unearthed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].unlocked	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].untappedAsTurnBeganSeq	number:int
@@ -31960,6 +31982,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].toughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].tributePaid	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].turnOvers	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].typeLine	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].underneath	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].underneath[]	recursive(game.cardSnapshot)
 frozenEntries[].event.zoneRoute.simultaneousExit[].unearthed	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].unlocked	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].untappedAsTurnBeganSeq	number:int
@@ -34357,6 +34381,8 @@ lastKnownStack[].card.toughness	number:int
 lastKnownStack[].card.tributePaid	bool
 lastKnownStack[].card.turnOvers	number:int
 lastKnownStack[].card.typeLine	string
+lastKnownStack[].card.underneath	array
+lastKnownStack[].card.underneath[]	recursive(game.cardSnapshot)
 lastKnownStack[].card.unearthed	bool
 lastKnownStack[].card.unlocked	number:uint8
 lastKnownStack[].card.untappedAsTurnBeganSeq	number:int
@@ -35904,6 +35930,8 @@ match.decks[].fixed[].toughness	number:int
 match.decks[].fixed[].tributePaid	bool
 match.decks[].fixed[].turnOvers	number:int
 match.decks[].fixed[].typeLine	string
+match.decks[].fixed[].underneath	array
+match.decks[].fixed[].underneath[]	recursive(game.cardSnapshot)
 match.decks[].fixed[].unearthed	bool
 match.decks[].fixed[].unlocked	number:uint8
 match.decks[].fixed[].untappedAsTurnBeganSeq	number:int
@@ -36907,6 +36935,8 @@ match.decks[].main[].toughness	number:int
 match.decks[].main[].tributePaid	bool
 match.decks[].main[].turnOvers	number:int
 match.decks[].main[].typeLine	string
+match.decks[].main[].underneath	array
+match.decks[].main[].underneath[]	recursive(game.cardSnapshot)
 match.decks[].main[].unearthed	bool
 match.decks[].main[].unlocked	number:uint8
 match.decks[].main[].untappedAsTurnBeganSeq	number:int
@@ -37913,6 +37943,8 @@ match.decks[].side[].toughness	number:int
 match.decks[].side[].tributePaid	bool
 match.decks[].side[].turnOvers	number:int
 match.decks[].side[].typeLine	string
+match.decks[].side[].underneath	array
+match.decks[].side[].underneath[]	recursive(game.cardSnapshot)
 match.decks[].side[].unearthed	bool
 match.decks[].side[].unlocked	number:uint8
 match.decks[].side[].untappedAsTurnBeganSeq	number:int
@@ -46981,6 +47013,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.toughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.tributePaid	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.turnOvers	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.typeLine	string
+movesAwaitingTokens[].keywordActionTail.armyToken.underneath	array
+movesAwaitingTokens[].keywordActionTail.armyToken.underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].keywordActionTail.armyToken.unearthed	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.unlocked	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.untappedAsTurnBeganSeq	number:int
@@ -50454,6 +50488,8 @@ movesAwaitingTokens[].millTail.run.planned[].toughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].tributePaid	bool
 movesAwaitingTokens[].millTail.run.planned[].turnOvers	number:int
 movesAwaitingTokens[].millTail.run.planned[].typeLine	string
+movesAwaitingTokens[].millTail.run.planned[].underneath	array
+movesAwaitingTokens[].millTail.run.planned[].underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].millTail.run.planned[].unearthed	bool
 movesAwaitingTokens[].millTail.run.planned[].unlocked	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].untappedAsTurnBeganSeq	number:int
@@ -51459,6 +51495,8 @@ movesAwaitingTokens[].millTail.run.seen[].toughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].tributePaid	bool
 movesAwaitingTokens[].millTail.run.seen[].turnOvers	number:int
 movesAwaitingTokens[].millTail.run.seen[].typeLine	string
+movesAwaitingTokens[].millTail.run.seen[].underneath	array
+movesAwaitingTokens[].millTail.run.seen[].underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].millTail.run.seen[].unearthed	bool
 movesAwaitingTokens[].millTail.run.seen[].unlocked	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].untappedAsTurnBeganSeq	number:int
@@ -54943,6 +54981,8 @@ movesAwaitingTokens[].tokenGroups[].template.toughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.tributePaid	bool
 movesAwaitingTokens[].tokenGroups[].template.turnOvers	number:int
 movesAwaitingTokens[].tokenGroups[].template.typeLine	string
+movesAwaitingTokens[].tokenGroups[].template.underneath	array
+movesAwaitingTokens[].tokenGroups[].template.underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].tokenGroups[].template.unearthed	bool
 movesAwaitingTokens[].tokenGroups[].template.unlocked	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.untappedAsTurnBeganSeq	number:int
@@ -56776,6 +56816,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.toughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tributePaid	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.turnOvers	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.typeLine	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.underneath	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.unearthed	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.unlocked	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.untappedAsTurnBeganSeq	number:int
@@ -57795,6 +57837,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tributePaid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].turnOvers	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].typeLine	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].underneath	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].unearthed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].unlocked	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].untappedAsTurnBeganSeq	number:int
@@ -58800,6 +58844,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tributePaid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].turnOvers	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].typeLine	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].underneath	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].unearthed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].unlocked	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].untappedAsTurnBeganSeq	number:int
@@ -63992,6 +64038,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tributePaid	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].turnOvers	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].typeLine	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].underneath	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].underneath[]	recursive(game.cardSnapshot)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].unearthed	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].unlocked	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].untappedAsTurnBeganSeq	number:int
@@ -66740,6 +66788,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.toughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.tributePaid	bool
 pendingChoices[].attackSplit.settled.chosen[].template.turnOvers	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.typeLine	string
+pendingChoices[].attackSplit.settled.chosen[].template.underneath	array
+pendingChoices[].attackSplit.settled.chosen[].template.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].attackSplit.settled.chosen[].template.unearthed	bool
 pendingChoices[].attackSplit.settled.chosen[].template.unlocked	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.untappedAsTurnBeganSeq	number:int
@@ -67765,6 +67815,8 @@ pendingChoices[].attackSplit.settled.groups[].template.toughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.tributePaid	bool
 pendingChoices[].attackSplit.settled.groups[].template.turnOvers	number:int
 pendingChoices[].attackSplit.settled.groups[].template.typeLine	string
+pendingChoices[].attackSplit.settled.groups[].template.underneath	array
+pendingChoices[].attackSplit.settled.groups[].template.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].attackSplit.settled.groups[].template.unearthed	bool
 pendingChoices[].attackSplit.settled.groups[].template.unlocked	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.untappedAsTurnBeganSeq	number:int
@@ -69578,6 +69630,8 @@ pendingChoices[].attackSplit.template.toughness	number:int
 pendingChoices[].attackSplit.template.tributePaid	bool
 pendingChoices[].attackSplit.template.turnOvers	number:int
 pendingChoices[].attackSplit.template.typeLine	string
+pendingChoices[].attackSplit.template.underneath	array
+pendingChoices[].attackSplit.template.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].attackSplit.template.unearthed	bool
 pendingChoices[].attackSplit.template.unlocked	number:uint8
 pendingChoices[].attackSplit.template.untappedAsTurnBeganSeq	number:int
@@ -71042,6 +71096,8 @@ pendingChoices[].copyWalk.src.toughness	number:int
 pendingChoices[].copyWalk.src.tributePaid	bool
 pendingChoices[].copyWalk.src.turnOvers	number:int
 pendingChoices[].copyWalk.src.typeLine	string
+pendingChoices[].copyWalk.src.underneath	array
+pendingChoices[].copyWalk.src.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].copyWalk.src.unearthed	bool
 pendingChoices[].copyWalk.src.unlocked	number:uint8
 pendingChoices[].copyWalk.src.untappedAsTurnBeganSeq	number:int
@@ -86975,6 +87031,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.toughness	n
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tributePaid	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.turnOvers	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.typeLine	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.underneath	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.unearthed	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.unlocked	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.untappedAsTurnBeganSeq	number:int
@@ -90448,6 +90506,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].toughness	number
 pendingChoices[].replacementResume.event.millTail.run.planned[].tributePaid	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].turnOvers	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].typeLine	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].underneath	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.millTail.run.planned[].unearthed	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].unlocked	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].untappedAsTurnBeganSeq	number:int
@@ -91453,6 +91513,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].toughness	number:in
 pendingChoices[].replacementResume.event.millTail.run.seen[].tributePaid	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].turnOvers	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].typeLine	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].underneath	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.millTail.run.seen[].unearthed	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].unlocked	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].untappedAsTurnBeganSeq	number:int
@@ -94937,6 +94999,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.toughness	number
 pendingChoices[].replacementResume.event.tokenGroups[].template.tributePaid	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.turnOvers	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.typeLine	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.underneath	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.tokenGroups[].template.unearthed	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.unlocked	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.untappedAsTurnBeganSeq	number:int
@@ -96770,6 +96834,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tou
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tributePaid	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.turnOvers	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.typeLine	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.underneath	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.unearthed	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.unlocked	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.untappedAsTurnBeganSeq	number:int
@@ -97789,6 +97855,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].toug
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].turnOvers	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].typeLine	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].underneath	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].unearthed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].unlocked	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].untappedAsTurnBeganSeq	number:int
@@ -98794,6 +98862,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].toughne
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].turnOvers	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].typeLine	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].underneath	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].unearthed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].unlocked	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].untappedAsTurnBeganSeq	number:int
@@ -103986,6 +104056,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].toughness	
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tributePaid	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].turnOvers	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].typeLine	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].underneath	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].unearthed	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].unlocked	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].untappedAsTurnBeganSeq	number:int
@@ -107536,6 +107608,8 @@ pendingChoices[].targetWalk.frame.source.toughness	number:int
 pendingChoices[].targetWalk.frame.source.tributePaid	bool
 pendingChoices[].targetWalk.frame.source.turnOvers	number:int
 pendingChoices[].targetWalk.frame.source.typeLine	string
+pendingChoices[].targetWalk.frame.source.underneath	array
+pendingChoices[].targetWalk.frame.source.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].targetWalk.frame.source.unearthed	bool
 pendingChoices[].targetWalk.frame.source.unlocked	number:uint8
 pendingChoices[].targetWalk.frame.source.untappedAsTurnBeganSeq	number:int
@@ -109152,6 +109226,8 @@ pendingChoices[].triggerFrame.source.toughness	number:int
 pendingChoices[].triggerFrame.source.tributePaid	bool
 pendingChoices[].triggerFrame.source.turnOvers	number:int
 pendingChoices[].triggerFrame.source.typeLine	string
+pendingChoices[].triggerFrame.source.underneath	array
+pendingChoices[].triggerFrame.source.underneath[]	recursive(game.cardSnapshot)
 pendingChoices[].triggerFrame.source.unearthed	bool
 pendingChoices[].triggerFrame.source.unlocked	number:uint8
 pendingChoices[].triggerFrame.source.untappedAsTurnBeganSeq	number:int
@@ -111063,6 +111139,8 @@ phasedOut.cards[].toughness	number:int
 phasedOut.cards[].tributePaid	bool
 phasedOut.cards[].turnOvers	number:int
 phasedOut.cards[].typeLine	string
+phasedOut.cards[].underneath	array
+phasedOut.cards[].underneath[]	recursive(game.cardSnapshot)
 phasedOut.cards[].unearthed	bool
 phasedOut.cards[].unlocked	number:uint8
 phasedOut.cards[].untappedAsTurnBeganSeq	number:int
@@ -112074,6 +112152,8 @@ planechase.deck.cards[].toughness	number:int
 planechase.deck.cards[].tributePaid	bool
 planechase.deck.cards[].turnOvers	number:int
 planechase.deck.cards[].typeLine	string
+planechase.deck.cards[].underneath	array
+planechase.deck.cards[].underneath[]	recursive(game.cardSnapshot)
 planechase.deck.cards[].unearthed	bool
 planechase.deck.cards[].unlocked	number:uint8
 planechase.deck.cards[].untappedAsTurnBeganSeq	number:int
@@ -113082,6 +113162,8 @@ planechase.faceUp.cards[].toughness	number:int
 planechase.faceUp.cards[].tributePaid	bool
 planechase.faceUp.cards[].turnOvers	number:int
 planechase.faceUp.cards[].typeLine	string
+planechase.faceUp.cards[].underneath	array
+planechase.faceUp.cards[].underneath[]	recursive(game.cardSnapshot)
 planechase.faceUp.cards[].unearthed	bool
 planechase.faceUp.cards[].unlocked	number:uint8
 planechase.faceUp.cards[].untappedAsTurnBeganSeq	number:int
@@ -114359,6 +114441,8 @@ resolving.card.toughness	number:int
 resolving.card.tributePaid	bool
 resolving.card.turnOvers	number:int
 resolving.card.typeLine	string
+resolving.card.underneath	array
+resolving.card.underneath[]	recursive(game.cardSnapshot)
 resolving.card.unearthed	bool
 resolving.card.unlocked	number:uint8
 resolving.card.untappedAsTurnBeganSeq	number:int
@@ -116126,6 +116210,8 @@ seats[].attractionDeck.cards[].toughness	number:int
 seats[].attractionDeck.cards[].tributePaid	bool
 seats[].attractionDeck.cards[].turnOvers	number:int
 seats[].attractionDeck.cards[].typeLine	string
+seats[].attractionDeck.cards[].underneath	array
+seats[].attractionDeck.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].attractionDeck.cards[].unearthed	bool
 seats[].attractionDeck.cards[].unlocked	number:uint8
 seats[].attractionDeck.cards[].untappedAsTurnBeganSeq	number:int
@@ -117350,6 +117436,8 @@ seats[].command.cards[].toughness	number:int
 seats[].command.cards[].tributePaid	bool
 seats[].command.cards[].turnOvers	number:int
 seats[].command.cards[].typeLine	string
+seats[].command.cards[].underneath	array
+seats[].command.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].command.cards[].unearthed	bool
 seats[].command.cards[].unlocked	number:uint8
 seats[].command.cards[].untappedAsTurnBeganSeq	number:int
@@ -118360,6 +118448,8 @@ seats[].companion.cards[].toughness	number:int
 seats[].companion.cards[].tributePaid	bool
 seats[].companion.cards[].turnOvers	number:int
 seats[].companion.cards[].typeLine	string
+seats[].companion.cards[].underneath	array
+seats[].companion.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].companion.cards[].unearthed	bool
 seats[].companion.cards[].unlocked	number:uint8
 seats[].companion.cards[].untappedAsTurnBeganSeq	number:int
@@ -119368,6 +119458,8 @@ seats[].contraptionDeck.cards[].toughness	number:int
 seats[].contraptionDeck.cards[].tributePaid	bool
 seats[].contraptionDeck.cards[].turnOvers	number:int
 seats[].contraptionDeck.cards[].typeLine	string
+seats[].contraptionDeck.cards[].underneath	array
+seats[].contraptionDeck.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].contraptionDeck.cards[].unearthed	bool
 seats[].contraptionDeck.cards[].unlocked	number:uint8
 seats[].contraptionDeck.cards[].untappedAsTurnBeganSeq	number:int
@@ -120379,6 +120471,8 @@ seats[].departedPermanents[].source.toughness	number:int
 seats[].departedPermanents[].source.tributePaid	bool
 seats[].departedPermanents[].source.turnOvers	number:int
 seats[].departedPermanents[].source.typeLine	string
+seats[].departedPermanents[].source.underneath	array
+seats[].departedPermanents[].source.underneath[]	recursive(game.cardSnapshot)
 seats[].departedPermanents[].source.unearthed	bool
 seats[].departedPermanents[].source.unlocked	number:uint8
 seats[].departedPermanents[].source.untappedAsTurnBeganSeq	number:int
@@ -121413,6 +121507,8 @@ seats[].emblems.cards[].toughness	number:int
 seats[].emblems.cards[].tributePaid	bool
 seats[].emblems.cards[].turnOvers	number:int
 seats[].emblems.cards[].typeLine	string
+seats[].emblems.cards[].underneath	array
+seats[].emblems.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].emblems.cards[].unearthed	bool
 seats[].emblems.cards[].unlocked	number:uint8
 seats[].emblems.cards[].untappedAsTurnBeganSeq	number:int
@@ -122521,6 +122617,8 @@ seats[].graveyard.cards[].toughness	number:int
 seats[].graveyard.cards[].tributePaid	bool
 seats[].graveyard.cards[].turnOvers	number:int
 seats[].graveyard.cards[].typeLine	string
+seats[].graveyard.cards[].underneath	array
+seats[].graveyard.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].graveyard.cards[].unearthed	bool
 seats[].graveyard.cards[].unlocked	number:uint8
 seats[].graveyard.cards[].untappedAsTurnBeganSeq	number:int
@@ -123527,6 +123625,8 @@ seats[].hand.cards[].toughness	number:int
 seats[].hand.cards[].tributePaid	bool
 seats[].hand.cards[].turnOvers	number:int
 seats[].hand.cards[].typeLine	string
+seats[].hand.cards[].underneath	array
+seats[].hand.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].hand.cards[].unearthed	bool
 seats[].hand.cards[].unlocked	number:uint8
 seats[].hand.cards[].untappedAsTurnBeganSeq	number:int
@@ -124538,6 +124638,8 @@ seats[].junkyard.cards[].toughness	number:int
 seats[].junkyard.cards[].tributePaid	bool
 seats[].junkyard.cards[].turnOvers	number:int
 seats[].junkyard.cards[].typeLine	string
+seats[].junkyard.cards[].underneath	array
+seats[].junkyard.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].junkyard.cards[].unearthed	bool
 seats[].junkyard.cards[].unlocked	number:uint8
 seats[].junkyard.cards[].untappedAsTurnBeganSeq	number:int
@@ -125579,6 +125681,8 @@ seats[].library.cards[].toughness	number:int
 seats[].library.cards[].tributePaid	bool
 seats[].library.cards[].turnOvers	number:int
 seats[].library.cards[].typeLine	string
+seats[].library.cards[].underneath	array
+seats[].library.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].library.cards[].unearthed	bool
 seats[].library.cards[].unlocked	number:uint8
 seats[].library.cards[].untappedAsTurnBeganSeq	number:int
@@ -126639,6 +126743,8 @@ seats[].schemeDeck.cards[].toughness	number:int
 seats[].schemeDeck.cards[].tributePaid	bool
 seats[].schemeDeck.cards[].turnOvers	number:int
 seats[].schemeDeck.cards[].typeLine	string
+seats[].schemeDeck.cards[].underneath	array
+seats[].schemeDeck.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].schemeDeck.cards[].unearthed	bool
 seats[].schemeDeck.cards[].unlocked	number:uint8
 seats[].schemeDeck.cards[].untappedAsTurnBeganSeq	number:int
@@ -127647,6 +127753,8 @@ seats[].scrapheap.cards[].toughness	number:int
 seats[].scrapheap.cards[].tributePaid	bool
 seats[].scrapheap.cards[].turnOvers	number:int
 seats[].scrapheap.cards[].typeLine	string
+seats[].scrapheap.cards[].underneath	array
+seats[].scrapheap.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].scrapheap.cards[].unearthed	bool
 seats[].scrapheap.cards[].unlocked	number:uint8
 seats[].scrapheap.cards[].untappedAsTurnBeganSeq	number:int
@@ -128654,6 +128762,8 @@ seats[].sideboard.cards[].toughness	number:int
 seats[].sideboard.cards[].tributePaid	bool
 seats[].sideboard.cards[].turnOvers	number:int
 seats[].sideboard.cards[].typeLine	string
+seats[].sideboard.cards[].underneath	array
+seats[].sideboard.cards[].underneath[]	recursive(game.cardSnapshot)
 seats[].sideboard.cards[].unearthed	bool
 seats[].sideboard.cards[].unlocked	number:uint8
 seats[].sideboard.cards[].untappedAsTurnBeganSeq	number:int
@@ -130142,6 +130252,8 @@ stack.cards[].toughness	number:int
 stack.cards[].tributePaid	bool
 stack.cards[].turnOvers	number:int
 stack.cards[].typeLine	string
+stack.cards[].underneath	array
+stack.cards[].underneath[]	recursive(game.cardSnapshot)
 stack.cards[].unearthed	bool
 stack.cards[].unlocked	number:uint8
 stack.cards[].untappedAsTurnBeganSeq	number:int

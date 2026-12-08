@@ -820,6 +820,14 @@ func deepenCard(out *Card) {
 			deepenCard(&out.MergedFrom[i])
 		}
 	}
+	// S10-12 (ADR 0235): the cards underneath, the same shape.
+	if from := out.Underneath; len(from) > 0 {
+		out.Underneath = make([]Card, len(from))
+		copy(out.Underneath, from)
+		for i := range out.Underneath {
+			deepenCard(&out.Underneath[i])
+		}
+	}
 	// S13.5 knowledge set: a value copy would alias the live map, so
 	// reveals after the snapshot would leak into it and undo couldn't
 	// roll knowledge back.

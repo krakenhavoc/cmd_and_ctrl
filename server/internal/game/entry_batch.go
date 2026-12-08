@@ -215,6 +215,10 @@ func (g *Game) startPreparedEntryBatchLocked(cards []BatchEntry, b *entryBatch) 
 		seen[e.CardID] = true
 		switch e.From {
 		case ZoneHand, ZoneLibrary, ZoneGraveyard, ZoneExile, ZoneCommand:
+		case ZoneOutside:
+			// S10-12 (ADR 0235): a card underneath a permanent entering
+			// from outside the game, through Game.outsideEntering's
+			// window (underneath.go); no other card there is found.
 		default:
 			return refuse(ErrInvalidParam)
 		}
