@@ -123,3 +123,23 @@ func TestTokenPartsResolveToPrintedTokens(t *testing.T) {
 		t.Errorf("the Soldier printing's facts: %v %+v", ok, pf)
 	}
 }
+
+// A double-faced token printing whose faces do not transform is two printed
+// tokens (a pair of Roles); one that transforms is one token, read by its
+// front (the Incubator).
+func TestPrintedTokensOfDoubleFacedPrintings(t *testing.T) {
+	roles := cards.Card{ID: uuid.New(), Name: "Wicked // Cursed", Layout: "double_faced_token", CardFaces: []cards.CardFace{
+		{Name: "Wicked", TypeLine: "Token Enchantment — Aura Role", OracleText: "Enchant creature\nEnchanted creature gets +1/+1."},
+		{Name: "Cursed", TypeLine: "Token Enchantment — Aura Role", OracleText: "Enchant creature\nEnchanted creature has base power and toughness 1/1."},
+	}}
+	if got := printedTokensOf(roles); len(got) != 2 || got[0].Name != "Wicked" || got[1].Name != "Cursed" || got[0].Transforms {
+		t.Errorf("roles read as %+v", got)
+	}
+	incubator := cards.Card{ID: uuid.New(), Name: "Incubator // Phyrexian", Layout: "double_faced_token", CardFaces: []cards.CardFace{
+		{Name: "Incubator", TypeLine: "Token Artifact — Incubator", OracleText: "{2}: Transform this artifact."},
+		{Name: "Phyrexian", TypeLine: "Token Artifact Creature — Phyrexian", Power: "0", Toughness: "0"},
+	}}
+	if got := printedTokensOf(incubator); len(got) != 1 || got[0].Name != "Incubator" || !got[0].Transforms {
+		t.Errorf("incubator read as %+v", got)
+	}
+}
