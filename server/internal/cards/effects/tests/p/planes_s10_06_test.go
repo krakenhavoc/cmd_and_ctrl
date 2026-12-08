@@ -16,6 +16,7 @@ import (
 var (
 	s1006EventHorizon = effectstest.PlaneFixture{Oracle: "41babf95-a5f8-42a8-92f5-df2032b1ba2a", Name: "Event Horizon", TypeLine: "Plane — Blind Eternities"}
 	s1006Circus       = effectstest.PlaneFixture{Oracle: "fb061505-a3d6-45a4-a9ba-2adb1883c77d", Name: "Circus of the Sun", TypeLine: "Plane — Las Vegas"}
+	s1006Preston      = effectstest.PlaneFixture{Oracle: "804c913e-7dcd-4e83-a8d2-47b26e796c2e", Name: "Preston's Stage", TypeLine: "Plane — Las Vegas"}
 )
 
 const s1006AncientTombOracle = "23467047-6dba-4498-b783-1ebc4f74b8c2"
@@ -47,7 +48,7 @@ func requirePlaneRegisteredReading(t *testing.T, planes ...effectstest.PlaneFixt
 }
 
 func TestS1006ReadingPlanesAreRegistered(t *testing.T) {
-	requirePlaneRegisteredReading(t, s1006EventHorizon, s1006Circus)
+	requirePlaneRegisteredReading(t, s1006EventHorizon, s1006Circus, s1006Preston)
 }
 
 // Event Horizon: a nonbasic land is named Wastes, has no land types and
@@ -250,5 +251,80 @@ func TestS1006CircusOfTheSunChaosMakesAPerformer(t *testing.T) {
 	c := effectstest.EffectiveCardForTest(t, g, bear)
 	if c.Counters[game.CounterFlying] != 1 || !game.HasKeyword(&c, "flying") || !c.HasSubtype("Performer") || !c.HasSubtype("Bear") {
 		t.Errorf("Bear after chaos: counters %v, flying %v, Performer %v, Bear %v", c.Counters, game.HasKeyword(&c, "flying"), c.HasSubtype("Performer"), c.HasSubtype("Bear"))
+	}
+}
+
+func s1006Tokens(g *game.Game, controller uuid.UUID, name string) []uuid.UUID {
+	var out []uuid.UUID
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == controller && c.IsToken() && c.Name == name {
+			out = append(out, c.InstanceID)
+		}
+	}
+	return out
+}
+
+// Preston's Stage: an instant is a magic trick and its caster gets a Hat; a
+// creature cast normally is not. After chaos, a creature cast from hand
+// with the plane's flash is one (the Q23 reading). The Hat makes a Rabbit.
+func TestS1006PrestonsStageMagicTricksMakeHats(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Preston)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	s1006Walk(t, g, s1006Preston)
+
+	effectstest.CastFor(t, g, me, "Trick", "Instant", "", game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(s1006Tokens(g, me.ID, "Hat")); n != 1 {
+		t.Fatalf("%d Hats after casting an instant, want 1", n)
+	}
+
+	effectstest.CastFor(t, g, me, "Bear", "Creature — Bear", "", game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(s1006Tokens(g, me.ID, "Hat")); n != 1 {
+		t.Fatalf("%d Hats after an ordinary creature spell, want still 1", n)
+	}
+
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	var live bool
+	g.WithWriteLock(func() { live = g.PlayerHasLiveStaticForEffect(me.ID, "Preston's Stage — creature cards in your hand have flash until your next turn") })
+	if !live {
+		t.Fatalf("no flash grant after chaos: %+v", me.Statics)
+	}
+	effectstest.CastFor(t, g, me, "Bear", "Creature — Bear", "", game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	hats := s1006Tokens(g, me.ID, "Hat")
+	if len(hats) != 2 {
+		t.Fatalf("%d Hats after a creature cast with the granted flash, want 2", len(hats))
+	}
+
+	effectstest.FillPool(me, 1)
+	effectstest.B16Activate(t, g, me.ID, hats[0], 0, game.ActivateAbilityParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(s1006Tokens(g, me.ID, "Rabbit")); n != 1 || g.Battlefield.Contains(hats[0]) {
+		t.Errorf("%d Rabbits after sacrificing a Hat (Hat still here: %v), want 1", n, g.Battlefield.Contains(hats[0]))
+	}
+}
+
+// The trick's performer gets the Hat: an opponent who turns a face-down
+// creature face up creates it, not the planar controller.
+func TestS1006PrestonsStageTurningFaceUpIsATrickForWhoeverDoesIt(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Preston)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006Preston)
+	morph := effectstest.B12Creature(g, opp.ID, "Morph", "Creature", 2, 2)
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventTurnedFaceUp, Actor: opp.ID, CardID: morph, Source: morph})
+	})
+	g.RunStateChecksForTest()
+	effectstest.PassPriorityAroundTable(t, g)
+	if len(s1006Tokens(g, opp.ID, "Hat")) != 1 || len(s1006Tokens(g, me.ID, "Hat")) != 0 {
+		t.Errorf("the opponent who turned a creature face up should get the Hat")
 	}
 }
