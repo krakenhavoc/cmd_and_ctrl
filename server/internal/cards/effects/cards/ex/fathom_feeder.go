@@ -15,7 +15,7 @@ import (
 //	 {3}{U}{B}: Draw a card. Each opponent exiles the top card of their
 //	 library."
 //
-// Ingest is OldB305Ingest. The activated ability draws, then each opponent
+// Ingest is the engine keyword (game/ingest.go); OldB305Ingest is its retired row. The activated ability draws, then each opponent
 // exiles the top card of their own library (a library with none exiles none).
 //
 // No simplification.
@@ -25,7 +25,7 @@ func init() {
 		OracleID:        "0767fb65-a621-494b-97a4-f23a4c8b4bec",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid, "deathtouch"},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest, "deathtouch"},
 		Triggered:       []game.TriggeredAbility{effects.OldB305Ingest(name)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}{B}: Draw a card. Each opponent exiles the top card of their library.",
