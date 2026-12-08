@@ -7140,6 +7140,10 @@ export interface WallTimerView {
   // True while it counts down: false once it has run out, and while the
   // table clock is held (a seat disconnected, the table paused).
   running?: boolean;
+  // S9-09: a timed prompt's timer names the PendingChoiceView.id it
+  // bounds ("you have ten seconds to search your library"); absent for a
+  // card's own timer.
+  prompt_id?: string;
 }
 
 // S82 seam S8-13: one plane affiliation of a player.

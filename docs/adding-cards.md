@@ -1472,6 +1472,12 @@ source, length)`; "if you don't have a timer running" is
   counts down.
 - **"Can't create <subtype> tokens"** for a duration is
   `g.CantCreateTokensOfSubtypeForEffect` (`ModPlayerCantCreateTokensOfSubtype`).
+- **A timed prompt** (S9-09): "you have ten seconds to search your library" is
+  `SearchLibrarySpec.TimeLimit`. The prompt is bounded by a timer on the table
+  clock (`WallTimer.Prompt`, `game/timed_prompt.go`), shown on the seat and in
+  the chooser's sheet. When it runs out the search ends having found nothing
+  (CR 701.23b), the library is still shuffled and `ThenTail` runs with no card;
+  a pick the server receives after time is up counts as the same.
 
 ### What a card's art shows (S7-31, #6479)
 
@@ -1608,6 +1614,15 @@ answered by the tag's list alone; a question with an "otherwise", or one that
 can reach a token, an art sticker or a player, still needs every artwork it
 can reach to be known. To add a slug, add it to `vocabulary` and give each
 listed illustration its tag from the same lists.
+S9-08 (#6479, GAP9 plan) made every basic land artwork known: each
+illustration in the lead's `s82/data/basic_land_illustrations.json` (every
+basic land printing in the 2026-12-07 bulk file) is listed, and one in no
+slug's list shows none of them (Selfie Preservation's "otherwise").
+`TestEveryBasicLandArtworkIsKnown` checks a basic land printing a dump
+refresh brings. The file is still made the same way: illustrations = the
+union of every slug list and the basic land list, each with the vocabulary
+slugs whose lists hold it. Scavenger Hunt's items are `effects.ScavengerItem`
+(any of several all-of slug sets); its ten seconds are S9-09's timed prompt.
 
 ### Choose an artist, choose a word (S8-35, #6479)
 

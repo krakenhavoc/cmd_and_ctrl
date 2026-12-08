@@ -94,6 +94,11 @@ type WallTimer struct {
 	// the card was public, so a later move to a hidden zone leaks
 	// nothing.
 	SourceName string
+	// Prompt is the pending choice this timer bounds (S9-09, a timed
+	// prompt: "you have ten seconds to ..."), uuid.Nil for a card's own
+	// timer. When it runs out the prompt is answered as time running out
+	// (timed_prompt.go), and it goes when the prompt does.
+	Prompt uuid.UUID
 }
 
 // wallTimerSnapshot is a WallTimer on disk: its running time so far in
@@ -110,6 +115,9 @@ type wallTimerSnapshot struct {
 	// SourceName is WallTimer.SourceName (S8-20). Absent from every
 	// earlier file, which shows the timer unnamed.
 	SourceName string `json:"sourceName,omitempty"`
+	// Prompt is WallTimer.Prompt (S9-09). Absent from every earlier file
+	// and from a card's own timer.
+	Prompt uuid.UUID `json:"prompt,omitempty"`
 }
 
 // SetWallClockHeld holds (true) or releases (false) the table clock. The
@@ -243,7 +251,7 @@ func snapshotWallTimers(c wallClock, in []WallTimer, now time.Time) []wallTimerS
 		if ran < 0 {
 			ran = 0
 		}
-		out[i] = wallTimerSnapshot{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, RanMS: ran, Fired: t.Fired, SourceName: t.SourceName}
+		out[i] = wallTimerSnapshot{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, RanMS: ran, Fired: t.Fired, SourceName: t.SourceName, Prompt: t.Prompt}
 	}
 	return out
 }
@@ -257,7 +265,7 @@ func restoreWallTimers(c wallClock, in []wallTimerSnapshot, now time.Time) []Wal
 	at := c.elapsedMS(now)
 	out := make([]WallTimer, len(in))
 	for i, t := range in {
-		out[i] = WallTimer{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, StartMS: at - t.RanMS, Fired: t.Fired, SourceName: t.SourceName}
+		out[i] = WallTimer{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, StartMS: at - t.RanMS, Fired: t.Fired, SourceName: t.SourceName, Prompt: t.Prompt}
 	}
 	return out
 }
