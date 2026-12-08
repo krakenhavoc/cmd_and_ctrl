@@ -40,6 +40,9 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
+  - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
+  - [Tokens defined by a card's own text II (S9-01, #6479)](#tokens-defined-by-a-cards-own-text-ii-s9-01-6479)
+  - [Player resources and designations II (S9-06, #6479)](#player-resources-and-designations-ii-s9-06-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
@@ -1490,6 +1493,91 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Tokens defined only by a card's own text (S8-36, #6479)
+
+Owner answer Q18 (a) (GAP8 plan): a token no printed token card stands behind
+is allowed when the card that makes it describes it in full in its own text
+(Jalira's Show's "1/1 red Performer creature token with flying", Gunk Slug's
+reminder-text Gunk, Item Crate's four). A token the text only *names*
+(Wurmcoil Broodmother's "Wurmcoil Engine token", Fleem) stays out.
+
+- **The exemption is data**: `effects.SelfDefinedTokens` maps the token (a
+  `TokenTable` key, or a token's or token card's name) to the oracle ID of the
+  card whose text defines it. `TestRealDumpEveryTokenTemplateMatchesAPrintedToken`
+  skips exactly these keys, and `TestSelfDefinedTokensAreDefinedByTheirCard`
+  (cards/coverage) checks each one's defining card is in the dump and its
+  Oracle text names the token. Never add such a row to `knownUnmatchedTokens`.
+- **A plain token**: add the row to `tokens_table.go` and take it with
+  `effects.SelfDefinedTokenRow(key, oracle)` in the card's `init`.
+- **A token with abilities**: `effects.RegisterSelfDefinedToken(oracle,
+  TokenTemplate{...})` files its abilities under `game.TokenKey(slug)` and
+  returns the template (Item Crate). `effects.ManaShapes` converts a
+  `ManaAbility` so its riders survive.
+- **A token card** (a card off the battlefield, a token on it):
+  `effects.RegisterSelfDefinedTokenCard(oracle, TokenTemplate{...})` files it as
+  a conjurable record with its abilities under its token key, so
+  `CreateTokenCards` and `ConjureSpec{TokenCard: true}` build it like a printed
+  one. Gunk is `effects.DefineGunk(oracle)`; `effects.ShuffleGunkInto` shuffles N
+  into a player's library.
+
+Not built on this seam: Circus of the Sun, whose "one or more creatures ...
+return it to your hand" has no single referent for "it". (A vanguard's "you
+begin the game with" token came with S9-01, below.)
+
+### Tokens defined by a card's own text II (S9-01, #6479)
+
+S9-01 extends S8-36 with the pieces its cards needed. Each is data or a
+plain function; nothing adds a route from `Game` to a func.
+
+- **Choices made as the token is created** (The Tokenator): the colours
+  (`ChooseColorsTail`), the creature type (`ChooseCreatureTypeTail`) and a
+  number (`ChooseNumber`) are chained registered tails carrying what was
+  chosen before them (`KeyedTail.Words`, `Nums`); the token is a
+  `RuleDefinedToken` built from the answers.
+- **A token a vanguard begins the game with** (Elvish Champion Avatar):
+  `game.ConspiracyPregame.BeginWithTokens` on the vanguard's `Spec.Pregame`.
+  The engine creates each template under the owner's control as the
+  mulligan window closes on a Vanguard table, before `EventBeginGame`, with
+  no stack, and clears its summoning-sick marker (CR 302.6).
+- **"If ~ was ninjutsu'd"** (Monet, Sensei of the Sewers):
+  `game.EnteredByNinjutsu(ev)` reads the ETB's stamped cause ability (#3933)
+  and reports whether it was a ninjutsu ability.
+- **"Spend this mana only to cast your second spell in a turn"** (Second
+  City): `game.ManaRestrictSecondSpellThisTurn`, read off
+  `ManaSpendContext.SpellNumber`, which `Game.WithSpellNumberForEffect`
+  stamps at the cast payment sites and the legal-move probe. A context
+  nobody stamped (an assist helper's payment) is refused.
+- **Self-defined rows and templates added**: Dungeon Master's party and
+  Skeleton, Svega's all-colour Attendee, Monet's Turtles with training,
+  Phantasmal Angel, Covert Sunglasses, the two Elvish Impersonators tokens,
+  the Elf of Elvish Champion Avatar and Deep Dish Pizza.
+
+### Player resources and designations II (S9-06, #6479)
+
+- **A player counter with no rule of its own** (acorn counters, ❖, @) is
+  just a key in `Player.Counters`; the seat shows it with the other player
+  counters. Give it with `effects.GetPlayerCounters{Kind, N}` (footprinted,
+  `game.FootprintPlayerCounter`), spend it as a cost with
+  `effects.SpendPlayerCounters(kind, n)` ("❖ ❖ —"), or as "Pay X {A}" with
+  `effects.PayXPlayerCounters(kind)`: `game.PlayerCounterCost.X`, counted by
+  `AbilityCost.DemandsX` and bounded by what the activator has
+  (`game.PlayerCounterXCeiling`) in the engine and the legal enumerator.
+  `effects.Plus` keeps the player-counter component. Kinds:
+  `effects.CounterAcorn`, `CounterMerch` (❖), `CounterAt` (@).
+- **A resource spent at will on a plane** (The Merch Booth) is the plane's
+  activated abilities (S9-02) with a `SpendPlayerCounters` cost.
+- **A resource spent by every player in turn** (Your Turn at the Merch
+  Booth) is a keyed option pick per answer, carrying the players still to
+  ask, so the table stays a restore point.
+- **The head chef** (`game/head_chef.go`): `Game.HeadChef`, the monarch's
+  two inherent triggers with a Food token for the draw and the monarch's
+  leave-the-game rule, riding the monarch's listener. `effects.
+  BecomeHeadChef` (footprinted); `Game.IsHeadChefForEffect`. On the wire:
+  `PlayerView.head_chef` and the log kind `head_chef`; the seat draws a
+  read-only marker (`L.headChef`).
+
+Not built on this seam: The Snapstone Wielder (see the S9-06 commit).
 
 ### Outside the game II (S8-11, #6479)
 

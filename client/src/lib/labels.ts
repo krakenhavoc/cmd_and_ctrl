@@ -284,6 +284,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "what a seat noted during the draft its deck came from (CR 905.2b, #6102) in its marker column, the notes on hover; drawn only for a drafted deck that noted something",
   }),
+  headChef: label({
+    name: "head chef",
+    kind: "aria",
+    role: "status",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the head chef (S82 seam S9-06, Ms. Bumbleflower: like the monarch, with a Food for the draw) in a seat's marker column, drawn only on the seat that has it; read-only, the engine is its only writer",
+  }),
   coolness: label({
     name: "coolness",
     kind: "aria",

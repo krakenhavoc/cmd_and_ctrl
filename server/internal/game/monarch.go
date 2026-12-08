@@ -65,6 +65,9 @@ func (monarchTriggers) OnEvent(g *Game, ev Event) {
 	case EventPlayerEliminated:
 		g.monarchLeftTheGameLocked()
 	}
+	// S9-06: the head chef's triggers and leave-the-game rule ride here
+	// too (head_chef.go), after the monarch's.
+	g.headChefOnEventLocked(ev)
 }
 
 // monarchCombatDamageTriggerLocked is CR 725.2's second ability:

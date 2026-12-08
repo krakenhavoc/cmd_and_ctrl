@@ -63,6 +63,10 @@ const (
 	FootprintSurveil FootprintKind = "surveil"
 	// FootprintEnergy: the controller gets N energy counters.
 	FootprintEnergy FootprintKind = "energy"
+	// FootprintPlayerCounter: the controller gets N counters of the kind
+	// in Counter, a player counter with no rule of its own (S9-06: acorn
+	// counters, "you get {A}").
+	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
 	// FootprintInvestigate: the controller investigates N times
@@ -71,6 +75,9 @@ const (
 	FootprintInvestigate FootprintKind = "investigate"
 	// FootprintMonarch: the controller becomes the monarch.
 	FootprintMonarch FootprintKind = "monarch"
+	// FootprintHeadChef: the controller becomes the head chef (S9-06).
+	// Ordered against another designation change as the monarch is.
+	FootprintHeadChef FootprintKind = "head_chef"
 	// FootprintPumpSource: the item's source gets +N/+N until end of
 	// turn, a layer-7c record pinned to that object, if it is still the
 	// object that triggered and still on the battlefield. Declared for
@@ -1270,7 +1277,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// no EventMill since #2809; the conformance test (#3013) holds
 		// the declaration to what the step really emits.
 		a.emit(EventSurveil, EventZoneMove)
-	case FootprintEnergy:
+	case FootprintEnergy, FootprintPlayerCounter:
 		a.emit(EventPlayerCounterPlaced)
 	case FootprintCreateToken, FootprintInvestigate:
 		if !tokenTemplateInert(s.TokenKey, s.TokenManual) {
@@ -1286,6 +1293,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintMonarch:
 		a.monarch = true
 		a.emit(EventMonarchChanged)
+	case FootprintHeadChef:
+		a.monarch = true
+		a.emit(EventHeadChefChanged)
 	case FootprintCondition:
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintPumpSource:

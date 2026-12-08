@@ -31846,6 +31846,7 @@ frozenEntries[].event.zoneRoute.toBottom	bool
 frozenEntries[].event.zoneRoute.viaBattlefieldLeave	bool
 hadToAttack	map:array
 hadToAttack{}	bool
+headChef	custom(uuid.UUID)
 heldCombatDamage	object
 heldCombatDamage.answers	array
 heldCombatDamage.answers[]	object
@@ -65447,6 +65448,7 @@ pendingChoices[].assist.spend.Payer	custom(uuid.UUID)
 pendingChoices[].assist.spend.PowerUp	bool
 pendingChoices[].assist.spend.Purpose	string
 pendingChoices[].assist.spend.SourceOnly	number:uint16
+pendingChoices[].assist.spend.SpellNumber	number:int
 pendingChoices[].assist.spend.SpellOwner	custom(uuid.UUID)
 pendingChoices[].assist.spend.Subtypes	array
 pendingChoices[].assist.spend.Subtypes[]	string

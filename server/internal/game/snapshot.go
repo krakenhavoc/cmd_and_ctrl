@@ -322,6 +322,9 @@ type GameSnapshot struct {
 	PendingDealSeat *int      `json:"pendingDealSeat,omitempty"`
 	Monarch         uuid.UUID `json:"monarch"`
 	Initiative      uuid.UUID `json:"initiative"`
+	// HeadChef is the head chef (S9-06). Additive within the schema:
+	// absent on every file written before it and on every game without one.
+	HeadChef uuid.UUID `json:"headChef,omitempty"`
 	// DayNight is the day/night designation and the previous turn's
 	// spell count (CR 731, ADR 0132). Additive within the current
 	// schema, like OpeningRoll: absent on every file written before it
@@ -3058,6 +3061,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		OpeningRoll:            cloneOpeningRoll(g.OpeningRoll),
 		PendingDealSeat:        cloneIntPtr(g.PendingDealSeat),
 		Monarch:                g.Monarch,
+		HeadChef:               g.HeadChef,
 		Initiative:             g.Initiative,
 		DayNight:               snapshotDayNight(g.DayNight),
 		Settings:               g.Settings,
@@ -4481,6 +4485,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.OpeningRoll = cloneOpeningRoll(s.OpeningRoll)
 	g.PendingDealSeat = cloneIntPtr(s.PendingDealSeat)
 	g.Monarch = s.Monarch
+	g.HeadChef = s.HeadChef
 	g.Initiative = s.Initiative
 	g.DayNight = s.DayNight.valueOrZero()
 	g.Settings = s.Settings

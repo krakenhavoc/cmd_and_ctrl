@@ -473,6 +473,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			continue
 		}
 		energyCeiling := energyXCeiling(ab.Cost, game.PlayerEnergy(p), e.opts.MaxX)
+		// S9-06: "Pay X {A}" (Acornelia) bounds X by the seat's counters of
+		// the kind the way the energy does.
+		counterCeiling := game.PlayerCounterXCeiling(p, ab.Cost.PlayerCounter)
+		if counterCeiling > e.opts.MaxX {
+			counterCeiling = e.opts.MaxX
+		}
 		// "Pay X life" (Krumar Initiate): the life left after the printed
 		// part bounds X the way the energy does (CR 119.4).
 		lifeCeiling := g.LifeXCeilingLocked(p, ab.Cost, life, e.opts.MaxX)
@@ -561,6 +567,16 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			}
 			var ok bool
 			if basePay, ok = capEnergyX(basePay, ab.Cost, lifeCeiling,
+				enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())); !ok {
+				continue
+			}
+		}
+		if playerCounterX(ab.Cost) {
+			if perTarget {
+				continue
+			}
+			var ok bool
+			if basePay, ok = capEnergyX(basePay, ab.Cost, counterCeiling,
 				enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())); !ok {
 				continue
 			}
@@ -924,11 +940,14 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				// for, floor up, as the mana ladder below does.
 				// #1944: and a −X loyalty cost (Liliana, Defiant
 				// Necromancer's "mana value X") every X the loyalty pays.
-				if (ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX) && ab.Cost.XSlots() == 0 && !game.StepsBoundByCountersRemoved(steps) {
+				if (ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX || playerCounterX(ab.Cost)) && ab.Cost.XSlots() == 0 && !game.StepsBoundByCountersRemoved(steps) {
 					floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
 					ceiling := energyCeiling
 					if ab.Cost.LifeX {
 						ceiling = lifeCeiling
+					}
+					if playerCounterX(ab.Cost) {
+						ceiling = counterCeiling
 					}
 					if ab.Cost.LoyaltyX {
 						ceiling = loyaltyCeiling
@@ -1279,7 +1298,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								// tapped permanents, no waterbend taps, no
 								// division.
 								var xv *MoveValue
-								if (ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX) && ann.xValue < 0 && !ann.bounded && dist == nil &&
+								if (ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX || playerCounterX(ab.Cost)) && ann.xValue < 0 && !ann.bounded && dist == nil &&
 									len(waterbendIDs) == 0 && !game.SacrificeCountFromX(ab.Cost.SacrificeOther) &&
 									!game.TapOthersCountFromX(ab.Cost.TapOthers) && !game.DiscardCountFromX(ab.Cost.DiscardCards) &&
 									!game.CounterCountIsX(ab.Cost.RemoveCounters) {

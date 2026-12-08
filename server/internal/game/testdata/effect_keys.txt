@@ -384,6 +384,8 @@ body halo-forager/cast
 body harald-unites-the-elves/shrink
 body havengul-lich/gains-its-abilities
 body hawkeye/trick-arrows
+body head-chef/crown
+body head-chef/food
 body head-of-the-hunt/wolf
 body heart-piercer-manticore/damage
 body heroic-sacrifice/its-counters-and-draw
@@ -3447,6 +3449,7 @@ number number/suppression-ray-stun-counters
 number number/temporary-truce-draw-up-to-two
 number number/territorial-aetherkite-damage-each-other-creature
 number number/the-trivia-mastermind-guess
+number number/tokenator-power
 number number/truce-draw-up-to-two
 number number/vault-112-shuffle-exile-play-one-free
 number number/volcano-hellion-damage-to-you-and-target
@@ -3831,6 +3834,7 @@ option option-pick/s82-seam8-13-plane-affiliation-college
 option option-pick/s82-seam8-13-plane-affiliation-super
 option option-pick/s82-seam8-34-random-card-from-an-opponents-library
 option option-pick/s82-seam8-34-random-creature-from-an-opponents-library
+option option-pick/s82-seam9-06-your-turn-at-the-merch-booth
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
@@ -4626,6 +4630,7 @@ run blight/dream-seizer-discard
 run blight/grub-notorious-auntie-copy
 run blight/gutsplitter-gang-lose-life
 run blight/nothing-after
+run blight/s82-seam9-06-ms-bumbleflower
 run blight/scuzzback-scrounger-treasure
 run blight/sourbread-auntie-tokens
 run blight/ward-blight
@@ -5348,6 +5353,7 @@ tail blighted/blight/dream-seizer-discard
 tail blighted/blight/grub-notorious-auntie-copy
 tail blighted/blight/gutsplitter-gang-lose-life
 tail blighted/blight/nothing-after
+tail blighted/blight/s82-seam9-06-ms-bumbleflower
 tail blighted/blight/scuzzback-scrounger-treasure
 tail blighted/blight/sourbread-auntie-tokens
 tail blighted/blight/ward-blight
@@ -5411,6 +5417,7 @@ tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
+tail card-name/svega-copy
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
@@ -5675,6 +5682,7 @@ tail dice/delina-rolled
 tail dice/dissatisfied-customer
 tail dice/diviners-portent-result
 tail dice/djinni-windseer-scry
+tail dice/dungeon-master-d20
 tail dice/earth-cult-elemental-table
 tail dice/ebony-fly-rolled
 tail dice/entry-roll
@@ -7773,6 +7781,8 @@ tail then/thornplate-intimidator-punisher-sacrificed
 tail then/thought-hemorrhage-named
 tail then/tibalts-trickery-exile-until
 tail then/tinybones-joins-up-lose-life
+tail then/tokenator-colors
+tail then/tokenator-type
 tail then/torment-of-hailfire-punisher-sacrificed
 tail then/transforming-flourish-cast
 tail then/trench-gorger-searched

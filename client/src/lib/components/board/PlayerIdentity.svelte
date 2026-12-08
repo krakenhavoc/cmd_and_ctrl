@@ -742,6 +742,14 @@
           <Icon name="gauge" size={11} />{seat.speed}
         </span>
       {/if}
+      <!-- S82 seam S9-06: the head chef is public and moved only by the
+           engine, so every seat shows it read-only, beside the crown's
+           column. -->
+      {#if seat.head_chef}
+        <span class="marker head-chef active" title={L.headChef} aria-label={L.headChef}>
+          <Icon name="chef" size={12} />
+        </span>
+      {/if}
       <!-- S82 #5458: coolness (Rainbow Dash) is public, a percentage
            shown on every seat while it is above 0%. Not a counter, and
            not a stepper: the engine is its only writer. -->
@@ -1283,6 +1291,12 @@
     border-color: color-mix(in srgb, var(--magenta) 70%, transparent);
     background: color-mix(in srgb, var(--magenta) 18%, transparent);
     box-shadow: 0 0 10px color-mix(in srgb, var(--magenta) 35%, transparent);
+  }
+  /* S9-06: the head chef, the crown's Food-making twin; the warm
+     ink of the crown at half the glow, so the two read as siblings. */
+  .marker.active.head-chef {
+    color: var(--priority);
+    border-color: color-mix(in srgb, var(--priority) 50%, transparent);
   }
   .marker.turn-skips {
     color: var(--accent);

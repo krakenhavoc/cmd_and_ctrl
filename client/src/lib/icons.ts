@@ -94,6 +94,12 @@ export const ICONS = {
   // player markers
   crown: [p("M3 18h18l1-11-5 4-5-7-5 7-5-4z"), p("M6 21h12")],
   sword: [p("M14 4l6 6-9 9-6-6z"), p("M8 16l-5 5"), p("M17 3l4 4")],
+  // A chef's toque: the head chef (S82 seam S9-06), the monarch's
+  // Food-making twin, so it sits beside the crown.
+  chef: [
+    p("M7 15a4 4 0 0 1-.5-7.9A5 5 0 0 1 12 4a5 5 0 0 1 5.5 3.1A4 4 0 0 1 17 15z"),
+    p("M7 15v5h10v-5"),
+  ],
   drop: [p("M12 3s-6 6.5-6 11a6 6 0 0 0 12 0c0-4.5-6-11-6-11z")],
   bolt: [p("M13 2 4 14h7l-1 8 9-12h-7l1-8z")],
   // A speedometer: the dial's arc and its needle (ADR 0138, a player's
