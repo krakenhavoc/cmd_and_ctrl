@@ -1601,6 +1601,36 @@ from 103 to 275, `combat_grant` from 46 to 156, `survive` from 55 to 70 and
 `protect` from 58 to 62. The bot reads a cast's declaration only when it is
 `value` (the value-only rule), so its play is unchanged.
 
+Slice 6's third to twelfth batches (2026-12-08) declare 757 more
+instant-speed cards, each batch with its own test in
+`internal/cards/effects/tests/a/answers_spells_*_test.go`. A card joins
+a batch only if every sentence of its printed text is a clause the
+batch reads; the rest wait. Counterspells (94), destroy and exile (68),
+damage, fights and bites (136), and bounce, tuck, shrink, edict and
+"destroy all" sweeps (100) declare `remove`, on the curated decks'
+precedent; a removal spell that populates adds `makes_blocker`, and
+Dramatic Rescue, printed to save your own creature, adds `survive`. 84
+modal charms and commands declare the union of their modes on the card
+(sweep ruling 4), so the card speaks for every mode. 71 instants that
+only draw, loot, scry, surveil, mill, tutor, regrow your own cards, fetch
+a basic land, add mana or gain life declare `value`. 85 creatures with
+flash declare `makes_blocker` (sweep ruling 7), with `remove` for the
+three that remove something as they enter. 38 tappers, fogs and
+graveyard-hate instants declare `restrict`, `prevent` or `graveyard`
+(Fog itself stays undeclared). 47 token makers, blinks and mixed spells
+declare their union: a blink of your own creature is `survive`, amass is
+`pump|makes_blocker` (sweep ruling 15), and proliferate is `pump`. 34
+counted pumps, attacker- or blocker-only pumps and untaps declare `pump`
+and `combat_grant`. Measured on the 2026-12-08 oracle dump: 1,408
+declared and 3,180 undeclared instant-speed cards (2,550 instants, 630
+flash cards) before, 2,165 and 2,423 (1,878 and 545) after. By kind,
+`remove` went from 781 to 1,260, `value` from 115 to 190,
+`makes_blocker` from 36 to 167, `pump` from 281 to 346, `combat_grant`
+from 164 to 188, `restrict` from 12 to 48, `graveyard` from 1 to 17,
+`survive` from 74 to 86 and `prevent` from 83 to 91. Only the 71 `value`
+casts reach the bot, through the value-only rule; every other
+declaration leaves its play unchanged.
+
 ### Back-out
 
 Reading the verdict is the whole change for a player and for the seat. Drop
