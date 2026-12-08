@@ -283,6 +283,12 @@ const (
 	// does not say which optional costs it pays (ManaSpendForCast on
 	// its own) refuses it; ManaSpendForCastParams stamps the choice.
 	ManaRestrictKickedSpell = "spell:kicked"
+
+	// ManaRestrictSecondSpellThisTurn permits the token only on the cost
+	// of the payer's second spell cast this turn (ManaSpendContext.
+	// SpellNumber): "Spend this mana only to cast your second spell in a
+	// turn" (Second City, S82 seam S9-01).
+	ManaRestrictSecondSpellThisTurn = "spell:second-this-turn"
 	// ManaRestrictSpellNotOwned permits the token only on a spell its
 	// payer does not own (#5457, CR 106.6, CR 108.3): Thieving Varmint's
 	// "Spend this mana only to cast spells you don't own". It compares
@@ -648,6 +654,16 @@ type ManaSpendContext struct {
 	// false for every payment that is not a cast.
 	KickedSpell bool
 
+	// SpellNumber is which spell this is among the spells the payer has
+	// cast this turn, counting this one (it becomes cast once its costs
+	// are paid, CR 601.2i): what ManaRestrictSecondSpellThisTurn reads
+	// ("Spend this mana only to cast your second spell in a turn", Second
+	// City, S82 seam S9-01, #6479). Stamped from the game's tally by
+	// Game.WithSpellNumberForEffect at the cast payment sites; zero
+	// wherever nobody stamped it, which that restriction refuses (weaker,
+	// never stronger). Additive: a stored context from before it reads 0.
+	SpellNumber int
+
 	// YourCommander is set when the spell being cast is a commander its
 	// caster owns (CR 903.3d): what ManaRestrictYourCommander reads.
 	// Set by ManaSpendForCast; false for every payment that is not a
@@ -825,6 +841,18 @@ func ManaSpendForAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
 // (ManaRestrictSpellNotOwned) can answer.
 func (ctx ManaSpendContext) PaidBy(payer uuid.UUID) ManaSpendContext {
 	ctx.Payer = payer
+	return ctx
+}
+
+// WithSpellNumberForEffect stamps a cast's spend context with which spell
+// it is among the spells its payer has cast this turn, counting it
+// (ManaSpendContext.SpellNumber): the tally so far plus one, since the
+// spell becomes cast only once its costs are paid (CR 601.2i). Any other
+// context is returned as it is. Caller must hold g.mu.
+func (g *Game) WithSpellNumberForEffect(ctx ManaSpendContext) ManaSpendContext {
+	if ctx.Purpose == SpendPurposeCast && ctx.Payer != uuid.Nil {
+		ctx.SpellNumber = g.SpellsCastThisTurn[ctx.Payer].Total + 1
+	}
 	return ctx
 }
 
@@ -1091,6 +1119,8 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.Purpose == SpendPurposeCast && ctx.FreerunningSpell
 	case ManaRestrictKickedSpell:
 		return ctx.Purpose == SpendPurposeCast && ctx.KickedSpell
+	case ManaRestrictSecondSpellThisTurn:
+		return ctx.Purpose == SpendPurposeCast && ctx.SpellNumber == 2
 	case ManaRestrictSpellNotOwned:
 		return ctx.Purpose == SpendPurposeCast && ctx.Payer != uuid.Nil && ctx.SpellOwner != uuid.Nil && ctx.Payer != ctx.SpellOwner
 	case ManaRestrictSpellNotFromStartingDeck:

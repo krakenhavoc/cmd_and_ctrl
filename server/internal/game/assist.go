@@ -569,7 +569,7 @@ func (g *Game) castManaShortLocked(p *Player, card Card, params CastSpellParams)
 	if err != nil {
 		return nil // refused by the payment itself, before anything is spent
 	}
-	spend := ManaSpendForCastParams(card, params).PaidBy(p.ID)
+	spend := g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID))
 	// #2575: read with the auto-tap's exclusions, as applyAutoTapLocked
 	// reads it, so a "no more than one mana of each color" clause
 	// chooses the colours the payment will.

@@ -84,6 +84,14 @@ type ConspiracyPregame struct {
 	// reads the same clause off the oracle text (internal/deck); the game
 	// reads this for "cards over the minimum" (MinimumDeckSizeOf, S8-14).
 	MinDeckSizeReduction int
+	// BeginWithTokens is a vanguard's "You begin the game with <a token> on
+	// the battlefield" (Elvish Champion Avatar, S82 seam S9-01, #6479): each
+	// template is created under the vanguard's owner's control as the game
+	// begins, once the hands are kept and before the first turn, with no
+	// stack, the way a CR 103.6 opening-hand action puts a card there. A
+	// template's abilities are under its TokenKey (data, not a func). Read
+	// for a vanguard only (vanguard_pregame.go).
+	BeginWithTokens []Card
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
