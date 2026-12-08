@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "08122109-6287-4d78-9242-2da8a25022b0",
 		Name:         "Subtle Strike",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets -1/-1 until end of turn.",

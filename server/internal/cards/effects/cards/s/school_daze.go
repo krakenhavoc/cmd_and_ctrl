@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "af2275ea-1085-4145-aa6b-36924d53d88a",
 		Name:         "School Daze",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Do Homework — Draw three cards."),

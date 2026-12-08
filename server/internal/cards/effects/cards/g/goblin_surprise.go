@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "79cd09e8-d738-47c0-9473-b6281bec6935",
 		Name:         "Goblin Surprise",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Creatures you control get +2/+0 until end of turn."),

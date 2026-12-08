@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2a29d028-d1a4-413f-9c01-d6842294420a",
 		Name:         "Fulminous Forte",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Fulminous Forte deals 1 damage to each creature and planeswalker your opponents control.",

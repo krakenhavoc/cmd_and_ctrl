@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8af57b80-bbc6-47ce-83f6-34ae8e2f5bd5",
 		Name:         "Battle Menu",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Attack — Create a 2/2 white Knight creature token."),

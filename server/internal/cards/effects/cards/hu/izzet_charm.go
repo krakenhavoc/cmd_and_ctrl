@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a07698f6-5ad5-49a3-9da2-f82d407f5cd7",
 		Name:         "Izzet Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target noncreature spell unless its controller pays {2}.",

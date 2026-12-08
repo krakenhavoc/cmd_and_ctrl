@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f56c6c35-d09b-4bee-a685-98e9afed13d1",
 		Name:         "Azula Always Lies",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets -1/-1 until end of turn.",

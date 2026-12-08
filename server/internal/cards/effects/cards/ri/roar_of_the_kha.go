@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "9dddb69a-00a3-448b-8f8b-8e50cdd70d57",
 		Name:          "Roar of the Kha",
+		Purpose:       game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{1}{W}")},
 		Modes: effects.Entwining(effects.ChooseOne(

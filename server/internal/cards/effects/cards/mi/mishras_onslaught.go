@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3684edb5-bbf1-4ed7-b5b7-f24b452dbd64",
 		Name:         "Mishra's Onslaught",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Create two 1/1 colorless Soldier artifact creature tokens.", nil,

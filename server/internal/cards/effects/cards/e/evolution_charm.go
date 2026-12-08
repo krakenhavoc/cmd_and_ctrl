@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5f73fd4e-0d24-4daa-8d82-73c0cf7f801d",
 		Name:         "Evolution Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Search your library for a basic land card, reveal it, put it into your hand, then shuffle.", nil,

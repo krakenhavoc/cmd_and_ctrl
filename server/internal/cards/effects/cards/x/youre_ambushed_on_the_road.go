@@ -1,6 +1,8 @@
 package cardsx
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "934ef52e-3e97-418a-bbcf-114badbb2c8a",
 		Name:         "You're Ambushed on the Road",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Make a Retreat — Return target creature you control to its owner's hand.",

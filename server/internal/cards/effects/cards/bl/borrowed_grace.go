@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e858d26f-db45-4c56-b40a-bbaeedbf5549",
 		Name:         "Borrowed Grace",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Escalating(effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Creatures you control get +2/+0 until end of turn.", nil,

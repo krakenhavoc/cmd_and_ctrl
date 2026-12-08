@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "88e5300d-8339-41cb-85bf-325909116b61",
 		Name:         "You Happen On a Glade",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Journey On — Search your library for up to two basic land cards, reveal them, put them into your hand, then shuffle.", nil,

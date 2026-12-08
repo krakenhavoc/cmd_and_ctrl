@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "074e467e-f574-4b44-b5a3-798b592a5a87",
 		Name:          "Rain of Rust",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{3}{R}")},
 		Modes: effects.Entwining(effects.ChooseOne(

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "987aadac-d6a6-4e50-9468-9e8e53cc5529",
 		Name:         "Stingerquill Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Stingerquill Charm deals 3 damage to any target.", effects.TargetAny(),

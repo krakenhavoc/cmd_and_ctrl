@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "52ea24d4-d33d-40fc-8ffc-09ae625b908f",
 		Name:         "Fortify",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Creatures you control get +2/+0 until end of turn.", nil,

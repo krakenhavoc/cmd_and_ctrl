@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7d10ad59-e90d-4726-bd55-5680d7c21638",
 		Name:         "You're Confronted by Robbers",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Stall for Time — Tap up to three target creatures.",

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cd24de4f-ce88-4fbb-9e8d-93ea7c260b4c",
 		Name:         "Test of Priorities",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Power to Engines — Surveil 2, then draw a card."), game.Purpose{Draws: 1}),

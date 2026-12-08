@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
 		Name:         "Rakdos Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Exile target player's graveyard.", effects.TargetPlayer("target player")),

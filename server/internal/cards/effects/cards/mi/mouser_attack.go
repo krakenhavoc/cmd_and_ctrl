@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bae5dc68-1fd1-428d-bee7-c238e07b21ea",
 		Name:         "Mouser Attack!",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Create a 1/1 colorless Robot artifact creature token.", nil,

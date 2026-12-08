@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ec7699e3-ce56-46e4-9e4d-5ed2bd5fca83",
 		Name:         "Null Elemental Blast",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target multicolored spell.", effects.TargetSpell("target multicolored spell", effects.Multicolored())),

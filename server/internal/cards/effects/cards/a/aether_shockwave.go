@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e9db79fd-a5b6-4d59-9176-e713e2e9c708",
 		Name:         "Aether Shockwave",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Tap all Spirits.", nil, aetherShockwaveTap(effects.HasSubtype("Spirit"))),
