@@ -49,7 +49,7 @@ func B18LifeLostThisTurn(g *game.Game, player uuid.UUID) int {
 // "your commander" is not an opponent's commander you stole.
 func B18ControlsYourCommander(g *game.Game, player uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCommander && c.Owner == player && c.Controller == player {
+		if c.IsCommander && c.CommanderPlayer() == player && c.Controller == player {
 			return true
 		}
 	}

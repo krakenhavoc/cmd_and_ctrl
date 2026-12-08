@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Deck-building choices on a deck row (S9-07, #6479)](#deck-building-choices-on-a-deck-row-s9-07-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Commanders III (S10-03, #6479)](#commanders-iii-s10-03-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
@@ -1379,6 +1380,30 @@ from `Game`.
   `g.PutCommanderIntoCommandZoneForEffect(owner, id)` moves a new commander from
   the battlefield, hand or graveyard into the command zone (Year-End Review, The
   Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
+
+### Commanders III (S10-03, #6479)
+
+- **A token commander**: a token created with `IsCommander` set on its
+  template is a commander for as long as it exists (The Tale of Jimothy's
+  Jimothy); its combat damage is commander damage. A token copy never is.
+- **"Your commander" is `Card.CommanderPlayer()`**, not `Owner`: Barce, Friend
+  Finder makes a card another player owns your commander
+  (`g.SwapCommanderForEffect`, `g.MakeCommanderOfForEffect`, `Card.CommanderOf`).
+  Every commander read compares `c.CommanderPlayer()`; `g.CommandersOfForEffect(p)`
+  is "your commanders", tokens included.
+- **"Commanders you own have disguise"** is
+  `effects.GrantedDisguiseAtManaCostForCommandersYouOwn()`, the one granted
+  alternative cost that casts face down (`game.FaceDownDisguisedGranted`, which
+  turns face up for the card's mana cost).
+- **Old Companion** ("you may cast this from outside the game if this is
+  companion without paying {3} first") is `Spec.OldCompanion` plus its deck
+  condition in `internal/deck/companion_old.go`.
+- "Create a <Role> token attached to a creature you control" with no target is
+  `effects.RoleOnACreatureYouControl`.
+- **Secret commanders** (Command From the Shadows) is `Spec.SecretCommanders`
+  on a face-up conspiracy: commanders are known to their owner alone until
+  first cast (`game/secret_commanders.go`), and the lobby names none but the
+  viewer's own.
 
 ### Perpetual grants that work off the battlefield (S8-02, #6479)
 

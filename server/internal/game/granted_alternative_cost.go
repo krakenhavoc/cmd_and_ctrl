@@ -128,6 +128,13 @@ type GrantedAlternativeCost struct {
 	// MaxManaValueFunc. Needs MaxManaValueText (Register panics without it).
 	MaxManaValueOfSource func(g *Game, source *Card) int
 
+	// CommandersYouOwn narrows the offer to commanders the caster owns
+	// (Disguise Agent's "Commanders you own have disguise", S10-03). The
+	// designation is an attribute of the card (CR 903.3), so a commander
+	// is reached in every zone it may be cast from: the command zone,
+	// with the commander tax (CR 903.8), and a hand.
+	CommandersYouOwn bool
+
 	// PricedAtManaCost is Herigast, Erupting Nullkite's "The emerge
 	// cost is equal to its mana cost" (ADR 0135 §4 and PR 6, CR
 	// 702.119a): the offer's ManaCost is the mana cost of the spell
@@ -270,6 +277,9 @@ func lifeEqualToManaValue(card Card) (int, bool) {
 // Caller must hold g.mu.
 func (gr GrantedAlternativeCost) covers(g *Game, caster uuid.UUID, card Card) bool {
 	if !gr.Spells.Matches(card) {
+		return false
+	}
+	if gr.CommandersYouOwn && (!card.IsCommander || card.Owner != caster) {
 		return false
 	}
 	// "a spell you cast that you don't own" (Grenzo, Crooked Jailer, S7-05):
@@ -537,6 +547,15 @@ const GrantedAltCostBlitzFixed = "granted-blitz-fixed"
 // spectacle cost" trigger can tell it from the printed "spectacle". An
 // on-disk identity: never renamed, never reused.
 const GrantedAltCostSpectacle = "granted-spectacle"
+
+// GrantedAltCostDisguiseAtManaCost is the key of "Commanders you own have
+// disguise. Their disguise cost is equal to their mana cost." (Disguise
+// Agent, S82 GAP10 seam S10-03; CR 702.168a): a granted offer that casts
+// the card face down for {3} as a FaceDownDisguisedGranted 2/2 with ward
+// {2}, which turns face up for the card's mana cost (TurnFaceUpOffers).
+// The one granted offer that casts face down. An on-disk identity: never
+// renamed, never reused.
+const GrantedAltCostDisguiseAtManaCost = "granted-disguise-at-mana-cost"
 
 // GrantedAltCostNextFree is the key of the free offer a live
 // NextSpellPromise.WithoutPayingManaCost makes (#2709). An on-disk

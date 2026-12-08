@@ -1362,6 +1362,20 @@ type Spec struct {
 	// permanent, read while it is on the battlefield with its abilities.
 	OpponentCommanderDamageMultiplier int
 
+	// OldCompanion is "Old Companion — ... (You may cast this from outside
+	// the game if this is companion without paying {3} first.)" (The
+	// Companion of the Wilds, S10-03): while the card waits outside the
+	// game as its owner's companion, they may cast it from there. The
+	// deck condition is the companion's own (internal/deck).
+	OldCompanion bool
+
+	// SecretCommanders is Command From the Shadows' "Players play with
+	// each of their commanders face down and secret until they cast them
+	// for the first time." (S10-03): on a conspiracy that starts the game
+	// face up, every commander is known to its owner alone until it is
+	// cast (game/secret_commanders.go), and the lobby names none.
+	SecretCommanders bool
+
 	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
 	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
 	// chosen player (AsEnters ChoosePlayerAsEnters). A static of the

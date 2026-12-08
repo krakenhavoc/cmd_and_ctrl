@@ -5927,7 +5927,9 @@ export interface CardView extends CastSurfaceView {
   // Gonti, Night Minister; Outrageous Robbery), or one of the
   // CR 708.2 permanent states
   // "manifested" / "morphed" / "disguised" / "cloaked" / "turned" /
-  // "masked" (#6219, Illusionary Mask). PUBLIC —
+  // "masked" (#6219, Illusionary Mask) / "disguised_granted" (S10-03:
+  // a commander cast with the disguise Disguise Agent grants, turned face
+  // up for its mana cost; the badge says DISGUISED). PUBLIC —
   // everyone can see that a permanent is a morph — so it survives the
   // non-knower redaction and labels the card back.
   face_down_kind?: string;

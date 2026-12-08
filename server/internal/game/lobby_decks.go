@@ -73,7 +73,7 @@ func (g *Game) CommandersOf(playerID uuid.UUID) []Card {
 			return
 		}
 		for _, c := range z.Cards {
-			if c.IsCommander && c.Owner == p.ID && !c.IsToken() {
+			if c.IsCommander && c.CommanderPlayer() == p.ID && !c.IsToken() {
 				out = append(out, cloneCard(c))
 			}
 		}

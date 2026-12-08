@@ -36,7 +36,7 @@ func init() {
 		SkipControllerCheck: true,
 		SourceMatch: func(g *game.Game, q game.TriggerDoublingQuery) bool {
 			planar := q.Doubler.Controller
-			if !q.Source.IsCommander || q.Source.Owner != planar {
+			if !q.Source.IsCommander || q.Source.CommanderPlayer() != planar {
 				return false
 			}
 			at := g.Turn.ActiveSeat
@@ -70,7 +70,7 @@ func init() {
 // permanent that is a commander they own.
 func theCommandZoneControlsTheirCommander(g *game.Game, p uuid.UUID) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsCommander && c.Owner == p && c.Controller == p {
+		if c.IsCommander && c.CommanderPlayer() == p && c.Controller == p {
 			return true
 		}
 	}

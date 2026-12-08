@@ -928,6 +928,18 @@ type CardDef struct {
 	// permanent. Zero is no such static.
 	OpponentCommanderDamageMultiplier int
 
+	// SecretCommanders is Command From the Shadows' "Players play with
+	// each of their commanders face down and secret until they cast them
+	// for the first time." (S10-03), read through CatalogSecretCommanders
+	// off a conspiracy that starts the game face up.
+	SecretCommanders bool
+
+	// OldCompanion is "Old Companion — ... (You may cast this from outside
+	// the game if this is companion without paying {3} first.)" (The
+	// Companion of the Wilds, S10-03): its owner may cast it from their
+	// companion container. Read through CatalogOldCompanion.
+	OldCompanion bool
+
 	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
 	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
 	// ChosenPlayer. Read through CatalogChosenPlayerCommanderLimit off the
@@ -1987,6 +1999,14 @@ func init() {
 			return d.ChosenPlayerCommanderLimit
 		}
 		return 0
+	}
+	CatalogSecretCommanders = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.SecretCommanders
+	}
+	CatalogOldCompanion = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.OldCompanion
 	}
 	CatalogOpponentCommanderDamageMultiplier = func(key string) int {
 		if d := catalogDef(key); d != nil {

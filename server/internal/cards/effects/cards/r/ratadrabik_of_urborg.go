@@ -1,8 +1,6 @@
 package cardsr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -37,7 +35,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Ratadrabik of Urborg — ward {2}"),
-			effects.On(game.EventLTB, ratadrabikAnotherLegendYouControlDied,
+			effects.On(game.EventLTB, effects.AnotherLegendaryCreatureYouControlDied,
 				"Ratadrabik of Urborg — create a token that's a copy of that creature, except it's not legendary and it's a 2/2 black Zombie in addition to its other colors and types",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
@@ -53,18 +51,6 @@ func init() {
 				}),
 		},
 	})
-}
-
-// ratadrabikAnotherLegendYouControlDied is the death trigger's condition:
-// another creature that was legendary and under the trigger's controller's
-// control as it last existed on the battlefield went to a graveyard.
-func ratadrabikAnotherLegendYouControlDied(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventLTB || ev.NewZone != game.ZoneGraveyard || ev.CardID == uuid.Nil || ev.CardID == source.InstanceID {
-		return false
-	}
-	dead, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && effects.LeftAsType(ev, dead, "Creature") && effects.LeftAsSupertype(ev, dead, "Legendary") &&
-		effects.LeftUnderControlOf(ev, dead) == source.Controller
 }
 
 // ratadrabikException is "except it's not legendary and it's a 2/2 black

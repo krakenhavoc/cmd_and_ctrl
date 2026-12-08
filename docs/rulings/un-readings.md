@@ -71,3 +71,7 @@ the planner's, from `s82/GAP10PLAN.md` on `work/s82-cards`.
 ### The Faction Dragon
 
 A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the five Alara shards, the five Tarkir clans and the five Strixhaven colleges. Its mana cost is one coloured symbol of each of that faction's colours (the Abzan example). The faction is a deck-list choice (S9-07) and the watermark comes from `PrintedFacts.Watermark`.
+
+### Barce, Friend Finder
+
+"It replaces one of your commanders": the dead creature goes to your command zone and becomes your commander even if another player owns it (ownership does not change). The replaced commander stops being a commander; if it is in the command zone it goes to its owner's graveyard. Commander tax and commander damage are counted per commander, so the new one starts at zero.

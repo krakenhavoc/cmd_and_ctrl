@@ -972,6 +972,16 @@ type Card struct {
 	// copy of the card is not that colour.
 	CommanderColor string
 
+	// CommanderOf is the player whose commander this card is when that
+	// player does not own it (S82 GAP10 seam S10-03, owner answer Q27:
+	// Barce, Friend Finder's "you may put it into your command zone. It
+	// replaces one of your commanders" makes a creature another player
+	// owns that player's commander; ownership does not change). Nil is
+	// its owner's, which is every commander but those. An attribute of
+	// the card like IsCommander (CR 903.3): it survives every zone change
+	// and is never copied. Read through CommanderPlayer.
+	CommanderOf uuid.UUID
+
 	// ChosenPlayer is the player chosen for this permanent by an "as
 	// this enters, choose a player" instruction (CR 614.12) —
 	// True-Name Nemesis. uuid.Nil when none has been chosen, which is
@@ -3343,6 +3353,18 @@ func NewCard(name string, owner uuid.UUID) Card {
 		Owner:      owner,
 		Controller: owner,
 	}
+}
+
+// CommanderPlayer is the player whose commander this card is: CommanderOf
+// when an effect made it a commander of a player who does not own it
+// (Barce, Friend Finder, S10-03), and otherwise its owner (CR 903.3).
+// Meaningful only while IsCommander. Every "your commander" read asks
+// this rather than Owner.
+func (c *Card) CommanderPlayer() uuid.UUID {
+	if c.CommanderOf != uuid.Nil {
+		return c.CommanderOf
+	}
+	return c.Owner
 }
 
 // NewCommander is like NewCard but flags the card as a commander.

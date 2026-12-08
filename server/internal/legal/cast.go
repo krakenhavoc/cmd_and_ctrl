@@ -163,6 +163,9 @@ func (e *enumerator) castZones(anyGrant bool) []castZone {
 	// under a permission (a card's own text opens nothing there). Its
 	// OWN container only: another seat's is not reachable.
 	out = append(out, castZone{p.Sideboard, game.ZoneOutside, "outside", true})
+	// S10-03: the companion container, which only Old Companion's
+	// derived permission opens (game/companion_old.go).
+	out = append(out, castZone{p.Companion, game.ZoneOutside, "outside", true})
 	for _, other := range g.Seats {
 		if other == nil || other.ID == e.seat {
 			continue

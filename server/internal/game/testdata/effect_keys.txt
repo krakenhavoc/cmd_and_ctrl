@@ -1012,6 +1012,7 @@ choose choose-cards/ballad-of-the-black-flag-historic
 choose choose-cards/bandits-talent-discard
 choose choose-cards/banon-the-returners-leader-draw
 choose choose-cards/barals-expertise-cast
+choose choose-cards/barce-friend-finder-replaced
 choose choose-cards/barrel-down-sokenzan-mountains
 choose choose-cards/barrowin-of-clan-undurr-return
 choose choose-cards/battle-myrsphere-tap
@@ -2005,6 +2006,7 @@ choose choose-cards/rishkars-expertise-cast
 choose choose-cards/riverwheel-sweep-play
 choose choose-cards/riveteers-provocateur-blitz
 choose choose-cards/roads-go-ever-ever-on-put-in-hand
+choose choose-cards/role-on-a-creature-you-control
 choose choose-cards/rooms-b-return-chosen-creature
 choose choose-cards/rooms-d-take-up-to-from-milled
 choose choose-cards/rosecot-knight-take
@@ -3222,6 +3224,7 @@ confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
 confirm may/alania-divergent-storm-draw-and-copy
+confirm may/barce-friend-finder-command-zone
 confirm may/carpet-of-flowers-add-mana
 confirm may/cemetery-tampering-mill
 confirm may/clive-ifrits-dominant-discard-and-draw
@@ -7818,6 +7821,7 @@ tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
 tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
+tail then/the-companion-of-the-wilds-royal-role
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs

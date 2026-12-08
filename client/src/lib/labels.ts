@@ -345,6 +345,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}CompanionSlot.svelte`],
     doc: "the companion special action (CR 116.2g, ADR 0172): pay {3} to put your companion into your hand; greyed outside your main phase",
   }),
+  castCompanion: dynamicLabel({
+    stem: " from outside the game (Old Companion)",
+    match: "suffix",
+    shape: "Cast <card name> from outside the game (Old Companion)",
+    make: (card: string) => `Cast ${card} from outside the game (Old Companion)`,
+    example: ["The Companion of the Wilds"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}CompanionSlot.svelte`],
+    doc: "Old Companion's cast (S10-03): cast your companion straight from outside the game for its own cost, without the {3} special action; greyed when it can't be cast now",
+  }),
   conspiracies: dynamicLabel({
     stem: " conspiracies, ",
     match: "contains",

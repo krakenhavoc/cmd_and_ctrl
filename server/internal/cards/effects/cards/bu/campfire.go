@@ -57,7 +57,7 @@ func campfireRecoverCommanders(ctx *effects.Context) error {
 			continue
 		}
 		for _, c := range z.Cards {
-			if c.IsCommander && c.Owner == me && !c.IsToken() {
+			if c.IsCommander && c.CommanderPlayer() == me && !c.IsToken() {
 				ids = append(ids, c.InstanceID)
 			}
 		}

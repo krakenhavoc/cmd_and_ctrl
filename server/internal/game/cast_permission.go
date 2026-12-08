@@ -2871,6 +2871,12 @@ func (g *Game) castPermissionLocked(playerID uuid.UUID, card Card, zone ZoneKind
 			return perm
 		}
 	}
+	// S10-03: Old Companion's cast from the companion container.
+	if zone == ZoneOutside {
+		if perm := g.oldCompanionPermissionLocked(playerID, card); acceptsPermission(accept, perm) {
+			return perm
+		}
+	}
 	return nil
 }
 
@@ -3572,6 +3578,11 @@ func (g *Game) AnyCastPermissionsForEffect() bool {
 	// ADR 0066, 2026-11-05: and a face-up exiled card whose own text
 	// lets its owner cast it from there.
 	if g.anyOwnTextExileCastLocked() {
+		return true
+	}
+	// S10-03: and a companion waiting outside the game with Old
+	// Companion.
+	if g.anyOldCompanionLocked() {
 		return true
 	}
 	if g.Battlefield == nil {

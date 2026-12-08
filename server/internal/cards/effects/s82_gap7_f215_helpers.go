@@ -19,7 +19,7 @@ func F215ScarecrowToken() game.Card {
 // `you` own that carries the commander designation (CR 903.3), whoever
 // controls it. A token is never a commander (CR 707.2).
 func F215IsYourCommander(c *game.Card, you uuid.UUID) bool {
-	return c != nil && c.IsCommander && c.Owner == you && !c.IsToken()
+	return c != nil && c.IsCommander && c.CommanderPlayer() == you && !c.IsToken()
 }
 
 // F215CombatDamageDealtToYou is "when combat damage is dealt to you": combat

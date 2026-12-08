@@ -1978,6 +1978,11 @@ and `null` for a name the card index does not know. The seat's
 `color_identity` is their union in WUBRG order, absent for a colourless
 deck. Neither is sent with no card index, or before a deck is in.
 
+While any seat's deck lists Command From the Shadows (a conspiracy that
+keeps every commander secret until its first cast, S10-03), each seat's
+`commander_cards` and `color_identity` go to that seat's own player alone:
+not to the other seats, the spectators, the table's creator or the admin.
+
 **Who gets them** (owner decision 3): only the table's own people, its
 seats (a player session of this table, or a signed-in person holding a
 seat here through another session), its spectators, its creator and the

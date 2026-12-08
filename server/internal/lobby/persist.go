@@ -599,6 +599,9 @@ func (l *Lobby) loadEntry(id uuid.UUID, room *ws.Room) (*gameEntry, error) {
 			// (seat_commanders.go). A placeholder deck has none.
 			if p.DeckImported {
 				info.commanders = l.commandersOf(room.Game.CommandersOf(s.PlayerID))
+				// S10-03: the table's secret commanders, read back from
+				// the game like the commanders themselves.
+				info.secretCommanders = room.Game.SecretCommanders()
 			}
 			if p.DiscordID != "" {
 				info.DiscordID = p.DiscordID

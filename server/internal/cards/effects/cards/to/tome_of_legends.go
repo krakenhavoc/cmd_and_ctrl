@@ -36,7 +36,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.IsCommander && c.Owner == source.Controller
+					return ok && c.IsCommander && c.CommanderPlayer() == source.Controller
 				},
 				"Tome of Legends — put a page counter on it",
 				func(g *game.Game, item *game.StackItem) error {

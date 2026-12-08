@@ -357,6 +357,8 @@ var staticRowSlots = []staticRowSlot{
 	{field: "RevealsChosenPlayersDraws", label: revealsChosenPlayersDrawsRows},
 	// S8-15: Triple Threat's and Spice Rack's statics.
 	{field: "OpponentCommanderDamageMultiplier", label: opponentCommanderDamageMultiplierRows},
+	// S10-03: Command From the Shadows' static, on a face-up conspiracy.
+	{field: "SecretCommanders", label: boolRow("Players play with each of their commanders face down and secret until they cast them for the first time.")},
 	{field: "ChosenPlayerCommanderLimit", label: chosenPlayerCommanderLimitRows},
 	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},

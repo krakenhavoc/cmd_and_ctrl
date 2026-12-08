@@ -17,7 +17,7 @@ func (g *Game) GreatestCommanderManaValueForEffect(player uuid.UUID) int {
 	best := 0
 	g.eachIndexedZoneLocked(func(_ cardSlot, _ int, z *Zone) bool {
 		for _, c := range z.Cards {
-			if c.IsCommander && c.Owner == player && !c.IsToken() {
+			if c.IsCommander && c.CommanderPlayer() == player && !c.IsToken() {
 				if mv := c.ManaValue(); mv > best {
 					best = mv
 				}

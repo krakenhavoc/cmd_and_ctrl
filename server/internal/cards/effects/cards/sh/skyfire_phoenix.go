@@ -38,5 +38,5 @@ func init() {
 // c19YourCommanderSpell is "your commander" as a spell: a commander the
 // caster owns.
 func c19YourCommanderSpell(_ *game.Game, caster uuid.UUID, c game.Card) bool {
-	return c.IsCommander && c.Owner == caster
+	return c.IsCommander && c.CommanderPlayer() == caster
 }

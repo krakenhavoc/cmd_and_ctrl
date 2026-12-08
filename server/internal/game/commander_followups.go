@@ -220,7 +220,7 @@ func (g *Game) commandersInCommandZoneLocked(owner uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for i := range p.Command.Cards {
 		c := &p.Command.Cards[i]
-		if c.IsCommander && c.Owner == owner && !c.IsToken() {
+		if c.IsCommander && c.CommanderPlayer() == owner && !c.IsToken() {
 			out = append(out, c.InstanceID)
 		}
 	}
@@ -332,7 +332,7 @@ func (g *Game) commanderLimitPromptOpenLocked(owner uuid.UUID) bool {
 // Caller must hold g.mu in write mode.
 func (g *Game) PutCommanderIntoCommandZoneForEffect(owner, cardID uuid.UUID) (bool, error) {
 	c := g.findCardByIDLocked(cardID)
-	if c == nil || c.Owner != owner || !c.IsCommander {
+	if c == nil || c.CommanderPlayer() != owner || !c.IsCommander {
 		return false, nil
 	}
 	z := g.findCardZoneLocked(cardID)
@@ -344,6 +344,6 @@ func (g *Game) PutCommanderIntoCommandZoneForEffect(owner, cardID uuid.UUID) (bo
 	default:
 		return false, nil
 	}
-	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneCommand, Actor: owner})
+	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneCommand, DstOwner: owner, Actor: owner})
 	return err == nil, err
 }
