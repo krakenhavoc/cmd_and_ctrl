@@ -1179,6 +1179,11 @@ type playerSnapshot struct {
 	// the version (#522): absent in older saves, read as 0, which
 	// StartingLifeOf reads as the table's starting total.
 	StartingLife int `json:"startingLife,omitempty"`
+
+	// TypeEquivalences is Player.TypeEquivalences (S82 seam S10-02).
+	// Additive within the version (#522): absent in older saves, read as
+	// none, which every game before the field was.
+	TypeEquivalences []TypeEquivalence `json:"typeEquivalences,omitempty"`
 }
 
 type zoneSnapshot struct {
@@ -3812,6 +3817,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
+		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -5139,6 +5145,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
+		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,

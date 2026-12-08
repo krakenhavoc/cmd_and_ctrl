@@ -1902,6 +1902,8 @@ func (g *Game) beginPregameLocked() {
 		// own starting life total for the rest of the game.
 		p.Life = vanguardStartingLife(p, rankStartingLife(p, base)) + g.commanderPregameLifeLocked(p)
 		p.StartingLife = p.Life
+		// S10-02: a new game asks its start-of-game choices afresh.
+		p.TypeEquivalences = nil
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {

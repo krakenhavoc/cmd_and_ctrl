@@ -1412,6 +1412,12 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 			// base power (Card.BasePower).
 			g.recordBasePowerLocked()
 		}
+		if b.Layer == Layer4Type {
+			// S10-02: two creature types a player treats as the same,
+			// once every type-changing effect has applied
+			// (type_equivalence.go).
+			g.applyTypeEquivalencesLocked()
+		}
 		if b.Layer == Layer6Ability {
 			// #1651: "can't have" beats every grant in the bucket,
 			// whatever its timestamp (CR 101.2). See cant_have.go.

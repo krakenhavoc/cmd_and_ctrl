@@ -102,6 +102,12 @@ type Player struct {
 	// begun a game; StartingLifeOf reads the table's total then.
 	StartingLife int
 
+	// TypeEquivalences are the player's "treat those two types like
+	// they're the same among your creatures and creature cards
+	// everywhere" records (S82 seam S10-02, type_equivalence.go), made as
+	// the game begins and kept for the rest of it.
+	TypeEquivalences []TypeEquivalence
+
 	// Life, starting at StartingLife. Can go negative — death-by-life
 	// is a state-based action evaluated in S13+ rules work.
 	Life int

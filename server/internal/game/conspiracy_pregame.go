@@ -92,6 +92,14 @@ type ConspiracyPregame struct {
 	// template's abilities are under its TokenKey (data, not a func). Read
 	// for a vanguard only (vanguard_pregame.go).
 	BeginWithTokens []Card
+	// CommanderTypeEquivalence is a commander's "As the game begins, if
+	// this creature is your commander, choose two creature types. For the
+	// rest of the game, treat those two types like they're the same among
+	// your creatures and creature cards everywhere." (The Convincing
+	// General, S82 seam S10-02): its owner chooses the two before the
+	// opening hand is drawn, and the record is the player's
+	// (type_equivalence.go).
+	CommanderTypeEquivalence bool
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
@@ -208,7 +216,7 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 func (g *Game) dealWaitsLocked() bool {
 	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key) ||
 		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.openPromptKeyedLocked(secretMissionChosen.key) || g.beginInGraveyardPromptsOpenLocked() ||
-		g.vanguardTypePromptsOpenLocked()
+		g.vanguardTypePromptsOpenLocked() || g.typeEquivalencePromptOpenLocked(uuid.Nil)
 }
 
 // handKept is a Backup Plan owner's answer: the chosen hand stays, and
