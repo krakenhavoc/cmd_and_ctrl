@@ -1,6 +1,8 @@
 package cardsn
 
 import (
+	"strconv"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -45,6 +47,7 @@ func init() {
 // creatures you control have <keyword>".
 func needForSpeedGrant(min int, keyword string) game.StaticAbility {
 	s := effects.KeywordGrant(effects.CreaturesYouControl, keyword)
+	s.Label = "As long as your speed is " + strconv.Itoa(min) + " or higher, creatures you control have " + keyword + "."
 	applies := s.AppliesTo
 	s.AppliesTo = func(target *game.Card, g *game.Game, source *game.Card) bool {
 		return effects.YourSpeed(g, effects.SpeedPlayerOf(source)) >= min && applies(target, g, source)
