@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a05d478c-a703-4fc4-9496-2894a6acdaef",
 		Name:         "Dream Salvage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

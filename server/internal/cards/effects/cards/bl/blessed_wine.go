@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "8079007c-a07a-4d71-bb08-e1dd215297de",
 		Name:         "Blessed Wine",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GainLife{Amount: 1}).Apply(ctx); err != nil {
 				return err

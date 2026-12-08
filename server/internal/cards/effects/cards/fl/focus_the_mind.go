@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "695a84b5-96b0-4e48-b615-15624efab3b7",
 		Name:         "Focus the Mind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3, Discards: 1},
+		Purpose:      game.Purpose{Draws: 3, Discards: 1, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if you've cast another spell this turn.",
 				effects.TdmCastAnotherSpellThisTurn),

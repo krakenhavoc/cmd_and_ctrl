@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "83101ba8-a569-4827-8c53-9ca0dfcd59a7",
 		Name:         "Thought Scour",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: effects.ResolveSteps(

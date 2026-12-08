@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7a4ddb8f-08ad-4bf9-82f6-72b073dd859a",
 		Name:         "Wildwood Rebirth",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

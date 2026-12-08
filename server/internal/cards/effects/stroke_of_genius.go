@@ -13,6 +13,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "0cc6d683-366f-4ae4-be60-20ad9621fdaf",
 		Name:         "Stroke of Genius",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: CompletenessFull,
 		XMatters:     true,
 		Targets:      TargetPlayer("target player"),

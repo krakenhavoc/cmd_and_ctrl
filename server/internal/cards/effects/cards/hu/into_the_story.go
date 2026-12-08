@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f290c2e4-ab52-44d4-bdeb-31aeb835b18d",
 		Name:         "Into the Story",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(3, "This spell costs {3} less to cast if an opponent has seven or more cards in their graveyard.",

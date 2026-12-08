@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "7d5dfa6b-f685-4925-b93a-ae5815a3c0a7",
 		Name:         "Rain of Revelation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3, Discards: 1},
+		Purpose:      game.Purpose{Draws: 3, Discards: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 3, 1, "")
 		},

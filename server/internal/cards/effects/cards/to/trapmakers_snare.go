@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "8aa0125c-29fe-4f31-985c-de2da3dbc602",
 		Name:         "Trapmaker's Snare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    item.Controller,

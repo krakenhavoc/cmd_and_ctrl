@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "129ec223-e76d-491d-b299-07ac91168d31",
 		Name:         "Resupply",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 6, Draws: 1},
+		Purpose:      game.Purpose{LifeGain: 6, Draws: 1, Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 6}, effects.DrawCards{N: 1}),
 	})
 }

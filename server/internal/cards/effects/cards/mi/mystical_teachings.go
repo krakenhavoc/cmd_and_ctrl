@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "81d72511-88b4-45ec-a5a9-e722caf55577",
 		Name:             "Mystical Teachings",
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{B}")},

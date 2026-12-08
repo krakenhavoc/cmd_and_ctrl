@@ -30,7 +30,7 @@ func init() {
 		Name:             "Memory Deluge",
 		ReadsManaSpent:   game.ReadsOwnPayment,
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tutors: 2},
+		Purpose:          game.Purpose{Tutors: 2, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{U}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

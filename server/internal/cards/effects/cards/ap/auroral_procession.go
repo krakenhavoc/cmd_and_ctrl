@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "511d3de9-076b-4811-bddf-00623f98993f",
 		Name:         "Auroral Procession",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target card from your graveyard", effects.YouOwn()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c452e748-8a2a-4f68-8869-e294925a8b0b",
 		Name:         "Unexpected Assistance",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

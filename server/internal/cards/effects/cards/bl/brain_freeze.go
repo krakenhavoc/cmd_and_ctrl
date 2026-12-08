@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "464c0150-3dbc-403b-9ada-fef25ab1f29d",
 		Name:         "Brain Freeze",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
