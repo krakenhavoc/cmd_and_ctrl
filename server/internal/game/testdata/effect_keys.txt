@@ -7413,6 +7413,7 @@ tail then/hadanas-climb-transform
 tail then/hag-of-ceaseless-torment-punisher-sacrificed
 tail then/halana-and-alena-cast-a-milled-creature
 tail then/hall-of-gemstone-color-chosen
+tail then/hangman-guessed
 tail then/harmonized-crescendo-type-chosen
 tail then/harrowing-swarm-grant-face-down
 tail then/harsh-mercy-type-chosen
@@ -8002,6 +8003,7 @@ tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
 tail word/noted-as-enters
+tail word/secret-as-enters
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wormhole-warp/reveal

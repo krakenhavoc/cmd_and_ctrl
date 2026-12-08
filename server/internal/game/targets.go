@@ -754,6 +754,14 @@ type TargetSpec struct {
 	// the owner is unknown and the clause admits every player.
 	NotSourceOwner bool
 
+	// NotSourceController is "target player who doesn't control this
+	// creature" (Hangman, whose ability any player may activate): a player
+	// target must not be the clause's source's CONTROLLER now, whoever
+	// activated it. DATA judged in the shared player walk beside
+	// NotSourceOwner. With no source object the controller is unknown and
+	// the clause admits every player.
+	NotSourceController bool
+
 	// OfSourcesChosenType is "target card of the chosen type": the
 	// candidate must have the creature type chosen for the clause's own
 	// source as it entered (Card.NamedTribe, CR 614.12) — Dawn-Blessed
@@ -2013,7 +2021,7 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 			if spec.PlayerOK != nil && !spec.PlayerOK(g, src.Controller, p) {
 				continue
 			}
-			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
+			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
 				continue
 			}
 			out.Players = append(out.Players, p.ID)
@@ -2312,7 +2320,7 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 		if targeting && !g.canPlayerBeTargetedByLocked(p, src) {
 			return false
 		}
-		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
+		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
 			return false
 		}
 		return spec.PlayerOK == nil || spec.PlayerOK(g, src.Controller, p)
@@ -3117,6 +3125,15 @@ func (s *TargetSpec) notSourceOwnerAdmits(src TargetSource, p *Player) bool {
 		return true
 	}
 	return p.ID != src.Object.Owner
+}
+
+// notSourceControllerAdmits is NotSourceController's gate: true without
+// the flag; with it, every player but the source object's controller.
+func (s *TargetSpec) notSourceControllerAdmits(src TargetSource, p *Player) bool {
+	if !s.NotSourceController || src.Object == nil || src.Object.Controller == uuid.Nil {
+		return true
+	}
+	return p.ID != src.Object.Controller
 }
 
 // validateTargetsLocked is the announce-time gate (CR 601.2c) for a
