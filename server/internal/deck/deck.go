@@ -440,7 +440,15 @@ func (l *List) ToGameCards() []game.Card {
 func (l *List) seatedCard(c cards.Card, isCommander bool) game.Card {
 	named, ok := l.copiesAs[deckChoiceKey(c)]
 	if !ok {
-		return toGameCard(c, isCommander)
+		out := toGameCard(c, isCommander)
+		// S10-01: a choice that is the card's printed values in every
+		// zone (deck_choices_seat.go).
+		if rule := deckChoiceRuleOf(c); rule != nil && rule.seat != nil {
+			if vals := l.Choices[deckChoiceKey(c)]; len(vals) > 0 {
+				rule.seat(vals, &out)
+			}
+		}
+		return out
 	}
 	out := toGameCard(named, isCommander)
 	out.ScryfallID = c.ID.String()

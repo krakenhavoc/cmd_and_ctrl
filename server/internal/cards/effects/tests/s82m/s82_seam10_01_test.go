@@ -1,11 +1,15 @@
 package testss82m
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/deck"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -16,6 +20,9 @@ import (
 const (
 	s1001Valko  = "d1dbf5f2-4925-45df-a822-fdb1afd841d3"
 	s1001Cygnet = "8562a27c-f858-460c-a57e-2a45edb668b3"
+	s1001Bear   = "9a422c31-817d-4a86-b54b-720de3a4c50d"
+	s1001Fav    = "d0908840-684a-40fe-a066-88f0f97d010c"
+	s1001Dragon = "68a71222-aa93-465f-8f8c-73a241c88ba5"
 )
 
 func s1001Find(g *game.Game, id uuid.UUID) game.Card {
@@ -181,4 +188,174 @@ func TestS1001CygnetIntensifiesCardsYouOwnNamedAwestruckCygnet(t *testing.T) {
 			t.Errorf("a Radiant Swan permanent's trigger intensified the hand to %d", n)
 		}
 	})
+}
+
+// --- deck-choice characteristics (Built Bear, Your Favorite Missing
+// Character, The Faction Dragon) -------------------------------------------
+
+// Every bundle a deck choice grants is a catalog bundle.
+func TestS1001DeckChoiceGrantsResolve(t *testing.T) {
+	for _, k := range []string{
+		deck.BuiltBearWardGrant, deck.BuiltBearManaGrant, deck.BuiltBearDrawGrant,
+		deck.FavoriteCharacterCounterGrant, deck.FavoriteCharacterSurveilGrant,
+		deck.FavoriteCharacterEquipGrant, deck.FavoriteCharacterDamageGrant,
+	} {
+		if game.CatalogLookup(game.GrantKey(k)) == nil {
+			t.Errorf("grant %q does not resolve", k)
+		}
+	}
+}
+
+// s1001Seat seats one deck row through the deck pipeline (ParseText,
+// Resolve, ToGameCards) against a one-card index.
+func s1001Seat(t *testing.T, c cards.Card, row string) game.Card {
+	t.Helper()
+	idx := cards.NewIndex()
+	idx.Put(c)
+	entries, err := deck.ParseText(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := deck.Resolve(idx, "", entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, gc := range list.ToGameCards() {
+		if gc.OracleID == c.OracleID.String() {
+			return gc
+		}
+	}
+	t.Fatalf("%s was not seated", c.Name)
+	return game.Card{}
+}
+
+func s1001Printed(t *testing.T, oracle string) cards.Card {
+	t.Helper()
+	spec, ok := effects.Lookup(oracle)
+	if !ok {
+		t.Fatalf("%s is not registered", oracle)
+	}
+	return cards.Card{OracleID: uuid.MustParse(oracle), ID: uuid.New(), Name: spec.Name}
+}
+
+// A Built Bear circled for deathtouch, mana and the enters draw is seated as
+// a {4}{G} (7 points) 2/2 with deathtouch: it draws as it enters and taps for
+// any colour.
+func TestS1001BuiltBearPlaysItsCircles(t *testing.T) {
+	c := s1001Printed(t, s1001Bear)
+	c.TypeLine, c.ManaCost, c.Power, c.Toughness, c.Colors = "Creature — Bear", "{1}{G}", "2", "2", []string{"G"}
+	c.OracleText = "Legacy (During deckbuilding, circle any number of the following. You can spend 1 point for free. For every 2 points spent beyond that, increase this card's mana cost by {1}.)"
+	seated := s1001Seat(t, c, "1 Built Bear {choice: deathtouch, mana, draw}\n")
+	if seated.ManaCost != "{4}{G}" {
+		t.Fatalf("seated mana cost %s, want {4}{G}", seated.ManaCost)
+	}
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	hand := effectstest.HandSize(me)
+	seated.Name = "Built Bear"
+	id := effectstest.EnterCard(t, g, me.ID, seated)
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.HandSize(me); got != hand+1 {
+		t.Fatalf("hand %d after it entered, want %d (the enters draw)", got, hand+1)
+	}
+	got := s1001Find(g, id)
+	if !game.HasKeyword(&got, "deathtouch") || game.HasKeyword(&got, "flash") {
+		t.Fatal("keywords are not the circled ones")
+	}
+	rows := game.ManaAbilitiesForCard(got)
+	if len(rows) != 1 || rows[0].Produced != "{W|U|B|R|G}" {
+		t.Fatalf("mana abilities %+v, want one of any colour", rows)
+	}
+	// An uncircled bear has none of it.
+	plain := s1001Seat(t, c, "1 Built Bear\n")
+	plain.Name = "Built Bear"
+	pid := effectstest.EnterCard(t, g, me.ID, plain)
+	if rows := game.ManaAbilitiesForCard(s1001Find(g, pid)); len(rows) != 0 {
+		t.Fatalf("an uncircled bear has mana abilities %+v", rows)
+	}
+}
+
+// Your Favorite Missing Character with "damage": a {3} Elf with its owner's
+// name, white and blue, pinging each opponent on a noncreature spell.
+func TestS1001FavoriteCharacterIsWhatItsOwnerChose(t *testing.T) {
+	c := s1001Printed(t, s1001Fav)
+	c.TypeLine, c.ManaCost, c.Power, c.Toughness = "Legendary Creature", "{3}", "2", "2"
+	c.OracleText = "During deckbuilding, choose any two colors, up to three creature types, a new name, and one of the following abilities for this card to have."
+	seated := s1001Seat(t, c, "1 Your Favorite Missing Character {choice: W, U, Elf, name=Sir Fluffington, damage}\n")
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	id := effectstest.EnterCard(t, g, me.ID, seated)
+	effectstest.PassPriorityAroundTable(t, g)
+	got := s1001Find(g, id)
+	if eff := got.Effective(); eff.Name != "Sir Fluffington" || !got.HasSubtype("Elf") || !got.HasColor("W") || !got.HasColor("U") {
+		t.Fatalf("on the battlefield: %q %v %v", eff.Name, eff.Subtypes, eff.Colors)
+	}
+	var opp *game.Player
+	for _, p := range g.Seats {
+		if p.ID != me.ID {
+			opp = p
+			break
+		}
+	}
+	life := effectstest.LifeOf(g, opp.ID)
+	effectstest.CastFromHandForTest(t, g, me, "Trinket", "Artifact", "{0}", "", game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.LifeOf(g, opp.ID); got != life-1 {
+		t.Fatalf("opponent at %d after a noncreature spell, want %d", got, life-1)
+	}
+}
+
+// The Faction Dragon with Abzan: Abzan-watermarked creatures you control get
+// +1/+1 and your Abzan-watermarked spells cost {1} less; an Izzet one does
+// not, and neither does the dragon itself.
+func TestS1001FactionDragonFavoursItsFaction(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	dragon := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "The Faction Dragon",
+		TypeLine: "Legendary Creature — Dragon", ManaCost: "{W}{B}{G}", Power: 4, Toughness: 3, OracleID: s1001Dragon,
+		DeckChoices: []string{"Abzan"}, Owner: me.ID, Controller: me.ID})
+	abzan := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Abzan Bear", TypeLine: "Creature — Bear",
+		Power: 2, Toughness: 2, Printed: &game.PrintedFacts{Watermark: "abzan"}, Owner: me.ID, Controller: me.ID})
+	izzet := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Izzet Bear", TypeLine: "Creature — Bear",
+		Power: 2, Toughness: 2, Printed: &game.PrintedFacts{Watermark: "izzet"}, Owner: me.ID, Controller: me.ID})
+	g.RunStateChecksForTest()
+	if p := s1001Find(g, abzan).Effective().Power; p != 3 {
+		t.Errorf("Abzan creature power %d, want 3", p)
+	}
+	if p := s1001Find(g, izzet).Effective().Power; p != 2 {
+		t.Errorf("Izzet creature power %d, want 2", p)
+	}
+	if p := s1001Find(g, dragon).Effective().Power; p != 4 {
+		t.Errorf("the dragon pumped itself to %d", p)
+	}
+	cast := func(watermark string) error {
+		id := uuid.New()
+		g.WithWriteLock(func() {
+			me.Hand.PushTop(game.Card{InstanceID: id, Name: "Faction Spell", TypeLine: "Sorcery", ManaCost: "{1}{G}",
+				Printed: &game.PrintedFacts{Watermark: watermark}, Owner: me.ID, Controller: me.ID})
+		})
+		me.ManaPool.AddMana(game.ManaToken{Color: "G"})
+		return g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true})
+	}
+	if err := cast("abzan"); err != nil {
+		t.Fatalf("an Abzan spell did not cost {1} less: %v", err)
+	}
+	if err := cast("izzet"); err == nil {
+		t.Fatal("an Izzet spell cost {1} less")
+	}
+}
+
+// The seated Faction Dragon's mana cost is the faction's in every zone, and
+// so are its colours.
+func TestS1001FactionDragonSeatsTheFactionsCost(t *testing.T) {
+	c := s1001Printed(t, s1001Dragon)
+	c.TypeLine, c.Power, c.Toughness = "Legendary Creature — Dragon", "4", "3"
+	c.OracleText = "Flying\nIf The Faction Dragon is your commander, choose a faction during deck building. This card's mana cost is that faction's mana symbols."
+	seated := s1001Seat(t, c, "Commander\n1 The Faction Dragon {choice: Temur}\n")
+	if seated.ManaCost != "{U}{R}{G}" || !slices.Equal(seated.Colors, []string{"U", "R", "G"}) || !seated.IsCommander {
+		t.Fatalf("seated %s %v commander=%v", seated.ManaCost, seated.Colors, seated.IsCommander)
+	}
 }
