@@ -18654,7 +18654,12 @@ into the game as a printed fact. It is deck data, not data about a person.
   Secret Lair the plane), and `game.ProtectionFromNonShinyCards`.
 - **"Decorated"** (Topdeck the Halls: "premiums, promos, and cards with
   alternate frames or art") is not built: which frames and artworks are
-  "alternate" has no closed definition in the data.
+  "alternate" has no closed definition in the data. Premiums are the foil
+  mark and promos Scryfall's `promo` (both already in `PrintedFacts`), but an
+  "alternate frame" (a `frame_effects` treatment? a borderless or full-art
+  printing? a frame older than the set's own?) and an "alternate art" (art
+  other than which printing's?) need an owner ruling before the card can be
+  built (S9-24, #6479).
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
