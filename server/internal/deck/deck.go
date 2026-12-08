@@ -1127,6 +1127,7 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 		Promo:           c.Promo,
 		FullArt:         c.FullArt,
 		Foil:            c.Foil,
+		Decorated:       c.Decorated(),
 		ReminderText:    game.ReminderTextIn(oracleTexts(c)...),
 		IllustrationID:  c.PrintedIllustrationID(),
 		OriginalSet:     c.OriginalSetCode,

@@ -309,6 +309,13 @@ type PermissionFilter struct {
 	// Additive within the snapshot version (#522).
 	PlaytestOnly bool `json:"playtestOnly,omitempty"`
 
+	// DecoratedOnly is Topdeck the Halls' "DECORATED cards in your hand"
+	// (S82 gap9, owner answer Q26 a): the card is a premium, a promo, or a
+	// printing with an alternate frame or art (Card.PrintedDecorated). A
+	// card with no printing never qualifies. Additive within the snapshot
+	// version (#522).
+	DecoratedOnly bool `json:"decoratedOnly,omitempty"`
+
 	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
 	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
 	// ("common"). A card with no printing never qualifies. Additive.
@@ -654,6 +661,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.PlaytestOnly && !c.PrintedPlaytest() {
+		return false
+	}
+	if f.DecoratedOnly && !c.PrintedDecorated() {
 		return false
 	}
 	if f.PrintedRarity != "" && !strings.EqualFold(c.PrintedRarity(), f.PrintedRarity) {
