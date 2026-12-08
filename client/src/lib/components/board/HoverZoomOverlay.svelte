@@ -533,7 +533,9 @@
             >
           {/if}
           {#if underneathNames}
-            <span class="state" title="cards underneath this card, in no zone; they go wherever it goes"
+            <span
+              class="state"
+              title="cards underneath this card, in no zone; they go wherever it goes"
               >underneath: {underneathNames}</span
             >
           {/if}
