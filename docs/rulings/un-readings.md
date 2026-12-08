@@ -91,3 +91,7 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### Saga of Krark Losing His Thumb
 
 "Flip a coin with them. The loser of the flip ...": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).
+
+### Wrath of Sod
+
+"{T}: Add one mana of this card's color": a multicoloured land adds one mana of any one of its colours, and a colourless one adds {C}. The manabond counter keeps the creature a land with only that ability for as long as the counter stays.

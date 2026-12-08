@@ -40,6 +40,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Tokens a card can create, and a token's own text (S10-11, #6479)](#tokens-a-card-can-create-and-a-tokens-own-text-s10-11-6479)
   - [Cards underneath a permanent (S10-12, #6479)](#cards-underneath-a-permanent-s10-12-6479)
+  - [A counter that drives layered effects (S10-13, #6479)](#a-counter-that-drives-layered-effects-s10-13-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
@@ -1520,6 +1521,22 @@ ceases to exist), `TakeUnderneathForEffect`, `CardsUnderneathForEffect` and
 `PutUnderneathOntoBattlefieldForEffect` (each permanent card enters under the
 putting player through the ordinary entry, one at a time). Upgrade is
 `effects.Upgrade(name)`, an as-enters choice whose decline exiles the card.
+
+### A counter that drives layered effects (S10-13, #6479)
+
+A counter whose kind carries an effect of its own (Wrath of Sod's manabond
+counter: "they lose all other abilities and become lands with ...") files that
+effect under the counter's kind with
+`effects.RegisterCounterStatics(kind, statics, grants)`: ordinary
+`StaticAbility` values, each with `AppliesTo: effects.ThisPermanentOnly`, and
+the bundles they grant. The layer pass applies them to every permanent bearing
+such a counter, sourced by that permanent and timestamped when the counter was
+last put on it (ADR 0236), so a "loses all abilities" effect does not end them
+and they end when the last counter goes. `effects.CounterManabond` is the
+example: the card that puts the counter registers it from its own `init`
+(`effects.RegisterManabondCounter()` in Wrath of Sod), since a core file has
+no `init`. A counter that is two kinds at once (Oozeavite) and counters read as
+another kind (Takesies // Backsies) are not built.
 
 ### Combined creatures (S8-18, #6479)
 
