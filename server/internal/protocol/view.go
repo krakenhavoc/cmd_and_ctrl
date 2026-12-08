@@ -10861,7 +10861,18 @@ func stampRankAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
 		return
 	}
 	if c, ok := g.RankOf(owner); ok {
-		seat.Rank.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+		restricted := g.AnyActivationRestrictionsForEffect()
+		seat.Rank.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, restricted)
+		// S10-04: a seat that may activate another player's rank ability
+		// (First Officer (Rank)) gets this rank's rows as its own copy,
+		// stamped with it as the activator; FilterViewFor hands that copy
+		// to that seat alone.
+		for _, p := range g.Seats {
+			if p == nil || p.ID == owner || g.OtherRankActivationsForEffect(p.ID) <= 0 {
+				continue
+			}
+			seat.Rank.stampZoneAbilitiesFor(p.ID, viewOfActivatedAbilities(g, c, p.ID, game.ZoneCommand, restricted))
+		}
 	}
 }
 
@@ -13412,7 +13423,13 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
 				r.ZoneAbilities = nil
 				r.SpecialActions = nil
+				// S10-04: the viewer's own copy of the rows, when the
+				// viewer may activate another player's rank ability.
+				if stamps, ok := offerFor(r.castOffers, viewerID, playingFor); ok {
+					r.ZoneAbilities = stamps.ZoneAbilities
+				}
 			}
+			r.castOffers = nil
 			out.Rank = &r
 		}
 		// ADR 0191 §7: the sideboard is its owner's to read and nobody
@@ -15636,7 +15653,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		v.PowerUpUsed = g.PowerUpUsed(&c, a)
 		// #5221, CR 602.5b: a plain "Activate only once" already spent,
 		// the reader ActivateCatalogAbility and internal/legal share.
-		v.OnceUsed = g.OnlyOnceSpent(c.InstanceID, a)
+		v.OnceUsed = g.OnlyOnceSpentFor(caster, c, zone, a)
 		// #4980: the resolutions so far of a row that adds mana on one
 		// of them, from the tally the card's effect reads.
 		if a.Purpose.ResolutionMana != nil {

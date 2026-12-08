@@ -1910,7 +1910,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		if source.Controller != playerID {
 			return ErrCardCallerMismatch
 		}
-	} else if source.Owner != playerID {
+	} else if source.Owner != playerID && !g.otherRankActivationLocked(playerID, *source, srcZone) {
+		// S10-04: another player's rank is let past while the activator
+		// may activate another player's rank ability (First Officer
+		// (Rank), other_rank_activation.go); the row is held to
+		// MayActivateForEffect below like every other.
+		//
 		// CR 108.4: a card outside the battlefield and the stack has
 		// no controller, so its owner is the "you" of the printed
 		// text. Every hand in this engine holds only its owner's
@@ -1974,6 +1979,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if !g.MayActivateForEffect(playerID, *source, srcZone, ab, origins.At(index)) {
 		return ErrCardCallerMismatch
 	}
+	// S10-04: an activation of another player's rank ability spends the
+	// permission that allows it (other_rank_activation.go).
+	otherRank := g.otherRankActivationLocked(playerID, *source, srcZone)
 	// Who controlled the permanent when another player reached across
 	// to it, for EventActivateAbility's Target below. Nil for the
 	// ordinary activation by the controller (or owner, off the
@@ -2057,7 +2065,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	}
 	// #5221, CR 602.5b: a plain "Activate only once", from the same
 	// record and key, before anything is paid.
-	if g.OnlyOnceSpent(cardID, ab) {
+	if g.OnlyOnceSpentFor(playerID, *source, srcZone, ab) {
 		return ErrAbilityActivatedOnce
 	}
 	// ADR 0155 Decision 7: "You may activate each of those abilities only
@@ -3261,6 +3269,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// not moved the object out from under it.
 	g.noteAbilityActivationLocked(activationKey)
 	g.noteActivatorLocked(activationKey, playerID)
+	if otherRank {
+		g.spendOtherRankActivationLocked(playerID)
+	}
 	g.noteArtifactActivationLocked(playerID, sourceWasArtifact)
 	// #4475: "the first equip ability you activate each turn" counts
 	// every equip announce, either row, resolved or not.

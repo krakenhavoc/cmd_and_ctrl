@@ -126,6 +126,11 @@ func pregameOf(c Card) *ConspiracyPregame {
 // Caller must hold g.mu.
 func (g *Game) startingHandSizeLocked(p *Player) int {
 	size := vanguardHandSize(p)
+	// S10-04: a rank's "Your starting hand size is eight" sets the seven
+	// the vanguard's modifier is applied to.
+	if rp := rankPregameOf(p); rp != nil && rp.StartingHandSize > 0 {
+		size += rp.StartingHandSize - OpeningHandSize
+	}
 	if n, ok := g.commanderPregameHandSizeLocked(p); ok {
 		size = n
 	}
