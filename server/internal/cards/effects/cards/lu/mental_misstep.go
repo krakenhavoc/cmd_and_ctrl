@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1a0770e6-b093-4439-baff-6889a50ba12e",
 		Name:         "Mental Misstep",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell with mana value 1", effects.B03ManaValueIs(1)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

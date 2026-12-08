@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -34,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "88b51e15-6630-4e14-a6b8-db0aa12e34ef",
 		Name:         "Disallow",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrAbility("target spell, activated ability, or triggered ability"),
 		OnResolve:    effects.CounterTheTargetSpell,

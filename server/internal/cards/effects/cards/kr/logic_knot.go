@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b2da7acb-d80c-414c-9f7d-753a5d6ccad9",
 		Name:         "Logic Knot",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		XMatters:     true,

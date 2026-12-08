@@ -15,6 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4920e95-a6fc-4373-a0d6-244f51851364",
 		Name:         "Metallic Rebuke",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Improvise(),
 		Targets:      effects.TargetSpell("target spell"),

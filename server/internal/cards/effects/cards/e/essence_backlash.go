@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f51ed0b4-c144-458e-b97c-618b9e1cf25d",
 		Name:         "Essence Backlash",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

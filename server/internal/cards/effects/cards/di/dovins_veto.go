@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1b388371-f9ef-45b4-82a3-ca20a8cd7807",
 		Name:            "Dovin's Veto",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets:         effects.TargetSpell("target noncreature spell", effects.Noncreature()),

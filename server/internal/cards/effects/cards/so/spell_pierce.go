@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d64b0848-0193-4025-ba62-63ecd8fb9f50",
 		Name:         "Spell Pierce",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

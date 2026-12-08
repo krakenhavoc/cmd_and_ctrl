@@ -1,6 +1,8 @@
 package cardspr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c251b676-0e98-4047-bed1-d72c83aa8da0",
 		Name:         "Precise Redaction",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target white or black spell", effects.Or(effects.OfColor("W"), effects.OfColor("B"))),
 		OnResolve:    effects.CounterTheTargetSpell,

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ddff34d8-715b-4d6a-8ced-7ff5c4c911bc",
 		Name:         "Deny the Witch",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrAbility("target spell, activated ability, or triggered ability"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
