@@ -244,6 +244,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
   - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
+  - [Triggers and replacements one-offs (S10-18, #6479)](#triggers-and-replacements-one-offs-s10-18-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -19450,3 +19451,24 @@ else is needed for that sentence.
 - **"Your opponents can't remove poison counters"** is
   `OpponentsCantRemovePoisonCounters: true` (`game/poison_removal_gate.go`;
   Quest Compleated Beast).
+
+### Triggers and replacements one-offs (S10-18, #6479)
+
+- **"Until end of turn, if you would draw a card, draw two cards instead"**
+  made by a resolving ability is
+  `g.DrawsDoubledUntilEndOfTurnForEffect(source, controller, player, label)`
+  (`game/scoped_draws_doubled.go`, mod kind `drawsDoubled`): a ScopedEffect
+  record that outlives its source (Syr Acha is sacrificed to make it). Each
+  card the player would draw that turn is two; two records are four, and
+  are not ordered against each other. A static on a permanent is still
+  `effects.DrawBecomes` (Thought Reflection). The Value Knight.
+- **"Choose a triggered ability of target permanent. It triggers. You
+  control that ability."** is `g.TriggeredAbilityLabelsForEffect(id)` (the
+  permanent's own triggered rows, in order) and
+  `g.TriggerChosenAbilityForEffect(id, index, controller)`
+  (`game/trigger_chosen_ability.go`): the row is dispatched with no event
+  objects under `controller`, so its "that creature" and "that much" read
+  nothing (the Q27 reading in `docs/rulings/un-readings.md`), its declared
+  intervening "if" is checked as it triggers, and an ability whose targets
+  can't be chosen is removed (CR 603.3d). Ask which ability with
+  `effects.PickOption` when there are two or more. Trigger Happy.

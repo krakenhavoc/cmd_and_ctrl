@@ -11,7 +11,7 @@ import "github.com/google/uuid"
 // has already resolved, from a token that was sacrificed to activate it, so
 // it is a ScopedEffect record naming the player whose draws it doubles,
 // lasting until end of turn (CR 611.2a, 514.2). It is not spent: every card
-// that player would draw this turn is two instead (CR 614.1b). Two records
+// that player would draw this turn is two instead (CR 614.1a). Two records
 // are two replacement effects, each applied once to a draw (CR 614.5, 616.1),
 // so a draw under two is four, as two Thought Reflections are; the cards a
 // doubled draw expands into inherit the effects already applied and are not
