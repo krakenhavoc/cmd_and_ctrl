@@ -109,6 +109,12 @@ type PermanentQuery struct {
 	// false). Set it with WithManaValue.
 	HasManaValue bool `json:",omitempty"`
 	ManaValue    int  `json:",omitempty"`
+	// Nontoken asks for a permanent that is not a token: "any opponent may
+	// sacrifice a nontoken creature" (Gitrog, Horror of Zhava, S82 gap8
+	// g004). A fact about the battlefield object, so a snapshot of a
+	// Characteristic never matches it. Additive within the snapshot schema
+	// (omitted when false).
+	Nontoken bool `json:",omitempty"`
 	// Artist asks for an object whose printing credits this artist ("a
 	// source of your choice with art by the chosen artist", Circle of
 	// Protection: Art, S82 seam S8-35): ArtBy on a permanent, the source's
@@ -116,12 +122,6 @@ type PermanentQuery struct {
 	// copy has no printing and never matches. Additive within the snapshot
 	// schema (omitted when empty).
 	Artist string `json:",omitempty"`
-	// Nontoken asks for a permanent that is not a token: "any opponent may
-	// sacrifice a nontoken creature" (Gitrog, Horror of Zhava, S82 gap8
-	// g004). A fact about the battlefield object, so a snapshot of a
-	// Characteristic never matches it. Additive within the snapshot schema
-	// (omitted when false).
-	Nontoken bool `json:",omitempty"`
 }
 
 // WithManaValue is q that also asks for exactly mana value n.
@@ -170,8 +170,8 @@ func (q PermanentQuery) Equal(o PermanentQuery) bool {
 		slices.Equal(q.WithoutTypes, o.WithoutTypes) &&
 		q.HasManaValue == o.HasManaValue && q.ManaValue == o.ManaValue &&
 		q.WithoutKeyword == o.WithoutKeyword &&
-		q.Artist == o.Artist &&
-		q.Nontoken == o.Nontoken
+		q.Nontoken == o.Nontoken &&
+		q.Artist == o.Artist
 }
 
 // samePermanentQueries compares two any-of lists in order.

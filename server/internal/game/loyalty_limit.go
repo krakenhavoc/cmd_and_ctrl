@@ -155,7 +155,7 @@ var CatalogYourPlaneswalkersLoyaltyTwiceEachTurn func(key string) bool
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) yourPlaneswalkersLoyaltyTwiceLocked(player uuid.UUID) bool {
-	if CatalogYourPlaneswalkersLoyaltyTwiceEachTurn == nil || g.Battlefield == nil {
+	if g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
@@ -163,7 +163,18 @@ func (g *Game) yourPlaneswalkersLoyaltyTwiceLocked(player uuid.UUID) bool {
 		if c.Controller != player {
 			continue
 		}
-		if key := catalogAbilityKeyOf(c); key != "" && CatalogYourPlaneswalkersLoyaltyTwiceEachTurn(key) {
+		key := catalogAbilityKeyOf(c)
+		if key == "" {
+			continue
+		}
+		if CatalogYourPlaneswalkersLoyaltyTwiceEachTurn != nil && CatalogYourPlaneswalkersLoyaltyTwiceEachTurn(key) {
+			return true
+		}
+		// Quintorius, Fate Splitter (S8-32): the same static while its
+		// source entered this turn. The tally is the object's, so a
+		// permanent that left and came back counts from its new entry
+		// (CR 400.7).
+		if d := catalogDef(key); d != nil && d.YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn && g.EnteredThisTurn(c.InstanceID) {
 			return true
 		}
 	}

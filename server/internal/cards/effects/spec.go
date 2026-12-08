@@ -346,6 +346,13 @@ type Spec struct {
 	AugmentTrigger func(host game.TriggeredAbility, label string) game.TriggeredAbility
 	AugmentText    string
 
+	// AugmentActivated is an augment card whose incomplete ability is an
+	// activated one, a cost and a colon (S8-24, game/augment.go): declare
+	// its Cost (and SorcerySpeed when printed) here and the printed
+	// "{cost}:" in AugmentText; leave Effect, Targets and Label empty —
+	// the host's row supplies them. Nil on every other card.
+	AugmentActivated *ActivatedAbility
+
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities: a
 	// trigger that fires when a permanent is TAPPED FOR MANA, adds
 	// mana, and therefore does not use the stack at all (CR 605.4a).
@@ -1567,6 +1574,13 @@ type Spec struct {
 	// follows its new controller. Judged through CatalogAbilityKey.
 	// #4184.
 	YourPlaneswalkersLoyaltyTwiceEachTurn bool
+
+	// YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn declares "As long
+	// as <this> entered this turn, you may activate the loyalty abilities
+	// of planeswalkers you control twice this turn rather than only once"
+	// (Quintorius, Fate Splitter): YourPlaneswalkersLoyaltyTwiceEachTurn
+	// gated on the source's entry this turn (S8-32).
+	YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn bool
 
 	// YouAssignAttackersDamage declares the printed static "Rather than
 	// the attacking player, you assign the combat damage of each creature

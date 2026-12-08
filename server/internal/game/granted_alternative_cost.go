@@ -351,17 +351,20 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 	type offerSource struct {
 		src *Card
 		key string
+		// self marks the card being cast, for an offer one of its own
+		// perpetual grants makes (S8-02, perpetual_self_costs.go).
+		self bool
 	}
 	var sources []offerSource
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
 		if key := catalogAbilityKeyOf(src); key != "" {
-			sources = append(sources, offerSource{src, key})
+			sources = append(sources, offerSource{src: src, key: key})
 		}
 	}
 	g.forEachEmblemLocked(func(src *Card) bool {
 		if key := CatalogKey(*src); key != "" {
-			sources = append(sources, offerSource{src, key})
+			sources = append(sources, offerSource{src: src, key: key})
 		}
 		return true
 	})
@@ -373,16 +376,27 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 		for i := range g.PlanarFaceUp.Cards {
 			src := &g.PlanarFaceUp.Cards[i]
 			if key := CatalogKey(*src); key != "" {
-				sources = append(sources, offerSource{src, key})
+				sources = append(sources, offerSource{src: src, key: key})
 			}
 		}
 	}
+	// S8-02: last, the offers the card's own perpetual grants make to
+	// itself ("It perpetually gains 'You may pay {0} rather than pay this
+	// spell's mana cost'"), whoever casts it and from wherever.
+	self := card
+	for _, key := range perpetualSelfGrantKeys(&card) {
+		sources = append(sources, offerSource{src: &self, key: key, self: true})
+	}
 	for _, os := range sources {
 		src, key := os.src, os.key
-		for _, gr := range CatalogGrantedAlternativeCosts(key) {
+		statics := CatalogGrantedAlternativeCosts(key)
+		if os.self {
+			statics = selfAlternativeCostsOf(key)
+		}
+		for _, gr := range statics {
 			// A static offers its controller's casts, unless it says it
 			// offers every player's (Weftwalking).
-			if src.Controller != playerID && !gr.EveryPlayer {
+			if !os.self && src.Controller != playerID && !gr.EveryPlayer {
 				continue
 			}
 			// Rooftop Storm's "Zombie creature spells" is a word of the
@@ -464,7 +478,7 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 			if gr.OnceEachTurn {
 				offer.onceEachTurnKey = gr.claimKey(src)
 			}
-			if src.Name != "" {
+			if src.Name != "" && !os.self {
 				offer.Label += " (" + src.Name + ")"
 			}
 			out = append(out, &offer)

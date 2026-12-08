@@ -1977,6 +1977,8 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogGameOver
 		base.Cause = ev.Label
 		base.CardID = uuidStringOrEmpty(ev.CardID)
+		// S8-16: the seats of a game several players won at once.
+		base.Seats = append([]int(nil), ev.Seats...)
 		return base, true
 
 	case game.EventWinPrevented:
@@ -3509,6 +3511,14 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 			}
 			return "The game is a draw"
 		case game.OutcomeCauseEffect:
+			// S8-16: several players won at once.
+			if len(e.seatNames) > 1 {
+				who := naturalList(e.seatNames)
+				if cardName != "" {
+					return fmt.Sprintf("%s won the game (%s)", who, cardName)
+				}
+				return fmt.Sprintf("%s won the game", who)
+			}
 			if cardName != "" {
 				return fmt.Sprintf("%s won the game (%s)", actor, cardName)
 			}
@@ -4266,6 +4276,9 @@ func combatStepSuffix(step string) string {
 		return " (first strike)"
 	case game.CombatStepRegular:
 		return " (regular damage)"
+	case game.CombatStepLastStrike:
+		// S8-17: the step after regular damage.
+		return " (last strike)"
 	}
 	return ""
 }

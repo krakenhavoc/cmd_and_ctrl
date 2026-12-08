@@ -21,6 +21,11 @@ func (g *Game) spellSetCreatureTypesLocked(c *Card) ([]string, bool) {
 		types []string
 		ts    int64
 		found bool
+		// S8-32 (Wickerwing Effigy): "it becomes a black Bird in
+		// addition to its other colors and types": addSubtypes records
+		// pinned to the spell, applied after a set with an earlier
+		// timestamp and dropped by a later one (CR 613.7).
+		adds []timedSubtypes
 	)
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
@@ -28,17 +33,40 @@ func (g *Game) spellSetCreatureTypesLocked(c *Card) ([]string, bool) {
 			continue
 		}
 		for _, m := range e.Mods {
-			if m.Kind != ModSetCreatureTypes || (found && e.Timestamp < ts) {
-				continue
+			switch m.Kind {
+			case ModAddSubtypes:
+				adds = append(adds, timedSubtypes{ts: e.Timestamp, subtypes: m.Subtypes})
+			case ModSetCreatureTypes:
+				if found && e.Timestamp < ts {
+					continue
+				}
+				types, ts, found = m.Subtypes, e.Timestamp, true
 			}
-			types, ts, found = m.Subtypes, e.Timestamp, true
 		}
 	}
-	if !found {
+	if !found && len(adds) == 0 {
 		return nil, false
 	}
 	ch := effectiveOf(c)
 	ch.Subtypes = copyStrings(ch.Subtypes)
-	ch.setCreatureTypes(types)
+	if found {
+		ch.setCreatureTypes(types)
+	}
+	for _, a := range adds {
+		if found && a.ts < ts {
+			continue
+		}
+		for _, s := range a.subtypes {
+			if !typeListHas(ch.Subtypes, s) {
+				ch.Subtypes = append(ch.Subtypes, s)
+			}
+		}
+	}
 	return ch.Subtypes, true
+}
+
+// timedSubtypes is one addSubtypes record's subtypes and timestamp.
+type timedSubtypes struct {
+	ts       int64
+	subtypes []string
 }

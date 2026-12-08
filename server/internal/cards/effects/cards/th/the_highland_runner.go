@@ -32,7 +32,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, highlandRunnerTriggers,
+	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.EntersOrFirstUpkeepAsYourCommander,
 		"The Highland Runner — you may have each player's life total become 20; if you do, your commanders stop being commanders and are shuffled into your library",
 		highlandRunnerResolve)
 	t.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand}
@@ -45,23 +45,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{t},
 	})
-}
-
-// highlandRunnerTriggers is the two conditions: this permanent entered,
-// or the first upkeep of the game began while this card is its owner's
-// commander in the command zone.
-func highlandRunnerTriggers(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	switch ev.Kind {
-	case game.EventETB:
-		return effects.Self(ev, source, lki, g) && g.Battlefield.Contains(source.InstanceID)
-	case game.EventBeginUpkeep:
-		if g.Turn.Seq != 1 || !source.IsCommander || source.Owner != source.Controller {
-			return false
-		}
-		z := g.FindCardZoneForEffect(source.InstanceID)
-		return z != nil && z.Kind == game.ZoneCommand
-	}
-	return false
 }
 
 func highlandRunnerResolve(g *game.Game, item *game.StackItem) error {

@@ -460,6 +460,10 @@ func (g *Game) applyResolvedTokenCreationLocked(ev *ReplacementEvent) error {
 		}
 		for i := 0; i < grp.Count; i++ {
 			tok := g.mintTokenLocked(grp, ev.TokenController)
+			if g.tokenCreationBannedLocked(ev.TokenController, &tok) {
+				// S8-20: a token this player can't create is not created.
+				continue
+			}
 			if target != uuid.Nil {
 				tok.AttackingTarget = target
 			}

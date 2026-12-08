@@ -34,9 +34,13 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
+  - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
+  - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
-  - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
+  - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
+  - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -67,6 +71,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
+  - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
@@ -228,6 +233,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
+  - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -1271,6 +1277,102 @@ from `Game`.
   the battlefield, hand or graveyard into the command zone (Year-End Review, The
   Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
 
+### Perpetual grants that work off the battlefield (S8-02, #6479)
+
+A perpetual grant (`game.GrantAbilitiesMod(key)` through
+`effects.PerpetuallyModifyCard`) names an `effects.AbilityGrant` bundle the
+granting card registers. Where each kind of gained ability works:
+
+- **"When you cast this spell, …"**: a `Triggered` row built with
+  `effects.WhenYouCastThisSpell` (`FromStack`), harvested from the card's
+  perpetual grants as it is cast. Storm is `effects.Storm()` in the bundle.
+- **An alternative cost** ("You may pay {0} rather than pay this spell's mana
+  cost", blitz equal to its mana cost, evoke, "{X} where X is its mana value"):
+  `AbilityGrant.SelfAlternativeCosts`, a `game.GrantedAlternativeCost` the card
+  offers itself wherever it is cast from (`game/perpetual_self_costs.go`).
+  `effects.Gap8PayRatherThan(key, mana)` is the plain price; a granted blitz or
+  evoke uses `effects.GrantedAltCostBlitz` / `GrantedAltCostEvoke` so its rider
+  applies, and `PricedAtManaCost` / `PricedAtManaValue` derive the price. The
+  offer is never a permanent's offer to other spells.
+- **An optional additional cost** (offspring, casualty):
+  `AbilityGrant.SelfOptionalCosts`, recorded by key like a permanent's granted
+  cost (`effects.GrantedOffspringKey`, `effects.Casualty(n)`).
+- **A graveyard or exile trigger**: a bundle with `Zone` set and its triggers
+  wrapped in `effects.InGraveyard` / `effects.InExile`. The declared-zone
+  harvest reads a card's perpetual grants and `Card.ExileGrants`
+  (`GrantAbilityToExiledCardForEffect`, Tawnos Endures' non-perpetual "It
+  gains"). An activated ability from a graveyard (unearth, renew) is a `Zone`
+  bundle's `Activated` row.
+- **Entry replacements** ("enters tapped") and permanent replacements ("if
+  this permanent would die, exile it instead"): `Replacements`.
+- **A triggered mana ability**: `AbilityGrant.ManaTriggers`.
+
+Not modelled yet: a damage replacement on a spell ("If this spell would deal
+noncombat damage …", gathered from the stack), a look-back "when this card
+leaves your graveyard", a granted mutate (its target is re-read from the
+printed offers at resolution), and an alternative cost for an activated
+ability ("{0} rather than pay the unearth cost").
+
+### Facts of a card's oracle text (S8-12, #6479)
+
+Un and playtest cards that ask about another object's TEXT ("refers to any kind
+of counter", "a card that creates a token", "a keyword or ability word", "lets a
+player roll a die", "capital letters in its rules text") read
+`game.CardOracleFacts(card)`: the facts of its oracle text, looked up by its
+oracle ID in the card database the server installs at boot
+(`game.OracleTextFacts`, a package hook like `CreatureCardNames`, never a field
+of `Game`). A copy reads the text of what it copies (CR 707.2); a face-down
+object and a token that is no copy have no known text. Readers:
+`CounterKindsReferredToBy`, `CreatesAToken`, `KeywordAndAbilityWordNames` (oracle
+keywords plus a permanent's layered ones, safe inside a layer-7 Apply),
+`RulesTextCapitalLetters`, and `PrintedCounterKinds()` for "any kind of counter
+a printed card refers to". Protection qualities `"protection from die rolls"`
+and `"protection from hybrid mana"` read the same facts and `ManaCostHasHybrid`.
+"Choose a nonland card name" is `CardNamePrompt{NonlandCardName: true}` or
+`QueueCardNameChoiceKeyedNonlandForEffect`. Card tests install
+`effectstest.InstallOracleFacts(t, effectstest.FakeOracleFacts{...})`.
+
+### Combined creatures (S8-18, #6479)
+
+"Combined into one creature" (Unknown Event, Unfinity) is ADR 0223's merged
+permanent with every component's characteristics instead of the topmost
+one's (`game/combined.go`): total power and toughness, every mana cost, type
+and text box, and each card's name (`Card.Combined`, a copiable value; `Name`
+joins the names with `game.CombinedNameSeparator`, and `NamesOf`, `HasName`,
+`CardNameMatches`, `PermanentHasName` and the legend rule read each one). The
+cards separate when it leaves the battlefield, each to its own owner's zone.
+
+- **From graveyards:** `effects.CombineTwoTargetCreatureCards` with
+  `effects.TargetTwoCreatureCardsFromGraveyards()` (Monster Mash-Up, Grusilda,
+  Monster Masher), on `g.CombineFromGraveyardsToBattlefieldForEffect`. It enters
+  as one creature, so every component's enters triggers fire.
+- **Into a spell on the stack:** `g.CombineIntoSpellForEffect(spell, card)` and
+  `g.RenameCombinedSpellForEffect` (The Meld Hound).
+- **Enter as a copy of X creatures:** `effects.EntersAsCopyOfXDifferentCreatures`
+  (`CopySelector.CopyOfX`, It Came from Planet Glurg): the copy prompt asked X
+  times, the picks carried by a restore point.
+- **"Combined creatures"** is `effects.IsCombinedCreature`: a combined object or
+  an augmented host (S7-09). The wire marks one `CardView.combined`.
+
+### A trigger when a timer runs out (S8-20, #6479)
+
+Owner answer Q11 (a): real time is the table clock (`game/wall_clock.go`,
+S7-27), which stands still while the table is paused or a seat is
+disconnected. A card starts a timer with `g.StartWallTimerForEffect(player,
+source, length)`; "if you don't have a timer running" is
+`g.WallTimerRunningLocked(player)`.
+
+- **"When it runs out"** is an event-conditioned delayed trigger on
+  `game.EventWallTimerEnded` whose condition matches the timer's ID
+  (`ev.Source`), as Noyd, Keeper of the Void does. The lobby's away tick
+  announces an ended timer through the room (`Game.FireEndedWallTimers`), so
+  the trigger goes on the stack while nobody acts, up to one tick
+  (`AwayTickEvery`) after it ends.
+- **The table sees it** on `PlayerView.timers`, which the seat's marker
+  counts down.
+- **"Can't create <subtype> tokens"** for a duration is
+  `g.CantCreateTokensOfSubtypeForEffect` (`ModPlayerCantCreateTokensOfSubtype`).
+
 ### What a card's art shows (S7-31, #6479)
 
 "If there's a tree in its art", "nothing with an open mouth in its artwork":
@@ -1291,6 +1393,36 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Outside the game II (S8-11, #6479)
+
+The doors `game/outside_game_2.go` adds to the outside-the-game container
+(ADR 0191, ADR 0198), each an effect that names the card it moves:
+`ExileFromOutsideForEffect(game.OutsideExile{…})` puts a card from outside
+the game into exile, face up or face down (`FaceDownHidden`, the imprint
+kind) and linked to the exiling object; `PutFromHandOutsideForEffect` is the
+hand-to-outside half of an exchange (Wizened Arbiter);
+`GiveOutsideCardForEffect` moves a card into another player's container and
+makes them its owner (The Charitable Kids); `LookAtRandomOutsideCardsForEffect`
+is "look at N random cards from your sideboard" (random catalog cards for a
+deck that seated none, as Wormhole Warp reads it). "A playtest card" is
+`Card.PrintedPlaytest()` / `PermissionFilter.PlaytestOnly`, and Playtest
+Wish's right is `GrantOutsidePlayPlaytestRightForEffect`. Casting a card from
+ANOTHER player's sideboard (Command the Chaff) and a pile of cards underneath
+a permanent (Mountain Mover, upgrade) are not built.
+S8-22 (#6479, GAP8 plan) filled the file from the Scryfall Tagger lists the
+lead pulled on 2026-12-07 (`s82/data/art_tag_lists.json` on `work/s82-cards`,
+43 slugs): every illustration in at least one of those lists is listed (it is
+known), with the vocabulary tags it carries. An illustration in none of them
+stays unknown. A double-faced card whose faces carry their own artwork has
+`PrintedFacts.FaceArt`, one entry per face, and the art question reads the
+face that is up (the back face of a modal double-faced card cast as that face
+is judged by its own art). A face-down card shows no art. A positive question
+over spells ("whenever you cast a spell with a squirrel in its art") is
+answered by the tag's list alone; a question with an "otherwise", or one that
+can reach a token, an art sticker or a player, still needs every artwork it
+can reach to be known. To add a slug, add it to `vocabulary` and give each
+listed illustration its tag from the same lists.
 
 ### Choose an artist, choose a word (S8-35, #6479)
 
@@ -1332,35 +1464,38 @@ ability activated from any zone (_____), an as-enters name for *another*
 entering token and a text-defined Hero token (Naming Screen), a colorless 2/2
 token with no name or types (Third Stage of Magic Design, S8-36's kind of
 token) and a named Spacecraft token with station (Pirk, Heroic Captain).
-### Outside the game II (S8-11, #6479)
 
-The doors `game/outside_game_2.go` adds to the outside-the-game container
-(ADR 0191, ADR 0198), each an effect that names the card it moves:
-`ExileFromOutsideForEffect(game.OutsideExile{…})` puts a card from outside
-the game into exile, face up or face down (`FaceDownHidden`, the imprint
-kind) and linked to the exiling object; `PutFromHandOutsideForEffect` is the
-hand-to-outside half of an exchange (Wizened Arbiter);
-`GiveOutsideCardForEffect` moves a card into another player's container and
-makes them its owner (The Charitable Kids); `LookAtRandomOutsideCardsForEffect`
-is "look at N random cards from your sideboard" (random catalog cards for a
-deck that seated none, as Wormhole Warp reads it). "A playtest card" is
-`Card.PrintedPlaytest()` / `PermissionFilter.PlaytestOnly`, and Playtest
-Wish's right is `GrantOutsidePlayPlaytestRightForEffect`. Casting a card from
-ANOTHER player's sideboard (Command the Chaff) and a pile of cards underneath
-a permanent (Mountain Mover, upgrade) are not built.
-S8-22 (#6479, GAP8 plan) filled the file from the Scryfall Tagger lists the
-lead pulled on 2026-12-07 (`s82/data/art_tag_lists.json` on `work/s82-cards`,
-43 slugs): every illustration in at least one of those lists is listed (it is
-known), with the vocabulary tags it carries. An illustration in none of them
-stays unknown. A double-faced card whose faces carry their own artwork has
-`PrintedFacts.FaceArt`, one entry per face, and the art question reads the
-face that is up (the back face of a modal double-faced card cast as that face
-is judged by its own art). A face-down card shows no art. A positive question
-over spells ("whenever you cast a spell with a squirrel in its art") is
-answered by the tag's list alone; a question with an "otherwise", or one that
-can reach a token, an art sticker or a player, still needs every artwork it
-can reach to be known. To add a slug, add it to `vocabulary` and give each
-listed illustration its tag from the same lists.
+### Tokens defined only by a card's own text (S8-36, #6479)
+
+Owner answer Q18 (a) (GAP8 plan): a token no printed token card stands behind
+is allowed when the card that makes it describes it in full in its own text
+(Jalira's Show's "1/1 red Performer creature token with flying", Gunk Slug's
+reminder-text Gunk, Item Crate's four). A token the text only *names*
+(Wurmcoil Broodmother's "Wurmcoil Engine token", Fleem) stays out.
+
+- **The exemption is data**: `effects.SelfDefinedTokens` maps the token (a
+  `TokenTable` key, or a token's or token card's name) to the oracle ID of the
+  card whose text defines it. `TestRealDumpEveryTokenTemplateMatchesAPrintedToken`
+  skips exactly these keys, and `TestSelfDefinedTokensAreDefinedByTheirCard`
+  (cards/coverage) checks each one's defining card is in the dump and its
+  Oracle text names the token. Never add such a row to `knownUnmatchedTokens`.
+- **A plain token**: add the row to `tokens_table.go` and take it with
+  `effects.SelfDefinedTokenRow(key, oracle)` in the card's `init`.
+- **A token with abilities**: `effects.RegisterSelfDefinedToken(oracle,
+  TokenTemplate{...})` files its abilities under `game.TokenKey(slug)` and
+  returns the template (Item Crate). `effects.ManaShapes` converts a
+  `ManaAbility` so its riders survive.
+- **A token card** (a card off the battlefield, a token on it):
+  `effects.RegisterSelfDefinedTokenCard(oracle, TokenTemplate{...})` files it as
+  a conjurable record with its abilities under its token key, so
+  `CreateTokenCards` and `ConjureSpec{TokenCard: true}` build it like a printed
+  one. Gunk is `effects.DefineGunk(oracle)`; `effects.ShuffleGunkInto` shuffles N
+  into a player's library.
+
+Not built on this seam: a vanguard's "you begin the game with" token (Elvish
+Champion Avatar: no start-of-game action from a vanguard exists), and Circus of
+the Sun, whose "one or more creatures ... return it to your hand" has no single
+referent for "it".
 
 ### Adding a mana ability (S15+)
 
@@ -3227,6 +3362,24 @@ reduction, a spend-as-any-colour grant, convoke) asks `SourceOnly()` and
 leaves an `{L}` alone too. The client draws it as a grey "L" pip read as
 "legendary".
 
+### Paying {Z}: rainbow mana (S82 seam S8-19, #6479)
+
+`{Z}` (the Unknown Event playtest cards: "{Z} is rainbow mana, one mana from
+any source that could add two or more colors of mana") is `{L}`'s twin.
+`ParseCost` makes it a `ColorRequirement` with `Rainbow` set; the mint records
+`ManaSourceRainbow` when the producing object could add two or more colours
+(`game.CouldAddTwoOrMoreColors`: the colours of its mana abilities, own,
+land-type and granted, plus its printed `ProducedMana` while it keeps its
+abilities), a spell's mana too (Manamorphose); and `PaidBy` pays the slot with
+that mana and nothing else, in the pool solver, the auto-tapper
+(`tapSource.Rainbow`), the pool top-up and a paper payment. "If rainbow mana
+was spent to cast it" is `ManaSpent.From(game.ManaSourceRainbow)`. "This card
+is all colors" needs nothing: Scryfall's colours already list all five. The
+client speaks the pip as "rainbow". The bit is never written into a recorded
+`SourceKinds` value (that would change existing snapshot fixtures): a mana token
+carries it as `ManaToken.Rainbow` and a pending colour pick as
+`PendingChoice.ManaRainbow`; read a token's kinds through `ManaToken.Kinds()`.
+
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
 "Each spell or ability that caused one or more players to guess or to
@@ -3260,6 +3413,28 @@ the note is keyed by the resolving stack item.
 holds every catalog card whose printed text says "pile" or "guess" to one
 of those two: it fails on a new one until it either notes itself or is
 listed with the reason it does not.
+
+### Hidden picks and guesses (S8-21, #6479)
+
+A secret number or pick that another player guesses is a secret choice
+round (`effects.SecretChoices`, game/secret_choice_round.go): every answer
+is hidden from every other seat until the last one is in, then all are
+revealed together, and the engine, not a player, compares them.
+
+- `effects.SecretNumberAsk(voter, question, lo, hi, goal)` is one number
+  ask; `effects.SecretNumberAnswer(r, ask)` reads it back (Six-y Beast,
+  Power Level Analyzer).
+- A round asked "as this enters" starts from `effects.AsEntersStandIn(g,
+  card)` (the controller and the permanent, no stack item). The prompts
+  hold the resolution that put the permanent there, so a 0/0 waiting for
+  its counters is not swept first.
+- "Target opponent" asked outside a stack item is
+  `effects.TargetableOpponents(ctx, controller, source)`.
+- "You can't cast it again this turn" is a granted cast ban on one card:
+  `game.CastBanRule{Kind: game.CastBanThisCard, Card: id.String()}`
+  (Identify the Culprit).
+- A card that asks a guess notes itself for the turn's tally
+  (`effects.NotePileOrGuess`) and is listed in `pgReviewed`.
 
 ### Two face-down piles (#5458, CR 700.3)
 
@@ -4854,6 +5029,7 @@ Replacements: []game.ReplacementEffect{
 | "except it's an Illusion in addition to its other types" | `v.AddSubtype("Illusion")` (CR 707.9b). An ADD: the copied Bear stays a Bear. The SET form ("except it's a 4/4 black Zombie") is `retypedTypeLine` in `token_copy.go`, not this |
 | "except it has '\<ability\>'" | `v.GrantAbility("<card>/<what>")` (CR 707.9a), naming a bundle the card declared in `Spec.Grants` — see below |
 | "except … it has flying" (a KEYWORD) | `v.AddKeyword("flying")` (Mockingbird, Cursed Mirror's haste) |
+| "except it doesn't have this ability" / "except it lacks this ability" (one of the copied card's OWN rows) | `v.LoseOwnAbility(game.AbilitySlotTriggered, row)` on a `PrintedValues`, or `Except: effects.ExceptLacksOwnAbility(slot, row)` on `CreateTokenCopy` (S8-23, CR 707.9b). Copiable: a copy of the copy lacks it too (`Card.CopyLostAbilities`). Slots: triggered, replacement, activated, and `game.AbilitySlotAsEnters` (row 0) for the card's "as this enters" clause (Inchblade Companion, Mirrored Lotus) |
 | branch on what was copied | `v.HasCardType("Creature")` / `"Planeswalker"` / `v.HasSubtype("Illusion")` |
 
 **A candidate filter that reads the CAST (#1735).** "Any creature on the
@@ -18459,6 +18635,27 @@ the rule so the next card that bends it reuses it. The engine half is
   the engine adds the additional combat phase after the turn's first and binds
   "only creatures with aggressive may attack" to it. Nothing to register.
 
+### Foil marks on deck entries: premium and shiny (S8-39, #6479)
+
+Owner answer Q21 (c): a deck entry can be marked foil, and the mark is carried
+into the game as a printed fact. It is deck data, not data about a person.
+
+- **Where the mark comes from**: a text row's `*F*` (foil) or `*E*` (etched
+  foil) anywhere after the name, Moxfield's `finish` (`foil`, `etched`) or
+  `isFoil`, Archidekt's `modifier` (`Foil`, `Etched`). `deck.Entry.Foil`;
+  `deck.Resolve` puts it on the row's copies (`cards.Card.Foil`, never read
+  from Scryfall), `List.Text` and the lobby's `entryLine` write it back.
+- **In the game** it is `PrintedFacts.Foil`, read with `c.PrintedFoil()`. A
+  token, a copy and a copy of a spell (CR 707.10) have no printing, so they are
+  never foil.
+- **Predicates** (`cards/effects/s82_seam8_39_foil_helpers.go`):
+  `PremiumCard()` and `PremiumSpell()` ("premium", Super Secret Tech),
+  `ShinyCard()` / `IsShiny` ("foil cards and Secret Lair cards are shiny",
+  Secret Lair the plane), and `game.ProtectionFromNonShinyCards`.
+- **"Decorated"** (Topdeck the Halls: "premiums, promos, and cards with
+  alternate frames or art") is not built: which frames and artworks are
+  "alternate" has no closed definition in the data.
+
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
 Four small seams came with the leftovers of batches 13 and 14.
@@ -18805,3 +19002,17 @@ else is needed for that sentence.
 - **"That creature gains ward {2}" with no duration** is a granted bundle in a
   scoped record pinned to the creature with `game.IndefiniteDuration()`
   (Tasha, Unholy Archmage).
+- **"As long as ~ entered this turn, you may activate the loyalty abilities of
+  planeswalkers you control twice"** is
+  `YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn: true` (Quintorius, Fate
+  Splitter): Oath of Teferi's static gated on the turn tally's entry.
+- **"Loses all abilities except mana abilities" as a one-shot** is
+  `game.LoseAllAbilitiesExceptManaMod()` in a scoped record, before any grant
+  in the same record (Town-Razer Tyrant): Blood Sun's narrowing.
+- **A count "for the rest of the game from this ability (even if this leaves
+  the battlefield and returns)"** is `g.AbilityCountEver(card, key)` and
+  `g.AddAbilityCountEverForEffect(card, key, n)`: keyed by the card's instance,
+  not the object (The Keeper of Dark Pacts).
+- **"It becomes a black Bird in addition to its other colors and types"** said
+  of a spell is `AddColorsMod` and `AddSubtypesMod` in
+  `g.ModifySpellForEffect`; the stack step applies both (Wickerwing Effigy).
