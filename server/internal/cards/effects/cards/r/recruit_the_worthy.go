@@ -20,7 +20,7 @@ func init() {
 		OracleID:      "e25e2a3f-4add-4744-b1f8-2e880998a51f",
 		Name:          "Recruit the Worthy",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
 		OnResolve:     effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1}),
 	})

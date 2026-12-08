@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "3f5acd90-199c-4ed3-9c8a-eeac4670d876",
 		Name:             "Beast Attack",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:          game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{G}{G}{G}")},
 		OnResolve:        effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("4/4 green Beast"), N: 1}),

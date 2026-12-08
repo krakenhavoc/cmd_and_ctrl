@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e1708ad9-35d4-4243-92ca-ddf9d129aa32",
 		Name:         "Personify",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

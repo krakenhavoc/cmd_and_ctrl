@@ -17,6 +17,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "26516566-c837-428d-bc81-582c74da2c28",
 		Name:         "Spoils of Blood",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return CreateToken{Template: C14BlackHorror(B11CreaturesDiedThisTurn(ctx.Game)), N: 1}.Apply(ctx)

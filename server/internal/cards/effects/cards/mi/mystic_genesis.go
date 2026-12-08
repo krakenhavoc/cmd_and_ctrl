@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "58940a7e-3827-43fa-8bf5-cc88dc295df0",
 		Name:         "Mystic Genesis",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

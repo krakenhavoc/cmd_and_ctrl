@@ -13,7 +13,7 @@ func init() {
 		OracleID:     "977f0d8d-4359-44ae-8f22-2103ea909c40",
 		Name:         "Errand of Duty",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.CreateToken{Template: effects.TokenCard("1/1 white Knight with banding"), N: 1},
 		),

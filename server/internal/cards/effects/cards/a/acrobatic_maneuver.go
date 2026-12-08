@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "1aa1cf50-ee79-4bef-826b-5f1a9e1aa1a5",
 		Name:         "Acrobatic Maneuver",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSurvive},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error { return effects.Flicker{Target: id}.Apply(ctx) }),

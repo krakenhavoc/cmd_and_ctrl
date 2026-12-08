@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "09386931-59bd-481f-bccc-32e8a8abc0f9",
 		Name:             "Elephant Ambush",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:          game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{6}{G}{G}")},
 		OnResolve:        effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("3/3 green Elephant"), N: 1}),

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "7996222e-68c8-4a5c-9531-c60cdd88ae05",
 		Name:         "Startle",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)), game.Purpose{Draws: 1, Tokens: 1, CreatureTokens: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)), game.Purpose{Draws: 1, Tokens: 1, CreatureTokens: 1}), game.AnswerRemove|game.AnswerMakesBlocker),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
