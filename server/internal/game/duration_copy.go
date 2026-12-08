@@ -282,6 +282,9 @@ func (g *Game) materialiseDurationCopiesLocked() {
 			records = append(records, &g.ScopedEffects[i])
 		}
 	}
+	// S9-10: an Aura's static copy (static_aura_copy.go), ordered with
+	// the duration copies by its timestamp.
+	records = append(records, g.staticAuraCopyRecordsLocked()...)
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		// #6233: a full-text overlay (full_text.go) sits ON TOP of the

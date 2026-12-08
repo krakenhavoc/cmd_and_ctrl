@@ -342,6 +342,15 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 	return isEntryCardChoiceKind(k)
 }
 
+// keyedReplacementFrameKind is keyedReplacementPromptKind plus the kinds
+// that carry an entry's frame only sometimes: a choose_color prompt does
+// when it asks an entering copy's added colours (S9-10,
+// entry_copy_colors.go), and an ordinary colour prompt carries none, so
+// its own keyed "then" keeps its reading.
+func keyedReplacementFrameKind(k PendingChoiceKind) bool {
+	return keyedReplacementPromptKind(k) || k == PendingChoiceColor
+}
+
 // keyedPromptNeedsApplicable reports whether a keyed prompt kind's
 // resolve path reads the frame's first gathered effect. An aura_host
 // prompt is the one that does not: CR 303.4f's question is asked by the
@@ -351,7 +360,7 @@ func keyedPromptNeedsApplicable(k PendingChoiceKind) bool {
 	// entry_counter_kind is asked after its effect has applied (CR
 	// 614.5), so a restored binary could not gather it; its resolver
 	// reads the event and its own options only.
-	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind
+	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind && k != PendingChoiceColor
 }
 
 // entryCardChoiceZone is the zone an entry card choice's prompt kind
@@ -665,7 +674,7 @@ func replacementEventGatesClear(ev *ReplacementEvent) bool {
 //
 // Caller must hold g.mu (a read lock is enough).
 func (g *Game) replacementFrameKeyable(c *PendingChoice) string {
-	if c == nil || !keyedReplacementPromptKind(c.Kind) || c.costCommanderResume != nil {
+	if c == nil || !keyedReplacementFrameKind(c.Kind) || c.costCommanderResume != nil {
 		return ""
 	}
 	f := c.replacementResume

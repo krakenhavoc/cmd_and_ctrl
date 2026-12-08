@@ -317,6 +317,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "ActivateAsThoughHaste", label: boolRow("You may activate abilities of creatures you control as though those creatures had haste.")},
 	{field: "ActivateAsThoughHasteOthers", label: boolRow("You may activate abilities of other creatures you control as though those creatures had haste.")},
 	{field: "FullTextOfTopGraveyardCreature", label: fullTextRows},
+	{field: "EnchantedIsCopyOf", label: enchantedCopyRows},
 	{field: "ExtraVote", label: extraVoteRows},
 	{field: "OpponentsFaceVillainousChoicesAgain", label: boolRow("If an opponent would face a villainous choice, they face that choice an additional time.")},
 	{field: "ControlsOpponentsSearches", label: boolRow("You control your opponents while they're searching their libraries, and they exile each card they find. You may play those cards.")},
@@ -440,6 +441,18 @@ func fullTextRows(v reflect.Value) []string {
 		return []string{"As long as the top card of your graveyard is a creature card, this creature has the full text of that card."}
 	}
 	return nil
+}
+
+// enchantedCopyRows labels an Aura's static copy (S9-10, Ensoul Ring).
+func enchantedCopyRows(v reflect.Value) []string {
+	ec, _ := v.Interface().(*EnchantedCopy)
+	if ec == nil {
+		return nil
+	}
+	if ec.Label == "" {
+		return []string{"Enchanted permanent is a copy of another card."}
+	}
+	return []string{ec.Label}
 }
 
 func boolRow(label string) func(reflect.Value) []string {

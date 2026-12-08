@@ -121,7 +121,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 		// the card.
 		// #2854: on an option_pick it is a keyed option pick's
 		// continuation, from the other registry.
-		if c.ReplacementResume != nil && (c.PickThen == "" || !keyedReplacementPromptKind(c.Kind)) {
+		if c.ReplacementResume != nil && (c.PickThen == "" || !keyedReplacementFrameKind(c.Kind)) {
 			// #4253: a frame on a prompt kind that cannot carry one, or
 			// with no tail key, is a newer binary's shape.
 			unknown = append(unknown, fmt.Sprintf("replacement resume frame on a %s prompt with tail %q", c.Kind, c.PickThen))
@@ -171,7 +171,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 			// which is written beside it.
 			unknown = append(unknown, unknownHeldCombatDamageKeys(&c, s.HeldCombatDamage)...)
 		case c.PickThen == "":
-		case keyedReplacementPromptKind(c.Kind):
+		case keyedReplacementPromptKind(c.Kind) || (c.ReplacementResume != nil && keyedReplacementFrameKind(c.Kind)):
 			// #4253: a keyed CR 616 frame's tail, and the bodies and stack
 			// item its event names.
 			unknown = append(unknown, unknownReplacementResumeKeys(&c)...)

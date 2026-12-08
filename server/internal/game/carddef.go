@@ -660,6 +660,12 @@ type CardDef struct {
 	// Shapeshifter, #6233). nil is none. Read from the battlefield by
 	// the layer-1 materialiser; see full_text.go.
 	FullTextOfTopGraveyardCreature *FullTextStatic
+	// EnchantedIsCopyOf is this Aura's printed "Enchanted permanent is a
+	// <card>. (It's no longer anything else.)" (Ensoul Ring, S9-10): a
+	// static layer-1 copy of a catalog card on the enchanted permanent.
+	// nil is none. Read from the battlefield by the layer-1 materialiser;
+	// see static_aura_copy.go.
+	EnchantedIsCopyOf *EnchantedCopy
 	// ExtraVote is this permanent's printed "While voting, you get an
 	// additional vote" or "you may vote an additional time" (CR
 	// 701.38d, ADR 0146). Read from the battlefield through

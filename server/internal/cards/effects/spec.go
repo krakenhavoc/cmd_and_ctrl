@@ -1621,6 +1621,13 @@ type Spec struct {
 	// on top of the copies on every layer recompute (game/full_text.go).
 	FullTextOfTopGraveyardCreature *game.FullTextStatic
 
+	// EnchantedIsCopyOf declares an Aura's printed static "Enchanted
+	// permanent is a <card>. (It's no longer anything else.)" (Ensoul
+	// Ring, S9-10): the enchanted permanent is a copy of that catalog
+	// card in layer 1 for as long as the Aura is attached to it
+	// (game/static_aura_copy.go).
+	EnchantedIsCopyOf *game.EnchantedCopy
+
 	// ExtraVote declares the printed static "While voting, you get an
 	// additional vote" (game.ExtraVoteYouGet, Brago's Representative)
 	// or "While voting, you may vote an additional time"
