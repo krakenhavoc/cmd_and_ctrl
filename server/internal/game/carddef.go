@@ -651,6 +651,12 @@ type CardDef struct {
 	// a creature defending player controls." (Cunning Giant, #6192). Read
 	// off the attacker through CatalogAbilityKey; see defender_assigns.go.
 	UnblockedAssignsToACreature bool
+	// DividesAmongDefender is this creature's printed "You may assign
+	// this creature's combat damage divided as you choose among defending
+	// player and/or any number of creatures they control." (Butcher
+	// Orgg; S82 seam S10-19). Read off the attacker through
+	// CatalogAbilityKey; see divide_among_defender.go.
+	DividesAmongDefender bool
 	// ActivateAsThoughHaste is this permanent's printed "You may
 	// activate abilities of creatures you control as though those
 	// creatures had haste" (CR 302.6, 609.4; Thousand-Year Elixir).
@@ -1775,6 +1781,10 @@ func init() {
 	CatalogUnblockedAssignsToACreature = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.UnblockedAssignsToACreature
+	}
+	CatalogDividesAmongDefender = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DividesAmongDefender
 	}
 	CatalogActivateAsThoughHaste = func(key string) bool {
 		d := catalogDef(key)

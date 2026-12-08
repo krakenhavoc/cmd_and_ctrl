@@ -66,6 +66,7 @@
     trampleShort,
     unblockedMixed,
     oneCreatureSplit,
+    usualMixed,
     assignAllToPlayer,
     type DamageShares,
   } from "../../damageAssignment";
@@ -2462,15 +2463,16 @@
                 ? `Assign exactly ${damageFrame.attacker_power}`
                 : undefined,
         }),
-        secondary: damageFrame.as_though_unblocked
-          ? [
-              {
-                id: "all-to-player",
-                label: "All to the defending player",
-                onPress: assignAllToDefender,
-              },
-            ]
-          : [],
+        secondary:
+          damageFrame.as_though_unblocked || damageFrame.among_defender
+            ? [
+                {
+                  id: "all-to-player",
+                  label: "All to the defending player",
+                  onPress: assignAllToDefender,
+                },
+              ]
+            : [],
       };
     }
     if (isDivideShield && divideFrame) {
@@ -3531,6 +3533,22 @@
           is blocking {damageFrame.blocker_card_ids.length} creatures. Divide its
           {damageFrame.attacker_power} damage among them however you like.
         </p>
+      {:else if damageFrame.among_defender}
+        <!-- S10-19, Butcher Orgg: any division among the defending player
+               and their creatures, blocked or not; the usual assignment is
+               still an answer. -->
+        <p class="prompt-hint">
+          <strong>{attackerName(damageFrame.attacker_card_id)}</strong>
+          may divide its {damageFrame.attacker_power} damage however you like among the defending player
+          and any of their creatures, blocking or not. No creature needs lethal damage first.
+          {#if damageFrame.usual_target_card_id}
+            Or assign it as usual to {blockerName(damageFrame.usual_target_card_id)}, with nothing
+            on the defending player.
+          {/if}
+          {#if damageFrame.has_deathtouch}
+            Deathtouch makes 1 damage lethal.
+          {/if}
+        </p>
       {:else if damageFrame.one_creature}
         <!-- #6192, Cunning Giant: unblocked, it may assign all of its
                damage to one creature the defending player controls. -->
@@ -3575,6 +3593,9 @@
           <li class="assign-row" class:lethal={lethal !== null && amount >= lethal}>
             <span class="assign-name">
               {blockerName(id)}
+              {#if damageFrame.among_defender && id === damageFrame.usual_target_card_id}
+                <small class="assign-lethal">as usual</small>
+              {/if}
               {#if lethal !== null}
                 <small class="assign-lethal">lethal {lethal}</small>
               {/if}
@@ -3607,14 +3628,16 @@
             </span>
           </li>
         {/each}
-        {#if (damageFrame.allow_trample || damageFrame.as_though_unblocked) && !damageFrame.blocker_divides}
+        {#if (damageFrame.allow_trample || damageFrame.as_though_unblocked || damageFrame.among_defender) && !damageFrame.blocker_divides}
           <li class="assign-row trample">
             <span class="assign-name"
-              >Defending player ({damageFrame.allow_trample
-                ? "trample"
-                : damageFrame.one_creature
-                  ? "as usual"
-                  : "as though unblocked"})</span
+              >Defending player ({damageFrame.among_defender
+                ? "divided"
+                : damageFrame.allow_trample
+                  ? "trample"
+                  : damageFrame.one_creature
+                    ? "as usual"
+                    : "as though unblocked"})</span
             >
             <span class="assign-step">
               <button
@@ -3645,7 +3668,12 @@
           </li>
         {/if}
       </ul>
-      {#if oneCreatureSplit(damageFrame, damageShares)}
+      {#if usualMixed(damageFrame, damageShares)}
+        <p class="prompt-hint sub warn">
+          Damage on {blockerName(damageFrame.usual_target_card_id ?? "")} is the usual assignment: none
+          of it can go to the defending player as well.
+        </p>
+      {:else if oneCreatureSplit(damageFrame, damageShares)}
         <p class="prompt-hint sub warn">
           All of the damage goes to one creature, or all of it to the defending player.
         </p>

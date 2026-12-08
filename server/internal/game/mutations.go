@@ -12116,6 +12116,15 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 						g.queueBandingAssignmentPromptLocked(atk, blockers, p, step, chooser, by)
 					})
 				}
+			} else if frame := g.amongDefenderFrameLocked(atk, liveBlockers, atkPower, step); frame != nil {
+				// S10-19, Butcher Orgg: its controller may divide its
+				// damage among the defending player and their creatures,
+				// blocked or not; the damage it would assign anyway is one
+				// of the answers (divide_among_defender.go).
+				atk, frame := atk, frame
+				prompts = append(prompts, func() {
+					g.queueAmongDefenderPromptLocked(atk, frame)
+				})
 			} else if len(liveBlockers) == 0 {
 				// Nothing is blocking it now — but that is not the
 				// same question as whether it is BLOCKED (CR 509.1h).

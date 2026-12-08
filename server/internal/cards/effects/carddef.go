@@ -401,6 +401,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		// #6192: who assigns combat damage, and where.
 		YouAssignAttackersDamage:    spec.YouAssignAttackersDamage,
 		UnblockedAssignsToACreature: spec.UnblockedAssignsToACreature,
+		DividesAmongDefender:        spec.DividesAmongDefender,
 	}
 	if spec.Battle != nil {
 		d.BattleDefense = spec.Battle.Defense
