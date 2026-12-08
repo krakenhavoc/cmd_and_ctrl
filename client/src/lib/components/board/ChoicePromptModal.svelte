@@ -417,6 +417,23 @@
       viewerID,
     );
   }
+  // S10-17: activate a library card's "Activate only while searching your
+  // library" ability (library ninjutsu) during this search, paying its
+  // return/shuffle cost with `returnID`. The prompt stays open.
+  function activateWhileSearching(cardID: string, abilityIndex: number, returnID: string) {
+    if (!active || !viewerID) return;
+    sendAction(
+      "activate_ability",
+      {
+        source_card_id: cardID,
+        ability_index: abilityIndex,
+        search_activate: active.id,
+        return_ids: [returnID],
+        auto_tap: true,
+      },
+      viewerID,
+    );
+  }
   // #4134: "you may search" has an answer beside "Find nothing": not
   // searching at all, which skips the shuffle and the search event. It is
   // only on the table BEFORE the search begins (looking at the list is
@@ -4012,6 +4029,29 @@
             >
               {L.castWhileSearching(card.name)}
             </button>
+          {/each}
+        </section>
+      {/if}
+      {#if isSearch && (active?.search_activatable?.length ?? 0) > 0}
+        <!-- S10-17: an ability its owner may activate only while searching
+             their library (library ninjutsu). One button per permanent its
+             cost may shuffle; the mana auto-taps, the ability goes on the
+             stack, and this search carries on. -->
+        <section class="search-cast" aria-label="Activate while searching">
+          {#each active?.search_activatable ?? [] as row (row.card.instance_id + ":" + row.ability_index)}
+            <p class="prompt-hint">{row.label}</p>
+            {#if (row.return_options?.length ?? 0) === 0}
+              <p class="prompt-hint">You control no unblocked attacker to pay this with.</p>
+            {/if}
+            {#each row.return_options ?? [] as id (id)}
+              <button
+                type="button"
+                class="search-cast-button"
+                onclick={() => activateWhileSearching(row.card.instance_id, row.ability_index, id)}
+              >
+                {L.activateWhileSearching(row.card.name, attackerName(id))}
+              </button>
+            {/each}
           {/each}
         </section>
       {/if}

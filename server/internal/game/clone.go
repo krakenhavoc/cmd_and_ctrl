@@ -317,6 +317,10 @@ func (g *Game) cloneLocked() *Game {
 			if len(c.SearchHandCards) > 0 {
 				cloned.SearchHandCards = append([]uuid.UUID(nil), c.SearchHandCards...)
 			}
+			// S10-17: and what a card shuffled in mid-search may be.
+			if len(c.SearchAdmitsShuffled) > 0 {
+				cloned.SearchAdmitsShuffled = append([]uuid.UUID(nil), c.SearchAdmitsShuffled...)
+			}
 			// S16.5 copy chooser: same reason again — the candidate
 			// list a Clone is choosing from is a slice.
 			if len(c.CopyOptions) > 0 {

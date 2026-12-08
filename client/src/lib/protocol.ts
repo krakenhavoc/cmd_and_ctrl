@@ -2440,6 +2440,13 @@ export interface PendingChoiceView {
   // cast with a cast_spell naming this prompt as `search_cast`; the search
   // then goes on. Chooser-only.
   search_castable?: CardView[];
+  // S10-17: the abilities of cards in the searcher's library they may
+  // activate right now because they are searching it ("Activate only while
+  // searching your library", Panglacial Shinobi's library ninjutsu). Each is
+  // activated with an activate_ability naming this prompt as
+  // `search_activate`, its `ability_index` and one of `return_options` as
+  // `return_ids`; the search then goes on. Chooser-only.
+  search_activatable?: SearchActivationView[];
   // S9-13: on a scry prompt, the cards the chooser sees and may cast right
   // now for their scrycast cost (Biting Remark), each with a cast_spell
   // naming this prompt as `scry_cast`; the scry then goes on without it.
@@ -4012,6 +4019,16 @@ export interface TargetClauseSetView {
   target_mode?: string;
   legal_targets?: LegalTargetsView;
   clauses?: LegalTargetsView[];
+}
+
+// SearchActivationView is one PendingChoiceView.search_activatable row
+// (S10-17): the library card, the index activate_ability names, the
+// ability's label, and the permanents its cost may shuffle or return.
+export interface SearchActivationView {
+  card: CardView;
+  ability_index: number;
+  label: string;
+  return_options?: string[];
 }
 
 // AlternativeCostView is one "you may cast this spell for its

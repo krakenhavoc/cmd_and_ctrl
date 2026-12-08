@@ -83,6 +83,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [Paying {D}: a land drop (S82 seam S10-15, #6479)](#paying-d-a-land-drop-s82-seam-s10-15-6479)
   - [Per-combination target clauses: multicleave (S82 seam S10-15, #6479)](#per-combination-target-clauses-multicleave-s82-seam-s10-15-6479)
+  - [Library ninjutsu: activating while searching (S82 seam S10-17, #6479)](#library-ninjutsu-activating-while-searching-s82-seam-s10-17-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
@@ -3793,6 +3794,29 @@ card needs a card-aware cost parse at every cost reader); and Yawgmoth's
 Day Planner's "mana produced by abilities that caused you to lose life" (the
 auto-tapper's source restriction is per permanent, and a painland's {C}
 half loses no life).
+
+### Library ninjutsu: activating while searching (S82 seam S10-17, #6479)
+
+"Activate only while searching your library" is
+`ActivatedAbility.WhileSearchingLibrary` with `Zones` naming the library
+(`effects.LibraryNinjutsu(cost)` builds Panglacial Shinobi's row: the
+ninjutsu bit and label prefix, the mana, an unblocked attacker shuffled into
+its owner's library through `ReturnToHandCost.ShuffleIntoLibrary`, and the
+ninjutsu entry from the library). `game/search_activate.go` opens it while
+the owner answers an open search of their own library, for a card the search
+can see: the search prompt offers it (`search_activatable`), the activation
+needs no priority (`activate_ability`'s `search_activate`), and the bot
+enumerator does not walk the library, as it offers no cast while searching.
+The search keeps no predicate, so a permanent shuffled in mid-search joins
+the candidates only if it was judged to match, as its library self, when the
+search opened (`PendingChoice.SearchAdmitsShuffled`).
+
+Not built on seam S10-17: Omnipresent Impostor's "has all card names". Spy
+Kit's flag (#6257) is read by `CardNameMatches`, `PermanentHasName` and the
+legend rule only; "all card names" must also reach every reader that compares
+two objects' names or tallies names directly (about 34 pairwise comparisons
+and 75 name-keyed tallies, "same name" and "different names", across the
+engine and card files), which is an audit, not a one-off.
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 

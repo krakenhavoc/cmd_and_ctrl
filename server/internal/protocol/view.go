@@ -1006,6 +1006,15 @@ type PendingChoiceView struct {
 	// Panglacial Wurm). Each is cast with a cast_spell naming this prompt
 	// as `search_cast`; the search then goes on. Chooser-only.
 	SearchCastable []CardView `json:"search_castable,omitempty"`
+	// SearchActivatable (S10-17) are the abilities of cards in the
+	// searcher's library they may activate right now because they are
+	// searching it ("Activate only while searching your library",
+	// Panglacial Shinobi's library ninjutsu). Each is activated with an
+	// activate_ability naming this prompt as `search_activate`, its
+	// `ability_index`, and one of `return_options` as `return_ids` when
+	// the cost shuffles or returns a permanent; the search then goes on.
+	// Chooser-only.
+	SearchActivatable []SearchActivationView `json:"search_activatable,omitempty"`
 	// ScryCastable (S9-13) are the cards a scry prompt's chooser sees in
 	// their own library and may cast right now for their scrycast cost
 	// ("If you see this card while scrying, you may reveal it and cast it
@@ -10175,6 +10184,16 @@ func viewOfPaidSetTargets(g *game.Game, src game.TargetSource, t *game.PaidSetTa
 	return out
 }
 
+// SearchActivationView is one PendingChoiceView.SearchActivatable row
+// (S10-17): the library card, the index activate_ability names, the
+// ability's label, and the permanents its cost may shuffle or return.
+type SearchActivationView struct {
+	Card          CardView `json:"card"`
+	AbilityIndex  int      `json:"ability_index"`
+	Label         string   `json:"label"`
+	ReturnOptions []string `json:"return_options,omitempty"`
+}
+
 // BeholdTypeOption is one creature type a behold that chooses its type
 // could be paid with (#5406), and the viewer's objects of that type.
 type BeholdTypeOption struct {
@@ -12081,6 +12100,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					v.SearchCastable = append(v.SearchCastable, viewOfCard(card))
 				}
 			}
+			// S10-17: and the abilities they may activate.
+			for _, a := range g.SearchActivatableLocked(c.Chooser) {
+				if card, ok := g.LookupCardForEffect(a.CardID); ok {
+					v.SearchActivatable = append(v.SearchActivatable, SearchActivationView{
+						Card: viewOfCard(card), AbilityIndex: a.Index, Label: a.Label,
+						ReturnOptions: cardIDStrings(a.ReturnOptions),
+					})
+				}
+			}
 		}
 		// PendingChoiceConfirm — the chained-choice two-way prompt.
 		// Only the branch labels travel; everything else about the
@@ -13797,6 +13825,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].SearchOptional = false
 			out[i].SearchUndecided = false
 			out[i].SearchCastable = nil
+			out[i].SearchActivatable = nil
 			continue
 		}
 		// ADR 0133: an opening-hand action's question names a card in the

@@ -2763,6 +2763,18 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: "a search prompt's cast of a card its owner may cast while searching their library (#6216, CR 608.2g, Panglacial Wurm): casts it, auto-tapping, and the search goes on",
   }),
+  activateWhileSearching: dynamicLabel({
+    stem: " from your library, shuffling ",
+    match: "contains",
+    shape: "Library ninjutsu: put <name> from your library, shuffling <permanent>",
+    make: (name: string, permanent: string) =>
+      `Library ninjutsu: put ${name} from your library, shuffling ${permanent}`,
+    example: ["Panglacial Shinobi", "Sneaky Rat"],
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "a search prompt's activation of an ability its owner may activate only while searching their library (S10-17, library ninjutsu, Panglacial Shinobi): pays the mana (auto-tapping) and shuffles the named unblocked attacker into its owner's library; the ability goes on the stack and the search goes on",
+  }),
   castWhileScrying: dynamicLabel({
     stem: " for its scrycast cost",
     match: "suffix",
