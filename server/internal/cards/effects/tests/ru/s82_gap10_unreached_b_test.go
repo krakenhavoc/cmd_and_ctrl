@@ -17,6 +17,7 @@ const gap10bSphere = "a59bcd65-6b89-4232-b0f8-38c518111891"
 func TestGap10bCardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		gap10bSphere: "The Mysterious Sphere",
+		gap10bOglor:  "Oglor, Devoted Assistant",
 	} {
 		effectstest.StdRegisteredFull(t, oracle, name)
 	}
@@ -169,5 +170,161 @@ func TestGap10bMysteriousSphereShowDeclinedKeepsTheCards(t *testing.T) {
 	}
 	if len(effectstest.CardCopies(g)) != 0 {
 		t.Error("copies were made after \"no\"")
+	}
+}
+
+// --- Oglor, Devoted Assistant ------------------------------------------------
+
+const gap10bOglor = "8a8213c6-c8b1-40b6-8290-7f2e33c10fc1"
+
+// gap10bOglorTable is Oglor on the active player's battlefield in a main
+// phase, with a creature card on top of their library.
+func gap10bOglorTable(t *testing.T) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.PushCatalogPermanent(g, me.ID, "Oglor, Devoted Assistant", "Legendary Creature — Homunculus", gap10bOglor, false)
+	bear := effectstest.PushLibraryTyped(me, "Milled Bear", "Creature — Bear")
+	return g, me, bear
+}
+
+func gap10bZombies(g *game.Game, owner uuid.UUID) []game.Card {
+	var out []game.Card
+	for _, c := range effectstest.TokensNamed(g, "Zombie") {
+		if c.Controller == owner {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// A creature card milled into your graveyard perpetually gains the Zombie
+// trigger; exiled from the graveyard, it makes one tapped 2/2 black Zombie
+// for its owner (CR 603.10a: the trigger looks back at the graveyard).
+func TestGap10bOglorMilledCreatureMakesAZombieWhenExiledFromTheGraveyard(t *testing.T) {
+	g, me, bear := gap10bOglorTable(t)
+	g.WithWriteLock(func() {
+		if err := g.MillNForEffect(me.ID, 1); err != nil {
+			t.Fatalf("mill: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	if !effectstest.InGraveyard(me, bear) {
+		t.Fatal("the creature card was not milled")
+	}
+	if n := len(gap10bZombies(g, me.ID)); n != 0 {
+		t.Fatalf("%d Zombies before the card left the graveyard", n)
+	}
+	g.WithWriteLock(func() {
+		if err := g.ExileCardForEffect(bear); err != nil {
+			t.Fatalf("exile: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	z := gap10bZombies(g, me.ID)
+	if len(z) != 1 {
+		t.Fatalf("%d Zombies after the card left the graveyard, want 1", len(z))
+	}
+	if !z[0].Tapped || z[0].Power != 2 || z[0].Toughness != 2 || len(z[0].Colors) != 1 || z[0].Colors[0] != "B" {
+		t.Errorf("Zombie token = %+v, want a tapped 2/2 black Zombie", z[0])
+	}
+}
+
+// Reanimated from the graveyard, the card triggers exactly once: the
+// battlefield walk does not also fire the granted graveyard row.
+func TestGap10bOglorReanimatedCreatureMakesOneZombie(t *testing.T) {
+	g, me, bear := gap10bOglorTable(t)
+	g.WithWriteLock(func() {
+		if err := g.MillNForEffect(me.ID, 1); err != nil {
+			t.Fatalf("mill: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() {
+		if err := g.ReturnFromGraveyardForEffect(bear, game.ZoneBattlefield); err != nil {
+			t.Fatalf("return: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.FindBattlefieldCardByID(g, bear) == nil {
+		t.Fatal("the card was not returned to the battlefield")
+	}
+	if n := len(gap10bZombies(g, me.ID)); n != 1 {
+		t.Fatalf("%d Zombies after the card was reanimated, want 1", n)
+	}
+	// The perpetual grant stays with the card: back in the graveyard and
+	// out again, it fires again.
+	g.WithWriteLock(func() {
+		if err := g.DestroyPermanentForEffect(bear); err != nil {
+			t.Fatalf("destroy: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(gap10bZombies(g, me.ID)); n != 1 {
+		t.Fatalf("%d Zombies after the creature died, want still 1", n)
+	}
+	g.WithWriteLock(func() {
+		if err := g.ReturnFromGraveyardForEffect(bear, game.ZoneHand); err != nil {
+			t.Fatalf("return to hand: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(gap10bZombies(g, me.ID)); n != 2 {
+		t.Fatalf("%d Zombies after the card left the graveyard again, want 2", n)
+	}
+}
+
+// A noncreature card milled, and a creature that dies (from the
+// battlefield, not a library or hand), gain nothing.
+func TestGap10bOglorIgnoresNoncreaturesAndDeaths(t *testing.T) {
+	g, me, bear := gap10bOglorTable(t)
+	g.WithWriteLock(func() {
+		if err := g.MillNForEffect(me.ID, 1); err != nil {
+			t.Fatalf("mill: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() { _ = g.ExileCardForEffect(bear) })
+	effectstest.PassPriorityAroundTable(t, g)
+	base := len(gap10bZombies(g, me.ID))
+
+	sorcery := effectstest.PushLibraryTyped(me, "Milled Sorcery", "Sorcery")
+	g.WithWriteLock(func() { _ = g.MillNForEffect(me.ID, 1) })
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() { _ = g.ExileCardForEffect(sorcery) })
+	effectstest.PassPriorityAroundTable(t, g)
+
+	dier := effectstest.B12Creature(g, me.ID, "Dying Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() { _ = g.DestroyPermanentForEffect(dier) })
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() { _ = g.ExileCardForEffect(dier) })
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(gap10bZombies(g, me.ID)); n != base {
+		t.Fatalf("%d Zombies, want %d: a noncreature or a dead creature gained the trigger", n, base)
+	}
+}
+
+// At the beginning of your upkeep: look at the top two, put the chosen one
+// into the graveyard, and the other stays on top.
+func TestGap10bOglorUpkeepPutsOneOfTheTopTwoIntoTheGraveyard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	seat := g.Turn.ActiveSeat
+	me := g.Seats[seat]
+	effectstest.PushCatalogPermanent(g, me.ID, "Oglor, Devoted Assistant", "Legendary Creature — Homunculus", gap10bOglor, false)
+	second := effectstest.PushLibraryTyped(me, "Second Card", "Sorcery")
+	top := effectstest.PushLibraryTyped(me, "Top Card", "Instant")
+	effectstest.AdvanceToUpkeepOfSeat(t, g, seat)
+	for i := 0; i < 8 && effectstest.ChooseCardsChoiceFor(g, me.ID) == nil; i++ {
+		if err := g.PassPriority(); err != nil {
+			break
+		}
+	}
+	effectstest.AnswerChooseCards(t, g, me.ID, second)
+	if !effectstest.InGraveyard(me, second) {
+		t.Fatal("the chosen card is not in the graveyard")
+	}
+	if n := len(me.Library.Cards); n == 0 || me.Library.Cards[n-1].InstanceID != top {
+		t.Error("the other card is not still on top of the library")
 	}
 }

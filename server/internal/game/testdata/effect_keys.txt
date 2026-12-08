@@ -1805,6 +1805,7 @@ choose choose-cards/oath-of-lim-dul-sacrifice-unless-discard-discarded
 choose choose-cards/ob-nixilis-the-adversary-discarded
 choose choose-cards/oblivion-sower-lands
 choose choose-cards/occult-epiphany-spirits
+choose choose-cards/oglor-devoted-assistant-put-one-into-graveyard
 choose choose-cards/old-b029-fast-draw-two
 choose choose-cards/old-b030-sacrifice-unless-discard
 choose choose-cards/old-b032-dihadas-ploy-life
