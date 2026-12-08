@@ -630,6 +630,8 @@ GAP7's Q0–Q15 and GAP8's Q16–Q22 are answered and stand. Q0's "Casual: any c
 
 - **Data landed 2026-12-07 (lead fetch):** `s82/data/spellbooks_s9_23.json` (Giant Secrets 13 cards, Tome of Gadwick 12 cards, both from Wizards' Alchemy: Eldraine card image gallery; S9-23 can start) and `s82/data/basic_land_illustrations.json` (all 2,032 basic land illustration_ids, for S9-08: a basic land artwork in this file but in no `tree` list is known to show no tree).
 
+- **Q26 (2026-12-07, raised by the S9-24 worker):** Topdeck the Halls' "decorated" (premiums, promos, alternate frames or art). Answer (a): read it from the printing's Scryfall data. Premium = the deck entry's foil mark (S8-39); promo = Scryfall's promo flag; alternate frame = a printing whose `frame_effects` include showcase, extendedart or inverted, or whose `border_color` is borderless, or `full_art` is true, or whose `frame` is older than its set's usual frame; alternate art = a printing whose `illustration_id` differs from the card's first printing's. Built with a one-sentence caveat naming this reading.
+
 ## Data pending
 
 - **"Zekes, Acid Rock Fan"** (nac): all-cards.json.gz has its text but power and toughness are "?": the card data is not out yet. Re-check after the next Scryfall refresh.
