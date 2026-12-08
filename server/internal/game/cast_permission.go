@@ -1379,6 +1379,17 @@ type CastPermission struct {
 	// rider every earlier permission has.
 	EntersWithCountersPermanent bool `json:"entersWithCountersPermanent,omitempty"`
 
+	// OnAdventure marks the permission that makes a card in exile "on an
+	// adventure" (S82 GAP9 seam S9-22, #6479): CR 715.3d's grant to the
+	// Adventure spell's controller (grantAdventureCastFromExileLocked),
+	// and a card an effect sends on an adventure (I'm Going On An
+	// Adventure!). The status is the permission: a card is on an
+	// adventure for the holder of a live one (OnAnAdventureLocked), and
+	// Adventurer Beguiler's "That card is now on an adventure for you"
+	// hands the permission to another player (MoveAdventureToPlayerForEffect).
+	// Additive within a snapshot version (omitted when false).
+	OnAdventure bool `json:"onAdventure,omitempty"`
+
 	// MaxSpellManaValue caps the mana value of the SPELL this
 	// permission lets a player cast (ADR 0099 §3). Discover's "if the
 	// resulting spell's mana value is less than or equal to N"
