@@ -40,6 +40,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
+  - [One-offs: zones, emblems and printed facts (S9-22, #6479)](#one-offs-zones-emblems-and-printed-facts-s9-22-6479)
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
@@ -1464,6 +1465,20 @@ ability activated from any zone (_____), an as-enters name for *another*
 entering token and a text-defined Hero token (Naming Screen), a colorless 2/2
 token with no name or types (Third Stage of Magic Design, S8-36's kind of
 token) and a named Spacecraft token with station (Pirk, Heroic Captain).
+
+### One-offs: zones, emblems and printed facts (S9-22, #6479)
+
+- **On an adventure**: CR 715.3d's permission is marked
+  `CastPermission.OnAdventure`, and that permission is the status
+  (`game/adventure_status.go`). `effects.OnAnAdventure()` is the target
+  predicate, `g.SendOnAnAdventureForEffect(card, player, source, name)` sends
+  an exiled card on one (I'm Going On An Adventure!), and
+  `g.MoveAdventureToPlayerForEffect(card, player)` is "that card is now on an
+  adventure for you" (Adventurer Beguiler).
+- **A spell's trigger on other casts**: `TriggeredAbility.FromStackOnOtherCasts`
+  fires while the source is a spell on the stack, for EventCast of another
+  spell (Summitfest Closing Ceremony's covercast, CR 113.6).
+  `effects.IntensifyThisCard{N}` intensifies the source card wherever it is.
 
 ### Tokens defined only by a card's own text (S8-36, #6479)
 
