@@ -31,7 +31,9 @@ const CounterManabond = "manabond"
 // manabondGrantKey is the bundle the counter grants. An on-disk key.
 const manabondGrantKey = "counter/manabond-mana"
 
-func init() {
+// RegisterManabondCounter files the manabond counter's effects. The card
+// that puts the counter calls it from its init (Wrath of Sod), once.
+func RegisterManabondCounter() {
 	RegisterCounterStatics(CounterManabond, []game.StaticAbility{
 		{
 			Label:            "A permanent with a manabond counter is a land and loses all other abilities.",

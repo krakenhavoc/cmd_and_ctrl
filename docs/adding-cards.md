@@ -1447,7 +1447,9 @@ the bundles they grant. The layer pass applies them to every permanent bearing
 such a counter, sourced by that permanent and timestamped when the counter was
 last put on it (ADR 0236), so a "loses all abilities" effect does not end them
 and they end when the last counter goes. `effects.CounterManabond` is the
-example. A counter that is two kinds at once (Oozeavite) and counters read as
+example: the card that puts the counter registers it from its own `init`
+(`effects.RegisterManabondCounter()` in Wrath of Sod), since a core file has
+no `init`. A counter that is two kinds at once (Oozeavite) and counters read as
 another kind (Takesies // Backsies) are not built.
 
 ### Combined creatures (S8-18, #6479)

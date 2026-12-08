@@ -19,6 +19,7 @@ import (
 // several colours adds one mana of any one of them, a colourless one adds
 // {C} (docs/rulings/un-readings.md, Q27).
 func init() {
+	effects.RegisterManabondCounter()
 	effects.Register(effects.Spec{
 		OracleID:     "69909846-94f9-4b2c-918f-274ba2aa4279",
 		Name:         "Wrath of Sod",
@@ -32,7 +33,7 @@ func init() {
 				if !c.IsCreature() {
 					continue
 				}
-				if err := (effects.AddCounter{Target: c.InstanceID, Kind: effects.CounterManabond, N: 1}).Apply(ctx); err != nil {
+				if err := (effects.AddCounter{Target: c.InstanceID, Kind: effects.CounterManabond, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
 					return err
 				}
 			}
