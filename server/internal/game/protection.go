@@ -382,7 +382,6 @@ func ProtectionFromArtist(name string) string {
 // cards" (Secret Lair, the plane).
 const ProtectionFromNonShinyCards = protectionPrefix + "non-shiny cards"
 
-
 // ProtectionFromLooseLips is the token for "protection from loose lips"
 // (Knight of the Kitchen Sink): nothing with an open mouth in its artwork.
 const ProtectionFromLooseLips = protectionPrefix + "loose lips"
