@@ -1148,6 +1148,9 @@ type Finding struct {
 func Contradictions() []Finding {
 	var out []Finding
 	for _, s := range effects.All() {
+		if s.CaveatIsReading {
+			continue // a reading, not a claim that a clause is missing
+		}
 		for _, cv := range s.Caveats {
 			for _, m := range mechanics {
 				if m.names(cv) && m.Implements(s) {
@@ -1201,6 +1204,9 @@ func EngineImplements(m Mechanic) (string, bool) {
 func AdoptableGaps() []Finding {
 	var out []Finding
 	for _, s := range effects.All() {
+		if s.CaveatIsReading {
+			continue // a reading, not a claim that a clause is missing
+		}
 		for _, cv := range s.Caveats {
 			for _, m := range mechanics {
 				if !m.names(cv) || m.Implements(s) {

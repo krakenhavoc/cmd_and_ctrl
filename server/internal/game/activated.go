@@ -546,6 +546,16 @@ type AbilityCost struct {
 	// activated (CR 701.68b, CR 118.3). See blight_ability_cost.go.
 	Blight int
 
+	// BlightX is "Blight X" as part of the cost, "X can't be greater than
+	// the greatest toughness among creatures you control" (Blighted
+	// Nightmare, S9-12): Blight with its N the X announced with the
+	// activation (CR 602.2b, ActivateAbilityParams.XValue), the cast
+	// path's BlightX one surface over. X above BlightXCeilingForEffect is
+	// refused; X = 0 puts nothing anywhere and accepts zero or one
+	// creature on `blight_ids`, as the cast path does. Not beside Blight
+	// (effects.Register refuses both), and it makes the cost DemandsX.
+	BlightX bool
+
 	// MinX is the floor the printed text puts on the announced X —
 	// Helm of Obedience's "X can't be 0" is MinX: 1. Zero means the
 	// ordinary floor of zero, which is what every other {X} cost
@@ -1003,7 +1013,7 @@ type AbilityCost struct {
 // ADR 0129 §2: "Pay X {E}" (EnergyX) is a third such owner — Sphinx of
 // the Revelation's "{W}{U}{U}, {T}, Pay X {E}: Draw X cards".
 func (c AbilityCost) DemandsX() bool {
-	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || SacrificeManaValueX(c.SacrificeOther) ||
+	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || c.BlightX || SacrificeManaValueX(c.SacrificeOther) ||
 		DiscardCountFromX(c.DiscardCards) || DiscardManaValueX(c.DiscardCards) || RevealCardsCountFromX(c.RevealCards) ||
 		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
 }
@@ -2419,7 +2429,13 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	}
 	// #4684, CR 701.68a: "Blight N" — the creature the activator names
 	// for it, checked with everything else so a refusal costs nothing.
-	if err := g.validateAbilityBlightLocked(playerID, ab.Cost.Blight, params.BlightIDs); err != nil {
+	if ab.Cost.BlightX {
+		// S9-12: "Blight X", X no greater than the greatest toughness
+		// among the activator's creatures.
+		if err := g.validateAbilityBlightXLocked(playerID, params.XValue, params.BlightIDs); err != nil {
+			return err
+		}
+	} else if err := g.validateAbilityBlightLocked(playerID, ab.Cost.Blight, params.BlightIDs); err != nil {
 		return err
 	}
 	// #660: the discard components. Validated here with everything
@@ -2656,7 +2672,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// or taps, and each spends an object a paused exit has taken.
 	spending := append([]uuid.UUID{cardID}, counters.cardIDs()...)
 	// #4684: and the creature a blight cost puts its counters on.
-	if ab.Cost.Blight > 0 {
+	if ab.Cost.Blight > 0 || ab.Cost.BlightX {
 		spending = append(spending, params.BlightIDs...)
 	}
 	// #1445 / #1427 / #1474: a card an EFFECT has already paused on
@@ -2935,7 +2951,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// sacrifices, so Spiral into Solitude's "Blight 1, Sacrifice this
 	// Aura" reads left to right. A creature that dies of the counters
 	// still paid (CR 704.5f runs after the cost is paid).
-	if err := g.payAbilityBlightLocked(playerID, ab.Cost.Blight, params.BlightIDs); err != nil {
+	blightN := ab.Cost.Blight
+	if ab.Cost.BlightX {
+		blightN = params.XValue
+	}
+	if err := g.payAbilityBlightLocked(playerID, blightN, params.BlightIDs); err != nil {
 		return err
 	}
 	// Sacrifices last: they move cards, which invalidates `source`.

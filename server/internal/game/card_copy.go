@@ -85,6 +85,12 @@ type CardCopyOffer struct {
 	// other resolution-time grants do. Empty keeps the whole turn.
 	Lapse PermissionLapse
 
+	// Faces narrows the copies' casts to these printed faces
+	// (CastPermission.Faces): Interrogation Robot's copy of a five-way
+	// split card is cast as the half it named (S82 Q23, #6479). Empty
+	// leaves the card's own castable faces.
+	Faces []int
+
 	// Must is "cast a copy of <card>" with no "may" (Brutal Command, S82
 	// gap7 f171): the resolution_cast prompt refuses "cast none" while the
 	// copy can be cast (resolutionCastOffer.Must). DuringResolution only.

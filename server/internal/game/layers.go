@@ -1450,6 +1450,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 	// "Creatures without flying or islandwalk can't attack": read off the
 	// finished ability list, like the folds above.
 	g.foldAttackNeedsKeywordLocked()
+	// S82 S9-20: "modified" (Louvaq, the Aberrant), read off the
+	// finished characteristics (modified.go).
+	g.foldModifiedLocked()
 }
 
 // recordBasePowerLocked stamps every permanent's power as it stands

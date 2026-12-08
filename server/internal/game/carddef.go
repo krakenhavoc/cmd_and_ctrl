@@ -33,6 +33,11 @@ import (
 // precomputed. Built once per card; never mutated after boot, so the
 // slices it hands out are shared and read-only.
 type CardDef struct {
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): N, read by
+	// manaCostForValue for a card in a graveyard. Zero for every other
+	// card.
+	GraveyardManaValue int
 	// Resolve runs the card's OnResolve; nil when it has none.
 	Resolve func(g *Game, item *StackItem) error
 	// ResumeResolve runs the card's OnResolve steps from the position
@@ -385,6 +390,11 @@ type CardDef struct {
 	// Spec.LandPlayPaysManaCost), read through CatalogLandPlayPaysManaCost
 	// by the land-play branch of CastSpell.
 	LandPlayPaysManaCost bool
+	// LandCommander is "<this land> can be your commander" on a land (The
+	// Magical City, New; S82 GAP9, Q24 a; Spec.LandCommander), read through
+	// CatalogLandCommander: as a commander it may be played from the
+	// command zone, paying its commander tax (land_commander.go).
+	LandCommander bool
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis; Spec.CantSpendManaToCast), read through
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
@@ -1506,6 +1516,12 @@ func init() {
 	CatalogLandPlayPaysManaCost = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.LandPlayPaysManaCost
+		}
+		return false
+	}
+	CatalogLandCommander = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LandCommander
 		}
 		return false
 	}

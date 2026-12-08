@@ -503,6 +503,14 @@ type CastSpellParams struct {
 	// `chosen_creature_type`.
 	ChosenCreatureType string
 
+	// ReductionColor is the colour the caster chooses for a reduction of
+	// one coloured mana symbol of their choice (S9-12, Lona, Tracker of
+	// the Known's "cost {W}, {U}, {B}, {R}, or {G} less"; CR 601.2f):
+	// "W", "U", "B", "R" or "G". Empty takes the default
+	// (chosenReductionUnit). Any other string is refused. On the wire as
+	// `reduction_color`.
+	ReductionColor string `json:"reductionColor,omitempty"`
+
 	// AlternativeCost names the cost the caster is paying INSTEAD of
 	// the mana cost (CR 118.9) — the Key of one of the card's
 	// declared game.AlternativeCost entries, "overload" / "evoke" /
@@ -818,6 +826,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			"x_value", params.XValue,
 			"x_max", MaxAnnouncedX,
 		)
+		return ErrInvalidParam
+	}
+	// S9-12: a chosen-colour reduction's colour is one of the five, or
+	// none (the default).
+	if !ValidReductionColor(params.ReductionColor) {
 		return ErrInvalidParam
 	}
 	// ADR 0202, CR 702.47d: a spliced text's targets ride the one flat
@@ -1713,6 +1726,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// first, join the same plan so the one validator and the one payer
 	// see them (#2126).
 	costPlan = append(costPlan, escalatePayments(modeSpec, params.Modes)...)
+	// S9-12: the claimed offer's exile-a-permanent half (Lunar Hatchling's
+	// escape) joins the plan too.
+	costPlan = append(costPlan, altCostPlanPayments(alt)...)
 	// #5688: conspire's creatures have their own list; a cast that names
 	// them on teamwork_ids with nothing else there is read as before.
 	params.TeamworkIDs, params.ConspireIDs = castTapLists(costPlan, params.TeamworkIDs, params.ConspireIDs)
@@ -2120,6 +2136,14 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// paper payment.
 		if landPlayPaysManaCost(card) {
 			if err := g.payLandPlayManaCostLocked(p, card, params, cardID); err != nil {
+				return err
+			}
+		}
+		// S82 GAP9 (Q24 a): a land commander played from the command zone
+		// pays its commander tax as an additional cost of the play, and
+		// the play counts toward the next one's tax (land_commander.go).
+		if src.Kind == ZoneCommand {
+			if err := g.payLandCommanderTaxLocked(p, card, params); err != nil {
 				return err
 			}
 		}
@@ -2863,7 +2887,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// Cycle), so the caster has foraged — recorded for "if you foraged"
 	// and announced for "whenever you forage", with the spell on the
 	// stack below the triggers.
-	if addCost != nil && addCost.Forage {
+	// S9-12: or a kicker paid by foraging (Traverse Valley).
+	if (addCost != nil && addCost.Forage) || planForagedOptional(costPlan) {
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Foraged = true
 		}
@@ -4418,6 +4443,8 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 		GrantIncrease: g.grantIncreaseLocked(p.ID, card, fromZone, params),
 		// and its "{R}{R} in addition" (Ogre Battlecaster, #6091).
 		GrantIncreaseMana: g.grantIncreaseManaLocked(p.ID, card, fromZone, params),
+		// S9-12: the colour a chosen-colour reduction takes off (Lona).
+		ReductionColor: params.ReductionColor,
 	})
 	if err != nil {
 		return ParsedCost{}, err
@@ -7390,7 +7417,8 @@ func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player)
 		// ignored and the token stays. A state-based action is nobody's
 		// trigger.
 		if ev.NewZone == ZoneExile && ev.LeaveCause != LeaveCauseSBA &&
-			g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) {
+			(g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) ||
+				g.barsControllersEffectLocked(cause, findBattlefieldCard(g, ev.CardID))) {
 			return g.runMoveTailLocked(ev)
 		}
 	}

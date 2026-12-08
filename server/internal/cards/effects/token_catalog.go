@@ -714,6 +714,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// or planeswalks (s82_gap7_f102_helpers.go).
 	printedEntropyToken,
 	printedOmenpathToken,
+	// GAP9 seam S9-17 (#6479): Clash Me Outside's Omenpath, whose
+	// sacrifice planeswalks or makes chaos ensue (s82_seam9_17_helpers.go).
+	printedClashMeOutsideOmenpathToken,
 	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
 	printedF037CurseToken,
 	// S82 gap7 batch f171: Incubob's Incubator that transforms into Dark

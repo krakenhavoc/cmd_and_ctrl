@@ -366,6 +366,7 @@ body good-king-mog/copy-a-non-saga-token
 body gorbag-of-minas-morgul/modes
 body graf-reaver/destroy
 body grant/double-strike-and-trample-until-eot
+body granted-storm/copy
 body grave-betrayal/return
 body graveyard/gap7-return-listed-to-battlefield-tapped
 body graveyard/return-listed-to-hand
@@ -2392,6 +2393,7 @@ choose choose-cards/the-mystery-booster-cast
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
 choose choose-cards/the-ruinous-wrecking-crew-draw
+choose choose-cards/the-sabertooth-wizard-return
 choose choose-cards/the-seventh-doctor-chosen
 choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-trivia-mastermind-chosen
@@ -2735,6 +2737,7 @@ condition exiled-with/apple-of-eden-played
 condition fra-creature-c/lyra-combat-damage-to-a-player
 condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
+condition granted-storm/cast-from-graveyard
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
 condition leaves/the-linked-creature
@@ -3641,6 +3644,7 @@ option option-pick/inspirit-flagship-vessel-counters
 option option-pick/intellectual-offering-draw
 option option-pick/intellectual-offering-untap
 option option-pick/interplanar-tunnel-top
+option option-pick/interrogation-robot-name
 option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/investi-gate-first-guild
@@ -3656,6 +3660,7 @@ option option-pick/khorvaths-fury-friend-or-foe
 option option-pick/kinscaer-sentry-attacks
 option option-pick/land-mana-each
 option option-pick/lantern-of-revealing-bottom
+option option-pick/largepox-counter-kind
 option option-pick/lavabrink-floodgates-doom
 option option-pick/leading-performance-first
 option option-pick/leading-performance-second
@@ -3728,6 +3733,7 @@ option option-pick/pile-split-take
 option option-pick/pippin-guard-of-the-citadel-card-type
 option option-pick/plague-boiler-put-or-remove
 option option-pick/plargg-and-nassari-opponent
+option option-pick/pledge-join-guild
 option option-pick/polygraph-orb-punisher
 option option-pick/polymorphous-rush-model
 option option-pick/power-level-analyzer-opponent
@@ -4493,6 +4499,7 @@ payunless pay-unless/tester-of-the-tangential-move
 payunless pay-unless/the-disciple-of-nissa-walkers
 payunless pay-unless/the-great-juggernaut-sacrifice
 payunless pay-unless/the-motherlode-paid
+payunless pay-unless/the-sabertooth-wizard-return
 payunless pay-unless/the-thing-double-counters
 payunless pay-unless/thousand-moons-crackshot-tap
 payunless pay-unless/three-dog-sacrifice-an-aura
@@ -4576,6 +4583,7 @@ pick revealed-pick/revealing-eye-draw
 pick revealed-pick/reversal-of-fortune-copy-and-cast
 pick revealed-pick/s82-gap7-f185-bend-mortal-limits-exiled
 pick revealed-pick/s82-gap7-f185-grizzled-huntmaster-exiled
+pick revealed-pick/s82-gap9-frogkin-kidnapper-ransom
 pick revealed-pick/s82-old-b108-kitesail-freebooter-return
 pick revealed-pick/s82-old-b369-brain-maggot-return
 pick revealed-pick/s82-old-b662-lobotomy-search
@@ -4619,6 +4627,7 @@ resume replacement-resume/move-reflexive
 resume replacement-resume/move-tail
 resume replacement-resume/move-token-batch
 resume replacement-resume/move-tokens
+run battlebond/pair
 run blight/blighted-blackthorn-draw
 run blight/boggart-mischief-tokens
 run blight/dream-seizer-discard
@@ -4864,6 +4873,15 @@ run prompt-run/kozilek-the-broken-reality-draw
 run prompt-run/kroxa-titan-of-deaths-hunger-life
 run prompt-run/kylox-sacrifice
 run prompt-run/lair-of-the-ashen-idol-sacrificed
+run prompt-run/largepox-counters-chosen
+run prompt-run/largepox-discarded
+run prompt-run/largepox-exiled
+run prompt-run/largepox-sacrificed-artifact
+run prompt-run/largepox-sacrificed-creature
+run prompt-run/largepox-sacrificed-enchantment
+run prompt-run/largepox-sacrificed-land
+run prompt-run/largepox-sacrificed-planeswalker
+run prompt-run/largepox-sacrificed-tribal
 run prompt-run/larval-scoutlander-search
 run prompt-run/last-ditch-effort-sacrifice
 run prompt-run/lich-knights-conquest-sacrifice
@@ -5655,6 +5673,7 @@ tail dice/big-boa-constrictor-life-loss
 tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
+tail dice/captain-rex-nebula-crash-land
 tail dice/celebr-8000
 tail dice/centaur-of-attention-store
 tail dice/chaos-channeler-exile
@@ -6690,6 +6709,7 @@ tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-seam8-34/then-duplicate-the-carried-card-with-prismatic
 tail s82-seam8-34/then-perpetually-gains-prismatic
 tail s82-snc/life-of-the-party-goad-then-next
+tail sacrifice/captain-rex-nebula-crash-land-damage
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/a-golden-opportunity-egg
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice
@@ -7053,6 +7073,7 @@ tail tail/lazav-investigate
 tail tail/lord-of-the-void-exiled
 tail tail/lost-legacy-exiled
 tail tail/mohiam-imperial-truthsayer-exiled
+tail tail/mojave-desert-snake
 tail tail/mordenkainen-hand-to-library
 tail tail/mordenkainen-shuffle
 tail tail/morphic-tide-bottom
@@ -7237,6 +7258,8 @@ tail then/chaos-warp-shuffle-reveal
 tail then/cheering-fanatic-named
 tail then/choose-your-demise-hand-and-bottom
 tail then/cindervines-damage
+tail then/clash-me-outside-cast
+tail then/clash-me-outside-omenpath
 tail then/clone-saga-named
 tail then/clutch-of-the-undercity-controller-loses-3
 tail then/cmdr2-s43-tectonic-giant-choose
@@ -7406,6 +7429,8 @@ tail then/laezels-acrobatics-exiled
 tail then/laezels-acrobatics-returned
 tail then/lagrella-the-magpie-exiled-one
 tail then/land-becomes-chosen-type
+tail then/largepox-choose-counters
+tail then/largepox-mill
 tail then/lash-out-clashed
 tail then/last-light-of-durins-day-search
 tail then/lavabrink-floodgates-sacrificed

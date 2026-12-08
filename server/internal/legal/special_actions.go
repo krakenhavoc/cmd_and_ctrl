@@ -80,6 +80,7 @@ func (e *enumerator) specialActionMoves() {
 	e.outsidePlayMove()
 	e.ignoreEffectMoves()
 	e.payToCancelMoves()
+	e.ransomMoves()
 	e.payToPreventMoves()
 	e.planarDieMove()
 	if p.Hand != nil {
@@ -468,6 +469,33 @@ func (e *enumerator) payToCancelMoves() {
 			Params: mustJSON(specialActionParams{
 				CardID:  o.ID.String(),
 				Kind:    string(game.SpecialActionPayToCancel),
+				Strict:  true,
+				AutoTap: true,
+			}),
+		})
+	}
+}
+
+// ransomMoves offers each ransom on a card the seat owns in exile (S9-12,
+// game/ransom.go) that it can afford, priced with the zero spend context
+// the engine pays it with. Any time the seat has priority, split second
+// or not.
+func (e *enumerator) ransomMoves() {
+	g := e.g
+	for _, o := range g.RansomOffersLocked(e.seat) {
+		cost, ok := g.RansomCostForEffect(e.seat, o.CardID)
+		if !ok || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+			continue
+		}
+		e.add(Move{
+			Type:   TypeSpecialAction,
+			Player: e.seat,
+			Kind:   KindSpecialAction,
+			Label:  "Pay " + o.Cost + ": return " + o.Name + " to hand (ransom)",
+			Source: o.CardID,
+			Params: mustJSON(specialActionParams{
+				CardID:  o.CardID.String(),
+				Kind:    string(game.SpecialActionRansom),
 				Strict:  true,
 				AutoTap: true,
 			}),

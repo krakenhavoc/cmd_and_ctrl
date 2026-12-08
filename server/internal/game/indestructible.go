@@ -131,8 +131,9 @@ func (g *Game) destroyBattlefieldPermanentLocked(cardID uuid.UUID, opts DestroyO
 	// bumps layerVersion but does not refresh `effective` until
 	// something asks. Ask.
 	g.RecomputeLayersIfStaleLocked()
-	if c := findBattlefieldCard(g, cardID); c != nil && IsIndestructible(c) {
-		// CR 702.12b: nothing happens at all. Note that a regeneration
+	if c := findBattlefieldCard(g, cardID); c != nil && (IsIndestructible(c) || g.barsResolvingEffectLocked(c)) {
+		// CR 702.12b (and A Good Thing's "spells and abilities you control
+		// can't destroy", self_effects_bar.go): nothing happens at all. Note that a regeneration
 		// shield on an indestructible permanent is NOT spent here —
 		// there was no destruction for it to replace (#667).
 		return nil
@@ -193,7 +194,7 @@ func (g *Game) DestructibleForEffect(ids []uuid.UUID) []uuid.UUID {
 	g.RecomputeLayersIfStaleLocked()
 	out := make([]uuid.UUID, 0, len(ids))
 	for _, id := range ids {
-		if c := findBattlefieldCard(g, id); c != nil && IsIndestructible(c) {
+		if c := findBattlefieldCard(g, id); c != nil && (IsIndestructible(c) || g.barsResolvingEffectLocked(c)) {
 			continue
 		}
 		out = append(out, id)

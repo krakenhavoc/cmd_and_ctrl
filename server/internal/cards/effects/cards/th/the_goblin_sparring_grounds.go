@@ -25,7 +25,9 @@ import (
 // layers apply, so a creature land with no experience
 // counters is 0/0 and dies to state-based actions, as printed. "Can be your
 // commander" is read from the card's text by the deck checker
-// (deck/commander_variants.go), so nothing is declared here.
+// (deck/commander_variants.go); in the game, Spec.LandCommander lets it, as a
+// commander, be played from the command zone as the turn's land play, paying
+// its commander tax (S82 GAP9, owner answer Q24 (a)).
 //
 // No simplification.
 func init() {
@@ -35,6 +37,7 @@ func init() {
 		OracleID:       "20f917f4-4430-4d91-8b31-8473a8f0baea",
 		Name:           "The Goblin Sparring Grounds",
 		Completeness:   effects.CompletenessFull,
+		LandCommander:  true,
 		ReadsManaSpent: game.ReadsPoolManaOnly,
 		Replacements:   []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Grants: []effects.AbilityGrant{{

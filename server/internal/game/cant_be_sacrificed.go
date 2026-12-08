@@ -61,7 +61,7 @@ var ErrCantBeSacrificed = fmt.Errorf("%w: that permanent can't be sacrificed", E
 //
 // Caller must hold g.mu.
 func (g *Game) permanentCantBeSacrificedLocked(c *Card) bool {
-	return g.permanentCantBeSacrificedStaticLocked(c) || g.triggerProtectsTokenLocked(c)
+	return g.permanentCantBeSacrificedStaticLocked(c) || g.triggerProtectsTokenLocked(c) || g.barsResolvingEffectLocked(c)
 }
 
 // permanentCantBeSacrificedStaticLocked is permanentCantBeSacrificedLocked

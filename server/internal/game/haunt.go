@@ -58,6 +58,14 @@ func (g *Game) HauntForEffect(cardID, haunted uuid.UUID) bool {
 	if err := g.ExileCardForEffect(cardID); err != nil {
 		return false
 	}
+	return g.writeHauntLinkLocked(cardID, haunted, hauntedEpoch)
+}
+
+// writeHauntLinkLocked writes the link on `cardID`, which must already be in
+// exile: it haunts the object `haunted` was at `hauntedEpoch`.
+//
+// Caller must hold g.mu (write).
+func (g *Game) writeHauntLinkLocked(cardID, haunted uuid.UUID, hauntedEpoch int) bool {
 	z := g.findCardZoneLocked(cardID)
 	if z == nil || z.Kind != ZoneExile {
 		return false
@@ -71,6 +79,55 @@ func (g *Game) HauntForEffect(cardID, haunted uuid.UUID) bool {
 		c.HauntedEpoch = hauntedEpoch
 		c.HauntingEpoch = c.ObjectEpoch
 		return true
+	}
+	return false
+}
+
+// HauntingEpochForEffect is the CR 400.7 epoch of the creature `haunted` on
+// the battlefield, for a caller that exiles a card "haunting" it through
+// another route and links it afterwards (MarkHauntingForEffect): Kaya,
+// Ghost Haunter's "Exile Kaya haunting target creature for as long as that
+// creature remains on the battlefield" (S82 S9-20). False when it is not on
+// the battlefield.
+//
+// Caller must hold g.mu.
+func (g *Game) HauntingEpochForEffect(haunted uuid.UUID) (int, bool) {
+	host, ok := g.battlefieldCardLocked(haunted)
+	if !ok || host == nil {
+		return 0, false
+	}
+	return host.ObjectEpoch, true
+}
+
+// MarkHauntingForEffect links the card `cardID`, already in exile, as
+// haunting the object `haunted` was at `hauntedEpoch` (CR 702.55b). Reports
+// whether the link was written: false when the card is not in exile or the
+// creature is no longer that object on the battlefield.
+//
+// Caller must hold g.mu (write).
+func (g *Game) MarkHauntingForEffect(cardID, haunted uuid.UUID, hauntedEpoch int) bool {
+	if epoch, ok := g.HauntingEpochForEffect(haunted); !ok || epoch != hauntedEpoch {
+		return false
+	}
+	return g.writeHauntLinkLocked(cardID, haunted, hauntedEpoch)
+}
+
+// IsHauntedForEffect reports whether the permanent `id` is haunted: a card in
+// exile haunts it as the object it is now (CR 702.55b). "Target haunted
+// creature" (Kaya, Ghost Haunter's emblems) and "for as long as it remains
+// haunted" read it.
+//
+// Caller must hold g.mu.
+func (g *Game) IsHauntedForEffect(id uuid.UUID) bool {
+	host, ok := g.battlefieldCardLocked(id)
+	if !ok || host == nil || g.Exile == nil {
+		return false
+	}
+	for i := range g.Exile.Cards {
+		c := &g.Exile.Cards[i]
+		if c.HauntedID == id && c.HauntedEpoch == host.ObjectEpoch && c.ObjectEpoch == c.HauntingEpoch {
+			return true
+		}
 	}
 	return false
 }

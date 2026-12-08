@@ -440,6 +440,9 @@ func checkEmblemManaAbilities(name string, abilities []ManaAbility) {
 type CreateEmblem struct {
 	Player uuid.UUID
 	Source uuid.UUID
+	// Variant is which of the card's emblems: 0 or 1 its Spec.Emblem, n
+	// its Spec.MoreEmblems[n-2] (game.EmblemVariantKey).
+	Variant int
 }
 
 func (c CreateEmblem) Apply(ctx *Context) error {
@@ -453,6 +456,9 @@ func (c CreateEmblem) Apply(ctx *Context) error {
 	}
 	if source == uuid.Nil {
 		source = ctx.Source()
+	}
+	if c.Variant > 1 {
+		return ctx.Game.CreateEmblemVariantForEffect(player, source, c.Variant)
 	}
 	return ctx.Game.CreateEmblemForEffect(player, source)
 }

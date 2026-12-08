@@ -287,6 +287,17 @@ type ModeSpec struct {
 	// count. Added by #4786, ADR 0065's 2026-11-02 amendment.
 	Pawprints int
 
+	// ExactTotal is "Choose any number of modes that total exactly 4"
+	// (Pick Your Poison, S9-12): the budget in Pawprints is a total the
+	// selection must reach, not only a ceiling, and each bullet's weight
+	// is the number printed in brackets before it ("[2] Create a ...")
+	// rather than a {P} count. The weights ride ModeOption.Pawprints, the
+	// same field and sum (PawprintsOf), so the enumerator, the view and
+	// the gate share one arithmetic; the gate refuses a selection that
+	// totals less (TotalReached). A spell's modes only, built with
+	// effects.ChooseTotalExactly. Catalog data, never persisted.
+	ExactTotal bool `json:",omitempty"`
+
 	// ChosenByOpponent is "An opponent chooses one —" (Fatal Lore,
 	// Library of Lat-Nam, Misfortune; #5771, ADR 0065's 2026-11-19
 	// amendment). CR 700.2e: "Some spells and abilities specify that a
@@ -652,7 +663,18 @@ func validateModes(spec *ModeSpec, lo, hi int, modes []int) error {
 	if !spec.WithinPawprints(modes) {
 		return ErrInvalidParam
 	}
+	// S9-12: "that total exactly 4" — a short total is refused too.
+	if !spec.TotalReached(modes) {
+		return ErrInvalidParam
+	}
 	return nil
+}
+
+// TotalReached reports whether `modes` reaches an ExactTotal spec's
+// total (Pick Your Poison's "total exactly 4"). Always true for any other
+// spec, so a caller may ask it of every selection.
+func (ms *ModeSpec) TotalReached(modes []int) bool {
+	return ms == nil || !ms.ExactTotal || PawprintsOf(ms, modes) == ms.Pawprints
 }
 
 // ModeCount is how many times option i was chosen (CR 700.2d).

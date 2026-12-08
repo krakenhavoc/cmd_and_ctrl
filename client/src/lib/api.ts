@@ -1744,6 +1744,8 @@ export async function fetchAutoTapPreview(
     if (cast.exilePermanentIDs && cast.exilePermanentIDs.length > 0) {
       params.set("exile_permanent_ids", cast.exilePermanentIDs.join(","));
     }
+    // S9-12: the colour a chosen-colour reduction takes off (Lona).
+    if (cast.reductionColor) params.set("reduction_color", cast.reductionColor);
     // #5247: a land returned to pay a spell's cost may still tap for mana.
     if (cast.returnIDs && cast.returnIDs.length > 0) {
       params.set("return_ids", cast.returnIDs.join(","));
