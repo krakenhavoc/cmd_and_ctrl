@@ -1501,9 +1501,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		}
 	}
 	if l := ev.FaceDownListed; l != nil {
-		out.FaceDownListed = &FaceDownListing{
-			Types: copyStrings(l.Types), Subtypes: copyStrings(l.Subtypes), Power: l.Power, Toughness: l.Toughness,
-		}
+		out.FaceDownListed = l.clone()
 	}
 	if ev.auraHost != (TargetRef{}) {
 		h := ev.auraHost
@@ -1701,9 +1699,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		ev.drawThen = DrawThen{Ref: DrawThenRef{key: d.Key}, Player: uuidOrNil(d.Player), Source: uuidOrNil(d.Source), N: d.N}
 	}
 	if l := s.FaceDownListed; l != nil {
-		ev.FaceDownListed = &FaceDownListing{
-			Types: copyStrings(l.Types), Subtypes: copyStrings(l.Subtypes), Power: l.Power, Toughness: l.Toughness,
-		}
+		ev.FaceDownListed = l.clone()
 	}
 	if s.AuraHost != nil {
 		ev.auraHost = *s.AuraHost

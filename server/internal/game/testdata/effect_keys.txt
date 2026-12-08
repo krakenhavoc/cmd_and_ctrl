@@ -2541,6 +2541,7 @@ choose engine/outside-pick-plain
 choose engine/outside-pick-playtest
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
+choose manifest-bread/pick
 choose manifest-dread/pick
 choose outside-pick/old-b891-ring-of-maruf
 choose outside-pick/s82-gap7-f185-grizzled-huntmaster
@@ -5899,6 +5900,7 @@ tail engine/gain-suspend-exiled
 tail engine/impulse-exile-granted
 tail engine/investigated
 tail engine/library-order-leg-landed
+tail engine/manifest-bread-entered
 tail engine/manifest-dread-entered
 tail engine/manifest-dread-finished
 tail engine/meddling-exiled
