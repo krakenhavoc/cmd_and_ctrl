@@ -1153,6 +1153,7 @@ func clonePickTargetFrame(f *pickTargetFrame) *pickTargetFrame {
 	out.modes = append([]int(nil), f.modes...)
 	out.dist = cloneDistributionLocked(f.dist)
 	out.choosers = copyTargetChoosers(f.choosers)
+	out.rolls = copyStringIntMap(f.rolls)
 	return &out
 }
 

@@ -107709,6 +107709,8 @@ pendingChoices[].targetWalk.picked[].Mode	number:int
 pendingChoices[].targetWalk.picked[].Slot	number:int
 pendingChoices[].targetWalk.picked[].epoch	number:int
 pendingChoices[].targetWalk.picked[].splice	number:int
+pendingChoices[].targetWalk.rolls	map:string
+pendingChoices[].targetWalk.rolls{}	number:int
 pendingChoices[].targetWalk.step	number:int
 pendingChoices[].triggerFrame	object
 pendingChoices[].triggerFrame.ability	object

@@ -1551,6 +1551,11 @@ type pickTargetFrame struct {
 	choosers []TargetChooser
 
 	doubledBy doublerRef
+
+	// rolls are the walk's rolls for a TargetRolledTypeRandomOpponent
+	// clause (S10-09, rolled_target.go), in the CastValues shape they are
+	// stamped onto the item with. Nil until rolled.
+	rolls map[string]int
 }
 
 // currentClause is the clause the open prompt is asking about, or
@@ -1565,11 +1570,13 @@ func (f *pickTargetFrame) currentClause() *TargetClause {
 // boundSteps is the walk's steps with the opponents named so far bound
 // onto their clauses (#2055): a fresh copy, since steps is shared.
 func (f *pickTargetFrame) boundSteps() []AnnouncedClause {
-	if len(f.choosers) == 0 {
+	if len(f.choosers) == 0 && len(f.rolls) == 0 {
 		return f.steps
 	}
 	out := append([]AnnouncedClause(nil), f.steps...)
 	bindStepChoosers(out, f.choosers)
+	// S10-09: and the rolls a rolled relation made (rolled_target.go).
+	bindStepRolls(out, f.rolls)
 	return out
 }
 
@@ -4211,6 +4218,9 @@ func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
 			}
 			chooser, forPlayer = named, f.source.Controller
 		}
+		// S10-09: a clause that depends on rolls for an earlier target
+		// rolls them now, once (rolled_target.go).
+		g.rollForStepLocked(f, f.step)
 		steps := f.boundSteps()
 		clause = &steps[f.step].Clause
 		lt := g.LegalTargetsForAnnouncedClauseForEffect(src, steps, f.step, append([]TargetRef{}, f.picked...))
@@ -4346,6 +4356,8 @@ func (g *Game) finishPickTargetLocked(f *pickTargetFrame) {
 	item.Modes = append([]int(nil), f.modes...)
 	item.Distribution = cloneDistributionLocked(f.dist)
 	item.TargetChoosers = copyTargetChoosers(f.choosers)
+	// S10-09: the rolls ride the item for the CR 608.2b re-check.
+	stampRolls(item, f.rolls)
 	item.targetSpec = f.spec
 	item.modeSpec = f.modeSpec
 	item.DoubledBy, item.DoubledByName = f.doubledBy.id, f.doubledBy.name
