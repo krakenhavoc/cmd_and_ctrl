@@ -95,3 +95,7 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### Wrath of Sod
 
 "{T}: Add one mana of this card's color": a multicoloured land adds one mana of any one of its colours, and a colourless one adds {C}. The manabond counter keeps the creature a land with only that ability for as long as the counter stays.
+
+### The Kami Knight
+
+"Bonuses conferred by equipment" are the parts of an attached Equipment's equipped-creature effects that raise power or toughness or grant a keyword or an ability; restrictions and penalties are not bonuses. "Can't be goaded": goad effects do nothing to those creatures.

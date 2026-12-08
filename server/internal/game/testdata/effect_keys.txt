@@ -409,6 +409,7 @@ body indulge-excess/citizen-tapped-and-attacking
 body infernal-captor/steal
 body inferno-of-the-star-mounts/damage
 body infested-thrinax/saprolings-equal-to-power
+body ingest/exile-top
 body initiative/take
 body initiative/venture
 body inkshield/inklings

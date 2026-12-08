@@ -42,13 +42,23 @@ type Goad struct {
 }
 
 // IsGoaded reports whether any player's goad is on the creature.
-func (c Card) IsGoaded() bool { return len(c.Goads) > 0 }
+func (c Card) IsGoaded() bool { return len(c.Goads) > 0 && !goadsSuppressed(&c) }
+
+// goadsSuppressed reports whether goad effects do nothing to the creature
+// (CantBeGoaded, The Kami Knight): read off its layered characteristic,
+// so only a permanent the pass has reached can have it.
+func goadsSuppressed(c *Card) bool {
+	return c != nil && c.effective != nil && c.effective.ThirdRestrictions.Has(CantBeGoaded)
+}
 
 // IsGoadedBy reports whether `player` has goaded the creature and that
 // goad has not ended.
 func (c Card) IsGoadedBy(player uuid.UUID) bool { return isGoadedBy(&c, player) }
 
 func isGoadedBy(c *Card, player uuid.UUID) bool {
+	if goadsSuppressed(c) {
+		return false
+	}
 	for _, gd := range c.Goads {
 		if gd.By == player {
 			return true
@@ -62,7 +72,7 @@ func isGoadedBy(c *Card, player uuid.UUID) bool {
 func (c Card) Goaders() []uuid.UUID { return markerGoadersOf(&c) }
 
 func markerGoadersOf(c *Card) []uuid.UUID {
-	if len(c.Goads) == 0 {
+	if len(c.Goads) == 0 || goadsSuppressed(c) {
 		return nil
 	}
 	out := make([]uuid.UUID, len(c.Goads))
@@ -111,6 +121,9 @@ func GoadRequirements(source *Card, by uuid.UUID) []AttackRequirement {
 func (c Card) StaticGoaders() []uuid.UUID { return staticGoadersOf(&c) }
 
 func staticGoadersOf(c *Card) []uuid.UUID {
+	if goadsSuppressed(c) {
+		return nil
+	}
 	return staticGoadersIn(effectiveOf(c).AttackRequirements)
 }
 
@@ -154,6 +167,9 @@ func AllGoadersOf(c *Card) []uuid.UUID { return allGoaders(c, staticGoadersOf(c)
 // card's effective characteristic, EffectiveOf(c) (#3823): the view
 // reads it once per card per frame and need not have it rebuilt.
 func AllGoadersFrom(c *Card, eff *Characteristic) []uuid.UUID {
+	if eff != nil && eff.ThirdRestrictions.Has(CantBeGoaded) {
+		return nil
+	}
 	return allGoaders(c, staticGoadersIn(eff.AttackRequirements))
 }
 

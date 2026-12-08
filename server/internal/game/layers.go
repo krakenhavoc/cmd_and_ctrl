@@ -342,6 +342,17 @@ type StaticAbility struct {
 	// borrowed_triggers.go).
 	Borrows *AbilityBorrow
 
+	// SharesEquipmentBonuses is "<recipients> gain all bonuses conferred
+	// by Equipment attached to this creature" (The Kami Knight, S82 seam
+	// S10-14, #6479). The recipients are this static's AppliesTo, read
+	// with this static's source as the source; Apply is not called. Each
+	// Equipment attached to the source lends its equipped-creature
+	// statics to the recipients, at the Equipment's own timestamp, and
+	// only their bonuses: what raises power or toughness and the
+	// abilities they add (shared_equipment_bonuses.go). Plain data: the
+	// lent effects are built in the gather of each layer pass.
+	SharesEquipmentBonuses bool
+
 	// DependsOnHandSize declares that this ability's OUTPUT changes
 	// when somebody's hand does — Psychosis Crawler's "power and
 	// toughness are each equal to the number of cards in your hand".
@@ -795,6 +806,10 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// CR 702.99a (#3867): a card encoded on a creature gives it cipher's
 	// triggered ability. One more source list; see cipher.go.
 	out = append(out, g.cipherContinuousEffectsLocked()...)
+	// S82 seam S10-14 (#6479): an Equipment's bonuses lent past the
+	// creature it equips (The Kami Knight). One more source list; see
+	// shared_equipment_bonuses.go.
+	out = append(out, g.sharedEquipmentBonusEffectsLocked()...)
 	if g.Battlefield == nil || CatalogStaticAbilities == nil {
 		return out
 	}
@@ -1095,6 +1110,11 @@ func definesPowerAndToughness(eff ContinuousEffect) bool {
 // or any future effect shape that is not sourced from a permanent.
 // Only a live source can have had its abilities removed.
 func effectSourceLocked(eff ContinuousEffect) *Card {
+	// S10-14: a lent Equipment bonus is the sharing creature's effect,
+	// so a creature that lost its abilities lends nothing.
+	if sb, ok := eff.(sharedBonusEffect); ok {
+		return sb.sharer
+	}
 	sce, ok := eff.(staticContinuousEffect)
 	if !ok || !sce.live {
 		return nil
