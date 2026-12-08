@@ -6618,6 +6618,7 @@ tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
 tail riders-of-the-mark/human-soldiers
+tail ring-out/found
 tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill
 tail risen-reef/rest-into-hand

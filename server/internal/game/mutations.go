@@ -1085,6 +1085,14 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// a live miracle grant does not make a hard-cast sorcery an
 	// instant. A no-op for every other zone. See CastPermission.ForClaim.
 	grant = grant.ForClaim(alt)
+	// S10-16 (Ring Out): a permission that names the spell's targets
+	// announces them, for the cast it is the reason for.
+	if grant != nil && len(grant.FixedTargets) > 0 && g.castUsesGrantLocked(card, src.Kind, alt) {
+		var ferr error
+		if params, ferr = g.applyFixedCastTargetsLocked(grant, params); ferr != nil {
+			return ferr
+		}
+	}
 	// #5457: a card in ANOTHER player's hand has no ordinary cast. The
 	// permission that reached it (foreignHandForCastLocked) is the whole
 	// reason the cast exists, so a cast that does not claim its offer is

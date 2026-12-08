@@ -997,6 +997,9 @@ func cloneCastPermissions(in []CastPermission) []CastPermission {
 		if len(in[i].Faces) > 0 {
 			out[i].Faces = append([]int(nil), in[i].Faces...)
 		}
+		if len(in[i].FixedTargets) > 0 {
+			out[i].FixedTargets = append([]uuid.UUID(nil), in[i].FixedTargets...)
+		}
 		if in[i].Condition != nil {
 			cond := *in[i].Condition
 			out[i].Condition = &cond

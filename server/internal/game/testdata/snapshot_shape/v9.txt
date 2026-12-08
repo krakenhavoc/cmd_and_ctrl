@@ -5510,6 +5510,8 @@ followUpParks[].then.permission.filter.spellSubtype	string
 followUpParks[].then.permission.filter.subtype	string
 followUpParks[].then.permission.filter.surveilledThisTurn	bool
 followUpParks[].then.permission.filter.withCounter	string
+followUpParks[].then.permission.fixedTargets	array
+followUpParks[].then.permission.fixedTargets[]	custom(uuid.UUID)
 followUpParks[].then.permission.followUp	string
 followUpParks[].then.permission.followUpObject	object
 followUpParks[].then.permission.followUpObject.epoch	number:int
@@ -6353,6 +6355,8 @@ frozenEntries[].event.counterTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.counterTail.then.permission.filter.subtype	string
 frozenEntries[].event.counterTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.counterTail.then.permission.filter.withCounter	string
+frozenEntries[].event.counterTail.then.permission.fixedTargets	array
+frozenEntries[].event.counterTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.permission.followUp	string
 frozenEntries[].event.counterTail.then.permission.followUpObject	object
 frozenEntries[].event.counterTail.then.permission.followUpObject.epoch	number:int
@@ -7170,6 +7174,8 @@ frozenEntries[].event.damageTail.each.each.permission.filter.spellSubtype	string
 frozenEntries[].event.damageTail.each.each.permission.filter.subtype	string
 frozenEntries[].event.damageTail.each.each.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.withCounter	string
+frozenEntries[].event.damageTail.each.each.permission.fixedTargets	array
+frozenEntries[].event.damageTail.each.each.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.permission.followUp	string
 frozenEntries[].event.damageTail.each.each.permission.followUpObject	object
 frozenEntries[].event.damageTail.each.each.permission.followUpObject.epoch	number:int
@@ -7978,6 +7984,8 @@ frozenEntries[].event.damageTail.each.then.permission.filter.spellSubtype	string
 frozenEntries[].event.damageTail.each.then.permission.filter.subtype	string
 frozenEntries[].event.damageTail.each.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.withCounter	string
+frozenEntries[].event.damageTail.each.then.permission.fixedTargets	array
+frozenEntries[].event.damageTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.permission.followUp	string
 frozenEntries[].event.damageTail.each.then.permission.followUpObject	object
 frozenEntries[].event.damageTail.each.then.permission.followUpObject.epoch	number:int
@@ -9197,6 +9205,8 @@ frozenEntries[].event.damageTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.damageTail.then.permission.filter.subtype	string
 frozenEntries[].event.damageTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.damageTail.then.permission.filter.withCounter	string
+frozenEntries[].event.damageTail.then.permission.fixedTargets	array
+frozenEntries[].event.damageTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.permission.followUp	string
 frozenEntries[].event.damageTail.then.permission.followUpObject	object
 frozenEntries[].event.damageTail.then.permission.followUpObject.epoch	number:int
@@ -10168,6 +10178,8 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.spellS
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.subtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.fixedTargets	array
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.followUp	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.followUpObject	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.followUpObject.epoch	number:int
@@ -11057,6 +11069,8 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.spellSubtype	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.subtype	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.batch.then.permission.fixedTargets	array
+frozenEntries[].event.entryTail.batch.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.permission.followUp	string
 frozenEntries[].event.entryTail.batch.then.permission.followUpObject	object
 frozenEntries[].event.entryTail.batch.then.permission.followUpObject.epoch	number:int
@@ -11865,6 +11879,8 @@ frozenEntries[].event.entryTail.keyed.permission.filter.spellSubtype	string
 frozenEntries[].event.entryTail.keyed.permission.filter.subtype	string
 frozenEntries[].event.entryTail.keyed.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.keyed.permission.fixedTargets	array
+frozenEntries[].event.entryTail.keyed.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.permission.followUp	string
 frozenEntries[].event.entryTail.keyed.permission.followUpObject	object
 frozenEntries[].event.entryTail.keyed.permission.followUpObject.epoch	number:int
@@ -12709,6 +12725,8 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.spellSubt
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.subtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.fixedTargets	array
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.followUp	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.followUpObject	object
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -13539,6 +13557,8 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.spellSubtype	strin
 frozenEntries[].event.entryTail.tokens.then.permission.filter.subtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.tokens.then.permission.fixedTargets	array
+frozenEntries[].event.entryTail.tokens.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.permission.followUp	string
 frozenEntries[].event.entryTail.tokens.then.permission.followUpObject	object
 frozenEntries[].event.entryTail.tokens.then.permission.followUpObject.epoch	number:int
@@ -15380,6 +15400,8 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.spellSubtype	stri
 frozenEntries[].event.keywordActionTail.then.permission.filter.subtype	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.withCounter	string
+frozenEntries[].event.keywordActionTail.then.permission.fixedTargets	array
+frozenEntries[].event.keywordActionTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.permission.followUp	string
 frozenEntries[].event.keywordActionTail.then.permission.followUpObject	object
 frozenEntries[].event.keywordActionTail.then.permission.followUpObject.epoch	number:int
@@ -16217,6 +16239,8 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.spellSubtype	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.subtype	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.withCounter	string
+frozenEntries[].event.lifeTail.each.then.permission.fixedTargets	array
+frozenEntries[].event.lifeTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.permission.followUp	string
 frozenEntries[].event.lifeTail.each.then.permission.followUpObject	object
 frozenEntries[].event.lifeTail.each.then.permission.followUpObject.epoch	number:int
@@ -17028,6 +17052,8 @@ frozenEntries[].event.lifeTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.lifeTail.then.permission.filter.subtype	string
 frozenEntries[].event.lifeTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.lifeTail.then.permission.filter.withCounter	string
+frozenEntries[].event.lifeTail.then.permission.fixedTargets	array
+frozenEntries[].event.lifeTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.permission.followUp	string
 frozenEntries[].event.lifeTail.then.permission.followUpObject	object
 frozenEntries[].event.lifeTail.then.permission.followUpObject.epoch	number:int
@@ -19851,6 +19877,8 @@ frozenEntries[].event.millTail.run.then.permission.filter.spellSubtype	string
 frozenEntries[].event.millTail.run.then.permission.filter.subtype	string
 frozenEntries[].event.millTail.run.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.millTail.run.then.permission.filter.withCounter	string
+frozenEntries[].event.millTail.run.then.permission.fixedTargets	array
+frozenEntries[].event.millTail.run.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.permission.followUp	string
 frozenEntries[].event.millTail.run.then.permission.followUpObject	object
 frozenEntries[].event.millTail.run.then.permission.followUpObject.epoch	number:int
@@ -20657,6 +20685,8 @@ frozenEntries[].event.millTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.millTail.then.permission.filter.subtype	string
 frozenEntries[].event.millTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.millTail.then.permission.filter.withCounter	string
+frozenEntries[].event.millTail.then.permission.fixedTargets	array
+frozenEntries[].event.millTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.permission.followUp	string
 frozenEntries[].event.millTail.then.permission.followUpObject	object
 frozenEntries[].event.millTail.then.permission.followUpObject.epoch	number:int
@@ -23336,6 +23366,8 @@ frozenEntries[].event.tokenTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.tokenTail.then.permission.filter.subtype	string
 frozenEntries[].event.tokenTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.tokenTail.then.permission.filter.withCounter	string
+frozenEntries[].event.tokenTail.then.permission.fixedTargets	array
+frozenEntries[].event.tokenTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.permission.followUp	string
 frozenEntries[].event.tokenTail.then.permission.followUpObject	object
 frozenEntries[].event.tokenTail.then.permission.followUpObject.epoch	number:int
@@ -27192,6 +27224,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.spellSubty
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.followUpObject.epoch	number:int
@@ -28036,6 +28070,8 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.spel
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.followUp	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject.epoch	number:int
@@ -28842,6 +28878,8 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.spellSubtype	st
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.followUpObject.epoch	number:int
@@ -29668,6 +29706,8 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.spellSubtype	
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.followUpObject.epoch	number:int
@@ -30571,6 +30611,8 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.spellSubtype
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.followUpObject.epoch	number:int
@@ -38385,6 +38427,8 @@ movesAwaitingTokens[].counterTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].counterTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].counterTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].counterTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].counterTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.permission.followUp	string
 movesAwaitingTokens[].counterTail.then.permission.followUpObject	object
 movesAwaitingTokens[].counterTail.then.permission.followUpObject.epoch	number:int
@@ -39202,6 +39246,8 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.spellSubtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.subtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.withCounter	string
+movesAwaitingTokens[].damageTail.each.each.permission.fixedTargets	array
+movesAwaitingTokens[].damageTail.each.each.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.permission.followUp	string
 movesAwaitingTokens[].damageTail.each.each.permission.followUpObject	object
 movesAwaitingTokens[].damageTail.each.each.permission.followUpObject.epoch	number:int
@@ -40010,6 +40056,8 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.subtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.withCounter	string
+movesAwaitingTokens[].damageTail.each.then.permission.fixedTargets	array
+movesAwaitingTokens[].damageTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.permission.followUp	string
 movesAwaitingTokens[].damageTail.each.then.permission.followUpObject	object
 movesAwaitingTokens[].damageTail.each.then.permission.followUpObject.epoch	number:int
@@ -41229,6 +41277,8 @@ movesAwaitingTokens[].damageTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].damageTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].damageTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].damageTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].damageTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.permission.followUp	string
 movesAwaitingTokens[].damageTail.then.permission.followUpObject	object
 movesAwaitingTokens[].damageTail.then.permission.followUpObject.epoch	number:int
@@ -42200,6 +42250,8 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.spellS
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.followUp	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.followUpObject.epoch	number:int
@@ -43089,6 +43141,8 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.batch.then.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.batch.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.permission.followUp	string
 movesAwaitingTokens[].entryTail.batch.then.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.batch.then.permission.followUpObject.epoch	number:int
@@ -43897,6 +43951,8 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.spellSubtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.keyed.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.keyed.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.permission.followUp	string
 movesAwaitingTokens[].entryTail.keyed.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.keyed.permission.followUpObject.epoch	number:int
@@ -44741,6 +44797,8 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.spellSubt
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.followUp	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -45571,6 +45629,8 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.spellSubtype	strin
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.tokens.then.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.tokens.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.permission.followUp	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.tokens.then.permission.followUpObject.epoch	number:int
@@ -47412,6 +47472,8 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.spellSubtype	stri
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].keywordActionTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].keywordActionTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.permission.followUp	string
 movesAwaitingTokens[].keywordActionTail.then.permission.followUpObject	object
 movesAwaitingTokens[].keywordActionTail.then.permission.followUpObject.epoch	number:int
@@ -48249,6 +48311,8 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.subtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.withCounter	string
+movesAwaitingTokens[].lifeTail.each.then.permission.fixedTargets	array
+movesAwaitingTokens[].lifeTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.permission.followUp	string
 movesAwaitingTokens[].lifeTail.each.then.permission.followUpObject	object
 movesAwaitingTokens[].lifeTail.each.then.permission.followUpObject.epoch	number:int
@@ -49060,6 +49124,8 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].lifeTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].lifeTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.permission.followUp	string
 movesAwaitingTokens[].lifeTail.then.permission.followUpObject	object
 movesAwaitingTokens[].lifeTail.then.permission.followUpObject.epoch	number:int
@@ -51883,6 +51949,8 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.subtype	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.withCounter	string
+movesAwaitingTokens[].millTail.run.then.permission.fixedTargets	array
+movesAwaitingTokens[].millTail.run.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.permission.followUp	string
 movesAwaitingTokens[].millTail.run.then.permission.followUpObject	object
 movesAwaitingTokens[].millTail.run.then.permission.followUpObject.epoch	number:int
@@ -52689,6 +52757,8 @@ movesAwaitingTokens[].millTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].millTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].millTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].millTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].millTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].millTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.permission.followUp	string
 movesAwaitingTokens[].millTail.then.permission.followUpObject	object
 movesAwaitingTokens[].millTail.then.permission.followUpObject.epoch	number:int
@@ -55368,6 +55438,8 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].tokenTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].tokenTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.permission.followUp	string
 movesAwaitingTokens[].tokenTail.then.permission.followUpObject	object
 movesAwaitingTokens[].tokenTail.then.permission.followUpObject.epoch	number:int
@@ -59224,6 +59296,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.spellSubty
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.followUpObject.epoch	number:int
@@ -60068,6 +60142,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.spel
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.followUpObject.epoch	number:int
@@ -60874,6 +60950,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.spellSubtype	st
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.followUpObject.epoch	number:int
@@ -61700,6 +61778,8 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.spellSubtype	
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.followUpObject.epoch	number:int
@@ -62603,6 +62683,8 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.spellSubtype
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.followUpObject.epoch	number:int
@@ -68194,6 +68276,8 @@ pendingChoices[].attackSplit.tail.permission.filter.spellSubtype	string
 pendingChoices[].attackSplit.tail.permission.filter.subtype	string
 pendingChoices[].attackSplit.tail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].attackSplit.tail.permission.filter.withCounter	string
+pendingChoices[].attackSplit.tail.permission.fixedTargets	array
+pendingChoices[].attackSplit.tail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.permission.followUp	string
 pendingChoices[].attackSplit.tail.permission.followUpObject	object
 pendingChoices[].attackSplit.tail.permission.followUpObject.epoch	number:int
@@ -71997,6 +72081,8 @@ pendingChoices[].diceRoll.then.permission.filter.spellSubtype	string
 pendingChoices[].diceRoll.then.permission.filter.subtype	string
 pendingChoices[].diceRoll.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].diceRoll.then.permission.filter.withCounter	string
+pendingChoices[].diceRoll.then.permission.fixedTargets	array
+pendingChoices[].diceRoll.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.permission.followUp	string
 pendingChoices[].diceRoll.then.permission.followUpObject	object
 pendingChoices[].diceRoll.then.permission.followUpObject.epoch	number:int
@@ -73665,6 +73751,8 @@ pendingChoices[].divideShield.walk.each.permission.filter.spellSubtype	string
 pendingChoices[].divideShield.walk.each.permission.filter.subtype	string
 pendingChoices[].divideShield.walk.each.permission.filter.surveilledThisTurn	bool
 pendingChoices[].divideShield.walk.each.permission.filter.withCounter	string
+pendingChoices[].divideShield.walk.each.permission.fixedTargets	array
+pendingChoices[].divideShield.walk.each.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.permission.followUp	string
 pendingChoices[].divideShield.walk.each.permission.followUpObject	object
 pendingChoices[].divideShield.walk.each.permission.followUpObject.epoch	number:int
@@ -74473,6 +74561,8 @@ pendingChoices[].divideShield.walk.then.permission.filter.spellSubtype	string
 pendingChoices[].divideShield.walk.then.permission.filter.subtype	string
 pendingChoices[].divideShield.walk.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].divideShield.walk.then.permission.filter.withCounter	string
+pendingChoices[].divideShield.walk.then.permission.fixedTargets	array
+pendingChoices[].divideShield.walk.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.permission.followUp	string
 pendingChoices[].divideShield.walk.then.permission.followUpObject	object
 pendingChoices[].divideShield.walk.then.permission.followUpObject.epoch	number:int
@@ -75287,6 +75377,8 @@ pendingChoices[].libraryOrder.then.permission.filter.spellSubtype	string
 pendingChoices[].libraryOrder.then.permission.filter.subtype	string
 pendingChoices[].libraryOrder.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].libraryOrder.then.permission.filter.withCounter	string
+pendingChoices[].libraryOrder.then.permission.fixedTargets	array
+pendingChoices[].libraryOrder.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.permission.followUp	string
 pendingChoices[].libraryOrder.then.permission.followUpObject	object
 pendingChoices[].libraryOrder.then.permission.followUpObject.epoch	number:int
@@ -76161,6 +76253,8 @@ pendingChoices[].nameThen.permission.filter.spellSubtype	string
 pendingChoices[].nameThen.permission.filter.subtype	string
 pendingChoices[].nameThen.permission.filter.surveilledThisTurn	bool
 pendingChoices[].nameThen.permission.filter.withCounter	string
+pendingChoices[].nameThen.permission.fixedTargets	array
+pendingChoices[].nameThen.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].nameThen.permission.followUp	string
 pendingChoices[].nameThen.permission.followUpObject	object
 pendingChoices[].nameThen.permission.followUpObject.epoch	number:int
@@ -77521,6 +77615,8 @@ pendingChoices[].pickTail.permission.filter.spellSubtype	string
 pendingChoices[].pickTail.permission.filter.subtype	string
 pendingChoices[].pickTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].pickTail.permission.filter.withCounter	string
+pendingChoices[].pickTail.permission.fixedTargets	array
+pendingChoices[].pickTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].pickTail.permission.followUp	string
 pendingChoices[].pickTail.permission.followUpObject	object
 pendingChoices[].pickTail.permission.followUpObject.epoch	number:int
@@ -78379,6 +78475,8 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.spel
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.counterTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.counterTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.counterTail.then.permission.followUpObject.epoch	number:int
@@ -79196,6 +79294,8 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.followUp	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.followUpObject	object
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.followUpObject.epoch	number:int
@@ -80004,6 +80104,8 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.followUp	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.followUpObject.epoch	number:int
@@ -81223,6 +81325,8 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.spell
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.damageTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.damageTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.damageTail.then.permission.followUpObject.epoch	number:int
@@ -82194,6 +82298,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.followUpObject.epoch	number:int
@@ -83083,6 +83189,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.followUpObject.epoch	number:int
@@ -83891,6 +83999,8 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.spell
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.followUpObject.epoch	number:int
@@ -84735,6 +84845,8 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -85565,6 +85677,8 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.followUpObject.epoch	number:int
@@ -87406,6 +87520,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.followUpObject.epoch	number:int
@@ -88243,6 +88359,8 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.sp
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.followUp	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.followUpObject.epoch	number:int
@@ -89054,6 +89172,8 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.spellSu
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.lifeTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.lifeTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.lifeTail.then.permission.followUpObject.epoch	number:int
@@ -91877,6 +91997,8 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.spe
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.millTail.run.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.millTail.run.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.permission.followUp	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.millTail.run.then.permission.followUpObject.epoch	number:int
@@ -92683,6 +92805,8 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.spellSu
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.millTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.millTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.millTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.millTail.then.permission.followUpObject.epoch	number:int
@@ -95362,6 +95486,8 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.spellS
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.tokenTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.tokenTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.tokenTail.then.permission.followUpObject.epoch	number:int
@@ -99218,6 +99344,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.followUpObject.epoch	number:int
@@ -100062,6 +100190,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject.epoch	number:int
@@ -100868,6 +100998,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.followUpObject.epoch	number:int
@@ -101694,6 +101826,8 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.followUpObject.epoch	number:int
@@ -102597,6 +102731,8 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.followUpObject.epoch	number:int
@@ -104442,6 +104578,8 @@ pendingChoices[].scryThen.permission.filter.spellSubtype	string
 pendingChoices[].scryThen.permission.filter.subtype	string
 pendingChoices[].scryThen.permission.filter.surveilledThisTurn	bool
 pendingChoices[].scryThen.permission.filter.withCounter	string
+pendingChoices[].scryThen.permission.fixedTargets	array
+pendingChoices[].scryThen.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].scryThen.permission.followUp	string
 pendingChoices[].scryThen.permission.followUpObject	object
 pendingChoices[].scryThen.permission.followUpObject.epoch	number:int
@@ -105303,6 +105441,8 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.spellSubtype	strin
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.subtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.withCounter	string
+pendingChoices[].searchPrompt.spec.thenTail.permission.fixedTargets	array
+pendingChoices[].searchPrompt.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.permission.followUp	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.followUpObject	object
 pendingChoices[].searchPrompt.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -116276,6 +116416,8 @@ seats[].castPermissions[].filter.spellSubtype	string
 seats[].castPermissions[].filter.subtype	string
 seats[].castPermissions[].filter.surveilledThisTurn	bool
 seats[].castPermissions[].filter.withCounter	string
+seats[].castPermissions[].fixedTargets	array
+seats[].castPermissions[].fixedTargets[]	custom(uuid.UUID)
 seats[].castPermissions[].followUp	string
 seats[].castPermissions[].followUpObject	object
 seats[].castPermissions[].followUpObject.epoch	number:int
