@@ -1970,6 +1970,28 @@ export async function searchCreatureNames(
   }
 }
 
+// searchWordOptions is the search behind a "choose an artist" prompt (S82
+// seam S8-35, #6479): the artists the card database credits whose name
+// contains `q`. The server answers only the seat that owes the open prompt
+// `choiceID`. Empty on any failure, like searchCreatureNames.
+export async function searchWordOptions(
+  gameID: string,
+  choiceID: string,
+  q: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  try {
+    const res = await authFetch(
+      `/games/${encodeURIComponent(gameID)}/word-options?choice=${encodeURIComponent(choiceID)}&q=${encodeURIComponent(q)}`,
+      { method: "GET", signal },
+    );
+    const body = (await res.json()) as { options?: string[] };
+    return body.options ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export interface DevSpawnRequest {
   scryfallID?: string;
   name?: string;

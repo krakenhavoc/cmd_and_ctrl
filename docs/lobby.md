@@ -1844,6 +1844,29 @@ answered or for a card-name prompt that takes any name. Read-only.
 in this game · 404 game not found, or no open creature card name prompt for
 this seat.
 
+### `GET /games/{id}/word-options`
+
+The search behind a `choose_word` prompt with `word_vocabulary: "artist"` (S82
+seam S8-35, #6479: "choose an artist", [protocol.md](protocol.md)).
+`?choice=<choice_id>&q=<text>` returns at most 20 artists the card database
+credits whose name contains `q`, best match first (exact, then a prefix of the
+name or of one of its words, then contains), leaving out any the prompt rules
+out. A credit naming two artists ("A & B") lists each. Empty when `q` is blank
+or the server has no card index.
+
+It is not a general search. It answers only the player seat that owes the named
+open artist prompt: no spectator, no admin bypass, and nothing once the prompt
+is answered or for a letters-only word prompt. Read-only.
+
+**Response 200**
+
+```json
+{ "options": ["Rebecca Guay", "Rebekah Lynn"] }
+```
+
+**Errors**: 400 `choice` is not a uuid · 401 unauthenticated · 403 not a seat
+in this game · 404 game not found, or no open artist prompt for this seat.
+
 ### `GET /games/{id}/spawn/tokens`
 
 The token template keys the `token` field of a spawn request accepts, sorted.

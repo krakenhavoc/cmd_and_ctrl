@@ -387,7 +387,8 @@ func BuildDef(spec Spec) *game.CardDef {
 
 		// Oath of Teferi (#4184), set apart so the block above keeps its
 		// alignment.
-		YourPlaneswalkersLoyaltyTwiceEachTurn: spec.YourPlaneswalkersLoyaltyTwiceEachTurn,
+		YourPlaneswalkersLoyaltyTwiceEachTurn:             spec.YourPlaneswalkersLoyaltyTwiceEachTurn,
+		YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn: spec.YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn,
 
 		// #6192: who assigns combat damage, and where.
 		YouAssignAttackersDamage:    spec.YouAssignAttackersDamage,

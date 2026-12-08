@@ -1193,6 +1193,13 @@ func Register(spec Spec) {
 	// a granted ability is not one.
 	for _, gr := range spec.Grants {
 		FileDef(game.GrantKey(gr.Key), BuildGrantDef(gr))
+		// S8-02: a graveyard or exile bundle's triggers watch from that
+		// zone, on a card that has the bundle perpetually or by a resolved
+		// effect (game.zoneGrantedTriggersOf), so the declared-zone harvest
+		// walks it for their events.
+		if gr.Zone != "" && gr.Zone != game.ZoneBattlefield {
+			game.IndexTriggerZones(game.GrantKey(gr.Key), gr.Triggered)
+		}
 	}
 }
 
