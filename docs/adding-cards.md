@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
+  - [A counter that drives layered effects (S10-13, #6479)](#a-counter-that-drives-layered-effects-s10-13-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
@@ -1434,6 +1435,20 @@ and `"protection from hybrid mana"` read the same facts and `ManaCostHasHybrid`.
 "Choose a nonland card name" is `CardNamePrompt{NonlandCardName: true}` or
 `QueueCardNameChoiceKeyedNonlandForEffect`. Card tests install
 `effectstest.InstallOracleFacts(t, effectstest.FakeOracleFacts{...})`.
+
+### A counter that drives layered effects (S10-13, #6479)
+
+A counter whose kind carries an effect of its own (Wrath of Sod's manabond
+counter: "they lose all other abilities and become lands with ...") files that
+effect under the counter's kind with
+`effects.RegisterCounterStatics(kind, statics, grants)`: ordinary
+`StaticAbility` values, each with `AppliesTo: effects.ThisPermanentOnly`, and
+the bundles they grant. The layer pass applies them to every permanent bearing
+such a counter, sourced by that permanent and timestamped when the counter was
+last put on it (ADR 0236), so a "loses all abilities" effect does not end them
+and they end when the last counter goes. `effects.CounterManabond` is the
+example. A counter that is two kinds at once (Oozeavite) and counters read as
+another kind (Takesies // Backsies) are not built.
 
 ### Combined creatures (S8-18, #6479)
 

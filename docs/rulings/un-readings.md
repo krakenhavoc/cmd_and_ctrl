@@ -61,3 +61,14 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted the GAP10 planner's readings on 2026-12-08 for #6479
+(`s82/GAP10PLAN.md` on `work/s82-cards`, owner answer Q27 (a); New Magic Game
+Plus stays out). Each card built under one names its reading in a one-sentence
+caveat. The text of each reading is the planner's, word for word.
+
+### Wrath of Sod
+
+"{T}: Add one mana of this card's color": a multicoloured land adds one mana of any one of its colours, and a colourless one adds {C}. The manabond counter keeps the creature a land with only that ability for as long as the counter stays.

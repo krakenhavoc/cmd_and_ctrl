@@ -814,6 +814,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 		// because a removal that has not been applied in this pass has
 		// not happened.
 		abilities := staticAbilitiesOf(src)
+		// S10-13 (ADR 0236): the effects its counters carry
+		// (counter_statics.go), which are not its abilities.
+		out = append(out, counterStaticEffectsOf(src)...)
 		if len(abilities) == 0 {
 			continue
 		}
