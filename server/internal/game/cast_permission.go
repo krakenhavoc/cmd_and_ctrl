@@ -1710,6 +1710,19 @@ type CastPermission struct {
 	// for every other permission.
 	ExtraModes int `json:"extraModes,omitempty"`
 
+	// FixedTargets is "cast it ... targeting that Sol Ring" (Ring Out, S82
+	// GAP10 seam S10-16, #6479): the effect, not the caster, chooses the
+	// spell's targets (CR 601.2c is followed with the choice already made),
+	// one object per target clause in clause order. A cast this permission
+	// is the reason for announces exactly these targets: an empty
+	// announcement is given them, any other is refused, and while the
+	// permission names the card its legal targets as a spell being cast are
+	// these objects only (pinnedCastTargetsLocked), so the view, the
+	// enumerator and the cast cannot disagree. A target that is no longer
+	// legal leaves the cast with none, so it cannot be made. Nil leaves the
+	// targets to the caster. Additive within a snapshot version.
+	FixedTargets []uuid.UUID `json:"fixedTargets,omitempty"`
+
 	// --- provenance ------------------------------------------------
 
 	// Source is the card instance whose effect granted this, and

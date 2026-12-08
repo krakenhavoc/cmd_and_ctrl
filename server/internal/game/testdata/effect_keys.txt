@@ -1800,6 +1800,7 @@ choose choose-cards/nihiloor-tap-for-opponent
 choose choose-cards/ninjas-blades-loot
 choose choose-cards/nissa-of-shadowed-boughs-put
 choose choose-cards/niv-mizzet-reborn-color-pair
+choose choose-cards/niv-mizzets-diary-copy
 choose choose-cards/no-secret-is-hidden-from-me-repeat
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
@@ -5473,6 +5474,7 @@ tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
+tail card-name/standard-procedure-becomes
 tail card-name/svega-copy
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
@@ -6657,6 +6659,7 @@ tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
 tail riders-of-the-mark/human-soldiers
+tail ring-out/found
 tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill
 tail risen-reef/rest-into-hand

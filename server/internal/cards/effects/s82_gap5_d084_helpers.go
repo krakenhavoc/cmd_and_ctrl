@@ -48,6 +48,11 @@ func DrainTargetPlayerOne(g *game.Game, item *game.StackItem) error {
 var spellshiftShuffle = game.RegisterChooseCardsThen("resolution-cast/spellshift-shuffle",
 	func(g *game.Game, r game.CardsChosen) error { return g.ShuffleLibraryForEffect(r.Chooser) })
 
+// ThenChooserShuffles is spellshiftShuffle for another card whose free
+// cast is followed by "then shuffle" (Ring Out, S10-16): the chooser
+// shuffles their library once the cast is answered.
+var ThenChooserShuffles = spellshiftShuffle
+
 // RevealUntilInstantOrSorceryMayCastFreeThenShuffle is Spellshift's second
 // sentence for `player` (the countered spell's controller): reveal cards from
 // the top of their library until an instant or sorcery card, they may cast it

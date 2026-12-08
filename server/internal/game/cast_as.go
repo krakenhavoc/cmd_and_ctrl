@@ -176,6 +176,16 @@ type CastAsRecord struct {
 	// By is the player who declared it, who alone may cast it so.
 	By       uuid.UUID `json:"by"`
 	Declared bool      `json:"declared,omitempty"`
+	// UntilEndOfTurn is "<this card> becomes that card until end of turn"
+	// (Standard Procedure, S82 GAP10 seam S10-16, owner answer Q27): the
+	// card IS the other card from the moment the effect resolves, not
+	// only for one declared cast, so passing priority does not undo it
+	// (revertCastAsDeclarationsLocked). It is cast as that card and stays
+	// that card on the stack; it ends at the cleanup step of the turn it
+	// was made (sweepCastAsUntilEndOfTurnLocked) or as the card moves
+	// anywhere but the stack (castAsAfterMove, CR 400.7). It names no
+	// permission: Source is the card itself and Slot is unused. Additive.
+	UntilEndOfTurn bool `json:"untilEndOfTurn,omitempty"`
 }
 
 func (r *CastAsRecord) clone() *CastAsRecord {
@@ -631,7 +641,7 @@ func (g *Game) checkCastAsDeclarationLocked(playerID, cardID uuid.UUID, src *Zon
 		if card.InstanceID != cardID || card.CastAs == nil || !card.CastAs.Declared {
 			continue
 		}
-		if card.CastAs.By == playerID && g.castAsStillAllowedLocked(playerID, *card, src.Kind) {
+		if card.CastAs.By == playerID && (card.CastAs.UntilEndOfTurn || g.castAsStillAllowedLocked(playerID, *card, src.Kind)) {
 			return nil
 		}
 		card.restoreCastAs()
@@ -708,7 +718,7 @@ func (g *Game) revertCastAsDeclarationsLocked(player uuid.UUID) {
 	changed := false
 	for _, z := range g.castAsZonesLocked() {
 		for i := range z.Cards {
-			if c := &z.Cards[i]; c.CastAs != nil && c.CastAs.Declared && c.CastAs.By == player {
+			if c := &z.Cards[i]; c.CastAs != nil && c.CastAs.Declared && !c.CastAs.UntilEndOfTurn && c.CastAs.By == player {
 				c.restoreCastAs()
 				changed = true
 			}

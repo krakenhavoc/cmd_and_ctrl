@@ -131,6 +131,7 @@ battlefield.cards[].castAs.slot	number:int
 battlefield.cards[].castAs.source	object
 battlefield.cards[].castAs.source.epoch	number:int
 battlefield.cards[].castAs.source.id	custom(uuid.UUID)
+battlefield.cards[].castAs.untilEndOfTurn	bool
 battlefield.cards[].castAsChosen	array
 battlefield.cards[].castAsChosen[]	string
 battlefield.cards[].castAsTurn	number:int
@@ -468,6 +469,7 @@ battlefield.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 battlefield.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 battlefield.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 battlefield.cards[].noAbilitiesText	number:uint8
+battlefield.cards[].noExtraTurnsFor	custom(uuid.UUID)
 battlefield.cards[].notFromStartingDeck	bool
 battlefield.cards[].notes	array
 battlefield.cards[].notes[]	string
@@ -1209,6 +1211,7 @@ delayedTriggers[].copiesSpell.card.castAs.slot	number:int
 delayedTriggers[].copiesSpell.card.castAs.source	object
 delayedTriggers[].copiesSpell.card.castAs.source.epoch	number:int
 delayedTriggers[].copiesSpell.card.castAs.source.id	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.card.castAs.untilEndOfTurn	bool
 delayedTriggers[].copiesSpell.card.castAsChosen	array
 delayedTriggers[].copiesSpell.card.castAsChosen[]	string
 delayedTriggers[].copiesSpell.card.castAsTurn	number:int
@@ -1546,6 +1549,7 @@ delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.Source	custom(uuid.UUI
 delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.SourceEpoch	number:int
 delayedTriggers[].copiesSpell.card.noAbilitiesText	number:uint8
+delayedTriggers[].copiesSpell.card.noExtraTurnsFor	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.notFromStartingDeck	bool
 delayedTriggers[].copiesSpell.card.notes	array
 delayedTriggers[].copiesSpell.card.notes[]	string
@@ -2711,6 +2715,7 @@ enteringTokens[].castAs.slot	number:int
 enteringTokens[].castAs.source	object
 enteringTokens[].castAs.source.epoch	number:int
 enteringTokens[].castAs.source.id	custom(uuid.UUID)
+enteringTokens[].castAs.untilEndOfTurn	bool
 enteringTokens[].castAsChosen	array
 enteringTokens[].castAsChosen[]	string
 enteringTokens[].castAsTurn	number:int
@@ -3048,6 +3053,7 @@ enteringTokens[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 enteringTokens[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 enteringTokens[].nextUntapSkips[].while.SourceEpoch	number:int
 enteringTokens[].noAbilitiesText	number:uint8
+enteringTokens[].noExtraTurnsFor	custom(uuid.UUID)
 enteringTokens[].notFromStartingDeck	bool
 enteringTokens[].notes	array
 enteringTokens[].notes[]	string
@@ -3849,6 +3855,7 @@ exile.cards[].castAs.slot	number:int
 exile.cards[].castAs.source	object
 exile.cards[].castAs.source.epoch	number:int
 exile.cards[].castAs.source.id	custom(uuid.UUID)
+exile.cards[].castAs.untilEndOfTurn	bool
 exile.cards[].castAsChosen	array
 exile.cards[].castAsChosen[]	string
 exile.cards[].castAsTurn	number:int
@@ -4186,6 +4193,7 @@ exile.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 exile.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 exile.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 exile.cards[].noAbilitiesText	number:uint8
+exile.cards[].noExtraTurnsFor	custom(uuid.UUID)
 exile.cards[].notFromStartingDeck	bool
 exile.cards[].notes	array
 exile.cards[].notes[]	string
@@ -5526,6 +5534,8 @@ followUpParks[].then.permission.filter.spellSubtype	string
 followUpParks[].then.permission.filter.subtype	string
 followUpParks[].then.permission.filter.surveilledThisTurn	bool
 followUpParks[].then.permission.filter.withCounter	string
+followUpParks[].then.permission.fixedTargets	array
+followUpParks[].then.permission.fixedTargets[]	custom(uuid.UUID)
 followUpParks[].then.permission.followUp	string
 followUpParks[].then.permission.followUpObject	object
 followUpParks[].then.permission.followUpObject.epoch	number:int
@@ -6372,6 +6382,8 @@ frozenEntries[].event.counterTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.counterTail.then.permission.filter.subtype	string
 frozenEntries[].event.counterTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.counterTail.then.permission.filter.withCounter	string
+frozenEntries[].event.counterTail.then.permission.fixedTargets	array
+frozenEntries[].event.counterTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.permission.followUp	string
 frozenEntries[].event.counterTail.then.permission.followUpObject	object
 frozenEntries[].event.counterTail.then.permission.followUpObject.epoch	number:int
@@ -7191,6 +7203,8 @@ frozenEntries[].event.damageTail.each.each.permission.filter.spellSubtype	string
 frozenEntries[].event.damageTail.each.each.permission.filter.subtype	string
 frozenEntries[].event.damageTail.each.each.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.withCounter	string
+frozenEntries[].event.damageTail.each.each.permission.fixedTargets	array
+frozenEntries[].event.damageTail.each.each.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.permission.followUp	string
 frozenEntries[].event.damageTail.each.each.permission.followUpObject	object
 frozenEntries[].event.damageTail.each.each.permission.followUpObject.epoch	number:int
@@ -8001,6 +8015,8 @@ frozenEntries[].event.damageTail.each.then.permission.filter.spellSubtype	string
 frozenEntries[].event.damageTail.each.then.permission.filter.subtype	string
 frozenEntries[].event.damageTail.each.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.withCounter	string
+frozenEntries[].event.damageTail.each.then.permission.fixedTargets	array
+frozenEntries[].event.damageTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.permission.followUp	string
 frozenEntries[].event.damageTail.each.then.permission.followUpObject	object
 frozenEntries[].event.damageTail.each.then.permission.followUpObject.epoch	number:int
@@ -9222,6 +9238,8 @@ frozenEntries[].event.damageTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.damageTail.then.permission.filter.subtype	string
 frozenEntries[].event.damageTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.damageTail.then.permission.filter.withCounter	string
+frozenEntries[].event.damageTail.then.permission.fixedTargets	array
+frozenEntries[].event.damageTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.permission.followUp	string
 frozenEntries[].event.damageTail.then.permission.followUpObject	object
 frozenEntries[].event.damageTail.then.permission.followUpObject.epoch	number:int
@@ -10196,6 +10214,8 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.spellS
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.subtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.fixedTargets	array
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.followUp	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.followUpObject	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.followUpObject.epoch	number:int
@@ -11088,6 +11108,8 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.spellSubtype	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.subtype	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.batch.then.permission.fixedTargets	array
+frozenEntries[].event.entryTail.batch.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.permission.followUp	string
 frozenEntries[].event.entryTail.batch.then.permission.followUpObject	object
 frozenEntries[].event.entryTail.batch.then.permission.followUpObject.epoch	number:int
@@ -11898,6 +11920,8 @@ frozenEntries[].event.entryTail.keyed.permission.filter.spellSubtype	string
 frozenEntries[].event.entryTail.keyed.permission.filter.subtype	string
 frozenEntries[].event.entryTail.keyed.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.keyed.permission.fixedTargets	array
+frozenEntries[].event.entryTail.keyed.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.permission.followUp	string
 frozenEntries[].event.entryTail.keyed.permission.followUpObject	object
 frozenEntries[].event.entryTail.keyed.permission.followUpObject.epoch	number:int
@@ -12744,6 +12768,8 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.spellSubt
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.subtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.fixedTargets	array
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.followUp	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.followUpObject	object
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -13576,6 +13602,8 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.spellSubtype	strin
 frozenEntries[].event.entryTail.tokens.then.permission.filter.subtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.withCounter	string
+frozenEntries[].event.entryTail.tokens.then.permission.fixedTargets	array
+frozenEntries[].event.entryTail.tokens.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.permission.followUp	string
 frozenEntries[].event.entryTail.tokens.then.permission.followUpObject	object
 frozenEntries[].event.entryTail.tokens.then.permission.followUpObject.epoch	number:int
@@ -14077,6 +14105,7 @@ frozenEntries[].event.keywordActionTail.armyToken.castAs.slot	number:int
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source	object
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source.epoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.armyToken.castAs.untilEndOfTurn	bool
 frozenEntries[].event.keywordActionTail.armyToken.castAsChosen	array
 frozenEntries[].event.keywordActionTail.armyToken.castAsChosen[]	string
 frozenEntries[].event.keywordActionTail.armyToken.castAsTurn	number:int
@@ -14414,6 +14443,7 @@ frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.Source	
 frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.noAbilitiesText	number:uint8
+frozenEntries[].event.keywordActionTail.armyToken.noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.notFromStartingDeck	bool
 frozenEntries[].event.keywordActionTail.armyToken.notes	array
 frozenEntries[].event.keywordActionTail.armyToken.notes[]	string
@@ -15422,6 +15452,8 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.spellSubtype	stri
 frozenEntries[].event.keywordActionTail.then.permission.filter.subtype	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.withCounter	string
+frozenEntries[].event.keywordActionTail.then.permission.fixedTargets	array
+frozenEntries[].event.keywordActionTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.permission.followUp	string
 frozenEntries[].event.keywordActionTail.then.permission.followUpObject	object
 frozenEntries[].event.keywordActionTail.then.permission.followUpObject.epoch	number:int
@@ -16261,6 +16293,8 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.spellSubtype	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.subtype	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.withCounter	string
+frozenEntries[].event.lifeTail.each.then.permission.fixedTargets	array
+frozenEntries[].event.lifeTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.permission.followUp	string
 frozenEntries[].event.lifeTail.each.then.permission.followUpObject	object
 frozenEntries[].event.lifeTail.each.then.permission.followUpObject.epoch	number:int
@@ -17074,6 +17108,8 @@ frozenEntries[].event.lifeTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.lifeTail.then.permission.filter.subtype	string
 frozenEntries[].event.lifeTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.lifeTail.then.permission.filter.withCounter	string
+frozenEntries[].event.lifeTail.then.permission.fixedTargets	array
+frozenEntries[].event.lifeTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.permission.followUp	string
 frozenEntries[].event.lifeTail.then.permission.followUpObject	object
 frozenEntries[].event.lifeTail.then.permission.followUpObject.epoch	number:int
@@ -17559,6 +17595,7 @@ frozenEntries[].event.millTail.run.planned[].castAs.slot	number:int
 frozenEntries[].event.millTail.run.planned[].castAs.source	object
 frozenEntries[].event.millTail.run.planned[].castAs.source.epoch	number:int
 frozenEntries[].event.millTail.run.planned[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.planned[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.millTail.run.planned[].castAsChosen	array
 frozenEntries[].event.millTail.run.planned[].castAsChosen[]	string
 frozenEntries[].event.millTail.run.planned[].castAsTurn	number:int
@@ -17896,6 +17933,7 @@ frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.Source	custo
 frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.millTail.run.planned[].noAbilitiesText	number:uint8
+frozenEntries[].event.millTail.run.planned[].noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].notFromStartingDeck	bool
 frozenEntries[].event.millTail.run.planned[].notes	array
 frozenEntries[].event.millTail.run.planned[].notes[]	string
@@ -18567,6 +18605,7 @@ frozenEntries[].event.millTail.run.seen[].castAs.slot	number:int
 frozenEntries[].event.millTail.run.seen[].castAs.source	object
 frozenEntries[].event.millTail.run.seen[].castAs.source.epoch	number:int
 frozenEntries[].event.millTail.run.seen[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.seen[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.millTail.run.seen[].castAsChosen	array
 frozenEntries[].event.millTail.run.seen[].castAsChosen[]	string
 frozenEntries[].event.millTail.run.seen[].castAsTurn	number:int
@@ -18904,6 +18943,7 @@ frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.Source	custom(u
 frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.millTail.run.seen[].noAbilitiesText	number:uint8
+frozenEntries[].event.millTail.run.seen[].noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].notFromStartingDeck	bool
 frozenEntries[].event.millTail.run.seen[].notes	array
 frozenEntries[].event.millTail.run.seen[].notes[]	string
@@ -19905,6 +19945,8 @@ frozenEntries[].event.millTail.run.then.permission.filter.spellSubtype	string
 frozenEntries[].event.millTail.run.then.permission.filter.subtype	string
 frozenEntries[].event.millTail.run.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.millTail.run.then.permission.filter.withCounter	string
+frozenEntries[].event.millTail.run.then.permission.fixedTargets	array
+frozenEntries[].event.millTail.run.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.permission.followUp	string
 frozenEntries[].event.millTail.run.then.permission.followUpObject	object
 frozenEntries[].event.millTail.run.then.permission.followUpObject.epoch	number:int
@@ -20713,6 +20755,8 @@ frozenEntries[].event.millTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.millTail.then.permission.filter.subtype	string
 frozenEntries[].event.millTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.millTail.then.permission.filter.withCounter	string
+frozenEntries[].event.millTail.then.permission.fixedTargets	array
+frozenEntries[].event.millTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.permission.followUp	string
 frozenEntries[].event.millTail.then.permission.followUpObject	object
 frozenEntries[].event.millTail.then.permission.followUpObject.epoch	number:int
@@ -22059,6 +22103,7 @@ frozenEntries[].event.tokenGroups[].template.castAs.slot	number:int
 frozenEntries[].event.tokenGroups[].template.castAs.source	object
 frozenEntries[].event.tokenGroups[].template.castAs.source.epoch	number:int
 frozenEntries[].event.tokenGroups[].template.castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.tokenGroups[].template.castAs.untilEndOfTurn	bool
 frozenEntries[].event.tokenGroups[].template.castAsChosen	array
 frozenEntries[].event.tokenGroups[].template.castAsChosen[]	string
 frozenEntries[].event.tokenGroups[].template.castAsTurn	number:int
@@ -22396,6 +22441,7 @@ frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.Source	custo
 frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.tokenGroups[].template.noAbilitiesText	number:uint8
+frozenEntries[].event.tokenGroups[].template.noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.notFromStartingDeck	bool
 frozenEntries[].event.tokenGroups[].template.notes	array
 frozenEntries[].event.tokenGroups[].template.notes[]	string
@@ -23398,6 +23444,8 @@ frozenEntries[].event.tokenTail.then.permission.filter.spellSubtype	string
 frozenEntries[].event.tokenTail.then.permission.filter.subtype	string
 frozenEntries[].event.tokenTail.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.tokenTail.then.permission.filter.withCounter	string
+frozenEntries[].event.tokenTail.then.permission.fixedTargets	array
+frozenEntries[].event.tokenTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.permission.followUp	string
 frozenEntries[].event.tokenTail.then.permission.followUpObject	object
 frozenEntries[].event.tokenTail.then.permission.followUpObject.epoch	number:int
@@ -23897,6 +23945,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.slot	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.untilEndOfTurn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAsChosen	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAsChosen[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAsTurn	number:int
@@ -24234,6 +24283,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while
 frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+frozenEntries[].event.tokensAfterMove[].groups[].template.noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.notes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.notes[]	string
@@ -24919,6 +24969,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAsChosen	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAsChosen[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAsTurn	number:int
@@ -25256,6 +25307,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notes[]	string
@@ -25927,6 +25979,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAsChosen	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAsChosen[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAsTurn	number:int
@@ -26264,6 +26317,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.Sou
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notes[]	string
@@ -27265,6 +27319,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.spellSubty
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.followUpObject.epoch	number:int
@@ -28111,6 +28167,8 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.spel
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.followUp	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject.epoch	number:int
@@ -28919,6 +28977,8 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.spellSubtype	st
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.followUpObject.epoch	number:int
@@ -29747,6 +29807,8 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.spellSubtype	
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.followUpObject.epoch	number:int
@@ -30652,6 +30714,8 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.spellSubtype
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.subtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.surveilledThisTurn	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.withCounter	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.fixedTargets	array
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.followUp	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.followUpObject	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.followUpObject.epoch	number:int
@@ -31132,6 +31196,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAsChosen	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAsChosen[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAsTurn	number:int
@@ -31469,6 +31534,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.Source
 frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.simultaneousExit[].noExtraTurnsFor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].notes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].notes[]	string
@@ -33532,6 +33598,7 @@ lastKnownStack[].card.castAs.slot	number:int
 lastKnownStack[].card.castAs.source	object
 lastKnownStack[].card.castAs.source.epoch	number:int
 lastKnownStack[].card.castAs.source.id	custom(uuid.UUID)
+lastKnownStack[].card.castAs.untilEndOfTurn	bool
 lastKnownStack[].card.castAsChosen	array
 lastKnownStack[].card.castAsChosen[]	string
 lastKnownStack[].card.castAsTurn	number:int
@@ -33869,6 +33936,7 @@ lastKnownStack[].card.nextUntapSkips[].while.Source	custom(uuid.UUID)
 lastKnownStack[].card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 lastKnownStack[].card.nextUntapSkips[].while.SourceEpoch	number:int
 lastKnownStack[].card.noAbilitiesText	number:uint8
+lastKnownStack[].card.noExtraTurnsFor	custom(uuid.UUID)
 lastKnownStack[].card.notFromStartingDeck	bool
 lastKnownStack[].card.notes	array
 lastKnownStack[].card.notes[]	string
@@ -35083,6 +35151,7 @@ match.decks[].fixed[].castAs.slot	number:int
 match.decks[].fixed[].castAs.source	object
 match.decks[].fixed[].castAs.source.epoch	number:int
 match.decks[].fixed[].castAs.source.id	custom(uuid.UUID)
+match.decks[].fixed[].castAs.untilEndOfTurn	bool
 match.decks[].fixed[].castAsChosen	array
 match.decks[].fixed[].castAsChosen[]	string
 match.decks[].fixed[].castAsTurn	number:int
@@ -35420,6 +35489,7 @@ match.decks[].fixed[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].fixed[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].fixed[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].fixed[].noAbilitiesText	number:uint8
+match.decks[].fixed[].noExtraTurnsFor	custom(uuid.UUID)
 match.decks[].fixed[].notFromStartingDeck	bool
 match.decks[].fixed[].notes	array
 match.decks[].fixed[].notes[]	string
@@ -36089,6 +36159,7 @@ match.decks[].main[].castAs.slot	number:int
 match.decks[].main[].castAs.source	object
 match.decks[].main[].castAs.source.epoch	number:int
 match.decks[].main[].castAs.source.id	custom(uuid.UUID)
+match.decks[].main[].castAs.untilEndOfTurn	bool
 match.decks[].main[].castAsChosen	array
 match.decks[].main[].castAsChosen[]	string
 match.decks[].main[].castAsTurn	number:int
@@ -36426,6 +36497,7 @@ match.decks[].main[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].main[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].main[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].main[].noAbilitiesText	number:uint8
+match.decks[].main[].noExtraTurnsFor	custom(uuid.UUID)
 match.decks[].main[].notFromStartingDeck	bool
 match.decks[].main[].notes	array
 match.decks[].main[].notes[]	string
@@ -37098,6 +37170,7 @@ match.decks[].side[].castAs.slot	number:int
 match.decks[].side[].castAs.source	object
 match.decks[].side[].castAs.source.epoch	number:int
 match.decks[].side[].castAs.source.id	custom(uuid.UUID)
+match.decks[].side[].castAs.untilEndOfTurn	bool
 match.decks[].side[].castAsChosen	array
 match.decks[].side[].castAsChosen[]	string
 match.decks[].side[].castAsTurn	number:int
@@ -37435,6 +37508,7 @@ match.decks[].side[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].side[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].side[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].side[].noAbilitiesText	number:uint8
+match.decks[].side[].noExtraTurnsFor	custom(uuid.UUID)
 match.decks[].side[].notFromStartingDeck	bool
 match.decks[].side[].notes	array
 match.decks[].side[].notes[]	string
@@ -38485,6 +38559,8 @@ movesAwaitingTokens[].counterTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].counterTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].counterTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].counterTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].counterTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.permission.followUp	string
 movesAwaitingTokens[].counterTail.then.permission.followUpObject	object
 movesAwaitingTokens[].counterTail.then.permission.followUpObject.epoch	number:int
@@ -39304,6 +39380,8 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.spellSubtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.subtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.withCounter	string
+movesAwaitingTokens[].damageTail.each.each.permission.fixedTargets	array
+movesAwaitingTokens[].damageTail.each.each.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.permission.followUp	string
 movesAwaitingTokens[].damageTail.each.each.permission.followUpObject	object
 movesAwaitingTokens[].damageTail.each.each.permission.followUpObject.epoch	number:int
@@ -40114,6 +40192,8 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.subtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.withCounter	string
+movesAwaitingTokens[].damageTail.each.then.permission.fixedTargets	array
+movesAwaitingTokens[].damageTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.permission.followUp	string
 movesAwaitingTokens[].damageTail.each.then.permission.followUpObject	object
 movesAwaitingTokens[].damageTail.each.then.permission.followUpObject.epoch	number:int
@@ -41335,6 +41415,8 @@ movesAwaitingTokens[].damageTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].damageTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].damageTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].damageTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].damageTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.permission.followUp	string
 movesAwaitingTokens[].damageTail.then.permission.followUpObject	object
 movesAwaitingTokens[].damageTail.then.permission.followUpObject.epoch	number:int
@@ -42309,6 +42391,8 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.spellS
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.followUp	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.followUpObject.epoch	number:int
@@ -43201,6 +43285,8 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.batch.then.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.batch.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.permission.followUp	string
 movesAwaitingTokens[].entryTail.batch.then.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.batch.then.permission.followUpObject.epoch	number:int
@@ -44011,6 +44097,8 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.spellSubtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.keyed.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.keyed.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.permission.followUp	string
 movesAwaitingTokens[].entryTail.keyed.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.keyed.permission.followUpObject.epoch	number:int
@@ -44857,6 +44945,8 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.spellSubt
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.followUp	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -45689,6 +45779,8 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.spellSubtype	strin
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.subtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.withCounter	string
+movesAwaitingTokens[].entryTail.tokens.then.permission.fixedTargets	array
+movesAwaitingTokens[].entryTail.tokens.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.permission.followUp	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.followUpObject	object
 movesAwaitingTokens[].entryTail.tokens.then.permission.followUpObject.epoch	number:int
@@ -46190,6 +46282,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.castAs.slot	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source	object
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source.epoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.armyToken.castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.castAsChosen	array
 movesAwaitingTokens[].keywordActionTail.armyToken.castAsChosen[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAsTurn	number:int
@@ -46527,6 +46620,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.Source	
 movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.noAbilitiesText	number:uint8
+movesAwaitingTokens[].keywordActionTail.armyToken.noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.notFromStartingDeck	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.notes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.notes[]	string
@@ -47535,6 +47629,8 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.spellSubtype	stri
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].keywordActionTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].keywordActionTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.permission.followUp	string
 movesAwaitingTokens[].keywordActionTail.then.permission.followUpObject	object
 movesAwaitingTokens[].keywordActionTail.then.permission.followUpObject.epoch	number:int
@@ -48374,6 +48470,8 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.subtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.withCounter	string
+movesAwaitingTokens[].lifeTail.each.then.permission.fixedTargets	array
+movesAwaitingTokens[].lifeTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.permission.followUp	string
 movesAwaitingTokens[].lifeTail.each.then.permission.followUpObject	object
 movesAwaitingTokens[].lifeTail.each.then.permission.followUpObject.epoch	number:int
@@ -49187,6 +49285,8 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].lifeTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].lifeTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.permission.followUp	string
 movesAwaitingTokens[].lifeTail.then.permission.followUpObject	object
 movesAwaitingTokens[].lifeTail.then.permission.followUpObject.epoch	number:int
@@ -49672,6 +49772,7 @@ movesAwaitingTokens[].millTail.run.planned[].castAs.slot	number:int
 movesAwaitingTokens[].millTail.run.planned[].castAs.source	object
 movesAwaitingTokens[].millTail.run.planned[].castAs.source.epoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.planned[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].millTail.run.planned[].castAsChosen	array
 movesAwaitingTokens[].millTail.run.planned[].castAsChosen[]	string
 movesAwaitingTokens[].millTail.run.planned[].castAsTurn	number:int
@@ -50009,6 +50110,7 @@ movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.Source	custo
 movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].millTail.run.planned[].noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].notFromStartingDeck	bool
 movesAwaitingTokens[].millTail.run.planned[].notes	array
 movesAwaitingTokens[].millTail.run.planned[].notes[]	string
@@ -50680,6 +50782,7 @@ movesAwaitingTokens[].millTail.run.seen[].castAs.slot	number:int
 movesAwaitingTokens[].millTail.run.seen[].castAs.source	object
 movesAwaitingTokens[].millTail.run.seen[].castAs.source.epoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.seen[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].millTail.run.seen[].castAsChosen	array
 movesAwaitingTokens[].millTail.run.seen[].castAsChosen[]	string
 movesAwaitingTokens[].millTail.run.seen[].castAsTurn	number:int
@@ -51017,6 +51120,7 @@ movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.Source	custom(u
 movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].millTail.run.seen[].noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].notFromStartingDeck	bool
 movesAwaitingTokens[].millTail.run.seen[].notes	array
 movesAwaitingTokens[].millTail.run.seen[].notes[]	string
@@ -52018,6 +52122,8 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.subtype	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.withCounter	string
+movesAwaitingTokens[].millTail.run.then.permission.fixedTargets	array
+movesAwaitingTokens[].millTail.run.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.permission.followUp	string
 movesAwaitingTokens[].millTail.run.then.permission.followUpObject	object
 movesAwaitingTokens[].millTail.run.then.permission.followUpObject.epoch	number:int
@@ -52826,6 +52932,8 @@ movesAwaitingTokens[].millTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].millTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].millTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].millTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].millTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].millTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.permission.followUp	string
 movesAwaitingTokens[].millTail.then.permission.followUpObject	object
 movesAwaitingTokens[].millTail.then.permission.followUpObject.epoch	number:int
@@ -54172,6 +54280,7 @@ movesAwaitingTokens[].tokenGroups[].template.castAs.slot	number:int
 movesAwaitingTokens[].tokenGroups[].template.castAs.source	object
 movesAwaitingTokens[].tokenGroups[].template.castAs.source.epoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].tokenGroups[].template.castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].tokenGroups[].template.castAsChosen	array
 movesAwaitingTokens[].tokenGroups[].template.castAsChosen[]	string
 movesAwaitingTokens[].tokenGroups[].template.castAsTurn	number:int
@@ -54509,6 +54618,7 @@ movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.Source	custo
 movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.noAbilitiesText	number:uint8
+movesAwaitingTokens[].tokenGroups[].template.noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.notFromStartingDeck	bool
 movesAwaitingTokens[].tokenGroups[].template.notes	array
 movesAwaitingTokens[].tokenGroups[].template.notes[]	string
@@ -55511,6 +55621,8 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.spellSubtype	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.subtype	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.withCounter	string
+movesAwaitingTokens[].tokenTail.then.permission.fixedTargets	array
+movesAwaitingTokens[].tokenTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.permission.followUp	string
 movesAwaitingTokens[].tokenTail.then.permission.followUpObject	object
 movesAwaitingTokens[].tokenTail.then.permission.followUpObject.epoch	number:int
@@ -56010,6 +56122,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.slot	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAsChosen	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAsChosen[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAsTurn	number:int
@@ -56347,6 +56460,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notes[]	string
@@ -57032,6 +57146,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAsChosen	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAsChosen[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAsTurn	number:int
@@ -57369,6 +57484,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notes[]	string
@@ -58040,6 +58156,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAsChosen	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAsChosen[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAsTurn	number:int
@@ -58377,6 +58494,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.Sou
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notes[]	string
@@ -59378,6 +59496,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.spellSubty
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.followUpObject.epoch	number:int
@@ -60224,6 +60344,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.spel
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.followUpObject.epoch	number:int
@@ -61032,6 +61154,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.spellSubtype	st
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.followUpObject.epoch	number:int
@@ -61860,6 +61984,8 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.spellSubtype	
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.followUpObject.epoch	number:int
@@ -62765,6 +62891,8 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.spellSubtype
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.subtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.surveilledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.withCounter	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.fixedTargets	array
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.followUp	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.followUpObject	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.followUpObject.epoch	number:int
@@ -63245,6 +63373,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAsChosen	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAsChosen[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAsTurn	number:int
@@ -63582,6 +63711,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.Source
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].noExtraTurnsFor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notes[]	string
@@ -66000,6 +66130,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.castAs.slot	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source	object
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source.epoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.chosen[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.castAsChosen	array
 pendingChoices[].attackSplit.settled.chosen[].template.castAsChosen[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.castAsTurn	number:int
@@ -66337,6 +66468,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.So
 pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.settled.chosen[].template.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.settled.chosen[].template.notes	array
 pendingChoices[].attackSplit.settled.chosen[].template.notes[]	string
@@ -67028,6 +67160,7 @@ pendingChoices[].attackSplit.settled.groups[].template.castAs.slot	number:int
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source	object
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source.epoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.groups[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].attackSplit.settled.groups[].template.castAsChosen	array
 pendingChoices[].attackSplit.settled.groups[].template.castAsChosen[]	string
 pendingChoices[].attackSplit.settled.groups[].template.castAsTurn	number:int
@@ -67365,6 +67498,7 @@ pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.So
 pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.settled.groups[].template.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.settled.groups[].template.notes	array
 pendingChoices[].attackSplit.settled.groups[].template.notes[]	string
@@ -68371,6 +68505,8 @@ pendingChoices[].attackSplit.tail.permission.filter.spellSubtype	string
 pendingChoices[].attackSplit.tail.permission.filter.subtype	string
 pendingChoices[].attackSplit.tail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].attackSplit.tail.permission.filter.withCounter	string
+pendingChoices[].attackSplit.tail.permission.fixedTargets	array
+pendingChoices[].attackSplit.tail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.permission.followUp	string
 pendingChoices[].attackSplit.tail.permission.followUpObject	object
 pendingChoices[].attackSplit.tail.permission.followUpObject.epoch	number:int
@@ -68846,6 +68982,7 @@ pendingChoices[].attackSplit.template.castAs.slot	number:int
 pendingChoices[].attackSplit.template.castAs.source	object
 pendingChoices[].attackSplit.template.castAs.source.epoch	number:int
 pendingChoices[].attackSplit.template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].attackSplit.template.castAs.untilEndOfTurn	bool
 pendingChoices[].attackSplit.template.castAsChosen	array
 pendingChoices[].attackSplit.template.castAsChosen[]	string
 pendingChoices[].attackSplit.template.castAsTurn	number:int
@@ -69183,6 +69320,7 @@ pendingChoices[].attackSplit.template.nextUntapSkips[].while.Source	custom(uuid.
 pendingChoices[].attackSplit.template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.template.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.template.notes	array
 pendingChoices[].attackSplit.template.notes[]	string
@@ -70314,6 +70452,7 @@ pendingChoices[].copyWalk.src.castAs.slot	number:int
 pendingChoices[].copyWalk.src.castAs.source	object
 pendingChoices[].copyWalk.src.castAs.source.epoch	number:int
 pendingChoices[].copyWalk.src.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].copyWalk.src.castAs.untilEndOfTurn	bool
 pendingChoices[].copyWalk.src.castAsChosen	array
 pendingChoices[].copyWalk.src.castAsChosen[]	string
 pendingChoices[].copyWalk.src.castAsTurn	number:int
@@ -70651,6 +70790,7 @@ pendingChoices[].copyWalk.src.nextUntapSkips[].while.Source	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].copyWalk.src.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].copyWalk.src.noAbilitiesText	number:uint8
+pendingChoices[].copyWalk.src.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.notFromStartingDeck	bool
 pendingChoices[].copyWalk.src.notes	array
 pendingChoices[].copyWalk.src.notes[]	string
@@ -74236,6 +74376,8 @@ pendingChoices[].diceRoll.then.permission.filter.spellSubtype	string
 pendingChoices[].diceRoll.then.permission.filter.subtype	string
 pendingChoices[].diceRoll.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].diceRoll.then.permission.filter.withCounter	string
+pendingChoices[].diceRoll.then.permission.fixedTargets	array
+pendingChoices[].diceRoll.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.permission.followUp	string
 pendingChoices[].diceRoll.then.permission.followUpObject	object
 pendingChoices[].diceRoll.then.permission.followUpObject.epoch	number:int
@@ -75906,6 +76048,8 @@ pendingChoices[].divideShield.walk.each.permission.filter.spellSubtype	string
 pendingChoices[].divideShield.walk.each.permission.filter.subtype	string
 pendingChoices[].divideShield.walk.each.permission.filter.surveilledThisTurn	bool
 pendingChoices[].divideShield.walk.each.permission.filter.withCounter	string
+pendingChoices[].divideShield.walk.each.permission.fixedTargets	array
+pendingChoices[].divideShield.walk.each.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.permission.followUp	string
 pendingChoices[].divideShield.walk.each.permission.followUpObject	object
 pendingChoices[].divideShield.walk.each.permission.followUpObject.epoch	number:int
@@ -76716,6 +76860,8 @@ pendingChoices[].divideShield.walk.then.permission.filter.spellSubtype	string
 pendingChoices[].divideShield.walk.then.permission.filter.subtype	string
 pendingChoices[].divideShield.walk.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].divideShield.walk.then.permission.filter.withCounter	string
+pendingChoices[].divideShield.walk.then.permission.fixedTargets	array
+pendingChoices[].divideShield.walk.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.permission.followUp	string
 pendingChoices[].divideShield.walk.then.permission.followUpObject	object
 pendingChoices[].divideShield.walk.then.permission.followUpObject.epoch	number:int
@@ -77532,6 +77678,8 @@ pendingChoices[].libraryOrder.then.permission.filter.spellSubtype	string
 pendingChoices[].libraryOrder.then.permission.filter.subtype	string
 pendingChoices[].libraryOrder.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].libraryOrder.then.permission.filter.withCounter	string
+pendingChoices[].libraryOrder.then.permission.fixedTargets	array
+pendingChoices[].libraryOrder.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.permission.followUp	string
 pendingChoices[].libraryOrder.then.permission.followUpObject	object
 pendingChoices[].libraryOrder.then.permission.followUpObject.epoch	number:int
@@ -78411,6 +78559,8 @@ pendingChoices[].nameThen.permission.filter.spellSubtype	string
 pendingChoices[].nameThen.permission.filter.subtype	string
 pendingChoices[].nameThen.permission.filter.surveilledThisTurn	bool
 pendingChoices[].nameThen.permission.filter.withCounter	string
+pendingChoices[].nameThen.permission.fixedTargets	array
+pendingChoices[].nameThen.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].nameThen.permission.followUp	string
 pendingChoices[].nameThen.permission.followUpObject	object
 pendingChoices[].nameThen.permission.followUpObject.epoch	number:int
@@ -79773,6 +79923,8 @@ pendingChoices[].pickTail.permission.filter.spellSubtype	string
 pendingChoices[].pickTail.permission.filter.subtype	string
 pendingChoices[].pickTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].pickTail.permission.filter.withCounter	string
+pendingChoices[].pickTail.permission.fixedTargets	array
+pendingChoices[].pickTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].pickTail.permission.followUp	string
 pendingChoices[].pickTail.permission.followUpObject	object
 pendingChoices[].pickTail.permission.followUpObject.epoch	number:int
@@ -80634,6 +80786,8 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.spel
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.counterTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.counterTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.counterTail.then.permission.followUpObject.epoch	number:int
@@ -81453,6 +81607,8 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.followUp	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.followUpObject	object
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.followUpObject.epoch	number:int
@@ -82263,6 +82419,8 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.followUp	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.followUpObject.epoch	number:int
@@ -83484,6 +83642,8 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.spell
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.damageTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.damageTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.damageTail.then.permission.followUpObject.epoch	number:int
@@ -84458,6 +84618,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.followUpObject.epoch	number:int
@@ -85350,6 +85512,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.followUpObject.epoch	number:int
@@ -86160,6 +86324,8 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.spell
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.followUpObject.epoch	number:int
@@ -87006,6 +87172,8 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -87838,6 +88006,8 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.followUp	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.followUpObject.epoch	number:int
@@ -88339,6 +88509,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.slot
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAsChosen	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAsChosen[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAsTurn	number:int
@@ -88676,6 +88847,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSk
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notes[]	string
@@ -89684,6 +89856,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.followUpObject.epoch	number:int
@@ -90523,6 +90697,8 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.sp
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.followUp	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.followUpObject.epoch	number:int
@@ -91336,6 +91512,8 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.spellSu
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.lifeTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.lifeTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.lifeTail.then.permission.followUpObject.epoch	number:int
@@ -91821,6 +91999,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.slot	numb
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAsChosen	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAsTurn	number:int
@@ -92158,6 +92337,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[]
 pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.planned[].noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].notes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].notes[]	string
@@ -92829,6 +93009,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.slot	number:
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAsChosen	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAsTurn	number:int
@@ -93166,6 +93347,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].wh
 pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.seen[].noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].notes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].notes[]	string
@@ -94167,6 +94349,8 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.spe
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.millTail.run.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.millTail.run.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.permission.followUp	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.millTail.run.then.permission.followUpObject.epoch	number:int
@@ -94975,6 +95159,8 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.spellSu
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.millTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.millTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.millTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.millTail.then.permission.followUpObject.epoch	number:int
@@ -96321,6 +96507,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.slot	numb
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAsChosen	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAsChosen[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAsTurn	number:int
@@ -96658,6 +96845,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[]
 pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.tokenGroups[].template.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.notes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.notes[]	string
@@ -97660,6 +97848,8 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.spellS
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.tokenTail.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.tokenTail.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.permission.followUp	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.tokenTail.then.permission.followUpObject.epoch	number:int
@@ -98159,6 +98349,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.cas
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAsChosen	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAsChosen[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAsTurn	number:int
@@ -98496,6 +98687,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nex
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notes[]	string
@@ -99181,6 +99373,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].cast
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAsChosen	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAsTurn	number:int
@@ -99518,6 +99711,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].next
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notes[]	string
@@ -100189,6 +100383,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAsChosen	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAsTurn	number:int
@@ -100526,6 +100721,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUnt
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notes[]	string
@@ -101527,6 +101723,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.followUpObject.epoch	number:int
@@ -102373,6 +102571,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.followUpObject.epoch	number:int
@@ -103181,6 +103381,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.followUpObject.epoch	number:int
@@ -104009,6 +104211,8 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.followUpObject.epoch	number:int
@@ -104914,6 +105118,8 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.surveilledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.withCounter	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.fixedTargets	array
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.followUp	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.followUpObject	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.followUpObject.epoch	number:int
@@ -105394,6 +105600,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.slo
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAsChosen	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAsTurn	number:int
@@ -105731,6 +105938,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapS
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notes[]	string
@@ -106764,6 +106972,8 @@ pendingChoices[].scryThen.permission.filter.spellSubtype	string
 pendingChoices[].scryThen.permission.filter.subtype	string
 pendingChoices[].scryThen.permission.filter.surveilledThisTurn	bool
 pendingChoices[].scryThen.permission.filter.withCounter	string
+pendingChoices[].scryThen.permission.fixedTargets	array
+pendingChoices[].scryThen.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].scryThen.permission.followUp	string
 pendingChoices[].scryThen.permission.followUpObject	object
 pendingChoices[].scryThen.permission.followUpObject.epoch	number:int
@@ -107627,6 +107837,8 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.spellSubtype	strin
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.subtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.surveilledThisTurn	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.withCounter	string
+pendingChoices[].searchPrompt.spec.thenTail.permission.fixedTargets	array
+pendingChoices[].searchPrompt.spec.thenTail.permission.fixedTargets[]	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.permission.followUp	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.followUpObject	object
 pendingChoices[].searchPrompt.spec.thenTail.permission.followUpObject.epoch	number:int
@@ -108951,6 +109163,7 @@ pendingChoices[].targetWalk.frame.source.castAs.slot	number:int
 pendingChoices[].targetWalk.frame.source.castAs.source	object
 pendingChoices[].targetWalk.frame.source.castAs.source.epoch	number:int
 pendingChoices[].targetWalk.frame.source.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.source.castAs.untilEndOfTurn	bool
 pendingChoices[].targetWalk.frame.source.castAsChosen	array
 pendingChoices[].targetWalk.frame.source.castAsChosen[]	string
 pendingChoices[].targetWalk.frame.source.castAsTurn	number:int
@@ -109288,6 +109501,7 @@ pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.Source	custom(uu
 pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].targetWalk.frame.source.noAbilitiesText	number:uint8
+pendingChoices[].targetWalk.frame.source.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.notFromStartingDeck	bool
 pendingChoices[].targetWalk.frame.source.notes	array
 pendingChoices[].targetWalk.frame.source.notes[]	string
@@ -110572,6 +110786,7 @@ pendingChoices[].triggerFrame.source.castAs.slot	number:int
 pendingChoices[].triggerFrame.source.castAs.source	object
 pendingChoices[].triggerFrame.source.castAs.source.epoch	number:int
 pendingChoices[].triggerFrame.source.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].triggerFrame.source.castAs.untilEndOfTurn	bool
 pendingChoices[].triggerFrame.source.castAsChosen	array
 pendingChoices[].triggerFrame.source.castAsChosen[]	string
 pendingChoices[].triggerFrame.source.castAsTurn	number:int
@@ -110909,6 +111124,7 @@ pendingChoices[].triggerFrame.source.nextUntapSkips[].while.Source	custom(uuid.U
 pendingChoices[].triggerFrame.source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].triggerFrame.source.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].triggerFrame.source.noAbilitiesText	number:uint8
+pendingChoices[].triggerFrame.source.noExtraTurnsFor	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.notFromStartingDeck	bool
 pendingChoices[].triggerFrame.source.notes	array
 pendingChoices[].triggerFrame.source.notes[]	string
@@ -112487,6 +112703,7 @@ phasedOut.cards[].castAs.slot	number:int
 phasedOut.cards[].castAs.source	object
 phasedOut.cards[].castAs.source.epoch	number:int
 phasedOut.cards[].castAs.source.id	custom(uuid.UUID)
+phasedOut.cards[].castAs.untilEndOfTurn	bool
 phasedOut.cards[].castAsChosen	array
 phasedOut.cards[].castAsChosen[]	string
 phasedOut.cards[].castAsTurn	number:int
@@ -112824,6 +113041,7 @@ phasedOut.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 phasedOut.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 phasedOut.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 phasedOut.cards[].noAbilitiesText	number:uint8
+phasedOut.cards[].noExtraTurnsFor	custom(uuid.UUID)
 phasedOut.cards[].notFromStartingDeck	bool
 phasedOut.cards[].notes	array
 phasedOut.cards[].notes[]	string
@@ -113501,6 +113719,7 @@ planechase.deck.cards[].castAs.slot	number:int
 planechase.deck.cards[].castAs.source	object
 planechase.deck.cards[].castAs.source.epoch	number:int
 planechase.deck.cards[].castAs.source.id	custom(uuid.UUID)
+planechase.deck.cards[].castAs.untilEndOfTurn	bool
 planechase.deck.cards[].castAsChosen	array
 planechase.deck.cards[].castAsChosen[]	string
 planechase.deck.cards[].castAsTurn	number:int
@@ -113838,6 +114057,7 @@ planechase.deck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 planechase.deck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 planechase.deck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 planechase.deck.cards[].noAbilitiesText	number:uint8
+planechase.deck.cards[].noExtraTurnsFor	custom(uuid.UUID)
 planechase.deck.cards[].notFromStartingDeck	bool
 planechase.deck.cards[].notes	array
 planechase.deck.cards[].notes[]	string
@@ -114512,6 +114732,7 @@ planechase.faceUp.cards[].castAs.slot	number:int
 planechase.faceUp.cards[].castAs.source	object
 planechase.faceUp.cards[].castAs.source.epoch	number:int
 planechase.faceUp.cards[].castAs.source.id	custom(uuid.UUID)
+planechase.faceUp.cards[].castAs.untilEndOfTurn	bool
 planechase.faceUp.cards[].castAsChosen	array
 planechase.faceUp.cards[].castAsChosen[]	string
 planechase.faceUp.cards[].castAsTurn	number:int
@@ -114849,6 +115070,7 @@ planechase.faceUp.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 planechase.faceUp.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 planechase.faceUp.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 planechase.faceUp.cards[].noAbilitiesText	number:uint8
+planechase.faceUp.cards[].noExtraTurnsFor	custom(uuid.UUID)
 planechase.faceUp.cards[].notFromStartingDeck	bool
 planechase.faceUp.cards[].notes	array
 planechase.faceUp.cards[].notes[]	string
@@ -115793,6 +116015,7 @@ resolving.card.castAs.slot	number:int
 resolving.card.castAs.source	object
 resolving.card.castAs.source.epoch	number:int
 resolving.card.castAs.source.id	custom(uuid.UUID)
+resolving.card.castAs.untilEndOfTurn	bool
 resolving.card.castAsChosen	array
 resolving.card.castAsChosen[]	string
 resolving.card.castAsTurn	number:int
@@ -116130,6 +116353,7 @@ resolving.card.nextUntapSkips[].while.Source	custom(uuid.UUID)
 resolving.card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 resolving.card.nextUntapSkips[].while.SourceEpoch	number:int
 resolving.card.noAbilitiesText	number:uint8
+resolving.card.noExtraTurnsFor	custom(uuid.UUID)
 resolving.card.notFromStartingDeck	bool
 resolving.card.notes	array
 resolving.card.notes[]	string
@@ -117564,6 +117788,7 @@ seats[].attractionDeck.cards[].castAs.slot	number:int
 seats[].attractionDeck.cards[].castAs.source	object
 seats[].attractionDeck.cards[].castAs.source.epoch	number:int
 seats[].attractionDeck.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].attractionDeck.cards[].castAs.untilEndOfTurn	bool
 seats[].attractionDeck.cards[].castAsChosen	array
 seats[].attractionDeck.cards[].castAsChosen[]	string
 seats[].attractionDeck.cards[].castAsTurn	number:int
@@ -117901,6 +118126,7 @@ seats[].attractionDeck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].attractionDeck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].attractionDeck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].attractionDeck.cards[].noAbilitiesText	number:uint8
+seats[].attractionDeck.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].attractionDeck.cards[].notFromStartingDeck	bool
 seats[].attractionDeck.cards[].notes	array
 seats[].attractionDeck.cards[].notes[]	string
@@ -118628,6 +118854,8 @@ seats[].castPermissions[].filter.spellSubtype	string
 seats[].castPermissions[].filter.subtype	string
 seats[].castPermissions[].filter.surveilledThisTurn	bool
 seats[].castPermissions[].filter.withCounter	string
+seats[].castPermissions[].fixedTargets	array
+seats[].castPermissions[].fixedTargets[]	custom(uuid.UUID)
 seats[].castPermissions[].followUp	string
 seats[].castPermissions[].followUpObject	object
 seats[].castPermissions[].followUpObject.epoch	number:int
@@ -118793,6 +119021,7 @@ seats[].command.cards[].castAs.slot	number:int
 seats[].command.cards[].castAs.source	object
 seats[].command.cards[].castAs.source.epoch	number:int
 seats[].command.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].command.cards[].castAs.untilEndOfTurn	bool
 seats[].command.cards[].castAsChosen	array
 seats[].command.cards[].castAsChosen[]	string
 seats[].command.cards[].castAsTurn	number:int
@@ -119130,6 +119359,7 @@ seats[].command.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].command.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].command.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].command.cards[].noAbilitiesText	number:uint8
+seats[].command.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].command.cards[].notFromStartingDeck	bool
 seats[].command.cards[].notes	array
 seats[].command.cards[].notes[]	string
@@ -119806,6 +120036,7 @@ seats[].companion.cards[].castAs.slot	number:int
 seats[].companion.cards[].castAs.source	object
 seats[].companion.cards[].castAs.source.epoch	number:int
 seats[].companion.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].companion.cards[].castAs.untilEndOfTurn	bool
 seats[].companion.cards[].castAsChosen	array
 seats[].companion.cards[].castAsChosen[]	string
 seats[].companion.cards[].castAsTurn	number:int
@@ -120143,6 +120374,7 @@ seats[].companion.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].companion.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].companion.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].companion.cards[].noAbilitiesText	number:uint8
+seats[].companion.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].companion.cards[].notFromStartingDeck	bool
 seats[].companion.cards[].notes	array
 seats[].companion.cards[].notes[]	string
@@ -120817,6 +121049,7 @@ seats[].contraptionDeck.cards[].castAs.slot	number:int
 seats[].contraptionDeck.cards[].castAs.source	object
 seats[].contraptionDeck.cards[].castAs.source.epoch	number:int
 seats[].contraptionDeck.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].contraptionDeck.cards[].castAs.untilEndOfTurn	bool
 seats[].contraptionDeck.cards[].castAsChosen	array
 seats[].contraptionDeck.cards[].castAsChosen[]	string
 seats[].contraptionDeck.cards[].castAsTurn	number:int
@@ -121154,6 +121387,7 @@ seats[].contraptionDeck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].contraptionDeck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].contraptionDeck.cards[].noAbilitiesText	number:uint8
+seats[].contraptionDeck.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].notFromStartingDeck	bool
 seats[].contraptionDeck.cards[].notes	array
 seats[].contraptionDeck.cards[].notes[]	string
@@ -121831,6 +122065,7 @@ seats[].departedPermanents[].source.castAs.slot	number:int
 seats[].departedPermanents[].source.castAs.source	object
 seats[].departedPermanents[].source.castAs.source.epoch	number:int
 seats[].departedPermanents[].source.castAs.source.id	custom(uuid.UUID)
+seats[].departedPermanents[].source.castAs.untilEndOfTurn	bool
 seats[].departedPermanents[].source.castAsChosen	array
 seats[].departedPermanents[].source.castAsChosen[]	string
 seats[].departedPermanents[].source.castAsTurn	number:int
@@ -122168,6 +122403,7 @@ seats[].departedPermanents[].source.nextUntapSkips[].while.Source	custom(uuid.UU
 seats[].departedPermanents[].source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].departedPermanents[].source.nextUntapSkips[].while.SourceEpoch	number:int
 seats[].departedPermanents[].source.noAbilitiesText	number:uint8
+seats[].departedPermanents[].source.noExtraTurnsFor	custom(uuid.UUID)
 seats[].departedPermanents[].source.notFromStartingDeck	bool
 seats[].departedPermanents[].source.notes	array
 seats[].departedPermanents[].source.notes[]	string
@@ -122868,6 +123104,7 @@ seats[].emblems.cards[].castAs.slot	number:int
 seats[].emblems.cards[].castAs.source	object
 seats[].emblems.cards[].castAs.source.epoch	number:int
 seats[].emblems.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].emblems.cards[].castAs.untilEndOfTurn	bool
 seats[].emblems.cards[].castAsChosen	array
 seats[].emblems.cards[].castAsChosen[]	string
 seats[].emblems.cards[].castAsTurn	number:int
@@ -123205,6 +123442,7 @@ seats[].emblems.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].emblems.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].emblems.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].emblems.cards[].noAbilitiesText	number:uint8
+seats[].emblems.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].emblems.cards[].notFromStartingDeck	bool
 seats[].emblems.cards[].notes	array
 seats[].emblems.cards[].notes[]	string
@@ -123979,6 +124217,7 @@ seats[].graveyard.cards[].castAs.slot	number:int
 seats[].graveyard.cards[].castAs.source	object
 seats[].graveyard.cards[].castAs.source.epoch	number:int
 seats[].graveyard.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].graveyard.cards[].castAs.untilEndOfTurn	bool
 seats[].graveyard.cards[].castAsChosen	array
 seats[].graveyard.cards[].castAsChosen[]	string
 seats[].graveyard.cards[].castAsTurn	number:int
@@ -124316,6 +124555,7 @@ seats[].graveyard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].graveyard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].graveyard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].graveyard.cards[].noAbilitiesText	number:uint8
+seats[].graveyard.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].graveyard.cards[].notFromStartingDeck	bool
 seats[].graveyard.cards[].notes	array
 seats[].graveyard.cards[].notes[]	string
@@ -124988,6 +125228,7 @@ seats[].hand.cards[].castAs.slot	number:int
 seats[].hand.cards[].castAs.source	object
 seats[].hand.cards[].castAs.source.epoch	number:int
 seats[].hand.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].hand.cards[].castAs.untilEndOfTurn	bool
 seats[].hand.cards[].castAsChosen	array
 seats[].hand.cards[].castAsChosen[]	string
 seats[].hand.cards[].castAsTurn	number:int
@@ -125325,6 +125566,7 @@ seats[].hand.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].hand.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].hand.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].hand.cards[].noAbilitiesText	number:uint8
+seats[].hand.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].hand.cards[].notFromStartingDeck	bool
 seats[].hand.cards[].notes	array
 seats[].hand.cards[].notes[]	string
@@ -126002,6 +126244,7 @@ seats[].junkyard.cards[].castAs.slot	number:int
 seats[].junkyard.cards[].castAs.source	object
 seats[].junkyard.cards[].castAs.source.epoch	number:int
 seats[].junkyard.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].junkyard.cards[].castAs.untilEndOfTurn	bool
 seats[].junkyard.cards[].castAsChosen	array
 seats[].junkyard.cards[].castAsChosen[]	string
 seats[].junkyard.cards[].castAsTurn	number:int
@@ -126339,6 +126582,7 @@ seats[].junkyard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].junkyard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].junkyard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].junkyard.cards[].noAbilitiesText	number:uint8
+seats[].junkyard.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].junkyard.cards[].notFromStartingDeck	bool
 seats[].junkyard.cards[].notes	array
 seats[].junkyard.cards[].notes[]	string
@@ -127046,6 +127290,7 @@ seats[].library.cards[].castAs.slot	number:int
 seats[].library.cards[].castAs.source	object
 seats[].library.cards[].castAs.source.epoch	number:int
 seats[].library.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].library.cards[].castAs.untilEndOfTurn	bool
 seats[].library.cards[].castAsChosen	array
 seats[].library.cards[].castAsChosen[]	string
 seats[].library.cards[].castAsTurn	number:int
@@ -127383,6 +127628,7 @@ seats[].library.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].library.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].library.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].library.cards[].noAbilitiesText	number:uint8
+seats[].library.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].library.cards[].notFromStartingDeck	bool
 seats[].library.cards[].notes	array
 seats[].library.cards[].notes[]	string
@@ -128109,6 +128355,7 @@ seats[].schemeDeck.cards[].castAs.slot	number:int
 seats[].schemeDeck.cards[].castAs.source	object
 seats[].schemeDeck.cards[].castAs.source.epoch	number:int
 seats[].schemeDeck.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].schemeDeck.cards[].castAs.untilEndOfTurn	bool
 seats[].schemeDeck.cards[].castAsChosen	array
 seats[].schemeDeck.cards[].castAsChosen[]	string
 seats[].schemeDeck.cards[].castAsTurn	number:int
@@ -128446,6 +128693,7 @@ seats[].schemeDeck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].schemeDeck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].schemeDeck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].schemeDeck.cards[].noAbilitiesText	number:uint8
+seats[].schemeDeck.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].schemeDeck.cards[].notFromStartingDeck	bool
 seats[].schemeDeck.cards[].notes	array
 seats[].schemeDeck.cards[].notes[]	string
@@ -129120,6 +129368,7 @@ seats[].scrapheap.cards[].castAs.slot	number:int
 seats[].scrapheap.cards[].castAs.source	object
 seats[].scrapheap.cards[].castAs.source.epoch	number:int
 seats[].scrapheap.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].scrapheap.cards[].castAs.untilEndOfTurn	bool
 seats[].scrapheap.cards[].castAsChosen	array
 seats[].scrapheap.cards[].castAsChosen[]	string
 seats[].scrapheap.cards[].castAsTurn	number:int
@@ -129457,6 +129706,7 @@ seats[].scrapheap.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].scrapheap.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].scrapheap.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].scrapheap.cards[].noAbilitiesText	number:uint8
+seats[].scrapheap.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].scrapheap.cards[].notFromStartingDeck	bool
 seats[].scrapheap.cards[].notes	array
 seats[].scrapheap.cards[].notes[]	string
@@ -130130,6 +130380,7 @@ seats[].sideboard.cards[].castAs.slot	number:int
 seats[].sideboard.cards[].castAs.source	object
 seats[].sideboard.cards[].castAs.source.epoch	number:int
 seats[].sideboard.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].sideboard.cards[].castAs.untilEndOfTurn	bool
 seats[].sideboard.cards[].castAsChosen	array
 seats[].sideboard.cards[].castAsChosen[]	string
 seats[].sideboard.cards[].castAsTurn	number:int
@@ -130467,6 +130718,7 @@ seats[].sideboard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].sideboard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].sideboard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].sideboard.cards[].noAbilitiesText	number:uint8
+seats[].sideboard.cards[].noExtraTurnsFor	custom(uuid.UUID)
 seats[].sideboard.cards[].notFromStartingDeck	bool
 seats[].sideboard.cards[].notes	array
 seats[].sideboard.cards[].notes[]	string
@@ -131630,6 +131882,7 @@ stack.cards[].castAs.slot	number:int
 stack.cards[].castAs.source	object
 stack.cards[].castAs.source.epoch	number:int
 stack.cards[].castAs.source.id	custom(uuid.UUID)
+stack.cards[].castAs.untilEndOfTurn	bool
 stack.cards[].castAsChosen	array
 stack.cards[].castAsChosen[]	string
 stack.cards[].castAsTurn	number:int
@@ -131967,6 +132220,7 @@ stack.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 stack.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 stack.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 stack.cards[].noAbilitiesText	number:uint8
+stack.cards[].noExtraTurnsFor	custom(uuid.UUID)
 stack.cards[].notFromStartingDeck	bool
 stack.cards[].notes	array
 stack.cards[].notes[]	string
