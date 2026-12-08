@@ -7737,6 +7737,7 @@ tail then/s82-old-d108-feast-of-worms-sacrifice
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
+tail then/s82-seam10-05-seek-bolass-counsel-exiled
 tail then/s82-seam5-b-walking-desecration-attack
 tail then/sacrifice-choice-done
 tail then/sans-mercy-punisher-sacrificed

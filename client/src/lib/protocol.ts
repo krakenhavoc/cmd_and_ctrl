@@ -467,6 +467,10 @@ export interface PlanechaseView {
   // and what the active player would pay to take it now ("{0}", "{1}").
   die_rolls: number;
   die_cost: string;
+  // S82 seam S10-05: set when the table is not playing Planechase and an
+  // effect put a plane face up anyway (Seek Bolas's Counsel). There is no
+  // planar deck and no planar die: no die button.
+  no_planar_die?: boolean;
 }
 
 /** GameView.archenemy (ADR 0231 §7). */

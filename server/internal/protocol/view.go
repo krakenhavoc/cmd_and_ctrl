@@ -16648,6 +16648,11 @@ type PlanechaseView struct {
 	// "{1}" and so on.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// NoPlanarDie is set when the table is not playing Planechase and an
+	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
+	// Counsel's Pools of Becoming): there is no planar deck and no planar
+	// die, so no die button is shown.
+	NoPlanarDie bool `json:"no_planar_die,omitempty"`
 }
 
 // viewOfPlanechase projects the planar state, nil when the table is not
@@ -16667,8 +16672,9 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 		FaceUp:           face,
 		DieRolls:         g.PlanarDieRollsThisTurnLocked(),
 		DieCost:          g.PlanarDieCostLocked(),
+		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
-	if seat := g.Turn.ActiveSeat; seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
+	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
 		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
 			out.DieCost = cost.String()
 			if out.DieCost == "" {

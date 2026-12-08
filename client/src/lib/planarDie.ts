@@ -57,6 +57,8 @@ export function planarDieButton(
   viewerID: string | null | undefined,
 ): PlanarDieButton | null {
   if (!view?.planechase || !viewerID) return null;
+  // S10-05: a plane an effect put face up outside Planechase has no die.
+  if (view.planechase.no_planar_die) return null;
   const me = view.seats.find((s) => s.id === viewerID);
   if (!me || me.eliminated) return null;
   const cost = view.planechase.die_cost || "{0}";

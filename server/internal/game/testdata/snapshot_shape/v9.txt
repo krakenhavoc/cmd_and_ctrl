@@ -5504,6 +5504,7 @@ followUpParks[].then.permission.filter.powerOrToughnessCapped	bool
 followUpParks[].then.permission.filter.printedRarity	string
 followUpParks[].then.permission.filter.putInGraveyardThisTurn	bool
 followUpParks[].then.permission.filter.secretLairOnly	bool
+followUpParks[].then.permission.filter.sideboardCardsOnly	bool
 followUpParks[].then.permission.filter.snowOnly	bool
 followUpParks[].then.permission.filter.sorceryOnly	bool
 followUpParks[].then.permission.filter.spellSubtype	string
@@ -6347,6 +6348,7 @@ frozenEntries[].event.counterTail.then.permission.filter.powerOrToughnessCapped	
 frozenEntries[].event.counterTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.counterTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.counterTail.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.counterTail.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.snowOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.spellSubtype	string
@@ -7164,6 +7166,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.powerOrToughnessCap
 frozenEntries[].event.damageTail.each.each.permission.filter.printedRarity	string
 frozenEntries[].event.damageTail.each.each.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.secretLairOnly	bool
+frozenEntries[].event.damageTail.each.each.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.snowOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.sorceryOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.spellSubtype	string
@@ -7972,6 +7975,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.powerOrToughnessCap
 frozenEntries[].event.damageTail.each.then.permission.filter.printedRarity	string
 frozenEntries[].event.damageTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.damageTail.each.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.snowOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.spellSubtype	string
@@ -9191,6 +9195,7 @@ frozenEntries[].event.damageTail.then.permission.filter.powerOrToughnessCapped	b
 frozenEntries[].event.damageTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.damageTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.damageTail.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.damageTail.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.snowOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.spellSubtype	string
@@ -10162,6 +10167,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerO
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.snowOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.spellSubtype	string
@@ -11051,6 +11057,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.powerOrToughnessCap
 frozenEntries[].event.entryTail.batch.then.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.entryTail.batch.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.snowOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.spellSubtype	string
@@ -11859,6 +11866,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.powerOrToughnessCapped	b
 frozenEntries[].event.entryTail.keyed.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.keyed.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.secretLairOnly	bool
+frozenEntries[].event.entryTail.keyed.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.snowOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.sorceryOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.spellSubtype	string
@@ -12703,6 +12711,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerOrTo
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.secretLairOnly	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.snowOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.sorceryOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.spellSubtype	string
@@ -13533,6 +13542,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.powerOrToughnessCa
 frozenEntries[].event.entryTail.tokens.then.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.entryTail.tokens.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.snowOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.spellSubtype	string
@@ -15374,6 +15384,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.powerOrToughnessC
 frozenEntries[].event.keywordActionTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.keywordActionTail.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.snowOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.spellSubtype	string
@@ -16211,6 +16222,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.powerOrToughnessCappe
 frozenEntries[].event.lifeTail.each.then.permission.filter.printedRarity	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.lifeTail.each.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.snowOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.spellSubtype	string
@@ -17022,6 +17034,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.powerOrToughnessCapped	boo
 frozenEntries[].event.lifeTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.lifeTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.lifeTail.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.lifeTail.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.snowOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.spellSubtype	string
@@ -19845,6 +19858,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.powerOrToughnessCapped
 frozenEntries[].event.millTail.run.then.permission.filter.printedRarity	string
 frozenEntries[].event.millTail.run.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.millTail.run.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.millTail.run.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.snowOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.spellSubtype	string
@@ -20651,6 +20665,7 @@ frozenEntries[].event.millTail.then.permission.filter.powerOrToughnessCapped	boo
 frozenEntries[].event.millTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.millTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.millTail.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.millTail.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.snowOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.spellSubtype	string
@@ -23330,6 +23345,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.powerOrToughnessCapped	bo
 frozenEntries[].event.tokenTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.tokenTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.tokenTail.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.tokenTail.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.snowOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.spellSubtype	string
@@ -27186,6 +27202,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerOrTou
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.snowOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.spellSubtype	string
@@ -28030,6 +28047,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powe
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.secretLairOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.snowOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.sorceryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.spellSubtype	string
@@ -28836,6 +28854,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerOrToughnes
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.snowOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.spellSubtype	string
@@ -29662,6 +29681,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerOrToughn
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.snowOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.spellSubtype	string
@@ -30565,6 +30585,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerOrTough
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.secretLairOnly	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.sideboardCardsOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.snowOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.sorceryOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.spellSubtype	string
@@ -38379,6 +38400,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.powerOrToughnessCapped	
 movesAwaitingTokens[].counterTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].counterTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].counterTail.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.spellSubtype	string
@@ -39196,6 +39218,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.powerOrToughnessCap
 movesAwaitingTokens[].damageTail.each.each.permission.filter.printedRarity	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].damageTail.each.each.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.snowOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.spellSubtype	string
@@ -40004,6 +40027,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.powerOrToughnessCap
 movesAwaitingTokens[].damageTail.each.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].damageTail.each.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.spellSubtype	string
@@ -41223,6 +41247,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.powerOrToughnessCapped	b
 movesAwaitingTokens[].damageTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].damageTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].damageTail.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.spellSubtype	string
@@ -42194,6 +42219,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerO
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.spellSubtype	string
@@ -43083,6 +43109,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerOrToughnessCap
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.spellSubtype	string
@@ -43891,6 +43918,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.powerOrToughnessCapped	b
 movesAwaitingTokens[].entryTail.keyed.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].entryTail.keyed.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.snowOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.spellSubtype	string
@@ -44735,6 +44763,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerOrTo
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.snowOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.spellSubtype	string
@@ -45565,6 +45594,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerOrToughnessCa
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.spellSubtype	string
@@ -47406,6 +47436,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerOrToughnessC
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.spellSubtype	string
@@ -48243,6 +48274,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerOrToughnessCappe
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.spellSubtype	string
@@ -49054,6 +49086,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.powerOrToughnessCapped	boo
 movesAwaitingTokens[].lifeTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].lifeTail.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.spellSubtype	string
@@ -51877,6 +51910,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.powerOrToughnessCapped
 movesAwaitingTokens[].millTail.run.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].millTail.run.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.spellSubtype	string
@@ -52683,6 +52717,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.powerOrToughnessCapped	boo
 movesAwaitingTokens[].millTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].millTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].millTail.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].millTail.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.spellSubtype	string
@@ -55362,6 +55397,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.powerOrToughnessCapped	bo
 movesAwaitingTokens[].tokenTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].tokenTail.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.spellSubtype	string
@@ -59218,6 +59254,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerOrTou
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.spellSubtype	string
@@ -60062,6 +60099,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powe
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.snowOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.spellSubtype	string
@@ -60868,6 +60906,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerOrToughnes
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.spellSubtype	string
@@ -61694,6 +61733,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerOrToughn
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.spellSubtype	string
@@ -62597,6 +62637,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerOrTough
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.secretLairOnly	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.sideboardCardsOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.snowOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.sorceryOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.spellSubtype	string
@@ -68188,6 +68229,7 @@ pendingChoices[].attackSplit.tail.permission.filter.powerOrToughnessCapped	bool
 pendingChoices[].attackSplit.tail.permission.filter.printedRarity	string
 pendingChoices[].attackSplit.tail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].attackSplit.tail.permission.filter.secretLairOnly	bool
+pendingChoices[].attackSplit.tail.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.snowOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.sorceryOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.spellSubtype	string
@@ -71991,6 +72033,7 @@ pendingChoices[].diceRoll.then.permission.filter.powerOrToughnessCapped	bool
 pendingChoices[].diceRoll.then.permission.filter.printedRarity	string
 pendingChoices[].diceRoll.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].diceRoll.then.permission.filter.secretLairOnly	bool
+pendingChoices[].diceRoll.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.snowOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.sorceryOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.spellSubtype	string
@@ -73659,6 +73702,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.powerOrToughnessCapped
 pendingChoices[].divideShield.walk.each.permission.filter.printedRarity	string
 pendingChoices[].divideShield.walk.each.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].divideShield.walk.each.permission.filter.secretLairOnly	bool
+pendingChoices[].divideShield.walk.each.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.snowOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.sorceryOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.spellSubtype	string
@@ -74467,6 +74511,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.powerOrToughnessCapped
 pendingChoices[].divideShield.walk.then.permission.filter.printedRarity	string
 pendingChoices[].divideShield.walk.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].divideShield.walk.then.permission.filter.secretLairOnly	bool
+pendingChoices[].divideShield.walk.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.snowOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.sorceryOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.spellSubtype	string
@@ -75281,6 +75326,7 @@ pendingChoices[].libraryOrder.then.permission.filter.powerOrToughnessCapped	bool
 pendingChoices[].libraryOrder.then.permission.filter.printedRarity	string
 pendingChoices[].libraryOrder.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].libraryOrder.then.permission.filter.secretLairOnly	bool
+pendingChoices[].libraryOrder.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.snowOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.sorceryOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.spellSubtype	string
@@ -76155,6 +76201,7 @@ pendingChoices[].nameThen.permission.filter.powerOrToughnessCapped	bool
 pendingChoices[].nameThen.permission.filter.printedRarity	string
 pendingChoices[].nameThen.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].nameThen.permission.filter.secretLairOnly	bool
+pendingChoices[].nameThen.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].nameThen.permission.filter.snowOnly	bool
 pendingChoices[].nameThen.permission.filter.sorceryOnly	bool
 pendingChoices[].nameThen.permission.filter.spellSubtype	string
@@ -77515,6 +77562,7 @@ pendingChoices[].pickTail.permission.filter.powerOrToughnessCapped	bool
 pendingChoices[].pickTail.permission.filter.printedRarity	string
 pendingChoices[].pickTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].pickTail.permission.filter.secretLairOnly	bool
+pendingChoices[].pickTail.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].pickTail.permission.filter.snowOnly	bool
 pendingChoices[].pickTail.permission.filter.sorceryOnly	bool
 pendingChoices[].pickTail.permission.filter.spellSubtype	string
@@ -78373,6 +78421,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powe
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.spellSubtype	string
@@ -79190,6 +79239,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.spellSubtype	string
@@ -79998,6 +80048,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.spellSubtype	string
@@ -81217,6 +81268,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.power
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.spellSubtype	string
@@ -82188,6 +82240,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.spellSubtype	string
@@ -83077,6 +83130,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.spellSubtype	string
@@ -83885,6 +83939,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.power
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.spellSubtype	string
@@ -84729,6 +84784,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.spellSubtype	string
@@ -85559,6 +85615,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.spellSubtype	string
@@ -87400,6 +87457,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.spellSubtype	string
@@ -88237,6 +88295,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.po
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.spellSubtype	string
@@ -89048,6 +89107,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerOr
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.spellSubtype	string
@@ -91871,6 +91931,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.pow
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.spellSubtype	string
@@ -92677,6 +92738,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerOr
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.spellSubtype	string
@@ -95356,6 +95418,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerO
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.spellSubtype	string
@@ -99212,6 +99275,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.spellSubtype	string
@@ -100056,6 +100120,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.spellSubtype	string
@@ -100862,6 +100927,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.spellSubtype	string
@@ -101688,6 +101754,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.spellSubtype	string
@@ -102591,6 +102658,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.secretLairOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.snowOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.sorceryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.spellSubtype	string
@@ -104436,6 +104504,7 @@ pendingChoices[].scryThen.permission.filter.powerOrToughnessCapped	bool
 pendingChoices[].scryThen.permission.filter.printedRarity	string
 pendingChoices[].scryThen.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].scryThen.permission.filter.secretLairOnly	bool
+pendingChoices[].scryThen.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].scryThen.permission.filter.snowOnly	bool
 pendingChoices[].scryThen.permission.filter.sorceryOnly	bool
 pendingChoices[].scryThen.permission.filter.spellSubtype	string
@@ -105297,6 +105366,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerOrToughnessCa
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.printedRarity	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.secretLairOnly	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.sideboardCardsOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.snowOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.sorceryOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.spellSubtype	string
@@ -113090,6 +113160,7 @@ planechase.faceUp.cards[].warpText	number:uint8
 planechase.faceUp.kind	string
 planechase.faceUp.owner	custom(uuid.UUID)
 planechase.mode	string
+planechase.noPlanarDie	bool
 planechase.rolled	array
 planechase.rolledTurnSeq	number:int
 planechase.rolled[]	object
@@ -116270,6 +116341,7 @@ seats[].castPermissions[].filter.powerOrToughnessCapped	bool
 seats[].castPermissions[].filter.printedRarity	string
 seats[].castPermissions[].filter.putInGraveyardThisTurn	bool
 seats[].castPermissions[].filter.secretLairOnly	bool
+seats[].castPermissions[].filter.sideboardCardsOnly	bool
 seats[].castPermissions[].filter.snowOnly	bool
 seats[].castPermissions[].filter.sorceryOnly	bool
 seats[].castPermissions[].filter.spellSubtype	string
@@ -128746,6 +128818,7 @@ seats[].statics[].cantBeCountered.filter.powerOrToughnessCapped	bool
 seats[].statics[].cantBeCountered.filter.printedRarity	string
 seats[].statics[].cantBeCountered.filter.putInGraveyardThisTurn	bool
 seats[].statics[].cantBeCountered.filter.secretLairOnly	bool
+seats[].statics[].cantBeCountered.filter.sideboardCardsOnly	bool
 seats[].statics[].cantBeCountered.filter.snowOnly	bool
 seats[].statics[].cantBeCountered.filter.sorceryOnly	bool
 seats[].statics[].cantBeCountered.filter.spellSubtype	string
@@ -128816,6 +128889,7 @@ seats[].statics[].castBan.filter.powerOrToughnessCapped	bool
 seats[].statics[].castBan.filter.printedRarity	string
 seats[].statics[].castBan.filter.putInGraveyardThisTurn	bool
 seats[].statics[].castBan.filter.secretLairOnly	bool
+seats[].statics[].castBan.filter.sideboardCardsOnly	bool
 seats[].statics[].castBan.filter.snowOnly	bool
 seats[].statics[].castBan.filter.sorceryOnly	bool
 seats[].statics[].castBan.filter.spellSubtype	string
@@ -128943,6 +129017,7 @@ seats[].statics[].nextSpell.filter.powerOrToughnessCapped	bool
 seats[].statics[].nextSpell.filter.printedRarity	string
 seats[].statics[].nextSpell.filter.putInGraveyardThisTurn	bool
 seats[].statics[].nextSpell.filter.secretLairOnly	bool
+seats[].statics[].nextSpell.filter.sideboardCardsOnly	bool
 seats[].statics[].nextSpell.filter.snowOnly	bool
 seats[].statics[].nextSpell.filter.sorceryOnly	bool
 seats[].statics[].nextSpell.filter.spellSubtype	string
@@ -129024,6 +129099,7 @@ seats[].statics[].timing.filter.powerOrToughnessCapped	bool
 seats[].statics[].timing.filter.printedRarity	string
 seats[].statics[].timing.filter.putInGraveyardThisTurn	bool
 seats[].statics[].timing.filter.secretLairOnly	bool
+seats[].statics[].timing.filter.sideboardCardsOnly	bool
 seats[].statics[].timing.filter.snowOnly	bool
 seats[].statics[].timing.filter.sorceryOnly	bool
 seats[].statics[].timing.filter.spellSubtype	string
