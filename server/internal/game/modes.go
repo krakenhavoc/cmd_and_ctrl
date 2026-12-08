@@ -124,6 +124,14 @@ type ModeSpec struct {
 	// card that does not say the words expects. Added by #764.
 	Repeatable bool
 
+	// ResolvesEveryMode declares that the spell's OnResolve performs every
+	// chosen occurrence itself, in printed order, each from its own target
+	// group (S10-10, far_out.go): a spell with text outside its bullets
+	// that must run once (Thermal Flux's delayed draw, Bind to Secrecy's
+	// spellbook draft). Such a spell is never resolved in per-mode passes.
+	// Catalog data, never persisted.
+	ResolvesEveryMode bool
+
 	// CountIsX is "Choose X. You may choose the same mode more than
 	// once." (#6125, Doomsday Confluence {X}{X}{B}): the number of modes
 	// IS the spell's announced X (CR 601.2b announces both, CR 700.2d lets
@@ -452,6 +460,12 @@ type ModeCountQuery struct {
 	// mode"), capped at the bullets unless they may repeat (CR 700.2d).
 	// An unbounded count stays unbounded. Zero for every other choice.
 	ExtraModes int
+
+	// ChosenByOpponent marks the choice an opponent makes for the
+	// caster's spell (CR 700.2e, opponent_mode.go): the caster is not
+	// choosing, so Far Out's "you may choose one or more modes" does not
+	// apply to it (S10-10, far_out.go).
+	ChosenByOpponent bool
 }
 
 // OptionalCostTimes counts how many times the optional cost keyed
@@ -571,6 +585,8 @@ func (g *Game) modeBoundsLocked(ms *ModeSpec, q ModeCountQuery) (lo, hi int) {
 		return 0, 0
 	}
 	lo, hi = g.modeBoundsBeforeExtraLocked(ms, q)
+	// S10-10: Far Out widens the count to "one or more" (far_out.go).
+	lo, hi = g.farOutBoundsLocked(ms, q, lo, hi)
 	if q.ExtraModes > 0 && hi > 0 {
 		hi += q.ExtraModes
 		if !ms.Repeatable && hi > len(ms.Options) {

@@ -2456,6 +2456,9 @@ type pendingChoiceSnapshot struct {
 	ModeMin             int         `json:"modeMin,omitempty"`
 	ModeMax             int         `json:"modeMax,omitempty"`
 	ModeRepeatable      bool        `json:"modeRepeatable,omitempty"`
+	ModeFarOut          bool        `json:"modeFarOut,omitempty"`     // S10-10: PendingChoice.ModeFarOut
+	ModePrintedMin      int         `json:"modePrintedMin,omitempty"` // S10-10
+	ModePrintedMax      int         `json:"modePrintedMax,omitempty"` // S10-10
 	ModeUsedIndex       []int       `json:"modeUsedIndex,omitempty"`
 	ModeUsedLabel       []string    `json:"modeUsedLabel,omitempty"`
 	ModeNotChosen       ModeMemory  `json:"modeNotChosen,omitempty"`
@@ -4210,6 +4213,9 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ModeMin:               c.ModeMin,
 		ModeMax:               c.ModeMax,
 		ModeRepeatable:        c.ModeRepeatable,
+		ModeFarOut:            c.ModeFarOut,
+		ModePrintedMin:        c.ModePrintedMin,
+		ModePrintedMax:        c.ModePrintedMax,
 		ModeUsedIndex:         copyInts(c.ModeUsedIndex),
 		ModeUsedLabel:         copyStrings(c.ModeUsedLabel),
 		ModeNotChosen:         c.ModeNotChosen,
@@ -5480,6 +5486,9 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ModeMin:               c.ModeMin,
 		ModeMax:               c.ModeMax,
 		ModeRepeatable:        c.ModeRepeatable,
+		ModeFarOut:            c.ModeFarOut,
+		ModePrintedMin:        c.ModePrintedMin,
+		ModePrintedMax:        c.ModePrintedMax,
 		ModeUsedIndex:         copyInts(c.ModeUsedIndex),
 		ModeUsedLabel:         copyStrings(c.ModeUsedLabel),
 		ModeNotChosen:         c.ModeNotChosen,

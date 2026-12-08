@@ -279,6 +279,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		BedtimeStory:                      spec.BedtimeStory,
 		SpecialActions:                    spec.SpecialActions,
 		SpecialActionGrants:               spec.SpecialActionGrants,
+		ChooseOneOrMoreModes:              spec.ChooseOneOrMoreModes,
 		UntapStep:                         spec.UntapStep,
 		UntapStepRestrictions:             spec.UntapStepRestrictions,
 		ForetellOnAnyTurn:                 spec.ForetellOnAnyTurn,

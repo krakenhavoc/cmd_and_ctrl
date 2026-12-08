@@ -26,20 +26,26 @@ func init() {
 		OracleID:     "d93fef14-c821-4a65-9e84-f268f777737f",
 		Name:         "Bind to Secrecy",
 		Completeness: effects.CompletenessFull,
-		Modes: effects.ChooseOne(
+		Modes: effects.ResolvingEveryMode(effects.ChooseOne(
 			effects.Mode("Counter target noncreature spell.",
 				effects.TargetSpell("target noncreature spell", effects.Noncreature())),
 			effects.Mode("Conjure a duplicate of target creature card in an opponent's graveyard into your hand. It perpetually gains prismatic.",
 				effects.TargetCardInGraveyard("target creature card in an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn()))),
-		),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			if ts := ctx.LegalTargets(); len(ts) > 0 {
-				switch t := ts[0]; {
-				case ctx.HasMode(0):
+		)),
+		// S10-10: every chosen mode, in printed order, each from its own
+		// target, then the spellbook clause once (Far Out can choose both).
+		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+			for _, oc := range effects.ChosenOccurrences(item) {
+				t, ok := effects.ModeTarget(ctx, oc[0])
+				if !ok {
+					continue
+				}
+				switch {
+				case oc[1] == 0:
 					if err := (effects.CounterTarget{StackID: t.ID}).Apply(ctx); err != nil {
 						return err
 					}
-				case ctx.HasMode(1) && t.Kind == game.TargetCard:
+				case oc[1] == 1 && t.Kind == game.TargetCard:
 					if _, err := effects.ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, t.ID); err != nil {
 						return err
 					}

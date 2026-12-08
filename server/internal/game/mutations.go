@@ -1470,7 +1470,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// any number instead" (Inscription of Ruin) reads the kicker the
 	// caster is announcing alongside the modes.
 	modeSpec := ModeSpecFor(CatalogKey(card))
-	modeMin, modeMax := g.modeBoundsLocked(modeSpec, ModeCountQuery{
+	modeQuery := ModeCountQuery{
 		Chooser:       playerID,
 		OracleID:      CatalogKey(card),
 		OptionalCosts: params.OptionalCosts,
@@ -1480,7 +1480,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// S82 #5465: a permission that lets the spell choose more modes
 		// (Your Wish Is My Command).
 		ExtraModes: grant.ExtraModesOrZero(),
-	})
+	}
+	modeMin, modeMax := g.modeBoundsLocked(modeSpec, modeQuery)
 	// #5771, CR 700.2e: "An opponent chooses one —". The caster's payload
 	// names no mode; the cast parks below, before anything is paid, until
 	// the opponent has chosen, and the answer rides params.opponentMode.
@@ -1497,7 +1498,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// Nothing to validate yet: the opponent's answer is checked
 		// against the same bounds when it is given (validateModePick),
 		// and again here on the re-run.
-	} else if err := validateModes(modeSpec, modeMin, modeMax, params.Modes); err != nil {
+	} else if err := g.validateModeChoiceLocked(modeSpec, modeQuery, params.Modes); err != nil {
 		slog.Warn("cast_spell rejected: bad mode choice",
 			"card_name", card.Name,
 			"oracle_id", card.OracleID,
@@ -5058,7 +5059,10 @@ func (g *Game) resolveTopOfStackLocked() error {
 	// illegal does nothing. Only a spliced spell can get here with its own
 	// text in that state; for every other spell this is always true.
 	ownText := len(item.Spliced) == 0 || !textTargetsAllIllegalLocked(g, item)
-	if ownText {
+	// S10-10: a spell resolving with more modes than its count, on
+	// bullets its OnResolve performs, runs that OnResolve once per mode
+	// in the walk below instead of once here (far_out.go).
+	if ownText && !modePassesFor(item, ModeSpecFor(CatalogKey(top))) {
 		g.fireEffectResolverLocked(item, CatalogKey(top), top.InstanceID)
 	}
 	// CR 608.2c / 700.2d: each chosen bullet's own body, in printed

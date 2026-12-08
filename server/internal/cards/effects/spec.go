@@ -1295,6 +1295,12 @@ type Spec struct {
 	// cannot carry out (game.SpecialActionGrantBuilt).
 	SpecialActionGrants []game.SpecialActionGrant
 
+	// ChooseOneOrMoreModes is Far Out's rule (S10-10, game/far_out.go):
+	// while this permanent is on the battlefield, its controller may
+	// choose one or more different modes for the spells and abilities they
+	// control, rather than the indicated number.
+	ChooseOneOrMoreModes bool
+
 	// Madness is the card's madness cost (CR 702.35), as printed:
 	//
 	//	Madness: "{R}",   // Fiery Temper

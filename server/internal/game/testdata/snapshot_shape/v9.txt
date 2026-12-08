@@ -64525,6 +64525,7 @@ pausedModeWalk.item.trigger.colorsAmongYours	number:int
 pausedModeWalk.item.uncopyable	bool
 pausedModeWalk.item.xValue	number:int
 pausedModeWalk.key	string
+pausedModeWalk.passes	bool
 pausedModeWalk.rest	array
 pausedModeWalk.rest[]	number:int
 pausedModeWalk.splices	array
@@ -75774,6 +75775,7 @@ pendingChoices[].mayPayX.inThisStep	bool
 pendingChoices[].mayPayX.label	string
 pendingChoices[].mayPayX.symbol	string
 pendingChoices[].midResolution	bool
+pendingChoices[].modeFarOut	bool
 pendingChoices[].modeMax	number:int
 pendingChoices[].modeMin	number:int
 pendingChoices[].modeNotChosen	number:int
@@ -75782,6 +75784,8 @@ pendingChoices[].modeOptionIndex[]	number:int
 pendingChoices[].modeOptionLabel	array
 pendingChoices[].modeOptionLabel[]	string
 pendingChoices[].modePickFor	custom(uuid.UUID)
+pendingChoices[].modePrintedMax	number:int
+pendingChoices[].modePrintedMin	number:int
 pendingChoices[].modeRepeatable	bool
 pendingChoices[].modeUsedIndex	array
 pendingChoices[].modeUsedIndex[]	number:int

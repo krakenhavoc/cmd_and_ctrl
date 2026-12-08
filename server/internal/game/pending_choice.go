@@ -697,6 +697,14 @@ type PendingChoice struct {
 	ModeMin, ModeMax int
 	ModeRepeatable   bool
 
+	// ModeFarOut marks a prompt Far Out widened (S10-10, far_out.go):
+	// ModeMin / ModeMax are the widened bounds, and ModePrintedMin /
+	// ModePrintedMax the count without it. A choice is legal as printed
+	// (repeats allowed where ModeRepeatable says so) or as one or more
+	// different modes.
+	ModeFarOut                     bool
+	ModePrintedMin, ModePrintedMax int
+
 	// ModeUsedIndex / ModeUsedLabel are the options the ability has
 	// ALREADY chosen under its "that hasn't been chosen" restriction
 	// (ADR 0097), in printed order — not on offer, and never a legal
