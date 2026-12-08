@@ -1,0 +1,2836 @@
+{
+ "issue": 6479,
+ "sprint": "S82 — Card coverage: sets outside Standard, newest first",
+ "made": "2026-12-08",
+ "source": "s82/gap10_leftovers.json (129 cards unregistered on origin/develop after roll-up 99, #6515), re-checked against origin/develop dfbb09545 (no oracle ID registered in any non-test file); clauses from the bodies of roll-ups 92-99 (#6507-#6515); oracle text from all-cards.json.gz on work/s82-cards.",
+ "counts": {
+  "leftovers": 129,
+  "in_flight_ready": 30,
+  "planned": 99,
+  "after_a_seam": 73,
+  "excluded": 7,
+  "excluded_by": {
+   "Q19": 2,
+   "Q18": 1,
+   "Q15": 3,
+   "Q14": 1
+  },
+  "needs_owner": 16,
+  "needs_owner_by": {
+   "Q27": 14,
+   "Q28": 2
+  },
+  "data_pending": 1,
+  "ready_now": 2,
+  "seams": 21,
+  "batches": 25
+ },
+ "seams": [
+  {
+   "id": "S10-01",
+   "title": "Characteristics and copies that outlast a zone change: a card's own conditional characteristics, deck-choice costs and abilities, and copy effects that last in every zone",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 6,
+   "batches": [
+    "j002"
+   ],
+   "joins_if_answered": [
+    "The Faction Dragon",
+    "Your Favorite Missing Character"
+   ],
+   "plan": "A characteristic overlay stored on the Card (not a battlefield static) and read in every zone, on the shape `game/perpetual.go` already uses for perpetual changes (S7-04): a conditional name, base P/T and keywords keyed to the card's intensity (Awestruck Cygnet; `perpetual.go`, the intensity record from S7-14), a type added to your artifacts and enchantments everywhere (Valko; its Rulebreaker deck rule is `deck/rulebreaker.go`), a mana-cost increase and abilities switched on by the deck-list choice stored by S9-07 (`cards/effects/deck_choices.go`; Built Bear), and a copy effect that survives zone changes instead of falling back to `Card.PrintedSelf` (CR 400.7): Banned Eldraine Card (a pay-one-of-N additional cost naming the copied card, then a rest-of-game copy in all zones), Enolc (a copy of your other commander, name kept, read by the deck checker; its cast clause rides S9-11's `cast_as.go`) and Kallist Rhoka (a copy effect made while it is a spell that carries to the permanent, plus a simultaneous two-way exchange of copiable values; `game/copy.go`, `duration_copy.go`). Snapshot: an additive overlay field on Card. Probably an ADR (run the `docs/decisions/README.md` sweep). The Faction Dragon (Q27) and Your Favorite Missing Character (Q28) join this seam if their answers say build."
+  },
+  {
+   "id": "S10-02",
+   "title": "Type and subtype equivalence",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j003"
+   ],
+   "joins_if_answered": [],
+   "plan": "An as-though equivalence between two types read by every type check: Food and Junk tokens for Bin Chicken (optional per use: sacrifice choices, counts, the tokens' own abilities), and two creature types chosen as the game begins for The Convincing General (\"among your creatures and creature cards everywhere\", so it is read off the battlefield too, and its commander-only choice sits beside S8-14's `commander_variants.go`). One predicate (`HasSubtype` and the type-line readers in `game/characteristic.go`) consulting a per-player equivalence table, snapshot additive. No partial version: a check that misses one reader ships it weaker than printed."
+  },
+  {
+   "id": "S10-03",
+   "title": "Commanders III: a commander swap, a token commander, secret commanders, granted disguise from the command zone, a companion cast from outside the game",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 4,
+   "batches": [
+    "j004"
+   ],
+   "joins_if_answered": [
+    "Barce, Friend Finder",
+    "The Good Gamers"
+   ],
+   "plan": "On `game/commander_followups.go`, `commander_tax_reset.go`, `companion.go` and `deck/companion*.go`: making a card a commander mid-game and ending another's status (The Tale of Jimothy's token commander; its Jimothy token is an S9-01 text-defined row, now on develop), per-viewer redaction of the command zone with lobby and pregame not naming commanders and a reveal on first cast (Command From the Shadows; lobby, protocol and client), a static-granted face-down cast from the command zone with tax whose turn-face-up cost comes from the grant, not the catalog row (Disguise Agent; ADR 0118's `GrantedAlternativeCost` refuses `Offer.FaceDown`, ADR 0082 decision 4 reads `FaceDownCast.FaceUpCost` off the row), and a companion cast directly from outside the game without the {3} (The Companion of the Wilds; its deck check by printing set is `deck/deck_by_printing.go`). Wire: additive command-zone view fields. Probably an ADR. Barce (Q27) and The Good Gamers (Q28) join if answered build."
+  },
+  {
+   "id": "S10-04",
+   "title": "Activating abilities of another player's objects",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j005"
+   ],
+   "joins_if_answered": [],
+   "plan": "An activation permission \"as though you controlled it\" for a permanent or command-zone object you do not control: the engine permission beside `game/any_player_activation.go` (which covers only abilities that say any player may activate them), per-viewer ability rows stamped on another seat's object the way S9-02 stamps a plane's rows for its controller, the legal-move enumerator walk, and the client's activate affordance on an object you do not control. First Officer (Rank) activates another player's rank ability once (Q23 reading); The Fearsome Flock activates opponents' artifacts' abilities, and also needs split second on an activated ability (`game/split_second.go` keys on spells today)."
+  },
+  {
+   "id": "S10-05",
+   "title": "Several emblems from one card, and a planeswalk outside Planechase",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j006"
+   ],
+   "joins_if_answered": [],
+   "plan": "A per-emblem key so one card can file several different emblems (`game/emblem.go`, `cards/effects/emblem.go`; `CreateEmblemForEffect` keys on the source's catalog key): Davriel, Soul Broker (seven of the sixteen Q16 offers and conditions in `s82/data/q16_digital_definitions.json` are emblems, one granting \"+2: Draw a card\" to Davriel planeswalkers only) and Seek Bolas's Counsel (two different emblem modes). Seek Bolas's Counsel also planeswalks to Pools of Becoming outside a Planechase game as its Q23 reading says (face up in the command zone, no planar deck, no planar die); Pools of Becoming is now a catalog card (`cards/effects/cards/p/pools_of_becoming.go`), and the planar zone is `game/planechase_slice6.go` / `planechase_sources.go`."
+  },
+  {
+   "id": "S10-06",
+   "title": "One-offs: planes",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 6,
+   "batches": [
+    "j007"
+   ],
+   "joins_if_answered": [
+    "Circus of the Sun",
+    "Event Horizon"
+   ],
+   "plan": "Each plane's own piece on the planar zone of S9-02 (on develop: plane activations stamped per seat, `L.planeAbility`): plane mana abilities, walking the planar zone in `game.supportedManaAbilityZones`, the auto-tapper and the view's mana rows (The Food Court); a static on `EventManaPoolEmptied` (`game/mana.go`) that turns lost mana into life loss, and \"drain target player's mana\" (Jace's Zendikar); a crime gate applied at announcement only, not at resolution (`game/crime.go`), and an exile that lasts until the game leaves the plane (Jace's Thuuuuunder Junction); a library card that is an artifact with an ability activated from the top of the library (Stroopwafel Cafe); a gate at every tap site (costs, convoke, crew, mana abilities, autotap) plus a planar walk in the convoke cost (Ood Sphere; `convoke_grant.go`); a duration-limited flash grant to the cards in a hand and the \"magic trick\" event, with the Hat token as an S9-01 text-defined row (Preston's Stage, Q23 reading). Event Horizon and Circus of the Sun (Q27) join if answered build."
+  },
+  {
+   "id": "S10-07",
+   "title": "Coins and dice IV: a pausable coin flip, rolls inside replacements, the roll's cause",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 4,
+   "batches": [
+    "j008"
+   ],
+   "joins_if_answered": [
+    "Pippa, Duchess of Dice",
+    "Saga of Krark Losing His Thumb"
+   ],
+   "plan": "On S8-04's modify window (`game/dice_roll.go`) and the coin doors (`coin_flip_keyed.go`, `coin_flip_rules.go`, `effect_api_random.go`): route uncalled flips (`FlipCoinsForEffect`, about 80 callers) through a door that can park, so a reflip window (Goblin Bookie) and a flip-to-d20 replacement (Pokey, both directions, \"counts as\" the other) can ask; a damage replacement that pauses for the dice door (Goblin Bowling Team); and a roll event naming the spell, ability or Attraction visit that caused it, copied from last known information after it has left the stack (Goblin Blastronauts). Keyed stream as ADR 0054. Saga of Krark Losing His Thumb and Pippa (Q27) join if answered build."
+  },
+  {
+   "id": "S10-08",
+   "title": "Putting a card onto the battlefield in combat from the hand: super haste and blocking ninjutsu",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 3,
+   "batches": [
+    "j009"
+   ],
+   "joins_if_answered": [],
+   "plan": "A declare-attackers special action from the hand (super haste: tapped and attacking, then a deferred mana payment window during your next turn with a loss at that turn's end step if unpaid) for Rocket-Powered Turbo Slug and Need for Speed (which grants it at speed 4); and the mirror of ninjutsu for blockers (Reverse Ninja's Ustujnin: return a blocking creature, put this card onto the battlefield blocking the same creature). Files: `game/ninjutsu.go`, `special_action.go`, the combat declaration; a new wire action, a legal move and a client button each (labels through `L.<key>`)."
+  },
+  {
+   "id": "S10-09",
+   "title": "Random targets II: a chosen number of random targets, dependent random targets and a random opponent",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j010"
+   ],
+   "joins_if_answered": [],
+   "plan": "On `game/random_target_announce.go` (one random target per printed clause today): a player-chosen count of random targets announced with the activation and priced per target in coloured mana, with its wire field and client control (Goblin Polka Band); and a target walk that rolls a card type and a random opponent before drawing a second random target that depends on the first (Power Struggle, Q23 reading: \"the same type\" is the type rolled for the first target)."
+  },
+  {
+   "id": "S10-10",
+   "title": "Choose-one spells that perform several modes",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j011"
+   ],
+   "joins_if_answered": [],
+   "plan": "Run a modal spell's resolution once per chosen mode, each pass seeing only its mode and its own target group and parked behind that pass's prompts the way `game/mode_walk.go` walks `ModeDoing` bullets, or move every choose-one catalog card's bullets to per-bullet `ModeDoing` effects (108 catalog cards resolve through one `OnResolve` reading `ctx.HasMode`). Then Far Out's mode-count rule (built and reverted once) and Your Wish Is My Command's extra mode (on `feat/s82-seam6-h-your-wish-is-my-command`) can switch on without a choose-one spell silently dropping a mode. Bot enumerator and the client mode picker take the new count."
+  },
+  {
+   "id": "S10-11",
+   "title": "Token data from Scryfall: the tokens a card can make and a token's own Oracle text",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 3,
+   "batches": [
+    "j012"
+   ],
+   "joins_if_answered": [],
+   "plan": "Data, then small readers. Extend `game/oracle_facts.go` (`OracleFacts.MakesToken` today) with the token rows a card can create, from Scryfall's `all_parts` matched to C2 token templates (`cards/effects/tokens_table.go`, `token_catalog.go`): The Waffle Restaurant's \"cards that can create Food tokens\" deck rule (its land-commander half is on develop, `CatalogLandCommander`, Q24 a) and The Traveling Postman's \"a token of the type of your choice that card can create\" over random catalog picks (`game/random_catalog_card.go`). Give a token row its printed token's Oracle text facts (the token printing the Q25 work now records for art), so capital offense can count a token's capital letters (`OracleFacts.CapitalLetters` exists for cards). The lead regenerates the facts with the Scryfall refresh; snapshot untouched."
+  },
+  {
+   "id": "S10-12",
+   "title": "Cards underneath a permanent",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j013"
+   ],
+   "joins_if_answered": [],
+   "plan": "A new object relation: cards held underneath a permanent, carried by every zone move, the snapshot (additive) and the client (shown on the permanent). Mountain Mover puts a Mountain card from outside the game underneath it and puts them all onto the battlefield when it leaves; Weaponized Scrap's upgrade covers another artifact, which every rule then ignores, and takes it along wherever it goes. Not linked exile: the cards are in no zone. An ADR (run the sweep)."
+  },
+  {
+   "id": "S10-13",
+   "title": "Counters II: a counter that is two kinds at once, and counters read as another kind",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j014"
+   ],
+   "joins_if_answered": [
+    "Wrath of Sod"
+   ],
+   "plan": "Counters are a map of one kind to a count; Oozeavite's keyword counters that are also +1/+1 counters need a counter carrying a second kind (counters, snapshot and wire, a schema bump if not additive), plus moving a counter as a damage replacement. Takesies // Backsies needs a turn-long reading of every counter as -1/-1 by every reader (P/T, the CR 704.5q cancel, +1/+1 checks, loyalty, defense). Files: `game/counters*.go`, the layer pass. Wrath of Sod (Q27) joins if answered build. Likely an ADR."
+  },
+  {
+   "id": "S10-14",
+   "title": "Lending abilities: borrowed statics and keywords, keyword-ability marks, grantable ingest and devoid",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 6,
+   "batches": [
+    "j015"
+   ],
+   "joins_if_answered": [
+    "The Kami Knight"
+   ],
+   "plan": "Extend the borrow seam (`game/borrowed_abilities.go`, `cards/effects/borrowed_abilities.go`, ADR 0155; activated and triggered rows only today) to statics and keywords in layer 6: Do-It-Yourself Seraph (the text boxes of cards exiled with it), Polis the Planeshifter (all abilities of a randomly chosen plane, and \"do its chaos ensues effect\"), Huge Truck (a permanent grant of the backup abilities a backup trigger shares; today they live inside `effects.BackupAlso`'s closure, so the trigger must publish them). Mark catalog rows that are keyword abilities so they can be lent (Brigid's thoughtweft; only a few `TriggeredAbility.Keyword` rows are marked) and listed (Some Disassembly Required, which also needs a prompt dividing a set of abilities among targets). Convert the ingest cards to a grantable keyword as flanking was in #5784, and let a granted devoid make a creature colourless from the grant's timestamp (Oddric, Q23 reading). The Kami Knight (Q27) joins if answered build."
+  },
+  {
+   "id": "S10-15",
+   "title": "One-offs: costs and announcements",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 6,
+   "batches": [
+    "j016"
+   ],
+   "joins_if_answered": [],
+   "plan": "Each card's own cost piece on the cast and activation path, with its wire field and client picker: loyalty spent as mana of any colour (Ashiok, Genderfear: a payment source on `cast_spell`, the auto-tapper and preview); the {D} land-drop symbol in a mana cost and in \"you may pay {D}\" (Boulder Jockey: cost parser, payment from `land_drops.go`, client mana symbol); Cleaver Blow's multicleave, whose bracket combinations each need their own target clause (TargetSpecUnderOptionalCosts takes the first paid cost's clause); an additional cost paid from the outside-the-game pools with a same-artist, different-names set rule (Greatest Show in the Multiverse; ADR 0191/0198, `cast_outside.go`); three announced variables, two fixing target counts (The Ultimate Nightmare of Wizards of the Coast Customer Service); and mana tagged by whether its activation made you lose life, with a source restriction on a granted graveyard-cast permission honoured by the pool solver and auto-tapper (Yawgmoth's Day Planner)."
+  },
+  {
+   "id": "S10-16",
+   "title": "One-offs: casting",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 4,
+   "batches": [
+    "j017"
+   ],
+   "joins_if_answered": [
+    "Standard Procedure",
+    "Niv-Mizzet's Diary"
+   ],
+   "plan": "A cast permission that fixes the spell's target (Ring Out: its library trigger exists in `trigger_zones.go`; `CastPermission` carries no target and the client's target picker must honour it); casting from another player's outside-the-game container, shown to one viewer (Command the Chaff: the foreign-pile branch the hand has, #5457, in `cast_outside.go`); a granted Adventure face on any creature card in hand (Starting Town NPC: a granted-face model beside the printed faces, ADR 0034, with client work); and a random catalog card cast with every choice made at random, plus mana counters spendable as any colour during your turn and a commander-conditional starting hand size (The Snapstone Wielder; `random_catalog_card.go`, `player_counters.go`). Standard Procedure and Niv-Mizzet's Diary (Q27) join if answered build."
+  },
+  {
+   "id": "S10-17",
+   "title": "One-offs: library and search",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 2,
+   "batches": [
+    "j018"
+   ],
+   "joins_if_answered": [],
+   "plan": "An all-card-names flag read by every name comparison, including the many readers that compare `Card.Name` directly, and a search that may admit the card outside its criteria (Omnipresent Impostor; `game/legend_rule.go` and `CardNameMatches` today); an activation routed through the open search prompt with a \"shuffle a permanent into its owner's library\" cost (Panglacial Shinobi's library ninjutsu; `search_cast.go` carries casts only)."
+  },
+  {
+   "id": "S10-18",
+   "title": "One-offs: triggers and replacements",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 3,
+   "batches": [
+    "j019"
+   ],
+   "joins_if_answered": [
+    "Trigger Happy",
+    "The No Mana Bard"
+   ],
+   "plan": "A choice inside a mana ability that may run mid-payment (CR 605.3a) and an untap-outside-the-untap-step event (Ham Sandwich); a trigger harvest that waits on the controller's choice of Fish to tap before fixing the doubling count (The Fish Brewer; `game/trigger_doubling.go`); an until-end-of-turn draw replacement granted by a resolving ability on a text-defined token (The Value Knight's Syr Acha; S9-01 on develop, the `ModDrawsGoToController`-style record). The No Mana Bard and Trigger Happy (Q27) join if answered build."
+  },
+  {
+   "id": "S10-19",
+   "title": "One-offs: combat",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 3,
+   "batches": [
+    "j020"
+   ],
+   "joins_if_answered": [],
+   "plan": "Combat damage divided freely among the defending player and any of their creatures, with an answer field for an attacked planeswalker or battle and the client's damage row (Butcher Orgg); an undeclare-attacker action and a parity checkpoint with CR 508.1d requirement maximisation, read from a command-zone conspiracy (Rule with an Even Hand; `attack_not_alone.go`); and a group of creatures blocked together whose targeting spreads to all of them (Log Flume: a target-set rewrite at announcement on every cast and activation path, and a block requirement over a group)."
+  },
+  {
+   "id": "S10-20",
+   "title": "One-offs: players",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 5,
+   "batches": [
+    "j021"
+   ],
+   "joins_if_answered": [
+    "The Zonian Brawler"
+   ],
+   "plan": "Psychic damage as a per-player tally with a state-based loss at 20, shown on the table, and \"spells that would counter a spell\" classified before they resolve (The Countering Runner; its Ready to run variant is `deck/commander_variants.go`); a player's displayed name changed until end of turn and read by \"whose name begins with\" (Stet); a per-player favourites list with a nonland card-name typeahead (The Keeper of Favorite Cards; S8-35's typeahead); the first turn handed to another seat after the opening-hand prompts (Impatient Iguana; ADR 0133 decision 3, `starting_player_conspiracy.go`, `opening_hand_reveal.go`); and an ability noted by identity off a creature spell and later granted to a token, plus \"white-bordered\" as a fact of tokens (The Whiteboarder). The Zonian Brawler (Q27) joins if answered build."
+  },
+  {
+   "id": "S10-21",
+   "title": "One-offs: faces and face-down cards",
+   "depends_on": [],
+   "owner_question": null,
+   "cards": 4,
+   "batches": [
+    "j022"
+   ],
+   "joins_if_answered": [],
+   "plan": "Another exiled card made a permanent's back face (Werewhat; ADR 0034 faces are the printing's own); a face-down body that is a noncreature Food artifact with an ability and can't be turned face up (You're Toast!; every face-down body is a 2/2 creature in `FaceDownKind` and the view's listing); a choice remembered across a battle's transform into a Saga, with \"Manifest your hand\" on `ManifestFromHandsKeyedForEffect` (The Battle of Dragon Brothers // Fate Reforged; its Legends Elder Dragon token copy is on S8-03, now on develop); and casting a face-down permanent from the battlefield as a spell for its spellmorph cost (Spellmorph Raise Dead). New Magic Game Plus (Q27) would be its own restart.go variant if answered build."
+  }
+ ],
+ "batches": [
+  {
+   "id": "j001",
+   "seam": null,
+   "title": "ready now: every piece is on develop or checked in on work/s82-cards",
+   "after": [],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "92350bb2-0ea2-43cf-bb74-08f2f8e28c13",
+     "name": "Maelstrom Archangel Avatar"
+    },
+    {
+     "oracle_id": "39979a38-49c2-4cb7-bb31-9c31a8ca1ed1",
+     "name": "Remnants of Beleren"
+    }
+   ]
+  },
+  {
+   "id": "j002",
+   "seam": "S10-01",
+   "title": "Characteristics and copies that outlast a zone change: a card's own conditional characteristics, deck-choice costs and abilities, and copy effects that last in every zone",
+   "after": [
+    "S10-01"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "8562a27c-f858-460c-a57e-2a45edb668b3",
+     "name": "Awestruck Cygnet"
+    },
+    {
+     "oracle_id": "d1dbf5f2-4925-45df-a822-fdb1afd841d3",
+     "name": "Valko Indorian, Researcher"
+    },
+    {
+     "oracle_id": "9a422c31-817d-4a86-b54b-720de3a4c50d",
+     "name": "Built Bear"
+    },
+    {
+     "oracle_id": "196becd7-6872-4955-8fce-75bf879e7585",
+     "name": "Banned Eldraine Card"
+    },
+    {
+     "oracle_id": "d4b9e533-a46a-4d07-acf0-b018153e2d12",
+     "name": "Enolc, Perfect Clone"
+    },
+    {
+     "oracle_id": "ff7f4b1c-792f-483d-881c-eabc2cba9408",
+     "name": "Kallist Rhoka"
+    }
+   ]
+  },
+  {
+   "id": "j003",
+   "seam": "S10-02",
+   "title": "Type and subtype equivalence",
+   "after": [
+    "S10-02"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "1aaff371-bf7b-4abb-bdf6-3799f57a06a6",
+     "name": "Bin Chicken"
+    },
+    {
+     "oracle_id": "5dd4e011-c5e7-488f-a592-d72dfe00a493",
+     "name": "The Convincing General"
+    }
+   ]
+  },
+  {
+   "id": "j004",
+   "seam": "S10-03",
+   "title": "Commanders III: a commander swap, a token commander, secret commanders, granted disguise from the command zone, a companion cast from outside the game",
+   "after": [
+    "S10-03"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "80811b65-6476-49d0-8aea-37c4af3de537",
+     "name": "The Tale of Jimothy"
+    },
+    {
+     "oracle_id": "2874b19b-8b22-48a2-a410-f7a29f8f738b",
+     "name": "Command From the Shadows"
+    },
+    {
+     "oracle_id": "56ea497a-8b8e-49b3-af3e-ac4c99a9e7c1",
+     "name": "Disguise Agent"
+    },
+    {
+     "oracle_id": "83e89b97-c83f-4db8-8940-d8b533fe2391",
+     "name": "The Companion of the Wilds"
+    }
+   ]
+  },
+  {
+   "id": "j005",
+   "seam": "S10-04",
+   "title": "Activating abilities of another player's objects",
+   "after": [
+    "S10-04"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "6291b9e4-333a-42f5-8d0f-af77f67b8a42",
+     "name": "First Officer (Rank)"
+    },
+    {
+     "oracle_id": "de5b1984-205f-481b-9c42-d72d69e65308",
+     "name": "The Fearsome Flock"
+    }
+   ]
+  },
+  {
+   "id": "j006",
+   "seam": "S10-05",
+   "title": "Several emblems from one card, and a planeswalk outside Planechase",
+   "after": [
+    "S10-05"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "22b5721d-c187-4e0f-b752-52c2a26f3505",
+     "name": "Davriel, Soul Broker"
+    },
+    {
+     "oracle_id": "022667d0-60f2-4e37-bc50-53198fc933ab",
+     "name": "Seek Bolas's Counsel"
+    }
+   ]
+  },
+  {
+   "id": "j007",
+   "seam": "S10-06",
+   "title": "One-offs: planes",
+   "after": [
+    "S10-06"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "5c28d927-7c8b-4a31-8767-ce053159dfdc",
+     "name": "The Food Court"
+    },
+    {
+     "oracle_id": "da13491e-a6f6-49ec-bcc6-30d70f6c0224",
+     "name": "Jace's Zendikar"
+    },
+    {
+     "oracle_id": "696d5111-6549-4155-a79a-5d72a70f1174",
+     "name": "Jace's Thuuuuunder Junction"
+    },
+    {
+     "oracle_id": "152e7c62-e18b-40a8-b224-9e45732e029b",
+     "name": "Stroopwafel Cafe"
+    },
+    {
+     "oracle_id": "8bf638e5-8325-48ca-9039-37a19761ef56",
+     "name": "Ood Sphere"
+    },
+    {
+     "oracle_id": "804c913e-7dcd-4e83-a8d2-47b26e796c2e",
+     "name": "Preston's Stage"
+    }
+   ]
+  },
+  {
+   "id": "j008",
+   "seam": "S10-07",
+   "title": "Coins and dice IV: a pausable coin flip, rolls inside replacements, the roll's cause",
+   "after": [
+    "S10-07"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "5160e929-48ea-4620-be54-20ea7b6fc964",
+     "name": "Goblin Bookie"
+    },
+    {
+     "oracle_id": "146fe477-129f-42af-825d-6e524089fd5a",
+     "name": "Pokey, the Scallywagg"
+    },
+    {
+     "oracle_id": "29d6b745-97be-4f38-88f7-9408302aae74",
+     "name": "Goblin Bowling Team"
+    },
+    {
+     "oracle_id": "d6581fa6-d2a2-4a19-8a7a-1de7e236e3bf",
+     "name": "Goblin Blastronauts"
+    }
+   ]
+  },
+  {
+   "id": "j009",
+   "seam": "S10-08",
+   "title": "Putting a card onto the battlefield in combat from the hand: super haste and blocking ninjutsu",
+   "after": [
+    "S10-08"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "8b7368a1-ac21-4bf4-a598-8f20c4ca5cb0",
+     "name": "Rocket-Powered Turbo Slug"
+    },
+    {
+     "oracle_id": "0979b529-7427-4d5e-9bc7-6909ad4e8853",
+     "name": "Need for Speed (Not the Odyssey One)"
+    },
+    {
+     "oracle_id": "ef59c3c6-4e99-4d84-9a94-878cc02326b9",
+     "name": "Reverse Ninja"
+    }
+   ]
+  },
+  {
+   "id": "j010",
+   "seam": "S10-09",
+   "title": "Random targets II: a chosen number of random targets, dependent random targets and a random opponent",
+   "after": [
+    "S10-09"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "ca1bc31a-2cb1-4630-8513-a68816938c8a",
+     "name": "Goblin Polka Band"
+    },
+    {
+     "oracle_id": "159789a3-cef3-4260-9ea4-65856df5c523",
+     "name": "Power Struggle"
+    }
+   ]
+  },
+  {
+   "id": "j011",
+   "seam": "S10-10",
+   "title": "Choose-one spells that perform several modes",
+   "after": [
+    "S10-10"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "562b4a2f-6bf4-4ed1-8391-e6a6c1bfa21e",
+     "name": "Far Out"
+    },
+    {
+     "oracle_id": "47a6a5e9-61a2-45a8-b2b9-90d12d16658d",
+     "name": "Your Wish Is My Command"
+    }
+   ]
+  },
+  {
+   "id": "j012",
+   "seam": "S10-11",
+   "title": "Token data from Scryfall: the tokens a card can make and a token's own Oracle text",
+   "after": [
+    "S10-11"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "a9b72adf-61a4-41ea-85b3-b92f243ca545",
+     "name": "The Waffle Restaurant"
+    },
+    {
+     "oracle_id": "56df525a-f93c-40f7-b915-327b7d3dfca2",
+     "name": "The Traveling Postman"
+    },
+    {
+     "oracle_id": "4eec3b12-7177-45cd-af3f-6bdca657d274",
+     "name": "capital offense"
+    }
+   ]
+  },
+  {
+   "id": "j013",
+   "seam": "S10-12",
+   "title": "Cards underneath a permanent",
+   "after": [
+    "S10-12"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "5801dc62-dfc7-47bb-b824-7ca33021869e",
+     "name": "Mountain Mover"
+    },
+    {
+     "oracle_id": "0f79d896-6e17-41d7-8078-0627f7e1b71b",
+     "name": "Weaponized Scrap"
+    }
+   ]
+  },
+  {
+   "id": "j014",
+   "seam": "S10-13",
+   "title": "Counters II: a counter that is two kinds at once, and counters read as another kind",
+   "after": [
+    "S10-13"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "165d3bf9-6cdc-4866-895b-60306accaeef",
+     "name": "Oozeavite"
+    },
+    {
+     "oracle_id": "248dce5e-a217-4dde-90b1-c68e4ed09ba7",
+     "name": "Takesies // Backsies"
+    }
+   ]
+  },
+  {
+   "id": "j015",
+   "seam": "S10-14",
+   "title": "Lending abilities: borrowed statics and keywords, keyword-ability marks, grantable ingest and devoid",
+   "after": [
+    "S10-14"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "d69a899e-a77b-40eb-a9e0-2d9c5056122d",
+     "name": "Do-It-Yourself Seraph"
+    },
+    {
+     "oracle_id": "0392f4ee-0614-4330-96ba-36d310c818e4",
+     "name": "Polis the Planeshifter"
+    },
+    {
+     "oracle_id": "1fc6eb23-45ab-42fd-820e-b5dd5dbaef80",
+     "name": "Huge Truck"
+    },
+    {
+     "oracle_id": "f4bf3077-b06b-4cb8-8ff4-3adf4f9da8e9",
+     "name": "Brigid, Who's Seen Some Stuff"
+    },
+    {
+     "oracle_id": "26eb864c-da34-4896-9e67-32efe441d28d",
+     "name": "Some Disassembly Required"
+    },
+    {
+     "oracle_id": "99db3404-1b0e-4d31-8781-b12b01ee68f6",
+     "name": "Oddric, Lunar Marquis"
+    }
+   ]
+  },
+  {
+   "id": "j016",
+   "seam": "S10-15",
+   "title": "One-offs: costs and announcements",
+   "after": [
+    "S10-15"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "addc7c0e-7c68-4189-9335-9f69e6ce36e5",
+     "name": "Ashiok, Genderfear"
+    },
+    {
+     "oracle_id": "e8b11347-69ea-4703-9625-c998b45a198a",
+     "name": "Boulder Jockey"
+    },
+    {
+     "oracle_id": "fd92bb50-de99-4f07-ad61-defc4b68515c",
+     "name": "Cleaver Blow"
+    },
+    {
+     "oracle_id": "9f020b18-83dd-4e95-a0a3-4e4f5d0dc6d0",
+     "name": "Greatest Show in the Multiverse"
+    },
+    {
+     "oracle_id": "9adc9df1-bab0-4458-9453-7028f23693b8",
+     "name": "The Ultimate Nightmare of Wizards of the Coast® Customer Service"
+    },
+    {
+     "oracle_id": "22f5e27d-dc22-4acc-9189-c00d912c49e8",
+     "name": "Yawgmoth's Day Planner"
+    }
+   ]
+  },
+  {
+   "id": "j017",
+   "seam": "S10-16",
+   "title": "One-offs: casting",
+   "after": [
+    "S10-16"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "b23dc03a-6493-4f9f-b96a-60eeb12902f7",
+     "name": "Ring Out"
+    },
+    {
+     "oracle_id": "c1b8145a-7c54-49fb-b1be-9c745a581e56",
+     "name": "Command the Chaff"
+    },
+    {
+     "oracle_id": "88309ff4-a49f-4a16-b3ac-4fc1710e5223",
+     "name": "Starting Town NPC"
+    },
+    {
+     "oracle_id": "405df512-6739-4ad7-a3e4-43196545ce43",
+     "name": "The Snapstone Wielder"
+    }
+   ]
+  },
+  {
+   "id": "j018",
+   "seam": "S10-17",
+   "title": "One-offs: library and search",
+   "after": [
+    "S10-17"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "fef7369d-ebd6-4616-8a37-1f57b12bf2c8",
+     "name": "Omnipresent Impostor"
+    },
+    {
+     "oracle_id": "0b60ea9f-a9d5-45cd-ac10-dfc443944ffe",
+     "name": "Panglacial Shinobi"
+    }
+   ]
+  },
+  {
+   "id": "j019",
+   "seam": "S10-18",
+   "title": "One-offs: triggers and replacements",
+   "after": [
+    "S10-18"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "b4663692-439d-4eb8-9992-9816fd8c03e3",
+     "name": "Ham Sandwich"
+    },
+    {
+     "oracle_id": "5e5264df-4dd5-4068-b828-0b33ec4d4636",
+     "name": "The Fish Brewer"
+    },
+    {
+     "oracle_id": "30e1cddd-686a-437d-96ac-1bcb8f22f74c",
+     "name": "The Value Knight"
+    }
+   ]
+  },
+  {
+   "id": "j020",
+   "seam": "S10-19",
+   "title": "One-offs: combat",
+   "after": [
+    "S10-19"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "6656d47a-9490-46ee-a6ed-7cbcab7539c8",
+     "name": "Butcher Orgg"
+    },
+    {
+     "oracle_id": "23a31434-6923-47bb-9d6e-ae774573116e",
+     "name": "Rule with an Even Hand"
+    },
+    {
+     "oracle_id": "24981a69-c5a2-4e79-877c-eccc179efa03",
+     "name": "Log Flume"
+    }
+   ]
+  },
+  {
+   "id": "j021",
+   "seam": "S10-20",
+   "title": "One-offs: players",
+   "after": [
+    "S10-20"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "9761c2bc-1e18-4fe4-8ccc-7b2df9ae7046",
+     "name": "The Countering Runner"
+    },
+    {
+     "oracle_id": "aff9237a-b6fb-4f78-84bf-b6fa10e8a1ac",
+     "name": "Stet, Draconic Proofreader"
+    },
+    {
+     "oracle_id": "f58ed542-11cb-421a-a635-ab37cc19dc66",
+     "name": "The Keeper of Favorite Cards"
+    },
+    {
+     "oracle_id": "13de3a23-b78c-4298-a10b-4da0cc07f046",
+     "name": "Impatient Iguana"
+    },
+    {
+     "oracle_id": "ad0f1851-695e-44b0-ad91-9ed6489713f6",
+     "name": "The Whiteboarder"
+    }
+   ]
+  },
+  {
+   "id": "j022",
+   "seam": "S10-21",
+   "title": "One-offs: faces and face-down cards",
+   "after": [
+    "S10-21"
+   ],
+   "needs_owner": false,
+   "owner_questions": [],
+   "cards": [
+    {
+     "oracle_id": "660ac55e-023e-4153-bfc1-42995cb9cd77",
+     "name": "Werewhat"
+    },
+    {
+     "oracle_id": "c650d0ae-d63e-4647-89cb-360d853e9985",
+     "name": "You're Toast!"
+    },
+    {
+     "oracle_id": "8d75c41f-8318-4944-ac20-b12904c7883f",
+     "name": "The Battle of Dragon Brothers // Fate Reforged"
+    },
+    {
+     "oracle_id": "d8f5c632-48d2-416a-9bdd-59f9b8bcd212",
+     "name": "Spellmorph Raise Dead"
+    }
+   ]
+  },
+  {
+   "id": "j023",
+   "seam": null,
+   "title": "Q27: readings for Un text II (7 cards)",
+   "after": [
+    "S10-06",
+    "S10-07",
+    "S10-13",
+    "S10-16",
+    "S10-18"
+   ],
+   "needs_owner": true,
+   "owner_questions": [
+    "Q27"
+   ],
+   "cards": [
+    {
+     "oracle_id": "fb061505-a3d6-45a4-a9ba-2adb1883c77d",
+     "name": "Circus of the Sun"
+    },
+    {
+     "oracle_id": "10d52b6f-8845-4d79-a2db-11456915a177",
+     "name": "Pippa, Duchess of Dice"
+    },
+    {
+     "oracle_id": "f4226b45-88c5-429f-bec1-6fbee6ef7c55",
+     "name": "Saga of Krark Losing His Thumb"
+    },
+    {
+     "oracle_id": "6190985c-7ec4-4313-8da5-5e46bfd7f3f7",
+     "name": "Trigger Happy"
+    },
+    {
+     "oracle_id": "69909846-94f9-4b2c-918f-274ba2aa4279",
+     "name": "Wrath of Sod"
+    },
+    {
+     "oracle_id": "369d7e9c-ad11-4d06-a4a8-cdc65fe62141",
+     "name": "The No Mana Bard"
+    },
+    {
+     "oracle_id": "1d22a744-ce18-4612-8de7-1d914d9ba679",
+     "name": "Standard Procedure"
+    }
+   ]
+  },
+  {
+   "id": "j024",
+   "seam": null,
+   "title": "Q27: readings for Un text II (7 cards)",
+   "after": [
+    "S10-01",
+    "S10-03",
+    "S10-06",
+    "S10-14",
+    "S10-16",
+    "S10-20"
+   ],
+   "needs_owner": true,
+   "owner_questions": [
+    "Q27"
+   ],
+   "cards": [
+    {
+     "oracle_id": "6312866b-df78-4a07-8279-0b9a24c051b3",
+     "name": "The Zonian Brawler"
+    },
+    {
+     "oracle_id": "192882de-ff15-4a01-abfd-fdbf01defe5b",
+     "name": "The Kami Knight"
+    },
+    {
+     "oracle_id": "41babf95-a5f8-42a8-92f5-df2032b1ba2a",
+     "name": "Event Horizon"
+    },
+    {
+     "oracle_id": "02ce84cf-a79d-4f1c-97b1-913c519d6a0e",
+     "name": "New Magic Game Plus"
+    },
+    {
+     "oracle_id": "25b8f23b-9bea-4912-bd0a-88a1f8390bf4",
+     "name": "Niv-Mizzet's Diary"
+    },
+    {
+     "oracle_id": "68a71222-aa93-465f-8f8c-73a241c88ba5",
+     "name": "The Faction Dragon"
+    },
+    {
+     "oracle_id": "2991efc4-1ee5-4b9d-a006-e8ebb3d6768a",
+     "name": "Barce, Friend Finder"
+    }
+   ]
+  },
+  {
+   "id": "j025",
+   "seam": null,
+   "title": "Q28: names a player gives a card (2 cards)",
+   "after": [
+    "S10-01",
+    "S10-03"
+   ],
+   "needs_owner": true,
+   "owner_questions": [
+    "Q28"
+   ],
+   "cards": [
+    {
+     "oracle_id": "d0908840-684a-40fe-a066-88f0f97d010c",
+     "name": "Your Favorite Missing Character"
+    },
+    {
+     "oracle_id": "52072751-bceb-40a4-ae37-29ec89faca36",
+     "name": "The Good Gamers"
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "oracle_id": "8fd7503b-e722-49a7-a8ac-786e7354bc95",
+   "name": "B.F.M. (Big Furry Monster)",
+   "sets": [
+    "ugl"
+   ],
+   "status": "in_flight",
+   "why": "S8-18 (combined creatures) is on feat/s82-seam8-18-merged-objects; B.F.M. was not reached and no missing piece was named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "d0bd00f2-91bb-4c9c-a8e7-f8aeadc0bbb9",
+   "name": "B.F.M. (Big Furry Monster)",
+   "sets": [
+    "ugl"
+   ],
+   "status": "in_flight",
+   "why": "S8-18 (combined creatures) is on feat/s82-seam8-18-merged-objects; B.F.M. was not reached and no missing piece was named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "b5a2a995-ccbc-4c5d-a055-cbe2497f7740",
+   "name": "Brushstroke Paintermage",
+   "sets": [
+    "unh"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "e99b0bf8-054a-4fa6-ad67-58ccb7cba004",
+   "name": "Conductive Current",
+   "sets": [
+    "ymid"
+   ],
+   "status": "in_flight",
+   "why": "S8-02 is on feat/s82-seam8-02-perpetual-grants (29 cards built); this card was not reached and no missing piece was named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "772bcee1-ab91-4fd6-afb1-1125620c74a8",
+   "name": "Greater Morphling",
+   "sets": [
+    "unh"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "4e1c2afa-a9e1-4f31-9213-5c2a3113f365",
+   "name": "Guess Who it Is!",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-21 (hidden picks and guesses) is on feat/s82-seam8-21-hidden-picks; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "8e8479e2-c073-46bd-ad58-f19f7cfa1f49",
+   "name": "Hangman",
+   "sets": [
+    "ust"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "7dc02e86-eb1a-4364-95b3-503b021cad30",
+   "name": "Highway Reaver",
+   "sets": [
+    "ydft"
+   ],
+   "status": "in_flight",
+   "why": "S8-02 is on feat/s82-seam8-02-perpetual-grants (29 cards built); this card was not reached and no missing piece was named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "84f94351-0400-4a67-affa-a4d348ef88c5",
+   "name": "Ikori-All-You-Can-Eat",
+   "sets": [
+    "ounk"
+   ],
+   "status": "in_flight",
+   "why": "S8-02 is on feat/s82-seam8-02-perpetual-grants (29 cards built); this card was not reached and no missing piece was named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "f6fee76b-5c34-4e95-962d-d2b38fcef540",
+   "name": "Magar of the Magic Strings",
+   "sets": [
+    "unf"
+   ],
+   "status": "in_flight",
+   "why": "Skipped in roll-up 91 only because S8-03 had not landed; it is now on feat/s82-seam8-03-copy-by-name.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "4f37171c-a435-4de0-86c8-3d721d276816",
+   "name": "Memory Test",
+   "sets": [
+    "unf"
+   ],
+   "status": "in_flight",
+   "why": "S8-21 (hidden picks and guesses) is on feat/s82-seam8-21-hidden-picks; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "7f7cae48-b811-4e23-b273-6b7626bce40d",
+   "name": "Naming Screen",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "8a8213c6-c8b1-40b6-8290-7f2e33c10fc1",
+   "name": "Oglor, Devoted Assistant",
+   "sets": [
+    "ymid"
+   ],
+   "status": "in_flight",
+   "why": "S8-02 is on feat/s82-seam8-02-perpetual-grants (29 cards built); this card was not reached and no missing piece was named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "e8e2cd4d-c0b0-4a4f-bbc9-2d51c99ed5b7",
+   "name": "Pirk, Heroic Captain",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "004b2032-0d29-4361-b9c8-a3c0c7b63e2c",
+   "name": "Spike, Tournament Grinder",
+   "sets": [
+    "ulst"
+   ],
+   "status": "in_flight",
+   "why": "Its only blocker was legalities in PrintedFacts (S8-12), now on feat/s82-seam8-12-printed-facts-2.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "8673cc01-7d5d-41ee-aede-f21efc74216c",
+   "name": "Squirrel Farm",
+   "sets": [
+    "und"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "2a5d55a4-94fa-4e50-be86-b44b7e4e1d53",
+   "name": "The Fact Checker",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-21 (hidden picks and guesses) is on feat/s82-seam8-21-hidden-picks; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "af0396fe-ef88-4976-b77a-8684a89d5e68",
+   "name": "The Fifth Alias",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-21 (hidden picks and guesses) is on feat/s82-seam8-21-hidden-picks; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "d021623a-8087-4ec0-825a-adcd8b3b5ace",
+   "name": "The Game-Changing Host",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "f541febe-c0bb-4e52-ae6b-b5d436bada1f",
+   "name": "The Gaming Explainer",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "Waited on S8-14 (\"can be your commander\"), which merged in roll-up 91 (#6506).",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "6662d30d-6ca5-4c32-a1c1-43fe4de2b96b",
+   "name": "The Goblin Mastermind",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "3ee92331-5c48-4941-997b-11229298fca7",
+   "name": "The Good Time Sleuth",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-21 (hidden picks and guesses) is on feat/s82-seam8-21-hidden-picks; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "82b968a3-8ee5-46cb-93d4-e0ee1a9c6494",
+   "name": "The Kinnan Hirer",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "bf2f90a3-14c7-4dff-9db1-4c4127ae16c3",
+   "name": "The Mox Painter",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "a59bcd65-6b89-4232-b0f8-38c518111891",
+   "name": "The Mysterious Sphere",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "5f0000d2-2d3b-48fb-8845-f6bbaf0d8bd7",
+   "name": "The Playful Winners",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "87b644f5-904b-4917-bb8c-c2c19aa576aa",
+   "name": "The Zabulous Cosplayer",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-03 (CatalogTemplateForEffect, pool filters, name vocabulary) is on feat/s82-seam8-03-copy-by-name; batches g011-g012 were not run.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "50294968-e03a-4e09-8a84-7fe74a5bcbd9",
+   "name": "Third Stage of Magic Design",
+   "sets": [
+    "unk"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "0855d618-4bfb-4536-8ffa-b61dc56c270f",
+   "name": "Transcantation",
+   "sets": [
+    "cmb2"
+   ],
+   "status": "in_flight",
+   "why": "Skipped in roll-up 91 only because S8-03 had not landed; it is now on feat/s82-seam8-03-copy-by-name.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "4e536142-4ebe-4062-887b-5dd123c41d39",
+   "name": "_____",
+   "sets": [
+    "unh"
+   ],
+   "status": "in_flight",
+   "why": "S8-35 (typeahead over closed vocabularies, letters-only word prompt; Q17 a) is on feat/s82-seam8-35-word-prompts; not reached, no missing piece named.",
+   "branch": "feat/s82-gap10-unreached-a or -b"
+  },
+  {
+   "oracle_id": "92350bb2-0ea2-43cf-bb74-08f2f8e28c13",
+   "name": "Maelstrom Archangel Avatar",
+   "sets": [
+    "pmoa"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Maelstrom Archangel Avatar (g009): \"for each creature you controlled at the time it dealt combat damage to a player this turn, copy a random card with the same mana cost as that creature\". The turn's damage records (TurnTally.DamageDealers) keep neither the dealer's controller nor its mana cost at the time of the damage; that, and the \"choose one of those copies; a permanent card becomes a token, an instant or sorcery may be cast free\" branch, are not built.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "ready",
+   "note": "Maelstrom Archangel Avatar's two blockers are now on develop: `TurnTally.DamageDealers` keeps the dealer's controller and mana cost (`TestDamageDealersKeepControllerAndManaCost`), and S8-03's catalog copies are in `game/catalog_card_copy.go` (`RandomCatalogCardsForEffect` with `CatalogCardFilter`'s mana-cost filter, `SameManaCost`; `CopyCatalogCardsAndOfferCastForEffect`). A token copy of a chosen card copy and a free cast of an instant or sorcery copy are on that seam. If the worker finds a piece missing, it names it in the commit.",
+   "batch": "j001"
+  },
+  {
+   "oracle_id": "39979a38-49c2-4cb7-bb31-9c31a8ca1ed1",
+   "name": "Remnants of Beleren",
+   "sets": [
+    "yfra"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Remnants of Beleren: \"{1}{U}, {T}: Draft a card from the Beleren Spellbook.\" No Beleren Spellbook list is checked in (spellbooks.go on develop, S8-26, s82/data). The empower replacement itself would fit in EmpowerJace.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "ready",
+   "note": "Remnants of Beleren: the worker skipped it because no Beleren Spellbook list was on develop, but the list is checked in on work/s82-cards: `s82/spellbooks.json` (\"Remnants of Beleren\", batch f209, from Scryfall's `spellbook:` search, the source every S7-18 list came from; 15 Jace names, each a catalog card). Add it to `cards/effects/spellbooks.go` and its conjurable records; the empower replacement fits `cards/effects/empower_jace.go`.",
+   "batch": "j001"
+  },
+  {
+   "oracle_id": "8562a27c-f858-460c-a57e-2a45edb668b3",
+   "name": "Awestruck Cygnet",
+   "sets": [
+    "yblb"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Awestruck Cygnet: \"As long as this card's intensity is 3 or more, it has base power and toughness 4/4, has flying and vigilance, and is named Radiant Swan.\" \"This card\" makes it a characteristic change in every zone, its name included (its own \"cards you own named Awestruck Cygnet\" reads it). Statics apply on the battlefield only, and no seam changes a card's name or P/T in a hand or a library.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-01",
+   "after": [
+    "S10-01"
+   ],
+   "batch": "j002"
+  },
+  {
+   "oracle_id": "d1dbf5f2-4925-45df-a822-fdb1afd841d3",
+   "name": "Valko Indorian, Researcher",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Valko Indorian, Researcher: \"Artifacts and enchantments you own everywhere become both types.\" Missing: a type change on cards in every zone (statics apply on the battlefield only), and the Rulebreaker deck rule reading those types.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-01",
+   "after": [
+    "S10-01"
+   ],
+   "batch": "j002"
+  },
+  {
+   "oracle_id": "9a422c31-817d-4a86-b54b-720de3a4c50d",
+   "name": "Built Bear",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Built Bear (9a422c31): \"Legacy (During deckbuilding, circle any number of the following...)\". A per-card deck-building choice carried into the game (S8-14, not landed): deck format, importer and client.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-01",
+   "after": [
+    "S10-01"
+   ],
+   "batch": "j002"
+  },
+  {
+   "oracle_id": "196becd7-6872-4955-8fce-75bf879e7585",
+   "name": "Banned Eldraine Card",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Banned Eldraine Card (g009): \"As an additional cost ... pay {B}, {3}{R}{G}, ... It becomes a copy respectively of <card> for the rest of the game in all zones\": no pay-one-of-N additional cost that picks a card, and no copy effect on a spell that lasts in every zone.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-01",
+   "after": [
+    "S10-01"
+   ],
+   "batch": "j002"
+  },
+  {
+   "oracle_id": "d4b9e533-a46a-4d07-acf0-b018153e2d12",
+   "name": "Enolc, Perfect Clone",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Enolc, Perfect Clone: \"If Enolc is one of two partner commanders, it's a copy of your other commander except it retains its name. (Including mana cost.)\" is a layer-1 copy that lasts in every zone and reaches deck building (S9-10, not built). Its second ability (\"cast it as though it was a copy of any of your commanders\") could ride S9-11, but the card cannot ship without the first.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-01",
+   "after": [
+    "S10-01"
+   ],
+   "batch": "j002"
+  },
+  {
+   "oracle_id": "ff7f4b1c-792f-483d-881c-eabc2cba9408",
+   "name": "Kallist Rhoka",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Kallist Rhoka: \"When you cast Kallist Rhoka ... Kallist Rhoka becomes a copy of that creature or planeswalker, and that creature or planeswalker becomes a copy of Kallist Rhoka\": no copy effect on a spell that carries to the permanent it becomes (CR 400.7), and no simultaneous two-way swap of copiable values.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-01",
+   "after": [
+    "S10-01"
+   ],
+   "batch": "j002"
+  },
+  {
+   "oracle_id": "1aaff371-bf7b-4abb-bdf6-3799f57a06a6",
+   "name": "Bin Chicken",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Bin Chicken: \"You may treat Food tokens as though they were Junk tokens and vice versa\" needs an optional as-though subtype equivalence read by every Food/Junk check (sacrifice choices, counts, token abilities); no such seam, and a partial one would be weaker than printed.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-02",
+   "after": [
+    "S10-02"
+   ],
+   "batch": "j003"
+  },
+  {
+   "oracle_id": "5dd4e011-c5e7-488f-a592-d72dfe00a493",
+   "name": "The Convincing General",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Convincing General: \"treat those two types like they're the same among your creatures and creature cards everywhere\" needs a type-equivalence read in every creature-type check (layered and off the battlefield), plus an as-the-game-begins commander choice.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-02",
+   "after": [
+    "S10-02"
+   ],
+   "batch": "j003"
+  },
+  {
+   "oracle_id": "80811b65-6476-49d0-8aea-37c4af3de537",
+   "name": "The Tale of Jimothy",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Tale of Jimothy: \"I — Create Jimothy, a legendary 2/1 green Raccoon with ...\" is a token defined only by the card's text (S9-01, not built; no branch), and \"If it is, Jimothy is also your commander\" needs a token made a commander.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-03",
+   "after": [
+    "S10-03"
+   ],
+   "batch": "j004"
+  },
+  {
+   "oracle_id": "2874b19b-8b22-48a2-a410-f7a29f8f738b",
+   "name": "Command From the Shadows",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Command From the Shadows: \"Players play with each of their commanders face down and secret until they cast them for the first time.\" Needs a per-viewer redaction of the command zone, a lobby and pregame that do not name commanders, and a first-cast reveal: lobby, protocol and client work beyond this seam.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-03",
+   "after": [
+    "S10-03"
+   ],
+   "batch": "j004"
+  },
+  {
+   "oracle_id": "56ea497a-8b8e-49b3-af3e-ac4c99a9e7c1",
+   "name": "Disguise Agent",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Disguise Agent: \"Commanders you own have disguise. Their disguise cost is equal to their mana cost.\" A face-down cast granted by a static (ADR 0118's GrantedAlternativeCost refuses Offer.FaceDown), from the command zone with the tax, and a turn-face-up whose cost comes from a grant: FaceDownCast.FaceUpCost is read off the card's own catalog row (ADR 0082 decision 4), so a face-down commander with a granted disguise could never be turned face up.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-03",
+   "after": [
+    "S10-03"
+   ],
+   "batch": "j004"
+  },
+  {
+   "oracle_id": "83e89b97-c83f-4db8-8940-d8b533fe2391",
+   "name": "The Companion of the Wilds",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Companion of the Wilds: \"Old Companion — Your starting deck contains only cards from WOE, WOC, and playtest cards. (You may cast this from outside the game if this is companion without paying {3} first.)\" Needs S9-07's deck check by printing (on feat/s82-seam9-07-deck-choices, not on develop) and a companion cast directly from outside the game.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-03",
+   "after": [
+    "S10-03"
+   ],
+   "batch": "j004"
+  },
+  {
+   "oracle_id": "6291b9e4-333a-42f5-8d0f-af77f67b8a42",
+   "name": "First Officer (Rank)",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "owner",
+   "why": "First Officer (Rank) (6291b9e4): \"activate another player's rank ability\" — needs another seat's rank activation: an engine permission, per-viewer ability rows on another seat's rank in the view, and the client's activate affordance there. Not small.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-04",
+   "after": [
+    "S10-04"
+   ],
+   "batch": "j005",
+   "built_under_answer": "Q23"
+  },
+  {
+   "oracle_id": "de5b1984-205f-481b-9c42-d72d69e65308",
+   "name": "The Fearsome Flock",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Fearsome Flock (de5b1984-205f-481b-9c42-d72d69e65308): \"split second level up {2}{U}\" and \"You may activate abilities of artifacts your opponents control as though you control them.\" Missing: split second on an ACTIVATED ability (split_second.go keys on spells), and activating another player's permanents' abilities as though you controlled them (any_player_activation.go covers only abilities that say any player may activate them; the client offers no activation on a permanent you do not control).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-04",
+   "after": [
+    "S10-04"
+   ],
+   "batch": "j005"
+  },
+  {
+   "oracle_id": "22b5721d-c187-4e0f-b752-52c2a26f3505",
+   "name": "Davriel, Soul Broker",
+   "sets": [
+    "j21"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Davriel, Soul Broker: \"−2: Accept one of Davriel's offers, then accept one of Davriel's conditions.\" Missing: a per-offer emblem key (the engine files one emblem per card, game.CreateEmblemForEffect keyed on the source's catalog key; seven of the sixteen offers and conditions are different emblems), an emblem static that grants \"+2: Draw a card\" to Davriel only, and the sixteen Q16 definitions as engine effects.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-05",
+   "after": [
+    "S10-05"
+   ],
+   "batch": "j006"
+  },
+  {
+   "oracle_id": "022667d0-60f2-4e37-bc50-53198fc933ab",
+   "name": "Seek Bolas's Counsel",
+   "sets": [
+    "cmb2"
+   ],
+   "gap10_leftover_status": "owner",
+   "why": "Seek Bolas's Counsel (022667d0): \"Planeswalk to Pools of Becoming\" — planeswalking with no planar deck outside Planechase is not built, and its two different emblems need more than the one Spec.Emblem a card has.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-05",
+   "after": [
+    "S10-05"
+   ],
+   "batch": "j006",
+   "built_under_answer": "Q23"
+  },
+  {
+   "oracle_id": "5c28d927-7c8b-4a31-8767-ce053159dfdc",
+   "name": "The Food Court",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Food Court: \"Sacrifice three Foods: Add {W}{U}{B}{R}{G}. Activate only once each turn and only during your turn.\" is a mana ability (CR 605.1a) of a face-up plane; the mana path, its enumerator walk, the view's mana rows and the client do not walk the planar zone (game.supportedManaAbilityZones). Missing piece: plane mana abilities.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-06",
+   "after": [
+    "S10-06"
+   ],
+   "batch": "j007"
+  },
+  {
+   "oracle_id": "da13491e-a6f6-49ec-bcc6-30d70f6c0224",
+   "name": "Jace's Zendikar",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Jace's Zendikar: \"A player losing unspent mana causes that player to lose that much life.\" (no hook when a mana pool empties) and \"drain target player's mana\" (untap their lands, activate a mana ability of each, they lose it, you add it: no such action).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-06",
+   "after": [
+    "S10-06"
+   ],
+   "batch": "j007"
+  },
+  {
+   "oracle_id": "696d5111-6549-4155-a79a-5d72a70f1174",
+   "name": "Jace's Thuuuuunder Junction",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Jace's Thuuuuunder Junction: \"Players can't commit crimes\" must stop the act of targeting (CR 700.13) at announcement only, but target legality is one function for announcement and resolution (a resolution-time gate would wrongly fizzle spells cast before the plane); and \"exile all outlaws until the game leaves this plane\" needs a plane-leaves duration.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-06",
+   "after": [
+    "S10-06"
+   ],
+   "batch": "j007"
+  },
+  {
+   "oracle_id": "152e7c62-e18b-40a8-b224-9e45732e029b",
+   "name": "Stroopwafel Cafe",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Stroopwafel Cafe: \"The top card of each player's library is a Food artifact ... Activate this ability from the top of the library.\" and \"may play cards from the top of their library\": a library card as an artifact with an ability activated from the library (enumerator, protocol, client).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-06",
+   "after": [
+    "S10-06"
+   ],
+   "batch": "j007"
+  },
+  {
+   "oracle_id": "8bf638e5-8325-48ca-9039-37a19761ef56",
+   "name": "Ood Sphere",
+   "sets": [
+    "who"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Ood Sphere: \"those creatures can't become tapped unless they're being declared as attackers\" needs a gate at every tap site (costs, convoke, crew, mana abilities, autotap, effects), and \"Noncreature spells have convoke\" from a plane needs a planar walk in the convoke cost.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-06",
+   "after": [
+    "S10-06"
+   ],
+   "batch": "j007"
+  },
+  {
+   "oracle_id": "804c913e-7dcd-4e83-a8d2-47b26e796c2e",
+   "name": "Preston's Stage",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "owner",
+   "why": "Preston's Stage (804c913e): \"they create a Hat token\" — the Hat is a text-defined token (no printed token); needs S9-01, not on develop.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-06",
+   "after": [
+    "S10-06"
+   ],
+   "batch": "j007",
+   "built_under_answer": "Q23"
+  },
+  {
+   "oracle_id": "5160e929-48ea-4620-be54-20ea7b6fc964",
+   "name": "Goblin Bookie",
+   "sets": [
+    "ugl"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Goblin Bookie (5160e929-48ea-4620-be54-20ea7b6fc964): \"{R}, {T}: Reflip any coin or reroll any die.\" Missing: a window after a coin flip in which a coin can be reflipped. Uncalled flips return their faces synchronously to ~78 callers (FlipCoinsForEffect, FlipCoinForEffect), so no flip can pause; the die half alone is weaker than printed.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-07",
+   "after": [
+    "S10-07"
+   ],
+   "batch": "j008"
+  },
+  {
+   "oracle_id": "146fe477-129f-42af-825d-6e524089fd5a",
+   "name": "Pokey, the Scallywagg",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Pokey, the Scallywagg (146fe477-129f-42af-825d-6e524089fd5a): \"If you would flip a coin, you may instead roll a d20. ... If you would roll a d20, you may instead flip a coin. (It counts as flipping a coin, not rolling a die.)\" Missing: the same pausable coin-flip door for the mid-flip choice, and a way for the dice door to hand a roll to the coin door so it counts as a flip.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-07",
+   "after": [
+    "S10-07"
+   ],
+   "batch": "j008"
+  },
+  {
+   "oracle_id": "29d6b745-97be-4f38-88f7-9408302aae74",
+   "name": "Goblin Bowling Team",
+   "sets": [
+    "ugl"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Goblin Bowling Team (29d6b745-97be-4f38-88f7-9408302aae74): \"it deals that much damage plus the result of a six-sided die roll to that permanent or player instead.\" Missing: a damage replacement that pauses for the dice door. The damage window settles inline, and a settled roll would deny the players whose ignore question or modifier the roll can ask.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-07",
+   "after": [
+    "S10-07"
+   ],
+   "batch": "j008"
+  },
+  {
+   "oracle_id": "d6581fa6-d2a2-4a19-8a7a-1de7e236e3bf",
+   "name": "Goblin Blastronauts",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Goblin Blastronauts (d6581fa6-d2a2-4a19-8a7a-1de7e236e3bf): \"copy the spell, ability, or Attraction visit that caused you to roll that die.\" Missing: a roll event that names the stack object that caused it, and a copy of a spell or ability that has finished resolving (a die is rolled as its spell or ability resolves, so the trigger resolves after it has left the stack; the engine copies only an item still on the stack).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-07",
+   "after": [
+    "S10-07"
+   ],
+   "batch": "j008"
+  },
+  {
+   "oracle_id": "8b7368a1-ac21-4bf4-a598-8f20c4ca5cb0",
+   "name": "Rocket-Powered Turbo Slug",
+   "sets": [
+    "unh"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Need for Speed (Not the Odyssey One) (0979b529-7427-4d5e-9bc7-6909ad4e8853) and Rocket-Powered Turbo Slug (8b7368a1-ac21-4bf4-a598-8f20c4ca5cb0): \"super haste (You may put this card from your hand onto the battlefield tapped and attacking during your declare attackers step ... you lose the game at the beginning of your next turn's end step unless you pay this card's mana cost during that turn.)\" Missing: a declare-attackers special action from the hand with its wire action and client button, and a deferred mana payment window a whole turn later with a loss at its end.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-08",
+   "after": [
+    "S10-08"
+   ],
+   "batch": "j009"
+  },
+  {
+   "oracle_id": "0979b529-7427-4d5e-9bc7-6909ad4e8853",
+   "name": "Need for Speed (Not the Odyssey One)",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Need for Speed (Not the Odyssey One) (0979b529-7427-4d5e-9bc7-6909ad4e8853) and Rocket-Powered Turbo Slug (8b7368a1-ac21-4bf4-a598-8f20c4ca5cb0): \"super haste (You may put this card from your hand onto the battlefield tapped and attacking during your declare attackers step ... you lose the game at the beginning of your next turn's end step unless you pay this card's mana cost during that turn.)\" Missing: a declare-attackers special action from the hand with its wire action and client button, and a deferred mana payment window a whole turn later with a loss at its end.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-08",
+   "after": [
+    "S10-08"
+   ],
+   "batch": "j009"
+  },
+  {
+   "oracle_id": "ef59c3c6-4e99-4d84-9a94-878cc02326b9",
+   "name": "Reverse Ninja",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Reverse Ninja (ef59c3c6-4e99-4d84-9a94-878cc02326b9): \"Ustujnin {B} ({B}, Return a blocking creature you control to hand: Put this card onto the battlefield from your hand blocking the same creature.)\" Missing: a declare-blockers special action from the hand; the ninjutsu door returns an unblocked attacker only. Needs a new wire action and the client.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-08",
+   "after": [
+    "S10-08"
+   ],
+   "batch": "j009"
+  },
+  {
+   "oracle_id": "ca1bc31a-2cb1-4630-8513-a68816938c8a",
+   "name": "Goblin Polka Band",
+   "sets": [
+    "past"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Goblin Polka Band (ca1bc31a-2cb1-4630-8513-a68816938c8a): \"{2}, {T}, Pay {R} for each target: Tap any number of random target creatures.\" Missing: a player-chosen NUMBER of random targets announced with the activation and priced in red mana per target. random_target_announce.go draws one target per printed clause; a variable clause count tied to a coloured per-target cost has no announce seam, no wire field for the count and no client control.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-09",
+   "after": [
+    "S10-09"
+   ],
+   "batch": "j010"
+  },
+  {
+   "oracle_id": "159789a3-cef3-4260-9ea4-65856df5c523",
+   "name": "Power Struggle",
+   "sets": [
+    "past"
+   ],
+   "gap10_leftover_status": "owner",
+   "why": "Power Struggle (159789a3): \"random target ... of the same type that a random opponent controls\" — the trigger target walk cannot roll a card type and a random opponent before drawing two dependent random targets.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-09",
+   "after": [
+    "S10-09"
+   ],
+   "batch": "j010",
+   "built_under_answer": "Q23"
+  },
+  {
+   "oracle_id": "562b4a2f-6bf4-4ed1-8391-e6a6c1bfa21e",
+   "name": "Far Out",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Far Out (562b4a2f): \"Rather than choose the indicated number of modes for spells and abilities you control, you may choose one or more modes.\" The mode-count rule was built and reverted: 108 catalog modal cards resolve through one OnResolve that reads ctx.HasMode (50 of them with a switch that runs a single bullet), so extra modes Far Out lets a choose-one spell take would be silently dropped. Missing piece: every such card's bullets moved to per-bullet ModeDoing effects (or a per-mode re-run of OnResolve inside the mode walk) before the rule can be switched on.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-10",
+   "after": [
+    "S10-10"
+   ],
+   "batch": "j011"
+  },
+  {
+   "oracle_id": "47a6a5e9-61a2-45a8-b2b9-90d12d16658d",
+   "name": "Your Wish Is My Command",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Your Wish Is My Command (47a6a5e9-61a2-45a8-b2b9-90d12d16658d): \"If you cast a modal spell this way, you may choose an additional mode.\" The extra-mode permission exists on the unmerged feat/s82-seam6-h-your-wish-is-my-command, but a choose-one catalog spell written with an OnResolve that switches on its first mode (Rakdos Charm) would accept a second mode and silently not perform it. Missing: the engine running a spell's OnResolve once per chosen mode, each pass seeing only that mode and its own target group, and parked behind each pass's prompts like mode_walk.go's bullets (or an audit of every choose-one spell). Not built here, so the card would be stronger in the picker and weaker on resolution.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-10",
+   "after": [
+    "S10-10"
+   ],
+   "batch": "j011"
+  },
+  {
+   "oracle_id": "a9b72adf-61a4-41ea-85b3-b92f243ca545",
+   "name": "The Waffle Restaurant",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "owner",
+   "why": "The Waffle Restaurant: \"your deck can contain any basic land cards and cards of any color identity that can create Food tokens\" needs S8-12's \"can create Food tokens\" Oracle fact, which is not on origin/develop (it is on feat/s82-seam8-12-printed-facts-2, being merged in roll-ups 94/95).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-11",
+   "after": [
+    "S10-11"
+   ],
+   "batch": "j012",
+   "built_under_answer": "Q24"
+  },
+  {
+   "oracle_id": "56df525a-f93c-40f7-b915-327b7d3dfca2",
+   "name": "The Traveling Postman",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Traveling Postman: \"choose Magic cards at random until you find one that creates a token other than a copy. Create a token of the type of your choice that card can create.\" Missing: a per-card list of the token rows a card can create (Scryfall all_parts matched to C2 token templates), a checked-in data file this seam has no source for.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-11",
+   "after": [
+    "S10-11"
+   ],
+   "batch": "j012"
+  },
+  {
+   "oracle_id": "4eec3b12-7177-45cd-af3f-6bdca657d274",
+   "name": "capital offense",
+   "sets": [
+    "ust"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "capital offense: \"x is the number of times a capital letter appears in its rules text\". Missing: rules text for tokens that are not copies (no oracle ID; token rows carry no printed token Oracle text, ADR 0078), so a Treasure's or a Bird's text cannot be read.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-11",
+   "after": [
+    "S10-11"
+   ],
+   "batch": "j012"
+  },
+  {
+   "oracle_id": "5801dc62-dfc7-47bb-b824-7ca33021869e",
+   "name": "Mountain Mover",
+   "sets": [
+    "ph20"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Mountain Mover (5801dc62-dfc7-47bb-b824-7ca33021869e): \"put a Mountain card from outside the game underneath it\" / \"When Mountain Mover leaves the battlefield, put all cards underneath it onto the battlefield.\" Missing: cards underneath a permanent. C2 has no such object relation; modelling it as linked exile would put the cards in a zone the card does not, and the client has nowhere to show them. Needs a new relation every zone move, the snapshot and the client carry.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-12",
+   "after": [
+    "S10-12"
+   ],
+   "batch": "j013"
+  },
+  {
+   "oracle_id": "0f79d896-6e17-41d7-8078-0627f7e1b71b",
+   "name": "Weaponized Scrap",
+   "sets": [
+    "cmb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Weaponized Scrap (0f79d896-6e17-41d7-8078-0627f7e1b71b): \"Upgrade (This creature enters covering another artifact you control ... Ignore the artifact it's covering. Anywhere this card goes, cards underneath it also go.)\" Missing: the same pile underneath, plus a covered permanent that every rule ignores.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-12",
+   "after": [
+    "S10-12"
+   ],
+   "batch": "j013"
+  },
+  {
+   "oracle_id": "165d3bf9-6cdc-4866-895b-60306accaeef",
+   "name": "Oozeavite",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Oozeavite (165d3bf9-6cdc-4866-895b-60306accaeef): \"a vigilance, reach, trample, and hexproof counter ... These are also +1/+1 counters.\" Missing: a counter that is two kinds at once; counters are a map of one kind to a count, so it is a model change across counters, snapshots and the wire.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-13",
+   "after": [
+    "S10-13"
+   ],
+   "batch": "j014"
+  },
+  {
+   "oracle_id": "248dce5e-a217-4dde-90b1-c68e4ed09ba7",
+   "name": "Takesies // Backsies",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Takesies // Backsies (248dce5e-a217-4dde-90b1-c68e4ed09ba7): \"Until end of turn, treat all counters as -1/-1 counters.\" Missing: a turn-long rewrite of every counter's kind for every reader (P/T, the CR 704.5q cancel, every \"+1/+1 counter\" check, loyalty and defense). Takesies alone cannot ship without the fused half.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-13",
+   "after": [
+    "S10-13"
+   ],
+   "batch": "j014"
+  },
+  {
+   "oracle_id": "d69a899e-a77b-40eb-a9e0-2d9c5056122d",
+   "name": "Do-It-Yourself Seraph",
+   "sets": [
+    "ulst"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Do-It-Yourself Seraph: \"This creature has the text box of each card exiled with this creature in addition to its own\": the borrow seam (ADR 0155, game.AbilityBorrow) lends activated and triggered rows only; the exiled cards' static abilities and keywords have no layer-6 borrow.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-14",
+   "after": [
+    "S10-14"
+   ],
+   "batch": "j015"
+  },
+  {
+   "oracle_id": "0392f4ee-0614-4330-96ba-36d310c818e4",
+   "name": "Polis the Planeshifter",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Polis the Planeshifter: \"Polis the Planeshifter has all abilities of the last chosen plane.\" and \"do Polis the Planeshifter's chaos ensues effect\": a creature that borrows a random plane's abilities has no seam.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-14",
+   "after": [
+    "S10-14"
+   ],
+   "batch": "j015"
+  },
+  {
+   "oracle_id": "1fc6eb23-45ab-42fd-820e-b5dd5dbaef80",
+   "name": "Huge Truck",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Huge Truck: \"Whenever another creature you control becomes the target of a backup ability, Huge Truck permanently gains all of the backup abilities shared this way\": what a backup trigger shares lives inside its resolution closure (effects.BackupAlso's grant key, mods and keywords), so nothing a watcher of the targeting can read names it.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-14",
+   "after": [
+    "S10-14"
+   ],
+   "batch": "j015"
+  },
+  {
+   "oracle_id": "f4bf3077-b06b-4cb8-8ff4-3adf4f9da8e9",
+   "name": "Brigid, Who's Seen Some Stuff",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Brigid, Who's Seen Some Stuff (f4bf3077): \"A creature with thoughtweft has all printed keyword abilities of other creatures you control with thoughtweft.\" The engine's keywords are tokens; champion, ward and other keyword abilities written as catalog rows carry no \"keyword ability\" mark, so they can't be lent; a token-only thoughtweft is weaker than printed. Needs a seam tagging catalog rows as keyword abilities.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-14",
+   "after": [
+    "S10-14"
+   ],
+   "batch": "j015"
+  },
+  {
+   "oracle_id": "26eb864c-da34-4896-9e67-32efe441d28d",
+   "name": "Some Disassembly Required",
+   "sets": [
+    "hho"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Some Disassembly Required: \"Distribute the sacrificed creature's keyword abilities among any number of other target creatures\" needs a prompt dividing a set of abilities among targets: protocol and client work.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-14",
+   "after": [
+    "S10-14"
+   ],
+   "batch": "j015"
+  },
+  {
+   "oracle_id": "99db3404-1b0e-4d31-8781-b12b01ee68f6",
+   "name": "Oddric, Lunar Marquis",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "owner",
+   "why": "Oddric, Lunar Marquis (99db3404): \"...ingest...\" — ingest is a per-card trigger (OldB305Ingest), not a grantable keyword; needs the flanking-style (#5784) conversion of the ingest cards.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-14",
+   "after": [
+    "S10-14"
+   ],
+   "batch": "j015",
+   "built_under_answer": "Q23"
+  },
+  {
+   "oracle_id": "addc7c0e-7c68-4189-9335-9f69e6ce36e5",
+   "name": "Ashiok, Genderfear",
+   "sets": [
+    "punk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Ashiok, Genderfear (addc7c0e): \"cast cards your opponents own in exile with deceit counters on them by spending loyalty from planeswalkers you control as though it were mana of any color.\" Missing: loyalty as a payment source on cast_spell (a new payment list, the auto-tapper and preview, and a client picker for how much loyalty from which planeswalker).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-15",
+   "after": [
+    "S10-15"
+   ],
+   "batch": "j016"
+  },
+  {
+   "oracle_id": "e8b11347-69ea-4703-9625-c998b45a198a",
+   "name": "Boulder Jockey",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Boulder Jockey (e8b11347): \"{D} is a land drop. You may give up one potential land drop this turn to pay for {D}.\" Missing: a {D} symbol in the cost parser, payment from the land-drop count in a mana cost and in a triggered \"you may pay {D}\", and the client's mana-symbol rendering.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-15",
+   "after": [
+    "S10-15"
+   ],
+   "batch": "j016"
+  },
+  {
+   "oracle_id": "fd92bb50-de99-4f07-ad61-defc4b68515c",
+   "name": "Cleaver Blow",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Cleaver Blow (fd92bb50): \"Multicleave {1} (... For each time you do, choose a paired set of square brackets and remove the words in between.)\" The six brackets fit six {1} optional costs, but three of them rewrite the one target clause together: TargetSpecUnderOptionalCosts takes the first paid cost's clause, so the 8 combinations need a per-combination clause on the engine side and a per-combination legal set on the wire and in the client's targeting.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-15",
+   "after": [
+    "S10-15"
+   ],
+   "batch": "j016"
+  },
+  {
+   "oracle_id": "9f020b18-83dd-4e95-a0a3-4e4f5d0dc6d0",
+   "name": "Greatest Show in the Multiverse",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Greatest Show in the Multiverse (9f020b18): \"As an additional cost to cast this spell, exile five instant and/or sorcery cards you own with the same artist and different names from outside the game.\" Missing: a cast-time additional cost paid from the outside-the-game pools (ADR 0191/0198) with a same-artist, different-names set rule, and its client picker.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-15",
+   "after": [
+    "S10-15"
+   ],
+   "batch": "j016"
+  },
+  {
+   "oracle_id": "9adc9df1-bab0-4458-9453-7028f23693b8",
+   "name": "The Ultimate Nightmare of Wizards of the Coast® Customer Service",
+   "sets": [
+    "ugl"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Ultimate Nightmare of Wizards of the Coast® Customer Service (9adc9df1-bab0-4458-9453-7028f23693b8): \"{X}{Y}{Z}{R}{R}: deals X damage to each of Y target creatures and Z target players or planeswalkers.\" Missing: three independently announced variables, two of them fixing target counts; the cast path announces one X.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-15",
+   "after": [
+    "S10-15"
+   ],
+   "batch": "j016"
+  },
+  {
+   "oracle_id": "22f5e27d-dc22-4acc-9189-c00d912c49e8",
+   "name": "Yawgmoth's Day Planner",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Yawgmoth's Day Planner (22f5e27d): \"Only mana produced by abilities that caused you to lose life may be spent to cast spells this way.\" Mana is not tagged by whether its ability made its controller lose life.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-15",
+   "after": [
+    "S10-15"
+   ],
+   "batch": "j016"
+  },
+  {
+   "oracle_id": "b23dc03a-6493-4f9f-b96a-60eeb12902f7",
+   "name": "Ring Out",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Ring Out: \"cast it without paying its mana cost targeting that Sol Ring\". Missing: a cast permission that fixes the spell's target (CastPermission carries none, and the client's target picker would need it); the library trigger itself exists (trigger_zones.go).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-16",
+   "after": [
+    "S10-16"
+   ],
+   "batch": "j017"
+  },
+  {
+   "oracle_id": "c1b8145a-7c54-49fb-b1be-9c745a581e56",
+   "name": "Command the Chaff",
+   "sets": [
+    "cmb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Command the Chaff (c1b8145a-7c54-49fb-b1be-9c745a581e56): \"Look at target opponent's sideboard. You may cast a card from that sideboard without paying its mana cost.\" Missing: casting from ANOTHER player's outside-the-game container. castSourceZoneLocked and the permission lookup open only the caster's own container (cast_outside.go), and the client's sideboard tab shows only the viewer's own sideboard, so the opponent's sideboard cards are never visible to the caster. Needs the foreign-pile branch the hand has (#5457) plus protocol and client work to show another seat's sideboard to one viewer.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-16",
+   "after": [
+    "S10-16"
+   ],
+   "batch": "j017"
+  },
+  {
+   "oracle_id": "88309ff4-a49f-4a16-b3ac-4fc1710e5223",
+   "name": "Starting Town NPC",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Starting Town NPC (88309ff4): \"Each creature card in your hand has a {1}{G} Adventure sorcery named Fetch Herbs\". Adventures are printed faces keyed by layout and face 1 (engine and client); granting one to any creature card (incl. MDFC/split/prototype/adventurer cards) needs a granted-face model and client work.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-16",
+   "after": [
+    "S10-16"
+   ],
+   "batch": "j017"
+  },
+  {
+   "oracle_id": "405df512-6739-4ad7-a3e4-43196545ce43",
+   "name": "The Snapstone Wielder",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Snapstone Wielder (405df512): \"Whenever The Snapstone Wielder enters or attacks, cast a random nonland Magic card without paying its mana cost. If it has targets, choose the targets at random.\" Missing piece: casting a card from the catalog, outside the game, with every cast choice (targets, modes, X) made at random; the engine has random targets only for an activation's \"chosen at random\" clause. Its other two clauses also have no engine piece: a starting hand size of four conditional on the commander and the deck's contents, and \"spend mana of any color equal to the number of mana counters you have\" during each of your turns (a per-turn spending allowance). Not built in this seam.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-16",
+   "after": [
+    "S10-16"
+   ],
+   "batch": "j017"
+  },
+  {
+   "oracle_id": "fef7369d-ebd6-4616-8a37-1f57b12bf2c8",
+   "name": "Omnipresent Impostor",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Omnipresent Impostor (fef7369d): \"Basic Creature\", \"has all card names\", \"As you search your library for one or more cards, you may choose Omnipresent Impostor as one of those cards.\" A name predicate matching every name and a search that admits a card outside its criteria.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-17",
+   "after": [
+    "S10-17"
+   ],
+   "batch": "j018"
+  },
+  {
+   "oracle_id": "0b60ea9f-a9d5-45cd-ac10-dfc443944ffe",
+   "name": "Panglacial Shinobi",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Panglacial Shinobi (0b60ea9f): \"Library ninjutsu {1}{U} (... Activate only while searching your library.)\" The search prompt carries casts only (CastWhileSearchingLibrary); activating an ability mid-search needs a new prompt field, an activate_ability parameter and client UI.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-17",
+   "after": [
+    "S10-17"
+   ],
+   "batch": "j018"
+  },
+  {
+   "oracle_id": "b4663692-439d-4eb8-9992-9816fd8c03e3",
+   "name": "Ham Sandwich",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Ham Sandwich (b4663692-439d-4eb8-9992-9816fd8c03e3): \"{T}: Add one mana of any color. This artifact deals 1 damage to each opponent. You may remove a counter from a permanent you control.\" The \"you may remove a counter from a permanent you control\" is a choice of permanent and counter inside a mana ability with no instant-speed restriction, so it may run mid-payment (CR 605.3a) where nothing can ask; and \"Whenever you untap another non-Food permanent outside of your untap step, mill one or more cards, or one or more creatures you control enter, untap this artifact\" needs an untap-outside-the-untap-step event this seam does not add. It has no die or coin, so it belongs to a one-off bucket.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-18",
+   "after": [
+    "S10-18"
+   ],
+   "batch": "j019"
+  },
+  {
+   "oracle_id": "5e5264df-4dd5-4068-b828-0b33ec4d4636",
+   "name": "The Fish Brewer",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Fish Brewer: \"tap any number of Fish you control. That ability triggers an additional time for each Fish tapped this way.\" The doubler count is fixed synchronously in the harvest (triggerDoublersLocked), and doubling by copying items is ruled out; needs a harvest step that waits on the player's choice.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-18",
+   "after": [
+    "S10-18"
+   ],
+   "batch": "j019"
+  },
+  {
+   "oracle_id": "30e1cddd-686a-437d-96ac-1bcb8f22f74c",
+   "name": "The Value Knight",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Value Knight: \"create Syr Acha, a 1/1 legendary red artifact creature Food Knight token with ...\" is a token defined only by the card's text (Q18 a), which waits on seam S9-01 (not landed). Its \"Until end of turn, if you would draw a card, draw two cards instead\" would be a ModDrawsGoToController-style record; not built without its card.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-18",
+   "after": [
+    "S10-18"
+   ],
+   "batch": "j019"
+  },
+  {
+   "oracle_id": "6656d47a-9490-46ee-a6ed-7cbcab7539c8",
+   "name": "Butcher Orgg",
+   "sets": [
+    "ons"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Butcher Orgg (6656d47a-9490-46ee-a6ed-7cbcab7539c8): \"You may assign this creature's combat damage divided as you choose among defending player and/or any number of creatures they control.\" Missing: a combat damage assignment that divides among the defending player and creatures that are not blocking it, with an answer field saying which reading is used against an attacked planeswalker or battle; the client's damage assignment row lists only blockers, and the bot has no split for it. Protocol and client work.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-19",
+   "after": [
+    "S10-19"
+   ],
+   "batch": "j020"
+  },
+  {
+   "oracle_id": "23a31434-6923-47bb-9d6e-ae774573116e",
+   "name": "Rule with an Even Hand",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Rule with an Even Hand (23a31434-6923-47bb-9d6e-ae774573116e): \"You can't attack with an odd number of creatures.\" Missing: the engine's attack declaration is incremental and has no verb to take back a declared attacker, so an odd declaration that no free creature can make even has no legal answer the player chooses (the \"can't attack alone\" checkpoint can only drop its one lone creature; a parity checkpoint would have to choose which attacker to drop for the player). Needs an undeclare action (protocol and client) and CR 508.1d requirement maximisation under parity in attackRequirementReachLocked.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-19",
+   "after": [
+    "S10-19"
+   ],
+   "batch": "j020"
+  },
+  {
+   "oracle_id": "24981a69-c5a2-4e79-877c-eccc179efa03",
+   "name": "Log Flume",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Log Flume (24981a69-c5a2-4e79-877c-eccc179efa03): \"Creatures in a log together can't be blocked unless they're all blocked. If a spell or ability you control targets one of them, it targets all of them.\" Missing: a rewrite of every spell's and ability's target set at announce (every cast and activation path, and the client's target picker) and a block requirement over a group. Not a one-off.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-19",
+   "after": [
+    "S10-19"
+   ],
+   "batch": "j020"
+  },
+  {
+   "oracle_id": "9761c2bc-1e18-4fe4-8ccc-7b2df9ae7046",
+   "name": "The Countering Runner",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Countering Runner: \"deals 2 psychic damage to that player. (Psychic damage doesn't cause loss of life, but a player who's been dealt 20 psychic damage loses the game.)\" Missing: a psychic damage kind, a new per-player tally with a state-based loss that the table must show (protocol and client). Also \"Spells you cast that would counter a spell cost {U}{U} less\" (nothing reads \"would counter a spell\" before the spell resolves) and the \"Ready to run\" partner variant.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-20",
+   "after": [
+    "S10-20"
+   ],
+   "batch": "j021"
+  },
+  {
+   "oracle_id": "aff9237a-b6fb-4f78-84bf-b6fa10e8a1ac",
+   "name": "Stet, Draconic Proofreader",
+   "sets": [
+    "und"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Stet, Draconic Proofreader: \"Delete the first letter of target permanent or player's name\" needs a name-changing effect for players (a player's name is their display name; protocol and client), and \"any target whose name begins with ...\" reads players' names.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-20",
+   "after": [
+    "S10-20"
+   ],
+   "batch": "j021"
+  },
+  {
+   "oracle_id": "f58ed542-11cb-421a-a635-ab37cc19dc66",
+   "name": "The Keeper of Favorite Cards",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Keeper of Favorite Cards: \"choose a nonland card name and add it to your favorites list for this game\". Missing: a nonland card name prompt checked against the card database with a typeahead (a game prompt flag, the lobby search route, the client picker and the bot's answers, the creature-name prompt's shape: protocol and client work) and a per-player favorites list (a new Player field).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-20",
+   "after": [
+    "S10-20"
+   ],
+   "batch": "j021"
+  },
+  {
+   "oracle_id": "13de3a23-b78c-4298-a10b-4da0cc07f046",
+   "name": "Impatient Iguana",
+   "sets": [
+    "cmb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Impatient Iguana (h014): \"If Impatient Iguana is in your opening hand and you're not the starting player, you may reveal it. If you do, you become the starting player.\" ADR 0133 decision 3 begins turn one while the opening-hand prompts are open, so handing the first turn to another seat afterwards needs a pregame change to the turn order (and an order for several reveals); not built.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-20",
+   "after": [
+    "S10-20"
+   ],
+   "batch": "j021"
+  },
+  {
+   "oracle_id": "ad0f1851-695e-44b0-ad91-9ed6489713f6",
+   "name": "The Whiteboarder",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Whiteboarder: \"note its power, toughness, or one of its abilities ... up to two noted abilities. Erase whatever text you use this way.\" Missing: an ability noted by identity off a creature spell and later granted to a token, and \"white-bordered\" as a fact of permanents and tokens.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-20",
+   "after": [
+    "S10-20"
+   ],
+   "batch": "j021"
+  },
+  {
+   "oracle_id": "660ac55e-023e-4153-bfc1-42995cb9cd77",
+   "name": "Werewhat",
+   "sets": [
+    "mb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Werewhat (660ac55e): \"that card becomes this creature's back face and that back face has nightbound\". A permanent whose back face is another exiled card; no seam.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-21",
+   "after": [
+    "S10-21"
+   ],
+   "batch": "j022"
+  },
+  {
+   "oracle_id": "c650d0ae-d63e-4647-89cb-360d853e9985",
+   "name": "You're Toast!",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "You're Toast!: \"manifests bread ... face down as a Food artifact with '{2}, {T}, Sacrifice this artifact: You gain 3 life.' It can't be turned face up.\" Missing: a face-down body that is a noncreature artifact with an ability. Every face-down body is a 2/2 creature (FaceDownKind and the view's face-down listing), so it needs protocol and client work.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-21",
+   "after": [
+    "S10-21"
+   ],
+   "batch": "j022"
+  },
+  {
+   "oracle_id": "8d75c41f-8318-4944-ac20-b12904c7883f",
+   "name": "The Battle of Dragon Brothers // Fate Reforged",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Battle of Dragon Brothers // Fate Reforged (g010): \"choose Bolas or Ugin\" remembered across both faces, \"Manifest your hand\", and \"a copy of any Elder Dragon from the Legends expansion\" chosen by the player; the mode memory across a transform and manifesting a hand are not built.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-21",
+   "after": [
+    "S10-21"
+   ],
+   "batch": "j022"
+  },
+  {
+   "oracle_id": "d8f5c632-48d2-416a-9bdd-59f9b8bcd212",
+   "name": "Spellmorph Raise Dead",
+   "sets": [
+    "cmb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Spellmorph Raise Dead (d8f5c632-48d2-416a-9bdd-59f9b8bcd212): \"Spellmorph {B} (You may cast this card face down as a 2/2 creature for {3}. Cast it any time for its spellmorph cost.)\" Missing: casting a face-down PERMANENT from the battlefield as a spell (a new cast path from the battlefield, with its own wire action and client button).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "seam",
+   "seam": "S10-21",
+   "after": [
+    "S10-21"
+   ],
+   "batch": "j022"
+  },
+  {
+   "oracle_id": "b6cb75ba-4c50-4f7b-a590-b1fb49655e39",
+   "name": "Blue Screen of Death",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Blue Screen of Death: \"Legendary Instant Artifact Enchantment ... enters with 108 curse counters.\" An instant can't enter the battlefield (CR 304.4), so it works only under a rule rewrite letting an instant be a permanent. The S9-09 worker applied Q19 (a); its priority clock falls with it.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q19",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Blue Screen of Death (b6cb75ba-4c50-4f7b-a590-b1fb49655e39): \"Legendary Instant Artifact Enchantment ... Blue Screen of Death enters with 108 curse counters.\" An instant can't enter the battlefield (CR 304.4, CR 110.4), so it works only under a rule rewrite letting an instant be a permanent: left out by Q19 (a). Its per-player priority clock (\"Whenever a player spends more seconds with priority during their turn than the number of curse counters\") is not built for the same reason."
+  },
+  {
+   "oracle_id": "87d5b9d0-3fb3-4554-a27c-0862d59dd59d",
+   "name": "Treizeci, Sun of Serra",
+   "sets": [
+    "ph22"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Treizeci, Sun of Serra: \"create a Serra Angel token\" names a token with no printed token card (all-cards.json.gz has Angel tokens but no Serra Angel token) and does not describe it. Q18 (a) leaves named-only tokens out, as Wurmcoil Broodmother and The Paradise Bird.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q18",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Treizeci, Sun of Serra (h015): \"create a Serra Angel token\" names a token with no printed token card (Q18 (a) leaves named-only tokens out, as Wurmcoil Broodmother and The Paradise Bird). It also needs the printing's frame for \"Retro frames\": S8-12 has not landed, and its branch (feat/s82-seam8-12-printed-facts-2) carries oracle-text facts, not the frame, so a frame printed fact is still to build."
+  },
+  {
+   "oracle_id": "8eae6e13-f8ae-4b58-a655-fa6228212ff1",
+   "name": "Scavenger Hunt",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Scavenger Hunt (8eae6e13): \"five or more creatures\" is a count of figures in the art and \"words or numbers\" is not a Tagger tag. S9-08 left each variant whose items are not exact tags out under Q15 (b), decided per variant.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q15",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Scavenger Hunt (8eae6e13-f8ae-4b58-a655-fa6228212ff1): \"five or more creatures\" is a count Tagger does not record, and \"words or numbers\" has no exact tag (text is writing, not numbers)."
+  },
+  {
+   "oracle_id": "7affe0f9-5464-4e33-912a-3aab0b5804f0",
+   "name": "Scavenger Hunt",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Scavenger Hunt (7affe0f9): \"a liquid other than water\" is not a tag (the liquid tag without water misses an artwork with both water and another liquid). Q15 (b), as S9-08 decided per variant.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q15",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Scavenger Hunt (7affe0f9-5464-4e33-912a-3aab0b5804f0): \"a liquid other than water\" is not a tag (liquid without water misses an artwork with both water and another liquid)."
+  },
+  {
+   "oracle_id": "6783711c-e1c4-45d0-bc5a-ebb3d1887d75",
+   "name": "Scavenger Hunt",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Scavenger Hunt (6783711c): \"a metallic creature\": Tagger's metallic tag is also on artworks with no creature (Darksteel Ingot, Mana Screw), so it is not that item. Q15 (b), as S9-08 decided per variant.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q15",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Scavenger Hunt (6783711c-e1c4-45d0-bc5a-ebb3d1887d75): \"a metallic creature\": Tagger's metallic tag is also on artworks with no creature (Darksteel Ingot, Mana Screw, Pentagram of the Ages), so it is not a metallic creature."
+  },
+  {
+   "oracle_id": "cc54fa4e-d1dd-4680-8a9e-1ed07d4df0f3",
+   "name": "Trash Panda",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Trash Panda: \"When Trash Panda dies, put it into target opponent's graveyard\" puts a card in a graveyard that is not its owner's, against CR 404.2, and \"Opponent dredge 4\" returns it from there to that opponent's hand. A one-card rewrite of where cards live, the kind GAP9 left out under Q19 (Split into Three Parts, The Sprinkler of Stardust).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q19",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Trash Panda: \"Opponent dredge 4\" (dredge replacing an opponent's draw with this card from that opponent's graveyard) and \"When Trash Panda dies, put it into target opponent's graveyard\" (a card in a graveyard that isn't its owner's, against CR 404.2). Neither has a seam."
+  },
+  {
+   "oracle_id": "c5d69038-d6c6-4c80-af86-a5df237d280f",
+   "name": "Modular Monstrosity",
+   "sets": [
+    "ulst"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Modular Monstrosity: \"a keyword you haven't chosen for a card named Modular Monstrosity today\" is a record of a player's choices that reaches other games. Q14 (a) reads C2's own game history only for games won or lost, and leaves the rest out; keeping this record would also be a new store of data about a person (ADR 0149).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "excluded",
+   "excluded_by": "Q14",
+   "decided_in": "applied in GAP10 (planner)",
+   "worker_clause": "Modular Monstrosity (c5d69038-d6c6-4c80-af86-a5df237d280f): \"you have five seconds to choose a keyword you haven't chosen for a card named Modular Monstrosity today that's been printed on a creature card.\" The five seconds are now buildable, but \"today\" is a record of a player's choices that outlives the game (a new store of data about a person, ADR 0149), an owner decision not recorded; and the vocabulary is every keyword ever printed on a creature card, more than the engine can grant."
+  },
+  {
+   "oracle_id": "fb061505-a3d6-45a4-a9ba-2adb1883c77d",
+   "name": "Circus of the Sun",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Circus of the Sun (fb061505): \"Whenever one or more creatures you control with flying deal combat damage to a player, you may return it to your hand. If you do, draw cards equal to its power.\" \"It\" has no single referent after \"one or more creatures\"; needs an owner ruling (as S8-36 reported). The Performer tokens and the chaos ability are otherwise buildable.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Whenever one or more creatures you control with flying deal combat damage to a player, you may return it to your hand\": \"it\" is each such creature. For each, you may return it; if you do, you draw cards equal to its power. The Performer tokens are S9-01 rows.",
+   "seam_if_built": "S10-06",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "10d52b6f-8845-4d79-a2db-11456915a177",
+   "name": "Pippa, Duchess of Dice",
+   "sets": [
+    "ulst"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Pippa, Duchess of Dice (10d52b6f): \"{2}{U}, {T}: Reroll any die. (Activate only any time it makes sense.)\" gives no defined timing and no defined object (\"any die\": a die on the table, a roll in progress, a Die token), and \"It becomes a green Die creature token\" makes the physical die an object. Text with no defined rule (Q20-class); needs an owner ruling.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Reroll any die (Activate only any time it makes sense)\" rerolls one die roll while S8-04's modify window for it is open, as Goblin Bookie does; the Die token is an S9-01 text-defined row whose P/T is the result when it is created, and a reroll does not change a Die token already made.",
+   "seam_if_built": "S10-07",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "f4226b45-88c5-429f-bec1-6fbee6ef7c55",
+   "name": "Saga of Krark Losing His Thumb",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Saga of Krark Losing His Thumb: Flip Ahead (\"If you would put a lore counter on this saga, instead flip a coin ... repeat the current chapter\") replaces the precombat-main lore counter, which is placed through addCounterMustSettleNowLocked and cannot wait on a coin call; needs a counter replacement that can park. Also \"Flip a coin with them. The loser of the flip ...\" has no defined caller (CR 705.2: only the flipper wins or loses): needs an owner reading.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Flip a coin with them. The loser of the flip ...\": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).",
+   "seam_if_built": "S10-07",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "6190985c-7ec4-4313-8da5-5e46bfd7f3f7",
+   "name": "Trigger Happy",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Trigger Happy: \"Choose a triggered ability of target permanent. It triggers.\" There is no trigger event, so what the chosen ability reads from its event (\"that creature\", \"that player\", \"that much\") is undefined by the printed text: needs an owner reading (Q23-style), plus a prompt over another permanent's triggered abilities.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "The chosen triggered ability goes on the stack under your control as though its trigger event had happened with no event objects: words that refer to the event (\"that creature\", \"that player\", \"that much\") refer to nothing and count as 0, and an intervening \"if\" is checked as usual. Delayed and reflexive triggers can't be chosen.",
+   "seam_if_built": "S10-18",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "69909846-94f9-4b2c-918f-274ba2aa4279",
+   "name": "Wrath of Sod",
+   "sets": [
+    "cmb2"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Wrath of Sod (69909846-94f9-4b2c-918f-274ba2aa4279): \"Put a manabond counter on all creatures. (They lose all other abilities and become lands with '{T}: Add one mana of this card's color.')\" Missing: a counter that drives layered effects (type-setting to land, losing all other abilities) with a granted mana ability whose colour is read from the permanent; and \"this card's color\" is undefined for a multicoloured or colourless creature, which needs an owner ruling.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"{T}: Add one mana of this card's color\": a multicoloured land adds one mana of any one of its colours, and a colourless one adds {C}. The manabond counter keeps the creature a land with only that ability for as long as the counter stays.",
+   "seam_if_built": "S10-13",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "369d7e9c-ad11-4d06-a4a8-cdc65fe62141",
+   "name": "The No Mana Bard",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The No Mana Bard: \"If a player would create a Treasure token, instead an opponent of your choice loses 2 life.\" Missing: a token-creation replacement that cancels part of the creation and asks its controller for an opponent inside the window (no stack). The text also does not settle whether three Treasures created at once cost 2 or 6 life.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).",
+   "seam_if_built": "S10-18",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "1d22a744-ce18-4612-8de7-1d914d9ba679",
+   "name": "Standard Procedure",
+   "sets": [
+    "unf"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Standard Procedure: \"{1}, Reveal Standard Procedure from your hand: Choose an instant or sorcery card with mana value 3 or less currently legal in the Standard format. Standard Procedure becomes that card until end of turn.\" A duration effect on a card in hand, not a cast as another card: CR 400.7 ends it as the card moves to the stack, after which the spell is Standard Procedure with no mana cost, and no ruling or owner answer says the spell stays the chosen card. Needs an owner reading.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Becomes that card until end of turn\" lasts while it is cast: it is cast as the chosen card (its mana cost, text and types) and stays that card on the stack until end of turn or until it leaves the stack. \"Currently legal in Standard\" is Scryfall's `legalities.standard` at the catalog's last refresh.",
+   "seam_if_built": "S10-16",
+   "batch": "j023"
+  },
+  {
+   "oracle_id": "6312866b-df78-4a07-8279-0b9a24c051b3",
+   "name": "The Zonian Brawler",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Zonian Brawler (h015): \"Whenever a fighting or biting creature you control deals lethal damage to a creature\" needs a damage event tagged by its cause (fight, bite) and a lethal-damage read; \"(Biting is when a creature deals damage equal to its power to another creature.)\" is also open on whether combat damage counts. The set-not-add starting life and minimum deck size were not built without it.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "A \"fighting or biting creature\" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.",
+   "seam_if_built": "S10-20",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "192882de-ff15-4a01-abfd-fdbf01defe5b",
+   "name": "The Kami Knight",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Kami Knight: \"Other creatures you control gain all bonuses conferred by equipment attached to this creature.\" Missing: the layer pass has no route that applies an Equipment's equipped-creature effects to other creatures, and which of an Equipment's effects count as \"bonuses\" (a restriction or a -N/-N does not) has no rules definition. Also \"Creatures you control can't be goaded\" (no gate across the goad marker, static goads and ModGoad).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Bonuses conferred by equipment\" are the parts of an attached Equipment's equipped-creature effects that raise power or toughness or grant a keyword or an ability; restrictions and penalties are not bonuses. \"Can't be goaded\": goad effects do nothing to those creatures.",
+   "seam_if_built": "S10-14",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "41babf95-a5f8-42a8-92f5-df2032b1ba2a",
+   "name": "Event Horizon",
+   "sets": [
+    "ounk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Event Horizon: \"Nonbasic lands are Wastes.\" Wastes is a card name, not a land type; the engine has no layer-4 \"is that named basic land\" set, and no rule says what a land becoming a named card is.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Nonbasic lands are Wastes\": each nonbasic land loses its land types and abilities, is named Wastes and has \"{T}: Add {C}\". It does not become basic.",
+   "seam_if_built": "S10-06",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "02ce84cf-a79d-4f1c-97b1-913c519d6a0e",
+   "name": "New Magic Game Plus",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "New Magic Game Plus (02ce84cf-a79d-4f1c-97b1-913c519d6a0e): \"restart the game, except leave lands and Equipment on the battlefield and leave this card in exile.\" Missing: a restart (restart.go) that keeps chosen permanents as the same objects across the new game's setup (mulligans, starting hands, commander zone reset), which also needs an owner reading of what happens to counters, attachments and control of the kept permanents. Not one-off sized.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "The kept lands and Equipment stay as the same objects with their counters, tapped state and attachments to each other; an Equipment attached to anything else becomes unattached; each returns to its owner's control. Everything else restarts as `restart.go` does today.",
+   "seam_if_built": "own seam (restart.go variant)",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "25b8f23b-9bea-4912-bd0a-88a1f8390bf4",
+   "name": "Niv-Mizzet's Diary",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Niv-Mizzet's Diary (g010): \"It can't cause you to take extra turns\" (no such rider on a cast copy) and \"a token that's a copy of Niv-Mizzet, Firemind\" (not a catalog card).",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"Niv-Mizzet, Firemind\" means Niv-Mizzet, the Firemind (no card has the printed name; the Firemind is a catalog card). \"It can't cause you to take extra turns\": the copy's extra-turn effects give you no extra turn.",
+   "seam_if_built": "S10-16",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "68a71222-aa93-465f-8f8c-73a241c88ba5",
+   "name": "The Faction Dragon",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Faction Dragon (h014): \"choose a faction during deck building. This card's mana cost is that faction's mana symbols.\" \"Faction\" has no closed list (which watermarks are factions, and their symbols, is undefined), and a mana cost set by a deck choice in every zone has no engine form.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the five Alara shards, the five Tarkir clans and the five Strixhaven colleges. Its mana cost is one coloured symbol of each of that faction's colours (the Abzan example). The faction is a deck-list choice (S9-07) and the watermark comes from `PrintedFacts.Watermark`.",
+   "seam_if_built": "S10-01",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "2991efc4-1ee5-4b9d-a006-e8ebb3d6768a",
+   "name": "Barce, Friend Finder",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Barce, Friend Finder: \"Whenever another legendary creature you control dies, you may put it into your command zone. It replaces one of your commanders.\" No engine path makes a card a commander mid-game or ends one's commander status; the creature may be owned by an opponent, and the command zone, commander casts and tax are keyed by the owner; and nothing says what the replaced commander becomes. The pair rule alone would ship it weaker than printed.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q27",
+   "proposed_reading": "\"It replaces one of your commanders\": the dead creature goes to your command zone and becomes your commander even if another player owns it (ownership does not change). The replaced commander stops being a commander; if it is in the command zone it goes to its owner's graveyard. Commander tax and commander damage are counted per commander, so the new one starts at zero.",
+   "seam_if_built": "S10-03",
+   "batch": "j024"
+  },
+  {
+   "oracle_id": "d0908840-684a-40fe-a066-88f0f97d010c",
+   "name": "Your Favorite Missing Character",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "Your Favorite Missing Character (h015): \"During deckbuilding, choose ... a new name\" is a free-text card name (outside Q17 (a)'s closed vocabularies), and a name, colours and types set by a deck choice in every zone have no engine form.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q28",
+   "seam_if_built": "S10-01",
+   "batch": "j025"
+  },
+  {
+   "oracle_id": "52072751-bceb-40a4-ae37-29ec89faca36",
+   "name": "The Good Gamers",
+   "sets": [
+    "unk"
+   ],
+   "gap10_leftover_status": "seam",
+   "why": "The Good Gamers: \"Give this creature and the tokens unique names\" (an object-naming choice no seam defines) and \"All damage dealt by this creature to an opponent counts as commander damage for your commander\"; with two commanders CR 702.124e asks which at each damage event, a prompt inside the damage tail the engine does not have.",
+   "source": "roll-ups 92-99 (#6507-#6515)",
+   "status": "owner",
+   "owner_question": "Q28",
+   "seam_if_built": "S10-03",
+   "batch": "j025"
+  },
+  {
+   "oracle_id": "b08dc5e4-04fc-48ae-a5f8-7d6cbad00a74",
+   "name": "\"Zekes, Acid Rock Fan\"",
+   "sets": [
+    "nac"
+   ],
+   "gap10_leftover_status": "data",
+   "status": "data",
+   "why": "\"Zekes, Acid Rock Fan\" (nac): all-cards.json.gz on work/s82-cards (re-checked for this plan) still prints power and toughness \"?\". Re-check after the next Scryfall refresh.",
+   "power": "?",
+   "toughness": "?"
+  }
+ ]
+}
