@@ -43,7 +43,6 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Tokens defined by a card's own text II (S9-01, #6479)](#tokens-defined-by-a-cards-own-text-ii-s9-01-6479)
   - [Player resources and designations II (S9-06, #6479)](#player-resources-and-designations-ii-s9-06-6479)
-=======
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Zone grants II (S9-16, #6479)](#zone-grants-ii-s9-16-6479)
@@ -1588,7 +1587,6 @@ plain function; nothing adds a route from `Game` to a func.
 
 Not built on this seam: The Snapstone Wielder (see the S9-06 commit).
 
-=======
 ### Outside the game II (S8-11, #6479)
 
 The doors `game/outside_game_2.go` adds to the outside-the-game container
@@ -1697,7 +1695,6 @@ token) and a named Spacecraft token with station (Pirk, Heroic Captain).
   `game.zoneAbilitiesRemovedLocked`. A permission or grant another object
   gives the card is untouched.
 
-=======
 ### One-offs: zones, emblems and printed facts (S9-22, #6479)
 
 - **On an adventure**: CR 715.3d's permission is marked
