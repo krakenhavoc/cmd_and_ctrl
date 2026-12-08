@@ -236,6 +236,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
+  - [Planar zone III: plane mana abilities and mana-pool statics (S10-06, #6479)](#planar-zone-iii-plane-mana-abilities-and-mana-pool-statics-s10-06-6479)
   - [Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)](#auras-on-a-card-off-the-battlefield-ii-commander-enchantments-and-a-card-in-hand-s9-04-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
@@ -18807,9 +18808,8 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   per row (`L.planeAbility`). Counters an ability puts on "this Planet" go through
   `g.PutCountersOnFaceUpPlanarCardForEffect`; a trigger that reads them reads
   `source.Counters` (the harvester hands it the face-up card).
-- **Mana abilities of a plane are not walked**: the mana path, its enumerator walk
-  and the view visit only `game.supportedManaAbilityZones`. The Food Court waits on
-  that.
+- **Mana abilities of a plane** were not walked after S9-02; S10-06 walks them
+  (Planar zone III below).
 - **"Any time you could cast a sorcery, you may exile a nonland card from your hand
   with X time counters on it, where X is its mana value. If the exiled card doesn't
   have suspend, it gains suspend."** (Talon Gates) is a `SpecialActionGrant` of
@@ -18824,6 +18824,37 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
   card as a Food artifact with an ability activated from the top of the library,
   and playing cards from the top of the library (Stroopwafel Cafe).
+
+### Planar zone III: plane mana abilities and mana-pool statics (S10-06, #6479)
+
+- **A plane's mana ability** (CR 605.1a, The Food Court's "Sacrifice three
+  Foods: Add {W}{U}{B}{R}{G}") is an ordinary `ManaAbilities` row with
+  `Zones: []game.ZoneKind{game.ZoneCommand}`. `game.planarManaAbilityZone`
+  admits the command zone for a plane alone, and `Register` accepts such a row
+  only with a `SacrificeOther` cost (no free source). `ActivateManaAbility`
+  finds the face-up plane as `ActivateCatalogAbility` does and holds it to the
+  planar controller (`MayActivateMana`); the enumerator walks the seat's
+  face-up planes for mana moves, the view stamps the rows on the plane's
+  `zone_mana_abilities` for the planar controller alone, and the planar zone
+  draws a button per row into Board's mana chain (`L.planeAbility`). The
+  auto-tapper does not plan it. Declare `Answers` on it (ADR 0142).
+- **A plane's mana-pool static** (`Spec.ManaPool`, Jace's Zendikar's "A player
+  losing unspent mana causes that player to lose that much life", Yurlok's
+  `ManaPoolLosesLife`) applies from the command zone: `manaPoolRulesLocked`
+  walks the face-up planes after the battlefield.
+- **"Drain target player's mana"** is `effects.UntapEachLandThenDrainTheirMana`:
+  untap each land they control, then Drain Power's walk
+  (`ActivateAManaAbilityOfEachLand`, ADR 0200) with a tail that adds the lost
+  mana.
+- **"Nonbasic lands are Wastes"** (Event Horizon, Q27 reading) is Blood Moon's
+  `SetsBasicLandType(IsNonbasicLand, nil, nil)`, a layer-3 name static and a
+  layer-6 `TapForManaGrant` of `{C}`; the land stays nonbasic.
+- **Still missing after S10-06**: "Players can't commit crimes" as an
+  announcement-only gate on every target-choosing path (Jace's Thuuuuunder
+  Junction); "can't become tapped unless they're being declared as attackers"
+  at every tap site (Ood Sphere); a library card as a Food artifact with an
+  ability activated from the top of the library, and playing cards from it
+  (Stroopwafel Cafe).
 ### Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)
 
 - **Commander enchantment** (the Taught by cycle) is
