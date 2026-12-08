@@ -1,6 +1,8 @@
 package cardso
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -114,7 +116,7 @@ func oddricShare(g *game.Game, item *game.StackItem) error {
 	sacMana := false
 	for i := range mine {
 		for _, tok := range game.AbilityTokensOf(&mine[i]) {
-			if game.IsLandwalkToken(tok) && !containsString(kws, tok) {
+			if game.IsLandwalkToken(tok) && !slices.Contains(kws, tok) {
 				kws = append(kws, tok)
 			}
 		}
@@ -131,10 +133,10 @@ func oddricShare(g *game.Game, item *game.StackItem) error {
 	if len(kws) > 0 {
 		mods = append(mods, game.AddKeywordsMod(kws...))
 	}
-	if containsString(kws, game.KeywordChangeling) {
+	if slices.Contains(kws, game.KeywordChangeling) {
 		mods = append(mods, game.AllCreatureTypesMod())
 	}
-	if containsString(kws, game.KeywordDevoid) {
+	if slices.Contains(kws, game.KeywordDevoid) {
 		// The Q23 reading: colourless from the grant's timestamp.
 		mods = append(mods, game.SetColorsMod())
 	}
@@ -147,13 +149,4 @@ func oddricShare(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.UntilEndOfTurn(ctx, uuid.Nil, func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return ids[c.InstanceID] },
 		"Oddric, Lunar Marquis — shared abilities until end of turn", mods...)
-}
-
-func containsString(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
