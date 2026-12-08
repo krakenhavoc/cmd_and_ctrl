@@ -139,6 +139,12 @@ func (g *Game) cardOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	if zone == ZoneExile && card.FaceDown {
 		return false
 	}
+	// S82 seam S9-16: a card whose abilities a static removed where it
+	// is (Yixlid Jailer's graveyards) has no text to open that zone with
+	// (CR 613.1f). The hand needs no text.
+	if zone != ZoneHand && g.zoneAbilitiesRemovedLocked(&card, zone) {
+		return false
+	}
 	// #6216: "While you're searching your library, you may cast this card
 	// from your library" (Panglacial Wurm, search_cast.go).
 	if zone == ZoneLibrary && g.searchCastOpenLocked(card.Owner, card) {

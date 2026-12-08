@@ -72,6 +72,45 @@ const (
 	PermissionTypePermanent = "permanent"
 )
 
+// The colours a per-type budget may name (S82 GAP9 seam S9-16, #6479):
+// Neon Graveyard's "for each color, you may cast a spell of that color
+// from your graveyard". A spell spends ONE colour it has (CR 105.2), the
+// caster's choice when it has several, exactly as a multi-typed card
+// spends one type; a colourless spell has none to spend, and a land is
+// played, not cast, so it spends no colour. On-disk spellings (they are
+// written to PerTypeUsed and TurnTally.PermissionTypes): never renamed.
+const (
+	PermissionColorWhite = "white"
+	PermissionColorBlue  = "blue"
+	PermissionColorBlack = "black"
+	PermissionColorRed   = "red"
+	PermissionColorGreen = "green"
+)
+
+// ColorPermissionTypes are the five colours in WUBRG order — Neon
+// Graveyard's budget.
+var ColorPermissionTypes = []string{
+	PermissionColorWhite, PermissionColorBlue, PermissionColorBlack, PermissionColorRed, PermissionColorGreen,
+}
+
+// permissionColorLetter is the colour letter a colour budget entry names
+// (Card.HasColor's spelling), or "" for an entry that is not a colour.
+func permissionColorLetter(t string) string {
+	switch t {
+	case PermissionColorWhite:
+		return "W"
+	case PermissionColorBlue:
+		return "U"
+	case PermissionColorBlack:
+		return "B"
+	case PermissionColorRed:
+		return "R"
+	case PermissionColorGreen:
+		return "G"
+	}
+	return ""
+}
+
 // PermanentPermissionTypes are CR 110.4's six permanent types, in CR
 // 205.2a's order — Muldrotha's budget.
 var PermanentPermissionTypes = []string{
@@ -127,6 +166,10 @@ func (p *CastPermission) PermissionTypeChoices(c Card) []string {
 			out = append(out, t)
 		case land:
 			if t == PermissionTypeLand {
+				out = append(out, t)
+			}
+		case permissionColorLetter(t) != "":
+			if c.HasColor(permissionColorLetter(t)) {
 				out = append(out, t)
 			}
 		case t != PermissionTypeLand && c.HasCardType(t):

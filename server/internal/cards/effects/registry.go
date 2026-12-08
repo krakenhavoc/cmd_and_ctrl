@@ -1276,14 +1276,17 @@ func checkStaticZones(card, what string, statics []game.StaticAbility) {
 		// Gang (#5948), a layer-7c power and toughness modifier.
 		if len(s.AffectsZones) > 0 {
 			switch {
-			case s.Layer != game.Layer4Type && s.Layer != game.Layer5Color && !(s.Layer == game.Layer7PT && s.SubLayer == game.SubLayer7C_Modify):
-				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield in layer %d — the zone layer step applies layers 4, 5 and 7c only", card, what, i, s.Layer))
+			case s.Layer != game.Layer4Type && s.Layer != game.Layer5Color && !(s.Layer == game.Layer7PT && s.SubLayer == game.SubLayer7C_Modify) &&
+				!(s.Layer == game.Layer6Ability && s.RemovesAbilities):
+				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield in layer %d — the zone layer step applies layers 4, 5, a layer-6 removal and 7c only", card, what, i, s.Layer))
 			case s.AppliesTo == nil || s.Apply == nil:
 				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield but has no AppliesTo or Apply", card, what, i))
 			case len(s.Zones) > 0 || s.AffectsSpells || s.GrantZone != "":
 				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield beside a declared source zone, a spell clause or a zone grant — declare those as a static of their own", card, what, i))
-			case s.RemovesAbilities || len(s.GrantAbilities) > 0 || s.Borrows != nil || s.ContinuesAfterRemoval:
-				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield with a removal, a grant or a borrow — the zone layer step changes types and colours only", card, what, i))
+			case (s.RemovesAbilities && (s.Layer != game.Layer6Ability || s.KeepsManaAbilities)) || len(s.GrantAbilities) > 0 || s.Borrows != nil || s.ContinuesAfterRemoval:
+				// S82 seam S9-16 (#6479): a whole CR 613.1f removal is the
+				// one layer-6 effect the step applies (Yixlid Jailer).
+				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield with a partial removal, a grant or a borrow — the zone layer step changes types, colours and removes all abilities only", card, what, i))
 			}
 			for _, zone := range s.AffectsZones {
 				if why := game.AffectsZoneUnsupported(zone); why != "" {
