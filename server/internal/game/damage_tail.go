@@ -152,12 +152,6 @@ type damageTail struct {
 	// as lethal when ASSIGNING combat damage.)
 	deathtouch bool
 
-	// lethal is set by applyDamageToPermanentLocked when the damage it
-	// marks on a creature is lethal damage (CR 120.6) and copied onto
-	// Event.Lethal by emitDealDamageLocked. Transient: written and read
-	// in one call chain, after any pause has settled (S10-20, #6479).
-	lethal bool
-
 	// lifelinkTo is the player CR 702.15b credits with life equal to
 	// the damage dealt — the source's controller. uuid.Nil means the
 	// source has no lifelink, or is not a permanent at all (a spell,
@@ -920,10 +914,10 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 			p.RecordCommanderDamage(t.commanderSource, g.commanderDamageTallyLocked(p.ID, ev.DamageAmount))
 		}
 		g.damageCountsAsCommanderDamageLocked(ev, t, p)
-		g.emitDealDamageLocked(ev, t, notLost, 0)
+		g.emitDealDamageLocked(ev, t, notLost, 0, false)
 	} else {
 		g.damageCountsAsCommanderDamageLocked(ev, t, p)
-		g.emitDealDamageLocked(ev, t, notLost, 0)
+		g.emitDealDamageLocked(ev, t, notLost, 0, false)
 		if loseLife {
 			p.ChangeLife(-lifeLoss)
 			g.noteLifeLostLocked(p.ID, lifeLoss)
@@ -1017,11 +1011,11 @@ func (g *Game) applyResolvedDamageToPermanentLocked(ev *ReplacementEvent, t *dam
 	// ADR 0108 §10: a battlefield static can make the damage dealt as
 	// though its source had wither (Everlasting Torment), read as it
 	// lands (damage_as_though.go).
-	ok, minusOne, excess := g.applyDamageToPermanentLocked(ev.DamageTarget, ev.DamageSource, ev.DamageAmount, t, g.damageResultAsThoughLocked(ev, t), ev.DamageInstance)
+	ok, minusOne, excess, lethal := g.applyDamageToPermanentLocked(ev.DamageTarget, ev.DamageSource, ev.DamageAmount, t, g.damageResultAsThoughLocked(ev, t), ev.DamageInstance)
 	if !ok {
 		return 0, ErrCardNotFound
 	}
-	g.emitDealDamageLocked(ev, t, 0, excess)
+	g.emitDealDamageLocked(ev, t, 0, excess, lethal)
 	// ADR 0056 Decision 3, CR 120.3d: damage to a creature from a
 	// source with infect or wither is -1/-1 counters rather than marked
 	// damage. They are a RESULT, not a write, so they go through the
@@ -1120,7 +1114,7 @@ func (g *Game) placeDamageResultCountersLocked(ev *ReplacementEvent, t *damageTa
 // planeswalker, 0 for any other.
 //
 // Caller must hold g.mu.
-func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLifeLoss, excess int) {
+func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLifeLoss, excess int, lethal bool) {
 	// #2662: the noncombat amount, recorded here rather than by the
 	// tally listener because the event's source snapshot is in hand
 	// here and gone from the emitted Event.
@@ -1132,8 +1126,6 @@ func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLife
 	if ev.DamageAmount > 0 {
 		g.markDealtDamageLocked(ev.DamageSource)
 	}
-	lethal := t.lethal
-	t.lethal = false
 	g.EmitEvent(Event{
 		Kind:              EventDealDamage,
 		Actor:             t.actor,

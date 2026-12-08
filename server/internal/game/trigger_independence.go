@@ -1821,7 +1821,10 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"HasIntensity": defFieldInert, "StartingIntensity": defFieldInert,
 	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins,
 	// and so is BeginInGraveyard (S7-12, Buried Ogre).
-	"Pregame": defFieldInert, "Rank": defFieldInert, "BeginInGraveyard": defFieldInert,
+	// DamageCountsAsYourCommanderDamage (S10-20) changes what damage the
+	// permanent deals does to a commander tally while it is there.
+	"DamageCountsAsYourCommanderDamage": defFieldOwnRules,
+	"Pregame":                           defFieldInert, "Rank": defFieldInert, "BeginInGraveyard": defFieldInert,
 	// DraftPregameExile (#6102) is read once, as the deal begins.
 	"DraftPregameExile": defFieldInert,
 	"TargetMode":        defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
