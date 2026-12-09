@@ -46,8 +46,16 @@ func init() {
 			Rider:    hamSandwichRider,
 		}},
 		Triggered: []game.TriggeredAbility{hamSandwichUntap()},
-		Activated: []effects.ActivatedAbility{effects.SamiFoodLifeAbility()},
+		Activated: []effects.ActivatedAbility{hamSandwichFood()},
 	})
+}
+
+// hamSandwichFood is the shared Food ability under the card's own printed
+// wording ("{2}{T}", no comma).
+func hamSandwichFood() effects.ActivatedAbility {
+	a := effects.SamiFoodLifeAbility()
+	a.Label = "{2}{T}, Sacrifice this artifact: You gain 3 life"
+	return a
 }
 
 const hamSandwichUntapLabel = "Ham Sandwich — untap this artifact"
