@@ -247,6 +247,11 @@ type CardDef struct {
 	// split second" (Molten Disaster, S82 gap c016): stamped on the stack item at
 	// the cast, once the kicker choice is known (split_second.go).
 	SplitSecondIfKicked bool
+	// CantAttackWithOddNumber is a face-up conspiracy's "You can't attack
+	// with an odd number of creatures" (Rule with an Even Hand, S82 S11-07):
+	// its owner's declaration is judged at the CR 508.1 checkpoint and in
+	// the CR 508.1d reach. Read by attack_parity.go.
+	CantAttackWithOddNumber bool
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield

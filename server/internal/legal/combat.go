@@ -1,6 +1,7 @@
 package legal
 
 import (
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -103,6 +104,9 @@ func (e *enumerator) combatMoves() {
 			e.attackTargetsMoves()
 			return
 		}
+		// S11-07: an odd declaration under Rule with an Even Hand; taking
+		// one creature back is always an answer to the withheld pass.
+		e.undeclareAttackerMoves()
 		// #4154: in the declarer's half nothing is paid (the costs are
 		// the active player's, at their half) and nothing is exerted.
 		deferTax := g.AttackDeclarerPhaseLiveForEffect()
@@ -555,7 +559,9 @@ func attackRequirementOwed(g *game.Game, seat uuid.UUID) bool {
 	// #4973: and a declaration that is one creature that can't attack
 	// alone while a free companion could join it (CR 506.5), which the
 	// same checkpoint refuses.
-	return g.AttackRequirementsUnmetForEffect() != nil || g.AttackAloneUnmetForEffect() != nil
+	// S11-07: and an odd declaration under "You can't attack with an odd
+	// number of creatures" (Rule with an Even Hand).
+	return g.AttackRequirementsUnmetForEffect() != nil || g.AttackAloneUnmetForEffect() != nil || g.AttackParityUnmetForEffect() != nil
 }
 
 // blockRequirementOwed reports whether `seat` is a defending player in
@@ -815,4 +821,34 @@ func (e *enumerator) enterBlock(opt game.BlockOption) bool {
 		}
 	}
 	return e.enter(scope{source: opt.Blocks[0].Blocker})
+}
+
+// undeclareAttackerMoves offers taking back each of the seat's staged
+// attackers while "You can't attack with an odd number of creatures"
+// refuses the pass (S82 S11-07): each one is an unconditional answer, so a
+// seat whose staged declaration is odd and can't grow is never stuck.
+// Caller holds the enumerator's read lock.
+func (e *enumerator) undeclareAttackerMoves() {
+	g := e.g
+	if g.AttackParityUnmetForEffect() == nil {
+		return
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != e.seat || c.AttackingTarget == uuid.Nil || g.AttackAnnouncedForEffect(c.InstanceID) {
+			continue
+		}
+		params, _ := json.Marshal(struct {
+			Attacker string `json:"attacker"`
+		}{c.InstanceID.String()})
+		e.add(Move{
+			Type:        TypeUndeclareAttacker,
+			Player:      e.seat,
+			Params:      params,
+			Kind:        KindAttack,
+			Label:       "Take back " + c.Name + "'s attack",
+			Source:      c.InstanceID,
+			AlwaysLegal: true,
+		})
+	}
 }

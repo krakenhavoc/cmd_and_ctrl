@@ -84,6 +84,10 @@ const (
 	TypeActivateAbility     = "activate_ability"
 	TypeActivateManaAbility = "activate_mana_ability"
 	TypeDeclareAttacker     = "declare_attacker"
+	// TypeUndeclareAttacker takes one staged attacker back (S82 S11-07),
+	// offered only while an odd declaration under "You can't attack with
+	// an odd number of creatures" withholds the pass.
+	TypeUndeclareAttacker = "undeclare_attacker"
 	// TypeDeclareAttackers is the set-shaped attack declaration, offered
 	// only as the confirmation of a declaration another player chose
 	// (#4154): the chosen attackers at their targets, the costs paid.

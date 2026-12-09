@@ -258,6 +258,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "AsYouCascadePutALand", label: boolRow("As you cascade, you may put a land card from among the exiled cards onto the battlefield tapped.")},
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
 	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
+	{field: "CantAttackWithOddNumber", label: boolRow("You can't attack with an odd number of creatures.")},
 	{field: "GrantedOptionalCosts", fallback: "Spells you cast have an additional cost", ownLabel: true},
 	{field: "GrantedTapCosts", fallback: "Spells you cast have convoke", ownLabel: true},
 	{field: "CostModifiers", fallback: "Cost-changing effect", ownLabel: true},

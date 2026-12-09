@@ -827,7 +827,9 @@ func (g *Game) attackRequirementReachLocked(ap uuid.UUID, assign map[uuid.UUID]u
 	// "Can't attack alone" (AttackLimitNotAlone, CR 506.5): a completion
 	// whose one attacker is such a creature counts only if a companion
 	// can be declared beside it for free.
-	return g.reachWithoutLoneNotAloneLocked(assign, out, best)
+	// S11-07: and under "You can't attack with an odd number of
+	// creatures", a completion that can end even.
+	return g.reachWithEvenNumberLocked(ap, assign, g.reachWithoutLoneNotAloneLocked(assign, out, best), best)
 }
 
 // onlyAloneAttackersLocked is every creature an active "can only attack
@@ -1289,6 +1291,12 @@ func (g *Game) attackCheckpointLocked() error {
 	// can't attack alone is refused while a free companion could join
 	// it; when none can, that creature is taken out of it.
 	if err := g.attackAloneCheckpointLocked(); err != nil {
+		return err
+	}
+	// S11-07, CR 508.1c: a declaration of an odd number of creatures under
+	// Rule with an Even Hand is refused; the player adds a creature or
+	// takes one back (UndeclareAttacker).
+	if err := g.attackParityCheckpointLocked(); err != nil {
 		return err
 	}
 	g.markAttackDeclarationJudgedLocked()
