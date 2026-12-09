@@ -269,6 +269,15 @@ var items = []Item{
 		Examples: []string{"Mister Cheddar, Cheese Sliver"},
 	},
 	{
+		// No CR entry: Brigid, Who's Seen Some Stuff's reminder text is the
+		// rule (S82 S11-12). The engine enforces the keyword; Brigid herself
+		// waits on thoughtweft's keyword-row marks.
+		Slug: "nimble", Name: "Nimble", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:          "A creature with nimble can't be blocked by creatures with power 3 or greater.",
+		Keywords:         []string{"nimble"},
+		NoCatalogExample: "Its one card, Brigid, Who's Seen Some Stuff, is not catalogued yet: her thoughtweft waits on catalog rows marked as keyword abilities (S11-12).",
+	},
+	{
 		Slug: "skulk", Name: "Skulk", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "A creature with skulk can't be blocked by creatures with greater power.",
 		Rules:    []string{"702.118"},

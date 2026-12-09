@@ -608,3 +608,22 @@ closure nor the backup ability still on the stack.
   ensues effect" needs a triggered row's effect run inside an activated ability's resolution; The Whiteboarder's
   "note ... one of its abilities" needs catalog rows grouped into printed abilities, which the catalog does not
   record.
+
+## Amendment 2026-12-09 (2): keyword abilities as lendable rows (S82 seam S11-12, #6479)
+
+S11-12 asked for a mark on catalog rows that are keyword abilities, so "all printed keyword abilities of" (Brigid,
+Who's Seen Some Stuff's thoughtweft) and "distribute the sacrificed creature's keyword abilities" (Some Disassembly
+Required) could list and lend them, plus the nimble keyword.
+
+**Built:** nimble (`game.KeywordNimble`), an evasion keyword token enforced by `BlockPairRefusalLocked` with the
+existing `cant_be_blocked_by` refusal and the label "creatures with power 3 or greater" (no new wire token).
+
+**Not built, and why.** The printed keyword abilities of catalogued creatures span about 127 kinds (Scryfall's
+`keywords` against CR 702, on the 2026-11-23 dump); many are written as catalog rows (ward, bushido, ninjutsu,
+exploit, mentor, extort, training, soulshift, evoke, unearth, level up, ...), built by about a hundred constructors
+(ward alone has 21) and by hand-written rows. Only eight families stamp `TriggeredAbility.Keyword` today (backup,
+echo, cumulative upkeep, flanking, ingest, annihilator, soulbond, haunt), and activated and static rows carry no
+mark. A borrow limited to printed keywords built on a partial mark would silently lend some keywords and not
+others, which is weaker than printed with no signal. The mark needs that audit first, with a dump-driven guard that
+every catalogued card's printed keyword is a token or a marked row; Some Disassembly Required also needs a prompt
+that divides a set of abilities among targets (protocol and client).
