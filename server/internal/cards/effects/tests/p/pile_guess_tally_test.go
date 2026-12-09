@@ -205,6 +205,8 @@ var pgReviewed = map[string]string{
 	"416151f2-8913-4b6e-bc66-134f07da92ac": "The Charitable Kids — \"Unless they regift it, I guess\" is flavour in the reminder text",
 	// S82 GAP10 (#6479).
 	"8e8479e2-c073-46bd-ad58-f19f7cfa1f49": "Hangman — notes each guess its ability asks for",
+	// S82 GAP11 k015 (#6479).
+	"8673cc01-7d5d-41ee-aede-f21efc74216c": "Squirrel Farm — notes the opponent's guess of the artist",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

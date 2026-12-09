@@ -80,6 +80,8 @@ var squirrelFarmRevealed = effects.AskedPick("choose-cards/squirrel-farm-reveal"
 	if !ctx.Game.RevealCoveredForEffect(ctx.Controller(), ctx.Source(), id, "Squirrel Farm — reveal a card, covering the artist credit") {
 		return nil
 	}
+	// The opponent is asked to guess (#6175's tally).
+	effects.NotePileOrGuess(ctx)
 	then := ctx.ItemTail(squirrelFarmGuessed)
 	then.Carry = []uuid.UUID{id}
 	ctx.Game.QueueWordPromptForEffect(game.WordPrompt{
