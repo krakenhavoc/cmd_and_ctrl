@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "e1e82283-01ec-447f-b0d4-5bd4619ab3d8",
 		Name:          "Hyperion's Atomic Vision",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Hero")},
 		Targets:       effects.TargetCreature("target tapped creature", effects.TappedPermanent()),

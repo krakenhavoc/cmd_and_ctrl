@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "d64feb23-8259-4445-9b40-efc8b4466679",
 		Name:          "Timely Interference",
-		Purpose:       game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -1, 0))},
+		Purpose:       game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -1, 0)), Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{R}")},
 		Targets:       effects.TargetCreature("target creature"),

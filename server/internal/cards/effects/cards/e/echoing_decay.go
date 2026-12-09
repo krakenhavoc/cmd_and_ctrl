@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "a1e46cc7-47da-4165-8c6b-f1cd2aa79aa5",
 		Name:         "Echoing Decay",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx = ctx.AsGroupMember()

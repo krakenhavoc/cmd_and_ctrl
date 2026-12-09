@@ -40,6 +40,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "64e3791b-de99-4eed-af49-cbec218c28aa",
 		Name:         "Airbender's Reversal",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
 			Mode("Destroy target attacking creature.",

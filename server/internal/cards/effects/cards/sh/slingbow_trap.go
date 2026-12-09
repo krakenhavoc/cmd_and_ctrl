@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "66ce0ae5-7000-4e4a-891f-f571f0e58cd7",
 		Name:         "Slingbow Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature with flying", effects.IsAttackingCreature(), effects.HasKeyword("flying")),
 		AlternativeCosts: []game.AlternativeCost{{

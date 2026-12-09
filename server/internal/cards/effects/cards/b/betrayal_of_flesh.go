@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "43cee9b6-9853-4337-869a-45540c9db10f",
 		Name:          "Betrayal of Flesh",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.EntwineSacrifice(3, "three lands", effects.Land())},
 		Modes: effects.Entwining(effects.ChooseOne(

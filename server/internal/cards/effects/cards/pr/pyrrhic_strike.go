@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "5ea1d89c-8650-4373-9835-e369587020ef",
 		Name:          "Pyrrhic Strike",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBlight(2)},
 		Modes: effects.ChooseOne(

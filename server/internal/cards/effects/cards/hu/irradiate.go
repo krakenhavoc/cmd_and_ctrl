@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "84d45389-a085-44bc-a3fb-1a5f7cc6cbe0",
 		Name:         "Irradiate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

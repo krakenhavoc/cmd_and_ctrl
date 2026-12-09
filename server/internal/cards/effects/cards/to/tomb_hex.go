@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "4b3bc59c-5439-4ec8-b25e-7493fa1cd3fd",
 		Name:         "Tomb Hex",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

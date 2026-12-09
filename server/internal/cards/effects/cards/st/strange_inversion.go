@@ -14,6 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "540f8779-cf29-4582-8b7f-95ebcae92925",
 		Name:         "Strange Inversion",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{1}{R}"),
 		Targets:      effects.TargetCreature("target creature"),

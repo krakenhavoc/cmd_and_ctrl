@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "fa879d99-3d2b-4a9a-a17f-d5ac109f8f44",
 		Name:         "Remove Enchantments",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			ret := oldB876RemoveEnchantmentsSet(ctx.Game, you, true, nil)

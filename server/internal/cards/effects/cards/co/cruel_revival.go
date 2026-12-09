@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "836d074a-8888-42a0-8dce-11ffce00d2f5",
 		Name:         "Cruel Revival",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target non-Zombie creature", effects.Not(effects.OfCreatureType("Zombie"))),

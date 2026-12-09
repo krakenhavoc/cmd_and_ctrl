@@ -1,6 +1,8 @@
 package cardso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c638957f-88bf-40c2-834c-2be39d73bf41",
 		Name:         "Ob Nixilis's Cruelty",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ShrinkFirstTargetExileIfItDies(5),

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a81b7629-9db9-4351-8d0e-c45a7a6167d4",
 		Name:         "Ral's Dispersal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

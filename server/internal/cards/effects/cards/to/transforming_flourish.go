@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd",
 		Name:         "Transforming Flourish",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Demonstrate()},
 		Targets:      effects.TargetPermanent("target artifact or creature you don't control", effects.Or(effects.Artifact(), effects.Creature()), effects.OpponentControls()),

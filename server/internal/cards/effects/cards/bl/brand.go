@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "eec7500b-418d-4387-beb2-d53e047c1d22",
 		Name:         "Brand",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		OnResolve: func(item *game.StackItem, spell *effects.Context) error {

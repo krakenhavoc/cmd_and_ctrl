@@ -33,7 +33,7 @@ func init() {
 		// A wipe in the audit's eyes: it destroys the active player's
 		// creatures, a class it spares by condition (Walls, creatures
 		// that attacked, creatures that arrived this turn).
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, OpponentsOnly: true, Partial: true}},
+		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, OpponentsOnly: true, Partial: true}}, game.AnswerRemove),
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			return !effects.IsYourTurn(g, controller) && !g.BeforeAttackersWindowClosedForEffect()
 		},

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "dea311c3-9be3-4059-a206-5fbbdca4d6c9",
 		Name:            "Gang Up",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAssist},
 		Targets:         effects.TargetCreature("target creature with power X or less").WithPowerAtMostX(),

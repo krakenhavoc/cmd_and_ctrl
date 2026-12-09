@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "623d9db1-a3af-4a1c-9643-975de364e073",
 		Name:         "Inside Out",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.SwitchEachTargetPT(ctx, "Inside Out — switch power and toughness"); err != nil {

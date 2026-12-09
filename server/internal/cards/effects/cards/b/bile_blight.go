@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "0dd95516-893d-477e-a38c-3cc37c6e7ae0",
 		Name:         "Bile Blight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx = ctx.AsGroupMember()

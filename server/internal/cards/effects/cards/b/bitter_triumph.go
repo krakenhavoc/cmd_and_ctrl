@@ -1,6 +1,8 @@
 package cardsb
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "776341cb-d2ec-423f-9250-92dc8bd8d503",
 		Name:         "Bitter Triumph",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AdditionalCost: effects.EitherCost(
 			effects.DiscardCost(1).Keyed("discard"),

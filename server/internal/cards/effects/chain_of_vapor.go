@@ -51,6 +51,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "2167ac25-d042-4b48-b770-8b94acc1a965",
 		Name:         "Chain of Vapor",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Targets:      TargetPermanent("target nonland permanent", Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {

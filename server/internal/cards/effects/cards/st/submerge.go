@@ -40,6 +40,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "99427ebe-c00d-4206-84ca-9764f6e952c6",
 		Name:         "Submerge",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "free",

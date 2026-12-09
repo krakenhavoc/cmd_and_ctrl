@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "ebe61471-e236-4ff8-9416-151970b5efd6",
 		Name:           "Chill Haunting",
-		Purpose:        effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.ExileXFromGraveyardCost("X creature cards", func(c game.Card) bool { return c.IsCreature() }),

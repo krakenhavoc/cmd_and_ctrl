@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          "0d2cdcc6-da65-4f66-ba38-111efad44919",
 		Name:              "Deadly Alliance",
+		Purpose:           game.Purpose{Answers: game.AnswerRemove},
 		Completeness:      effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{effects.S82OldB089PartyCostReduction()},
 		Targets:           effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),

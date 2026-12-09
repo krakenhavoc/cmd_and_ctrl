@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5b4215b2-d473-4521-846d-6d63e93faebe",
 		Name:         "Davriel's Withering",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

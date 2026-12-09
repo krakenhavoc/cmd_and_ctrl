@@ -14,6 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "be7cd599-12b6-43b6-a22a-8a8f7dd1ecd2",
 		Name:         "Wear Away",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{3}{G}"),
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),

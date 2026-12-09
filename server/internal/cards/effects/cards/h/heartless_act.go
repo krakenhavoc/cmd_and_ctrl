@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3641d572-8335-4804-88ad-edf4dc67a8e4",
 		Name:         "Heartless Act",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Destroy target creature with no counters on it.",

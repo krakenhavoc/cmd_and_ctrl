@@ -26,7 +26,7 @@ func init() {
 			effects.TargetCreature("target creature"),
 			effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
 		),
-		Purpose: effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

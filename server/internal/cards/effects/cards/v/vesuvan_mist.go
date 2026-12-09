@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "994342ec-9e03-4b67-aa62-ef67d08b12ce",
 		Name:          "Vesuvan Mist",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{B}")},
 		Targets:       effects.TargetPermanent("target nontoken, nonland permanent", effects.Not(effects.IsTokenPredicate()), effects.Nonland()),

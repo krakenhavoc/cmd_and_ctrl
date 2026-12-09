@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5935e9b3-b9b9-413c-ba17-103f5792131a",
 		Name:         "Omen of Fire",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{Match: effects.HasSubtype("Island"), ThenTail: ctx.ItemTail(omenOfFireSacrifice)}.Apply(ctx)

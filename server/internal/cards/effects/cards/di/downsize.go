@@ -23,7 +23,7 @@ func init() {
 		Name:         "Downsize",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{2}{U}"), game.Purpose{}),
 		},

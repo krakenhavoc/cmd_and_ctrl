@@ -22,6 +22,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "2707f9f4-2b80-47ac-af0a-99fc53af94bf",
 		Name:         "Retraction Helix",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Targets:      TargetCreature("target creature"),
 		Grants: []AbilityGrant{{

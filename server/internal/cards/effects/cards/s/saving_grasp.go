@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "f7a4458a-7e8a-46bb-b62d-991c606c7a15",
 		Name:             "Saving Grasp",
+		Purpose:          game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature you own", effects.YouOwn()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

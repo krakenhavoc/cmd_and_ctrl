@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b9d51e07-851f-4b7b-bffe-7c1efff0714c",
 		Name:         "Break the Spell",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "717266b6-2bbc-4a04-8f30-e3eaf0283acd",
 		Name:         "Dissension in the Ranks",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target blocking creature", effects.BlockingCreature()),

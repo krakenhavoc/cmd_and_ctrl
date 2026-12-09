@@ -24,7 +24,7 @@ func init() {
 		Name:         "Faerie Fencing",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		CastTimeValues: []game.CastTimeValue{{
 			Key: "faerie",

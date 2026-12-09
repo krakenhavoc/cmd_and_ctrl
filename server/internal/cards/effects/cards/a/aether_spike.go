@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "e4a85647-0b8c-40b2-a5d5-43c78877ce36",
 		Name:         "Aether Spike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Energy: 2},
+		Purpose:      game.Purpose{Energy: 2, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

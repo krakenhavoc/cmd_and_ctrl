@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b548578c-4910-402c-8e78-498924e0a9be",
 		Name:         "Consumed by Greed",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		Gift: effects.GiftACard().Instead(effects.Clauses(
