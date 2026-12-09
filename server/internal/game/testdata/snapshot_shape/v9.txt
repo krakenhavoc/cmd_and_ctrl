@@ -33261,6 +33261,7 @@ lastKnownAbilities[].item.paid.LifePaid	number:int
 lastKnownAbilities[].item.paid.Mana	array
 lastKnownAbilities[].item.paid.Mana[]	object
 lastKnownAbilities[].item.paid.Mana[].Color	string
+lastKnownAbilities[].item.paid.Mana[].LifeLoss	bool
 lastKnownAbilities[].item.paid.Mana[].Rainbow	bool
 lastKnownAbilities[].item.paid.Mana[].Restrictions	array
 lastKnownAbilities[].item.paid.Mana[].Restrictions[]	string
@@ -33564,6 +33565,11 @@ lastKnownAbilities[].item.trigger.Event.tap_cost	bool
 lastKnownAbilities[].item.trigger.Event.tap_symbol	bool
 lastKnownAbilities[].item.trigger.Event.tapped_by	custom(uuid.UUID)
 lastKnownAbilities[].item.trigger.Event.target	custom(uuid.UUID)
+lastKnownAbilities[].item.trigger.Event.targeter_ability	object
+lastKnownAbilities[].item.trigger.Event.targeter_ability.key	string
+lastKnownAbilities[].item.trigger.Event.targeter_ability.name	string
+lastKnownAbilities[].item.trigger.Event.targeter_ability.ref	string
+lastKnownAbilities[].item.trigger.Event.targeter_ability.slot	string
 lastKnownAbilities[].item.trigger.Event.targeter_keyword	string
 lastKnownAbilities[].item.trigger.Event.targeter_kind	string
 lastKnownAbilities[].item.trigger.Event.unpaid	bool
@@ -113336,6 +113342,7 @@ pendingChoices[].triggerExtra.source.castAs.own.TokenKey	string
 pendingChoices[].triggerExtra.source.castAs.own.Toughness	number:int
 pendingChoices[].triggerExtra.source.castAs.own.TypeLine	string
 pendingChoices[].triggerExtra.source.castAs.own.VariableToughness	bool
+pendingChoices[].triggerExtra.source.castAs.restOfGame	bool
 pendingChoices[].triggerExtra.source.castAs.slot	number:int
 pendingChoices[].triggerExtra.source.castAs.source	object
 pendingChoices[].triggerExtra.source.castAs.source.epoch	number:int
