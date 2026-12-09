@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e8237d12-2860-4cc8-85a4-458e4c68e69a",
 		Name:            "Zulaport Duelist",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

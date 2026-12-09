@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "83cf4235-eb4e-4c55-839a-f2740d41ed5e",
 		Name:            "Pestermite",
+		Purpose:         game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

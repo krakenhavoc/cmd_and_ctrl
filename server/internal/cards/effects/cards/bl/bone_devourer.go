@@ -52,6 +52,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0ee41ef9-0b39-4d00-a68e-7914839a7175",
 		Name:            "Bone Devourer",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Replacements: []game.ReplacementEffect{

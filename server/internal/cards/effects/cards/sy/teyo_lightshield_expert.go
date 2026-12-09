@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "77a9fac6-3c26-4456-9e0b-f5839a3dcae2",
 		Name:            "Teyo, Lightshield Expert",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{effects.TeyoEntersTrigger("Teyo, Lightshield Expert — target permanent you control gains hexproof until end of turn", "hexproof")},

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "3c939ea6-68b7-4965-b1d3-af1d3dc79778",
 		Name:            "Deceiver Exarch",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{trigger},

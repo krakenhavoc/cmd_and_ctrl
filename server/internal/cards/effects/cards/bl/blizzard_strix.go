@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c687af9b-2159-4965-a068-ce4db1ce801c",
 		Name:            "Blizzard Strix",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

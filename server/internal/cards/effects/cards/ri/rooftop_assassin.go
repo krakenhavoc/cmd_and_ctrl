@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f3baef8c-f8d7-4cb2-b5cc-b889a991e4e8",
 		Name:            "Rooftop Assassin",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{

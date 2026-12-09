@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "86f9897f-84aa-4c8d-8335-cfdb2f565311",
 		Name:            "Rescue Retriever",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

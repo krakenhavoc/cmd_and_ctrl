@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "55cec4bc-3de6-4c0d-a4cc-c5a30849fbda",
 		Name:            "Wildborn Preserver",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach"},
 		Triggered: []game.TriggeredAbility{

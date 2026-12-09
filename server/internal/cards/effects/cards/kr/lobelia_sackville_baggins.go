@@ -42,6 +42,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "19f5a25a-97fc-41e6-bb26-7c35f4b4e37c",
 		Name:            "Lobelia Sackville-Baggins",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "menace"},
 		Triggered:       []game.TriggeredAbility{enters},

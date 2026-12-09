@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "812df594-75af-494f-be09-5f9633aca46a",
 		Name:            "Deepway Navigator",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{anthem},

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "147d8a1f-fe82-4078-a281-29a2eed4c750",
 		Name:            "Sigarda's Vanguard",
+		Purpose:         game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

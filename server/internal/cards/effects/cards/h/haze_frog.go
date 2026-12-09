@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d4cbf16d-6da8-4018-8398-8e263ef6c69e",
 		Name:            "Haze Frog",
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

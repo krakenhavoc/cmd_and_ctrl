@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "294c1fed-9473-4fbe-b10e-71a7a432b98d",
 		Name:            "Jarl of the Forsaken",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		SpecialActions:  []game.SpecialAction{effects.Foretell("{1}{B}")},

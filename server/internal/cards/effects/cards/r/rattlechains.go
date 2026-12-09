@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ee2ca311-7639-436d-8ecb-d2aad075f25f",
 		Name:            "Rattlechains",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		CastTimings: []game.CastTimingRule{

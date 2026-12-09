@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "233e3b4b-faaf-451d-8a2e-e9f5a6ced671",
 		Name:            "Giant-Sized Flying Ant",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{{

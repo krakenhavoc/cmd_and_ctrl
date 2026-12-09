@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5dba7746-c087-4ec1-92ca-ab9882dea24d",
 		Name:            "Great Oak Guardian",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach"},
 		Triggered:       []game.TriggeredAbility{etb},

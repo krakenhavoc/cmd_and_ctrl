@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4a220e0c-e463-4264-9a96-658cf842b82e",
 		Name:            "Champion of the Clachan",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		AdditionalCost:  effects.BeholdAndExileCost("a", "Kithkin"),

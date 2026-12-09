@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "30b99bee-c16e-4936-b688-1a256dd0c196",
 		Name:            "Plated Pegasus",
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Replacements: []game.ReplacementEffect{{

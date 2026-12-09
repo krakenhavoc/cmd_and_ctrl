@@ -27,6 +27,7 @@ func init() {
 	Register(Spec{
 		OracleID:        "e85567e8-1102-4d44-a15b-d5f1fdef8465",
 		Name:            "Red Guardian, Super-Soldier",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

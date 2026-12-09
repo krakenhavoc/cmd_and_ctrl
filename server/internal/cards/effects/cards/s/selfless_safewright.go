@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ce19b337-9266-471d-bec3-49eb7f0e62ac",
 		Name:            "Selfless Safewright",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		TapCost:         effects.Convoke(),

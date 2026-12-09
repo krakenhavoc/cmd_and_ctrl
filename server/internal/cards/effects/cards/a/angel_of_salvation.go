@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "27b945ad-92a9-4615-87ec-790682e8c3e7",
 		Name:            "Angel of Salvation",
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		TapCost:         effects.Convoke(),
 		PrintedKeywords: []string{"flash", "flying"},

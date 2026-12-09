@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:         "4eafe717-4ba4-4901-8c67-11757230eb54",
 		Name:             "Elder Deep-Fiend",
+		Purpose:          game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:     CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{Emerge("{5}{U}{U}")},

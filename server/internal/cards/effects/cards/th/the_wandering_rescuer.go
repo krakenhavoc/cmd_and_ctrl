@@ -52,6 +52,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b8ef65df-f8e7-44e3-9864-9c127232a2b6",
 		Name:            "The Wandering Rescuer",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "double strike"},
 		TapCost:         effects.Convoke(),

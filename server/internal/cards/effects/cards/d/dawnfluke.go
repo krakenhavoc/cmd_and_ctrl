@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "9ca9168f-54cb-4091-b80c-7c264773c1a2",
 		Name:             "Dawnfluke",
+		Purpose:          game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{effects.Evoke("{W}")},
