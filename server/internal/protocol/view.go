@@ -7154,6 +7154,7 @@ func ViewOfGame(g *game.Game) GameView {
 		stampHandRevealed(view.Seats)
 		stampHandCardsRevealed(g, view.Seats)
 		stampFaceDownLooks(g, &view.Battlefield)
+		stampBattlefieldCasts(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
 		stampZoneAbilities(g, view.Seats, &view.Exile)
@@ -8880,9 +8881,12 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		}
 	}
 	switch kind {
-	case game.ZoneGraveyard, game.ZoneLibrary, game.ZoneOutside:
+	case game.ZoneGraveyard, game.ZoneLibrary, game.ZoneOutside, game.ZoneBattlefield:
 		// ZoneOutside (#3955): the owner's sideboard card under a cast
 		// permission, the one way it is ever a cast surface.
+		// ZoneBattlefield (S11-09): a face-down permanent's card cast from
+		// the battlefield (spellmorph), stamped for its controller alone
+		// (stampBattlefieldCasts).
 		out.CastableHere = haveLive && typesOK && castableNow(g, caster, gated, kind, grant, out.CantCast, offerGrants)
 		if kind == game.ZoneOutside && haveLive {
 			// The sideboard tab's price tag, as the exile strip's.
@@ -13618,7 +13622,10 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// they reach the controller's frame alone.
 		// ADR 0155 Decision 10: and a borrowed row's lender in a hidden
 		// zone reaches the seats that may see it there.
-		Battlefield: applyLenderKnowersFor(applyAbilityOffersFor(redactZone(v.Battlefield, isKnower), viewerID, playingFor...), viewerID, seatIDs),
+		// S11-09: and a face-down permanent's cast from the battlefield
+		// (spellmorph) is its controller's, stamped for them alone
+		// (stampBattlefieldCasts).
+		Battlefield: applyLenderKnowersFor(applyAbilityOffersFor(applyCastStampsFor(redactZone(v.Battlefield, isKnower), viewerID, playingFor...), viewerID, playingFor...), viewerID, seatIDs),
 		// #1865: a spell's stack abilities (Lightning Storm) are every
 		// seat's to activate, each with its own rows (stampStackAbilities).
 		Stack: applyCastStampsFor(redactZone(v.Stack, isKnower), viewerID, playingFor...),
@@ -15260,6 +15267,17 @@ func liveCardForView(g *game.Game, c *CardView) (game.Card, bool) {
 		return game.Card{}, false
 	}
 	if live, ok := g.LookupCardForEffect(id); ok {
+		// S11-09 (spellmorph): a face-down permanent whose card its
+		// controller may cast from the battlefield is stamped as that
+		// card, face up (game.CastFromBattlefieldCandidateLocked). Every
+		// caller of this lookup is a cast stamp, and the battlefield's
+		// only one is stampBattlefieldCasts, which files the answer for
+		// the controller alone.
+		if live.FaceDown {
+			if up, ok := g.CastFromBattlefieldCandidateLocked(live.Controller, id); ok {
+				return up, true
+			}
+		}
 		return live, true
 	}
 	// #3955: the owner's sideboard card under a cast permission. The
@@ -17480,4 +17498,36 @@ func viewOfAffiliations(in []game.PlaneAffiliation) []AffiliationView {
 		out = append(out, AffiliationView{Kind: a.Kind, Value: a.Value})
 	}
 	return out
+}
+
+// stampBattlefieldCasts files, for its controller alone, the cast of the
+// card under each face-down permanent whose card is cast from the
+// battlefield (S11-09, spellmorph: game/cast_from_battlefield.go): the
+// card's own announce surface (its target clause, its price list with the
+// spellmorph cost, castable_here), judged on the card face up. Nothing is
+// public: the card is face down to everyone else (CR 708.5), and
+// applyCastStampsFor promotes the stamps only for a knower.
+//
+// Caller must hold g.mu.
+func stampBattlefieldCasts(g *game.Game, bf *ZoneView) {
+	for i := range bf.Cards {
+		cv := &bf.Cards[i]
+		if !cv.FaceDown {
+			continue
+		}
+		id, err := uuid.Parse(cv.InstanceID)
+		if err != nil {
+			continue
+		}
+		live, ok := g.LookupCardForEffect(id)
+		if !ok {
+			continue
+		}
+		up, ok := g.CastFromBattlefieldCandidateLocked(live.Controller, id)
+		if !ok {
+			continue
+		}
+		f := castFace{index: 0, key: game.CatalogKey(up), manaCost: up.ManaCost}
+		cv.stampsFor(live.Controller, castStampsFor(g, live.Controller, cv, f, game.ZoneBattlefield, nil))
+	}
 }

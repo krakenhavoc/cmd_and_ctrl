@@ -249,6 +249,18 @@ func (e *enumerator) castMoves() {
 			e.castMovesFromZone(c, zone.kind, zone.from, speed, landOwed, anyGrant, zone.mine)
 		}
 	}
+	// S11-09 (spellmorph): the card under a face-down permanent this seat
+	// controls, cast from the battlefield as the card it is.
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if !g.Battlefield.Cards[i].FaceDown {
+				continue
+			}
+			if c, ok := g.CastFromBattlefieldCandidateLocked(e.seat, g.Battlefield.Cards[i].InstanceID); ok {
+				e.castMovesFromZone(c, game.ZoneBattlefield, "battlefield", speed, landOwed, anyGrant, true)
+			}
+		}
+	}
 }
 
 // castMovesFromZone expands ONE card sitting in ONE zone: its faces,

@@ -331,6 +331,14 @@ type FaceDownCast struct {
 	// does, so an effect that turns the permanent up puts none.
 	FaceUpMinusCounter bool
 
+	// NoTurnFaceUp is a face-down cast whose card prints no way face up
+	// (S11-09, spellmorph: "Cast it any time for its spellmorph cost").
+	// The card is an instant or sorcery, which is never turned face up
+	// (CR 701.40g, 701.58g, 730.2g), so TurnFaceUpOffers makes no offer
+	// for it; it leaves the battlefield by being cast instead
+	// (cast_from_battlefield.go).
+	NoTurnFaceUp bool
+
 	// AsTurnedFaceUp is the card's own printed "As this creature is
 	// turned face up, put N +1/+1 counters on it" — Bubble Smuggler's
 	// four, Crowd-Control Warden's X (#5237). Nil for every card that
@@ -696,7 +704,7 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 // projection would answer "yes, a 2/2 creature" for a manifested
 // Island.
 func TurnFaceUpOffers(c Card) []SpecialAction {
-	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() {
+	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() || printsNoTurnFaceUp(c) {
 		return nil
 	}
 	switch c.FaceDownKind {
@@ -924,7 +932,7 @@ func (g *Game) turnFaceUpLocked(p *Player, cardID uuid.UUID, sa SpecialAction) e
 // gives: the question is what the CARD says, and the face-down
 // projection would call a manifested Island a 2/2 creature.
 func CanTurnFaceUpForEffect(c Card) bool {
-	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() {
+	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() || printsNoTurnFaceUp(c) {
 		return false
 	}
 	switch c.FaceDownKind {
@@ -1662,4 +1670,13 @@ func faceDownListedTextKey(c *Card) string {
 		return ""
 	}
 	return c.FaceDownListed.TextKey
+}
+
+// printsNoTurnFaceUp reports whether the card under face-down permanent c
+// declares a face-down cast with no way face up (FaceDownCast.NoTurnFaceUp,
+// S11-09): an instant or sorcery card, which stays face down whatever would
+// turn it up (CR 701.40g, 701.58g, 730.2g).
+func printsNoTurnFaceUp(c Card) bool {
+	alt := FaceDownCastFor(faceUpCatalogKey(c))
+	return alt != nil && alt.FaceDown != nil && alt.FaceDown.NoTurnFaceUp
 }
