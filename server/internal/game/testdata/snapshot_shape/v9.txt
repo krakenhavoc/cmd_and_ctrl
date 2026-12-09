@@ -73,6 +73,7 @@ battlefield.cards[].bestowed	bool
 battlefield.cards[].blockingTarget	custom(uuid.UUID)
 battlefield.cards[].cardCopy	bool
 battlefield.cards[].castAs	object
+battlefield.cards[].castAs.adventure	bool
 battlefield.cards[].castAs.by	custom(uuid.UUID)
 battlefield.cards[].castAs.declared	bool
 battlefield.cards[].castAs.own	object
@@ -1155,6 +1156,7 @@ delayedTriggers[].copiesSpell.card.bestowed	bool
 delayedTriggers[].copiesSpell.card.blockingTarget	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.cardCopy	bool
 delayedTriggers[].copiesSpell.card.castAs	object
+delayedTriggers[].copiesSpell.card.castAs.adventure	bool
 delayedTriggers[].copiesSpell.card.castAs.by	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.castAs.declared	bool
 delayedTriggers[].copiesSpell.card.castAs.own	object
@@ -2663,6 +2665,7 @@ enteringTokens[].bestowed	bool
 enteringTokens[].blockingTarget	custom(uuid.UUID)
 enteringTokens[].cardCopy	bool
 enteringTokens[].castAs	object
+enteringTokens[].castAs.adventure	bool
 enteringTokens[].castAs.by	custom(uuid.UUID)
 enteringTokens[].castAs.declared	bool
 enteringTokens[].castAs.own	object
@@ -3807,6 +3810,7 @@ exile.cards[].bestowed	bool
 exile.cards[].blockingTarget	custom(uuid.UUID)
 exile.cards[].cardCopy	bool
 exile.cards[].castAs	object
+exile.cards[].castAs.adventure	bool
 exile.cards[].castAs.by	custom(uuid.UUID)
 exile.cards[].castAs.declared	bool
 exile.cards[].castAs.own	object
@@ -14084,6 +14088,7 @@ frozenEntries[].event.keywordActionTail.armyToken.bestowed	bool
 frozenEntries[].event.keywordActionTail.armyToken.blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.cardCopy	bool
 frozenEntries[].event.keywordActionTail.armyToken.castAs	object
+frozenEntries[].event.keywordActionTail.armyToken.castAs.adventure	bool
 frozenEntries[].event.keywordActionTail.armyToken.castAs.by	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.castAs.declared	bool
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own	object
@@ -17582,6 +17587,7 @@ frozenEntries[].event.millTail.run.planned[].bestowed	bool
 frozenEntries[].event.millTail.run.planned[].blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].cardCopy	bool
 frozenEntries[].event.millTail.run.planned[].castAs	object
+frozenEntries[].event.millTail.run.planned[].castAs.adventure	bool
 frozenEntries[].event.millTail.run.planned[].castAs.by	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].castAs.declared	bool
 frozenEntries[].event.millTail.run.planned[].castAs.own	object
@@ -18594,6 +18600,7 @@ frozenEntries[].event.millTail.run.seen[].bestowed	bool
 frozenEntries[].event.millTail.run.seen[].blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].cardCopy	bool
 frozenEntries[].event.millTail.run.seen[].castAs	object
+frozenEntries[].event.millTail.run.seen[].castAs.adventure	bool
 frozenEntries[].event.millTail.run.seen[].castAs.by	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].castAs.declared	bool
 frozenEntries[].event.millTail.run.seen[].castAs.own	object
@@ -22100,6 +22107,7 @@ frozenEntries[].event.tokenGroups[].template.bestowed	bool
 frozenEntries[].event.tokenGroups[].template.blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.cardCopy	bool
 frozenEntries[].event.tokenGroups[].template.castAs	object
+frozenEntries[].event.tokenGroups[].template.castAs.adventure	bool
 frozenEntries[].event.tokenGroups[].template.castAs.by	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.castAs.declared	bool
 frozenEntries[].event.tokenGroups[].template.castAs.own	object
@@ -23946,6 +23954,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.bestowed	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.cardCopy	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs	object
+frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.adventure	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.by	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.declared	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own	object
@@ -24972,6 +24981,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].bestowed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].cardCopy	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs	object
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.adventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.declared	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own	object
@@ -25984,6 +25994,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].bestowed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].cardCopy	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs	object
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.adventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.declared	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own	object
@@ -31215,6 +31226,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].bestowed	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].blockingTarget	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].cardCopy	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs	object
+frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.adventure	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.by	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.declared	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own	object
@@ -33622,6 +33634,7 @@ lastKnownStack[].card.bestowed	bool
 lastKnownStack[].card.blockingTarget	custom(uuid.UUID)
 lastKnownStack[].card.cardCopy	bool
 lastKnownStack[].card.castAs	object
+lastKnownStack[].card.castAs.adventure	bool
 lastKnownStack[].card.castAs.by	custom(uuid.UUID)
 lastKnownStack[].card.castAs.declared	bool
 lastKnownStack[].card.castAs.own	object
@@ -35179,6 +35192,7 @@ match.decks[].fixed[].bestowed	bool
 match.decks[].fixed[].blockingTarget	custom(uuid.UUID)
 match.decks[].fixed[].cardCopy	bool
 match.decks[].fixed[].castAs	object
+match.decks[].fixed[].castAs.adventure	bool
 match.decks[].fixed[].castAs.by	custom(uuid.UUID)
 match.decks[].fixed[].castAs.declared	bool
 match.decks[].fixed[].castAs.own	object
@@ -36189,6 +36203,7 @@ match.decks[].main[].bestowed	bool
 match.decks[].main[].blockingTarget	custom(uuid.UUID)
 match.decks[].main[].cardCopy	bool
 match.decks[].main[].castAs	object
+match.decks[].main[].castAs.adventure	bool
 match.decks[].main[].castAs.by	custom(uuid.UUID)
 match.decks[].main[].castAs.declared	bool
 match.decks[].main[].castAs.own	object
@@ -37202,6 +37217,7 @@ match.decks[].side[].bestowed	bool
 match.decks[].side[].blockingTarget	custom(uuid.UUID)
 match.decks[].side[].cardCopy	bool
 match.decks[].side[].castAs	object
+match.decks[].side[].castAs.adventure	bool
 match.decks[].side[].castAs.by	custom(uuid.UUID)
 match.decks[].side[].castAs.declared	bool
 match.decks[].side[].castAs.own	object
@@ -46339,6 +46355,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.bestowed	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.cardCopy	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs	object
+movesAwaitingTokens[].keywordActionTail.armyToken.castAs.adventure	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.declared	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own	object
@@ -49837,6 +49854,7 @@ movesAwaitingTokens[].millTail.run.planned[].bestowed	bool
 movesAwaitingTokens[].millTail.run.planned[].blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].cardCopy	bool
 movesAwaitingTokens[].millTail.run.planned[].castAs	object
+movesAwaitingTokens[].millTail.run.planned[].castAs.adventure	bool
 movesAwaitingTokens[].millTail.run.planned[].castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].castAs.declared	bool
 movesAwaitingTokens[].millTail.run.planned[].castAs.own	object
@@ -50849,6 +50867,7 @@ movesAwaitingTokens[].millTail.run.seen[].bestowed	bool
 movesAwaitingTokens[].millTail.run.seen[].blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].cardCopy	bool
 movesAwaitingTokens[].millTail.run.seen[].castAs	object
+movesAwaitingTokens[].millTail.run.seen[].castAs.adventure	bool
 movesAwaitingTokens[].millTail.run.seen[].castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].castAs.declared	bool
 movesAwaitingTokens[].millTail.run.seen[].castAs.own	object
@@ -54355,6 +54374,7 @@ movesAwaitingTokens[].tokenGroups[].template.bestowed	bool
 movesAwaitingTokens[].tokenGroups[].template.blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.cardCopy	bool
 movesAwaitingTokens[].tokenGroups[].template.castAs	object
+movesAwaitingTokens[].tokenGroups[].template.castAs.adventure	bool
 movesAwaitingTokens[].tokenGroups[].template.castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.castAs.declared	bool
 movesAwaitingTokens[].tokenGroups[].template.castAs.own	object
@@ -56201,6 +56221,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.bestowed	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.cardCopy	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs	object
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.adventure	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.declared	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own	object
@@ -57227,6 +57248,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].bestowed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].cardCopy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs	object
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.adventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.declared	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own	object
@@ -58239,6 +58261,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].bestowed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].cardCopy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs	object
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.adventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.declared	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own	object
@@ -63470,6 +63493,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].bestowed	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].blockingTarget	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].cardCopy	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs	object
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.adventure	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.by	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.declared	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own	object
@@ -66237,6 +66261,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.bestowed	bool
 pendingChoices[].attackSplit.settled.chosen[].template.blockingTarget	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.cardCopy	bool
 pendingChoices[].attackSplit.settled.chosen[].template.castAs	object
+pendingChoices[].attackSplit.settled.chosen[].template.castAs.adventure	bool
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.by	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.declared	bool
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own	object
@@ -67269,6 +67294,7 @@ pendingChoices[].attackSplit.settled.groups[].template.bestowed	bool
 pendingChoices[].attackSplit.settled.groups[].template.blockingTarget	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.cardCopy	bool
 pendingChoices[].attackSplit.settled.groups[].template.castAs	object
+pendingChoices[].attackSplit.settled.groups[].template.castAs.adventure	bool
 pendingChoices[].attackSplit.settled.groups[].template.castAs.by	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.castAs.declared	bool
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own	object
@@ -69095,6 +69121,7 @@ pendingChoices[].attackSplit.template.bestowed	bool
 pendingChoices[].attackSplit.template.blockingTarget	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.cardCopy	bool
 pendingChoices[].attackSplit.template.castAs	object
+pendingChoices[].attackSplit.template.castAs.adventure	bool
 pendingChoices[].attackSplit.template.castAs.by	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.castAs.declared	bool
 pendingChoices[].attackSplit.template.castAs.own	object
@@ -70569,6 +70596,7 @@ pendingChoices[].copyWalk.src.bestowed	bool
 pendingChoices[].copyWalk.src.blockingTarget	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.cardCopy	bool
 pendingChoices[].copyWalk.src.castAs	object
+pendingChoices[].copyWalk.src.castAs.adventure	bool
 pendingChoices[].copyWalk.src.castAs.by	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.castAs.declared	bool
 pendingChoices[].copyWalk.src.castAs.own	object
@@ -88683,6 +88711,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.bestowed	bo
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.cardCopy	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs	object
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.adventure	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.declared	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own	object
@@ -92181,6 +92210,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].bestowed	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].cardCopy	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs	object
+pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.adventure	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.declared	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own	object
@@ -93193,6 +93223,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].bestowed	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].cardCopy	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs	object
+pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.adventure	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.declared	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own	object
@@ -96699,6 +96730,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.bestowed	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.cardCopy	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs	object
+pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.adventure	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.declared	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own	object
@@ -98545,6 +98577,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.bes
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.cardCopy	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs	object
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.adventure	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.declared	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own	object
@@ -99571,6 +99604,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].best
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].cardCopy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.adventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.declared	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own	object
@@ -100583,6 +100617,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].bestowe
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].cardCopy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.adventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.declared	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own	object
@@ -105814,6 +105849,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].bestowed	b
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].blockingTarget	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].cardCopy	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs	object
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.adventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.by	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.declared	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own	object
@@ -109385,6 +109421,7 @@ pendingChoices[].targetWalk.frame.source.bestowed	bool
 pendingChoices[].targetWalk.frame.source.blockingTarget	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.cardCopy	bool
 pendingChoices[].targetWalk.frame.source.castAs	object
+pendingChoices[].targetWalk.frame.source.castAs.adventure	bool
 pendingChoices[].targetWalk.frame.source.castAs.by	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.castAs.declared	bool
 pendingChoices[].targetWalk.frame.source.castAs.own	object
@@ -111012,6 +111049,7 @@ pendingChoices[].triggerFrame.source.bestowed	bool
 pendingChoices[].triggerFrame.source.blockingTarget	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.cardCopy	bool
 pendingChoices[].triggerFrame.source.castAs	object
+pendingChoices[].triggerFrame.source.castAs.adventure	bool
 pendingChoices[].triggerFrame.source.castAs.by	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.castAs.declared	bool
 pendingChoices[].triggerFrame.source.castAs.own	object
@@ -112935,6 +112973,7 @@ phasedOut.cards[].bestowed	bool
 phasedOut.cards[].blockingTarget	custom(uuid.UUID)
 phasedOut.cards[].cardCopy	bool
 phasedOut.cards[].castAs	object
+phasedOut.cards[].castAs.adventure	bool
 phasedOut.cards[].castAs.by	custom(uuid.UUID)
 phasedOut.cards[].castAs.declared	bool
 phasedOut.cards[].castAs.own	object
@@ -113953,6 +113992,7 @@ planechase.deck.cards[].bestowed	bool
 planechase.deck.cards[].blockingTarget	custom(uuid.UUID)
 planechase.deck.cards[].cardCopy	bool
 planechase.deck.cards[].castAs	object
+planechase.deck.cards[].castAs.adventure	bool
 planechase.deck.cards[].castAs.by	custom(uuid.UUID)
 planechase.deck.cards[].castAs.declared	bool
 planechase.deck.cards[].castAs.own	object
@@ -114968,6 +115008,7 @@ planechase.faceUp.cards[].bestowed	bool
 planechase.faceUp.cards[].blockingTarget	custom(uuid.UUID)
 planechase.faceUp.cards[].cardCopy	bool
 planechase.faceUp.cards[].castAs	object
+planechase.faceUp.cards[].castAs.adventure	bool
 planechase.faceUp.cards[].castAs.by	custom(uuid.UUID)
 planechase.faceUp.cards[].castAs.declared	bool
 planechase.faceUp.cards[].castAs.own	object
@@ -116255,6 +116296,7 @@ resolving.card.bestowed	bool
 resolving.card.blockingTarget	custom(uuid.UUID)
 resolving.card.cardCopy	bool
 resolving.card.castAs	object
+resolving.card.castAs.adventure	bool
 resolving.card.castAs.by	custom(uuid.UUID)
 resolving.card.castAs.declared	bool
 resolving.card.castAs.own	object
@@ -118032,6 +118074,7 @@ seats[].attractionDeck.cards[].bestowed	bool
 seats[].attractionDeck.cards[].blockingTarget	custom(uuid.UUID)
 seats[].attractionDeck.cards[].cardCopy	bool
 seats[].attractionDeck.cards[].castAs	object
+seats[].attractionDeck.cards[].castAs.adventure	bool
 seats[].attractionDeck.cards[].castAs.by	custom(uuid.UUID)
 seats[].attractionDeck.cards[].castAs.declared	bool
 seats[].attractionDeck.cards[].castAs.own	object
@@ -119267,6 +119310,7 @@ seats[].command.cards[].bestowed	bool
 seats[].command.cards[].blockingTarget	custom(uuid.UUID)
 seats[].command.cards[].cardCopy	bool
 seats[].command.cards[].castAs	object
+seats[].command.cards[].castAs.adventure	bool
 seats[].command.cards[].castAs.by	custom(uuid.UUID)
 seats[].command.cards[].castAs.declared	bool
 seats[].command.cards[].castAs.own	object
@@ -120284,6 +120328,7 @@ seats[].companion.cards[].bestowed	bool
 seats[].companion.cards[].blockingTarget	custom(uuid.UUID)
 seats[].companion.cards[].cardCopy	bool
 seats[].companion.cards[].castAs	object
+seats[].companion.cards[].castAs.adventure	bool
 seats[].companion.cards[].castAs.by	custom(uuid.UUID)
 seats[].companion.cards[].castAs.declared	bool
 seats[].companion.cards[].castAs.own	object
@@ -121299,6 +121344,7 @@ seats[].contraptionDeck.cards[].bestowed	bool
 seats[].contraptionDeck.cards[].blockingTarget	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].cardCopy	bool
 seats[].contraptionDeck.cards[].castAs	object
+seats[].contraptionDeck.cards[].castAs.adventure	bool
 seats[].contraptionDeck.cards[].castAs.by	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].castAs.declared	bool
 seats[].contraptionDeck.cards[].castAs.own	object
@@ -122317,6 +122363,7 @@ seats[].departedPermanents[].source.bestowed	bool
 seats[].departedPermanents[].source.blockingTarget	custom(uuid.UUID)
 seats[].departedPermanents[].source.cardCopy	bool
 seats[].departedPermanents[].source.castAs	object
+seats[].departedPermanents[].source.castAs.adventure	bool
 seats[].departedPermanents[].source.castAs.by	custom(uuid.UUID)
 seats[].departedPermanents[].source.castAs.declared	bool
 seats[].departedPermanents[].source.castAs.own	object
@@ -123358,6 +123405,7 @@ seats[].emblems.cards[].bestowed	bool
 seats[].emblems.cards[].blockingTarget	custom(uuid.UUID)
 seats[].emblems.cards[].cardCopy	bool
 seats[].emblems.cards[].castAs	object
+seats[].emblems.cards[].castAs.adventure	bool
 seats[].emblems.cards[].castAs.by	custom(uuid.UUID)
 seats[].emblems.cards[].castAs.declared	bool
 seats[].emblems.cards[].castAs.own	object
@@ -124475,6 +124523,7 @@ seats[].graveyard.cards[].bestowed	bool
 seats[].graveyard.cards[].blockingTarget	custom(uuid.UUID)
 seats[].graveyard.cards[].cardCopy	bool
 seats[].graveyard.cards[].castAs	object
+seats[].graveyard.cards[].castAs.adventure	bool
 seats[].graveyard.cards[].castAs.by	custom(uuid.UUID)
 seats[].graveyard.cards[].castAs.declared	bool
 seats[].graveyard.cards[].castAs.own	object
@@ -125488,6 +125537,7 @@ seats[].hand.cards[].bestowed	bool
 seats[].hand.cards[].blockingTarget	custom(uuid.UUID)
 seats[].hand.cards[].cardCopy	bool
 seats[].hand.cards[].castAs	object
+seats[].hand.cards[].castAs.adventure	bool
 seats[].hand.cards[].castAs.by	custom(uuid.UUID)
 seats[].hand.cards[].castAs.declared	bool
 seats[].hand.cards[].castAs.own	object
@@ -126506,6 +126556,7 @@ seats[].junkyard.cards[].bestowed	bool
 seats[].junkyard.cards[].blockingTarget	custom(uuid.UUID)
 seats[].junkyard.cards[].cardCopy	bool
 seats[].junkyard.cards[].castAs	object
+seats[].junkyard.cards[].castAs.adventure	bool
 seats[].junkyard.cards[].castAs.by	custom(uuid.UUID)
 seats[].junkyard.cards[].castAs.declared	bool
 seats[].junkyard.cards[].castAs.own	object
@@ -127554,6 +127605,7 @@ seats[].library.cards[].bestowed	bool
 seats[].library.cards[].blockingTarget	custom(uuid.UUID)
 seats[].library.cards[].cardCopy	bool
 seats[].library.cards[].castAs	object
+seats[].library.cards[].castAs.adventure	bool
 seats[].library.cards[].castAs.by	custom(uuid.UUID)
 seats[].library.cards[].castAs.declared	bool
 seats[].library.cards[].castAs.own	object
@@ -128622,6 +128674,7 @@ seats[].schemeDeck.cards[].bestowed	bool
 seats[].schemeDeck.cards[].blockingTarget	custom(uuid.UUID)
 seats[].schemeDeck.cards[].cardCopy	bool
 seats[].schemeDeck.cards[].castAs	object
+seats[].schemeDeck.cards[].castAs.adventure	bool
 seats[].schemeDeck.cards[].castAs.by	custom(uuid.UUID)
 seats[].schemeDeck.cards[].castAs.declared	bool
 seats[].schemeDeck.cards[].castAs.own	object
@@ -129637,6 +129690,7 @@ seats[].scrapheap.cards[].bestowed	bool
 seats[].scrapheap.cards[].blockingTarget	custom(uuid.UUID)
 seats[].scrapheap.cards[].cardCopy	bool
 seats[].scrapheap.cards[].castAs	object
+seats[].scrapheap.cards[].castAs.adventure	bool
 seats[].scrapheap.cards[].castAs.by	custom(uuid.UUID)
 seats[].scrapheap.cards[].castAs.declared	bool
 seats[].scrapheap.cards[].castAs.own	object
@@ -130651,6 +130705,7 @@ seats[].sideboard.cards[].bestowed	bool
 seats[].sideboard.cards[].blockingTarget	custom(uuid.UUID)
 seats[].sideboard.cards[].cardCopy	bool
 seats[].sideboard.cards[].castAs	object
+seats[].sideboard.cards[].castAs.adventure	bool
 seats[].sideboard.cards[].castAs.by	custom(uuid.UUID)
 seats[].sideboard.cards[].castAs.declared	bool
 seats[].sideboard.cards[].castAs.own	object
@@ -132155,6 +132210,7 @@ stack.cards[].bestowed	bool
 stack.cards[].blockingTarget	custom(uuid.UUID)
 stack.cards[].cardCopy	bool
 stack.cards[].castAs	object
+stack.cards[].castAs.adventure	bool
 stack.cards[].castAs.by	custom(uuid.UUID)
 stack.cards[].castAs.declared	bool
 stack.cards[].castAs.own	object
