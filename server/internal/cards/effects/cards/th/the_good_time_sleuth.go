@@ -47,8 +47,9 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: goodTimeSleuthGrant,
 			Activated: []effects.ActivatedAbility{{
-				Label: "Sacrifice a Blood: Turn this creature face up.",
-				Cost:  game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Blood", effects.HasSubtype("Blood"))},
+				Label:   "Sacrifice a Blood: Turn this creature face up.",
+				Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Blood", effects.HasSubtype("Blood"))},
+				Purpose: game.Purpose{Answers: game.AnswerValue},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.TurnFaceUp{Targets: []uuid.UUID{item.SourceCardID}}.Apply(effects.NewContext(g, item))
 				},
