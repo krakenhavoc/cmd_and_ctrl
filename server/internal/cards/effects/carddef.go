@@ -318,6 +318,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		EnchantedIsCopyOf:                          spec.EnchantedIsCopyOf,
 		ExtraVote:                                  spec.ExtraVote,
 		OpponentsFaceVillainousChoicesAgain:        spec.OpponentsFaceVillainousChoicesAgain,
+		ChoosesGuessOutcome:                        spec.ChoosesGuessOutcome,
 		ControlsOpponentsSearches:                  spec.ControlsOpponentsSearches,
 		OpponentsSearchTopN:                        spec.OpponentsSearchTopN,
 		OpponentsCantSearchLibraries:               spec.OpponentsCantSearchLibraries,

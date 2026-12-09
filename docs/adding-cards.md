@@ -49,6 +49,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Player resources and designations II (S9-06, #6479)](#player-resources-and-designations-ii-s9-06-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
+  - [Guesses, and choosing their outcome (S11-15, #6479)](#guesses-and-choosing-their-outcome-s11-15-6479)
   - [Zone grants II (S9-16, #6479)](#zone-grants-ii-s9-16-6479)
   - [One-offs: zones, emblems and printed facts (S9-22, #6479)](#one-offs-zones-emblems-and-printed-facts-s9-22-6479)
   - [One-offs: players (S10-20, #6479)](#one-offs-players-s10-20-6479)
@@ -1735,6 +1736,34 @@ refresh brings. The file is still made the same way: illustrations = the
 union of every slug list and the basic land list, each with the vocabulary
 slugs whose lists hold it. Scavenger Hunt's items are `effects.ScavengerItem`
 (any of several all-of slug sets); its ten seconds are S9-09's timed prompt.
+
+### Guesses, and choosing their outcome (S11-15, #6479)
+
+The Fact Checker's "If you would guess a card, instead just choose the
+outcome you want" applies to every guess prompt the engine has (owner
+answer Q32 (a)). It is `Spec.ChoosesGuessOutcome`, read through
+`game.Game.ChoosesGuessOutcomeForEffect` (a permanent that lost its
+abilities does not count). A card that asks a player to GUESS must let it
+apply, in the same file that asks:
+
+- A yes-or-no, number or word guess passes what the guess is about to
+  `effects.GuessShownFor(g, guesser, func() []string { ... })` and sets the
+  result as the prompt's `GuessShown` (`MayChoice`, `ChooseNumber`,
+  `game.WordPrompt`). The facts are built only for a guesser who chooses the
+  outcome.
+- A guess asked inside a secret round (`effects.SecretChoices`) marks its
+  ask with `game.VoteAsk.GuessAbout` (the asks it guesses about) and, when
+  the guess is also about something else, `GuessHint`.
+
+The guesser alone sees it (`guess_shown` on the wire), and what they then
+answer is the outcome they choose. Also note the guess in the turn's
+pile-and-guess tally (`effects.NotePileOrGuess`) and list the card in
+`pgReviewed` (`tests/p/pile_guess_tally_test.go`).
+
+The Fact Checker's own answer is the `card_facts` word vocabulary
+(`game.WordVocabularyCardFacts`): four parts, parsed by
+`game.ParseCardFactsAnswer`, the type line checked against
+`game.TypeLines` (the server's card index).
 
 ### Choose an artist, choose a word (S8-35, #6479)
 

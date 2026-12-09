@@ -2276,11 +2276,19 @@ export interface PendingChoiceView {
   // artists of cards in public zones) or "word" (letters only, word_min
   // to word_max letters; absent means 1 and 40). word_exclude are answers
   // the card rules out. Absent on every other prompt.
-  word_vocabulary?: "artist" | "word";
+  // S11-15 (#6479, Q32 (a)): "card_facts" is The Fact Checker's answer, four
+  // parts joined by " | " (mana cost, type line, power, toughness; see
+  // lib/cardFacts.ts); api.searchWordOptions searches type lines for it.
+  word_vocabulary?: "artist" | "word" | "card_facts";
   word_min?: number;
   word_max?: number;
   word_exclude?: string[];
   word_options?: string[];
+  // S11-15 (#6479): what a guess prompt shows a chooser who chooses the
+  // outcome of their guesses (The Fact Checker: "If you would guess a card,
+  // instead just choose the outcome you want"): the answer the guess is
+  // about, one sentence. Sent to the chooser alone; absent otherwise.
+  guess_shown?: string;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser

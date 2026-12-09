@@ -115,6 +115,9 @@ type WordPrompt struct {
 	// Exclude are answers the card rules out ("an artist other than
 	// Rebecca Guay"), compared case-insensitively.
 	Exclude []string
+	// GuessShown is PendingChoice.GuessShown: a guess's answer, shown to
+	// a chooser who chooses the outcome (S82 S11-15).
+	GuessShown string
 	// Then is the keyed tail that receives the answer as its Word (a
 	// resolution-time choice). Zero for an as-enters choice, whose answer
 	// is noted on Source (ChosenWordOf).
@@ -141,6 +144,7 @@ func (g *Game) QueueWordPromptForEffect(p WordPrompt) uuid.UUID {
 		WordMin:        p.MinLetters,
 		WordMax:        p.MaxLetters,
 		WordExclude:    append([]string(nil), p.Exclude...),
+		GuessShown:     p.GuessShown,
 	}
 	then := p.Then
 	switch {
@@ -225,6 +229,13 @@ func WordChoiceAccepts(c *PendingChoice, typed string) (string, bool) {
 		return w, true
 	}
 	switch c.WordVocabulary {
+	case WordVocabularyCardFacts:
+		// S11-15 (Q32 (a)): four parts, parsed and stored canonically.
+		a, ok := ParseCardFactsAnswer(w)
+		if !ok {
+			return "", false
+		}
+		w = a.String()
 	case WordVocabularyArtist:
 		if Artists != nil {
 			canonical, ok := Artists.CanonicalArtist(w)
@@ -323,6 +334,9 @@ func (g *Game) ResolveWordChoice(choiceID, chooserID uuid.UUID, typed string) er
 // wordRefusal says why an answer was refused, for the error the client
 // shows.
 func wordRefusal(c *PendingChoice) string {
+	if c.WordVocabulary == WordVocabularyCardFacts {
+		return "the answer must be a mana cost, a type line a card prints, and a power and a toughness (each a number or none)"
+	}
 	if c.WordVocabulary == WordVocabularyArtist {
 		return "that is not an artist credited on a card"
 	}
@@ -353,7 +367,8 @@ func (g *Game) SearchWordOptions(choiceID, player uuid.UUID, q string, limit int
 	g.mu.RLock()
 	var open *PendingChoice
 	for _, c := range g.PendingChoices {
-		if c != nil && c.ID == choiceID && c.Kind == PendingChoiceWord && c.WordVocabulary == WordVocabularyArtist && c.Chooser == player {
+		if c != nil && c.ID == choiceID && c.Kind == PendingChoiceWord && c.Chooser == player &&
+			(c.WordVocabulary == WordVocabularyArtist || c.WordVocabulary == WordVocabularyCardFacts) {
 			cp := *c
 			open = &cp
 			break
@@ -363,8 +378,18 @@ func (g *Game) SearchWordOptions(choiceID, player uuid.UUID, q string, limit int
 	if open == nil {
 		return nil, ErrNotAWordPick
 	}
-	src := Artists
 	q = strings.TrimSpace(q)
+	if open.WordVocabulary == WordVocabularyCardFacts {
+		// S11-15: the card-facts prompt's typeahead is over type lines.
+		if TypeLines == nil || q == "" {
+			return nil, nil
+		}
+		if limit <= 0 || limit > wordOptionSearchCap {
+			limit = wordOptionSearchCap
+		}
+		return TypeLines.SearchTypeLines(q, limit), nil
+	}
+	src := Artists
 	if src == nil || q == "" {
 		return nil, nil
 	}

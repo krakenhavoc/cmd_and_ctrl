@@ -705,6 +705,12 @@ type CardDef struct {
 	// battlefield through CatalogExtraVillainousChoice, keyed by
 	// CatalogAbilityKey; see villainous_choice.go.
 	OpponentsFaceVillainousChoicesAgain bool
+	// ChoosesGuessOutcome is this permanent's printed "If you would
+	// guess a card, instead just choose the outcome you want" (The Fact
+	// Checker, S82 S11-15, Q32 (a)). Read from the battlefield through
+	// CatalogChoosesGuessOutcome, keyed by CatalogAbilityKey; see
+	// guess_outcome.go.
+	ChoosesGuessOutcome bool
 	// ControlsOpponentsSearches is this permanent's printed "You
 	// control your opponents while they're searching their libraries.
 	// While an opponent is searching their library, they exile each
@@ -1827,6 +1833,10 @@ func init() {
 	CatalogExtraVillainousChoice = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.OpponentsFaceVillainousChoicesAgain
+	}
+	CatalogChoosesGuessOutcome = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.ChoosesGuessOutcome
 	}
 	CatalogControlsOpponentsSearches = func(key string) bool {
 		d := catalogDef(key)

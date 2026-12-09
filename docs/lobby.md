@@ -1854,9 +1854,14 @@ name or of one of its words, then contains), leaving out any the prompt rules
 out. A credit naming two artists ("A & B") lists each. Empty when `q` is blank
 or the server has no card index.
 
+On a `word_vocabulary: "card_facts"` prompt (The Fact Checker, S82 S11-15,
+#6479) it searches type lines instead: at most 20 type lines the card database
+prints (each face's on its own) containing `q`, best match first, shortest
+first within each group.
+
 It is not a general search. It answers only the player seat that owes the named
-open artist prompt: no spectator, no admin bypass, and nothing once the prompt
-is answered or for a letters-only word prompt. Read-only.
+open artist or card-facts prompt: no spectator, no admin bypass, and nothing once
+the prompt is answered or for a letters-only word prompt. Read-only.
 
 **Response 200**
 

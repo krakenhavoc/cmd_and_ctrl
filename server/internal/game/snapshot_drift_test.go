@@ -1488,6 +1488,7 @@ var pendingChoiceFields = plan(
 	"WordMin", carried, "",
 	"WordMax", carried, "",
 	"WordExclude", carried, "",
+	"GuessShown", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",

@@ -321,6 +321,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "EnchantedIsCopyOf", label: enchantedCopyRows},
 	{field: "ExtraVote", label: extraVoteRows},
 	{field: "OpponentsFaceVillainousChoicesAgain", label: boolRow("If an opponent would face a villainous choice, they face that choice an additional time.")},
+	{field: "ChoosesGuessOutcome", label: boolRow("If you would guess a card, instead just choose the outcome you want.")},
 	{field: "ControlsOpponentsSearches", label: boolRow("You control your opponents while they're searching their libraries, and they exile each card they find. You may play those cards.")},
 	{field: "OpponentsSearchTopN", label: searchTopNRows},
 	{field: "OpponentsCantSearchLibraries", label: boolRow("Your opponents can't search libraries.")},

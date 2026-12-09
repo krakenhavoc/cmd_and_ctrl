@@ -962,6 +962,11 @@ type PendingChoice struct {
 	WordMin        int
 	WordMax        int
 	WordExclude    []string
+	// GuessShown is what a GUESS prompt shows its chooser alone when
+	// they choose the outcome of their guesses (The Fact Checker, S82
+	// S11-15, guess_outcome.go): the answer the guess is about. The view
+	// sends it to the chooser only. Empty on every other prompt.
+	GuessShown string
 
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry

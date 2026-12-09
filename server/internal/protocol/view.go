@@ -617,6 +617,13 @@ type PendingChoiceView struct {
 	WordExclude    []string `json:"word_exclude,omitempty"`
 	WordOptions    []string `json:"word_options,omitempty"`
 
+	// GuessShown is what a guess prompt shows a chooser who chooses the
+	// outcome of their guesses (S82 S11-15, The Fact Checker: "If you
+	// would guess a card, instead just choose the outcome you want"): the
+	// answer the guess is about, as one sentence. Sent to the chooser
+	// alone; absent on every other prompt and for every other viewer.
+	GuessShown string `json:"guess_shown,omitempty"`
+
 	// CollectionOptions populates the ADR 0198 "outside_collection" kind:
 	// the cards the prompt suggests from the card database, each with
 	// no instance_id (none exists yet). A SUGGESTION list: the chooser may
@@ -12471,6 +12478,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// S8-35: "choose an artist" / "choose a word". An artist prompt
 		// suggests the artists of the cards in public zones (rebuilt here,
 		// as name_options is) that the prompt would take.
+		v.GuessShown = c.GuessShown
 		if c.Kind == game.PendingChoiceWord {
 			v.WordVocabulary = c.WordVocabulary
 			v.WordMin, v.WordMax = c.WordMin, c.WordMax
@@ -13825,6 +13833,9 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			// #4674: and a mode_pick's bullets, whose legal targets are
 			// the chooser's answer (#1172).
 			out[i].ModeBullets = nil
+			// S11-15: a guess's answer, shown to a chooser who chooses
+			// the outcome, is theirs alone (it names a hidden choice).
+			out[i].GuessShown = ""
 		}
 		// ADR 0198: a collection pick is the chooser's. Nothing in it is
 		// hidden information (it is the card database), but what a player

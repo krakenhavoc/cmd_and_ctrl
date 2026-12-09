@@ -1692,6 +1692,15 @@ type Spec struct {
 	// none.
 	OpponentsFaceVillainousChoicesAgain bool
 
+	// ChoosesGuessOutcome declares the printed static "If you would
+	// guess a card, instead just choose the outcome you want" (The Fact
+	// Checker, S82 S11-15, owner answer Q32 (a)). Every guess prompt the
+	// catalog asks reads it through ChoosesGuessOutcome: its controller
+	// answers knowing what the guess is about, so the answer they give
+	// is the outcome they want. Judged through CatalogAbilityKey, so a
+	// permanent that lost its abilities changes nothing.
+	ChoosesGuessOutcome bool
+
 	// ControlsOpponentsSearches declares Opposition Agent's two printed
 	// statics (CR 723.2, #3998, ADR 0166's 2026-10-16 amendment): "You
 	// control your opponents while they're searching their libraries"
