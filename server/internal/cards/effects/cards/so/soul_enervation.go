@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5b4508a3-1d21-46ec-8a50-cd3171a7348a",
 		Name:            "Soul Enervation",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d8a552ca-2c7b-410e-bd7e-1bb81465277a",
 		Name:            "Galvanic Key",
+		Purpose:         game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated: []effects.ActivatedAbility{{

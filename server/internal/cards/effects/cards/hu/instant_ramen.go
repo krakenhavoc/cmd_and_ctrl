@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2283e409-c6c7-4de9-899b-2b3caea5f35e",
 		Name:            "Instant Ramen",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{effects.SamiDrawOnETB("Instant Ramen")},

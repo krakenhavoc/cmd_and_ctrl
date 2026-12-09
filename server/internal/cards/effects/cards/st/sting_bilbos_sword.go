@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "9779f32c-b1a2-42a3-8e78-14c28c3ad254",
 		Name:            "Sting, Bilbo's Sword",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

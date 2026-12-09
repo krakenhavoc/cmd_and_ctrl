@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "88b076a4-46ff-4a41-95a5-2821f4d8944d",
 		Name:            "Twin Blades",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 1)},

@@ -1,6 +1,8 @@
 package cardsb
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f7afb2c3-50ee-40f5-8b14-32f80c2bacd0",
 		Name:            "Bear Trap",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated: []effects.ActivatedAbility{{

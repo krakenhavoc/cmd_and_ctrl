@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "be74a4c1-d569-4203-b28a-3e2ac6a82990",
 		Name:            "Dictate of Kruphix",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{

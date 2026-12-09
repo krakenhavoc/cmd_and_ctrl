@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d90a5213-3363-4cd1-97d6-4fc057f78b2a",
 		Name:            "Thunderbolts Conspiracy",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

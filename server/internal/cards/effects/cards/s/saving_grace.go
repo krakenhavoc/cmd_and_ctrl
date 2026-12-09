@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "50ddbea3-7ef4-4f6a-83c9-0c3ea1dfa3c9",
 		Name:         "Saving Grace",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(effects.YouControl()),
 		Static:       []game.StaticAbility{effects.PumpAttached(0, 3)},

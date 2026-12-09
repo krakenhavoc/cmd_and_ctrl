@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "47b4dd69-0b2a-4dc3-99e8-f572fe049327",
 		Name:            "Quick-Draw Dagger",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 1)},

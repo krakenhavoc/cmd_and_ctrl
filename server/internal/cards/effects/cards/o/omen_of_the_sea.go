@@ -15,7 +15,7 @@ func init() {
 		Name:            "Omen of the Sea",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Scry: 2, Draws: 1},
+		Purpose:         game.Purpose{Scry: 2, Draws: 1, Answers: game.AnswerValue},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Omen of the Sea — scry 2, then draw a card",
 				func(g *game.Game, item *game.StackItem) error {

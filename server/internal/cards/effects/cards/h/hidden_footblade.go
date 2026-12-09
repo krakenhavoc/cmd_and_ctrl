@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "daed1b38-510b-4698-95c3-05c09f5fabe9",
 		Name:            "Hidden Footblade",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{

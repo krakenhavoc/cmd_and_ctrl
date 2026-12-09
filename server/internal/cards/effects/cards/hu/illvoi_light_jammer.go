@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "cbc0b136-544d-45a6-be3e-cd21a573bf19",
 		Name:            "Illvoi Light Jammer",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 2)},

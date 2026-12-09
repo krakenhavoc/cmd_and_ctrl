@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "99c5630e-cc04-4203-9006-3bc6a6807762",
 		Name:            "Malamet Scythe",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{

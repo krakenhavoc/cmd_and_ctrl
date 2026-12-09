@@ -29,7 +29,7 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		PrintedKeywords:       []string{"flash"},
 		Targets:               effects.TargetPermanent("enchant artifact, creature, or planeswalker", effects.Or(effects.Artifact(), effects.Creature(), effects.Planeswalker())),
-		Purpose:               game.Purpose{Aura: game.AuraHarm},
+		Purpose:               game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRemove | game.AnswerRestrict},
 		Static:                []game.StaticAbility{effects.LoseAllAbilities()},
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Triggered: []game.TriggeredAbility{

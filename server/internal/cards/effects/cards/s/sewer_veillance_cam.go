@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "25c83d45-581f-48ba-b6bb-feb66e8a65c7",
 		Name:            "Sewer-veillance Cam",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c262e015-f379-484f-894f-1a1deb3c75cc",
 		Name:            "Smoke Bomb",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{

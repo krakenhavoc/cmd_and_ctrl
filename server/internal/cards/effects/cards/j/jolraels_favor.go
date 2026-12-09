@@ -23,7 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerSurvive},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}: Regenerate enchanted creature.",
 			Purpose: game.Purpose{Answers: game.AnswerSurvive},

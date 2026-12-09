@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRemove},
 		Static: []game.StaticAbility{
 			effects.B43PumpAttachedWhen(effects.GapB169ControllerGraveyardBelow(7), -2, 0),
 			effects.B43PumpAttachedWhen(effects.GapB169ControllerGraveyardAtLeast(7), -6, 0),

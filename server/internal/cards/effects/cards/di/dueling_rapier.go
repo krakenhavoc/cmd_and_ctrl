@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7ceec1fd-4af5-40d4-9d17-424e21889d64",
 		Name:            "Dueling Rapier",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(2, 0)},

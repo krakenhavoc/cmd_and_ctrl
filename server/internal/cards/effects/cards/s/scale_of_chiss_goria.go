@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          "1ab0a315-0d0d-4247-9bb9-107b35b353d6",
 		Name:              "Scale of Chiss-Goria",
+		Purpose:           game.Purpose{Answers: game.AnswerPump},
 		Completeness:      effects.CompletenessFull,
 		PrintedKeywords:   []string{"flash"},
 		SelfCostModifiers: []game.CostModifier{effects.AffinityFor("Affinity for artifacts", effects.Artifact())},

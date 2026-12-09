@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "aeaf3ce8-6bdf-4a90-8b81-cdbce0f3bb12",
 		Name:            "Mirran Banesplitter",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(2, 0)},

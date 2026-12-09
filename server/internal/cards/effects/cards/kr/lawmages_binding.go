@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRestrict},
 		Static: []game.StaticAbility{
 			effects.RestrictAttached(
 				game.CantAttackOrBlock | game.CantActivate | game.CantActivateMana,

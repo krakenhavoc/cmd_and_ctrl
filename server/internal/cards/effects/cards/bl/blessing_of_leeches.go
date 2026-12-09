@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerSurvive},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Blessing of Leeches — you lose 1 life", effects.Do(effects.GainLife{Amount: -1})),
 		},

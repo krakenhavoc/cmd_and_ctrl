@@ -22,6 +22,7 @@ func init() {
 	Register(Spec{
 		OracleID:        "6401d0ae-4635-497d-91ef-ce2eabefb893",
 		Name:            "Accelerated Evolution",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         EnchantCreature(YouControl()),

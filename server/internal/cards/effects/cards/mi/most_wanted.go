@@ -26,7 +26,7 @@ func init() {
 		Name:            "Most Wanted",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Tokens: 2},
+		Purpose:         game.Purpose{Tokens: 2, Answers: game.AnswerPump},
 		Targets:         effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 1),

@@ -30,7 +30,7 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		PrintedKeywords:       []string{"flash"},
 		Targets:               effects.TargetPermanent("enchant artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
-		Purpose:               game.Purpose{Aura: game.AuraHarm},
+		Purpose:               game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRestrict},
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Static: []game.StaticAbility{
 			effects.RestrictAttached(game.CantActivate | game.CantActivateMana),

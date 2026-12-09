@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:            "a20bb8b3-b724-4fec-b179-ca9e6adc4718",
 		Name:                "Baton of Courage",
+		Purpose:             game.Purpose{Answers: game.AnswerPump},
 		ReadsManaSpent:      game.ReadsOwnPayment,
 		Completeness:        effects.CompletenessFull,
 		WantsDistinctColors: true,

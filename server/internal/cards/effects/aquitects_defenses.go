@@ -24,7 +24,7 @@ func init() {
 		Name:            "Aquitect's Defenses",
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerProtect | game.AnswerPump},
 		Targets:         EnchantCreature(YouControl()),
 		Static: []game.StaticAbility{
 			PumpAttached(1, 2),

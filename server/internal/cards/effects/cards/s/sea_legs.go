@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump | game.AnswerRemove},
 		Static: []game.StaticAbility{{
 			Label:     "Enchanted creature gets +0/+2 as long as it's a Pirate. Otherwise, it gets -2/-0.",
 			Layer:     game.Layer7PT,

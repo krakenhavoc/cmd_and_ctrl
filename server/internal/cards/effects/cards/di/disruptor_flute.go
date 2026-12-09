@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d6c46906-1339-4440-8cd0-2bb9890d4975",
 		Name:            "Disruptor Flute",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		AsEnters:        effects.ChooseCardNameAsEnters("Disruptor Flute — choose a card name"),

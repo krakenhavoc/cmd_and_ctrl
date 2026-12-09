@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "cb2803ee-825b-420e-b404-c7c44f15ec15",
 		Name:            "The Black Arrow",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{

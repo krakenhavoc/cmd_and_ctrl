@@ -32,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerProtect},
 		AsEnters:        effects.ChooseColorAsEnters(game.ColorForProtection, "Benevolent Blessing"),
 		Static: []game.StaticAbility{
 			effects.ProtectionFromChosenColorSparingAttached(),

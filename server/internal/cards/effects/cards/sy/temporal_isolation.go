@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerPrevent},
 		Static:          []game.StaticAbility{effects.GrantToAttached("shadow")},
 		Replacements: []game.ReplacementEffect{
 			effects.PreventAllDamageDealtByAttached("Temporal Isolation: prevent all damage that would be dealt by enchanted creature."),

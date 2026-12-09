@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "9bf2f0d9-57fb-4e44-90a5-260d735076a0",
 		Name:            "High-Speed Hoverbike",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered:       []game.TriggeredAbility{enters},

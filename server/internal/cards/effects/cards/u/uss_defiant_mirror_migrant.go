@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c7c529c4-08eb-480b-a699-0d783215419b",
 		Name:            "U.S.S. Defiant, Mirror Migrant",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated:       []effects.ActivatedAbility{effects.Station()},

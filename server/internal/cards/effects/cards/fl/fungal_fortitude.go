@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "cf73d2e7-584f-41d0-8fc7-50d886dcf9fe",
 		Name:            "Fungal Fortitude",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

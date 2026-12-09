@@ -25,7 +25,7 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		PrintedKeywords:       []string{"flash"},
 		Targets:               effects.EnchantCreature(),
-		Purpose:               game.Purpose{Aura: game.AuraHarm},
+		Purpose:               game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRestrict},
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Mystic Restraints — tap enchanted creature", effects.TapEnchantedCreatureOnEntry),
