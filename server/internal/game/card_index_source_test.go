@@ -146,6 +146,7 @@ func TestZoneCardsAreWrittenOnlyAtKnownPoints(t *testing.T) {
 		"queueRelatedRetargetLocked":              "LegalTargets.Cards: candidate UUIDs, not zone cards",
 		"auraHostCandidatesLocked":                "LegalTargets.Cards: candidate UUIDs, not zone cards (#3158)",
 		"keepPinnedTargets":                       "LegalTargets.Cards: candidate UUIDs narrowed to a cast's fixed targets, not zone cards (S10-16)",
+		"dropCrimeTargetsLocked":                  "LegalTargets.Cards: candidate UUIDs with the crimes left out, not zone cards (S11-06)",
 		"snapshotZone":                            "zoneSnapshot.Cards",
 		"reselectAttackOptionsLocked":             "an option's Cards []uuid.UUID",
 		"GrantCastPermissionToCardsForEffect":     "CastPermission.Cards",
