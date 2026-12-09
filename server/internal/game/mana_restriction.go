@@ -688,6 +688,14 @@ type ManaSpendContext struct {
 	// for every payment that is not a cast.
 	WatermarkSpell bool
 
+	// ReminderTextSpell is a cast of a spell that has reminder text (its
+	// printing's rules text does, Card.PrintedHasReminderText), and
+	// ReminderTextAbility an activation of an ability whose own printed
+	// line does (AbilityRowHasReminderText): what ManaRestrictReminderText
+	// reads (The Gaming Explainer, S82 seam S11-08). Additive.
+	ReminderTextSpell   bool `json:",omitempty"`
+	ReminderTextAbility bool `json:",omitempty"`
+
 	// FreerunningSpell is set when the spell being cast has freerunning
 	// (it offers a freerunning alternative cost): what
 	// ManaRestrictSpellFreerunning reads. False for every payment that
@@ -839,6 +847,17 @@ func (ctx ManaSpendContext) SpellHasName(named string) bool {
 func ManaSpendForAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
 	ctx := ManaSpendForAbility(c)
 	ctx.AbilityOrigin = o
+	// S11-08: the row, for "activate abilities that have reminder text".
+	ctx.ReminderTextAbility = AbilityRowHasReminderText(c, o, false)
+	return ctx
+}
+
+// ManaSpendForManaAbilityRow is ManaSpendForAbilityRow for a row of c's
+// MANA abilities (a filter land's {W/U}), whose reminder text is read off
+// the printed mana abilities (S11-08).
+func ManaSpendForManaAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
+	ctx := ManaSpendForAbilityRow(c, o)
+	ctx.ReminderTextAbility = AbilityRowHasReminderText(c, o, true)
 	return ctx
 }
 
@@ -1010,6 +1029,7 @@ func ManaSpendForCast(c Card) ManaSpendContext {
 		FaceDownSpell:            c.FaceDown,
 		NoAbilitiesSpell:         c.FaceDown || PrintsNoAbilities(c),
 		WatermarkSpell:           !c.FaceDown && c.PrintedWatermark() != "",
+		ReminderTextSpell:        !c.FaceDown && c.PrintedHasReminderText(),
 		FreerunningSpell:         !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "freerunning") != nil,
 		ForetellSpell:            (!c.FaceDown || CardIsForetold(c)) && CardHasForetell(c),
 		FlashbackSpell:           !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "flashback") != nil,
@@ -1125,6 +1145,9 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.Purpose == SpendPurposeCast && ctx.NoAbilitiesSpell
 	case ManaRestrictSpellWatermark:
 		return ctx.Purpose == SpendPurposeCast && ctx.WatermarkSpell
+	case ManaRestrictReminderText:
+		return (ctx.Purpose == SpendPurposeCast && ctx.ReminderTextSpell) ||
+			(ctx.Purpose == SpendPurposeActivate && ctx.ReminderTextAbility)
 	case ManaRestrictSpellFreerunning:
 		return ctx.Purpose == SpendPurposeCast && ctx.FreerunningSpell
 	case ManaRestrictKickedSpell:

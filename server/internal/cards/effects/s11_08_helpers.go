@@ -1,0 +1,26 @@
+package effects
+
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// s11_08_helpers.go — S82 seam S11-08 (#6479): the target clauses The
+// Gaming Explainer's −3 reads.
+
+// GamingExplainerSeatClauses is "for each player, up to one target nonland
+// permanent that player controls without reminder text": one clause per
+// seat counted from the caster in turn order (Cmdr2S38SeatClauses), each
+// also refusing a permanent whose card has reminder text.
+func GamingExplainerSeatClauses() *game.TargetSpec {
+	var clauses []*game.TargetSpec
+	for k := 0; k < game.MaxPlayers; k++ {
+		k := k
+		clauses = append(clauses, TargetPermanent("up to one target nonland permanent without reminder text (player "+string(rune('1'+k))+" from you)",
+			Nonland(), WithoutReminderText(), func(g *game.Game, caster uuid.UUID, c game.Card) bool {
+				return cmdr2S38SeatFrom(g, caster, k) == c.Controller
+			}).WithCount(0, 1))
+	}
+	return Clauses(clauses[0], clauses[1:]...)
+}

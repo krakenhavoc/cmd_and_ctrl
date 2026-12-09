@@ -105,7 +105,7 @@ func (g *Game) LandManaOptionsForEffect(player, land uuid.UUID) (opts []LandMana
 			if err != nil {
 				continue
 			}
-			spend := ManaSpendForAbilityRow(*card, origins.At(idx))
+			spend := ManaSpendForManaAbilityRow(*card, origins.At(idx))
 			if !p.ManaPool.CanPayFor(g.costAsPaidByLocked(player, spend, priced, 0), 0, spend) {
 				waitingOnMana = true
 				continue

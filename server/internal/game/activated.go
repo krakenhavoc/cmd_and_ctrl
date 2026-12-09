@@ -2790,6 +2790,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// "spend mana as though any color to activate those abilities"
 		// rider can cover the rows one borrow lent and nothing else.
 		riderCtx.AbilityOrigin = origins.At(index)
+		// S11-08: "activate abilities that have reminder text".
+		riderCtx.ReminderTextAbility = AbilityRowHasReminderText(*source, riderCtx.AbilityOrigin, false)
 		// CR 702.193 (#4571): "spend this mana only to activate power-up
 		// abilities" is asked of the row being paid for.
 		riderCtx.PowerUp = ab.PowerUp

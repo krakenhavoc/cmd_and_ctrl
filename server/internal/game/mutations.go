@@ -9231,7 +9231,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// permanent's own characteristics are what a restricted
 		// token is tested against — Eldrazi Temple mana can fund a
 		// colorless Eldrazi's ability, not a Signet's.
-		spendCtx := ManaSpendForAbilityRow(*card, origins.At(abilityIdx))
+		spendCtx := ManaSpendForManaAbilityRow(*card, origins.At(abilityIdx))
 		// #6125: a mana ability's own {X} (Wizard's Rockets) is a cost
 		// that contains {X} (ManaRestrictXCost).
 		spendCtx.CostHasX = spendCtx.CostHasX || priced.XSlots > 0
@@ -9391,7 +9391,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// Same context the validation above used. Spending under a
 		// different context than the check would let a restricted
 		// token pay for something it was never cleared for.
-		spendRow := ManaSpendForAbilityRow(*card, origins.At(abilityIdx))
+		spendRow := ManaSpendForManaAbilityRow(*card, origins.At(abilityIdx))
 		spendRow.CostHasX = spendRow.CostHasX || manaCost.XSlots > 0
 		spent, ok := p.ManaPool.SpendManaFor(manaCost, params.XValue, spendRow)
 		if !ok {
