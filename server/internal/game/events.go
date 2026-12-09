@@ -1938,6 +1938,14 @@ type Event struct {
 	// every other event.
 	TargeterKeyword string `json:"targeter_keyword,omitempty"`
 
+	// TargeterAbility is the catalog row (ADR 0041 P9) of the backup
+	// ability that did the targeting, on an EventBecomesTarget whose
+	// TargeterKeyword is "backup": what the ability shares is read off the
+	// row (BackupSharesOf) whether or not the item is still on the stack
+	// when a watcher resolves (Huge Truck, S82 seam S11-01). Nil on every
+	// other event.
+	TargeterAbility *AbilityRef `json:"targeter_ability,omitempty"`
+
 	// ResolvedStackItemID names the item that left the stack, on an
 	// ABILITY's EventResolve / EventFizzle (ADR 0119 §3), so the public
 	// log can say which item it was. A separate field from StackItemID
@@ -2757,9 +2765,14 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 	// (the doc above), so the stack answers; a missing item reads empty.
 	var kind StackItemKind
 	var keyword string
+	var ability *AbilityRef
 	if item := g.StackMeta[itemID]; item != nil {
 		kind = item.Kind
 		keyword = targeterKeyword(item)
+		if keyword == KeywordBackup {
+			ref := *item.Params.Ability
+			ability = &ref
+		}
 	}
 	for i, t := range targets {
 		switch t.Kind {
@@ -2771,6 +2784,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				StackItemID:     itemID,
 				TargeterKind:    kind,
 				TargeterKeyword: keyword,
+				TargeterAbility: ability,
 				Target:          t.ID,
 				CardID:          t.ID,
 				CrimeCommitted:  i == crimeSlot,

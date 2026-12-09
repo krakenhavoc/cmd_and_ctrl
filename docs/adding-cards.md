@@ -2979,6 +2979,15 @@ recipients are other permanents (Hazel's Brewmaster's Foods, Steward of
 the Harvest's creatures) is `GrantActivatedAbilitiesOf(appliesTo,
 borrow)`, and its not-automated lenders show on each recipient.
 
+A whole text box ("has the text box of each card exiled with this creature
+in addition to its own", Do-It-Yourself Seraph) is not a borrow row: it is
+a layer-6 grant of the card's merged part plus its keywords,
+`game.GiveTextBoxOf` (ADR 0155's 2026-12-09 amendment), wrapped for the
+linked-exile case as `HasTextBoxOfCardsExiledWithThis(label)`. A backup row
+built by `BackupAlso` carries what it shares as `TriggeredAbility.BackupShares`;
+a hand-written backup row sets it too, so `game.BackupSharesOf` can read it
+(Huge Truck).
+
 The last two lender sets (ADR 0155 PR 4, #3202):
 
 ```go
