@@ -2671,6 +2671,16 @@ type Event struct {
 	// snapshot schema: omitted when empty.
 	TappedBy uuid.UUID `json:"tapped_by,omitempty"`
 
+	// UntappedBy is EventUntapCard's twin of TappedBy (S11-05, ADR 0239):
+	// the player who untapped the permanent, a cost's payer, the
+	// controller of the effect that untapped it, or in the untap step the
+	// permanent's controller (untapCauseLocked). Empty for a sandbox
+	// untap. "Whenever you untap another permanent" (Ham Sandwich) reads
+	// it. Its own field rather than TappedBy, so an untap event written
+	// before it reads back exactly as it was. Additive within the snapshot
+	// schema.
+	UntappedBy uuid.UUID `json:"untapped_by,omitempty"`
+
 	// PutBy is the player who PUT an EventETB's permanent onto the
 	// battlefield (#5746): a land play's player (CR 305.1), a resolving
 	// permanent spell's controller, the resolving spell or ability's

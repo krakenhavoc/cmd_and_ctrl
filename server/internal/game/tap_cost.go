@@ -479,7 +479,7 @@ func (g *Game) payTapPermanentsCostForLocked(playerID uuid.UUID, c *TapPermanent
 	if c != nil && c.Untaps {
 		for _, id := range ids {
 			if card := g.findBattlefieldCardLocked(id); card != nil && card.Tapped {
-				g.untapPermanentLocked(card)
+				g.untapPermanentByLocked(card, playerID)
 			}
 		}
 		return

@@ -8113,7 +8113,7 @@ func copiesOfOneSourceBlindAbility(items []*StackItem) bool {
 // Caller must hold g.mu.
 func (g *Game) triggerAnnouncementOpenLocked() bool {
 	for _, c := range g.PendingChoices {
-		if c != nil && (c.triggerResume != nil || c.pickTargetResume != nil || c.modePickResume != nil) {
+		if c != nil && (c.triggerResume != nil || c.pickTargetResume != nil || c.modePickResume != nil || c.triggerExtra != nil) {
 			return true
 		}
 	}
@@ -9412,7 +9412,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// for mana, so tappedForMana stays empty and no CR 605.1b trigger
 	// fires.
 	if ab.UntapCost {
-		g.untapPermanentLocked(card)
+		g.untapPermanentByLocked(card, playerID)
 	}
 	// ADR 0130 §4: "Exert this land" (Arena of Glory), beside the {T}
 	// as the CR 602 path pays it, keyed to the activator's untap step
@@ -9443,7 +9443,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// is computed from the object a moment later (CR 400.7j).
 	if TapOthersUntaps(ab.TapOthers) {
 		paid.UntappedOthers = g.untappedRefsLocked(params.TapIDs)
-		g.payUntapOthersCostLocked(params.TapIDs, uuid.Nil)
+		g.payUntapOthersCostLocked(playerID, params.TapIDs, uuid.Nil)
 	} else {
 		paid.TappedOthers = paidTapsFrom(g.payTapOthersCostLocked(playerID, params.TapIDs))
 	}

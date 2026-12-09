@@ -2865,20 +2865,20 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// #5669: the source's own untap clause first, when it is what
 		// makes the {T} payable.
 		if untapsSourceFirst {
-			g.untapPermanentLocked(source)
+			g.untapPermanentByLocked(source, playerID)
 		}
 		source.Tapped = true
 		g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
 		// S8-31: Snow Mercy's further "{Q}, {T}" pairs, in printed order.
 		for range ab.Cost.TapUntapPairs {
-			g.untapPermanentLocked(source)
+			g.untapPermanentByLocked(source, playerID)
 			source.Tapped = true
 			g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
 		}
 	}
 	// CR 107.6: the untap symbol untaps the source as a cost.
 	if ab.Cost.UntapSelf {
-		g.untapPermanentLocked(source)
+		g.untapPermanentByLocked(source, playerID)
 	}
 	// ADR 0130 §4: "Exert this creature", beside the {T} and while the
 	// source is certainly on the battlefield (CR 701.43c), keyed to the
@@ -3444,7 +3444,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 			paidFirst = cardID
 		}
 		item.Paid.UntappedOthers = g.untappedRefsLocked(params.TapIDs)
-		g.payUntapOthersCostLocked(params.TapIDs, paidFirst)
+		g.payUntapOthersCostLocked(playerID, params.TapIDs, paidFirst)
 	} else {
 		item.Paid.TappedOthers = paidTapsFrom(g.payTapOthersCostLocked(playerID, params.TapIDs))
 		// #6217: which permanents paid this source's ability this turn.

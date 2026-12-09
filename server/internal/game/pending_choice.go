@@ -1016,6 +1016,14 @@ type PendingChoice struct {
 	// S19 sub-PR 2.
 	triggerResume *triggerResumeFrame
 
+	// triggerExtra is the trigger a choose_cards pick holds while its
+	// doubler's controller chooses what to tap for its additional
+	// instances (S11-05, trigger_tap_ask.go): the same five things a
+	// "you may" frame holds. Written as pendingChoiceSnapshot.TriggerExtra
+	// by its catalog row. While it is open the trigger queue is held
+	// (triggerAnnouncementOpenLocked).
+	triggerExtra *triggerResumeFrame
+
 	// PayCost is the printed cost string ("{2}", "{1}", "{X}"
 	// already substituted) for a PendingChoicePayUnless entry.
 	// Wire-serialised so the client can label the "Pay" button.

@@ -1791,6 +1791,23 @@ type ReplacementEffect struct {
 	// called.
 	EntryRoll *EntryRoll
 
+	// DamageRoll, when non-nil, makes this an "it deals that much damage
+	// plus the result of a die roll instead" effect (damage_roll.go,
+	// S11-05, ADR 0239): Goblin Bowling Team. The apply-loop rolls through
+	// the dice door, adds the kept result and goes on, or freezes the
+	// damage event behind a roll that asks a question. Data only; Replace
+	// is not called. Mandatory: a window that cannot ask still rolls.
+	DamageRoll *DamageRoll
+
+	// TokenLifeLossInstead, when non-nil, makes this an "if a player would
+	// create a <subtype> token, instead an opponent of your choice loses N
+	// life" effect, per token (token_life_loss_instead.go, S11-05, ADR
+	// 0239): The No Mana Bard. The apply-loop takes the tokens off the
+	// creation and asks for an opponent per token, freezing the creation
+	// while it asks. Data only; Replace is not called. Mandatory: a window
+	// that cannot ask takes the first opponent in turn order.
+	TokenLifeLossInstead *TokenLifeLossInstead
+
 	// EntryCounterKinds, when it has two or more kinds, makes this "you
 	// choose which one counter it enters with" (Red and Black Legac,
 	// S8-05): the entering permanent's controller picks one kind, and one
@@ -2616,7 +2633,8 @@ func sameModification(applicable []activeReplacement) bool {
 func asksItsOwnQuestion(e ReplacementEffect) bool {
 	return e.Optional || e.EntryLifeCost > 0 || e.EntryCardChoice != nil || e.CopySelector != nil ||
 		e.entryKeyword == KeywordRiot || e.entryKeyword == KeywordReadAhead || e.EntryAttack != nil ||
-		e.EntryRoll != nil || len(e.EntryCounterKinds) > 0
+		e.EntryRoll != nil || len(e.EntryCounterKinds) > 0 || e.DamageRoll != nil ||
+		e.TokenLifeLossInstead != nil
 }
 
 // declineIsReplace reports that this effect's Replace IS the "you
@@ -2659,6 +2677,18 @@ func (g *Game) skipOwnQuestionLocked(ev *ReplacementEvent, a activeReplacement) 
 		// Mandatory (entry_attack.go): the default defender, never a
 		// skip.
 		g.settleEntryAttackByDefaultLocked(ev, a)
+		return
+	}
+	if a.effect.DamageRoll != nil {
+		// Mandatory (damage_roll.go): the dice are rolled without a
+		// question, never a skip.
+		g.rollDamageDiceLocked(ev, a, true)
+		return
+	}
+	if a.effect.TokenLifeLossInstead != nil {
+		// Mandatory (token_life_loss_instead.go): the first opponent in
+		// turn order, never a skip.
+		g.tokenLifeLossLocked(ev, a, true)
 		return
 	}
 	if a.effect.EntryRoll != nil || len(a.effect.EntryCounterKinds) > 0 {
@@ -2724,6 +2754,13 @@ func (g *Game) offerOwnQuestionLocked(ev *ReplacementEvent, chosen activeReplace
 	case chosen.effect.EntryRoll != nil:
 		// "As this enters, roll ..." for any entry — entry_roll.go.
 		return g.offerEntryRollLocked(ev, chosen), true
+	case chosen.effect.DamageRoll != nil:
+		// "Plus the result of a die roll instead" — damage_roll.go.
+		return g.offerDamageRollLocked(ev, chosen), true
+	case chosen.effect.TokenLifeLossInstead != nil:
+		// "Instead an opponent of your choice loses N life", per token —
+		// token_life_loss_instead.go.
+		return g.offerTokenLifeLossLocked(ev, chosen), true
 	case len(chosen.effect.EntryCounterKinds) > 0:
 		// "You choose which one counter it enters with" — entry_roll.go.
 		g.markReplacementAppliedLocked(ev, chosen.id)

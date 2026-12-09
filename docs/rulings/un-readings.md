@@ -115,3 +115,7 @@ The chosen triggered ability goes on the stack under your control as though its 
 ### The Zonian Brawler
 
 A "fighting or biting creature" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.
+
+### The No Mana Bard
+
+The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).

@@ -583,12 +583,12 @@ func (g *Game) payTapOthersCostLocked(playerID uuid.UUID, ids []uuid.UUID) []Car
 // the source the activation path untapped before its {T}.
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) payUntapOthersCostLocked(ids []uuid.UUID, skip uuid.UUID) {
+func (g *Game) payUntapOthersCostLocked(payer uuid.UUID, ids []uuid.UUID, skip uuid.UUID) {
 	for _, id := range ids {
 		if id == skip {
 			continue
 		}
-		g.untapPermanentLocked(findBattlefieldCard(g, id))
+		g.untapPermanentByLocked(findBattlefieldCard(g, id), payer)
 	}
 }
 
