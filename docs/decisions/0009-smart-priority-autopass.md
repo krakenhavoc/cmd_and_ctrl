@@ -1631,6 +1631,31 @@ from 164 to 188, `restrict` from 12 to 48, `graveyard` from 1 to 17,
 casts reach the bot, through the value-only rule; every other
 declaration leaves its play unchanged.
 
+The thirteenth to twenty-second batches (#4734, 2026-12-09) took the
+conditional and mixed cards that the keyword tagger could not settle
+alone, using a guess for each card and then a review of each card. 73
+counterspells with a condition or a rider declare `remove`. 190 damage
+instants and 196 conditional removal instants declare `remove`, plus
+the kind of their rider. 190 and 106 mixed instants declare the union
+of their clauses (sweep ruling 4). 260 conditional pumps and combat
+tricks declare `pump` or `combat_grant`, with tap-or-untap spells as
+`restrict|combat_grant` (ruling 14). 141 defensive and tempo instants
+declare `restrict`, `prevent`, `protect`, `survive`, `graveyard` or
+`sac_outlet`; Fog stays undeclared. 297 flash creatures declare
+`makes_blocker` plus their enter trigger's kind (ruling 7), and those
+that enter tapped declare `value`. 182 flash auras, equipment and
+enchantments declare what entering at instant speed gives. Names whose
+oracle text the sweep could not read are left for a later batch.
+Measured on the same dump: 2,169 declared and 2,427 undeclared (1,882
+instants, 545 flash cards) before, 3,804 and 792 (726 and 66) after.
+By kind, `remove` went from 1,263 to 2,022, `pump` from 346 to 807,
+`makes_blocker` from 167 to 559, `combat_grant` from 188 to 414,
+`survive` from 86 to 230, `restrict` from 48 to 163, `protect` from
+71 to 150, `prevent` from 91 to 155, `graveyard` from 17 to 57,
+`sac_outlet` from 5 to 54, `animate` from 6 to 12 and `value` from 191
+to 224. The 33 new `value`-only casts are the only ones whose bot play
+changes.
+
 ### Back-out
 
 Reading the verdict is the whole change for a player and for the seat. Drop
