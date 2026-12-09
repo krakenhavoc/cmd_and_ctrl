@@ -58,6 +58,9 @@ func init() {
 		OracleID:     "84f94351-0400-4a67-affa-a4d348ef88c5",
 		Name:         "Ikori-All-You-Can-Eat",
 		Completeness: effects.CompletenessFull,
+		// "Whenever chaos ensues, destroy all Humans": a wipe of one
+		// creature type (ADR 0126).
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Grants: []effects.AbilityGrant{{
 			Key:                  ikoriAllYouCanEatGrant,
 			SelfAlternativeCosts: []game.GrantedAlternativeCost{effects.GrantedMutate("{4}")},
