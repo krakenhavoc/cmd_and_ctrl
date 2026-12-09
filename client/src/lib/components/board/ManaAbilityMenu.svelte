@@ -102,6 +102,12 @@
     // nothing is sent from here. Undefined hides it.
     payLife?: MenuItem;
     onPayLife?: () => void;
+    // S11-09 (spellmorph): the "Cast <card>" row on a face-down permanent
+    // whose card its controller may cast from the battlefield. Choosing it
+    // fires `onCastFromBattlefield`, which starts the cast; nothing is sent
+    // from here. Undefined hides it.
+    castFromBattlefield?: MenuItem;
+    onCastFromBattlefield?: () => void;
     // ADR 0117 §2: the card the rows belong to, for its restrictions
     // (Arrest, Faith's Fetters) and, with `view` and `viewerID`, a
     // planeswalker's "already activated this turn" and the −N it cannot
@@ -150,6 +156,8 @@
     onCastAnyway,
     payLife,
     onPayLife,
+    castFromBattlefield,
+    onCastFromBattlefield,
     onClose,
     payerLife,
     across = false,
@@ -254,6 +262,7 @@
       lenderGroups.length > 0 ||
       notAutomated.length > 0 ||
       !!payLife ||
+      !!castFromBattlefield ||
       !!onRawTap ||
       !!castAnyway,
   );
@@ -277,6 +286,11 @@
 
   function firePayLife(): void {
     onPayLife?.();
+    onClose?.();
+  }
+
+  function fireCastFromBattlefield(): void {
+    onCastFromBattlefield?.();
     onClose?.();
   }
 
@@ -520,6 +534,26 @@
       <span class="label">{line.label}</span>
     </button>
   {/each}
+  {#if castFromBattlefield && onCastFromBattlefield}
+    <!-- S11-09: the cast of the card under this face-down permanent. Its
+         name is a label contract (AGENTS.md §5). -->
+    <div class="sandbox" role="group" aria-label="cast">
+      <span class="section-label" aria-hidden="true">Cast</span>
+      <button
+        type="button"
+        class="menu-item"
+        role="menuitem"
+        title={castFromBattlefield.hint || castFromBattlefield.label}
+        data-cast-from-battlefield
+        onclick={(ev) => {
+          ev.stopPropagation();
+          fireCastFromBattlefield();
+        }}
+      >
+        <span class="label">{castFromBattlefield.label}</span>
+      </button>
+    </div>
+  {/if}
   {#if payLife && onPayLife}
     <!-- ADR 0131 §4: the name is a label contract (AGENTS.md §5). It is a
          payment choice, not a sandbox override, so it has its own group. -->

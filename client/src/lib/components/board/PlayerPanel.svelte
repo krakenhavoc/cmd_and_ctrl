@@ -1171,6 +1171,7 @@
       combat={rings}
       legalGate={rowGate}
       onSpecialAction={sendSpecialAction}
+      onCastFromBattlefield={isSelf ? (c) => onPlayCard(c, "battlefield") : undefined}
       onGroupClick={(k) => (openGroupKey = k)}
     />
   </div>
@@ -1210,6 +1211,7 @@
         combat={rings}
         legalGate={rowGate}
         onSpecialAction={sendSpecialAction}
+        onCastFromBattlefield={isSelf ? (c) => onPlayCard(c, "battlefield") : undefined}
         onGroupClick={(k) => (openGroupKey = k)}
       />
       {#each backParts.left as z (z)}
@@ -1264,6 +1266,7 @@
       combat={rings}
       legalGate={rowGate}
       onSpecialAction={sendSpecialAction}
+      onCastFromBattlefield={isSelf ? (c) => onPlayCard(c, "battlefield") : undefined}
       onGroupClick={(k) => (openGroupKey = k)}
     />
   {/snippet}

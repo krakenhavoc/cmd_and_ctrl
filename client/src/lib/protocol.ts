@@ -1008,7 +1008,8 @@ export interface LegalSourceView {
   mana_abilities?: string[];
   // Live special-action kinds: foretell, suspend, turn_face_up, plot.
   special_actions?: string[];
-  // from_zone of each cast or land move.
+  // from_zone of each cast or land move ("battlefield" since S11-09:
+  // a face-down permanent's card cast from the battlefield).
   zones?: string[];
   // Printed faces the cast moves cast (0 is the front).
   faces?: number[];
