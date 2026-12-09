@@ -91,7 +91,7 @@ const (
 	// Controller-gated like declare_attacker. Refused once the
 	// declaration is locked in.
 	TypeUndeclareAttacker Type = "undeclare_attacker"
-	TypeAdvanceStep      Type = "advance_step"
+	TypeAdvanceStep       Type = "advance_step"
 	// TypeRevealCard reveals a HAND card to the table, or shows it to
 	// one player (#671, ADR 0028's 2026-10-13 amendment). Params carry
 	// `{card_id, to?}`; omit `to` for the whole table. Controller-gated;
