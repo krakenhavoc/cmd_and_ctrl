@@ -30,6 +30,7 @@ func init() {
 		Name:                 "The Ultimate Nightmare of Wizards of the Coast® Customer Service",
 		Completeness:         effects.CompletenessFull,
 		VariableTargetCounts: true,
+		XMatters:             true,
 		Targets:              effects.UltimateNightmareTargets(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDamageToEachLegalTarget(ctx.X())(item, ctx)
