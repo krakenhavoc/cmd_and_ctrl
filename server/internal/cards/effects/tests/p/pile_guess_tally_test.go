@@ -205,6 +205,8 @@ var pgReviewed = map[string]string{
 	"416151f2-8913-4b6e-bc66-134f07da92ac": "The Charitable Kids — \"Unless they regift it, I guess\" is flavour in the reminder text",
 	// S82 GAP10 (#6479).
 	"8e8479e2-c073-46bd-ad58-f19f7cfa1f49": "Hangman — notes each guess its ability asks for",
+	// S82 GAP11 seam S11-10 (#6479).
+	"3ee92331-5c48-4941-997b-11229298fca7": "The Good Time Sleuth — notes its face-down pile",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

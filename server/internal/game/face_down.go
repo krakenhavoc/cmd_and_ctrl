@@ -207,6 +207,31 @@ type FaceDownListing struct {
 	// stamps it on its item as it triggers. Empty is no noted name, every
 	// listing before it.
 	NotedName string `json:"notedName,omitempty"`
+	// TurnedUpBecomes is a secret an effect pinned to this one face-down
+	// object (S82 GAP11 seam S11-10, #6479): The Good Time Sleuth's
+	// "Secretly choose one of them. As that creature is turned face up,
+	// reveal the choice and it becomes a 5/5 black Demon." It changes
+	// nothing while the object is face down (the body is still the
+	// listing's, which is the default 2/2) and is never on the wire; as
+	// the object is turned face up, on any route (CR 708.8, 708.11), the
+	// choice is revealed and an indefinite effect pinned to the object
+	// applies it (faceUpBecomesLocked). Nil is no such secret.
+	TurnedUpBecomes *FaceUpBecomes `json:"turnedUpBecomes,omitempty"`
+}
+
+// FaceUpBecomes is what a face-down object becomes as it is turned face
+// up (FaceDownListing.TurnedUpBecomes): base power and toughness (CR
+// 613.4b), colours (CR 613.1e) and creature types, which replace its
+// others (CR 205.1b), as one effect of `SourceName`'s whose controller is
+// `Controller`.
+type FaceUpBecomes struct {
+	Power         int       `json:"power"`
+	Toughness     int       `json:"toughness"`
+	Colors        []string  `json:"colors,omitempty"`
+	CreatureTypes []string  `json:"creatureTypes,omitempty"`
+	Source        uuid.UUID `json:"source,omitempty"`
+	Controller    uuid.UUID `json:"controller,omitempty"`
+	SourceName    string    `json:"sourceName,omitempty"`
 }
 
 // ListedGrantTextKey is a FaceDownListing.TextKey naming one granted
@@ -236,6 +261,12 @@ func (l *FaceDownListing) clone() *FaceDownListing {
 	out := *l
 	out.Types = append([]string(nil), l.Types...)
 	out.Subtypes = append([]string(nil), l.Subtypes...)
+	if b := l.TurnedUpBecomes; b != nil {
+		cp := *b
+		cp.Colors = append([]string(nil), b.Colors...)
+		cp.CreatureTypes = append([]string(nil), b.CreatureTypes...)
+		out.TurnedUpBecomes = &cp
+	}
 	return &out
 }
 
@@ -1062,6 +1093,11 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 // on the answer.
 func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter string, x int, attach, copyOf uuid.UUID, fromEffect bool) error {
 	c := &g.Battlefield.Cards[idx]
+	var becomes *FaceUpBecomes
+	if c.FaceDownListed != nil && c.FaceDownListed.TurnedUpBecomes != nil {
+		cp := *c.FaceDownListed.TurnedUpBecomes
+		becomes = &cp
+	}
 	c.ClearFaceDown()
 	// ADR 0103: a Room turned face up is a Room on the battlefield
 	// again — the halves its doors unlock, none if it entered face
@@ -1086,6 +1122,9 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	// so every seat becomes a knower — the mirror of the face-down
 	// landing, which REPLACED the marking rather than adding to it.
 	g.markCardKnownInZoneLocked(g.Battlefield, cardID)
+	// S11-10: a secret an effect pinned to this object (The Good Time
+	// Sleuth) is revealed and applied as it is turned face up (CR 708.11).
+	g.faceUpBecomesLocked(cardID, becomes)
 	if counter != "" {
 		// CR 702.37b: megamorph turns it face up AND puts a +1/+1
 		// counter on it — before the event, so a "when this is turned

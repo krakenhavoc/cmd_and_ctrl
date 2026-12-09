@@ -2402,6 +2402,7 @@ choose choose-cards/the-dragon-kami-reborn-pick
 choose choose-cards/the-eleventh-doctor-exile
 choose choose-cards/the-first-tyrannic-war-put-creature
 choose choose-cards/the-gitrog-ravenous-ride-sacrifice
+choose choose-cards/the-good-time-sleuth-secret
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
 choose choose-cards/the-joiner-of-cats-cat
@@ -7871,6 +7872,7 @@ tail then/the-companion-of-the-wilds-royal-role
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
+tail then/the-good-time-sleuth-manifest
 tail then/the-key-to-the-vault-bottom-then-cast
 tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon
