@@ -2819,6 +2819,10 @@ type pendingChoiceSnapshot struct {
 	WordMin        int      `json:"wordMin,omitempty"`
 	WordMax        int      `json:"wordMax,omitempty"`
 	WordExclude    []string `json:"wordExclude,omitempty"`
+
+	// S82 S11-15: what a guess prompt shows a chooser who chooses the
+	// outcome (The Fact Checker). Additive within the version.
+	GuessShown string `json:"guessShown,omitempty"`
 }
 
 type promiseSnapshot struct {
@@ -4310,6 +4314,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		WordMin:               c.WordMin,
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
+		GuessShown:            c.GuessShown,
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -5613,6 +5618,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		WordMin:               c.WordMin,
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
+		GuessShown:            c.GuessShown,
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,

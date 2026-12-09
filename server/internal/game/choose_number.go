@@ -79,6 +79,9 @@ type ChooseNumber struct {
 	SelfDamage bool
 	// Question is the prompt's header.
 	Question string
+	// GuessShown is PendingChoice.GuessShown: a guess's answer, shown to
+	// a chooser who chooses the outcome (S82 S11-15).
+	GuessShown string
 	// Branch is the rest of the card, a REGISTERED branch
 	// (RegisterNumberThen, #4294) handed the number as
 	// NumberAnswer.Number once it is chosen (and paid). It runs exactly
@@ -155,11 +158,12 @@ func (g *Game) QueueChooseNumberForEffect(p ChooseNumber) error {
 		resource = PayResourceNone
 	}
 	prompt := PendingChoice{
-		Kind:    PendingChoicePayAmount,
-		Chooser: p.Chooser,
-		Count:   1,
-		Source:  p.Source,
-		Reason:  p.Question,
+		Kind:       PendingChoicePayAmount,
+		Chooser:    p.Chooser,
+		Count:      1,
+		Source:     p.Source,
+		Reason:     p.Question,
+		GuessShown: p.GuessShown,
 		PayAmount: &PayAmountPrompt{
 			Min: floor, Max: ceiling, Goal: goal, Unit: unit,
 			Resource: resource, NoMax: p.NoMax, Marks: marks, SelfDamage: p.SelfDamage,

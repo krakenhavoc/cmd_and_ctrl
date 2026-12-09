@@ -206,6 +206,9 @@ type ConfirmPrompt struct {
 	// DeclineEndsLoop is PendingChoice.DeclineEndsLoop (#2040): accepting
 	// would continue a loop the table is already in.
 	DeclineEndsLoop bool
+	// GuessShown is PendingChoice.GuessShown: a guess's answer, shown to
+	// a chooser who chooses the outcome (S82 S11-15).
+	GuessShown string
 	// Asked, Word and Objects are what a confirm hands its answer beside
 	// the carried IDs (QueueConfirmKeyedForEffect, #4291): the asking stack
 	// item as data (NewAskedItem), the one word of the card's text, and the

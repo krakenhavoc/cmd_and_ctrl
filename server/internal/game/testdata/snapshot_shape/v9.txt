@@ -72546,6 +72546,9 @@ pendingChoices[].councilVote.askNo	number:int
 pendingChoices[].councilVote.asking	object
 pendingChoices[].councilVote.asking.allowed	array
 pendingChoices[].councilVote.asking.allowed[]	number:int
+pendingChoices[].councilVote.asking.guessAbout	array
+pendingChoices[].councilVote.asking.guessAbout[]	number:int
+pendingChoices[].councilVote.asking.guessHint	string
 pendingChoices[].councilVote.asking.number	object
 pendingChoices[].councilVote.asking.number.goal	number:int
 pendingChoices[].councilVote.asking.number.max	number:int
@@ -72559,6 +72562,9 @@ pendingChoices[].councilVote.asks	array
 pendingChoices[].councilVote.asks[]	object
 pendingChoices[].councilVote.asks[].allowed	array
 pendingChoices[].councilVote.asks[].allowed[]	number:int
+pendingChoices[].councilVote.asks[].guessAbout	array
+pendingChoices[].councilVote.asks[].guessAbout[]	number:int
+pendingChoices[].councilVote.asks[].guessHint	string
 pendingChoices[].councilVote.asks[].number	object
 pendingChoices[].councilVote.asks[].number.goal	number:int
 pendingChoices[].councilVote.asks[].number.max	number:int
@@ -78490,6 +78496,7 @@ pendingChoices[].excludedTypes	array
 pendingChoices[].excludedTypes[]	string
 pendingChoices[].fromPlayer	custom(uuid.UUID)
 pendingChoices[].guardsStackItem	custom(uuid.UUID)
+pendingChoices[].guessShown	string
 pendingChoices[].id	custom(uuid.UUID)
 pendingChoices[].kind	string
 pendingChoices[].libraryOrder	object

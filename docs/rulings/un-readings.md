@@ -124,7 +124,8 @@ The replacement is per Treasure: for each Treasure a player would create, an opp
 
 The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
 plan, owner answer Q30 (a)). The text of each is the planner's, from
-`s82/GAP11PLAN.md` on `work/s82-cards`.
+`s82/GAP11PLAN.md` on `work/s82-cards`. Each card built under one names its
+reading in a one-sentence caveat, flagged `CaveatIsReading`.
 
 ### The Fearsome Flock
 
@@ -137,3 +138,9 @@ plan, owner answer Q30 (a)). The text of each is the planner's, from
 ### Pirk, Heroic Captain
 
 The Spacecraft token has station (CR 702.184a) and "{6+}: flying, 2/2" (CR 721.2b), since a Spacecraft without station can never reach 6; "fully station" is reaching the highest {N+} on the Spacecraft.
+
+### B.F.M. (Big Furry Monster), both halves
+
+B.F.M. is one permanent made of two cards: you cast the left half and the right half together as one spell (both in hand, paying both costs), it enters as one 99/99 object represented by both cards, and when it leaves both cards go to the same zone. "If one B.F.M. card leaves the battlefield, sacrifice the other" then never has a lone half to sacrifice.
+
+In C2 the spell is cast from the right half, the one with the mana cost ({B} fifteen times; the left half has none); the left half joins it from the same hand as it is cast. A lone half can never enter the battlefield.

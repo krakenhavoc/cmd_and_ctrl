@@ -87,6 +87,10 @@ var gollumSchemingGuideGuesser = effects.ChoosePlayerThen("option-pick/gollum-sc
 			Voter:    opp,
 			Allowed:  []int{gollumYes, gollumNo},
 			Question: "Gollum, Scheming Guide — guess: is the top card of their library the chosen kind (land or nonland)?",
+			// S11-15: a guess about ask 0 and the top card, shown to a
+			// guesser who chooses the outcome (The Fact Checker).
+			GuessAbout: []int{0},
+			GuessHint:  gollumTopCardHint(ctx, opp),
 		})
 		carry = []uuid.UUID{opp}
 	}
@@ -131,3 +135,22 @@ var gollumSchemingGuideRevealed = effects.VoteResultThen("secret/gollum-scheming
 	}
 	return effects.RestrictUntilEOT{Target: gollum, Restrictions: game.CantBeBlocked, Label: "Gollum, Scheming Guide — can't be blocked this turn"}.Apply(ctx)
 })
+
+// gollumTopCardHint is what the guess is about besides the chosen kind:
+// the kind of the top card of the controller's library, which the
+// library order fixes before the round starts. Shown only to a guesser
+// who chooses the outcome (S82 S11-15).
+func gollumTopCardHint(ctx *effects.Context, guesser uuid.UUID) string {
+	if !effects.ChoosesGuessOutcome(ctx.Game, guesser) {
+		return ""
+	}
+	p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
+	if p == nil || p.Library == nil || p.Library.Size() == 0 {
+		return "their library is empty"
+	}
+	top := p.Library.Cards[p.Library.Size()-1]
+	if top.IsLand() {
+		return "the top card of their library is a land"
+	}
+	return "the top card of their library is a nonland card"
+}

@@ -94,6 +94,9 @@ var toymakersTrapGuesser = effects.ChoosePlayerThen("option-pick/toymakers-trap-
 		asks = append(asks, game.VoteAsk{
 			Voter:    opp,
 			Question: "The Toymaker's Trap — guess which number was chosen (a wrong guess loses you that much life)",
+			// S11-15: a guess about ask 0, shown to a guesser who
+			// chooses the outcome (The Fact Checker).
+			GuessAbout: []int{0},
 		})
 	}
 	var carry []uuid.UUID

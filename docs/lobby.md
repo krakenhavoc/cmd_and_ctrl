@@ -1859,9 +1859,14 @@ A prompt with `word_vocabulary: "set"` (S82 seam S11-04, Greater Morphling's
 card database's printings: at most 20 set labels (`"War of the Spark (WAR)"`)
 whose code matches or whose name contains `q`, exact code or name first.
 
+On a `word_vocabulary: "card_facts"` prompt (The Fact Checker, S82 S11-15,
+#6479) it searches type lines instead: at most 20 type lines the card database
+prints (each face's on its own) containing `q`, best match first, shortest
+first within each group.
+
 It is not a general search. It answers only the player seat that owes the named
-open artist prompt: no spectator, no admin bypass, and nothing once the prompt
-is answered or for a letters-only word prompt. Read-only.
+open artist, set or card-facts prompt: no spectator, no admin bypass, and nothing once
+the prompt is answered or for a letters-only word prompt. Read-only.
 
 **Response 200**
 

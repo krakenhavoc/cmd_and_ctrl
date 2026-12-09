@@ -7894,6 +7894,7 @@ tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
 tail then/the-companion-of-the-wilds-royal-role
 tail then/the-curse-of-fenric-mutants
+tail then/the-fact-checker-answered
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
 tail then/the-good-time-sleuth-manifest

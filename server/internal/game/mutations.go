@@ -2520,6 +2520,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			}
 		}
 	}
+	// S11-15: a card cast together with another (B.F.M.) takes the
+	// other in from the hand now that it is on the stack.
+	if faceDown == FaceDownNone {
+		g.castTogetherLocked(playerID, cardID)
+	}
 	if faceDown != FaceDownNone {
 		// CR 708.4: a spell cast face down is a CR 708.2 object on
 		// the stack — a 2/2 creature spell with no name and no text —

@@ -1863,6 +1863,12 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"ExtraVote": defFieldOwnRules,
 	// #3140: CR 701.55c, the count a villainous choice is faced.
 	"OpponentsFaceVillainousChoicesAgain": defFieldOwnRules,
+	// S11-15: The Fact Checker turns its controller's guesses into a
+	// choice of outcome while its permanent is there.
+	"ChoosesGuessOutcome": defFieldOwnRules,
+	// S11-15: B.F.M.'s two-card cast is read as the card is cast and as
+	// it would enter, never by an item's resolution.
+	"CastsTogetherWith": defFieldInert, "CastsTogetherTypeLine": defFieldInert,
 	// #3998: Opposition Agent controls an opponent's search and exiles
 	// what it finds while its permanent is there.
 	"ControlsOpponentsSearches": defFieldOwnRules,

@@ -731,6 +731,19 @@ type CardDef struct {
 	// battlefield through CatalogExtraVillainousChoice, keyed by
 	// CatalogAbilityKey; see villainous_choice.go.
 	OpponentsFaceVillainousChoicesAgain bool
+	// ChoosesGuessOutcome is this permanent's printed "If you would
+	// guess a card, instead just choose the outcome you want" (The Fact
+	// Checker, S82 S11-15, Q32 (a)). Read from the battlefield through
+	// CatalogChoosesGuessOutcome, keyed by CatalogAbilityKey; see
+	// guess_outcome.go.
+	ChoosesGuessOutcome bool
+	// CastsTogetherWith is the oracle ID of the card this one is cast
+	// together with as one spell, and CastsTogetherTypeLine the type
+	// line the two print together (B.F.M., S82 S11-15, Q30 (a)). Read
+	// by catalog key through CatalogCastsTogetherWith; see
+	// two_card_spell.go.
+	CastsTogetherWith     string
+	CastsTogetherTypeLine string
 	// ControlsOpponentsSearches is this permanent's printed "You
 	// control your opponents while they're searching their libraries.
 	// While an opponent is searching their library, they exile each
@@ -1869,6 +1882,16 @@ func init() {
 	CatalogExtraVillainousChoice = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.OpponentsFaceVillainousChoicesAgain
+	}
+	CatalogCastsTogetherWith = func(key string) (string, string) {
+		if d := catalogDef(key); d != nil {
+			return d.CastsTogetherWith, d.CastsTogetherTypeLine
+		}
+		return "", ""
+	}
+	CatalogChoosesGuessOutcome = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.ChoosesGuessOutcome
 	}
 	CatalogControlsOpponentsSearches = func(key string) bool {
 		d := catalogDef(key)

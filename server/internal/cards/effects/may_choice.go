@@ -86,6 +86,11 @@ type MayChoice struct {
 	// that really is a yes/no wants.
 	YesLabel, NoLabel string
 
+	// GuessShown is what a GUESS shows a chooser who chooses the
+	// outcome of their guesses (The Fact Checker, S82 S11-15): build it
+	// with GuessShownFor. Empty for every other prompt.
+	GuessShown string
+
 	// LifeCost is the life the YES branch charges, declared for the
 	// wire and for a bot's pricing (#547). The branch still performs
 	// and re-checks the payment; this is a declaration, not a
@@ -215,6 +220,7 @@ func (m MayChoice) Apply(ctx *Context) error {
 		DeclineLabel:    m.NoLabel,
 		LifeCost:        m.LifeCost,
 		DeclineEndsLoop: m.DeclineEndsLoop,
+		GuessShown:      m.GuessShown,
 		Asked:           asked,
 		Word:            m.Word,
 		Objects:         m.Objects,
