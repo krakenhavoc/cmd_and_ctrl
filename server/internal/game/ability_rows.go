@@ -268,6 +268,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "BlockTaxes", fallback: "Block tax", ownLabel: true},
 	{field: "EquipCostAlternatives", fallback: "Equip abilities may cost {0}", ownLabel: true},
 	{field: "CyclingCostAlternatives", fallback: "Cycling may cost {0}", ownLabel: true},
+	{field: "UnearthCostAlternatives", fallback: "Unearth may cost {0}", ownLabel: true},
 	{field: "TargetTaxes", fallback: "Targeting tax", ownLabel: true},
 	{field: "CastWhileSearchingLibrary", label: boolRow("While you're searching your library, you may cast this card from your library.")},
 	{field: "ImposedSacrifices", fallback: "Costs an additional sacrifice", ownLabel: true},

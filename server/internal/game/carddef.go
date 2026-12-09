@@ -314,6 +314,12 @@ type CardDef struct {
 	// (CR 118.9, CR 702.29, New Perspectives). Read from the battlefield
 	// through Game.CyclingCostAlternativeLocked.
 	CyclingCostAlternatives []EquipCostAlternative
+	// UnearthCostAlternatives are the "you may pay {0} rather than pay the
+	// unearth cost of the first unearth ability you activate each turn"
+	// clauses this permanent contributes to its controller (CR 118.9,
+	// CR 702.84a, Highway Reaver; S82 GAP11 seam S11-03). Read from the
+	// battlefield through Game.UnearthCostAlternativeLocked.
+	UnearthCostAlternatives []EquipCostAlternative
 	// TargetTaxes are the "spells <whom> cast that target <what> cost an
 	// additional N life" statics this permanent contributes (CR 601.2f,
 	// #3860) -- Terror of the Peaks. Read from the battlefield through
@@ -1490,6 +1496,12 @@ func init() {
 	CatalogCyclingCostAlternatives = func(key string) []EquipCostAlternative {
 		if d := catalogDef(key); d != nil {
 			return d.CyclingCostAlternatives
+		}
+		return nil
+	}
+	CatalogUnearthCostAlternatives = func(key string) []EquipCostAlternative {
+		if d := catalogDef(key); d != nil {
+			return d.UnearthCostAlternatives
 		}
 		return nil
 	}

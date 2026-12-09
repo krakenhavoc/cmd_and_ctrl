@@ -1183,6 +1183,13 @@ type ActivatedAbilityShape struct {
 	// ability too even though its effect searches rather than draws.
 	Cycling bool
 
+	// Unearth marks the CR 702.84a unearth ability (S82 GAP11 seam S11-03),
+	// set by effects.Unearth and effects.UnearthPaying and by no other card
+	// file: "the unearth cost of the first unearth ability you activate each
+	// turn" (Highway Reaver) is a fact about what the card printed or gained,
+	// so it is a declarative bit, never a label match.
+	Unearth bool
+
 	// Condition is the ability's other activation instructions
 	// (CR 602.1b): "Activate only if an opponent controls four or
 	// more lands" (Tectonic Edge), "Activate only during your turn"
@@ -1956,7 +1963,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// #4475, CR 118.9: the twin pays the alternative instead of the
 	// whole printed cost; everything else about the row is the row's.
 	if twin {
-		if !ab.Equip && !ab.Cycling {
+		if !ab.Equip && !ab.Cycling && !ab.Unearth {
 			return ErrInvalidParam
 		}
 		shape, ok := g.twinShapeFor(playerID, ab)
@@ -3300,6 +3307,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// every equip announce, either row, resolved or not.
 	if ab.Equip {
 		g.bumpPlayerTally(playerID, func(p *PlayerTurnTally) { p.EquipActivations++ })
+	}
+	// S11-03: "the first unearth ability you activate each turn"
+	// (Highway Reaver) counts every unearth announce, either row,
+	// resolved or not, as the equip count above does.
+	if ab.Unearth {
+		g.bumpPlayerTally(playerID, func(p *PlayerTurnTally) { p.UnearthActivations++ })
 	}
 	// #4527: "the first power-up ability you activate during each of
 	// your turns" (Advancing the Spirit) counts every power-up announce,
