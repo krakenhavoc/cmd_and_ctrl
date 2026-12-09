@@ -758,7 +758,12 @@ func castTargetSpecForItem(oracleID string, item *StackItem) *TargetSpec {
 			}
 		}
 	}
-	spec = TargetSpecUnderAlternativeCost(spec, AlternativeCostByKey(oracleID, item.AltCost))
+	alt := AlternativeCostByKey(oracleID, item.AltCost)
+	if alt == nil {
+		// S11-03: a perpetually gained mutate is no printed offer.
+		alt = grantedMutateOffer(item.AltCost)
+	}
+	spec = TargetSpecUnderAlternativeCost(spec, alt)
 	// ADR 0089 §3: the same rewrite the announce path applied, so a
 	// restored or copied promised Long River's Pull is still judged
 	// under "target spell".

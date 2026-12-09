@@ -1057,6 +1057,15 @@ type Spec struct {
 	// the rest of its cost (the discard). Nil for nearly every card.
 	CyclingCostAlternatives []game.EquipCostAlternative
 
+	// UnearthCostAlternatives is "you may pay {0} rather than pay the
+	// unearth cost of the first unearth ability you activate each turn"
+	// (Highway Reaver's max speed ability; S82 GAP11 seam S11-03): a CR
+	// 118.9 alternative cost this permanent offers its controller for
+	// unearth abilities, read from the battlefield. The engine derives a
+	// twin row for each unearth ability, the equip twin's way, replacing
+	// the whole unearth cost. Nil for nearly every card.
+	UnearthCostAlternatives []game.EquipCostAlternative
+
 	// TargetTaxes is a cost a permanent adds to spells that TARGET
 	// something: "Spells your opponents cast that target this creature
 	// cost an additional 3 life to cast" (Terror of the Peaks, #3860).
@@ -2691,6 +2700,11 @@ type ActivatedAbility struct {
 	// activating it emits EventCycle. Set by the Cycling /
 	// Typecycling constructors; no card file sets it directly.
 	Cycling bool
+	// Unearth marks the CR 702.84a unearth ability, so "the unearth cost
+	// of the first unearth ability you activate each turn" (Highway
+	// Reaver, S82 GAP11 seam S11-03) can find it. Set by Unearth and
+	// UnearthPaying; no card file sets it directly.
+	Unearth bool
 	// Equip marks the CR 702.6 equip ability, so a card that speaks
 	// ABOUT equip abilities can find them — Leonin Shikari's "you
 	// may activate equip abilities any time you could cast an

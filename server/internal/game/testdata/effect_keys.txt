@@ -1327,6 +1327,7 @@ choose choose-cards/gap-b53-party-thrasher-play
 choose choose-cards/gap-b56-ral-exile-two
 choose choose-cards/gap-b56-tamiyo-investigate-twice-each
 choose choose-cards/gap-b98-exile-chosen-permanents
+choose choose-cards/gap11-k003-conductive-current-grant
 choose choose-cards/gap7-f058-hey-has-anyone-seen-garruk-pick
 choose choose-cards/gap7-f113-alora-thief-shrink
 choose choose-cards/gap7-f116-leonin-sanctifier-lifelink

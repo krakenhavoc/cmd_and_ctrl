@@ -139,6 +139,12 @@ type PlayerTurnTally struct {
 	// you activate each turn" (#4475, equip_cost_alternative.go).
 	// Additive within schema v9.
 	EquipActivations int `json:"equipActivations,omitempty"`
+	// UnearthActivations counts the unearth abilities (CR 702.84a) this
+	// player activated this turn, written at the announce whether or not
+	// the ability resolves: Highway Reaver's "the first unearth ability you
+	// activate each turn" (S82 GAP11 seam S11-03, equip_cost_alternative.go).
+	// Additive within the snapshot version.
+	UnearthActivations int `json:"unearthActivations,omitempty"`
 	// PowerUpActivations counts the power-up abilities (CR 702.193)
 	// this player activated this turn, written at the announce whether
 	// or not the ability resolves: Advancing the Spirit's "the first

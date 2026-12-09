@@ -1459,10 +1459,21 @@ granting card registers. Where each kind of gained ability works:
   wherever it went (the battlefield, a hand, a library, exile, the stack),
   and no zone walk fires it.
 
-Not modelled yet: a damage replacement on a spell ("If this spell would deal
-noncombat damage …", gathered from the stack), a granted mutate (its target is
-re-read from the printed offers at resolution), and an alternative cost for an
-activated ability ("{0} rather than pay the unearth cost").
+- **A replacement of a spell** ("If this spell would deal noncombat damage …",
+  Conductive Current, S82 GAP11 seam S11-03): a bundle's `Replacements`. The
+  pipeline gathers a spell's perpetual grant bundles from the stack and from
+  the resolving spell (`game/perpetual_spell_replacements.go`), with the spell
+  as the source; a copy of the spell gets none.
+- **Mutate** ("It perpetually gains mutate {4}", Ikori-All-You-Can-Eat):
+  `SelfAlternativeCosts: []game.GrantedAlternativeCost{effects.GrantedMutate("{4}")}`.
+  The offer's key is `game.GrantedMutateKey`; a cast claiming it is a mutating
+  creature spell.
+- **Unearth equal to its mana cost** (Highway Reaver): a `Zone:
+  game.ZoneGraveyard` bundle whose row is `effects.Unearth("")` with
+  `Cost: effects.ItsManaCost()`. `game.HasUnearthForEffect` reads "without
+  unearth", and `Spec.UnearthCostAlternatives` is "you may pay {0} rather than
+  pay the unearth cost of the first unearth ability you activate each turn"
+  (a twin row, as `EquipCostAlternatives`).
 
 ### Facts of a card's oracle text (S8-12, #6479)
 
