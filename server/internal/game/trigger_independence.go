@@ -1809,7 +1809,7 @@ const (
 // the map counts as defFieldRules, and
 // TestEveryCardDefSlotHasAnIndependenceClass fails until it is added.
 var cardDefFieldClass = map[string]defFieldClass{
-	"Resolve": defFieldInert, "ResumeResolve": defFieldInert, "AsEnters": defFieldInert, "AsEntersOthers": defFieldInert, "AsTransformsInto": defFieldInert, "AsAttached": defFieldInert,
+	"Resolve": defFieldInert, "ResumeResolve": defFieldInert, "AsEnters": defFieldInert, "AsEntersOthers": defFieldInert, "AsAnotherEnters": defFieldInert, "AsTransformsInto": defFieldInert, "AsAttached": defFieldInert,
 	// HiddenAgenda (ADR 0227) is read once, as a conspiracy goes into the command zone.
 	// StartingPlayer (Power Play) is read once, as the deal begins.
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
@@ -1837,7 +1837,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert, "SelfAlternativeCosts": defFieldInert, "SelfOptionalCosts": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
 	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "UnearthCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
-	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "LandCommander": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
+	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "SearchAdmitsSelf": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "LandCommander": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
 	// BedtimeStory moves a Saga's lore counter to a turn-based action at the end step.
 	"BedtimeStory":   defFieldInert,
 	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert, "ChooseOneOrMoreModes": defFieldInert,

@@ -39,6 +39,7 @@ func init() {
 			{
 				Cost:           effects.ManaAbilityCost{Tap: true},
 				Condition:      eternityElevatorAt20,
+				StationNumber:  20,
 				ProducedAmount: effects.ProducedOneColor(effects.ChargeCountersOn),
 				Label:          "20+ — Add X mana of any one color, where X is the number of charge counters on The Eternity Elevator",
 			},

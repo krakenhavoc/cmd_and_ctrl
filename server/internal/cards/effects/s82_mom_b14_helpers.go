@@ -18,7 +18,7 @@ import (
 // name has none to differ and adds nothing.
 func s82MomB14DifferentlyNamedArtifactTokens(g *game.Game, player uuid.UUID) int {
 	g.RecomputeLayersIfStaleLocked()
-	names := map[string]bool{}
+	var tokens []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller != player || !c.IsToken() {
 			continue
@@ -26,11 +26,9 @@ func s82MomB14DifferentlyNamedArtifactTokens(g *game.Game, player uuid.UUID) int
 		if !c.IsArtifact() {
 			continue
 		}
-		if name := strings.ToLower(strings.TrimSpace(c.Effective().Name)); name != "" {
-			names[name] = true
-		}
+		tokens = append(tokens, c)
 	}
-	return len(names)
+	return game.DifferentNameCount(tokens)
 }
 
 // s82MomB14BolsterByArtifactTokenNames is Sandsteppe War Riders' body:

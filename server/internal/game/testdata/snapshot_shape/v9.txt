@@ -8563,6 +8563,7 @@ frozenEntries[].event.damageTail.sourceLki.Abilities	array
 frozenEntries[].event.damageTail.sourceLki.AbilitiesRemoved	bool
 frozenEntries[].event.damageTail.sourceLki.Abilities[]	string
 frozenEntries[].event.damageTail.sourceLki.AdditionalBlocks	number:int
+frozenEntries[].event.damageTail.sourceLki.AllCardNames	bool
 frozenEntries[].event.damageTail.sourceLki.AllCreatureTypes	bool
 frozenEntries[].event.damageTail.sourceLki.AllNonlegendaryCreatureNames	bool
 frozenEntries[].event.damageTail.sourceLki.AnyNumberOfRoles	bool
@@ -21523,6 +21524,7 @@ frozenEntries[].event.sourceLki.Abilities	array
 frozenEntries[].event.sourceLki.AbilitiesRemoved	bool
 frozenEntries[].event.sourceLki.Abilities[]	string
 frozenEntries[].event.sourceLki.AdditionalBlocks	number:int
+frozenEntries[].event.sourceLki.AllCardNames	bool
 frozenEntries[].event.sourceLki.AllCreatureTypes	bool
 frozenEntries[].event.sourceLki.AllNonlegendaryCreatureNames	bool
 frozenEntries[].event.sourceLki.AnyNumberOfRoles	bool
@@ -32665,6 +32667,7 @@ heldCombatDamage.answers[].frame.SourceLKI.Abilities	array
 heldCombatDamage.answers[].frame.SourceLKI.AbilitiesRemoved	bool
 heldCombatDamage.answers[].frame.SourceLKI.Abilities[]	string
 heldCombatDamage.answers[].frame.SourceLKI.AdditionalBlocks	number:int
+heldCombatDamage.answers[].frame.SourceLKI.AllCardNames	bool
 heldCombatDamage.answers[].frame.SourceLKI.AllCreatureTypes	bool
 heldCombatDamage.answers[].frame.SourceLKI.AllNonlegendaryCreatureNames	bool
 heldCombatDamage.answers[].frame.SourceLKI.AnyNumberOfRoles	bool
@@ -33084,6 +33087,7 @@ lastKnownBattlefield{}.Abilities	array
 lastKnownBattlefield{}.AbilitiesRemoved	bool
 lastKnownBattlefield{}.Abilities[]	string
 lastKnownBattlefield{}.AdditionalBlocks	number:int
+lastKnownBattlefield{}.AllCardNames	bool
 lastKnownBattlefield{}.AllCreatureTypes	bool
 lastKnownBattlefield{}.AllNonlegendaryCreatureNames	bool
 lastKnownBattlefield{}.AnyNumberOfRoles	bool
@@ -33505,6 +33509,7 @@ lastKnownPermanents{}[].characteristic.Abilities	array
 lastKnownPermanents{}[].characteristic.AbilitiesRemoved	bool
 lastKnownPermanents{}[].characteristic.Abilities[]	string
 lastKnownPermanents{}[].characteristic.AdditionalBlocks	number:int
+lastKnownPermanents{}[].characteristic.AllCardNames	bool
 lastKnownPermanents{}[].characteristic.AllCreatureTypes	bool
 lastKnownPermanents{}[].characteristic.AllNonlegendaryCreatureNames	bool
 lastKnownPermanents{}[].characteristic.AnyNumberOfRoles	bool
@@ -41241,6 +41246,7 @@ movesAwaitingTokens[].damageTail.sourceLki.Abilities	array
 movesAwaitingTokens[].damageTail.sourceLki.AbilitiesRemoved	bool
 movesAwaitingTokens[].damageTail.sourceLki.Abilities[]	string
 movesAwaitingTokens[].damageTail.sourceLki.AdditionalBlocks	number:int
+movesAwaitingTokens[].damageTail.sourceLki.AllCardNames	bool
 movesAwaitingTokens[].damageTail.sourceLki.AllCreatureTypes	bool
 movesAwaitingTokens[].damageTail.sourceLki.AllNonlegendaryCreatureNames	bool
 movesAwaitingTokens[].damageTail.sourceLki.AnyNumberOfRoles	bool
@@ -54201,6 +54207,7 @@ movesAwaitingTokens[].sourceLki.Abilities	array
 movesAwaitingTokens[].sourceLki.AbilitiesRemoved	bool
 movesAwaitingTokens[].sourceLki.Abilities[]	string
 movesAwaitingTokens[].sourceLki.AdditionalBlocks	number:int
+movesAwaitingTokens[].sourceLki.AllCardNames	bool
 movesAwaitingTokens[].sourceLki.AllCreatureTypes	bool
 movesAwaitingTokens[].sourceLki.AllNonlegendaryCreatureNames	bool
 movesAwaitingTokens[].sourceLki.AnyNumberOfRoles	bool
@@ -72624,6 +72631,7 @@ pendingChoices[].damageAssignment.SourceLKI.Abilities	array
 pendingChoices[].damageAssignment.SourceLKI.AbilitiesRemoved	bool
 pendingChoices[].damageAssignment.SourceLKI.Abilities[]	string
 pendingChoices[].damageAssignment.SourceLKI.AdditionalBlocks	number:int
+pendingChoices[].damageAssignment.SourceLKI.AllCardNames	bool
 pendingChoices[].damageAssignment.SourceLKI.AllCreatureTypes	bool
 pendingChoices[].damageAssignment.SourceLKI.AllNonlegendaryCreatureNames	bool
 pendingChoices[].damageAssignment.SourceLKI.AnyNumberOfRoles	bool
@@ -76030,6 +76038,7 @@ pendingChoices[].divideShield.staged[].lki.Abilities	array
 pendingChoices[].divideShield.staged[].lki.AbilitiesRemoved	bool
 pendingChoices[].divideShield.staged[].lki.Abilities[]	string
 pendingChoices[].divideShield.staged[].lki.AdditionalBlocks	number:int
+pendingChoices[].divideShield.staged[].lki.AllCardNames	bool
 pendingChoices[].divideShield.staged[].lki.AllCreatureTypes	bool
 pendingChoices[].divideShield.staged[].lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].divideShield.staged[].lki.AnyNumberOfRoles	bool
@@ -76437,6 +76446,7 @@ pendingChoices[].divideShield.staged[].sourceLki.Abilities	array
 pendingChoices[].divideShield.staged[].sourceLki.AbilitiesRemoved	bool
 pendingChoices[].divideShield.staged[].sourceLki.Abilities[]	string
 pendingChoices[].divideShield.staged[].sourceLki.AdditionalBlocks	number:int
+pendingChoices[].divideShield.staged[].sourceLki.AllCardNames	bool
 pendingChoices[].divideShield.staged[].sourceLki.AllCreatureTypes	bool
 pendingChoices[].divideShield.staged[].sourceLki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].divideShield.staged[].sourceLki.AnyNumberOfRoles	bool
@@ -84128,6 +84138,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.Abilities	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AbilitiesRemoved	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Abilities[]	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AdditionalBlocks	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.AllCardNames	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AllCreatureTypes	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AnyNumberOfRoles	bool
@@ -97088,6 +97099,7 @@ pendingChoices[].replacementResume.event.sourceLki.Abilities	array
 pendingChoices[].replacementResume.event.sourceLki.AbilitiesRemoved	bool
 pendingChoices[].replacementResume.event.sourceLki.Abilities[]	string
 pendingChoices[].replacementResume.event.sourceLki.AdditionalBlocks	number:int
+pendingChoices[].replacementResume.event.sourceLki.AllCardNames	bool
 pendingChoices[].replacementResume.event.sourceLki.AllCreatureTypes	bool
 pendingChoices[].replacementResume.event.sourceLki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].replacementResume.event.sourceLki.AnyNumberOfRoles	bool
@@ -110342,6 +110354,7 @@ pendingChoices[].targetWalk.frame.lki.Abilities	array
 pendingChoices[].targetWalk.frame.lki.AbilitiesRemoved	bool
 pendingChoices[].targetWalk.frame.lki.Abilities[]	string
 pendingChoices[].targetWalk.frame.lki.AdditionalBlocks	number:int
+pendingChoices[].targetWalk.frame.lki.AllCardNames	bool
 pendingChoices[].targetWalk.frame.lki.AllCreatureTypes	bool
 pendingChoices[].targetWalk.frame.lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].targetWalk.frame.lki.AnyNumberOfRoles	bool
@@ -113608,6 +113621,7 @@ pendingChoices[].triggerFrame.lki.Abilities	array
 pendingChoices[].triggerFrame.lki.AbilitiesRemoved	bool
 pendingChoices[].triggerFrame.lki.Abilities[]	string
 pendingChoices[].triggerFrame.lki.AdditionalBlocks	number:int
+pendingChoices[].triggerFrame.lki.AllCardNames	bool
 pendingChoices[].triggerFrame.lki.AllCreatureTypes	bool
 pendingChoices[].triggerFrame.lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].triggerFrame.lki.AnyNumberOfRoles	bool

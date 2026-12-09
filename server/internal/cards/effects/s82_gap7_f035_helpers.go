@@ -11,5 +11,5 @@ import (
 // NamedCard is "a card named <name>": the card's name as it is now (CR 201.2).
 // Phyrexian Scrapyard's "Sacrifice three lands named Phyrexian Scrapyard".
 func NamedCard(name string) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Name == name }
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return game.PermanentHasName(c, name) }
 }

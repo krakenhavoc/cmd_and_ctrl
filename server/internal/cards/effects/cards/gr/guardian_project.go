@@ -41,7 +41,7 @@ func init() {
 				}
 				for _, other := range g.BattlefieldCardsForEffect() {
 					if other.InstanceID != c.InstanceID && other.Controller == source.Controller &&
-						other.IsCreature() && other.Name == c.Name {
+						other.IsCreature() && game.NamesShared(c, other) {
 						return false
 					}
 				}
@@ -50,7 +50,7 @@ func init() {
 					return true
 				}
 				for _, gc := range p.Graveyard.Cards {
-					if gc.IsCreature() && gc.Name == c.Name {
+					if gc.IsCreature() && game.NamesShared(c, gc) {
 						return false
 					}
 				}

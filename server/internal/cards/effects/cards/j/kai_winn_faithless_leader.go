@@ -84,7 +84,7 @@ func kaiWinnSourceNamed(g *game.Game, ev game.Event, named string) bool {
 		return true
 	}
 	if lki, left := g.LastKnownPermanentForEffect(ev.CardID); left {
-		return strings.EqualFold(strings.TrimSpace(lki.Characteristic.Name), named)
+		return game.CharacteristicHasName(lki.Characteristic, named)
 	}
 	return false
 }

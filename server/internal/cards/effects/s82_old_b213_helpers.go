@@ -29,7 +29,7 @@ func S82OldB213CastHistoricSpellThisTurn(g *game.Game, player uuid.UUID) bool {
 // Powerstone Shard" for `player`, read through the layers.
 func S82OldB213PowerstoneShards(g *game.Game, player uuid.UUID) int {
 	return CountControlled(g, player, func(c game.Card) bool {
-		return c.IsArtifact() && c.Name == "Powerstone Shard"
+		return c.IsArtifact() && game.PermanentHasName(c, "Powerstone Shard")
 	})
 }
 

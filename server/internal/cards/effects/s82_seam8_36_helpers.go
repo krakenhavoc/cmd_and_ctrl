@@ -52,18 +52,30 @@ func ShuffleGunkInto(ctx *Context, player uuid.UUID, n int) error {
 	return ctx.Game.ShuffleLibraryForEffect(player)
 }
 
-// TokenNamesControlledBy is the set of names of the tokens `player`
-// controls (Grek the Ogre's "differently named token", "you don't already
-// control").
-func TokenNamesControlledBy(g *game.Game, player uuid.UUID) map[string]bool {
-	out := map[string]bool{}
+// DifferentlyNamedTokensOf is the number of differently named tokens
+// `player` controls (Grek the Ogre): game.DifferentNameCount over them (CR
+// 201.2b, a name set included, S11-14).
+func DifferentlyNamedTokensOf(g *game.Game, player uuid.UUID) int {
+	var toks []game.Card
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == player && c.IsToken() && c.Name != "" {
-			out[c.Name] = true
+		if c.Controller == player && c.IsToken() {
+			toks = append(toks, *c)
 		}
 	}
-	return out
+	return game.DifferentNameCount(toks)
+}
+
+// controlsTokenNamed reports whether `player` controls a token with the name
+// `name` (CR 201.2a, a name set included).
+func controlsTokenNamed(g *game.Game, player uuid.UUID, name string) bool {
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == player && c.IsToken() && game.PermanentHasName(*c, name) {
+			return true
+		}
+	}
+	return false
 }
 
 // CreateOneTokenAtRandomYouDontControl is "create one of the following at
@@ -78,10 +90,9 @@ type CreateOneTokenAtRandomYouDontControl struct {
 }
 
 func (s CreateOneTokenAtRandomYouDontControl) Apply(ctx *Context) error {
-	have := TokenNamesControlledBy(ctx.Game, ctx.Controller())
 	var avail []game.Card
 	for _, o := range s.Options {
-		if !have[o.Name] {
+		if !controlsTokenNamed(ctx.Game, ctx.Controller(), o.Name) {
 			avail = append(avail, o)
 		}
 	}

@@ -272,6 +272,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "UnearthCostAlternatives", fallback: "Unearth may cost {0}", ownLabel: true},
 	{field: "TargetTaxes", fallback: "Targeting tax", ownLabel: true},
 	{field: "CastWhileSearchingLibrary", label: boolRow("While you're searching your library, you may cast this card from your library.")},
+	{field: "SearchAdmitsSelf", label: boolRow("As you search your library for one or more cards, you may choose this card as one of those cards.")},
 	{field: "ImposedSacrifices", fallback: "Costs an additional sacrifice", ownLabel: true},
 	{field: "BlockRules", label: blockRuleRows},
 	{field: "AttackLimits", label: attackLimitRows},

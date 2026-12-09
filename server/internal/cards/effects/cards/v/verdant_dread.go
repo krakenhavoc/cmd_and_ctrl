@@ -25,7 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.Name == "Verdant Dread"
+				return ok && game.PermanentHasName(c, "Verdant Dread")
 			}, "Verdant Dread — manifest dread", effects.Do(effects.ManifestDread{})),
 		},
 		Activated: []effects.ActivatedAbility{{

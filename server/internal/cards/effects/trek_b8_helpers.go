@@ -80,11 +80,5 @@ func AttachedCantBeBeamedUp() game.StaticAbility {
 // `controller` controls": each land counted once, however many share its
 // name. Caller holds g.mu, as every *ForEffect read.
 func TrekB8DifferentlyNamedLands(g *game.Game, controller uuid.UUID) int {
-	names := map[string]bool{}
-	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsLand() {
-			names[c.Name] = true
-		}
-	}
-	return len(names)
+	return B04LandNamesControlled(g, controller)
 }

@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -80,8 +78,7 @@ func bazaarNameIsTaken(g *game.Game, name string) bool {
 }
 
 // sameFaceUpName reports whether a permanent's face-up name is `name`
-// (CR 201.2), case- and space-insensitively.
+// (CR 201.2), case- and space-insensitively, a name set counted (CR 201.2a).
 func SameFaceUpName(c game.Card, name string) bool {
-	want := strings.TrimSpace(name)
-	return want != "" && strings.EqualFold(strings.TrimSpace(c.Name), want)
+	return game.PermanentHasName(c, name)
 }

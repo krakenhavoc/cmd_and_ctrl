@@ -85,10 +85,17 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 	// name is a nonlegendary creature card's. They are one group, under
 	// a key no card name can be.
 	const allNames = "\x00all nonlegendary creature names"
+	// S11-14: likewise a legendary permanent with all card names
+	// (Omnipresent Impostor's copy made legendary) and every legendary
+	// permanent whose name is a card name.
 	hasAll := map[uuid.UUID]bool{}
+	hasAllCards := map[uuid.UUID]bool{}
 	for _, c := range g.Battlefield.Cards {
 		if c.IsLegendary() && !exempt.coversPermanent(&c) && HasAllNonlegendaryCreatureNames(c) {
 			hasAll[c.Controller] = true
+		}
+		if c.IsLegendary() && !exempt.coversPermanent(&c) && HasAllCardNames(c) {
+			hasAllCards[c.Controller] = true
 		}
 	}
 	for _, c := range g.Battlefield.Cards {
@@ -110,6 +117,9 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 		}
 		if hasAll[c.Controller] && (HasAllNonlegendaryCreatureNames(c) ||
 			(NonlegendaryCreatureCardName != nil && NonlegendaryCreatureCardName(name))) {
+			name = allNames
+		}
+		if hasAllCards[c.Controller] && (HasAllCardNames(c) || nameSetsOf(c).any() || isCardNameInReference(name)) {
 			name = allNames
 		}
 		if name != allNames && c.Combined && !c.FaceDown {

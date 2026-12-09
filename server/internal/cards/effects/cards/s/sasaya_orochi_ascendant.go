@@ -75,7 +75,7 @@ func init() {
 					others := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
 						if c.Controller == prod.Controller && c.IsLand() &&
-							c.InstanceID != prod.SourceID() && c.Name == prod.Source.Name {
+							c.InstanceID != prod.SourceID() && game.NamesShared(c, prod.Source) {
 							others++
 						}
 					}

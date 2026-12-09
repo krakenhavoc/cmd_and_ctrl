@@ -60,5 +60,7 @@ var dutifulReplicatorCopyBody = game.ReflexiveBody("s82-gap-b145/dutiful-replica
 	}),
 	effects.ConstTargets(func() *game.TargetSpec {
 		return effects.TargetPermanent("target token you control not named Dutiful Replicator", effects.IsTokenPredicate(), effects.YouControl(),
-			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Name != "Dutiful Replicator" })
+			func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+				return !game.PermanentHasName(c, "Dutiful Replicator")
+			})
 	}))

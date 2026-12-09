@@ -33,15 +33,17 @@ func init() {
 			if len(cards) == 0 {
 				return nil
 			}
-			names := map[string]bool{}
-			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				names[c.Name] = true
-			}
+			permanents := ctx.Game.BattlefieldCardsForEffect()
 			return effects.PutFromLibraryOntoBattlefield{
 				Player: item.Controller,
 				Cards:  cards,
 				Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-					return names[c.Name]
+					for _, p := range permanents {
+						if game.NamesShared(p, c) {
+							return true
+						}
+					}
+					return false
 				},
 				Max:      1,
 				Optional: true,

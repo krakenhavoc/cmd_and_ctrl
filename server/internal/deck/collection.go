@@ -351,6 +351,15 @@ func (col *Collection) IsNonlegendaryCreatureCardName(name string) bool {
 	return ok && slices.Contains(fields, "Creature") && !slices.Contains(fields, "Legendary")
 }
 
+// IsCardName reports whether name is the name of a card in the Oracle card
+// reference, or of a face of one (CR 201.4b-d): game.CardNameInReference,
+// which "has all card names" reads (Omnipresent Impostor, S11-14). The
+// names IsNonlegendaryCreatureCardName reads, without the type check.
+func (col *Collection) IsCardName(name string) bool {
+	_, _, ok := col.namedFace(name)
+	return ok
+}
+
 // CreatureCardName is game.CreatureCardNameSource's check (#6097, Psychic
 // Paper's "choose a creature card name"): the printed spelling of name
 // when it is the name of a creature card, legendary or not, or of a face

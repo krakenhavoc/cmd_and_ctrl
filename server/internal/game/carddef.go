@@ -54,6 +54,11 @@ type CardDef struct {
 	// arriving in the same entry marked (ArrivingForEffect). #3862,
 	// as_enters_others.go. Nil for nearly every card.
 	AsEntersOthers func(g *Game, cardID uuid.UUID) error
+	// AsAnotherEnters runs the card's "As a <kind> enters" clause on
+	// ANOTHER permanent's entry (Naming Screen's "As a creature token you
+	// control enters, name it", S11-14; as_another_enters.go): sourceID is
+	// the permanent with the clause, enteringID the one entering.
+	AsAnotherEnters func(g *Game, sourceID, enteringID uuid.UUID) error
 	// AsTransformsInto runs the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), registered on the face being turned TO. The transform
@@ -340,6 +345,10 @@ type CardDef struct {
 	// your library, you may cast this card from your library." (Panglacial
 	// Wurm, CR 608.2g, #6216; search_cast.go).
 	CastWhileSearchingLibrary bool
+	// SearchAdmitsSelf is the card's own "As you search your library for
+	// one or more cards, you may choose this card as one of those cards."
+	// (Omnipresent Impostor, S11-14; all_card_names.go).
+	SearchAdmitsSelf bool
 	// ImposedSacrifices are the "<spells / activated abilities> cost an
 	// additional "Sacrifice a <kind>"" statics this permanent contributes
 	// (CR 601.2f, 602.2b, #6205) — Drought, Brutal Suppression. Read
@@ -1525,6 +1534,10 @@ func init() {
 	CatalogCastWhileSearchingLibrary = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CastWhileSearchingLibrary
+	}
+	CatalogSearchAdmitsSelf = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.SearchAdmitsSelf
 	}
 	CatalogTargetTaxes = func(key string) []TargetTax {
 		if d := catalogDef(key); d != nil {

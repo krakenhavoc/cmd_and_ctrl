@@ -40,7 +40,7 @@ func init() {
 				Label: "Other creatures with the same name as this creature are goaded.",
 				Layer: game.Layer6Ability,
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.IsCreature() && target.InstanceID != source.InstanceID && target.Name == source.Name
+					return target.IsCreature() && target.InstanceID != source.InstanceID && game.NamesShared(*source, *target)
 				},
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 					c.AttackRequirements = append(c.AttackRequirements, game.GoadRequirements(source, source.Controller)...)

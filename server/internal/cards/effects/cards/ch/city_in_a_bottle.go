@@ -70,9 +70,27 @@ func init() {
 func cityInABottleVictims(g *game.Game, cityID uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.InstanceID != cityID && !c.IsToken() && game.IsArabianNightsName(c.Name) {
+		if c.InstanceID != cityID && !c.IsToken() && cityInABottleHasArabianNightsName(c) {
 			out = append(out, c.InstanceID)
 		}
 	}
 	return out
+}
+
+// cityInABottleHasArabianNightsName reports whether the permanent has a
+// name originally printed in Arabian Nights, a name it has through a name
+// set (all card names, Spy Kit's) included (CR 201.2a).
+func cityInABottleHasArabianNightsName(c game.Card) bool {
+	if game.IsArabianNightsName(c.Name) {
+		return true
+	}
+	if eff := c.Effective(); c.FaceDown || (!eff.AllCardNames && !eff.AllNonlegendaryCreatureNames) {
+		return false
+	}
+	for _, n := range game.ArabianNightsNames {
+		if game.PermanentHasName(c, n) {
+			return true
+		}
+	}
+	return false
 }

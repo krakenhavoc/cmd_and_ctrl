@@ -25,7 +25,7 @@ func init() {
 			Label: "Creatures named Scissors Lizard can't attack or block.",
 			Layer: game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
-				return target.IsCreature() && target.Name == "Scissors Lizard"
+				return target.IsCreature() && game.PermanentHasName(*target, "Scissors Lizard")
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Restrictions |= game.CantAttack | game.CantBlock

@@ -622,6 +622,8 @@ func main() {
 		// #6257: Spy Kit's "all names of nonlegendary creature cards"
 		// asks the same database which names those are.
 		game.NonlegendaryCreatureCardName = col.IsNonlegendaryCreatureCardName
+		// S11-14: Omnipresent Impostor's "all card names" asks it too.
+		game.CardNameInReference = col.IsCardName
 		// #6097: Psychic Paper's "choose a creature card name" is checked
 		// against, and searched in, the same database.
 		game.CreatureCardNames = col

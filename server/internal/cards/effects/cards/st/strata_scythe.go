@@ -54,10 +54,10 @@ func strataScytheLands(g *game.Game, source *game.Card) int {
 	if len(exiled) == 0 || g.Battlefield == nil {
 		return 0
 	}
-	name := exiled[len(exiled)-1].Name
+	imprinted := exiled[len(exiled)-1]
 	n := 0
 	for i := range g.Battlefield.Cards {
-		if c := &g.Battlefield.Cards[i]; c.IsLand() && c.Name == name {
+		if c := &g.Battlefield.Cards[i]; c.IsLand() && game.NamesShared(*imprinted, *c) {
 			n++
 		}
 	}

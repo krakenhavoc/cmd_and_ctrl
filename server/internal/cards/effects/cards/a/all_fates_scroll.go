@@ -32,13 +32,13 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    game.AbilityCost{Tap: true, SacrificeSelf: true, Mana: "{7}"},
 			Effect: func(g *game.Game, item *game.StackItem) error {
-				names := map[string]bool{}
+				var lands []game.Card
 				for _, c := range g.BattlefieldCardsForEffect() {
 					if c.Controller == item.Controller && c.IsLand() {
-						names[c.Name] = true
+						lands = append(lands, c)
 					}
 				}
-				return effects.DrawCards{Player: item.Controller, N: len(names)}.Apply(effects.NewContext(g, item))
+				return effects.DrawCards{Player: item.Controller, N: game.DifferentNameCount(lands)}.Apply(effects.NewContext(g, item))
 			},
 		}},
 	})

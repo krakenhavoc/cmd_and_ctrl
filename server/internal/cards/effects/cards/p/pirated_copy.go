@@ -35,7 +35,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.Source)
-					return ok && c.IsCreature() && (c.InstanceID == source.InstanceID || c.Effective().Name == source.Effective().Name)
+					return ok && c.IsCreature() && (c.InstanceID == source.InstanceID || game.NamesShared(c, *source))
 				}, "Pirated Copy — draw a card", effects.Do(effects.DrawCards{N: 1})),
 			},
 		}},

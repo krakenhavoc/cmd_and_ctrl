@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -60,6 +58,6 @@ func GapB219OpponentsDealtDamageThisTurn(g *game.Game, you uuid.UUID) int {
 // half: the card's effective name, compared case-folded (CR 201.2).
 func GapB219NamedCard(name string) CardPredicate {
 	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-		return strings.EqualFold(c.Effective().Name, name)
+		return game.PermanentHasName(c, name)
 	}
 }

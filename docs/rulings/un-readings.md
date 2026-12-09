@@ -133,3 +133,7 @@ plan, owner answer Q30 (a)). The text of each is the planner's, from
 ### The Kinnan Hirer
 
 "Activate the 5GU ability of each creature named Kinnan": each activation is a real activation and its {5}{G}{U} is paid again (CR 602.2: to activate an ability is to put it on the stack and pay its costs); one you can't pay is not activated.
+
+### Pirk, Heroic Captain
+
+The Spacecraft token has station (CR 702.184a) and "{6+}: flying, 2/2" (CR 721.2b), since a Spacecraft without station can never reach 6; "fully station" is reaching the highest {N+} on the Spacecraft.

@@ -22,7 +22,7 @@ import (
 func init() {
 	const numot = "Numot, the Devastator"
 	numotYouControl := func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.Controller == source.Controller && target.Name == numot
+		return target.Controller == source.Controller && game.PermanentHasName(*target, numot)
 	}
 	effects.Register(effects.Spec{
 		OracleID:        "92008320-088f-4ea1-a690-c5bb83ad7d3f",

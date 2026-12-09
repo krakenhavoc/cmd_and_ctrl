@@ -13180,6 +13180,10 @@ func (g *Game) applyCounterByLocked(cardID uuid.UUID, name string, delta int, pl
 				Actor:  placer,
 				Source: source,
 			})
+			// S11-14: a Spacecraft's highest station number reached.
+			if name == CounterCharge && delta > 0 && z.Kind == ZoneBattlefield {
+				g.emitFullyStationedLocked(&z.Cards[i], newAmount-delta, newAmount, placer, source)
+			}
 			if capped {
 				g.emitCountCappedLocked(name+" counters", cardID, placer, MaxCount)
 			}

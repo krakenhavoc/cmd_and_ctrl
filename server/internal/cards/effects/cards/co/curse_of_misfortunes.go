@@ -43,16 +43,16 @@ func init() {
 						return nil
 					}
 					player := aura.AttachedTo.ID
-					names := map[string]bool{}
+					var curses []game.Card
 					for _, c := range g.BattlefieldCardsForEffect() {
 						if c.AttachedTo.Kind == game.TargetPlayer && c.AttachedTo.ID == player && c.HasSubtype("Curse") {
-							names[c.Name] = true
+							curses = append(curses, c)
 						}
 					}
 					return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 						Player:           item.Controller,
 						Source:           ctx.Source(),
-						Pred:             func(c game.Card) bool { return c.HasSubtype("Curse") && !names[c.Name] },
+						Pred:             func(c game.Card) bool { return c.HasSubtype("Curse") && !curseOfMisfortunesSharesName(curses, c) },
 						Dest:             game.ZoneBattlefield,
 						Limit:            1,
 						Shuffle:          true,
@@ -63,4 +63,15 @@ func init() {
 				"Curse of Misfortunes — search your library for a Curse card?"),
 		},
 	})
+}
+
+// curseOfMisfortunesSharesName reports whether `c` has the same name as any
+// of the Curses (CR 201.2a).
+func curseOfMisfortunesSharesName(curses []game.Card, c game.Card) bool {
+	for _, k := range curses {
+		if game.NamesShared(k, c) {
+			return true
+		}
+	}
+	return false
 }

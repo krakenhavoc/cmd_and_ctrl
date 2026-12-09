@@ -591,6 +591,7 @@ func sameCharacteristic(a, b Characteristic) bool {
 		a.Name == b.Name &&
 		a.AllCreatureTypes == b.AllCreatureTypes &&
 		a.AllNonlegendaryCreatureNames == b.AllNonlegendaryCreatureNames &&
+		a.AllCardNames == b.AllCardNames &&
 		a.AbilitiesRemoved == b.AbilitiesRemoved &&
 		a.IntrinsicLandManaRemoved == b.IntrinsicLandManaRemoved &&
 		slices.Equal(a.RemovedOwnAbilities, b.RemovedOwnAbilities) &&

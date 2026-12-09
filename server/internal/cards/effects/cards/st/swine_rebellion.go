@@ -54,14 +54,14 @@ func init() {
 // swineRebellionBoarNames counts the different names among the Boars the
 // caster controls.
 func swineRebellionBoarNames(ctx *effects.Context) int {
-	seen := map[string]bool{}
+	var boars []game.Card
 	you := ctx.Controller()
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 		if c.Controller == you && c.HasSubtypeWord("Boar") {
-			seen[c.Name] = true
+			boars = append(boars, c)
 		}
 	}
-	return len(seen)
+	return game.DifferentNameCount(boars)
 }
 
 // swineRebellionSecond is the second conjure, carrying the first card. An

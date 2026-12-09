@@ -84,6 +84,18 @@ type Spec struct {
 	// stack, Item is nil). Nil for nearly every card.
 	AsEntersOthers func(card *game.Card, ctx *Context) error
 
+	// AsAnotherEnters is an "As a <kind> enters" clause of this permanent
+	// that applies to ANOTHER permanent's entry (Naming Screen's "As a
+	// creature token you control enters, name it using up to four
+	// letters", S11-14): `source` is this permanent, `entering` the one
+	// entering, which is already on the battlefield. The clause decides
+	// whether the entering permanent is of its kind. Run for every entry
+	// while this permanent is on the battlefield (CR 614.12: it already
+	// exists), as AsEnters runs, so a choice it asks is queued. Same
+	// contract as AsEnters otherwise (Item is nil). Nil for nearly every
+	// card.
+	AsAnotherEnters func(source, entering *game.Card, ctx *Context) error
+
 	// AsTransformsInto is the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), declared on the Spec of the face being turned TO — a back
@@ -1284,6 +1296,13 @@ type Spec struct {
 	// inside a resolution the card may be cast from the library, ignoring its
 	// type's timing (game/search_cast.go). Additive.
 	CastWhileSearchingLibrary bool
+
+	// SearchAdmitsSelf is "As you search your library for one or more
+	// cards, you may choose <this card> as one of those cards." (Omnipresent
+	// Impostor, S11-14): every search of its owner's own library offers the
+	// card whatever quality the search states (game/all_card_names.go).
+	// Additive.
+	SearchAdmitsSelf bool
 
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis): the cast is refused, in every mode, while
@@ -2900,6 +2919,11 @@ type ManaAbility struct {
 	Cost     ManaAbilityCost
 	Produced string
 	Label    string
+
+	// StationNumber is the {N+} station symbol the ability is printed
+	// behind (CR 721.2a), the data game.HighestStationNumber reads; its
+	// Condition is the gate itself (ManaAtChargeCounters). S11-14.
+	StationNumber int
 
 	// GainLifeX is "You gain X life" after the mana, X the X the
 	// activation announced (#6125, Springjack Pasture). Needs an X in the

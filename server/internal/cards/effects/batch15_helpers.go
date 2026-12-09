@@ -182,7 +182,7 @@ func B15OtherCreaturesControlledWithSameName(g *game.Game, controller, except uu
 		if c.InstanceID == except || c.Controller != controller || !c.IsCreature() {
 			continue
 		}
-		if c.Effective().Name == name {
+		if game.PermanentHasName(*c, name) {
 			n++
 		}
 	}

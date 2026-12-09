@@ -35,16 +35,26 @@ func init() {
 						if c.IsLand() {
 							continue
 						}
-						n := strings.ToLower(strings.TrimSpace(c.Effective().Name))
-						if !ok || n < first {
-							first, ok = n, true
+						names := game.ObjectNames(c)
+						// S11-14: a permanent with all card names has the
+						// first card name of the card database among them.
+						if game.HasAllCardNames(c) {
+							if all := game.CatalogCardNamesForEffect(game.CatalogCardFilter{}); len(all) > 0 {
+								names = append(names, all[0])
+							}
+						}
+						for _, n := range names {
+							n = strings.ToLower(strings.TrimSpace(n))
+							if n != "" && (!ok || n < first) {
+								first, ok = n, true
+							}
 						}
 					}
 					if !ok {
 						return nil
 					}
 					return effects.DestroyAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-						return !c.IsLand() && strings.ToLower(strings.TrimSpace(c.Effective().Name)) == first
+						return !c.IsLand() && game.PermanentHasName(c, first)
 					}}.Apply(effects.NewContext(g, item))
 				}),
 		},

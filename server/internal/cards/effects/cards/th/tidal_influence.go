@@ -37,7 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Effective().Name == "Tidal Influence" {
+				if game.PermanentHasName(c, "Tidal Influence") {
 					return false
 				}
 			}
