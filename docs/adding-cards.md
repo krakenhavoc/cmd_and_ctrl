@@ -1420,6 +1420,13 @@ from `Game`.
   on a face-up conspiracy: commanders are known to their owner alone until
   first cast (`game/secret_commanders.go`), and the lobby names none but the
   viewer's own.
+- **"As long as you control ~ or it's your commander, ..."** (The Goblin
+  Mastermind, S11-11) is a static declared as usual (a battlefield static, or
+  an `AffectsZones` one for spells and cards) with
+  `StaticAbility.WhileCommander` set: it also functions from every zone off the
+  battlefield while the card is the commander of its "you" (its owner, or a
+  spell's controller), `game/commander_statics.go`. Never combine it with
+  `Zones`.
 
 ### Perpetual grants that work off the battlefield (S8-02, #6479)
 
