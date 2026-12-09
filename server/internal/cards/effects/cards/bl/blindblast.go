@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "9abeb38c-2243-424c-bfbc-87aa45b6ea4f",
 		Name:         "Blindblast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(blindblastPurpose())},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(blindblastPurpose()), Answers: game.AnswerRemove | game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

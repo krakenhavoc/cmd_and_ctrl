@@ -26,7 +26,7 @@ func init() {
 		Name:         "Intimidation Bolt",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove|game.AnswerRestrict),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

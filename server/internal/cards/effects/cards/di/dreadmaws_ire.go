@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "781d6981-d389-4677-9eaf-9c46c9192ed6",
 		Name:         "Dreadmaw's Ire",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample")), game.AnswerPump|game.AnswerRemove|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		Grants: []effects.AbilityGrant{{
 			Key: dreadmawsIreGrant,

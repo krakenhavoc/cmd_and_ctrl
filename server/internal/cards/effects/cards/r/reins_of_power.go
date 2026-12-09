@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "96381388-1e82-411c-8290-1f3e909d3b5f",
 		Name:         "Reins of Power",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

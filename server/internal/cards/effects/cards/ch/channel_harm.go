@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     ChannelHarmOracle,
 		Name:         "Channel Harm",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.SourceShieldSpell(effects.PreventDamageFromSource{

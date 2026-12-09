@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4c9a38f8-8fcb-45f9-8b70-e54298c7b485",
 		Name:         "Ancient Animus",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

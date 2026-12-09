@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7e7ec3d6-a84f-4cc3-93f4-4d181d41e126",
 		Name:         "Final Showdown",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("All creatures lose all abilities until end of turn.", "{1}", nil,

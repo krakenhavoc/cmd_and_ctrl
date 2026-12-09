@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b934806e-a3fa-47cb-9885-441c1b544eac",
 		Name:         "Grave Studies",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.Do(

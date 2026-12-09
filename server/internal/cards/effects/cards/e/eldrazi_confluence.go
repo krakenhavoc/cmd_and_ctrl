@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "01160cb5-6d83-4317-9522-74083b3a83bb",
 		Name:         "Eldrazi Confluence",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three. You may choose the same mode more than once.", 3, 3,
 			effects.ModeDoing("Target creature gets +3/-3 until end of turn.",

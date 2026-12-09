@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "34237f39-1db3-4b3d-b87b-5fd1fbd5462a",
 		Name:         "Wolf Strike",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump|game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

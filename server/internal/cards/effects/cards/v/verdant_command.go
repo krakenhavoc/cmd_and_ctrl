@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5a5d426b-e5eb-44f0-b5fe-c258bec6d59e",
 		Name:         "Verdant Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Target player creates two tapped 1/1 green Squirrel creature tokens.",

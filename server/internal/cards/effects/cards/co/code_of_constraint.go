@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b2f83483-24a4-45db-a04e-42ff732ca98a",
 		Name:         "Code of Constraint",
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -4, 0))},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -4, 0)), Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

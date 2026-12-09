@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "904b3db5-70bc-4d49-9887-f504aff8666f",
 		Name:         "Emerald Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Untap target permanent.", effects.TargetPermanent("target permanent"),

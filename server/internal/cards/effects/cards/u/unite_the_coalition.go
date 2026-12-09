@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "164651c5-b831-4070-8491-16d30ac8395b",
 		Name:         "Unite the Coalition",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose five (you may choose the same mode more than once)", 5, 5,
 			effects.ModeDoing("Target permanent phases out.",

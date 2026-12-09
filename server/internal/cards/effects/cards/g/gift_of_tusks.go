@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c0307f8d-b39a-4180-8a45-ddc019ee39f6",
 		Name:         "Gift of Tusks",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

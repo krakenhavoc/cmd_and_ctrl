@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fc4f1aa1-e252-4454-9ad9-d41682dff13b",
 		Name:         "Disharmony",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return g.Turn.Step == game.StepBeginCombat || g.Turn.Step == game.StepDeclareAttackers

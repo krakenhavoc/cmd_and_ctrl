@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4332a59b-f4b5-45c9-8a59-5baa59b46153",
 		Name:         "Hela's Arcanum",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseUpToPawprints(5, true,
 			effects.Pawprint(1, effects.ModeWithPurpose(effects.ModeDoing("Target creature gets +1/+0 and gains deathtouch until end of turn.",

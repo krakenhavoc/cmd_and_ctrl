@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5bc66b2d-a93c-449d-a090-b61e1613aa15",
 		Name:         "Polymorphist's Jest",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -1,6 +1,8 @@
 package cardsj
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "f8410804-632b-4f18-9a73-6dccc7e4582d",
 		Name:           "Kazuul's Fury",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetAny(),

@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7eccd10d-f224-4467-af25-f2b768993f9f",
 		Name:         "Thraben Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Thraben Charm deals damage equal to twice the number of creatures you control to target creature.",

@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4f9c66f9-f5d4-499d-9325-e779e6612bca",
 		Name:         "Temporary Insanity",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with power less than the number of cards in your graveyard", fewerThanGraveyard),
 		OnResolve:    effects.ThreatenTheTarget("Temporary Insanity"),

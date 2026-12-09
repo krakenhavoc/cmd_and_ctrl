@@ -26,6 +26,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "cca68900-2093-4cae-b757-efc7dd807e18",
 		Name:         "Glyph of Destruction",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Targets: TargetCreature("target blocking Wall you control",
 			And(BlockingCreature(), OfCreatureType("Wall"), YouControl())),

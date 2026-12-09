@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "cf1e1d8d-c02e-4b66-b1db-49ec48fa4b03",
 		Name:         "Wither and Bloom",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 			return effects.BoostUntilEOT{Target: id, Power: -3, Toughness: -3, Label: "Wither and Bloom — -3/-3 until end of turn"}.Apply(ctx)

@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "f2782c21-ed99-4821-8938-cc539e783ec7",
 		Name:           "Call for Blood",
-		Purpose:        effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove|game.AnswerSacOutlet),
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCreature("target creature"),

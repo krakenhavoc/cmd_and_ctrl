@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "724390aa-240d-4023-9dcb-6bdb2c2090f5",
 		Name:           "Cankerous Thirst",
+		Purpose:        game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"B", "G"},

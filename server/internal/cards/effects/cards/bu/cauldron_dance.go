@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e9784eb4-96f2-409e-a7b5-eb6478644943",
 		Name:         "Cauldron Dance",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return effects.InCombatStep(g.Turn.Step)

@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "77d5f298-06b4-49d1-9b33-f1f176665ba2",
 		Name:            "Transpose",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		OnResolve: effects.ResolveSteps(

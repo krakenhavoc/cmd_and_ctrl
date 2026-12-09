@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "418bc6c8-972b-4f07-aac0-8d003b9c1b17",
 		Name:         "Temur Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature you control gets +1/+1 until end of turn. It fights target creature you don't control.",

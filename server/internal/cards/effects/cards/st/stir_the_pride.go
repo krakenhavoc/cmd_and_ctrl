@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7e46d2c7-59ae-4b0e-a2ec-d0ac1b68d594",
 		Name:         "Stir the Pride",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key: stirThePrideLifeGrant,

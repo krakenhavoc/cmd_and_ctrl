@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "023f9e20-51fc-493d-a7aa-c9fcbdc7cd04",
 		Name:           "Unnerving Assault",
+		Purpose:        game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"U", "R"},

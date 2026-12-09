@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,7 +26,7 @@ func init() {
 		CantBeCountered:            true,
 		SpellDamageCantBePrevented: effects.Always(),
 		Targets:                    effects.TargetCreature("target white or blue creature", effects.Or(effects.OfColor("W"), effects.OfColor("U"))),
-		Purpose:                    effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:                    effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve:                  effects.DamageToFirstTargetStep(5),
 	})
 }

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f43e36ea-6bf5-45bd-a4ad-cc507ae45641",
 		Name:         "Quandrix Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target spell unless its controller pays {2}.",

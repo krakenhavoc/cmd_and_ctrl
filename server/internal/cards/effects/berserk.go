@@ -44,6 +44,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "8b67d192-9a05-4a47-82ae-5fc4b7834d88",
 		Name:         "Berserk",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return berserkBeforeCombatDamage(g)

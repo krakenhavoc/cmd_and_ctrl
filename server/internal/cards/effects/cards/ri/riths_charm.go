@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9dbccdc5-61f7-4a7d-bbbc-5cab393e24f7",
 		Name:         "Rith's Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Destroy target nonbasic land.", effects.TargetPermanent("target nonbasic land", effects.NonbasicLand())),

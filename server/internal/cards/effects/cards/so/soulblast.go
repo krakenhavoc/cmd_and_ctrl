@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -29,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "18d4c57b-e2bf-47a0-8823-c4a79498a7ff",
 		Name:           "Soulblast",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeAllCost("creatures you control", effects.Creature()),
 		Targets:        effects.TargetAny(),

@@ -26,7 +26,7 @@ func init() {
 			effects.TargetCreature("target creature"),
 			effects.Distinct(effects.TargetCreature("another target creature")),
 		),
-		Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 4, 0), effects.HarmUntilEOT(1, -4, 0)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 0), effects.HarmUntilEOT(1, -4, 0)), game.AnswerPump|game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 				if err := (effects.BoostUntilEOT{Target: t.ID, Power: 4, Label: "Schismotivate — +4/+0"}).Apply(ctx); err != nil {

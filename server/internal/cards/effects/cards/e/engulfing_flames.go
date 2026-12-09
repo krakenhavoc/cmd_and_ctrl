@@ -25,7 +25,7 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},
 		Targets:          effects.TargetCreature("target creature"),
-		Purpose:          effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		OnResolve:        effects.DamageFirstTargetThenNoRegen(1, nil),
 	})
 }

@@ -27,7 +27,7 @@ func init() {
 		Name:         "Rebel Salvo",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 5))},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 5)), Answers: game.AnswerRemove},
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for Equipment", effects.HasSubtype("Equipment")),
 		},

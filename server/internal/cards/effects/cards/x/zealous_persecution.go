@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "ccf8d919-1399-4bef-94ac-04c67f122828",
 		Name:         "Zealous Persecution",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}}, game.AnswerPump|game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.BoostUntilEOT{
 				Match: effects.And(effects.Creature(), effects.YouControl()),

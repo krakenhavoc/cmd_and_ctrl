@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "39f2a632-30d2-4b35-9e7f-fef27713a4f7",
 		Name:          "Widow's Bite",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(3)},
 		Modes: effects.ChooseOne(

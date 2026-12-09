@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4c95b2fe-d107-44f9-b877-8bd4799f5a65",
 		Name:         "Grip of Phyresis",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target Equipment", effects.HasSubtype("Equipment")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -27,7 +27,7 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.KickerSacrifice("an artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))},
 		Targets:       effects.TargetCreature("target creature"),
 		// The unkicked -2/-2 (#4312); kicked, the same harm is -6/-6.
-		Purpose: effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerRemove|game.AnswerSacOutlet),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 2
 			if ctx.WasKicked() {

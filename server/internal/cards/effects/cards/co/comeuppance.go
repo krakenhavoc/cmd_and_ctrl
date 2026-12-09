@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "01f29158-2dc9-4b9d-b726-add5d3fd5782",
 		Name:         "Comeuppance",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.SourceShieldSpell(effects.PreventDamageFromSource{
 			Protect:       effects.ShieldYouAndYourPermanents("planeswalker"),

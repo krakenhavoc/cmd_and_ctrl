@@ -54,6 +54,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ae78d498-11c7-427f-9d13-3f1b7096f803",
 		Name:         "Winter's Chill",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return g.Turn.Step == game.StepBeginCombat || g.Turn.Step == game.StepDeclareAttackers

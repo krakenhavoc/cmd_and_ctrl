@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "42e4a55b-12c8-4ad0-a27d-28bbdbb06940",
 		Name:         "Leeching Bite",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1), effects.HarmUntilEOT(1, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1), effects.HarmUntilEOT(1, -1, -1)), game.AnswerPump|game.AnswerRemove),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature"),
 			effects.Distinct(effects.TargetCreature("another target creature")),

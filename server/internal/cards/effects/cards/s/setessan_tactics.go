@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "755e2f3e-bb32-4902-af8d-d80f9899c69f",
 		Name:         "Setessan Tactics",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.AnswerPump|game.AnswerRemove),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{G}", "Strive — This spell costs {G} more to cast for each target beyond the first."),

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "313aee0e-4090-4589-b323-a4edbda21c68",
 		Name:         "Fatehold Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			// Empower waits for a prompt the draw asks (a dredge offer; CR 608.2c, #4155).

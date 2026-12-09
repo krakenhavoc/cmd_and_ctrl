@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "59154c04-6bc5-4b95-af1f-6de5fed05649",
 		Name:            "Legolas's Quick Reflexes",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Grants: []effects.AbilityGrant{{
