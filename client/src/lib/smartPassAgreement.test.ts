@@ -29,7 +29,7 @@ import { describe, it, expect } from "vitest";
 
 import { autopassDecision, stepStopFor, type AutopassGates } from "./autopassDecision";
 import { engineMayMissMana } from "./engineMayMissMana";
-import { ownsEveryStackItem } from "./holdPriority";
+import { ownsEveryStackItem, topIsOwnTrigger } from "./holdPriority";
 import type { GameView, LegalMoveView } from "./protocol";
 import {
   hasMatchedResponse,
@@ -112,6 +112,7 @@ function gatesFor(view: GameView, me: string, strip = false): AutopassGates {
     holdPriority: false,
     autoPassOwnStack: gp.autoPassOwnStack,
     ownsEveryStackItem: ownsEveryStackItem(v, me),
+    topIsOwnTrigger: topIsOwnTrigger(v, me),
     stepStop: stepStopFor(gp, step, viewerIsActive),
     stepStopsOnlyWhenCanAct: gp.stepStopsOnlyWhenCanAct,
     hasResponse: respond,

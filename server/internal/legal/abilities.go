@@ -1341,8 +1341,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									CombatDefenderOnly: combat.defenderOnly,
 									// #4734: whether the row's declared answers
 									// match the window, a targeted row's included.
-									AnswersNow: e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
-										selfSacrificed(source, zone, ab.Cost.SacrificeSelf)),
+									// #6523: and a move aimed at the seat's own
+									// trigger on top of the stack answers it.
+									AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+										e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
+											selfSacrificed(source, zone, ab.Cost.SacrificeSelf))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,

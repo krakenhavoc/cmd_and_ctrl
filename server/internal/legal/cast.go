@@ -2223,9 +2223,12 @@ func (e *enumerator) castMoveEmitter(
 			ValueOnly: castValueOnly(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
 			// #4734: whether the announcement's declared answers match
 			// the window.
-			AnswersNow: e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
-			IdleHint:   idle,
-			Value:      xv,
+			// #6523: and a cast aimed at the seat's own trigger on top
+			// of the stack answers it.
+			AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+				e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid)),
+			IdleHint: idle,
+			Value:    xv,
 			Params: mustJSON(castParams{
 				InstanceID:         card.InstanceID.String(),
 				FromZone:           from,
