@@ -1100,6 +1100,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if src.Kind == ZoneHand && src != p.Hand && grant == nil {
 		return ErrCardNotFound
 	}
+	// S11-09: the same for a card in another player's sideboard.
+	if src.Kind == ZoneOutside && src != p.Sideboard && src != p.Companion && grant == nil {
+		return ErrCardNotFound
+	}
 	// #1729: a permission good for a set number of spells ("you may
 	// cast A spell from among ...") is spent by a cast it is the reason
 	// for. Decided here, of the card as it sits in its source zone and
@@ -4778,6 +4782,13 @@ func (g *Game) castSourceZoneLocked(p *Player, cardID uuid.UUID, fromZone string
 		// derived permission opens (companion_old.go).
 		if p.Companion != nil && p.Companion.Contains(cardID) {
 			return p.Companion, nil
+		}
+		// S11-09 (Command the Chaff): ANOTHER player's sideboard, the
+		// foreign hand's exception (#5457) for the outside container. A
+		// stored permission the caster holds over that card object is
+		// the only key (foreignOutsideForCastLocked).
+		if pile := g.foreignOutsideForCastLocked(p, cardID); pile != nil {
+			return pile, nil
 		}
 		return nil, ErrCardNotFound
 	default:

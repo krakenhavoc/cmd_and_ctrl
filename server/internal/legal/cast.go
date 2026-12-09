@@ -175,7 +175,10 @@ func (e *enumerator) castZones(anyGrant bool) []castZone {
 			castZone{other.Library, game.ZoneLibrary, "library", false},
 			// #5922: another seat's hand, open only under a stored
 			// permission over it (Sen Triplets).
-			castZone{other.Hand, game.ZoneHand, "hand", false})
+			castZone{other.Hand, game.ZoneHand, "hand", false},
+			// S11-09: another seat's sideboard, open only under a stored
+			// permission over a card in it (Command the Chaff).
+			castZone{other.Sideboard, game.ZoneOutside, "outside", false})
 	}
 	return out
 }
