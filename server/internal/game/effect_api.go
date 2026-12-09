@@ -2887,8 +2887,11 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if barred {
 		libraryCards = nil // only the graveyard or hand half of an and/or search remains
 	}
+	ownLibrary := spec.libraryOwnerID() == spec.Player
 	for _, c := range libraryCards {
-		if spec.Pred == nil || spec.Pred(c) {
+		// S11-14: "As you search your library for one or more cards,
+		// you may choose Omnipresent Impostor as one of those cards."
+		if spec.Pred == nil || spec.Pred(c) || (ownLibrary && searchAdmitsSelf(c)) {
 			matches = append(matches, c.InstanceID)
 			matched = append(matched, c)
 		}

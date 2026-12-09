@@ -65,6 +65,7 @@ func init() {
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Name = "Wastes"
 					c.AllNonlegendaryCreatureNames = false
+					c.AllCardNames = false
 				},
 			},
 			effects.Labelled(effects.GrantAbilities(effects.IsNonbasicLand, eventHorizonWastesGrant), "Nonbasic lands have \"{T}: Add {C}.\""),

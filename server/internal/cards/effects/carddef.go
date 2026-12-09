@@ -275,6 +275,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		LandCommander:                     spec.LandCommander,
 		CastsOnlyFromGraveyard:            spec.CastsOnlyFromGraveyard,
 		CastWhileSearchingLibrary:         spec.CastWhileSearchingLibrary,
+		SearchAdmitsSelf:                  spec.SearchAdmitsSelf,
 		CantSpendManaToCast:               spec.CantSpendManaToCast,
 		CantBecomeNight:                   spec.CantBecomeNight,
 		BedtimeStory:                      spec.BedtimeStory,

@@ -211,7 +211,7 @@ func (q PermanentQuery) matchesLocked(g *Game, c *Card) bool {
 	if q.Artist != "" && !ArtBy(c, q.Artist) {
 		return false
 	}
-	if len(q.Names) > 0 && !slices.ContainsFunc(q.Names, func(n string) bool { return strings.EqualFold(n, c.Effective().Name) }) {
+	if len(q.Names) > 0 && !slices.ContainsFunc(q.Names, func(n string) bool { return PermanentHasName(*c, n) }) {
 		return false
 	}
 	if q.Enchanted && !g.isEnchantedLocked(c.InstanceID) {

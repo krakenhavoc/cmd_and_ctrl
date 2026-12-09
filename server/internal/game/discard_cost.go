@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -311,6 +312,12 @@ func DiscardNamesShared(cards []Card) bool {
 	if len(cards) == 0 {
 		return false
 	}
+	// S11-14: with an object that has a name set, "the same name" is a
+	// name every card has (CR 201.2a), which the pairwise reader answers
+	// for the set's members once some spelled name is common to the rest.
+	if anyNameSet(cards) {
+		return discardNamesSharedWithSets(cards)
+	}
 	common := map[string]bool{}
 	for _, k := range discardNameKeys(cards[0]) {
 		common[k] = true
@@ -381,6 +388,9 @@ func discardNameKeys(c Card) []string {
 // pick's check, is the lenient sibling: a card there with no name
 // conflicts with nothing.
 func DiscardNamesDiffer(cards []Card) bool {
+	if anyNameSet(cards) {
+		return NamesAllDiffer(cards) // S11-14
+	}
 	seen := make(map[string]bool, len(cards))
 	for _, c := range cards {
 		keys := discardNameKeys(c)
@@ -738,4 +748,58 @@ func (g *Game) payAbilityDiscardsLocked(playerID, sourceID uuid.UUID, ab Activat
 		Amount: xValue,
 	})
 	return nil
+}
+
+// anyNameSet reports whether some card in the group has a name set (all
+// card names, S11-14).
+func anyNameSet(cards []Card) bool {
+	for i := range cards {
+		if nameSetsOf(cards[i]).any() {
+			return true
+		}
+	}
+	return false
+}
+
+// discardNamesSharedWithSets is DiscardNamesShared for a group with a
+// name-set member (S11-14): the spelled-name members have one name in
+// common, and every name-set member has it too; or every member has a name
+// set and the sets meet.
+func discardNamesSharedWithSets(cards []Card) bool {
+	var spelled []Card
+	var sets []Card
+	for _, c := range cards {
+		if nameSetsOf(c).any() {
+			sets = append(sets, c)
+		} else {
+			spelled = append(spelled, c)
+		}
+	}
+	if len(spelled) == 0 {
+		for i := 1; i < len(sets); i++ {
+			if !NamesShared(sets[0], sets[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	for _, n := range discardNameKeys(spelled[0]) {
+		ok := true
+		for _, c := range spelled[1:] {
+			if !slices.Contains(discardNameKeys(c), n) {
+				ok = false
+				break
+			}
+		}
+		for _, c := range sets {
+			if !ok {
+				break
+			}
+			ok = nameSetsOf(c).has(n)
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
 }

@@ -1261,6 +1261,13 @@ type Spec struct {
 	// type's timing (game/search_cast.go). Additive.
 	CastWhileSearchingLibrary bool
 
+	// SearchAdmitsSelf is "As you search your library for one or more
+	// cards, you may choose <this card> as one of those cards." (Omnipresent
+	// Impostor, S11-14): every search of its owner's own library offers the
+	// card whatever quality the search states (game/all_card_names.go).
+	// Additive.
+	SearchAdmitsSelf bool
+
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis): the cast is refused, in every mode, while
 	// any mana remains in its total cost after convoke and delve, and the

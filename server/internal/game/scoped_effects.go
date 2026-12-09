@@ -2897,6 +2897,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			ch.Name = ""
 			ch.AllNonlegendaryCreatureNames = false
+			ch.AllCardNames = false
 		}
 	case ModSetName:
 		name := m.Text
@@ -2904,6 +2905,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.Name = name
 			// CR 612.8: "loses any names it had" (#6257).
 			ch.AllNonlegendaryCreatureNames = false
+			ch.AllCardNames = false
 		}
 	case ModSetBasicLandTypes:
 		// The engine has already emptied the abilities (removes: true,

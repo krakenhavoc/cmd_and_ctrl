@@ -249,6 +249,19 @@ func (s TargetSource) name() (string, bool) {
 	return "", false
 }
 
+// sharesNameWith reports whether the source has the same name as c (CR
+// 201.2a, S11-14: a name set on either side counts): the live object's
+// names, or the snapshot's.
+func (s TargetSource) sharesNameWith(c Card) bool {
+	switch {
+	case s.Object != nil:
+		return NamesShared(*s.Object, c)
+	case s.Snapshot != nil:
+		return CharacteristicSharesName(*s.Snapshot, c)
+	}
+	return false
+}
+
 // loyalty is the number of loyalty counters on the source: the live
 // object's, or a departed source's last-known count (CR 608.2h). ok is
 // false when the walk has no source object.
@@ -2660,10 +2673,10 @@ func (s *TargetSpec) sameNameAsExiledWithAdmits(g *Game, src TargetSource, c Car
 	if !ok || ref.ID == uuid.Nil || g == nil || g.Exile == nil {
 		return false
 	}
-	name := c.Effective().Name
 	for i := range g.Exile.Cards {
 		e := &g.Exile.Cards[i]
-		if e.ExiledWith == ref && strings.EqualFold(e.Name, name) {
+		// S11-14: CR 201.2a, a name set on either side counts.
+		if e.ExiledWith == ref && NamesShared(*e, c) {
 			return true
 		}
 	}
@@ -3037,8 +3050,7 @@ func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
 	loyalty, loyaltyOK := src.loyalty()
 	for _, sc := range s.RelativeToSource {
 		if sc.Stat == SourceSameName {
-			name, nameOK := src.name()
-			if !nameOK || name == "" || c.Name != name {
+			if !src.sharesNameWith(c) {
 				return false
 			}
 			continue

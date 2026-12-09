@@ -1478,7 +1478,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 	case ProtectionQualityCardType:
 		return typeListHas(src.Types, q.Value)
 	case ProtectionQualityCardName:
-		return strings.EqualFold(strings.TrimSpace(src.Name), strings.TrimSpace(q.Value))
+		// S11-14: a name set counts (CR 201.2a).
+		return CharacteristicHasName(*src, q.Value)
 	case ProtectionQualityCreatureSubtype:
 		return typeListHas(src.Types, "creature") &&
 			(typeListHas(src.Subtypes, q.Value) || (src.AllCreatureTypes && IsCreatureType(q.Value)))

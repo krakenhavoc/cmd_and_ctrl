@@ -323,6 +323,10 @@ type CardDef struct {
 	// your library, you may cast this card from your library." (Panglacial
 	// Wurm, CR 608.2g, #6216; search_cast.go).
 	CastWhileSearchingLibrary bool
+	// SearchAdmitsSelf is the card's own "As you search your library for
+	// one or more cards, you may choose this card as one of those cards."
+	// (Omnipresent Impostor, S11-14; all_card_names.go).
+	SearchAdmitsSelf bool
 	// ImposedSacrifices are the "<spells / activated abilities> cost an
 	// additional "Sacrifice a <kind>"" statics this permanent contributes
 	// (CR 601.2f, 602.2b, #6205) — Drought, Brutal Suppression. Read
@@ -1496,6 +1500,10 @@ func init() {
 	CatalogCastWhileSearchingLibrary = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CastWhileSearchingLibrary
+	}
+	CatalogSearchAdmitsSelf = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.SearchAdmitsSelf
 	}
 	CatalogTargetTaxes = func(key string) []TargetTax {
 		if d := catalogDef(key); d != nil {
