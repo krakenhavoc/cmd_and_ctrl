@@ -12,8 +12,9 @@ import "github.com/google/uuid"
 //
 //	CR 614.1a  "Effects that use the word 'instead' are replacement
 //	            effects."
-//	CR 706.1   "To roll a die is to generate a random number within a
-//	            range of numbers."
+//	CR 706.1   "An effect that instructs a player to roll a die will
+//	            specify what kind of die to roll and how many of those
+//	            dice to roll."
 //
 // The die is rolled as the replacement applies, inside the damage event's
 // CR 614 window, through the one dice door (RollDiceThenForEffect): a

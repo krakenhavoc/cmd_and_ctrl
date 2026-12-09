@@ -16,10 +16,11 @@ import (
 //	                  ability triggers an additional time for each Fish
 //	                  tapped this way."
 //
-//	CR 603.2d  "Some effects state that a triggered ability of an object
-//	            triggers additional times. ... A triggered ability that
-//	            triggers additional times triggers once, then triggers an
-//	            additional number of times as stated."
+//	CR 603.2d  "An ability may state that a triggered ability triggers
+//	            additional times. In this case, rather than simply
+//	            determining that such an ability has triggered, determine
+//	            how many times it should trigger, then that ability
+//	            triggers that many times."
 //
 // A TriggerDoubler declaring PerTappedSubtype is not counted by
 // triggerDoublersLocked, which fixes every other doubler's count as the
