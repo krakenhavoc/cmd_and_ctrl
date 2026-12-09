@@ -1008,7 +1008,8 @@ export interface LegalSourceView {
   mana_abilities?: string[];
   // Live special-action kinds: foretell, suspend, turn_face_up, plot.
   special_actions?: string[];
-  // from_zone of each cast or land move.
+  // from_zone of each cast or land move ("battlefield" since S11-09:
+  // a face-down permanent's card cast from the battlefield).
   zones?: string[];
   // Printed faces the cast moves cast (0 is the front).
   faces?: number[];
@@ -2276,14 +2277,25 @@ export interface PendingChoiceView {
   creature_card_name?: boolean;
   // S8-35: on a "choose_word" prompt. word_vocabulary is "artist" (an
   // illustrator the card database credits; word_options suggests the
-  // artists of cards in public zones) or "word" (letters only, word_min
-  // to word_max letters; absent means 1 and 40). word_exclude are answers
-  // the card rules out. Absent on every other prompt.
-  word_vocabulary?: "artist" | "word";
+  // artists of cards in public zones), "set" (S11-04: a Magic set by its
+  // label, "War of the Spark (WAR)"; word_options suggests the expansion
+  // symbols public cards show, and the same search covers the rest) or
+  // "word" (letters only, word_min to word_max letters; absent means 1
+  // and 40). word_exclude are answers the card rules out. Absent on every
+  // other prompt.
+  // S11-15 (#6479, Q32 (a)): "card_facts" is The Fact Checker's answer, four
+  // parts joined by " | " (mana cost, type line, power, toughness; see
+  // lib/cardFacts.ts); api.searchWordOptions searches type lines for it.
+  word_vocabulary?: "artist" | "set" | "word" | "card_facts";
   word_min?: number;
   word_max?: number;
   word_exclude?: string[];
   word_options?: string[];
+  // S11-15 (#6479): what a guess prompt shows a chooser who chooses the
+  // outcome of their guesses (The Fact Checker: "If you would guess a card,
+  // instead just choose the outcome you want"): the answer the guess is
+  // about, one sentence. Sent to the chooser alone; absent otherwise.
+  guess_shown?: string;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser
@@ -6318,6 +6330,12 @@ export interface CardView extends CastSurfaceView {
   // given to the object in public, and it is the reason the creature
   // cannot block. Absent — not `false` — for everything else.
   suspected?: boolean;
+  // S82 seam S11-04 (#6479): the artist credit and expansion symbol an
+  // effect gave this permanent until end of turn (Brushstroke
+  // Paintermage, Greater Morphling). Every rule asking about its artist
+  // or set reads these; the card image still prints the originals.
+  // Public. Absent when nothing changed them.
+  printing_override?: PrintingOverrideView;
   // #5675 (CR 702.95b): the instance ID of the creature a soulbond
   // ability paired this one with, on both creatures of the pair.
   // Public, and kept on a face-down permanent. Absent for an unpaired
@@ -7279,4 +7297,17 @@ export interface WallTimerView {
 export interface AffiliationView {
   kind: "clan" | "college" | "super" | string;
   value: string;
+}
+
+/**
+ * PrintingOverrideView is CardView.printing_override (S82 seam S11-04):
+ * what a permanent's printing shows until end of turn. `artist` is the
+ * illustrator its art is now credited to; `set` (Scryfall's lower-case
+ * code) and `set_name` are the set whose expansion symbol it now shows.
+ * An absent field is unchanged from the printing.
+ */
+export interface PrintingOverrideView {
+  artist?: string;
+  set?: string;
+  set_name?: string;
 }

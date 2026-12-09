@@ -248,6 +248,10 @@ func mayHaveStateTrigger(c *Card, keys map[string]struct{}) bool {
 		if lender, ok := MergedPartLender(k); ok {
 			k = lender
 		}
+		// S11-01: and a "text box of" part (text_box_grant.go).
+		if lender, ok := TextBoxPartLender(k); ok {
+			k = lender
+		}
 		_, ok := keys[k]
 		return ok && k != ""
 	}

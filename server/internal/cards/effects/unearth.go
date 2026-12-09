@@ -49,6 +49,7 @@ func Unearth(cost string) ActivatedAbility {
 		Cost:         ManaCost(cost),
 		Zones:        []game.ZoneKind{game.ZoneGraveyard},
 		SorcerySpeed: true,
+		Unearth:      true,
 		Effect:       unearthReturn,
 	}
 }

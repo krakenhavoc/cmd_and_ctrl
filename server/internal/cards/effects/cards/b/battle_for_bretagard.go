@@ -50,30 +50,23 @@ func init() {
 // creature tokens, bounded by how many different names there are.
 func gap110BretagardCandidates(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
 	var ids []uuid.UUID
-	names := map[string]bool{}
+	var tokens []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller != of || !effects.IsToken(c) || !(c.IsCreature() || c.HasCardType("artifact")) {
 			continue
 		}
 		ids = append(ids, c.InstanceID)
-		names[c.Name] = true
+		tokens = append(tokens, c)
 	}
 	if len(ids) == 0 {
 		return nil, 0, 0
 	}
-	return ids, 0, len(names)
+	return ids, 0, game.DifferentNameCount(tokens)
 }
 
 var gap110BretagardPick = effects.RegisterPermanentsPick("prompt-run/battle-for-bretagard-copies", effects.PermanentsDef{
 	Validate: func(picked []game.Card) bool {
-		seen := map[string]bool{}
-		for _, c := range picked {
-			if seen[c.Name] {
-				return false
-			}
-			seen[c.Name] = true
-		}
-		return true
+		return game.NamesAllDiffer(picked)
 	},
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		cards := picked.Cards()

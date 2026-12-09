@@ -220,9 +220,11 @@ var items = []Item{
 		Keywords: []string{
 			"plainswalk", "islandwalk", "swampwalk", "mountainwalk", "forestwalk", "desertwalk", "nonbasic landwalk", "artifact landwalk",
 			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk",
+			"basic landwalk",
 		},
 		Probe: hasKeyword("plainswalk", "islandwalk", "swampwalk", "mountainwalk", "forestwalk", "desertwalk", "nonbasic landwalk", "artifact landwalk",
-			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk"),
+			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk",
+			"basic landwalk"),
 		Printed: `(?im)^(?:[a-z' -]+[,;] )*(?:(?:snow )?(?:plains|island|swamp|mountain|forest|land)|desert|nonbasic land|legendary land)walk\b`,
 		Phrases: []string{"landwalk", "snow swampwalk"},
 	},
@@ -267,6 +269,15 @@ var items = []Item{
 		Keywords: []string{"ratmanship"},
 		// No card prints it; Mister Cheddar grants it.
 		Examples: []string{"Mister Cheddar, Cheese Sliver"},
+	},
+	{
+		// No CR entry: Brigid, Who's Seen Some Stuff's reminder text is the
+		// rule (S82 S11-12). The engine enforces the keyword; Brigid herself
+		// waits on thoughtweft's keyword-row marks.
+		Slug: "nimble", Name: "Nimble", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:          "A creature with nimble can't be blocked by creatures with power 3 or greater.",
+		Keywords:         []string{"nimble"},
+		NoCatalogExample: "Its one card, Brigid, Who's Seen Some Stuff, is not catalogued yet: her thoughtweft waits on catalog rows marked as keyword abilities (S11-12).",
 	},
 	{
 		Slug: "skulk", Name: "Skulk", Kind: KindKeyword, Status: StatusImplemented,

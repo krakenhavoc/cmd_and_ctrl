@@ -98,8 +98,12 @@ var seventhDoctorChosen = game.RegisterChooseCardsThen("choose-cards/the-seventh
 			strconv.Itoa(seventhDoctorArtifacts(g, r.Chooser)) + " now)?",
 		YesLabel: "Greater",
 		NoLabel:  "Not greater",
-		Then:     seventhDoctorGuessed,
-		Carry:    []uuid.UUID{r.Picked[0]},
+		// S11-15: a guesser who chooses the outcome is shown the answer.
+		GuessShown: effects.GuessShownFor(g, r.Carry[0], func() []string {
+			return []string{effects.GuessMVGreaterFact(g, r.Picked[0], seventhDoctorArtifacts(g, r.Chooser))}
+		}),
+		Then:  seventhDoctorGuessed,
+		Carry: []uuid.UUID{r.Picked[0]},
 	}.Apply(ctx)
 })
 

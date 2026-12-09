@@ -197,9 +197,12 @@ var silentEventKinds = map[string]string{
 	// the client's attach cue reads its LogAttach line (ADR 0209 §3).
 	// Breaking the link stays silent: the board shows it, and an Aura
 	// that falls off is its graveyard LogZone line.
-	"EventUnattach":        silentBoardStateIsVisible,
-	"EventCopyApplied":     silentBoardStateIsVisible,
-	"EventCaseSolved":      silentBoardStateIsVisible,
+	"EventUnattach":    silentBoardStateIsVisible,
+	"EventCopyApplied": silentBoardStateIsVisible,
+	"EventCaseSolved":  silentBoardStateIsVisible,
+	// S11-14: the charge counters that reached the number are their own
+	// LogCounters line.
+	"EventFullyStationed":  silentBoardStateIsVisible,
 	"EventHarnessed":       silentBoardStateIsVisible,
 	"EventBecameMonstrous": silentBoardStateIsVisible,
 	"EventBecameSaddled":   silentBoardStateIsVisible,

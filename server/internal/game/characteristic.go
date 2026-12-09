@@ -84,6 +84,14 @@ type Characteristic struct {
 	// later name SET clears it (CR 612.8: "loses any names it had").
 	AllNonlegendaryCreatureNames bool
 
+	// AllCardNames records that this object "has all card names"
+	// (Omnipresent Impostor, S82 GAP11 S11-14): every name in the Oracle
+	// card reference (CR 201.2a, 612.7's shape), a LAYER 3 flag for the
+	// reason AllNonlegendaryCreatureNames is one. Name stays its own name.
+	// Read through HasAllCardNames, NamesShared and the readers in
+	// all_card_names.go; a later name SET clears it (CR 612.8).
+	AllCardNames bool
+
 	// SourceManaValue, SourceManaValueKnown and SourceRingBearer are
 	// facts about a protection SOURCE (CR 702.16a), not characteristics
 	// a layer computes: the source's mana value (CR 202.3) and whether

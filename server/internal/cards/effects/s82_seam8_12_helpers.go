@@ -2,7 +2,6 @@ package effects
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/google/uuid"
 
@@ -251,17 +250,15 @@ func ChooseAPrintedCounterKindForTheTarget(name string, then game.OptionPickThen
 // `player` controls have (The Brewing Chef): a face-down token has none. It
 // walks the battlefield directly, as a layer-7 Apply must.
 func DifferentlyNamedTokensControlledBy(g *game.Game, player uuid.UUID) int {
-	seen := map[string]bool{}
+	var tokens []game.Card
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if c.Controller != player || c.FaceDown || !c.IsToken() {
 			continue
 		}
-		if n := strings.ToLower(strings.TrimSpace(c.Name)); n != "" {
-			seen[n] = true
-		}
+		tokens = append(tokens, *c)
 	}
-	return len(seen)
+	return game.DifferentNameCount(tokens)
 }
 
 // SpellSharesNoKeywordWithYourBoard is Second Stage of Magic Design's "a

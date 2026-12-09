@@ -1809,7 +1809,7 @@ const (
 // the map counts as defFieldRules, and
 // TestEveryCardDefSlotHasAnIndependenceClass fails until it is added.
 var cardDefFieldClass = map[string]defFieldClass{
-	"Resolve": defFieldInert, "ResumeResolve": defFieldInert, "AsEnters": defFieldInert, "AsEntersOthers": defFieldInert, "AsTransformsInto": defFieldInert, "AsAttached": defFieldInert,
+	"Resolve": defFieldInert, "ResumeResolve": defFieldInert, "AsEnters": defFieldInert, "AsEntersOthers": defFieldInert, "AsAnotherEnters": defFieldInert, "AsTransformsInto": defFieldInert, "AsAttached": defFieldInert,
 	// HiddenAgenda (ADR 0227) is read once, as a conspiracy goes into the command zone.
 	// StartingPlayer (Power Play) is read once, as the deal begins.
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
@@ -1833,11 +1833,11 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"ManaTriggers": defFieldInert, "AdditionalCost": defFieldInert,
 	"OptionalCosts": defFieldInert, "AlternativeCosts": defFieldInert,
 	"TapCost": defFieldInert, "Delve": defFieldInert, "CantSpendMana": defFieldInert, "Splice": defFieldInert, "SpendOnly": defFieldInert,
-	"SpendOnlySources": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "JumpStartSpellsArentExiled": defFieldInert, "CastableFromLibraryTop": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "SplitSecondIfKicked": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
+	"SpendOnlySources": defFieldInert, "VariableTargetCounts": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "JumpStartSpellsArentExiled": defFieldInert, "CastableFromLibraryTop": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "SplitSecondIfKicked": defFieldInert, "ActivatesOpponentsArtifacts": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
 	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert, "SelfAlternativeCosts": defFieldInert, "SelfOptionalCosts": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
-	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
-	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "LandCommander": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
+	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "UnearthCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
+	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "SearchAdmitsSelf": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "LandCommander": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
 	// BedtimeStory moves a Saga's lore counter to a turn-based action at the end step.
 	"BedtimeStory":   defFieldInert,
 	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert, "ChooseOneOrMoreModes": defFieldInert,
@@ -1863,6 +1863,12 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"ExtraVote": defFieldOwnRules,
 	// #3140: CR 701.55c, the count a villainous choice is faced.
 	"OpponentsFaceVillainousChoicesAgain": defFieldOwnRules,
+	// S11-15: The Fact Checker turns its controller's guesses into a
+	// choice of outcome while its permanent is there.
+	"ChoosesGuessOutcome": defFieldOwnRules,
+	// S11-15: B.F.M.'s two-card cast is read as the card is cast and as
+	// it would enter, never by an item's resolution.
+	"CastsTogetherWith": defFieldInert, "CastsTogetherTypeLine": defFieldInert,
 	// #3998: Opposition Agent controls an opponent's search and exiles
 	// what it finds while its permanent is there.
 	"ControlsOpponentsSearches": defFieldOwnRules,

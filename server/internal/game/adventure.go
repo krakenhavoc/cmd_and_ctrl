@@ -97,6 +97,11 @@ const adventureCreatureFace = 0
 // is shuffled into its owner's library instead, and its card is never
 // castable from exile.
 func castAsAdventure(c Card) bool {
+	// S11-09: an Adventure a permission gave the card (Starting Town NPC's
+	// Fetch Herbs, cast_as_adventure.go) is an Adventure spell too.
+	if c.CastAs != nil && c.CastAs.Adventure {
+		return true
+	}
 	return c.Layout == LayoutAdventure && c.ActiveFace == adventureSpellFace &&
 		!isVengeanceHalf(c) && !castAsOmen(c)
 }

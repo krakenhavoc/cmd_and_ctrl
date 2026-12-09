@@ -110,6 +110,7 @@
   import { colorButtons, colorPromptAnswerable } from "../../manaPick";
   import { colorPickOptions } from "../../manaSource";
   import ManaSymbolPicker from "./ManaSymbolPicker.svelte";
+  import ManaSymbol from "./ManaSymbol.svelte";
   import { payUnlessAnswer, waterbendLimit } from "../../waterbend";
   import {
     branchLabel,
@@ -136,6 +137,15 @@
     type DevCardResult,
   } from "../../api";
   import { WORD_MIN_QUERY, wordProblem, wordRule } from "../../wordPrompt";
+  import {
+    CARD_FACTS_MAX_GENERIC,
+    CARD_FACTS_SYMBOLS,
+    cardFactsManaCost,
+    cardFactsProblem,
+    cardFactsSymbolName,
+    cardFactsWord,
+    type CardFacts,
+  } from "../../cardFacts";
   import {
     CREATURE_NAME_MIN_QUERY,
     creatureNameAnswer,
@@ -1013,7 +1023,11 @@
   // a debounced search, and only listed names are sent. A word is free
   // letters within the card's bounds, checked here before it is sent.
   const isWordPick = $derived(active?.kind === "choose_word");
-  const isArtistPick = $derived(isWordPick && active?.word_vocabulary === "artist");
+  // S11-04: "the symbol of your choice" (Greater Morphling) is a set, a
+  // closed list searched like the artists.
+  const isSetPick = $derived(isWordPick && active?.word_vocabulary === "set");
+  const isArtistPick = $derived(isWordPick && (active?.word_vocabulary === "artist" || isSetPick));
+  const isCardFactsPick = $derived(isWordPick && active?.word_vocabulary === "card_facts");
   let wordTyped = $state("");
   let artistResults = $state<string[]>([]);
   let lastWordID: string | null = null;
@@ -1029,7 +1043,7 @@
     isArtistPick ? creatureNameRows(active?.word_options ?? [], artistResults, wordTyped) : [],
   );
   const wordIssue = $derived(
-    isWordPick && !isArtistPick
+    isWordPick && !isArtistPick && !isCardFactsPick
       ? wordProblem(wordTyped, active?.word_min, active?.word_max, active?.word_exclude ?? [])
       : undefined,
   );
@@ -1072,6 +1086,91 @@
     wordTyped = "";
     answer({ word: trimmed });
   }
+
+  // S11-15 (#6479, owner answer Q32 (a)): The Fact Checker's "They tell
+  // you its mana cost, type line, power, and toughness." A closed answer:
+  // mana symbols, a type line from the server's type-line search (the
+  // word-options route), and two numbers or none (lib/cardFacts.ts).
+  let factsSymbols = $state<string[]>([]);
+  let factsGeneric = $state(1);
+  let factsTyped = $state("");
+  let factsTypeLine = $state("");
+  let factsResults = $state<string[]>([]);
+  let factsPower = $state("");
+  let factsToughness = $state("");
+  let factsNoPT = $state(false);
+  let lastFactsID: string | null = null;
+  $effect(() => {
+    const id = isCardFactsPick ? (active?.id ?? null) : null;
+    if (id !== lastFactsID) {
+      lastFactsID = id;
+      factsSymbols = [];
+      factsGeneric = 1;
+      factsTyped = "";
+      factsTypeLine = "";
+      factsResults = [];
+      factsPower = "";
+      factsToughness = "";
+      factsNoPT = false;
+    }
+  });
+  function factsNumber(typed: string): number | null {
+    const t = String(typed ?? "").trim();
+    return t === "" ? null : Number(t);
+  }
+  const facts = $derived<CardFacts>({
+    symbols: factsSymbols,
+    typeLine: factsTypeLine,
+    power: factsNoPT ? null : factsNumber(factsPower),
+    toughness: factsNoPT ? null : factsNumber(factsToughness),
+  });
+  const factsIssue = $derived.by(() => {
+    if (!isCardFactsPick) return undefined;
+    if (
+      !factsNoPT &&
+      (factsNumber(factsPower) === null) !== (factsNumber(factsToughness) === null)
+    ) {
+      return "Give both a power and a toughness, or tick none.";
+    }
+    return cardFactsProblem(facts);
+  });
+  function addFactsGeneric(): void {
+    const n = Math.trunc(Number(factsGeneric));
+    if (!Number.isFinite(n) || n < 0 || n > CARD_FACTS_MAX_GENERIC) return;
+    factsSymbols = [...factsSymbols, String(n)];
+  }
+  function pickFactsTypeLine(line: string): void {
+    factsTypeLine = line;
+    factsTyped = "";
+    factsResults = [];
+  }
+  function tellFacts(): void {
+    if (!active || !viewerID || factsIssue !== undefined) return;
+    answer({ word: cardFactsWord(facts) });
+  }
+  let factsTimer: ReturnType<typeof setTimeout> | null = null;
+  let factsInflight: AbortController | null = null;
+  $effect(() => {
+    const q = factsTyped.trim();
+    const choiceID = isCardFactsPick ? (active?.id ?? "") : "";
+    if (factsTimer) clearTimeout(factsTimer);
+    if (!choiceID || q.length < WORD_MIN_QUERY) {
+      factsResults = [];
+      return;
+    }
+    const gameID = snap.id;
+    factsTimer = setTimeout(() => {
+      factsInflight?.abort();
+      const ctrl = new AbortController();
+      factsInflight = ctrl;
+      searchWordOptions(gameID, choiceID, q, ctrl.signal).then((options) => {
+        if (!ctrl.signal.aborted) factsResults = options;
+      });
+    }, 200);
+    return () => {
+      if (factsTimer) clearTimeout(factsTimer);
+    };
+  });
 
   function onWordKey(e: KeyboardEvent): void {
     if (e.key !== "Enter") return;
@@ -1966,6 +2065,21 @@
   // ADR 0111 PR 5: the open prompt as a dock request, when it is one of
   // the inline kinds. The dock draws it; this component keeps the
   // answer and its refusal.
+  const inlineBaseBody = $derived(
+    isManaPick
+      ? manaBody
+      : isColorChoice
+        ? colorBody
+        : isLoopShortcut
+          ? loopBody
+          : isPayAmount
+            ? payAmountBody
+            : commanderCard
+              ? commanderBody
+              : triggerSubject
+                ? subjectBody
+                : undefined,
+  );
   const inlineRequest = $derived(
     active && inline
       ? choiceRequest(
@@ -1981,19 +2095,9 @@
             colorPicks,
             life: snap.seats?.find((s) => s.id === viewerID)?.life,
             seats: snap.seats,
-            body: isManaPick
-              ? manaBody
-              : isColorChoice
-                ? colorBody
-                : isLoopShortcut
-                  ? loopBody
-                  : isPayAmount
-                    ? payAmountBody
-                    : commanderCard
-                      ? commanderBody
-                      : triggerSubject
-                        ? subjectBody
-                        : undefined,
+            // S11-15: a guess shown to a chooser who chooses the outcome
+            // sits above the prompt's own body.
+            body: active.guess_shown ? guessBody : inlineBaseBody,
             rejection: rememberRefusal ?? rejection?.message ?? null,
             remember: {
               on: remember,
@@ -2337,13 +2441,28 @@
         secondary: [],
       };
     }
+    if (isCardFactsPick) {
+      return {
+        label: c.reason || "Tell its mana cost, type line, power and toughness",
+        src: "tell the card's facts",
+        width: 640,
+        primary: confirmAction("Tell them", tellFacts, {
+          disabled: factsIssue !== undefined,
+        }),
+        secondary: [],
+      };
+    }
     if (isWordPick) {
       const typed = typedWord;
       return {
-        label: c.reason || (isArtistPick ? "Choose an artist" : "Choose a word"),
-        src: isArtistPick
-          ? "choose an artist"
-          : `choose a word · ${wordRule(c.word_min, c.word_max)}`,
+        label:
+          c.reason ||
+          (isSetPick ? "Choose a set" : isArtistPick ? "Choose an artist" : "Choose a word"),
+        src: isSetPick
+          ? "choose an expansion symbol"
+          : isArtistPick
+            ? "choose an artist"
+            : `choose a word · ${wordRule(c.word_min, c.word_max)}`,
         width: 560,
         primary: confirmAction(`Choose “${typed || "…"}”`, () => pickWord(typed), {
           disabled: typed === "",
@@ -2744,6 +2863,21 @@
 
 <!-- ADR 0111 PR 5: the inline kinds' bodies, drawn inside the dock's
      prompt area. -->
+{#snippet guessNote()}
+  {#if active?.guess_shown}
+    <!-- S11-15 (#6479): The Fact Checker's "choose the outcome you want".
+         The server sends this to the chooser alone. -->
+    <p class="prompt-hint guess-shown" role="note" aria-label={L.guessShown} data-guess-shown>
+      {active.guess_shown}
+    </p>
+  {/if}
+{/snippet}
+{#snippet guessBody()}
+  {@render guessNote()}
+  {#if inlineBaseBody}
+    {@render inlineBaseBody()}
+  {/if}
+{/snippet}
 {#snippet manaBody()}
   <!-- #1438: the same symbol picker a click on a multi-ability source
        opens. No onCancel: the source is already tapped when the server
@@ -2908,6 +3042,7 @@
         {promptTimerText(activeTimer, promptTimerLeft)}
       </p>
     {/if}
+    {@render guessNote()}
     {#if isRedistributeLife}
       <p class="prompt-hint">
         Give each player one of the table's life totals. A player who keeps their own total is not
@@ -3196,6 +3331,33 @@
           <p class="prompt-hint">No visible card matches — press Enter to name it anyway.</p>
         {/each}
       </div>
+    {:else if isSetPick}
+      <p class="prompt-hint">
+        Choose a Magic set by its expansion symbol. The suggestions are the sets of the cards
+        everyone can currently see; type to search every set.
+      </p>
+      <input
+        class="type-filter"
+        type="text"
+        data-sheet-focus
+        placeholder="Search sets…"
+        aria-label={L.wordSetSearch}
+        autocomplete="off"
+        spellcheck="false"
+        bind:value={wordTyped}
+        onkeydown={onWordKey}
+      />
+      <div class="type-list">
+        {#each artistRows as a (a)}
+          <button type="button" class="type-pick" onclick={() => pickWord(a)}>{a}</button>
+        {:else}
+          <p class="prompt-hint">
+            {wordTyped.trim().length >= WORD_MIN_QUERY
+              ? `No set matches “${wordTyped.trim()}”.`
+              : "Type at least two letters to search."}
+          </p>
+        {/each}
+      </div>
     {:else if isArtistPick}
       <p class="prompt-hint">
         Choose an artist. The suggestions are the artists of the cards everyone can currently see;
@@ -3222,6 +3384,107 @@
               : "Type at least two letters to search."}
           </p>
         {/each}
+      </div>
+    {:else if isCardFactsPick}
+      <div class="card-facts">
+        <section class="facts-part" aria-labelledby="facts-cost-head">
+          <h4 id="facts-cost-head" class="facts-head">
+            Mana cost
+            <span class="facts-value" data-facts-cost
+              >{#if factsSymbols.length === 0}none{:else}{#each factsSymbols as sym, i (i)}<ManaSymbol
+                    symbol={sym}
+                    size={18}
+                    label={cardFactsSymbolName(sym)}
+                  />{/each}{/if}</span
+            >
+          </h4>
+          <div class="facts-symbols" role="group" aria-label={L.cardFactsManaSymbols}>
+            {#each CARD_FACTS_SYMBOLS as sym (sym)}
+              <button
+                type="button"
+                class="facts-symbol"
+                title={`Add ${cardFactsManaCost([sym])}`}
+                aria-label={`Add ${cardFactsSymbolName(sym)}`}
+                onclick={() => (factsSymbols = [...factsSymbols, sym])}
+              >
+                <ManaSymbol symbol={sym} size={22} />
+              </button>
+            {/each}
+          </div>
+          <div class="facts-row">
+            <input
+              type="number"
+              min="0"
+              max={CARD_FACTS_MAX_GENERIC}
+              step="1"
+              class="facts-number"
+              aria-label={L.cardFactsGeneric}
+              bind:value={factsGeneric}
+            />
+            <button type="button" class="facts-button" onclick={addFactsGeneric}
+              >{L.cardFactsAddGeneric}</button
+            >
+            <button
+              type="button"
+              class="facts-button"
+              disabled={factsSymbols.length === 0}
+              onclick={() => (factsSymbols = [])}>{L.cardFactsClearCost}</button
+            >
+          </div>
+        </section>
+        <section class="facts-part" aria-labelledby="facts-type-head">
+          <h4 id="facts-type-head" class="facts-head">
+            Type line <span class="facts-value" data-facts-type>{factsTypeLine || "—"}</span>
+          </h4>
+          <input
+            class="type-filter"
+            type="text"
+            placeholder="Search type lines…"
+            aria-label={L.cardFactsTypeLineSearch}
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={factsTyped}
+          />
+          <div class="type-list">
+            {#each factsResults as line (line)}
+              <button type="button" class="type-pick" onclick={() => pickFactsTypeLine(line)}
+                >{line}</button
+              >
+            {:else}
+              <p class="prompt-hint">
+                {factsTyped.trim().length >= WORD_MIN_QUERY
+                  ? `No type line matches “${factsTyped.trim()}”.`
+                  : "Type at least two letters to search every type line a card prints."}
+              </p>
+            {/each}
+          </div>
+        </section>
+        <section class="facts-part facts-row" aria-label="Power and toughness">
+          <input
+            type="number"
+            step="1"
+            class="facts-number"
+            aria-label={L.cardFactsPower}
+            placeholder="Power"
+            disabled={factsNoPT}
+            bind:value={factsPower}
+          />
+          <span aria-hidden="true">/</span>
+          <input
+            type="number"
+            step="1"
+            class="facts-number"
+            aria-label={L.cardFactsToughness}
+            placeholder="Toughness"
+            disabled={factsNoPT}
+            bind:value={factsToughness}
+          />
+          <label class="facts-none">
+            <input type="checkbox" bind:checked={factsNoPT} />
+            {L.cardFactsNoPowerToughness}
+          </label>
+        </section>
+        <p class="prompt-hint" aria-live="polite">{factsIssue ?? cardFactsWord(facts)}</p>
       </div>
     {:else if isWordPick}
       <p class="prompt-hint">
@@ -4681,5 +4944,58 @@
     text-align: center;
     font-size: 10px;
     color: var(--fg-muted);
+  }
+  /* S11-15: The Fact Checker's card-facts answer and a shown guess. */
+  .guess-shown {
+    border-left: 3px solid var(--accent, currentColor);
+    padding-left: 8px;
+  }
+  .card-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .facts-part {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .facts-head {
+    margin: 0;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .facts-value {
+    display: inline-flex;
+    gap: 2px;
+    font-weight: normal;
+  }
+  .facts-symbols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .facts-symbol {
+    padding: 2px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 50%;
+  }
+  .facts-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .facts-number {
+    width: 6em;
+  }
+  .facts-none {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 </style>

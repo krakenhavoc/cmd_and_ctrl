@@ -52,13 +52,13 @@ func init() {
 // mazesEndWin is "if you control ten or more Gates with different names,
 // you win the game". An on-disk key.
 var mazesEndWin = effects.CardTail("mazes-end/win-the-game", func(ctx *effects.Context, o game.TailOutcome) error {
-	names := map[string]bool{}
+	var gates []game.Card
 	for _, id := range effects.PermanentsControlledByMatching(ctx.Game, o.Tail.Player, effects.HasSubtype("Gate")) {
 		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-			names[c.Name] = true
+			gates = append(gates, c)
 		}
 	}
-	if len(names) < 10 {
+	if game.DifferentNameCount(gates) < 10 {
 		return nil
 	}
 	return effects.WinTheGame{Player: o.Tail.Player}.Apply(ctx)

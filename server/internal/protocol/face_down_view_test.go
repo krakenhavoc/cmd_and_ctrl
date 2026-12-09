@@ -351,7 +351,10 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		RingBearer:             true,
 		Suspected:              true,
 		PairedWith:             "paired-partner",
-		Prepared:               true,
+		// S82 seam S11-04: deliberately NOT in redactedCardKeys. The
+		// credit and symbol are facts of the hidden printing.
+		PrintingOverride: &PrintingOverrideView{Artist: "Rebecca Guay", Set: "war", SetName: "War of the Spark"},
+		Prepared:         true,
 		// #781. Deliberately NOT added to redactedCardKeys: both are
 		// public on a card the viewer can see and both are stripped
 		// from one they cannot, because "Elf" names Cavern of Souls

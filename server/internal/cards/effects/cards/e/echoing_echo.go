@@ -46,7 +46,7 @@ func init() {
 			}
 			duration := ctx.Game.UntilEndOfYourNextTurnDuration(ctx.Controller())
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if !c.IsCreature() || c.Name != target.Name {
+				if !c.IsCreature() || !game.NamesShared(target, c) {
 					continue
 				}
 				if err := (effects.GrantAbilitiesFor{

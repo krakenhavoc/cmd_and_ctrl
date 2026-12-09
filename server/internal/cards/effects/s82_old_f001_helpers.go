@@ -49,10 +49,9 @@ func DestroyTargetCreatureAndAllOtherCreaturesWithItsName(ctx *Context) error {
 	if !found {
 		return nil
 	}
-	name := chosen.Effective().Name
 	ids := []uuid.UUID{id}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.InstanceID != id && c.IsCreature() && c.Effective().Name == name {
+		if c.InstanceID != id && c.IsCreature() && game.NamesShared(chosen, c) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

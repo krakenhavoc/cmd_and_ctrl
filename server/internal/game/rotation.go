@@ -126,6 +126,9 @@ func (g *Game) sweepTurnEndLocked() {
 	g.clearRegenerationShieldsLocked()
 	// #2695 / CR 702.171: "becomes saddled until end of turn" ends here.
 	g.clearSaddledLocked()
+	// S82 seam S11-04: and the artist credits and expansion symbols an
+	// effect changed until end of turn.
+	g.clearPrintingOverridesLocked()
 	// CR 514.2: "until end of turn" abilities an effect gave cards in
 	// graveyards end here (Cursecloth Wrappings' embalm).
 	g.clearTurnGraveyardGrantsLocked()

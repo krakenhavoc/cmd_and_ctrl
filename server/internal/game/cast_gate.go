@@ -114,6 +114,11 @@ type CastQuery struct {
 	// the view's "is ANY cast open" query, which is X's least value.
 	XValue int
 
+	// vars is what the spell's variables after X announce (S11-08,
+	// cost_variables.go): the target counts they are, read off
+	// the announcement. SpellManaValue adds it (CR 107.3p, 202.3e).
+	vars int
+
 	// AlternativeCost and Face are the alternative-cost claim and the face
 	// the announcement names (CastSpellParams.AlternativeCost and .Face;
 	// S8-27). Read through PaysInsteadOfManaCost. Empty and 0 from the
@@ -315,6 +320,7 @@ func (g *Game) CastGateLocked(caster uuid.UUID, card Card, zone ZoneKind, params
 		FromZone:      zone,
 		OptionalCosts: params.OptionalCosts,
 		XValue:        params.XValue,
+		vars:          variableTargetCount(card, params.Targets),
 		// S8-27: the claim and the face, for PaysInsteadOfManaCost.
 		AlternativeCost: params.AlternativeCost,
 		Face:            params.Face,

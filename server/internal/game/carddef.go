@@ -54,6 +54,11 @@ type CardDef struct {
 	// arriving in the same entry marked (ArrivingForEffect). #3862,
 	// as_enters_others.go. Nil for nearly every card.
 	AsEntersOthers func(g *Game, cardID uuid.UUID) error
+	// AsAnotherEnters runs the card's "As a <kind> enters" clause on
+	// ANOTHER permanent's entry (Naming Screen's "As a creature token you
+	// control enters, name it", S11-14; as_another_enters.go): sourceID is
+	// the permanent with the clause, enteringID the one entering.
+	AsAnotherEnters func(g *Game, sourceID, enteringID uuid.UUID) error
 	// AsTransformsInto runs the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), registered on the face being turned TO. The transform
@@ -215,6 +220,12 @@ type CardDef struct {
 	// by basic lands to cast this spell" (Imperiosaur) — read into the
 	// cast's ManaSpendContext (ManaSpendForCast).
 	SpendOnlySources ManaSourceKinds
+	// VariableTargetCounts marks a spell whose cost variables after X
+	// ({Y}, {Z}) are the target counts of its first clauses, in order
+	// (The Ultimate Nightmare; S82 seam S11-08,
+	// cost_variables.go). Read through
+	// CatalogVariableTargetCounts.
+	VariableTargetCounts bool
 	// SpellsYouCastHaveDelve is a permanent's "Spells you cast have
 	// delve" (Teval, Arbiter of Virtue; ADR 0100 sub-PR 2). Read from
 	// the battlefield through DelveForLocked.
@@ -247,6 +258,11 @@ type CardDef struct {
 	// split second" (Molten Disaster, S82 gap c016): stamped on the stack item at
 	// the cast, once the kicker choice is known (split_second.go).
 	SplitSecondIfKicked bool
+	// ActivatesOpponentsArtifacts are a permanent's "You may activate
+	// abilities of artifacts your opponents control as though you control
+	// them" (The Fearsome Flock, S11-13), read live off the battlefield;
+	// see opponents_artifact_activation.go.
+	ActivatesOpponentsArtifacts []OpponentsArtifactActivation
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield
@@ -314,6 +330,12 @@ type CardDef struct {
 	// (CR 118.9, CR 702.29, New Perspectives). Read from the battlefield
 	// through Game.CyclingCostAlternativeLocked.
 	CyclingCostAlternatives []EquipCostAlternative
+	// UnearthCostAlternatives are the "you may pay {0} rather than pay the
+	// unearth cost of the first unearth ability you activate each turn"
+	// clauses this permanent contributes to its controller (CR 118.9,
+	// CR 702.84a, Highway Reaver; S82 GAP11 seam S11-03). Read from the
+	// battlefield through Game.UnearthCostAlternativeLocked.
+	UnearthCostAlternatives []EquipCostAlternative
 	// TargetTaxes are the "spells <whom> cast that target <what> cost an
 	// additional N life" statics this permanent contributes (CR 601.2f,
 	// #3860) -- Terror of the Peaks. Read from the battlefield through
@@ -323,6 +345,10 @@ type CardDef struct {
 	// your library, you may cast this card from your library." (Panglacial
 	// Wurm, CR 608.2g, #6216; search_cast.go).
 	CastWhileSearchingLibrary bool
+	// SearchAdmitsSelf is the card's own "As you search your library for
+	// one or more cards, you may choose this card as one of those cards."
+	// (Omnipresent Impostor, S11-14; all_card_names.go).
+	SearchAdmitsSelf bool
 	// ImposedSacrifices are the "<spells / activated abilities> cost an
 	// additional "Sacrifice a <kind>"" statics this permanent contributes
 	// (CR 601.2f, 602.2b, #6205) — Drought, Brutal Suppression. Read
@@ -705,6 +731,19 @@ type CardDef struct {
 	// battlefield through CatalogExtraVillainousChoice, keyed by
 	// CatalogAbilityKey; see villainous_choice.go.
 	OpponentsFaceVillainousChoicesAgain bool
+	// ChoosesGuessOutcome is this permanent's printed "If you would
+	// guess a card, instead just choose the outcome you want" (The Fact
+	// Checker, S82 S11-15, Q32 (a)). Read from the battlefield through
+	// CatalogChoosesGuessOutcome, keyed by CatalogAbilityKey; see
+	// guess_outcome.go.
+	ChoosesGuessOutcome bool
+	// CastsTogetherWith is the oracle ID of the card this one is cast
+	// together with as one spell, and CastsTogetherTypeLine the type
+	// line the two print together (B.F.M., S82 S11-15, Q30 (a)). Read
+	// by catalog key through CatalogCastsTogetherWith; see
+	// two_card_spell.go.
+	CastsTogetherWith     string
+	CastsTogetherTypeLine string
 	// ControlsOpponentsSearches is this permanent's printed "You
 	// control your opponents while they're searching their libraries.
 	// While an opponent is searching their library, they exile each
@@ -1379,6 +1418,12 @@ func init() {
 		}
 		return 0
 	}
+	CatalogVariableTargetCounts = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.VariableTargetCounts
+		}
+		return false
+	}
 	CatalogDelve = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.Delve
@@ -1493,9 +1538,19 @@ func init() {
 		}
 		return nil
 	}
+	CatalogUnearthCostAlternatives = func(key string) []EquipCostAlternative {
+		if d := catalogDef(key); d != nil {
+			return d.UnearthCostAlternatives
+		}
+		return nil
+	}
 	CatalogCastWhileSearchingLibrary = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CastWhileSearchingLibrary
+	}
+	CatalogSearchAdmitsSelf = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.SearchAdmitsSelf
 	}
 	CatalogTargetTaxes = func(key string) []TargetTax {
 		if d := catalogDef(key); d != nil {
@@ -1827,6 +1882,16 @@ func init() {
 	CatalogExtraVillainousChoice = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.OpponentsFaceVillainousChoicesAgain
+	}
+	CatalogCastsTogetherWith = func(key string) (string, string) {
+		if d := catalogDef(key); d != nil {
+			return d.CastsTogetherWith, d.CastsTogetherTypeLine
+		}
+		return "", ""
+	}
+	CatalogChoosesGuessOutcome = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.ChoosesGuessOutcome
 	}
 	CatalogControlsOpponentsSearches = func(key string) bool {
 		d := catalogDef(key)

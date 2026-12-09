@@ -147,6 +147,7 @@ PendingChoice.modePickResume                 keyed                              
 PendingChoice.pickTargetResume               keyed                              # Game.PendingChoices.pickTargetResume
 PendingChoice.replacementResume              keyed                              # Game.PendingChoices.replacementResume
 PendingChoice.triggerResume                  keyed                              # Game.PendingChoices.triggerResume
+PendingChoice.triggerExtra                   keyed                              # Game.PendingChoices.triggerExtra
 Player.AttractionDeck                        census:IntrinsicAbilityCards       # Game.Seats.AttractionDeck
 Player.Command                               census:IntrinsicAbilityCards       # Game.Seats.Command
 Player.Companion                             census:IntrinsicAbilityCards       # Game.Seats.Companion

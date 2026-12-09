@@ -653,6 +653,12 @@ type ManaAbilityShape struct {
 	// Added in the S32 mana-pipeline pass (#352 sub-gap 5).
 	Condition func(g *Game, controller, source uuid.UUID) bool
 
+	// StationNumber is the {N+} station symbol this mana ability is
+	// printed behind (CR 721.2a), as data: Condition is the gate itself,
+	// and this is what HighestStationNumber reads (S11-14, "fully
+	// station"). Zero for every other mana ability.
+	StationNumber int
+
 	// ProducedFunc computes the produced-mana string at activation
 	// time, for abilities whose output the printed text derives
 	// from the board rather than naming:
@@ -1206,6 +1212,10 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string) {
 	// the card's type, so it runs before the oracle-ID / nil-hook
 	// guards and applies to battles the catalog has never heard of.
 	g.stampBattleEntryLocked(cardID, oracleID)
+	// S11-14: another permanent's "As a <kind> enters" clause, for every
+	// entering permanent, tokens with no catalog entry of their own
+	// included (as_another_enters.go).
+	g.runAsAnotherEntersLocked(cardID)
 	if ETBEffectHook == nil || oracleID == "" {
 		return
 	}

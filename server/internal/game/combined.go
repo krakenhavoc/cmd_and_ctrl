@@ -322,19 +322,33 @@ var combinedEnteredTail = RegisterTail("engine/combined-entered", func(g *Game, 
 //
 // Caller must hold g.mu, inside a resolution.
 func (g *Game) CombineIntoSpellForEffect(spellID, cardID uuid.UUID) bool {
-	if g.Stack == nil || g.Exile == nil || !g.Stack.Contains(spellID) || !g.Exile.Contains(cardID) || spellID == cardID {
+	if g.Stack == nil || g.Exile == nil || !g.Stack.Contains(spellID) {
 		return false
 	}
 	item := g.StackItemForEffect(spellID)
 	if item == nil || item.Kind != StackItemSpell || item.IsCopy {
 		return false
 	}
+	return g.combineIntoStackCardLocked(spellID, g.Exile, cardID)
+}
+
+// combineIntoStackCardLocked is CombineIntoSpellForEffect's move: the
+// card `cardID`, in zone `from`, combined into the creature card
+// `spellID` on the stack. Reports whether it combined. It does not ask
+// for a stack item, so a spell being cast (S11-15's two-card cast, before
+// its item is recorded) can take its other card in.
+//
+// Caller must hold g.mu.
+func (g *Game) combineIntoStackCardLocked(spellID uuid.UUID, from *Zone, cardID uuid.UUID) bool {
+	if g.Stack == nil || from == nil || !g.Stack.Contains(spellID) || !from.Contains(cardID) || spellID == cardID {
+		return false
+	}
 	spell, ok := g.stackCardLocked(spellID)
 	if !ok || !spell.IsCreature() {
 		return false
 	}
-	scratch := &Zone{Kind: ZoneExile}
-	if _, err := MoveCard(g.Exile, scratch, cardID); err != nil {
+	scratch := &Zone{Kind: from.Kind}
+	if _, err := MoveCard(from, scratch, cardID); err != nil {
 		return false
 	}
 	comp := scratch.Cards[0]

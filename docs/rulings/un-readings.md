@@ -115,3 +115,43 @@ The chosen triggered ability goes on the stack under your control as though its 
 ### The Zonian Brawler
 
 A "fighting or biting creature" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.
+
+### The No Mana Bard
+
+The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).
+
+## Q26
+
+The owner answered GAP9's Q26 (a) on 2026-12-07 for #6479 (raised by the S9-24
+worker). The text is the owner answer's, from `s82/GAP9PLAN.md` on
+`work/s82-cards`. Recorded here by GAP11 batch k021, which files the card Full
+with this reading as its one caveat.
+
+### Topdeck the Halls
+
+"Decorated" (premiums, promos, alternate frames or art) is read from the printing's Scryfall data. Premium = the deck entry's foil mark (S8-39); promo = Scryfall's promo flag; alternate frame = a printing whose `frame_effects` include showcase, extendedart or inverted, or whose `border_color` is borderless, or `full_art` is true, or whose `frame` is older than its set's usual frame; alternate art = a printing whose `illustration_id` differs from the card's first printing's.
+
+## Q30
+
+The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
+plan, owner answer Q30 (a)). The text of each is the planner's, from
+`s82/GAP11PLAN.md` on `work/s82-cards`. Each card built under one names its
+reading in a one-sentence caveat, flagged `CaveatIsReading`.
+
+### The Fearsome Flock
+
+"It becomes a Treasure": its artifact subtypes become Treasure (CR 205.1a: a set subtype replaces the existing ones of that set) and it gains "{T}, Sacrifice this artifact: Add one mana of any color" (the Treasure ability of CR 111.10a); it stays a noncreature artifact and keeps its other abilities.
+
+### The Kinnan Hirer
+
+"Activate the 5GU ability of each creature named Kinnan": each activation is a real activation and its {5}{G}{U} is paid again (CR 602.2: to activate an ability is to put it on the stack and pay its costs); one you can't pay is not activated.
+
+### Pirk, Heroic Captain
+
+The Spacecraft token has station (CR 702.184a) and "{6+}: flying, 2/2" (CR 721.2b), since a Spacecraft without station can never reach 6; "fully station" is reaching the highest {N+} on the Spacecraft.
+
+### B.F.M. (Big Furry Monster), both halves
+
+B.F.M. is one permanent made of two cards: you cast the left half and the right half together as one spell (both in hand, paying both costs), it enters as one 99/99 object represented by both cards, and when it leaves both cards go to the same zone. "If one B.F.M. card leaves the battlefield, sacrifice the other" then never has a lone half to sacrifice.
+
+In C2 the spell is cast from the right half, the one with the mana cost ({B} fifteen times; the left half has none); the left half joins it from the same hand as it is cast. A lone half can never enter the battlefield.

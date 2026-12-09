@@ -40,5 +40,5 @@ func init() {
 }
 
 func scepterNamed(g *game.Game, you uuid.UUID, name string) bool {
-	return effects.CountControlled(g, you, func(c game.Card) bool { return c.IsArtifact() && c.Name == name }) >= 1
+	return effects.CountControlled(g, you, func(c game.Card) bool { return c.IsArtifact() && game.PermanentHasName(c, name) }) >= 1
 }

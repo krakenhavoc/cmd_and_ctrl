@@ -412,6 +412,8 @@ func (g *Game) objectSnapshotLocked(cardID uuid.UUID) *ObjectSnapshot {
 	if x := g.announcedXOnStackLocked(cardID); x > 0 {
 		mv = card.ManaValueWithX(x)
 	}
+	// S11-08: and the variables after X (CR 107.3p).
+	mv += g.announcedVarsOnStackLocked(cardID)
 	out := &ObjectSnapshot{
 		ID:         cardID,
 		Epoch:      card.ObjectEpoch,

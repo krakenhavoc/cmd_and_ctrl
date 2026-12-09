@@ -27,7 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
-				return ok && c.IsCreature() && c.Name == "Gladewalker Ritualist"
+				return ok && c.IsCreature() && game.PermanentHasName(c, "Gladewalker Ritualist")
 			}, "Gladewalker Ritualist — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

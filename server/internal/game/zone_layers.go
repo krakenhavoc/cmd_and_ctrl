@@ -196,6 +196,9 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 		gather(src)
 		return true
 	})
+	// S82 seam S11-11 (#6479): and a commander's, from whatever zone it is
+	// in, while it is its owner's commander (commander_statics.go).
+	out = append(out, g.commanderZoneLayerSourcesLocked()...)
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].layer != out[j].layer {
 			return out[i].layer < out[j].layer
@@ -347,7 +350,7 @@ func (g *Game) forEachObjectOffBattlefieldLocked(fn func(c *Card, zone ZoneKind)
 //
 // Caller must hold g.mu.
 func zoneLayerStaticIsLiveLocked(g *Game) bool {
-	if g.graveyardBecomesLive() || g.typeEquivalencesLive() {
+	if g.graveyardBecomesLive() || g.typeEquivalencesLive() || g.commanderStaticLiveLocked() {
 		return true
 	}
 	if g.Battlefield == nil {

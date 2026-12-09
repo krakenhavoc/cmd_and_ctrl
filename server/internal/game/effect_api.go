@@ -1425,6 +1425,13 @@ func (g *Game) UntapTargetForEffect(cardID uuid.UUID) error {
 	return g.setTapStateLocked(cardID, false)
 }
 
+// UntapTargetForEffectBy is UntapTargetForEffect naming the player who
+// untaps it (EventUntapCard's UntappedBy, S11-05). A zero by is
+// UntapTargetForEffect, which names the resolving effect's controller.
+func (g *Game) UntapTargetForEffectBy(cardID, by uuid.UUID) error {
+	return g.setTapStateByLocked(cardID, false, by)
+}
+
 // setTapStateLocked is the internal helper behind TapCard and the
 // TapTarget / UntapTarget effect primitives. Caller must hold g.mu.
 //
@@ -1453,7 +1460,7 @@ func (g *Game) setTapStateByLocked(cardID uuid.UUID, tapped bool, by uuid.UUID) 
 			continue
 		}
 		if !tapped {
-			g.untapPermanentLocked(c)
+			g.untapPermanentByLocked(c, by)
 			return nil
 		}
 		if c.Tapped {
@@ -2887,8 +2894,11 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if barred {
 		libraryCards = nil // only the graveyard or hand half of an and/or search remains
 	}
+	ownLibrary := spec.libraryOwnerID() == spec.Player
 	for _, c := range libraryCards {
-		if spec.Pred == nil || spec.Pred(c) {
+		// S11-14: "As you search your library for one or more cards,
+		// you may choose Omnipresent Impostor as one of those cards."
+		if spec.Pred == nil || spec.Pred(c) || (ownLibrary && searchAdmitsSelf(c)) {
 			matches = append(matches, c.InstanceID)
 			matched = append(matched, c)
 		}

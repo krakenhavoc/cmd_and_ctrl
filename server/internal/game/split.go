@@ -119,7 +119,9 @@ func HasName(c Card, name string) bool {
 			return true
 		}
 	}
-	return false
+	// S11-14, CR 201.2a: a name it has through a name set (all card names,
+	// all names of nonlegendary creature cards).
+	return hasNameBySet(c, name)
 }
 
 // SettleImported materialises a freshly imported card the way a card

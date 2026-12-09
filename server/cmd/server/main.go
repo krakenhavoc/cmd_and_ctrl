@@ -622,6 +622,8 @@ func main() {
 		// #6257: Spy Kit's "all names of nonlegendary creature cards"
 		// asks the same database which names those are.
 		game.NonlegendaryCreatureCardName = col.IsNonlegendaryCreatureCardName
+		// S11-14: Omnipresent Impostor's "all card names" asks it too.
+		game.CardNameInReference = col.IsCardName
 		// #6097: Psychic Paper's "choose a creature card name" is checked
 		// against, and searched in, the same database.
 		game.CreatureCardNames = col
@@ -630,6 +632,12 @@ func main() {
 		// chosen word in its rules text" reads its Oracle text.
 		game.Artists = col
 		game.OracleRulesText = col.OracleRulesText
+		// S11-04 (#6479): "the symbol of your choice" is checked against,
+		// and searched in, the sets the same database's printings come from.
+		game.Sets = col
+		// S11-15 (#6479, Q32 (a)): The Fact Checker's type-line answer is
+		// checked against, and searched in, the type lines it prints.
+		game.TypeLines = col
 		// S8-12: the facts of a card's oracle text (counter kinds named,
 		// keywords and ability words, tokens, die rolls, capital letters)
 		// and Mise's "choose a nonland card name", from the same database.

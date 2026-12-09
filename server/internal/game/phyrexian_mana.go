@@ -124,7 +124,7 @@ func PhyrexianLifePlan(cost ParsedCost, pool ManaPool, ctx ManaSpendContext, n i
 	if cost.folded.req.PaysWithLife() {
 		cost = cost.unfolded()
 	}
-	spendable := spendOrder(pool, ctx)
+	spendable := spendOrder(pool, ctx.narrowedBy(cost))
 	// Rank the Phyrexian symbols: pass 0 is the ones no token in the
 	// pool could pay, pass 1 is the rest. The marks are sized by the
 	// cost, never by n.

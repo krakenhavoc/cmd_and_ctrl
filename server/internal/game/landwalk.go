@@ -65,6 +65,10 @@ var landwalkTokens = []struct {
 	{"forestwalk", landwalkSpec{subtype: "Forest"}},
 	{"desertwalk", landwalkSpec{subtype: "Desert"}},
 	{"nonbasic landwalk", landwalkSpec{supertype: "basic", negated: true}},
+	// "basic landwalk" joins with Greater Morphling's "landwalk of your
+	// choice" (S82 seam S11-04): with nonbasic landwalk it lets the choice
+	// name a landwalk for every land, Wastes included.
+	{"basic landwalk", landwalkSpec{supertype: "basic"}},
 	{"artifact landwalk", landwalkSpec{artifact: true}},
 	// CR 702.14c: "with the specified type or supertype …, or with both
 	// the specified type or supertype and the specified subtype (as in

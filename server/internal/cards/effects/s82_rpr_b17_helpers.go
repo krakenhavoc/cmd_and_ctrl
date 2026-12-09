@@ -31,10 +31,9 @@ func S82RprB17SameNameAsTarget(g *game.Game, target uuid.UUID) []uuid.UUID {
 	if !ok {
 		return nil
 	}
-	name := t.Effective().Name
 	ids := []uuid.UUID{target}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.InstanceID == target || c.Effective().Name != name {
+		if c.InstanceID == target || !game.NamesShared(t, c) {
 			continue
 		}
 		ids = append(ids, c.InstanceID)

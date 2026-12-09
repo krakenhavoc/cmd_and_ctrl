@@ -82,10 +82,10 @@ func CreatureWithChosenCreatureCardName(c game.Card, names []string) bool {
 	if !strings.Contains(strings.ToLower(v.TypeLine), "creature") {
 		return false
 	}
-	current := c.Effective().Name
 	for _, n := range names {
 		n = strings.TrimSpace(n)
-		if n != "" && strings.EqualFold(strings.TrimSpace(current), n) && strings.EqualFold(strings.TrimSpace(v.Name), n) {
+		// CR 201.2a: an object with all card names has this one too.
+		if n != "" && game.PermanentHasName(c, n) && (strings.EqualFold(strings.TrimSpace(v.Name), n) || game.HasAllCardNames(c)) {
 			return true
 		}
 	}

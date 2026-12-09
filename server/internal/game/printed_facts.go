@@ -16,8 +16,9 @@ import (
 // text, abilities, power, toughness, loyalty, defense, hand modifier,
 // life modifier) and none is a copiable value (CR 707.2), so they live
 // beside the characteristics as plain data on game.Card, stamped once
-// by the deck importer from the printing the deck names (ADR 0192) and
-// never changed by an effect. A token, a copy and a card the importer
+// by the deck importer from the printing the deck names (ADR 0192). An
+// effect changes only the artist credit and the expansion symbol, and
+// only until end of turn (Card.PrintingOverride, printing_override.go). A token, a copy and a card the importer
 // never saw have none (nil), and every predicate below is false for
 // them — the conservative reading, since such an object has no printing
 // to show the fact.
@@ -123,10 +124,15 @@ func (p *PrintedFacts) Empty() bool {
 		p.OriginalSet == "" && p.PrintingSets == 0 && !p.Foil && !p.Decorated)
 }
 
-// Facts returns c's printed facts, or nil when it has none.
+// Facts returns c's printed facts, or nil when it has none. An effect
+// that changed the artist or the expansion symbol until end of turn
+// (Card.PrintingOverride, S11-04) is laid over them, on a fresh copy.
 func (c *Card) Facts() *PrintedFacts {
 	if c == nil {
 		return nil
+	}
+	if !c.PrintingOverride.empty() {
+		return c.PrintingOverride.overlay(c.Printed)
 	}
 	return c.Printed
 }

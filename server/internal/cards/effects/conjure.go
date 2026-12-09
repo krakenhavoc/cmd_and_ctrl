@@ -199,7 +199,7 @@ func PermanentsYouControlNamed(g *game.Game, you uuid.UUID, name string) []uuid.
 		if c.Controller != you {
 			continue
 		}
-		if c.Effective().Name == name {
+		if game.PermanentHasName(c, name) {
 			out = append(out, c.InstanceID)
 		}
 	}

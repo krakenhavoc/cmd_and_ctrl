@@ -31,7 +31,7 @@ func init() {
 		Static: []game.StaticAbility{effects.HasActivatedAbilitiesOf(game.AbilityBorrow{
 			Label: clause,
 			Lenders: effects.BattlefieldLenders(func(_ *game.Game, source *game.Card, c game.Card) bool {
-				return c.IsCreature() && c.Controller == source.Controller && c.Name != source.Name
+				return c.IsCreature() && c.Controller == source.Controller && !game.NamesShared(*source, c)
 			}),
 		})},
 	})

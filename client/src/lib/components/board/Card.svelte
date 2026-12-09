@@ -205,6 +205,13 @@
     // popover. It draws no pip and does not light the ready ring.
     // Undefined: no row.
     onCastAnyway?: () => void;
+    // S11-09 (spellmorph): the popover's "Cast <card>" row on a face-down
+    // permanent the viewer controls whose card is cast from the
+    // battlefield. Shown only while the server stamps `castable_here` on
+    // it, which it does for the controller alone. It starts the ordinary
+    // cast chain from the battlefield; counts toward `hasMenu`.
+    // Undefined: no row.
+    onCastFromBattlefield?: () => void;
     // ADR 0131 §4: the popover's "Pay life for {B}…" row, on a hand card
     // whose cost has a symbol K'rrik lets life pay. It starts the cast
     // with the life stepper open. Counts toward `hasMenu`. Undefined: no
@@ -380,6 +387,7 @@
     onActivateManaAbility,
     onRawTap,
     onCastAnyway,
+    onCastFromBattlefield,
     onPayLife,
     castAnywayBlocked = "",
     onMenuAction,
@@ -462,6 +470,12 @@
   const castAnywayRow = $derived(
     onCastAnyway && !$tutorialRunning ? castAnywayItem(castAnywayBlocked) : undefined,
   );
+  // S11-09: the battlefield cast's row, a label contract.
+  const castFromBattlefieldRow = $derived<MenuItem | undefined>(
+    onCastFromBattlefield && card.face_down && card.castable_here
+      ? { id: "cast-from-battlefield", label: L.castFromBattlefield(displayName(card)) }
+      : undefined,
+  );
   // ADR 0131 §4: the Payment group's row, a label contract.
   const payLifeRow = $derived<MenuItem | undefined>(
     onPayLife ? { id: "pay-life", label: PAY_LIFE_LABEL, hint: PAY_LIFE_TITLE } : undefined,
@@ -476,6 +490,7 @@
       loyaltyRows.length > 0 ||
       sandbox ||
       !!castAnywayRow ||
+      !!castFromBattlefieldRow ||
       !!payLifeRow ||
       // #3831: any card the viewer can see has its rulings.
       offersRulings(card),
@@ -688,6 +703,19 @@
   // so it shows on a face-down permanent too.
   const pairedNames = $derived(crewNames(view, card.paired_with ? [card.paired_with] : undefined));
   const isSaddled = $derived(!card.face_down && !!card.saddled);
+  // S82 seam S11-04: an artist credit or expansion symbol an effect
+  // changed until end of turn. The image keeps the printed ones, so the
+  // badge says what every rule now reads.
+  const printingOverride = $derived(
+    card.printing_override?.artist || card.printing_override?.set
+      ? L.printingOverrideBadge(
+          card.printing_override.artist ?? "",
+          card.printing_override.set
+            ? `${card.printing_override.set_name || card.printing_override.set} (${card.printing_override.set.toUpperCase()})`
+            : "",
+        )
+      : "",
+  );
   const designationBadge = $derived(
     card.suspected
       ? "SUSPECTED"
@@ -709,7 +737,9 @@
                       ? "CREWED"
                       : card.paired_with
                         ? "PAIRED"
-                        : "",
+                        : printingOverride
+                          ? "PRINTING"
+                          : "",
   );
   const designationTitle = $derived(
     card.suspected
@@ -730,7 +760,9 @@
                     ? `${L.crewedBadge(crewers)} (CR 702.122)`
                     : card.paired_with
                       ? `${L.pairedBadge(pairedNames)} — soulbond (CR 702.95)`
-                      : `Class level ${card.class_level ?? 1}`,
+                      : (card.class_level ?? 0) > 0 || !printingOverride
+                        ? `Class level ${card.class_level ?? 1}`
+                        : printingOverride,
   );
 
   // Hover delay (settings.display.hoverDelayMs) defers the write to
@@ -1636,6 +1668,8 @@
         {onCastAnyway}
         payLife={payLifeRow}
         {onPayLife}
+        castFromBattlefield={castFromBattlefieldRow}
+        {onCastFromBattlefield}
         onClose={closeAbilityPopover}
       />
     </div>

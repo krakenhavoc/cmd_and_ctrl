@@ -58,24 +58,24 @@ func maceOfDisruptionAttack(g *game.Game, item *game.StackItem) error {
 	if !ok || c.ObjectEpoch != obj.Epoch || !effects.OnBattlefield(g, obj.ID) {
 		return nil
 	}
-	name := c.Effective().Name
-	if name == "" || !maceOfDisruptionNameShared(g, item.Controller, c.InstanceID, name) {
+	if !maceOfDisruptionNameShared(g, item.Controller, c) {
 		return nil
 	}
 	return effects.PerpetuallyModifyCard(effects.NewContext(g, item), obj.ID, game.ModifyPTMod(1, 0))
 }
 
 // maceOfDisruptionNameShared reports whether another creature `you`
-// control, or a creature card in your graveyard, is named `name`.
-func maceOfDisruptionNameShared(g *game.Game, you, self uuid.UUID, name string) bool {
+// control, or a creature card in your graveyard, has the same name as
+// `self` (CR 201.2a).
+func maceOfDisruptionNameShared(g *game.Game, you uuid.UUID, self game.Card) bool {
 	for _, c := range g.Battlefield.Cards {
-		if c.InstanceID != self && c.Controller == you && c.IsCreature() && c.Effective().Name == name {
+		if c.InstanceID != self.InstanceID && c.Controller == you && c.IsCreature() && game.NamesShared(self, c) {
 			return true
 		}
 	}
 	if p := g.PlayerByIDForEffect(you); p != nil && p.Graveyard != nil {
 		for _, c := range p.Graveyard.Cards {
-			if c.IsCreature() && c.Effective().Name == name {
+			if c.IsCreature() && game.NamesShared(self, c) {
 				return true
 			}
 		}

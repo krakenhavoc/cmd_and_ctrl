@@ -54,8 +54,10 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			Targets:               a.Targets,
 			Modes:                 a.Modes,
 			SorcerySpeed:          a.SorcerySpeed,
+			SplitSecond:           a.SplitSecond,
 			Zones:                 a.Zones,
 			Cycling:               a.Cycling,
+			Unearth:               a.Unearth,
 			Equip:                 a.Equip,
 			Reconfigure:           a.Reconfigure,
 			UntapSelf:             a.UntapSelf,
@@ -99,6 +101,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 	for i, a := range in {
 		out[i] = game.ManaAbilityShape{
 			Zones:                     a.Zones,
+			StationNumber:             a.StationNumber,
 			ExileSelf:                 a.Cost.ExileSelf,
 			ReturnSelf:                a.Cost.ReturnSelf,
 			TapCost:                   a.Cost.Tap,
@@ -241,12 +244,14 @@ func BuildDef(spec Spec) *game.CardDef {
 		Splice:                            spec.Splice,
 		SpendOnly:                         spec.SpendOnly,
 		SpendOnlySources:                  spec.SpendOnlySources,
+		VariableTargetCounts:              spec.VariableTargetCounts,
 		SpellsYouCastHaveDelve:            spec.SpellsYouCastHaveDelve,
 		FirstSpellHasAssist:               spec.FirstSpellHasAssist,
 		JumpStartSpellsArentExiled:        spec.JumpStartSpellsArentExiled,
 		CastableFromLibraryTop:            spec.CastableFromLibraryTop,
 		AsYouCascadePutALand:              spec.AsYouCascadePutALand,
 		SplitSecondGrants:                 spec.SplitSecondGrants,
+		ActivatesOpponentsArtifacts:       spec.ActivatesOpponentsArtifacts,
 		SplitSecondIfKicked:               spec.SplitSecondIfKicked,
 		GrantedOptionalCosts:              spec.GrantedOptionalCosts,
 		GrantedTapCosts:                   spec.GrantedTapCosts,
@@ -261,6 +266,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		BlockTaxes:                        spec.BlockTaxes,
 		EquipCostAlternatives:             spec.EquipCostAlternatives,
 		CyclingCostAlternatives:           spec.CyclingCostAlternatives,
+		UnearthCostAlternatives:           spec.UnearthCostAlternatives,
 		TargetTaxes:                       spec.TargetTaxes,
 		LifePerTarget:                     spec.LifePerTarget,
 		ImposedSacrifices:                 spec.ImposedSacrifices,
@@ -275,6 +281,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		LandCommander:                     spec.LandCommander,
 		CastsOnlyFromGraveyard:            spec.CastsOnlyFromGraveyard,
 		CastWhileSearchingLibrary:         spec.CastWhileSearchingLibrary,
+		SearchAdmitsSelf:                  spec.SearchAdmitsSelf,
 		CantSpendManaToCast:               spec.CantSpendManaToCast,
 		CantBecomeNight:                   spec.CantBecomeNight,
 		BedtimeStory:                      spec.BedtimeStory,
@@ -318,6 +325,9 @@ func BuildDef(spec Spec) *game.CardDef {
 		EnchantedIsCopyOf:                          spec.EnchantedIsCopyOf,
 		ExtraVote:                                  spec.ExtraVote,
 		OpponentsFaceVillainousChoicesAgain:        spec.OpponentsFaceVillainousChoicesAgain,
+		ChoosesGuessOutcome:                        spec.ChoosesGuessOutcome,
+		CastsTogetherWith:                          spec.CastsTogetherWith,
+		CastsTogetherTypeLine:                      spec.CastsTogetherTypeLine,
 		ControlsOpponentsSearches:                  spec.ControlsOpponentsSearches,
 		OpponentsSearchTopN:                        spec.OpponentsSearchTopN,
 		OpponentsCantSearchLibraries:               spec.OpponentsCantSearchLibraries,
@@ -508,6 +518,19 @@ func BuildDef(spec Spec) *game.CardDef {
 	}
 	if asEntersOthers := spec.AsEntersOthers; asEntersOthers != nil {
 		d.AsEntersOthers = liveCardHook(asEntersOthers)
+	}
+	if asAnother := spec.AsAnotherEnters; asAnother != nil {
+		d.AsAnotherEnters = func(g *game.Game, sourceID, enteringID uuid.UUID) error {
+			src, ok := g.LookupCardForEffect(sourceID)
+			if !ok {
+				return nil
+			}
+			in, ok := g.LookupCardForEffect(enteringID)
+			if !ok {
+				return nil
+			}
+			return asAnother(&src, &in, NewContext(g, nil))
+		}
 	}
 	if asTransforms := spec.AsTransformsInto; asTransforms != nil {
 		d.AsTransformsInto = liveCardHook(asTransforms)

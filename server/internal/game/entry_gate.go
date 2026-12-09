@@ -137,6 +137,11 @@ type entryRefusal struct {
 //
 // Caller must hold g.mu.
 func (g *Game) entryRefusalLocked(q EntryQuery) (entryRefusal, bool) {
+	// S11-15: a card printed as half of one creature (B.F.M.) enters
+	// only as that creature.
+	if r, ok := castsTogetherEntryRefusal(q); ok {
+		return r, true
+	}
 	if CatalogEntryRestrictions == nil {
 		return g.scopedEntryRefusalLocked(q)
 	}
@@ -269,7 +274,7 @@ func (g *Game) refuseForbiddenEntryLocked(ev *ReplacementEvent) bool {
 	if g.Battlefield != nil && g.Battlefield.Contains(ev.CardID) {
 		return false
 	}
-	if !g.anyEntryRestrictionLocked() {
+	if !g.anyEntryRestrictionLocked() && !g.castsTogetherEntryLocked(ev.CardID) {
 		return false
 	}
 	entering, ok := g.LookupCardForEffect(ev.CardID)

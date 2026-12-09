@@ -49,7 +49,7 @@ func SocB31LandFaceNamed(c game.Card, named string) bool {
 	if named == "" {
 		return false
 	}
-	if strings.EqualFold(strings.TrimSpace(c.Name), named) && c.PrintedIsLand() {
+	if (strings.EqualFold(strings.TrimSpace(c.Name), named) || game.PermanentHasName(c, named)) && c.PrintedIsLand() {
 		return true
 	}
 	for _, f := range c.Faces {

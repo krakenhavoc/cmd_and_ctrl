@@ -474,6 +474,7 @@ var cardFields = plan(
 	"CounterStampedAt", carried, "",
 	"IsCommander", carried, "",
 	"CommanderColor", carried, "",
+	"RememberedChoice", carried, "",
 	"CommanderOf", carried, "",
 	// ADR 0172 §4: the companion stamp; the badge reads it.
 	"IsCompanion", carried, "",
@@ -484,6 +485,9 @@ var cardFields = plan(
 	"AttractionLights", carried, "",
 	"DeckChoices", carried, "",
 	"Printed", carried, "",
+	// S82 seam S11-04: the artist credit and expansion symbol an effect
+	// changed until end of turn.
+	"PrintingOverride", carried, "",
 	"HandModifier", carried, "",
 	"LifeModifier", carried, "",
 	"ContraptionBack", carried, "",
@@ -1482,12 +1486,14 @@ var pendingChoiceFields = plan(
 	"CreatureCardName", carried, "",
 	"NonlandCardName", carried, "",
 	"ManaRainbow", carried, "",
+	"ManaLifeLoss", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	"NameVocabulary", carried, "",
 	"WordVocabulary", carried, "",
 	"WordMin", carried, "",
 	"WordMax", carried, "",
 	"WordExclude", carried, "",
+	"GuessShown", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",
@@ -1614,6 +1620,7 @@ var pendingChoiceFields = plan(
 	"pickTargetResume", dropped, "continuation frame: written as data with its ability as a catalog row ref and the walk's answers and fixed amounts (#4361 S14b, pendingChoices[].targetWalk, trigger_frame_keyed.go); a trigger with no catalog row, or whose TargetsFrom reads the board, is counted in ContinuationCensus.ChoiceResumeFrames",
 	"copyResume", dropped, "continuation frame: written as data with its item through the stack-item mirror and its steps listed again from the item (#4361 S15, pendingChoices[].copyWalk, copy_walk_keyed.go); an item the mirror cannot write whole is counted in ContinuationCensus.ChoiceResumeFrames",
 	"triggerResume", dropped, "continuation frame: written as data with its ability as a catalog row ref (#4361 S14a, pendingChoices[].triggerFrame, trigger_frame_keyed.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
+	"triggerExtra", dropped, "continuation frame: written as data with its ability as a catalog row ref (S11-05, pendingChoices[].triggerExtra, trigger_tap_ask.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
 	"searchResume", carried, "#4253 slice 5: a library search's frame, as SearchPrompt (its marker rides PickThen); data only since #4361 S4, so never counted",
 	"pickTail", carried, "#4253 slice 8: a keyed choose_cards pick's tail, as PickTail",
 	"scryThen", carried, "#4253 slice 3: a look-at's keyed then, as ScryThen (its key rides PickThen)",

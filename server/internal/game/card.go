@@ -210,6 +210,13 @@ type Card struct {
 	// share it, never write through it.
 	Printed *PrintedFacts
 
+	// PrintingOverride is what an effect has made this permanent's
+	// printing show until end of turn: another artist's credit, another
+	// set's expansion symbol (S82 seam S11-04, printing_override.go).
+	// Laid over Printed by Facts. Battlefield state: cleared at the turn's
+	// end and on any zone change (CR 400.7), never copiable (CR 707.2).
+	PrintingOverride *PrintingOverride
+
 	// HandModifier and LifeModifier are a vanguard card's printed hand
 	// and life modifiers (CR 313.6, 313.7; S82 seam S7-20, ADR 0232),
 	// stamped by the deck importer from Scryfall's hand_modifier and
@@ -983,6 +990,18 @@ type Card struct {
 	// survives every zone change; it is never copied (CR 707.2), so a
 	// copy of the card is not that colour.
 	CommanderColor string
+
+	// RememberedChoice is a choice the card's own text remembers across
+	// its faces and zones (S82 GAP11 seam S11-10, #6479): The Battle of
+	// Dragon Brothers' "When this enters, choose Bolas or Ugin" read by
+	// its back face's "I — (Bolas)" and "I — (Ugin)" chapters after the
+	// battle was exiled and cast transformed (CR 310.11b). It is written
+	// as the modal ability that makes the choice is put on the stack
+	// (ModeSpec.RememberAs, CR 700.2b), so a later choice replaces it.
+	// Like CommanderColor it is an attribute of the card: it survives
+	// every zone change and is never copied (CR 707.2). Empty is no
+	// choice made.
+	RememberedChoice string
 
 	// CommanderOf is the player whose commander this card is when that
 	// player does not own it (S82 GAP10 seam S10-03, owner answer Q27:

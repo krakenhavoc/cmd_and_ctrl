@@ -36,7 +36,7 @@ func init() {
 				name := c.Name
 				return effects.SearchLibrary{
 					Player:    ctx.Controller(),
-					Predicate: func(l game.Card) bool { return l.Name == name && l.IsPermanent() },
+					Predicate: func(l game.Card) bool { return game.NamesShared(c, l) && l.IsPermanent() },
 					Dest:      game.ZoneBattlefield,
 					Limit:     1,
 					Shuffle:   true,

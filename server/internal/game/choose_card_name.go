@@ -417,7 +417,9 @@ func SpellOrLandHasName(c Card, named string) bool {
 			return true
 		}
 	}
-	return false
+	// S11-14: an object with all card names (none on the stack today, the
+	// flag being a permanent's static, but a spell's layers may set it).
+	return hasNameBySet(c, want)
 }
 
 // CardNameMatches reports whether `c` has the name `named` for the
@@ -456,8 +458,8 @@ func CardNameMatches(c Card, named string) bool {
 		return true
 	}
 	// #6257, CR 201.2a: Spy Kit's "all names of nonlegendary creature
-	// cards in addition to its name".
-	return hasNameOfNonlegendaryCreatureCard(c, want)
+	// cards in addition to its name"; S11-14: "has all card names".
+	return hasNameBySet(c, want)
 }
 
 // PermanentHasName reports whether the permanent `c` has the name
@@ -482,7 +484,7 @@ func PermanentHasName(c Card, named string) bool {
 	}
 	return strings.EqualFold(strings.TrimSpace(c.Effective().Name), want) ||
 		combinedNameMatches(&c, want) ||
-		hasNameOfNonlegendaryCreatureCard(c, want)
+		hasNameBySet(c, want)
 }
 
 // PublicCardNamesLocked is the suggestion list the "choose a card

@@ -1164,6 +1164,18 @@ const (
 	// Added in S46 (#757).
 	EventCaseSolved EventKind = "case_solved"
 
+	// EventFullyStationed — a Spacecraft's charge counters reached its
+	// highest station number (S82 GAP11 seam S11-14; Pirk, Heroic
+	// Captain's "Whenever you fully station a Spacecraft": "A Spacecraft
+	// is fully stationed when you unlock its highest station number", CR
+	// 721.2). Target / CardID = the Spacecraft, Actor = the player who
+	// put the counters that reached it (EventCounterPlaced's Actor),
+	// Source = the card whose effect put them, Amount = the station
+	// number. Emitted once per crossing, right after that placement's
+	// EventCounterPlaced: a Spacecraft that loses counters and reaches
+	// the number again is fully stationed again (station.go).
+	EventFullyStationed EventKind = "fully_stationed"
+
 	// EventDoorUnlocked — a Room was given one of its unlocked
 	// designations (CR 709.5c, ADR 0103). Source / CardID / Target =
 	// the Room, Actor = the player who unlocked it (the special
@@ -1938,6 +1950,14 @@ type Event struct {
 	// every other event.
 	TargeterKeyword string `json:"targeter_keyword,omitempty"`
 
+	// TargeterAbility is the catalog row (ADR 0041 P9) of the backup
+	// ability that did the targeting, on an EventBecomesTarget whose
+	// TargeterKeyword is "backup": what the ability shares is read off the
+	// row (BackupSharesOf) whether or not the item is still on the stack
+	// when a watcher resolves (Huge Truck, S82 seam S11-01). Nil on every
+	// other event.
+	TargeterAbility *AbilityRef `json:"targeter_ability,omitempty"`
+
 	// ResolvedStackItemID names the item that left the stack, on an
 	// ABILITY's EventResolve / EventFizzle (ADR 0119 §3), so the public
 	// log can say which item it was. A separate field from StackItemID
@@ -2663,6 +2683,16 @@ type Event struct {
 	// snapshot schema: omitted when empty.
 	TappedBy uuid.UUID `json:"tapped_by,omitempty"`
 
+	// UntappedBy is EventUntapCard's twin of TappedBy (S11-05, ADR 0239):
+	// the player who untapped the permanent, a cost's payer, the
+	// controller of the effect that untapped it, or in the untap step the
+	// permanent's controller (untapCauseLocked). Empty for a sandbox
+	// untap. "Whenever you untap another permanent" (Ham Sandwich) reads
+	// it. Its own field rather than TappedBy, so an untap event written
+	// before it reads back exactly as it was. Additive within the snapshot
+	// schema.
+	UntappedBy uuid.UUID `json:"untapped_by,omitempty"`
+
 	// PutBy is the player who PUT an EventETB's permanent onto the
 	// battlefield (#5746): a land play's player (CR 305.1), a resolving
 	// permanent spell's controller, the resolving spell or ability's
@@ -2757,9 +2787,14 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 	// (the doc above), so the stack answers; a missing item reads empty.
 	var kind StackItemKind
 	var keyword string
+	var ability *AbilityRef
 	if item := g.StackMeta[itemID]; item != nil {
 		kind = item.Kind
 		keyword = targeterKeyword(item)
+		if keyword == KeywordBackup {
+			ref := *item.Params.Ability
+			ability = &ref
+		}
 	}
 	for i, t := range targets {
 		switch t.Kind {
@@ -2771,6 +2806,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				StackItemID:     itemID,
 				TargeterKind:    kind,
 				TargeterKeyword: keyword,
+				TargeterAbility: ability,
 				Target:          t.ID,
 				CardID:          t.ID,
 				CrimeCommitted:  i == crimeSlot,

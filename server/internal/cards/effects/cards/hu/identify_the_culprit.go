@@ -61,7 +61,9 @@ func init() {
 				Options:  effects.VoteForPermanents(ctx.Game, ids),
 				Asks: []game.VoteAsk{
 					{Voter: ctx.Controller(), Question: "Identify the Culprit — secretly choose a creature"},
-					{Voter: opp, Question: "Identify the Culprit — guess which of your creatures was chosen (a wrong guess exiles it)"},
+					// S11-15: a guess about ask 0, shown to a guesser who
+					// chooses the outcome (The Fact Checker).
+					{Voter: opp, Question: "Identify the Culprit — guess which of your creatures was chosen (a wrong guess exiles it)", GuessAbout: []int{0}},
 				},
 				Then:  identifyTheCulpritRevealed,
 				Carry: []uuid.UUID{opp},

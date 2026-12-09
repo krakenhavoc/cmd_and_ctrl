@@ -147,6 +147,14 @@ func (s *GameSnapshot) checkEffectKeys() error {
 		}
 		// #4361 S15: a copy walk likewise, and the keys its item names.
 		unknown = append(unknown, unknownCopyWalkKeys(&c)...)
+		if c.TriggerExtra != nil {
+			// S11-05: a pick holding a trigger for its extra instances
+			// names its ability as a trigger frame does.
+			if c.Kind != PendingChoiceChooseCards {
+				unknown = append(unknown, string(c.Kind)+" carries a trigger-extra frame")
+			}
+			unknown = append(unknown, unknownFrameNameKeys(c.TriggerExtra, "trigger extra frame")...)
+		}
 		switch {
 		case c.Parked != nil && c.Kind != PendingChoiceOptionPick:
 			// #4361 S13: the marker is the parked frame's, checked above;

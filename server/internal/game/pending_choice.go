@@ -411,6 +411,11 @@ type PendingChoice struct {
 	// out of ManaSourceKinds, whose recorded value every existing snapshot
 	// fixes. Additive.
 	ManaRainbow bool
+	// ManaLifeLoss is ManaSourceLifeLoss for the mana this pick mints
+	// (S11-08): the mana ability that queued it caused its controller to
+	// lose life (tagLifeLossManaLocked sets it once the ability's rider has
+	// run). Kept out of ManaSourceKinds like ManaRainbow. Additive.
+	ManaLifeLoss bool
 
 	// ManaAmounts is how many mana a PendingChoiceMana adds for each
 	// colour in ColorOptions — "{T}: Add three mana of any one color"
@@ -962,6 +967,11 @@ type PendingChoice struct {
 	WordMin        int
 	WordMax        int
 	WordExclude    []string
+	// GuessShown is what a GUESS prompt shows its chooser alone when
+	// they choose the outcome of their guesses (The Fact Checker, S82
+	// S11-15, guess_outcome.go): the answer the guess is about. The view
+	// sends it to the chooser only. Empty on every other prompt.
+	GuessShown string
 
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
@@ -1015,6 +1025,14 @@ type PendingChoice struct {
 	// wire. Consumed by ResolveTriggerPrompt on submit. Added in
 	// S19 sub-PR 2.
 	triggerResume *triggerResumeFrame
+
+	// triggerExtra is the trigger a choose_cards pick holds while its
+	// doubler's controller chooses what to tap for its additional
+	// instances (S11-05, trigger_tap_ask.go): the same five things a
+	// "you may" frame holds. Written as pendingChoiceSnapshot.TriggerExtra
+	// by its catalog row. While it is open the trigger queue is held
+	// (triggerAnnouncementOpenLocked).
+	triggerExtra *triggerResumeFrame
 
 	// PayCost is the printed cost string ("{2}", "{1}", "{X}"
 	// already substituted) for a PendingChoicePayUnless entry.
@@ -2224,7 +2242,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 		// #1212: the snapshot the CHOICE carried, not a live lookup —
 		// the source may have been sacrificed to pay for the ability
 		// whose colour is being answered here.
-		withRainbow(choice.ManaSourceKinds, choice.ManaRainbow),
+		withLifeLoss(withRainbow(choice.ManaSourceKinds, choice.ManaRainbow), choice.ManaLifeLoss),
 		tapped,
 		nil,
 	)

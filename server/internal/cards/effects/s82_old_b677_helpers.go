@@ -44,7 +44,7 @@ func S82OldB677PackHunt(g *game.Game, item *game.StackItem) error {
 	name := target.Effective().Name
 	return SearchLibrary{
 		Player:    item.Controller,
-		Predicate: func(c game.Card) bool { return game.CardNameMatches(c, name) },
+		Predicate: func(c game.Card) bool { return game.CardNameMatches(c, name) || game.NamesShared(target, c) },
 		Dest:      game.ZoneHand,
 		Limit:     3,
 		Reveal:    true,

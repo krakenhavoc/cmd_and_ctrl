@@ -63,7 +63,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.Effective().Name == "Hot Dog"
+				return ok && game.PermanentHasName(c, "Hot Dog")
 			}, "Urza's Hot Dog Stand — create a Treasure token",
 				effects.Do(effects.CreateToken{Template: effects.RuleDefinedToken(effects.TreasureToken()), N: 1})),
 		},

@@ -613,6 +613,18 @@ type StaticAbility struct {
 	// effects.Register refuses one outside layers 4 and 5.
 	AffectsZones []ZoneKind
 
+	// WhileCommander declares a static that also functions off the
+	// battlefield, in every zone, while its card is the commander of the
+	// player who is its "you" (S82 seam S11-11, #6479, CR 113.6b, 903.3):
+	// The Goblin Mastermind's "As long as you control The Goblin
+	// Mastermind or it's your commander, ...". On the battlefield the
+	// static is gathered as any other; off it, the commander walk
+	// (commander_statics.go) binds it from the card where it sits, its
+	// owner (or a spell's controller) as "you". It combines with
+	// AffectsZones (the half over spells and cards), never with Zones.
+	// Catalog data; not persisted.
+	WhileCommander bool
+
 	// Label is this static's player-facing wording, as a stack label
 	// is for a triggered or activated row: "Attacks each combat if
 	// able." Shown in the art tile's static-ability chip (#2219,
@@ -768,6 +780,10 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// table with no such card pays one slice read. See
 	// static_zones.go.
 	out = append(out, g.declaredZoneStaticsLocked()...)
+	// S82 seam S11-11 (#6479): and a commander's static that functions in
+	// every zone while it is its owner's commander (The Goblin
+	// Mastermind). See commander_statics.go.
+	out = append(out, g.commanderContinuousEffectsLocked()...)
 	// #1547: Hall of the Bandit Lord's "it gains haste", read off the
 	// permanent's provenance — data, so it needs no catalog hook and
 	// survives the snapshot. See mana_spend_rider.go.

@@ -670,6 +670,7 @@ body s82-bns-b27/dinosaur-spell-gains-fight
 body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
+body s82-gap11-k014/davriel-attacker-discards
 body s82-gap7-f110/phyrexian-harvester-discard
 body s82-gap7-f142/vhal-elements-damage
 body s82-gap7-f142/vhal-mortality-reanimate
@@ -1327,6 +1328,7 @@ choose choose-cards/gap-b53-party-thrasher-play
 choose choose-cards/gap-b56-ral-exile-two
 choose choose-cards/gap-b56-tamiyo-investigate-twice-each
 choose choose-cards/gap-b98-exile-chosen-permanents
+choose choose-cards/gap11-k003-conductive-current-grant
 choose choose-cards/gap7-f058-hey-has-anyone-seen-garruk-pick
 choose choose-cards/gap7-f113-alora-thief-shrink
 choose choose-cards/gap7-f116-leonin-sanctifier-lifelink
@@ -2040,6 +2042,9 @@ choose choose-cards/s82-gap-b142-riths-grove-return
 choose choose-cards/s82-gap-b143-trevas-ruins-return
 choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
+choose choose-cards/s82-gap11-k005-ham-sandwich-remove-counter
+choose choose-cards/s82-gap11-k005-the-no-mana-bard-put
+choose choose-cards/s82-gap11-k014-davriel-exile-two
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
 choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
@@ -2402,6 +2407,7 @@ choose choose-cards/the-dragon-kami-reborn-pick
 choose choose-cards/the-eleventh-doctor-exile
 choose choose-cards/the-first-tyrannic-war-put-creature
 choose choose-cards/the-gitrog-ravenous-ride-sacrifice
+choose choose-cards/the-good-time-sleuth-secret
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
 choose choose-cards/the-joiner-of-cats-cat
@@ -2552,6 +2558,7 @@ choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
 choose engine/outside-pick-playtest
+choose engine/trigger-tap-extra
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
 choose manifest-bread/pick
@@ -2566,6 +2573,7 @@ choose resolution-cast/abstract-performance-rest-to-hand
 choose resolution-cast/baral-and-kari-zev-ragavan
 choose resolution-cast/cmdr-troi-copy-or-draw
 choose resolution-cast/cmdr2-s43-epic-experiment-rest
+choose resolution-cast/command-the-chaff-exile
 choose resolution-cast/commander-spock-after-cast
 choose resolution-cast/glorious-purpose-rest-to-hand
 choose resolution-cast/great-synthesis-flicker
@@ -2684,6 +2692,7 @@ condition attack/attacks-you-or-tasha-unholy-archmage
 condition attack/each-assassin-you-control
 condition attack/each-creature-you-control-unblocked
 condition attack/nontoken-creatures-attack
+condition attack/s82-gap11-k014-davriel-opponent-attacks-you
 condition attack/that-creature-attacks-an-opponent-of-the-controller
 condition attack/that-creature-attacks-the-monarch
 condition attack/that-creature-unblocked
@@ -2936,6 +2945,7 @@ confirm confirm/gorbag-sacrifice
 confirm confirm/graha-tia-pay-and-create
 confirm confirm/grave-endeavor-result
 confirm confirm/gravestorm-draw
+confirm confirm/greater-morphling-pump
 confirm confirm/hauntwoods-shrieker-face-up
 confirm confirm/heralds-horn-take
 confirm confirm/herigast-exile-hand-draw
@@ -3504,6 +3514,7 @@ option dice/modify-more
 option dice/order-replacements
 option dice/pokey-flip
 option dice/reroll-stored
+option engine/token-life-loss-opponent
 option meld/order
 option mutate/over-under
 option option-pick/abstract-performance-opponent
@@ -3655,6 +3666,8 @@ option option-pick/gluntch-the-bestower-third
 option option-pick/golem-artisan-keyword
 option option-pick/gollum-scheming-guide-guesser
 option option-pick/gray-merchant-of-alphabet-letter
+option option-pick/greater-morphling-gain
+option option-pick/greater-morphling-landwalk
 option option-pick/guided-passage-opponent
 option option-pick/hag-of-ceaseless-torment-punisher
 option option-pick/hand-of-vecna-creature
@@ -3804,10 +3817,15 @@ option option-pick/return-this-face-up-or-face-down
 option option-pick/rhys-the-evermore-remove
 option option-pick/rogue-skycaptain-opponent
 option option-pick/rottenmouth-viper-punisher
+option option-pick/s11-14-name-the-token
 option option-pick/s82-bns-b45-alchemists-gift-keyword
 option option-pick/s82-bro-b11-argivian-avenger-keyword
 option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
+option option-pick/s82-gap11-k005-ham-sandwich-counter-kind
+option option-pick/s82-gap11-k005-the-no-mana-bard-attacks
+option option-pick/s82-gap11-k014-davriel-condition
+option option-pick/s82-gap11-k014-davriel-offer
 option option-pick/s82-gap8-by-gnome-means-kind
 option option-pick/s82-gap8-everythingamajig-becomes
 option option-pick/s82-gap8-everythingamajig-kind
@@ -4416,6 +4434,7 @@ payunless pay-unless/rose-room-treasurer-damage
 payunless pay-unless/rush-of-inspiration-discard
 payunless pay-unless/ruthless-sniper-counter
 payunless pay-unless/s82-gap-b154-isu-counter
+payunless pay-unless/s82-gap11-k005-the-no-mana-bard
 payunless pay-unless/s82-gap5-d081-circle-of-affliction-drain
 payunless pay-unless/s82-gap5-d084-shrouded-lore-repeat
 payunless pay-unless/s82-gap7-f139-karlach-punisher
@@ -5469,8 +5488,10 @@ tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
+tail card-name/fate-reforged-elder-dragon
 tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
+tail card-name/memory-test-name
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
@@ -5921,6 +5942,7 @@ tail engine/counter-exiled-instead
 tail engine/countered-onto-battlefield
 tail engine/countered-to-library
 tail engine/countered-told
+tail engine/damage-roll
 tail engine/discard-leg-settled
 tail engine/discard-order-placed
 tail engine/discard-then-done
@@ -5977,6 +5999,7 @@ tail engine/spell-copy-token-alt-cost
 tail engine/spell-copy-token-control
 tail engine/surveil-routed
 tail engine/suspend-exiled
+tail engine/token-life-loss-lost
 tail engine/value-chosen-nothing
 tail enlightened-confidant/return-top-card
 tail ensign-pavel-chekov/after-exile
@@ -6324,6 +6347,7 @@ tail manifest-dread/again
 tail manifest-dread/attach-source
 tail manifest-dread/put-counters
 tail manifest-from-hand/prompt-run/kozilek-the-broken-reality-draw
+tail manifest-hand/fate-reforged-draw-seven
 tail many-partings/create-food
 tail mardu-siegebreaker/sacrifice-the-tokens
 tail mari-the-killing-quill/after-exile
@@ -6699,6 +6723,7 @@ tail s82-gap-b141/spinal-embrace-life
 tail s82-gap-b142/orims-thunder-damage
 tail s82-gap-b144/monkey-cage-tokens
 tail s82-gap-b21/anax-kynaios-land-then-draw
+tail s82-gap11-k005-the-no-mana-bard/entered
 tail s82-gap7-f109/inquisitor-captain-shuffle-other
 tail s82-gap7-f109/inquisitor-captain-sought
 tail s82-gap7-f110/phyrexian-harvester-sought
@@ -7456,6 +7481,7 @@ tail then/graphic-violence-artist-chosen
 tail then/grasp-of-fate-exiled-one
 tail then/grave-endeavor-drain
 tail then/grave-sifter-type-chosen
+tail then/greater-morphling-colors
 tail then/grist-the-hunger-tide-mill
 tail then/grist-the-hunger-tide-milled
 tail then/guff-rewrites-history-shuffle-exile
@@ -7680,6 +7706,8 @@ tail then/roiling-waters-draw
 tail then/root-greevil-color-chosen
 tail then/rotisserie-elemental-exile
 tail then/rottenmouth-viper-punisher-sacrificed
+tail then/s11-04-artist-becomes-chosen
+tail then/s11-04-symbol-becomes-chosen
 tail then/s82-afr-b04-interrogate-choose-one
 tail then/s82-bro-b13-choose-one-play
 tail then/s82-bro-b13-exiled-to-hand
@@ -7866,8 +7894,10 @@ tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
 tail then/the-companion-of-the-wilds-royal-role
 tail then/the-curse-of-fenric-mutants
+tail then/the-fact-checker-answered
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
+tail then/the-good-time-sleuth-manifest
 tail then/the-key-to-the-vault-bottom-then-cast
 tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon

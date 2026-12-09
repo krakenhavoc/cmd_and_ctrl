@@ -49,6 +49,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Player resources and designations II (S9-06, #6479)](#player-resources-and-designations-ii-s9-06-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
+  - [Guesses, and choosing their outcome (S11-15, #6479)](#guesses-and-choosing-their-outcome-s11-15-6479)
   - [Zone grants II (S9-16, #6479)](#zone-grants-ii-s9-16-6479)
   - [One-offs: zones, emblems and printed facts (S9-22, #6479)](#one-offs-zones-emblems-and-printed-facts-s9-22-6479)
   - [One-offs: players (S10-20, #6479)](#one-offs-players-s10-20-6479)
@@ -1420,6 +1421,13 @@ from `Game`.
   on a face-up conspiracy: commanders are known to their owner alone until
   first cast (`game/secret_commanders.go`), and the lobby names none but the
   viewer's own.
+- **"As long as you control ~ or it's your commander, ..."** (The Goblin
+  Mastermind, S11-11) is a static declared as usual (a battlefield static, or
+  an `AffectsZones` one for spells and cards) with
+  `StaticAbility.WhileCommander` set: it also functions from every zone off the
+  battlefield while the card is the commander of its "you" (its owner, or a
+  spell's controller), `game/commander_statics.go`. Never combine it with
+  `Zones`.
 
 ### Perpetual grants that work off the battlefield (S8-02, #6479)
 
@@ -1459,10 +1467,21 @@ granting card registers. Where each kind of gained ability works:
   wherever it went (the battlefield, a hand, a library, exile, the stack),
   and no zone walk fires it.
 
-Not modelled yet: a damage replacement on a spell ("If this spell would deal
-noncombat damage …", gathered from the stack), a granted mutate (its target is
-re-read from the printed offers at resolution), and an alternative cost for an
-activated ability ("{0} rather than pay the unearth cost").
+- **A replacement of a spell** ("If this spell would deal noncombat damage …",
+  Conductive Current, S82 GAP11 seam S11-03): a bundle's `Replacements`. The
+  pipeline gathers a spell's perpetual grant bundles from the stack and from
+  the resolving spell (`game/perpetual_spell_replacements.go`), with the spell
+  as the source; a copy of the spell gets none.
+- **Mutate** ("It perpetually gains mutate {4}", Ikori-All-You-Can-Eat):
+  `SelfAlternativeCosts: []game.GrantedAlternativeCost{effects.GrantedMutate("{4}")}`.
+  The offer's key is `game.GrantedMutateKey`; a cast claiming it is a mutating
+  creature spell.
+- **Unearth equal to its mana cost** (Highway Reaver): a `Zone:
+  game.ZoneGraveyard` bundle whose row is `effects.Unearth("")` with
+  `Cost: effects.ItsManaCost()`. `game.HasUnearthForEffect` reads "without
+  unearth", and `Spec.UnearthCostAlternatives` is "you may pay {0} rather than
+  pay the unearth cost of the first unearth ability you activate each turn"
+  (a twin row, as `EquipCostAlternatives`).
 
 ### Facts of a card's oracle text (S8-12, #6479)
 
@@ -1736,6 +1755,34 @@ union of every slug list and the basic land list, each with the vocabulary
 slugs whose lists hold it. Scavenger Hunt's items are `effects.ScavengerItem`
 (any of several all-of slug sets); its ten seconds are S9-09's timed prompt.
 
+### Guesses, and choosing their outcome (S11-15, #6479)
+
+The Fact Checker's "If you would guess a card, instead just choose the
+outcome you want" applies to every guess prompt the engine has (owner
+answer Q32 (a)). It is `Spec.ChoosesGuessOutcome`, read through
+`game.Game.ChoosesGuessOutcomeForEffect` (a permanent that lost its
+abilities does not count). A card that asks a player to GUESS must let it
+apply, in the same file that asks:
+
+- A yes-or-no, number or word guess passes what the guess is about to
+  `effects.GuessShownFor(g, guesser, func() []string { ... })` and sets the
+  result as the prompt's `GuessShown` (`MayChoice`, `ChooseNumber`,
+  `game.WordPrompt`). The facts are built only for a guesser who chooses the
+  outcome.
+- A guess asked inside a secret round (`effects.SecretChoices`) marks its
+  ask with `game.VoteAsk.GuessAbout` (the asks it guesses about) and, when
+  the guess is also about something else, `GuessHint`.
+
+The guesser alone sees it (`guess_shown` on the wire), and what they then
+answer is the outcome they choose. Also note the guess in the turn's
+pile-and-guess tally (`effects.NotePileOrGuess`) and list the card in
+`pgReviewed` (`tests/p/pile_guess_tally_test.go`).
+
+The Fact Checker's own answer is the `card_facts` word vocabulary
+(`game.WordVocabularyCardFacts`): four parts, parsed by
+`game.ParseCardFactsAnswer`, the type line checked against
+`game.TypeLines` (the server's card index).
+
 ### Choose an artist, choose a word (S8-35, #6479)
 
 The owner's answer to Q17 (a) (GAP8 plan): a typeahead over a closed
@@ -1766,9 +1813,19 @@ out. Both ride one prompt, `game.PendingChoiceWord` (`choose_word`,
   card index (`game.OracleRulesText`). In a test, install one with
   `effectstest.InstallRulesTexts` and artists with `effectstest.InstallArtists`.
 
-An artist or a word that an effect *changes* (Brushstroke Paintermage, Greater
-Morphling) is not built: printed facts are stamped once and never changed by
-an effect.
+An artist credit or an expansion symbol that an effect *changes* until end of
+turn (Brushstroke Paintermage, Greater Morphling) is S11-04 (#6479):
+`effects.ArtistBecomesChosenUntilEOT(ctx, id, name)` and
+`effects.SymbolBecomesChosenUntilEOT(ctx, id, name)` ask the artist, or a set
+(the word prompt's `"set"` vocabulary, `effects.ChooseSetThen`, answered as
+`game.SetChoiceLabel` "War of the Spark (WAR)"), and lay it over the
+permanent's printing with `game.SetPrintingOverrideForEffect`
+(`Card.PrintingOverride`, `game/printing_override.go`). `Card.Facts()` returns
+the facts with the change applied, so every reader (`ArtBy`, `PrintedInSet`,
+"protection from <artist>") sees it; the turn-end sweep and any zone change
+drop it. Read `Facts()`, never `Card.Printed`, when a change should count. In a
+test, install sets with a `game.SetSource` as `effectstest.InstallArtists`
+does for artists.
 
 Also not built on this seam: a hidden noted word other players guess letters of
 (Hangman), a guess about a hidden artist credit (Squirrel Farm, Q13), an
@@ -2978,6 +3035,15 @@ layers; a counter change on an exiled card always does. A borrow whose
 recipients are other permanents (Hazel's Brewmaster's Foods, Steward of
 the Harvest's creatures) is `GrantActivatedAbilitiesOf(appliesTo,
 borrow)`, and its not-automated lenders show on each recipient.
+
+A whole text box ("has the text box of each card exiled with this creature
+in addition to its own", Do-It-Yourself Seraph) is not a borrow row: it is
+a layer-6 grant of the card's merged part plus its keywords,
+`game.GiveTextBoxOf` (ADR 0155's 2026-12-09 amendment), wrapped for the
+linked-exile case as `HasTextBoxOfCardsExiledWithThis(label)`. A backup row
+built by `BackupAlso` carries what it shares as `TriggeredAbility.BackupShares`;
+a hand-written backup row sets it too, so `game.BackupSharesOf` can read it
+(Huge Truck).
 
 The last two lender sets (ADR 0155 PR 4, #3202):
 
