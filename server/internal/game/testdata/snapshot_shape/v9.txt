@@ -112013,6 +112013,7 @@ pendingChoices[].triggerExtra.lki.Abilities	array
 pendingChoices[].triggerExtra.lki.AbilitiesRemoved	bool
 pendingChoices[].triggerExtra.lki.Abilities[]	string
 pendingChoices[].triggerExtra.lki.AdditionalBlocks	number:int
+pendingChoices[].triggerExtra.lki.AllCardNames	bool
 pendingChoices[].triggerExtra.lki.AllCreatureTypes	bool
 pendingChoices[].triggerExtra.lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].triggerExtra.lki.AnyNumberOfRoles	bool
@@ -112475,6 +112476,7 @@ pendingChoices[].triggerExtra.source.bestowed	bool
 pendingChoices[].triggerExtra.source.blockingTarget	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.cardCopy	bool
 pendingChoices[].triggerExtra.source.castAs	object
+pendingChoices[].triggerExtra.source.castAs.adventure	bool
 pendingChoices[].triggerExtra.source.castAs.by	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.castAs.declared	bool
 pendingChoices[].triggerExtra.source.castAs.own	object
@@ -112687,11 +112689,22 @@ pendingChoices[].triggerExtra.source.faceDown	bool
 pendingChoices[].triggerExtra.source.faceDownKind	string
 pendingChoices[].triggerExtra.source.faceDownListed	object
 pendingChoices[].triggerExtra.source.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].triggerExtra.source.faceDownListed.notedName	string
 pendingChoices[].triggerExtra.source.faceDownListed.power	number:int
 pendingChoices[].triggerExtra.source.faceDownListed.subtypes	array
 pendingChoices[].triggerExtra.source.faceDownListed.subtypes[]	string
 pendingChoices[].triggerExtra.source.faceDownListed.textKey	string
 pendingChoices[].triggerExtra.source.faceDownListed.toughness	number:int
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes	object
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.colors	array
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.colors[]	string
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.controller	custom(uuid.UUID)
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.creatureTypes	array
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.creatureTypes[]	string
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.power	number:int
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.source	custom(uuid.UUID)
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.sourceName	string
+pendingChoices[].triggerExtra.source.faceDownListed.turnedUpBecomes.toughness	number:int
 pendingChoices[].triggerExtra.source.faceDownListed.types	array
 pendingChoices[].triggerExtra.source.faceDownListed.types[]	string
 pendingChoices[].triggerExtra.source.faceTurnedAt	number:int64
@@ -113279,6 +113292,10 @@ pendingChoices[].triggerExtra.source.printedSelf.TokenKey	string
 pendingChoices[].triggerExtra.source.printedSelf.Toughness	number:int
 pendingChoices[].triggerExtra.source.printedSelf.TypeLine	string
 pendingChoices[].triggerExtra.source.printedSelf.VariableToughness	bool
+pendingChoices[].triggerExtra.source.printingOverride	object
+pendingChoices[].triggerExtra.source.printingOverride.artist	string
+pendingChoices[].triggerExtra.source.printingOverride.set	string
+pendingChoices[].triggerExtra.source.printingOverride.setName	string
 pendingChoices[].triggerExtra.source.printsManaAbility	bool
 pendingChoices[].triggerExtra.source.printsTapAbility	bool
 pendingChoices[].triggerExtra.source.producedMana	array
@@ -113309,6 +113326,7 @@ pendingChoices[].triggerExtra.source.provenance.mana	array
 pendingChoices[].triggerExtra.source.provenance.manaOnPaper	bool
 pendingChoices[].triggerExtra.source.provenance.mana[]	object
 pendingChoices[].triggerExtra.source.provenance.mana[].Color	string
+pendingChoices[].triggerExtra.source.provenance.mana[].LifeLoss	bool
 pendingChoices[].triggerExtra.source.provenance.mana[].Rainbow	bool
 pendingChoices[].triggerExtra.source.provenance.mana[].Restrictions	array
 pendingChoices[].triggerExtra.source.provenance.mana[].Restrictions[]	string
@@ -113346,6 +113364,7 @@ pendingChoices[].triggerExtra.source.regenerationCounterShields	number:int
 pendingChoices[].triggerExtra.source.regenerationDrawers	array
 pendingChoices[].triggerExtra.source.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.regenerationShields	number:int
+pendingChoices[].triggerExtra.source.rememberedChoice	string
 pendingChoices[].triggerExtra.source.renowned	bool
 pendingChoices[].triggerExtra.source.returnedAura	bool
 pendingChoices[].triggerExtra.source.ringBearer	bool
@@ -113576,6 +113595,11 @@ pendingChoices[].triggerExtra.trigger.Event.tap_cost	bool
 pendingChoices[].triggerExtra.trigger.Event.tap_symbol	bool
 pendingChoices[].triggerExtra.trigger.Event.tapped_by	custom(uuid.UUID)
 pendingChoices[].triggerExtra.trigger.Event.target	custom(uuid.UUID)
+pendingChoices[].triggerExtra.trigger.Event.targeter_ability	object
+pendingChoices[].triggerExtra.trigger.Event.targeter_ability.key	string
+pendingChoices[].triggerExtra.trigger.Event.targeter_ability.name	string
+pendingChoices[].triggerExtra.trigger.Event.targeter_ability.ref	string
+pendingChoices[].triggerExtra.trigger.Event.targeter_ability.slot	string
 pendingChoices[].triggerExtra.trigger.Event.targeter_keyword	string
 pendingChoices[].triggerExtra.trigger.Event.targeter_kind	string
 pendingChoices[].triggerExtra.trigger.Event.unpaid	bool
