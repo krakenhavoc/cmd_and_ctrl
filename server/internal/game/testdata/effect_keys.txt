@@ -2405,6 +2405,7 @@ choose choose-cards/the-dragon-kami-reborn-pick
 choose choose-cards/the-eleventh-doctor-exile
 choose choose-cards/the-first-tyrannic-war-put-creature
 choose choose-cards/the-gitrog-ravenous-ride-sacrifice
+choose choose-cards/the-good-time-sleuth-secret
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
 choose choose-cards/the-joiner-of-cats-cat
@@ -5481,8 +5482,10 @@ tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
+tail card-name/fate-reforged-elder-dragon
 tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
+tail card-name/memory-test-name
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
@@ -6338,6 +6341,7 @@ tail manifest-dread/again
 tail manifest-dread/attach-source
 tail manifest-dread/put-counters
 tail manifest-from-hand/prompt-run/kozilek-the-broken-reality-draw
+tail manifest-hand/fate-reforged-draw-seven
 tail many-partings/create-food
 tail mardu-siegebreaker/sacrifice-the-tokens
 tail mari-the-killing-quill/after-exile
@@ -7886,6 +7890,7 @@ tail then/the-companion-of-the-wilds-royal-role
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
+tail then/the-good-time-sleuth-manifest
 tail then/the-key-to-the-vault-bottom-then-cast
 tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon

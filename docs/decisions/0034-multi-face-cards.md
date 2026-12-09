@@ -1140,3 +1140,14 @@ faces show the card's one image.
 **Known limit.** A card imported before this change has the `prototype`
 layout and no faces, so in a game restored from an older snapshot it can
 only be cast normally. A new game imports it with both.
+
+## Amendment 2026-12-09 — a choice the card remembers across its faces (S82 GAP11 seam S11-10, #6479)
+
+The Battle of Dragon Brothers // Fate Reforged: the battle's "When this enters, choose Bolas or Ugin" (a modal trigger,
+one bullet per name) is read by its back face's "I — (Bolas)" and "I — (Ugin)" chapters after the battle was defeated,
+exiled and cast transformed (CR 310.11b), three zone changes later. The memory is `Card.RememberedChoice`, an attribute of
+the card like `CommanderColor`: it survives every zone change and is never copied. It is written from data, not a func:
+a mode clause that declares `ModeSpec.RememberAs` (one name per option) has the chosen name written onto its source card
+as the trigger is queued, which is when the mode is chosen (CR 700.2b), so a countered trigger's choice is still
+remembered and a later choice replaces it. A chapter that reads it is an ordinary `ChapterTrigger` whose trigger
+condition also asks for the name. Snapshot: additive (`rememberedChoice` on a card). No func reachable from `Game`.
