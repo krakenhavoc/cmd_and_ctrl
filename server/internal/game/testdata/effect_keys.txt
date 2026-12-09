@@ -5472,6 +5472,7 @@ tail card-name/day-of-the-moon-goad
 tail card-name/fate-reforged-elder-dragon
 tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
+tail card-name/memory-test-name
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
