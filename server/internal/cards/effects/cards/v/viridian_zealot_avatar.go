@@ -48,7 +48,7 @@ func init() {
 				name := info.Characteristic.Name
 				return effects.SearchLibrary{
 					Player:    item.Controller,
-					Predicate: func(c game.Card) bool { return c.Name == name },
+					Predicate: func(c game.Card) bool { return game.CharacteristicSharesName(info.Characteristic, c) },
 					Dest:      game.ZoneHand,
 					Limit:     1,
 					Reveal:    true,

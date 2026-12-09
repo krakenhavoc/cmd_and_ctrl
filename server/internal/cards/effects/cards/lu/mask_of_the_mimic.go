@@ -37,7 +37,7 @@ func init() {
 				if !ok || c.FaceDown || c.Name == "" {
 					return nil
 				}
-				return effects.OldB751SearchForTheNameOf(ctx, "Mask of the Mimic", c.Name)
+				return effects.OldB751SearchForTheNameOfObject(ctx, "Mask of the Mimic", c)
 			}
 			return nil
 		},

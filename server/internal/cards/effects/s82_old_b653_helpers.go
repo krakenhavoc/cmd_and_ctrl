@@ -23,7 +23,7 @@ func DuringCombatAfterBlockers(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 // on the battlefield has the same name (Winnow).
 func AnotherPermanentSharesName(g *game.Game, target game.Card) bool {
 	for _, c := range g.Battlefield.Cards {
-		if c.InstanceID != target.InstanceID && c.Name == target.Name {
+		if c.InstanceID != target.InstanceID && game.NamesShared(c, target) {
 			return true
 		}
 	}

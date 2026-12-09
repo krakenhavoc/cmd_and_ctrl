@@ -42,5 +42,5 @@ var rufusNoDarkstar = CondBoard{
 
 // youControlNoCreatureNamed is "you don't control a creature named N".
 func YouControlNoCreatureNamed(g *game.Game, you uuid.UUID, name string) bool {
-	return CountControlled(g, you, func(c game.Card) bool { return c.IsCreature() && c.Name == name }) == 0
+	return CountControlled(g, you, func(c game.Card) bool { return c.IsCreature() && game.PermanentHasName(c, name) }) == 0
 }

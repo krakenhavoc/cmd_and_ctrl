@@ -510,6 +510,19 @@ func BuildDef(spec Spec) *game.CardDef {
 	if asEntersOthers := spec.AsEntersOthers; asEntersOthers != nil {
 		d.AsEntersOthers = liveCardHook(asEntersOthers)
 	}
+	if asAnother := spec.AsAnotherEnters; asAnother != nil {
+		d.AsAnotherEnters = func(g *game.Game, sourceID, enteringID uuid.UUID) error {
+			src, ok := g.LookupCardForEffect(sourceID)
+			if !ok {
+				return nil
+			}
+			in, ok := g.LookupCardForEffect(enteringID)
+			if !ok {
+				return nil
+			}
+			return asAnother(&src, &in, NewContext(g, nil))
+		}
+	}
 	if asTransforms := spec.AsTransformsInto; asTransforms != nil {
 		d.AsTransformsInto = liveCardHook(asTransforms)
 	}

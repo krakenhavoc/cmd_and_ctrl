@@ -203,7 +203,7 @@ func OldB887NotTargetedByAnotherGoblinArtisans() CardPredicate {
 				continue
 			}
 			src, ok := g.LookupCardForEffect(other.SourceCardID)
-			if !ok || src.Name != "Goblin Artisans" {
+			if !ok || !game.PermanentHasName(src, "Goblin Artisans") {
 				continue
 			}
 			for _, t := range other.Targets {

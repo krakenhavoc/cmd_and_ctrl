@@ -25,6 +25,6 @@ func OldB813DoesntUntapWhenThisAttacks(name string) game.TriggeredAbility {
 // OldB813TokenNamedWood matches a token named Wood (Jungle Patrol's cost).
 func OldB813TokenNamedWood() CardPredicate {
 	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-		return IsToken(c) && c.Name == "Wood"
+		return IsToken(c) && game.PermanentHasName(c, "Wood")
 	}
 }

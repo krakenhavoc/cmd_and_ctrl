@@ -783,10 +783,10 @@ func discardNamesSharedWithSets(cards []Card) bool {
 		}
 		return true
 	}
-	for _, n := range discardNameKeys(spelled[0]) {
-		ok := true
+	for _, n := range NamesOf(spelled[0]) {
+		ok := strings.TrimSpace(n) != ""
 		for _, c := range spelled[1:] {
-			if !slices.Contains(discardNameKeys(c), n) {
+			if !ok || !slices.Contains(discardNameKeys(c), strings.ToLower(strings.TrimSpace(n))) {
 				ok = false
 				break
 			}

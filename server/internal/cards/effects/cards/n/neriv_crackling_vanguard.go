@@ -40,17 +40,18 @@ func init() {
 				Template: effects.RedGoblinToken(), N: 2,
 			})),
 			effects.WheneverThisAttacks("Neriv, Crackling Vanguard — exile cards equal to the number of differently named tokens you control", func(g *game.Game, item *game.StackItem) error {
-				names := map[string]bool{}
+				var tokens []game.Card
 				for _, c := range g.BattlefieldCardsForEffect() {
 					if c.Controller == item.Controller && effects.IsToken(c) {
-						names[c.Name] = true
+						tokens = append(tokens, c)
 					}
 				}
-				if len(names) == 0 {
+				n := game.DifferentNameCount(tokens)
+				if n == 0 {
 					return nil
 				}
 				return effects.ExileTopWithPermission{
-					From: item.Controller, GrantTo: item.Controller, N: len(names),
+					From: item.Controller, GrantTo: item.Controller, N: n,
 					WhileExiled: true,
 					Condition:   effects.AttackedCondition(game.CondAttackedWithCommander),
 				}.Apply(effects.NewContext(g, item))

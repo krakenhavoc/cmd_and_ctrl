@@ -237,18 +237,6 @@ func (s TargetSource) PowerToughness() (power, toughness int, ok bool) {
 	return 0, 0, false
 }
 
-// name is the source's name: the live object's, or the last-known
-// snapshot's (CR 608.2h). ok is false when the walk has neither.
-func (s TargetSource) name() (string, bool) {
-	switch {
-	case s.Object != nil:
-		return s.Object.Name, true
-	case s.Snapshot != nil:
-		return s.Snapshot.Name, true
-	}
-	return "", false
-}
-
 // sharesNameWith reports whether the source has the same name as c (CR
 // 201.2a, S11-14: a name set on either side counts): the live object's
 // names, or the snapshot's.

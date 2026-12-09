@@ -54,6 +54,11 @@ type CardDef struct {
 	// arriving in the same entry marked (ArrivingForEffect). #3862,
 	// as_enters_others.go. Nil for nearly every card.
 	AsEntersOthers func(g *Game, cardID uuid.UUID) error
+	// AsAnotherEnters runs the card's "As a <kind> enters" clause on
+	// ANOTHER permanent's entry (Naming Screen's "As a creature token you
+	// control enters, name it", S11-14; as_another_enters.go): sourceID is
+	// the permanent with the clause, enteringID the one entering.
+	AsAnotherEnters func(g *Game, sourceID, enteringID uuid.UUID) error
 	// AsTransformsInto runs the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), registered on the face being turned TO. The transform

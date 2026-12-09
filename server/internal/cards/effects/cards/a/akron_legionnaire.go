@@ -26,7 +26,7 @@ func init() {
 			Layer: game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return source != nil && target.IsCreature() && target.Controller == source.Controller &&
-					target.Name != "Akron Legionnaire" && !target.IsArtifact()
+					!game.PermanentHasName(*target, "Akron Legionnaire") && !target.IsArtifact()
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Restrictions |= game.CantAttack

@@ -1164,6 +1164,18 @@ const (
 	// Added in S46 (#757).
 	EventCaseSolved EventKind = "case_solved"
 
+	// EventFullyStationed — a Spacecraft's charge counters reached its
+	// highest station number (S82 GAP11 seam S11-14; Pirk, Heroic
+	// Captain's "Whenever you fully station a Spacecraft": "A Spacecraft
+	// is fully stationed when you unlock its highest station number", CR
+	// 721.2). Target / CardID = the Spacecraft, Actor = the player who
+	// put the counters that reached it (EventCounterPlaced's Actor),
+	// Source = the card whose effect put them, Amount = the station
+	// number. Emitted once per crossing, right after that placement's
+	// EventCounterPlaced: a Spacecraft that loses counters and reaches
+	// the number again is fully stationed again (station.go).
+	EventFullyStationed EventKind = "fully_stationed"
+
 	// EventDoorUnlocked — a Room was given one of its unlocked
 	// designations (CR 709.5c, ADR 0103). Source / CardID / Target =
 	// the Room, Actor = the player who unlocked it (the special

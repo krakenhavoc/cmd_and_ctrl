@@ -26,7 +26,7 @@ func init() {
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.Name == "Xenagos Ascended" {
+				if game.PermanentHasName(c, "Xenagos Ascended") {
 					ids = append(ids, c.InstanceID)
 				}
 			}

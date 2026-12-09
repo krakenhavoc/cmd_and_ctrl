@@ -200,6 +200,9 @@ var silentEventKinds = map[string]string{
 	"EventUnattach":        silentBoardStateIsVisible,
 	"EventCopyApplied":     silentBoardStateIsVisible,
 	"EventCaseSolved":      silentBoardStateIsVisible,
+	// S11-14: the charge counters that reached the number are their own
+	// LogCounters line.
+	"EventFullyStationed": silentBoardStateIsVisible,
 	"EventHarnessed":       silentBoardStateIsVisible,
 	"EventBecameMonstrous": silentBoardStateIsVisible,
 	"EventBecameSaddled":   silentBoardStateIsVisible,

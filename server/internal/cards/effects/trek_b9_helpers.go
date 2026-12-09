@@ -19,13 +19,13 @@ func TrekB9DifferentlyNamedPermanentsYouControl(match CardPredicate) func(q game
 		if q.Game == nil || q.Game.Battlefield == nil {
 			return 0
 		}
-		names := map[string]bool{}
+		var matched []game.Card
 		for _, c := range q.Game.Battlefield.Cards {
 			if c.Controller == q.Controller && match(q.Game, q.Controller, c) {
-				names[c.Name] = true
+				matched = append(matched, c)
 			}
 		}
-		return len(names)
+		return game.DifferentNameCount(matched)
 	}
 }
 

@@ -68,10 +68,21 @@ func theUrzaFinderNames(g *game.Game, source *game.Card) int {
 	}
 	seen := map[string]bool{}
 	for _, c := range g.Battlefield.Cards {
-		if c.Controller != source.Controller || c.FaceDown || !strings.Contains(strings.ToLower(c.Name), "urza") {
+		if c.Controller != source.Controller || c.FaceDown {
 			continue
 		}
-		seen[c.Name] = true
+		// S11-14: a permanent with all card names has every card name
+		// with "Urza" in it (CR 201.2a), read from the card database.
+		if game.HasAllCardNames(c) {
+			for _, n := range game.CatalogCardNamesForEffect(game.CatalogCardFilter{NameContains: "Urza"}) {
+				seen[strings.ToLower(n)] = true
+			}
+		}
+		for _, n := range game.ObjectNames(c) {
+			if strings.Contains(strings.ToLower(n), "urza") {
+				seen[strings.ToLower(n)] = true
+			}
+		}
 	}
 	return len(seen)
 }

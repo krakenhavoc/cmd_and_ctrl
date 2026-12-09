@@ -92,7 +92,7 @@ func weddingRingHolderOnTheirTurn(g *game.Game, source *game.Card, player uuid.U
 		return false
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == player && c.IsArtifact() && c.Effective().Name == "Wedding Ring" {
+		if c.Controller == player && c.IsArtifact() && game.PermanentHasName(c, "Wedding Ring") {
 			return true
 		}
 	}

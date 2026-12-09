@@ -25,7 +25,7 @@ func init() {
 			effects.WhenThisEnters("Cleric of the Forward Order — you gain 2 life for each creature you control named Cleric of the Forward Order",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool {
-						return c.IsCreature() && c.Name == "Cleric of the Forward Order"
+						return c.IsCreature() && game.PermanentHasName(c, "Cleric of the Forward Order")
 					})
 					if n <= 0 {
 						return nil

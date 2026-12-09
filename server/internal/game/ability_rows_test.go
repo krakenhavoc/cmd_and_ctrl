@@ -26,6 +26,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"AsEnters":                   "the CR 614.12 choice as it enters; its answer is on the wire as chosen_color and the rest",
 	"AsTransformsInto":           "a transform's as-it-transforms clause, run once",
 	"AsEntersOthers":             "an as-it-enters clause over other objects, run once as the entry happens (#3862)",
+	"AsAnotherEnters":            "an as-it-enters clause over another permanent's entry, run once as that entry happens (S11-14)",
 	"AsAttached":                 "an attachment's as-it-becomes-attached choice, run once per attach (#2709)",
 	"StartingLoyalty":            "a characteristic (loyalty), shown as the loyalty pip",
 	"BattleDefense":              "a characteristic (defense), shown on the card",

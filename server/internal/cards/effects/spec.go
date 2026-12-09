@@ -84,6 +84,18 @@ type Spec struct {
 	// stack, Item is nil). Nil for nearly every card.
 	AsEntersOthers func(card *game.Card, ctx *Context) error
 
+	// AsAnotherEnters is an "As a <kind> enters" clause of this permanent
+	// that applies to ANOTHER permanent's entry (Naming Screen's "As a
+	// creature token you control enters, name it using up to four
+	// letters", S11-14): `source` is this permanent, `entering` the one
+	// entering, which is already on the battlefield. The clause decides
+	// whether the entering permanent is of its kind. Run for every entry
+	// while this permanent is on the battlefield (CR 614.12: it already
+	// exists), as AsEnters runs, so a choice it asks is queued. Same
+	// contract as AsEnters otherwise (Item is nil). Nil for nearly every
+	// card.
+	AsAnotherEnters func(source, entering *game.Card, ctx *Context) error
+
 	// AsTransformsInto is the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), declared on the Spec of the face being turned TO — a back

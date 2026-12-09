@@ -12,13 +12,13 @@ import (
 // socB23DifferentlyNamedLands is "the number of differently named lands you
 // control": each land counted once, however many share its English name.
 func SocB23DifferentlyNamedLands(ctx *Context) int {
-	names := map[string]bool{}
+	var lands []game.Card
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 		if c.Controller == ctx.Controller() && c.IsLand() {
-			names[c.Name] = true
+			lands = append(lands, c)
 		}
 	}
-	return len(names)
+	return game.DifferentNameCount(lands)
 }
 
 // socB23MayTapOrUntap is "you may tap or untap target creature" as the

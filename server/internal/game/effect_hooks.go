@@ -1206,6 +1206,10 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string) {
 	// the card's type, so it runs before the oracle-ID / nil-hook
 	// guards and applies to battles the catalog has never heard of.
 	g.stampBattleEntryLocked(cardID, oracleID)
+	// S11-14: another permanent's "As a <kind> enters" clause, for every
+	// entering permanent, tokens with no catalog entry of their own
+	// included (as_another_enters.go).
+	g.runAsAnotherEntersLocked(cardID)
 	if ETBEffectHook == nil || oracleID == "" {
 		return
 	}

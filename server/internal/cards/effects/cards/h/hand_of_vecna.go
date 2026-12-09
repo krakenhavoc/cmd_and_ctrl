@@ -72,7 +72,7 @@ func handOfVecnaPump(g *game.Game, item *game.StackItem) error {
 		add(host, " (equipped creature)")
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.IsCreature() && c.Effective().Name == "Vecna" {
+		if c.Controller == item.Controller && c.IsCreature() && game.PermanentHasName(c, "Vecna") {
 			add(c, "")
 		}
 	}

@@ -35,7 +35,7 @@ func init() {
 func biovisionaryFour(g *game.Game, you uuid.UUID) bool {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == you && c.IsCreature() && c.Name == "Biovisionary" {
+		if c.Controller == you && c.IsCreature() && game.PermanentHasName(c, "Biovisionary") {
 			n++
 		}
 	}

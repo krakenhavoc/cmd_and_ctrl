@@ -1,8 +1,6 @@
 package cardsv
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -42,7 +40,7 @@ func init() {
 }
 
 func voloNamedJournal(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-	return strings.EqualFold(strings.TrimSpace(c.Effective().Name), "Volo's Journal")
+	return game.PermanentHasName(c, "Volo's Journal")
 }
 
 func voloDrawPerNotedType(g *game.Game, item *game.StackItem) error {
