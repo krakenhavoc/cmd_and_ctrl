@@ -7680,6 +7680,8 @@ tail then/roiling-waters-draw
 tail then/root-greevil-color-chosen
 tail then/rotisserie-elemental-exile
 tail then/rottenmouth-viper-punisher-sacrificed
+tail then/s11-04-artist-becomes-chosen
+tail then/s11-04-symbol-becomes-chosen
 tail then/s82-afr-b04-interrogate-choose-one
 tail then/s82-bro-b13-choose-one-play
 tail then/s82-bro-b13-exiled-to-hand
