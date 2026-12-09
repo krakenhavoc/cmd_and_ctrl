@@ -29,7 +29,10 @@ package game
 // permanent's are, so a CR 616 prompt that pauses on them names the same
 // spell after a restore.
 //
-// A copy of the spell is left out: a perpetual change is not a copiable value
+// Only an instant or sorcery spell contributes (CR 113.6: a permanent
+// spell's abilities function on the battlefield, and its gained entry clauses
+// are gathered as it enters, perpetual_entry.go). A copy of the spell is left
+// out: a perpetual change is not a copiable value
 // (perpetual.go, CR 707.2), so a copy of a spell that gained the replacement
 // does not deal the extra damage.
 
@@ -59,6 +62,13 @@ func (g *Game) perpetualSpellReplacementSourcesLocked() ([]Card, []string) {
 	var keys []string
 	add := func(c Card, item *StackItem) {
 		if item == nil || item.Kind != StackItemSpell || item.IsCopy {
+			return
+		}
+		// CR 113.6: only an instant or sorcery spell's abilities function
+		// on the stack; a permanent spell's gained replacements are its
+		// permanent's, and its entry clauses are gathered as it enters
+		// (perpetual_entry.go).
+		if !c.IsInstant() && !c.IsSorcery() {
 			return
 		}
 		key := perpetualSpellGrantKey(&c)

@@ -148,3 +148,24 @@ func TestPerpetualSpellReplacementIsGatheredForTheResolvingCardStillOnTheStack(t
 		t.Fatalf("the resolving spell still on the stack contributed %d replacements, want 1", len(got))
 	}
 }
+
+// A permanent spell's gained replacement is not gathered from the stack
+// (CR 113.6): its entry clauses are gathered as it enters.
+func TestPerpetualSpellReplacementIsNotGatheredFromAPermanentSpell(t *testing.T) {
+	withSpellPlusCatalog(t)
+	g := newActiveGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	// A permanent spell's gained replacement is not gathered from the stack.
+	creature := spellInHand(t, g, me, "Granted Bear", "Creature — Bear", "{1}{G}")
+	g.WithWriteLock(func() {
+		if err := g.PerpetuallyModifyForEffect(creature, "test", GrantAbilitiesMod(spellPlusBundle)); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if err := g.CastSpell(me.ID, creature, CastSpellParams{}); err != nil {
+		t.Fatalf("CastSpell creature: %v", err)
+	}
+	if got := spellPlusMatches(g, creature, opp.ID); len(got) != 0 {
+		t.Errorf("a creature spell contributed %d replacements from the stack", len(got))
+	}
+}
