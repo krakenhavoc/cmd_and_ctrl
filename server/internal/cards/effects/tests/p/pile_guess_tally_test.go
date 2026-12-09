@@ -209,6 +209,8 @@ var pgReviewed = map[string]string{
 	"3ee92331-5c48-4941-997b-11229298fca7": "The Good Time Sleuth — notes its face-down pile",
 	// S82 S11-15 (#6479, Q32 (a)).
 	"2a5d55a4-94fa-4e50-be86-b44b7e4e1d53": "The Fact Checker — notes the opponent's card-facts answer; its guess replacement is read by every guess prompt (effects.GuessShownFor, VoteAsk.GuessAbout)",
+	// S82 GAP11 k015 (#6479).
+	"8673cc01-7d5d-41ee-aede-f21efc74216c": "Squirrel Farm — notes the opponent's guess of the artist",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

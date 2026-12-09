@@ -2341,6 +2341,7 @@ choose choose-cards/spirit-of-resilience-copy
 choose choose-cards/split-the-party-return
 choose choose-cards/spm-black-cat-exile
 choose choose-cards/spry-and-mighty-two
+choose choose-cards/squirrel-farm-reveal
 choose choose-cards/srams-expertise-cast
 choose choose-cards/ss-botany-bay-you-exile
 choose choose-cards/starlight-spectacular-pick
@@ -7864,6 +7865,7 @@ tail then/spiteful-repossession-step
 tail then/split-the-spoils-exiled
 tail then/spring-cleaning-clashed
 tail then/springjack-knight-clashed
+tail then/squirrel-farm-guessed
 tail then/stain-the-mind-named
 tail then/stand-or-fall-chosen-pile
 tail then/standstill-opponents-draw-three

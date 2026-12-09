@@ -2823,6 +2823,12 @@ type pendingChoiceSnapshot struct {
 	// S82 S11-15: what a guess prompt shows a chooser who chooses the
 	// outcome (The Fact Checker). Additive within the version.
 	GuessShown string `json:"guessShown,omitempty"`
+	// S82 gap11 k015 (Squirrel Farm): the card an artist prompt reveals
+	// with its credit covered. Additive within the version: a file without
+	// it restores a prompt that covers nothing, which is every prompt
+	// before it. A pointer, so every other prompt writes nothing (the
+	// #1492 omitzero rule).
+	WordCovered *uuid.UUID `json:"wordCovered,omitempty"`
 }
 
 type promiseSnapshot struct {
@@ -4315,6 +4321,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
 		GuessShown:            c.GuessShown,
+		WordCovered:           uuidPtrOrNil(c.WordCovered),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -5619,6 +5626,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
 		GuessShown:            c.GuessShown,
+		WordCovered:           uuidOrNil(c.WordCovered),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
