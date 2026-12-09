@@ -144,6 +144,10 @@ type answerWindow struct {
 	// combat_grant move carries no verdict (the owner's decision of
 	// 2026-10-31, #4734) instead of false.
 	ownBeginCombat bool
+	// ownTopTrigger is the top item of the stack when it is a triggered
+	// ability the seat controls (#6523), else uuid.Nil: the item a move
+	// that targets it answers (ownTriggerVerdict).
+	ownTopTrigger uuid.UUID
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -165,7 +169,53 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.matched |= game.AnswerRestrict
 	}
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
+	w.ownTopTrigger = ownTopTrigger(g, seat)
 	return w
+}
+
+// ownTopTrigger is the ID of the stack's top item when it is a triggered
+// ability `seat` controls (#6523), else uuid.Nil. The top is the item
+// with the highest insertion Seq (CR 405.2, the order the view projects
+// in). Two items sharing the top Seq (a legacy zero-Seq snapshot) name
+// no top, and the window is judged as it was before #6523.
+func ownTopTrigger(g *game.Game, seat uuid.UUID) uuid.UUID {
+	var top *game.StackItem
+	tied := false
+	for _, item := range g.StackMeta {
+		if item == nil {
+			continue
+		}
+		switch {
+		case top == nil || item.Seq > top.Seq:
+			top, tied = item, false
+		case item.Seq == top.Seq:
+			tied = true
+		}
+	}
+	if top == nil || tied || top.Kind != game.StackItemTriggered || top.Controller != seat {
+		return uuid.Nil
+	}
+	return top.ID
+}
+
+// ownTriggerVerdict is #6523's match, laid over a move's verdict: a cast
+// or activation one of whose targets is the seat's own triggered ability
+// on top of the stack (Strionic Resonator or Lithoform Engine copying it,
+// a Stifle of your own) answers that trigger now, whatever its declared
+// answers. Nobody chose to put a trigger on the stack, so unlike the
+// seat's own spell it is a window the seat may want: the client's
+// own-stack auto-pass holds for it. Any other move keeps `v`.
+func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, v *bool) *bool {
+	if w.ownTopTrigger == uuid.Nil {
+		return v
+	}
+	for _, r := range targets {
+		if r.Kind == game.TargetCard && r.ID == w.ownTopTrigger {
+			yes := true
+			return &yes
+		}
+	}
+	return v
 }
 
 // stackEntry is one item on the stack: its metadata, the spell card

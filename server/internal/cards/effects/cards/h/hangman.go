@@ -73,7 +73,15 @@ func init() {
 					Reason:     "Hangman — guess the noted word or an unguessed letter in it",
 					Vocabulary: game.WordVocabularyLetters, MinLetters: 1, MaxLetters: 8,
 					Exclude: hangmanGuessedLetters(g.NotesForEffect(hangman)),
-					Then:    ctx.Tail(hangmanGuessed),
+					// S11-15: a guesser who chooses the outcome (The Fact
+					// Checker) is shown the noted word.
+					GuessShown: effects.GuessShownFor(g, who, func() []string {
+						if word, _ := g.SecretChoiceOf(hangman); word != "" {
+							return []string{"the noted word is " + strings.ToUpper(word)}
+						}
+						return []string{"no word is noted, so every guess is wrong"}
+					}),
+					Then: ctx.Tail(hangmanGuessed),
 				})
 				return nil
 			},

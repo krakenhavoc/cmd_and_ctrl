@@ -89,10 +89,15 @@ func dualNatureExileSameName(g *game.Game, item *game.StackItem) error {
 	if name == "" {
 		return nil
 	}
+	sameName := func(c game.Card) bool { return game.PermanentHasName(c, name) }
+	if info, ok := g.PermanentForEffect(item.Trigger.Object.Ref()); ok && info.Left {
+		// CR 201.2a: the departed creature's name sets, from its last-known information.
+		sameName = func(c game.Card) bool { return game.CharacteristicSharesName(info.Characteristic, c) }
+	}
 	ctx := effects.NewContext(g, item).AsGroupMember()
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.IsToken() && c.Name == name {
+		if c.IsToken() && sameName(c) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

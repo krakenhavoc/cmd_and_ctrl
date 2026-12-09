@@ -613,12 +613,21 @@ type PermissionFilter struct {
 	// Friend to Maybe Too Many's "Familiar spells you cast have flash"
 	// (S82 #5465).
 	FamiliarOnly bool `json:"familiarOnly,omitempty"`
+
+	// ReminderTextOnly narrows the filter to cards that have reminder text
+	// (Card.PrintedHasReminderText): The Gaming Explainer's "Cast any
+	// number of spells from among them with reminder text" (S82 seam
+	// S11-08). Additive.
+	ReminderTextOnly bool `json:"reminderTextOnly,omitempty"`
 }
 
 // Matches reports whether a card in the zone qualifies under this
 // filter. The zero filter matches everything.
 func (f PermissionFilter) Matches(c Card) bool {
 	if f.SideboardCardsOnly && !c.IsSideboard {
+		return false
+	}
+	if f.ReminderTextOnly && !c.PrintedHasReminderText() {
 		return false
 	}
 	if f.LandsOnly && !c.IsLand() {
@@ -1250,6 +1259,16 @@ type CastPermission struct {
 	// Additive.
 	AnyColorFromSnow bool `json:"anyColorFromSnow,omitempty"`
 
+	// SpendOnlySources is "Only mana produced by <sources> may be spent to
+	// cast spells this way" (Yawgmoth's Day Planner's abilities that
+	// caused you to lose life, ManaSourceLifeLoss; S82 seam S11-08): a
+	// cast through this permission may be paid only with mana whose source
+	// kinds include one of these. The pricer stamps it on the cost
+	// (ParsedCost.SourceOnly, cost_source_only.go), so the pool, the
+	// auto-tapper, the probe and the preview hold the payment to it.
+	// Additive.
+	SpendOnlySources ManaSourceKinds `json:"spendOnlySources,omitempty"`
+
 	// --- the window ------------------------------------------------
 
 	// Duration is when the permission ENDS (CR 611.2), in the one
@@ -1700,6 +1719,28 @@ type CastPermission struct {
 	// not apply to it. Zero leaves X to the caster (or to 107.3b's lock).
 	// Additive within a snapshot version.
 	XIs int `json:"xIs,omitempty"`
+
+	// ExtraModes is "If you cast a modal spell this way, you may choose an
+	// additional mode" (Your Wish Is My Command, a Mystery Booster 2
+	// playtest card; S82 #5465): a spell cast through this permission may
+	// choose up to this many more modes than its count allows, never more
+	// than it has bullets unless they may repeat (CR 700.2d). Read through
+	// ModeCountQuery.ExtraModes by the cast path and the view alike. Zero
+	// for every other permission.
+	ExtraModes int `json:"extraModes,omitempty"`
+
+	// FixedTargets is "cast it ... targeting that Sol Ring" (Ring Out, S82
+	// GAP10 seam S10-16, #6479): the effect, not the caster, chooses the
+	// spell's targets (CR 601.2c is followed with the choice already made),
+	// one object per target clause in clause order. A cast this permission
+	// is the reason for announces exactly these targets: an empty
+	// announcement is given them, any other is refused, and while the
+	// permission names the card its legal targets as a spell being cast are
+	// these objects only (pinnedCastTargetsLocked), so the view, the
+	// enumerator and the cast cannot disagree. A target that is no longer
+	// legal leaves the cast with none, so it cannot be made. Nil leaves the
+	// targets to the caster. Additive within a snapshot version.
+	FixedTargets []uuid.UUID `json:"fixedTargets,omitempty"`
 
 	// --- provenance ------------------------------------------------
 
@@ -3059,6 +3100,14 @@ func (g *Game) permissionReachesPileLocked(holder uuid.UUID, perm *CastPermissio
 		owner := g.playerByIDLocked(perm.PileOwnerFor(holder))
 		return owner != nil && owner.Hand != nil && owner.Hand.Contains(card.InstanceID)
 	}
+	// S11-09: a standing right over the outside container (Wish, The
+	// Holodeck) is over the holder's OWN cards outside the game (CR
+	// 400.11a puts each card there with its owner); another player's
+	// sideboard is reached only by a stored permission naming a card in it
+	// (Command the Chaff, cast_outside_foreign.go).
+	if zone == ZoneOutside {
+		return card.Owner == holder
+	}
 	if zone != ZoneGraveyard && zone != ZoneLibrary {
 		return true
 	}
@@ -4077,4 +4126,13 @@ func (c Card) auraEnchantsCreature() bool {
 	}
 	spec := CatalogTargetSpec(key)
 	return spec != nil && spec.Mode == "creature" && spec.Label == "enchant creature"
+}
+
+// ExtraModesOrZero is p.ExtraModes, nil-safe: the cast path's grant is
+// nil for a card cast with no permission.
+func (p *CastPermission) ExtraModesOrZero() int {
+	if p == nil {
+		return 0
+	}
+	return p.ExtraModes
 }

@@ -158,6 +158,8 @@ func (g *Game) clearLastKnownStackLocked() {
 		}
 	}
 	g.lastKnownStack = kept
+	// S82 gap11 k016: the turn's ability records go with it.
+	g.lastKnownAbilities = nil
 }
 
 // cloneLastKnownStack copies the record for Clone. The values are never

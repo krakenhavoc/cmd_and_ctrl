@@ -132,6 +132,10 @@ type DiceRoll struct {
 	// coin's face, and the flip goes on in place of a tail. Set by the
 	// coin door, never by a card.
 	ResumeCoin *coinFlipPause
+	// Cause is what made the player roll (roll_cause.go, S82 gap11 k016):
+	// stamped as the roll enters the door, carried on each EventRollDie
+	// as Event.RollCause. Nil when nothing caused it.
+	Cause *RollCause
 }
 
 // diceShield is one applied "then you choose one of those rolls to
@@ -190,6 +194,9 @@ func (p *diceRollPause) flipped(i int) bool { return i < len(p.Flipped) && p.Fli
 func (g *Game) RollDiceThenForEffect(r DiceRoll) error {
 	if r.Sides <= 0 || r.N <= 0 || r.IgnoreLowest < 0 || r.IgnoreLowest >= r.N {
 		return ErrInvalidParam
+	}
+	if r.Cause == nil {
+		r.Cause = g.rollCauseLocked(r)
 	}
 	ev := &ReplacementEvent{
 		Kind: RepEventRollDice, Actor: r.Player, Source: r.Source,
@@ -444,7 +451,7 @@ func (g *Game) finishDiceRollFlippedLocked(r DiceRoll, rolls, adjust []int, flip
 		if i < len(keptAdjust) {
 			mod += keptAdjust[i]
 		}
-		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: mod, Sides: r.Sides, BatchSeq: batch}
+		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: mod, Sides: r.Sides, BatchSeq: batch, RollCause: copyRollCause(r.Cause)}
 		if r.Planar {
 			// CR 901.9d: the planar die has no numerical result.
 			ev.Amount, ev.Modifier, ev.PlanarFace = 0, 0, g.planarFaceShownLocked(result)
@@ -696,9 +703,11 @@ func rollToVisitSettled(g *Game, o TailOutcome) error {
 			visited = append(visited, c.InstanceID)
 		}
 	}
-	g.EmitEvent(Event{Kind: EventRollToVisit, Actor: player, Source: source, Amount: result})
+	// S82 gap11 k016: both name the roll they came from (Event.RollSeq).
+	rollSeq := g.lastRollSeqLocked(player)
+	g.EmitEvent(Event{Kind: EventRollToVisit, Actor: player, Source: source, Amount: result, RollSeq: rollSeq})
 	for _, id := range visited {
-		g.EmitEvent(Event{Kind: EventVisitAttraction, Actor: player, CardID: id, Source: source, Amount: result})
+		g.EmitEvent(Event{Kind: EventVisitAttraction, Actor: player, CardID: id, Source: source, Amount: result, RollSeq: rollSeq})
 	}
 	return nil
 }
@@ -732,6 +741,8 @@ type diceRollPauseSnapshot struct {
 	Flipped    []bool         `json:"flipped,omitempty"`
 	PokeyAsked bool           `json:"pokeyAsked,omitempty"`
 	Coin       *coinFlipPause `json:"coin,omitempty"`
+	// S82 gap11 k016 (additive): what made the player roll.
+	Cause *RollCause `json:"cause,omitempty"`
 }
 
 func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
@@ -745,6 +756,7 @@ func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
 		Summed:  p.Roll.Summed, Pairs: append([]bool(nil), p.Pairs...), Exchanged: append([]uuid.UUID(nil), p.Exchanged...),
 		ResumeCoin: copyCoinFlipPause(p.Roll.ResumeCoin), Flipped: append([]bool(nil), p.Flipped...),
 		PokeyAsked: p.PokeyAsked, Coin: copyCoinFlipPause(p.Coin),
+		Cause: copyRollCause(p.Roll.Cause),
 	}
 }
 
@@ -763,6 +775,7 @@ func restoreDiceRollPause(s *diceRollPauseSnapshot) *diceRollPause {
 			Player: s.Player, Source: uuidOrNil(s.Source), Sides: s.Sides, N: s.N,
 			IgnoreLowest: s.IgnoreLowest, Then: restoreKeyedTail(s.Then), Planar: s.Planar, Modifier: s.Modifier,
 			Summed: s.Summed, ResumeCoin: copyCoinFlipPause(s.ResumeCoin),
+			Cause: copyRollCause(s.Cause),
 		},
 		Rolls: append([]int(nil), s.Rolls...), Pending: append([]diceShield(nil), s.Pending...),
 		Ordered: append([]diceShield(nil), s.Ordered...),

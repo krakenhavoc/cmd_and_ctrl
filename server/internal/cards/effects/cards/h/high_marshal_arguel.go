@@ -54,8 +54,8 @@ func arguelControlsBoth(ctx *effects.Context) bool {
 		if c.Controller != ctx.Controller() {
 			continue
 		}
-		fast = fast || (c.Name == "Arguel's Blood Fast" && c.HasCardType("enchantment"))
-		temple = temple || (c.Name == "Temple of Aclazotz" && c.HasCardType("land"))
+		fast = fast || (game.PermanentHasName(c, "Arguel's Blood Fast") && c.HasCardType("enchantment"))
+		temple = temple || (game.PermanentHasName(c, "Temple of Aclazotz") && c.HasCardType("land"))
 	}
 	return fast && temple
 }

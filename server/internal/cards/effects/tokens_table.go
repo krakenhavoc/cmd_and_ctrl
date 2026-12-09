@@ -1001,4 +1001,11 @@ var TokenTable = map[string]game.Card{
 	// Fblthp Toy artifact creature token" (no colour given: colourless).
 	"1/1 colorless Toy artifact creature named Fblthp": {Name: "Fblthp", TypeLine: "Token Artifact Creature — Toy", Power: 1, Toughness: 1},
 	"1/1 colorless Fblthp Toy artifact creature":       {Name: "Fblthp Toy", TypeLine: "Token Artifact Creature — Fblthp Toy", Power: 1, Toughness: 1},
+	// S10-15 (#6479): Boulder Jockey's "a 3/3 colorless Construct artifact
+	// creature token named Boulder", defined by its text (SelfDefinedTokens).
+	"3/3 colorless Construct artifact creature named Boulder": {Name: "Boulder", TypeLine: "Token Artifact Creature — Construct", Power: 3, Toughness: 3},
+	// S11-05 (#6479, Q18 (a)): The Fish Brewer's "a 1/1 Fish creature token
+	// that's all colors", defined by its text (SelfDefinedTokens). The printed
+	// Fish tokens are blue.
+	"1/1 white and blue and black and red and green Fish": {Name: "Fish", TypeLine: "Token Creature — Fish", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
 }

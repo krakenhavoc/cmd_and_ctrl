@@ -74,7 +74,7 @@ func NonlandFaceNamed(c game.Card, named string) bool {
 	if c.FaceDown {
 		return false
 	}
-	if strings.EqualFold(strings.TrimSpace(c.Name), named) && !c.PrintedIsLand() {
+	if (strings.EqualFold(strings.TrimSpace(c.Name), named) || game.PermanentHasName(c, named)) && !c.PrintedIsLand() {
 		return true
 	}
 	for _, f := range c.Faces {

@@ -46,7 +46,7 @@ func s82VowB06WithPartner(partner string) func(target *game.Card, g *game.Game, 
 			return false
 		}
 		for _, c := range g.BattlefieldCardsForEffect() {
-			if c.InstanceID == source.InstanceID || c.Effective().Name != partner || !c.HasSubtype("Equipment") {
+			if c.InstanceID == source.InstanceID || !game.PermanentHasName(c, partner) || !c.HasSubtype("Equipment") {
 				continue
 			}
 			if c.AttachedTo.Kind != game.TargetCard {

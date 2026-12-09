@@ -14,7 +14,7 @@ import (
 //	 Other colorless creatures you control get +1/+0."
 //
 // Kozilek, the Broken Reality's anthem over the other colorless creatures
-// you control, at +1/+0; ingest is OldB305Ingest.
+// you control, at +1/+0; ingest is the engine keyword (game/ingest.go).
 //
 // No simplification.
 func init() {
@@ -23,7 +23,7 @@ func init() {
 		OracleID:        "3394ce74-c352-4ae1-a7bb-f6ef8ac1c810",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest},
 		Triggered:       []game.TriggeredAbility{effects.OldB305Ingest(name)},
 		Static:          []game.StaticAbility{effects.OldB305OtherColorlessAnthem(1, 0, "Other colorless creatures you control get +1/+0.")},
 	})

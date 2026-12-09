@@ -341,6 +341,7 @@
     holdPriority,
     noteStackForHold,
     ownsEveryStackItem,
+    topIsOwnTrigger,
     stackIsLive,
     toggleHoldPriority,
   } from "../lib/holdPriority";
@@ -807,6 +808,9 @@
       holdPriority: $holdPriority,
       autoPassOwnStack: $settings.gameplay.autoPassOwnStack,
       ownsEveryStackItem: ownsEveryStackItem(view, viewerID),
+      // #6523: the viewer's own trigger on top holds #323's carve-out
+      // when matchedResponse says they can answer it.
+      topIsOwnTrigger: topIsOwnTrigger(view, viewerID),
       // The two combat damage steps share one stop (turn.ts
       // `stopKeyFor`): a stop on combat damage stops on the
       // first-strike step too, which is the window a player who asked

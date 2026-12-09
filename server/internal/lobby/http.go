@@ -2823,6 +2823,10 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		spend.PowerUp = price.Ability.PowerUp
 		spend.Equip = price.Ability.Equip
 		spend.ClassLevel = price.Ability.ClassLevel
+		// S11-08: "activate abilities that have reminder text", asked of
+		// the row being previewed.
+		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
+		spend.ReminderTextAbility = game.AbilityRowHasReminderText(price.Source, rowOrigins.At(idx), false)
 		spend.CostHasX = price.Ability.Cost.XSlots() > 0
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
 		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)

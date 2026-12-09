@@ -81,6 +81,28 @@ func faceDownCast(key, printed string, kind game.FaceDownKind, faceUpCost string
 	}
 }
 
+// Spellmorph is "Spellmorph <cost> (You may cast this card face down as a
+// 2/2 creature for {3}. Cast it any time for its spellmorph cost.)"
+// (Spellmorph Raise Dead, a Mystery Booster 2 playtest card; S11-09). Two
+// offers: morph's face-down cast for {3}, with no way face up (the card is
+// an instant or sorcery, CR 701.40g), and the cast of the face-down
+// permanent's card from the battlefield for `cost`
+// (game/cast_from_battlefield.go). Declare them with the battlefield among
+// the card's cast zones:
+//
+//	CastableZones:    []game.ZoneKind{game.ZoneBattlefield},
+//	AlternativeCosts: Spellmorph("{B}"),
+func Spellmorph(cost string) []game.AlternativeCost {
+	down := faceDownCast("morph", "Spellmorph", game.FaceDownMorphed, "", false)
+	down.FaceDown.NoTurnFaceUp = true
+	return []game.AlternativeCost{down, {
+		Key:      "spellmorph",
+		Label:    "Spellmorph — cast it " + cost,
+		ManaCost: cost,
+		FromZone: game.ZoneBattlefield,
+	}}
+}
+
 // MorphReveal is "Morph—Reveal a <colour> card in your hand" (#6249,
 // CR 702.37a/e): morph whose morph cost is not mana but revealing one
 // card of colour `color` ("W", "U", "B", "R" or "G") from the

@@ -121,7 +121,10 @@ func (e *enumerator) activatedMoves() {
 		// game.MayActivate the engine refuses on. The fast negative
 		// keeps the walk off every permanent that has none, which is
 		// nearly all of them.
-		if source.Controller != e.seat && !game.HasAnyPlayerAbility(*source) {
+		// S11-13: or an opponent's artifact under a permission to
+		// activate it as though the seat controlled it.
+		if source.Controller != e.seat && !game.HasAnyPlayerAbility(*source) &&
+			!g.ReachesOpponentsArtifactForEffect(e.seat, *source) {
 			continue
 		}
 		// CR 602.5: an Arrested or Fettered permanent's activated
@@ -428,7 +431,8 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			continue
 		}
 		if ab.Cost.Tap {
-			if source.Tapped {
+			// S11-06: one that can't become tapped can't pay {T}.
+			if source.Tapped || e.g.CantBecomeTappedLocked(source) {
 				continue
 			}
 			// CR 302.6, through the gate ActivateCatalogAbility
@@ -1341,8 +1345,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									CombatDefenderOnly: combat.defenderOnly,
 									// #4734: whether the row's declared answers
 									// match the window, a targeted row's included.
-									AnswersNow: e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
-										selfSacrificed(source, zone, ab.Cost.SacrificeSelf)),
+									// #6523: and a move aimed at the seat's own
+									// trigger on top of the stack answers it.
+									AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+										e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
+											selfSacrificed(source, zone, ab.Cost.SacrificeSelf))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
@@ -2518,7 +2525,7 @@ func (e *enumerator) crewPayment(crew int, except uuid.UUID, use game.CostPowerU
 	var pool []candidate
 	for i := range e.g.Battlefield.Cards {
 		c := &e.g.Battlefield.Cards[i]
-		if c.Controller != e.seat || !c.IsCreature() || c.Tapped || c.InstanceID == except {
+		if c.Controller != e.seat || !c.IsCreature() || c.Tapped || e.g.CantBecomeTappedLocked(c) || c.InstanceID == except {
 			continue
 		}
 		// CR 702.122d: a creature that can't crew Vehicles pays no crew
@@ -2765,7 +2772,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 			continue
 		}
 		if ab.TapCost {
-			if source.Tapped {
+			if source.Tapped || g.CantBecomeTappedLocked(source) {
 				continue
 			}
 			// CR 302.6, the gate ActivateManaAbility asks (#3928).
@@ -2828,7 +2835,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 				continue
 			}
 			// #1600: widened as ActivateManaAbility widens it.
-			manaSpend = game.ManaSpendForAbilityRow(*source, origins.At(idx))
+			manaSpend = game.ManaSpendForManaAbilityRow(*source, origins.At(idx))
 			manaSpend.CostHasX = manaSpend.CostHasX || cost.XSlots > 0
 			manaCostAsPaid = g.CostAsPaidByForEffect(e.seat, manaSpend, cost, manaX)
 			sourceOnly := game.ManaActivationAutoTapExclusions(source.InstanceID, game.ManaAbilityParams{})

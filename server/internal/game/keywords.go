@@ -111,6 +111,7 @@ var canonicalKeywords = map[string]bool{
 	"forestwalk":         true,
 	"desertwalk":         true,
 	"nonbasic landwalk":  true,
+	"basic landwalk":     true,
 	"artifact landwalk":  true,
 	"snow landwalk":      true,
 	"legendary landwalk": true,
@@ -127,6 +128,9 @@ var canonicalKeywords = map[string]bool{
 	// ratmanship joins with Mister Cheddar, Cheese Sliver (S82 S9-20), in
 	// the change that teaches BlockPairRefusalLocked its reminder text.
 	KeywordRatmanship: true,
+	// nimble joins with Brigid, Who's Seen Some Stuff (S82 S11-12), in
+	// the change that teaches BlockPairRefusalLocked its reminder text.
+	KeywordNimble: true,
 	// cycling (CR 702.29) joins with #660, in the same change that
 	// teaches the engine to honour it: a cycling ability is a real
 	// CR 602 activation from hand now (effects.Cycling,
@@ -418,6 +422,12 @@ var canonicalKeywords = map[string]bool{
 	// printed, imported or granted flanking triggers and a creature
 	// that loses it does not. CUMULATIVE (CR 702.25b).
 	KeywordFlanking: true,
+	// ingest (CR 702.115) joins with S82 seam S10-14 (#6479), in the same
+	// change that teaches the engine to honour it: a TRIGGERED keyword
+	// built like flanking (keywordTriggersFor, ingest.go), so a printed,
+	// imported or granted ingest (Oddric, Lunar Marquis) triggers and a
+	// creature that loses it does not. CUMULATIVE (CR 702.115b).
+	KeywordIngest: true,
 	// alpha strike (Unfinity's Aardwolf's Advantage, S82 gap7 f158, #6479)
 	// is first strike for one combat pairing: a creature with it has first
 	// strike as long as it is blocking, or being blocked by, a creature

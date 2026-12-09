@@ -32,8 +32,9 @@ const (
 // declaration, mulligan, loop notice or trigger still queuing) and
 //
 //   - with something on the stack, every item on it is the seat's own
-//     (autoPassOwnStack, on by default), or the seat holds no response to
-//     it; or
+//     (autoPassOwnStack, on by default) and its top is not the seat's
+//     trigger with a matched answer to it (#6523), or the seat holds no
+//     response to it; or
 //   - with the stack empty, it is not a window worth a stop. Those are the
 //     seat's own main phases (always: that is where its turn is played,
 //     and where the browser's engineMayMissMana case lives), a
@@ -79,7 +80,17 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		// in this window already answered the question a stop asks. The
 		// server gives the seat priority again after its own item
 		// resolves, and an opponent's answer to it stops as usual.
+		//
+		// #6523: except when the top item is a triggered ability the seat
+		// controls and it holds a move the server says answers it now
+		// (Strionic Resonator copying it). Nobody chose to put a trigger
+		// on the stack, so this window is one the seat may want.
 		if ownsEveryStackItem(v, me) {
+			if topIsOwnTrigger(v, me) {
+				if _, matched := scanResponses(v, me, moves, mine); matched {
+					return 0, false
+				}
+			}
 			return pass, true
 		}
 		if respond, _ := scanResponses(v, me, moves, mine); respond {
@@ -273,6 +284,17 @@ func isDefending(v *protocol.GameView, me string) bool {
 // ownsEveryStackItem is holdPriority.ts's ownsEveryStackItem: no trigger
 // still queuing, something on the stack, and every item and card on it
 // controlled by the seat.
+// topIsOwnTrigger reports whether the stack's top item is a triggered
+// ability `me` controls (#6523), as holdPriority.ts's topIsOwnTrigger
+// does. StackItems run bottom to top.
+func topIsOwnTrigger(v *protocol.GameView, me string) bool {
+	if len(v.StackItems) == 0 {
+		return false
+	}
+	top := v.StackItems[len(v.StackItems)-1]
+	return top.Kind == "triggered" && top.Controller == me
+}
+
 func ownsEveryStackItem(v *protocol.GameView, me string) bool {
 	if len(v.PendingTriggers) > 0 {
 		return false

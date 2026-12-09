@@ -1182,3 +1182,31 @@ declares none. So the cast produces its own state, `FaceDownDisguisedGranted` ("
 cast, and an ability that functions on the battlefield, keeps the latter on the object for the rest of the game with no
 duration stated, so the offer stands after the Agent has left. A card that also prints disguise is offered its own cost
 too, the cheaper first. The offer itself is the granted alternative cost of ADR 0118's amendment below.
+
+## Amendment 2026-12-09 — a listed body whose text is a granted bundle, and a noted name (S82 GAP11 seam S11-10, #6479)
+
+Magar of the Magic Strings: "Note the name of target instant or sorcery card in your graveyard and put it onto the
+battlefield face down. It's a 3/3 creature with 'Whenever this creature deals combat damage to a player, you may create
+a copy of the card with the noted name …' and 'If this creature would leave the battlefield, exile it instead …'". A
+listed body (CR 708.2) may now carry abilities that no catalog row but the putting card's declares: its
+`FaceDownListing.TextKey` is `game.ListedGrantTextKey(name)`, the grant-only composite `|grant:<name>` that `catalogDef`
+already answers with one `AbilityGrant` bundle's rows (triggers, replacements and the rest) and nothing of the card
+underneath. S10-21's bread named a token row the same way. The noted name is `FaceDownListing.NotedName`, per object, kept
+and copied with the body and cleared with it when the card turns face up; a trigger of the body that needs it after the
+body has left (its own replacement exiles it) stamps it on the item as it triggers (`StackItem.Params.Name`). Snapshot:
+additive (`faceDownListed.notedName`). No func reachable from `Game`; no new on-disk key but the bundle's name.
+
+## Amendment 2026-12-09 — a shuffled pile manifested from exile, exiled cards turned face down, and a secret pinned to one face-down object (S82 GAP11 seam S11-10, #6479)
+
+- **The pile.** The Good Time Sleuth: "exile … in a face-down pile, shuffle that pile, then manifest those cards".
+  `ManifestShuffledFromExileForEffect` is the manifest twin of Expose the Culprit's `CloakShuffledFromExileForEffect`:
+  the pile is put in a random order from the player's shuffle stream, then manifested one card at a time (CR 701.40e).
+- **Turned face down afterwards.** Memory Test: "exiles cards … then turns those nonland cards face down".
+  `TurnExiledFaceDownForEffect` turns face-up exiled cards face down as `FaceDownPermitted`, the face-down exile with no
+  knower until an effect lets one look (`LookAtFaceDownExileForEffect`); their `ExiledWith` link is kept.
+- **A secret.** The Good Time Sleuth: "Secretly choose one of them. As that creature is turned face up, reveal the choice
+  and it becomes a 5/5 black Demon." `FaceDownListing.TurnedUpBecomes` (set by `SecretlyBecomesAsTurnedFaceUpForEffect`,
+  which lists the default body when the object had none, so nothing visible changes) is read by `finishTurnFaceUpLocked`,
+  the finisher of every route up, before the face-down state is cleared: the choice is revealed and an indefinite effect
+  pinned to the object sets its creature types, colours and base power and toughness (CR 708.11). Never on the wire.
+  Snapshot: additive (`faceDownListed.turnedUpBecomes`). No func reachable from `Game`.

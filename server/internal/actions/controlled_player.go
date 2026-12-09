@@ -53,6 +53,7 @@ var turnRulesVerbs = map[Type]struct{}{
 	TypeOutsidePlay:         {},
 	TypeDeclareAttacker:     {},
 	TypeDeclareAttackers:    {},
+	TypeUndeclareAttacker:   {},
 	TypeResolveChoice:       {},
 	TypeDiscardSelection:    {},
 }

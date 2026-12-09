@@ -91,3 +91,71 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### Saga of Krark Losing His Thumb
 
 "Flip a coin with them. The loser of the flip ...": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).
+
+### Wrath of Sod
+
+"{T}: Add one mana of this card's color": a multicoloured land adds one mana of any one of its colours, and a colourless one adds {C}. The manabond counter keeps the creature a land with only that ability for as long as the counter stays.
+
+### The Kami Knight
+
+"Bonuses conferred by equipment" are the parts of an attached Equipment's equipped-creature effects that raise power or toughness or grant a keyword or an ability; restrictions and penalties are not bonuses. "Can't be goaded": goad effects do nothing to those creatures.
+
+### Standard Procedure
+
+"Becomes that card until end of turn" lasts while it is cast: it is cast as the chosen card (its mana cost, text and types) and stays that card on the stack until end of turn or until it leaves the stack. "Currently legal in Standard" is Scryfall's `legalities.standard` at the catalog's last refresh.
+
+### Niv-Mizzet's Diary
+
+"Niv-Mizzet, Firemind" means Niv-Mizzet, the Firemind (no card has the printed name; the Firemind is a catalog card). "It can't cause you to take extra turns": the copy's extra-turn effects give you no extra turn.
+
+### Trigger Happy
+
+The chosen triggered ability goes on the stack under your control as though its trigger event had happened with no event objects: words that refer to the event ("that creature", "that player", "that much") refer to nothing and count as 0, and an intervening "if" is checked as usual. Delayed and reflexive triggers can't be chosen.
+
+### The Zonian Brawler
+
+A "fighting or biting creature" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.
+
+### The No Mana Bard
+
+The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).
+
+## Q26
+
+The owner answered GAP9's Q26 (a) on 2026-12-07 for #6479 (raised by the S9-24
+worker). The text is the owner answer's, from `s82/GAP9PLAN.md` on
+`work/s82-cards`. Recorded here by GAP11 batch k021, which files the card Full
+with this reading as its one caveat.
+
+### Topdeck the Halls
+
+"Decorated" (premiums, promos, alternate frames or art) is read from the printing's Scryfall data. Premium = the deck entry's foil mark (S8-39); promo = Scryfall's promo flag; alternate frame = a printing whose `frame_effects` include showcase, extendedart or inverted, or whose `border_color` is borderless, or `full_art` is true, or whose `frame` is older than its set's usual frame; alternate art = a printing whose `illustration_id` differs from the card's first printing's.
+
+## Q30
+
+The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
+plan, owner answer Q30 (a)). The text of each is the planner's, from
+`s82/GAP11PLAN.md` on `work/s82-cards`. Each card built under one names its
+reading in a one-sentence caveat, flagged `CaveatIsReading`.
+
+### The Fearsome Flock
+
+"It becomes a Treasure": its artifact subtypes become Treasure (CR 205.1a: a set subtype replaces the existing ones of that set) and it gains "{T}, Sacrifice this artifact: Add one mana of any color" (the Treasure ability of CR 111.10a); it stays a noncreature artifact and keeps its other abilities.
+
+### The Kinnan Hirer
+
+"Activate the 5GU ability of each creature named Kinnan": each activation is a real activation and its {5}{G}{U} is paid again (CR 602.2: to activate an ability is to put it on the stack and pay its costs); one you can't pay is not activated.
+
+### Pirk, Heroic Captain
+
+The Spacecraft token has station (CR 702.184a) and "{6+}: flying, 2/2" (CR 721.2b), since a Spacecraft without station can never reach 6; "fully station" is reaching the highest {N+} on the Spacecraft.
+
+### B.F.M. (Big Furry Monster), both halves
+
+B.F.M. is one permanent made of two cards: you cast the left half and the right half together as one spell (both in hand, paying both costs), it enters as one 99/99 object represented by both cards, and when it leaves both cards go to the same zone. "If one B.F.M. card leaves the battlefield, sacrifice the other" then never has a lone half to sacrifice.
+
+In C2 the spell is cast from the right half, the one with the mana cost ({B} fifteen times; the left half has none); the left half joins it from the same hand as it is cast. A lone half can never enter the battlefield.
+
+### Goblin Blastronauts
+
+"Copy the ... Attraction visit that caused you to roll that die": rolling to visit is a turn-based action that does not use the stack (CR 505.5, 701.52a), so you copy each visit ability that triggered from that roll (CR 702.159a), prize included, and may choose new targets. For a spell or ability, it is copied from last-known information if it has already left the stack.

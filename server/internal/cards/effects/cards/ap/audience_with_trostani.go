@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -40,14 +38,11 @@ func init() {
 // differentlyNamedCreatureTokensYouControl counts the distinct names
 // among the creature tokens `player` controls.
 func differentlyNamedCreatureTokensYouControl(g *game.Game, player uuid.UUID) int {
-	names := map[string]bool{}
+	var tokens []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller != player || !c.IsToken() || !c.IsCreature() {
-			continue
-		}
-		if name := strings.ToLower(strings.TrimSpace(c.Effective().Name)); name != "" {
-			names[name] = true
+		if c.Controller == player && c.IsToken() && c.IsCreature() {
+			tokens = append(tokens, c)
 		}
 	}
-	return len(names)
+	return game.DifferentNameCount(tokens)
 }

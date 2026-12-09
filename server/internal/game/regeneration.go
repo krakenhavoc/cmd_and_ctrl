@@ -451,8 +451,12 @@ func (g *Game) regenerateLocked(ev *ReplacementEvent, c *Card, rider int, drawer
 	// tapped, so "whenever ~ becomes tapped" sees it, as every other tap
 	// does (#4597). A permanent that was already tapped stays tapped and
 	// does not become tapped again, so it announces nothing.
-	becameTapped := !c.Tapped
-	c.Tapped = true
+	// S11-06: one that can't become tapped (Ood Sphere) is regenerated
+	// and stays untapped.
+	becameTapped := !c.Tapped && !g.CantBecomeTappedLocked(c)
+	if becameTapped {
+		c.Tapped = true
+	}
 	clearBattlefieldDamage(c)
 	g.removeFromCombatLocked(c)
 	id, controller := c.InstanceID, c.Controller

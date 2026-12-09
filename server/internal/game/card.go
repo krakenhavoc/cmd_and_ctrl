@@ -210,6 +210,13 @@ type Card struct {
 	// share it, never write through it.
 	Printed *PrintedFacts
 
+	// PrintingOverride is what an effect has made this permanent's
+	// printing show until end of turn: another artist's credit, another
+	// set's expansion symbol (S82 seam S11-04, printing_override.go).
+	// Laid over Printed by Facts. Battlefield state: cleared at the turn's
+	// end and on any zone change (CR 400.7), never copiable (CR 707.2).
+	PrintingOverride *PrintingOverride
+
 	// HandModifier and LifeModifier are a vanguard card's printed hand
 	// and life modifiers (CR 313.6, 313.7; S82 seam S7-20, ADR 0232),
 	// stamped by the deck importer from Scryfall's hand_modifier and
@@ -789,6 +796,18 @@ type Card struct {
 	// it leaves the battlefield (CR 730.3).
 	MergedFrom []Card
 
+	// Underneath is the pile of cards underneath this object (S82 GAP10
+	// seam S10-12, ADR 0235): Mountain Mover's "put a Mountain card from
+	// outside the game underneath it", the artifact Weaponized Scrap's
+	// upgrade covers. The cards are in no zone (CR 400.1 names none for
+	// them): nothing reads them as cards in a zone, no rule sees them, and
+	// nothing targets or counts them. The pile goes wherever this card goes
+	// ("Anywhere this card goes, cards underneath it also go"): MoveCard
+	// leaves it on the card. Only an effect that says so takes it off
+	// (TakeUnderneathForEffect, PutUnderneathOntoBattlefieldForEffect).
+	// Bottom of the pile first. Empty on every other object.
+	Underneath []Card
+
 	// MeldSplitFrom is, on the card that carried a melded permanent's
 	// identity as it left the battlefield, the OTHER card that permanent
 	// became (CR 712.21c): "if an effect can find the new object that a
@@ -971,6 +990,18 @@ type Card struct {
 	// survives every zone change; it is never copied (CR 707.2), so a
 	// copy of the card is not that colour.
 	CommanderColor string
+
+	// RememberedChoice is a choice the card's own text remembers across
+	// its faces and zones (S82 GAP11 seam S11-10, #6479): The Battle of
+	// Dragon Brothers' "When this enters, choose Bolas or Ugin" read by
+	// its back face's "I — (Bolas)" and "I — (Ugin)" chapters after the
+	// battle was exiled and cast transformed (CR 310.11b). It is written
+	// as the modal ability that makes the choice is put on the stack
+	// (ModeSpec.RememberAs, CR 700.2b), so a later choice replaces it.
+	// Like CommanderColor it is an attribute of the card: it survives
+	// every zone change and is never copied (CR 707.2). Empty is no
+	// choice made.
+	RememberedChoice string
 
 	// CommanderOf is the player whose commander this card is when that
 	// player does not own it (S82 GAP10 seam S10-03, owner answer Q27:
@@ -2286,6 +2317,14 @@ type Card struct {
 	// card's copiable values, so its oracle ID — and with it every catalog
 	// hook — is the original's. Carried by the snapshot.
 	CardCopy bool
+
+	// NoExtraTurnsFor is "It can't cause you to take extra turns" (Niv-
+	// Mizzet's Diary, S82 GAP10 seam S10-16, #6479), stamped on the copy the
+	// Diary offers: while this object resolves as a spell, an extra turn its
+	// effect would give this player is not taken (extraTurnBarredLocked).
+	// Another player's extra turn is not barred. uuid.Nil bars nothing.
+	// Carried by the snapshot; additive.
+	NoExtraTurnsFor uuid.UUID
 
 	// PutInGraveyardThisTurn says the arrival PutInGraveyardFrom records
 	// happened during the current turn. MoveCard sets it with

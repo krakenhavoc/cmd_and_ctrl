@@ -1072,6 +1072,12 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		}
 		for _, cand := range cands {
 			picked := &cand.ab
+			// S11-08: an ability whose mana could not pay this cast (a
+			// painland's {C} for a cast that takes only mana from an
+			// ability that cost life).
+			if !wish.autoTapCandidateQualifies(c, picked) {
+				continue
+			}
 			// #6204: of another player's land, only the {T} rows the
 			// permission reaches (MayActivateManaLocked's own test).
 			if foreign && !g.MayActivateManaLocked(controller, c, ZoneBattlefield, *picked) {
@@ -1091,7 +1097,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			// something else tapped can still be sacrificed for mana. The
 			// executor asks the same question through the same helper, so
 			// the two cannot disagree.
-			if manaSourceTappedOut(&c, picked) {
+			if g.manaSourceTappedOut(&c, picked) {
 				continue
 			}
 			// #1445 / #1427: a source this ability would SACRIFICE or TAP
@@ -2296,11 +2302,14 @@ func (g *Game) manaTapBlockedBySicknessLocked(c *Card, ab *ManaAbilityShape, pay
 // not a mana source, although sacrificing it asks nothing about its
 // tapped state (CR 701.21a). ActivateManaAbility has always asked the
 // question this way round: `if ab.TapCost { if card.Tapped { … } }`.
-func manaSourceTappedOut(c *Card, ab *ManaAbilityShape) bool {
+//
+// S11-06: a permanent that can't become tapped (Ood Sphere) is tapped out
+// for a {T} mana ability too: the cost can't be paid (CR 118.3).
+func (g *Game) manaSourceTappedOut(c *Card, ab *ManaAbilityShape) bool {
 	if c == nil || ab == nil {
 		return true
 	}
-	return ab.TapCost && c.Tapped
+	return ab.TapCost && (c.Tapped || g.CantBecomeTappedLocked(c))
 }
 
 // restrictivenessScore lower = more restrictive (better picked

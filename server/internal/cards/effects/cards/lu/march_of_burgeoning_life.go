@@ -46,7 +46,7 @@ func init() {
 			return effects.SearchLibrary{
 				Player: item.Controller,
 				Predicate: func(c game.Card) bool {
-					return c.IsCreature() && c.Name == name
+					return c.IsCreature() && game.NamesShared(target, c)
 				},
 				Dest:          game.ZoneBattlefield,
 				Limit:         1,

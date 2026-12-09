@@ -182,6 +182,74 @@ type FaceDownListing struct {
 	// "Creature"; a listed land leaves them zero.
 	Power     int `json:"power,omitempty"`
 	Toughness int `json:"toughness,omitempty"`
+	// TextKey is the one listed body that has text (You're Toast!, S82
+	// GAP10 seam S10-21, #6479): "face down as a Food artifact with '{2},
+	// {T}, Sacrifice this artifact: You gain 3 life.'" The listed ability
+	// is a catalog row's text, named by its key (the Food token's,
+	// "token:food"), and the face-down permanent has exactly that text
+	// (printedTextKeyOf): its activated, triggered and static rows and
+	// nothing of the card underneath (CR 708.2). Empty is no text, every
+	// listing before it.
+	TextKey string `json:"textKey,omitempty"`
+	// CantTurnFaceUp is "It can't be turned face up" (You're Toast!): no
+	// special action and no effect turns it up (TurnFaceUpOffers,
+	// CanTurnFaceUpForEffect). It leaves face down as any face-down
+	// permanent does (CR 708.9 reveals it as it leaves).
+	CantTurnFaceUp bool `json:"cantTurnFaceUp,omitempty"`
+	// NotedName is a name the putting effect noted for this object (S82
+	// GAP11 seam S11-10, #6479): Magar of the Magic Strings' "Note the name
+	// of target instant or sorcery card in your graveyard and put it onto
+	// the battlefield face down. It's a 3/3 creature with 'Whenever this
+	// creature deals combat damage to a player, you may create a copy of
+	// the card with the noted name …'". The listed text (TextKey) reads it
+	// off the object it is on, so it is per object, kept as the body is,
+	// and copied with it. A trigger that needs it after the object has left
+	// stamps it on its item as it triggers. Empty is no noted name, every
+	// listing before it.
+	NotedName string `json:"notedName,omitempty"`
+	// TurnedUpBecomes is a secret an effect pinned to this one face-down
+	// object (S82 GAP11 seam S11-10, #6479): The Good Time Sleuth's
+	// "Secretly choose one of them. As that creature is turned face up,
+	// reveal the choice and it becomes a 5/5 black Demon." It changes
+	// nothing while the object is face down (the body is still the
+	// listing's, which is the default 2/2) and is never on the wire; as
+	// the object is turned face up, on any route (CR 708.8, 708.11), the
+	// choice is revealed and an indefinite effect pinned to the object
+	// applies it (faceUpBecomesLocked). Nil is no such secret.
+	TurnedUpBecomes *FaceUpBecomes `json:"turnedUpBecomes,omitempty"`
+}
+
+// FaceUpBecomes is what a face-down object becomes as it is turned face
+// up (FaceDownListing.TurnedUpBecomes): base power and toughness (CR
+// 613.4b), colours (CR 613.1e) and creature types, which replace its
+// others (CR 205.1b), as one effect of `SourceName`'s whose controller is
+// `Controller`.
+type FaceUpBecomes struct {
+	Power         int       `json:"power"`
+	Toughness     int       `json:"toughness"`
+	Colors        []string  `json:"colors,omitempty"`
+	CreatureTypes []string  `json:"creatureTypes,omitempty"`
+	Source        uuid.UUID `json:"source,omitempty"`
+	Controller    uuid.UUID `json:"controller,omitempty"`
+	SourceName    string    `json:"sourceName,omitempty"`
+}
+
+// ListedGrantTextKey is a FaceDownListing.TextKey naming one granted
+// ability bundle (copy_grants.go) as the whole of a listed body's text:
+// the grant-only composite "|grant:<name>", which catalogDef answers with
+// the bundle's rows and no card's (S11-10, Magar of the Magic Strings).
+func ListedGrantTextKey(name string) string {
+	return catalogKeyWithGrants("", []string{GrantKey(name)})
+}
+
+// NotedNameOf is the name the listing that made `c` face down noted
+// (FaceDownListing.NotedName), or "" for a card with no listing or no
+// noted name.
+func NotedNameOf(c *Card) string {
+	if c == nil || c.FaceDownListed == nil {
+		return ""
+	}
+	return c.FaceDownListed.NotedName
 }
 
 // clone is the deep copy clone.go and the snapshot take. nil in, nil
@@ -193,6 +261,12 @@ func (l *FaceDownListing) clone() *FaceDownListing {
 	out := *l
 	out.Types = append([]string(nil), l.Types...)
 	out.Subtypes = append([]string(nil), l.Subtypes...)
+	if b := l.TurnedUpBecomes; b != nil {
+		cp := *b
+		cp.Colors = append([]string(nil), b.Colors...)
+		cp.CreatureTypes = append([]string(nil), b.CreatureTypes...)
+		out.TurnedUpBecomes = &cp
+	}
 	return &out
 }
 
@@ -316,6 +390,14 @@ type FaceDownCast struct {
 	// counter with the other sign. It rides the cost as FaceUpCounter
 	// does, so an effect that turns the permanent up puts none.
 	FaceUpMinusCounter bool
+
+	// NoTurnFaceUp is a face-down cast whose card prints no way face up
+	// (S11-09, spellmorph: "Cast it any time for its spellmorph cost").
+	// The card is an instant or sorcery, which is never turned face up
+	// (CR 701.40g, 701.58g, 730.2g), so TurnFaceUpOffers makes no offer
+	// for it; it leaves the battlefield by being cast instead
+	// (cast_from_battlefield.go).
+	NoTurnFaceUp bool
 
 	// AsTurnedFaceUp is the card's own printed "As this creature is
 	// turned face up, put N +1/+1 counters on it" — Bubble Smuggler's
@@ -682,7 +764,7 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 // projection would answer "yes, a 2/2 creature" for a manifested
 // Island.
 func TurnFaceUpOffers(c Card) []SpecialAction {
-	if !c.FaceDownIsPermanent() {
+	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() || printsNoTurnFaceUp(c) {
 		return nil
 	}
 	switch c.FaceDownKind {
@@ -910,7 +992,7 @@ func (g *Game) turnFaceUpLocked(p *Player, cardID uuid.UUID, sa SpecialAction) e
 // gives: the question is what the CARD says, and the face-down
 // projection would call a manifested Island a 2/2 creature.
 func CanTurnFaceUpForEffect(c Card) bool {
-	if !c.FaceDownIsPermanent() {
+	if !c.FaceDownIsPermanent() || c.faceDownCantTurnUp() || printsNoTurnFaceUp(c) {
 		return false
 	}
 	switch c.FaceDownKind {
@@ -1019,6 +1101,11 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 // on the answer.
 func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter string, x int, attach, copyOf uuid.UUID, fromEffect bool) error {
 	c := &g.Battlefield.Cards[idx]
+	var becomes *FaceUpBecomes
+	if c.FaceDownListed != nil && c.FaceDownListed.TurnedUpBecomes != nil {
+		cp := *c.FaceDownListed.TurnedUpBecomes
+		becomes = &cp
+	}
 	c.ClearFaceDown()
 	// ADR 0103: a Room turned face up is a Room on the battlefield
 	// again — the halves its doors unlock, none if it entered face
@@ -1043,6 +1130,9 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	// so every seat becomes a knower — the mirror of the face-down
 	// landing, which REPLACED the marking rather than adding to it.
 	g.markCardKnownInZoneLocked(g.Battlefield, cardID)
+	// S11-10: a secret an effect pinned to this object (The Good Time
+	// Sleuth) is revealed and applied as it is turned face up (CR 708.11).
+	g.faceUpBecomesLocked(cardID, becomes)
 	if counter != "" {
 		// CR 702.37b: megamorph turns it face up AND puts a +1/+1
 		// counter on it — before the event, so a "when this is turned
@@ -1633,4 +1723,28 @@ func (g *Game) revealFaceDownOwnedByLocked(playerID uuid.UUID) {
 		Reason: "face-down cards revealed as their owner leaves",
 		Cards:  ids,
 	})
+}
+
+// faceDownCantTurnUp reports whether the listing that made `c` face down
+// says it can't be turned face up (S10-21, You're Toast!).
+func (c Card) faceDownCantTurnUp() bool {
+	return c.FaceDownListed != nil && c.FaceDownListed.CantTurnFaceUp
+}
+
+// faceDownListedTextKey is the catalog key of the text a listed face-down
+// body has (FaceDownListing.TextKey), or "".
+func faceDownListedTextKey(c *Card) string {
+	if c.FaceDownListed == nil {
+		return ""
+	}
+	return c.FaceDownListed.TextKey
+}
+
+// printsNoTurnFaceUp reports whether the card under face-down permanent c
+// declares a face-down cast with no way face up (FaceDownCast.NoTurnFaceUp,
+// S11-09): an instant or sorcery card, which stays face down whatever would
+// turn it up (CR 701.40g, 701.58g, 730.2g).
+func printsNoTurnFaceUp(c Card) bool {
+	alt := FaceDownCastFor(faceUpCatalogKey(c))
+	return alt != nil && alt.FaceDown != nil && alt.FaceDown.NoTurnFaceUp
 }

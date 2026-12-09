@@ -46,7 +46,7 @@ func init() {
 		return !ctx.Game.ResolvedThisGameForEffect(ctx.Item.SourceCardID, label)
 	}}, enters)
 	hexproof := effects.KeywordGrant(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.Controller == source.Controller && target.IsCreature() && target.Name == "Kaldra"
+		return target.Controller == source.Controller && target.IsCreature() && game.PermanentHasName(*target, "Kaldra")
 	}, "hexproof")
 	hexproof.Label = "Creatures you control named Kaldra have hexproof."
 	effects.Register(effects.Spec{

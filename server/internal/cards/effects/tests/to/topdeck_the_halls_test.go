@@ -20,7 +20,7 @@ func TestTopdeckTheHallsIsRegisteredWithItsReading(t *testing.T) {
 	if !ok || spec.Name != "Topdeck the Halls" {
 		t.Fatal("Topdeck the Halls is not registered")
 	}
-	if spec.Completeness != effects.CompletenessCaveats || len(spec.Caveats) != 1 {
+	if spec.Completeness != effects.CompletenessFull || !spec.CaveatIsReading || len(spec.Caveats) != 1 {
 		t.Errorf("completeness %s, caveats %v; want the one reading caveat", spec.Completeness, spec.Caveats)
 	}
 	def := effects.BuildDef(spec)

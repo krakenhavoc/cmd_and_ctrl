@@ -69,7 +69,7 @@ func (g *Game) TakeExtraTurnsForEffect(player, source uuid.UUID, n int) []int {
 		return nil
 	}
 	p := g.playerByIDLocked(player)
-	if p == nil || p.Eliminated {
+	if p == nil || p.Eliminated || g.extraTurnBarredLocked(player) {
 		return nil
 	}
 	refs := make([]int, n)

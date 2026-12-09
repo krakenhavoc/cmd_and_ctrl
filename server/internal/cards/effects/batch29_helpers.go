@@ -118,14 +118,13 @@ func B29LastKnownToughnessOffBattlefield(g *game.Game, cardID uuid.UUID) int {
 	return 0
 }
 
-// b29AuraNamesControlled is the set of names among the Auras
-// `controller` controls — Light-Paws' "a different name than each
-// Aura you control", read at resolution.
-func b29AuraNamesControlled(g *game.Game, controller uuid.UUID) map[string]bool {
-	out := map[string]bool{}
+// b29AurasControlled is the Auras `controller` controls — Light-Paws'
+// "a different name than each Aura you control", read at resolution.
+func b29AurasControlled(g *game.Game, controller uuid.UUID) []game.Card {
+	var out []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == controller && c.IsAura() {
-			out[c.Name] = true
+			out = append(out, c)
 		}
 	}
 	return out
@@ -316,11 +315,19 @@ func B29SearchAuraAttachedToSource(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	maxMV := item.Params.Amount
-	taken := b29AuraNamesControlled(g, item.Controller)
+	auras := b29AurasControlled(g, item.Controller)
 	return SearchLibrary{
 		Player: item.Controller,
 		Predicate: func(c game.Card) bool {
-			return c.IsAura() && c.ManaValue() <= maxMV && !taken[c.Name]
+			if !c.IsAura() || c.ManaValue() > maxMV {
+				return false
+			}
+			for _, a := range auras {
+				if game.NamesShared(a, c) {
+					return false
+				}
+			}
+			return true
 		},
 		Dest:             game.ZoneBattlefield,
 		Limit:            1,

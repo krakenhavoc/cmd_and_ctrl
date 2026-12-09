@@ -317,6 +317,10 @@ func (g *Game) cloneLocked() *Game {
 			if len(c.SearchHandCards) > 0 {
 				cloned.SearchHandCards = append([]uuid.UUID(nil), c.SearchHandCards...)
 			}
+			// S10-17: and what a card shuffled in mid-search may be.
+			if len(c.SearchAdmitsShuffled) > 0 {
+				cloned.SearchAdmitsShuffled = append([]uuid.UUID(nil), c.SearchAdmitsShuffled...)
+			}
 			// S16.5 copy chooser: same reason again — the candidate
 			// list a Clone is choosing from is a slice.
 			if len(c.CopyOptions) > 0 {
@@ -560,6 +564,7 @@ func (g *Game) cloneLocked() *Game {
 	// #1255: an undo across a counterspell rewinds the record with the
 	// spell, so a replay that counters it again records it again.
 	out.lastKnownStack = cloneLastKnownStack(g.lastKnownStack)
+	out.lastKnownAbilities = cloneLastKnownAbilities(g.lastKnownAbilities)
 	// #1379: an undo across a removal spell rewinds the record with
 	// the permanent it describes.
 	out.lastKnownPermanents = cloneLastKnownPermanents(g.lastKnownPermanents)
@@ -715,6 +720,8 @@ func deepenCard(out *Card) {
 	}
 	// S82 seam S7-10: the printing's facts, plain values.
 	out.Printed = out.Printed.Clone()
+	// S82 seam S11-04: the until-end-of-turn printing change.
+	out.PrintingOverride = out.PrintingOverride.Clone()
 	// ADR 0208: the stickers on the object, plain values.
 	if len(out.Stickers) > 0 {
 		out.Stickers = append([]PlacedSticker(nil), out.Stickers...)
@@ -818,6 +825,14 @@ func deepenCard(out *Card) {
 		copy(out.MergedFrom, from)
 		for i := range out.MergedFrom {
 			deepenCard(&out.MergedFrom[i])
+		}
+	}
+	// S10-12 (ADR 0235): the cards underneath, the same shape.
+	if from := out.Underneath; len(from) > 0 {
+		out.Underneath = make([]Card, len(from))
+		copy(out.Underneath, from)
+		for i := range out.Underneath {
+			deepenCard(&out.Underneath[i])
 		}
 	}
 	// S13.5 knowledge set: a value copy would alias the live map, so
@@ -948,6 +963,8 @@ func clonePlayer(p *Player) *Player {
 	out.Affiliations = p.Affiliations.Clone()
 	out.MaxLife = p.MaxLife
 	out.BuddyList = append([]string(nil), p.BuddyList...)
+	out.Favorites = append([]string(nil), p.Favorites...)
+	out.PsychicDamage = p.PsychicDamage
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))
@@ -997,6 +1014,9 @@ func cloneCastPermissions(in []CastPermission) []CastPermission {
 		}
 		if len(in[i].Faces) > 0 {
 			out[i].Faces = append([]int(nil), in[i].Faces...)
+		}
+		if len(in[i].FixedTargets) > 0 {
+			out[i].FixedTargets = append([]uuid.UUID(nil), in[i].FixedTargets...)
 		}
 		if in[i].Condition != nil {
 			cond := *in[i].Condition
@@ -1570,6 +1590,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	// Copied, not shared: rememberLeavingSpellLocked inserts into the
 	// live map, and an undo snapshot may be restored more than once.
 	g.lastKnownStack = cloneLastKnownStack(src.lastKnownStack)
+	g.lastKnownAbilities = cloneLastKnownAbilities(src.lastKnownAbilities)
 	g.lastKnownPermanents = cloneLastKnownPermanents(src.lastKnownPermanents)
 	// #808: the paused events' once-per-event marks rewind with the
 	// prompts that own them — see cloneLocked.

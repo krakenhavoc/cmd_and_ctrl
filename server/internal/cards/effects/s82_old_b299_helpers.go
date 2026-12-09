@@ -28,7 +28,7 @@ func OldB299HedronAlignmentReveal(g *game.Game, item *game.StackItem) error {
 	me := ctx.Controller()
 	g.RevealHandForEffect(me)
 	const name = "Hedron Alignment"
-	owned := func(c game.Card) bool { return c.Owner == me && c.Name == name }
+	owned := func(c game.Card) bool { return c.Owner == me && game.PermanentHasName(c, name) }
 	var inExile, inHand, inGraveyard, onBattlefield bool
 	for _, c := range g.Exile.Cards {
 		inExile = inExile || owned(c)

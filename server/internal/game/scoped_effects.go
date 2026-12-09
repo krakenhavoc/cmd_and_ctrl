@@ -1394,6 +1394,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82: Johan's "attacking doesn't cause creatures you control to tap
 	// this combat" (attacking_doesnt_tap.go).
 	ModAttackingDoesntTap: {reader: readerRule},
+	// S11-06: Ood Sphere's "can't become tapped unless they're being
+	// declared as attackers" (cant_become_tapped.go).
+	ModCantBecomeTapped: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
@@ -1467,6 +1470,7 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNextDrawFromLinkedPile: {reader: readerReplacement},
 	// #5612: Plagiarize's draws this turn go to its controller.
 	ModDrawsGoToController: {reader: readerReplacement},
+	ModDrawsDoubled:        {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
@@ -1958,7 +1962,9 @@ func blockRequirementModProblem(m Mod) string {
 			// S82: Soul Echo's record names the permanent whose counters it spends.
 			m.Kind != ModDamageRemovesCounters &&
 			// S82: Johan's record names the permanent that must be untapped.
-			m.Kind != ModAttackingDoesntTap {
+			m.Kind != ModAttackingDoesntTap &&
+			// S11-06: Ood Sphere's record names the creatures it holds.
+			m.Kind != ModCantBecomeTapped {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""
@@ -2896,6 +2902,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			ch.Name = ""
 			ch.AllNonlegendaryCreatureNames = false
+			ch.AllCardNames = false
 		}
 	case ModSetName:
 		name := m.Text
@@ -2903,6 +2910,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.Name = name
 			// CR 612.8: "loses any names it had" (#6257).
 			ch.AllNonlegendaryCreatureNames = false
+			ch.AllCardNames = false
 		}
 	case ModSetBasicLandTypes:
 		// The engine has already emptied the abilities (removes: true,

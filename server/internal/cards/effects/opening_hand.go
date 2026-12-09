@@ -74,9 +74,19 @@ func CheckOpeningHand(name string, a *game.OpeningHandAction) {
 	if a.Exile != nil && a.Exile.Then.Key() == "" {
 		panic(fmt.Sprintf("effects.Register: %q opening-hand exile needs a registered tail", name))
 	}
+	if a.BecomeStartingPlayer && (!a.NotStartingPlayer || a.Reveal != nil || a.Exile != nil) {
+		panic(fmt.Sprintf("effects.Register: %q opening-hand \"you become the starting player\" is a reveal of its own and is offered only to a player who is not the starting player", name))
+	}
 	if a.ExileFromHand < 0 {
 		panic(fmt.Sprintf("effects.Register: %q opening-hand action exiles %d cards from the hand", name, a.ExileFromHand))
 	}
+}
+
+// RevealToBecomeTheStartingPlayer is "If <this> is in your opening hand and
+// you're not the starting player, you may reveal it. If you do, you become the
+// starting player." (CR 103.6; Impatient Iguana, game/starting_player_reveal.go).
+func RevealToBecomeTheStartingPlayer() *game.OpeningHandAction {
+	return &game.OpeningHandAction{NotStartingPlayer: true, BecomeStartingPlayer: true}
 }
 
 // ExileFromOpeningHand is "If this card is in your opening hand, you may

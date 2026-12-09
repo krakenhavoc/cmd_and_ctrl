@@ -16,15 +16,17 @@ import (
 // Replicator): some name, read through the layers, shared by two of your
 // nonland nontoken permanents.
 func S82OldB109TwoSameNamePermanents(g *game.Game, you uuid.UUID) bool {
-	seen := map[string]int{}
+	var seen []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller != you || c.IsToken() || c.HasCardType("land") {
 			continue
 		}
-		seen[c.Effective().Name]++
-		if seen[c.Effective().Name] >= 2 {
-			return true
+		for _, s := range seen {
+			if game.NamesShared(s, c) {
+				return true
+			}
 		}
+		seen = append(seen, c)
 	}
 	return false
 }

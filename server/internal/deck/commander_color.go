@@ -51,7 +51,7 @@ func commanderAllowedIdentity(list *List) map[string]struct{} {
 		if choosesColorBeforeGame(cmd) {
 			choosers++
 		}
-		for sym := range identitySet(cmd.ColorIdentity) {
+		for sym := range identitySet(commanderColorIdentity(cmd)) { // S10-11: The Waffle Restaurant
 			allowed[sym] = struct{}{}
 		}
 	}

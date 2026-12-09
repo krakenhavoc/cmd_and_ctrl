@@ -427,6 +427,14 @@ type TriggeredAbility struct {
 	// nothing in the harvest path branches on it.
 	Keyword string
 
+	// BackupShares is what a backup ability (Keyword "backup", CR
+	// 702.165a) shares with another creature it targets: "it also gains
+	// the [non-backup abilities printed below this one] until end of
+	// turn", as data, so a watcher can read it off the row (Huge Truck's
+	// "gains all of the backup abilities shared this way", S82 seam S11-01,
+	// backup_shares.go). Nil on every other row.
+	BackupShares *BackupShare
+
 	// Zones is WHERE this ability watches from (CR 113.6, #925). Nil
 	// — the answer for all but a handful of cards — means the
 	// battlefield, which is where abilities live. {ZoneGraveyard} is
@@ -1113,21 +1121,36 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 		return
 	}
 	extra := g.triggerDoublersLocked(pass, source, lki, t, origin)
+	asks := g.triggerTapAsksLocked(pass, source, lki, t, origin)
 	for n := 0; n < occurrences; n++ {
 		g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, doublerRef{})
 		for _, d := range extra {
 			g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, d)
 		}
+		// S11-05: a doubler that asks first (trigger_tap_ask.go). The
+		// context is read here, while the event's last-known information
+		// is still there, and travels with the question.
+		for _, a := range asks {
+			g.askTriggerTapLocked(g.instanceTriggerContextLocked(pass.ev, source, t), source, lki, t, a)
+		}
 	}
 }
 
 func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characteristic, t TriggeredAbility, doubledBy doublerRef) {
-	// #1223: the triggering event, read into a value HERE and
-	// carried from here on. This is the last moment the CR 603.10
-	// last-known-information snapshot of the object the event was
-	// about is still in lastKnownBattlefield — harvestLTB deletes it
-	// as its walk ends — so a context built any later would be
-	// missing exactly the half a dies-trigger needs.
+	g.dispatchTriggerFromContextLocked(g.instanceTriggerContextLocked(ev, source, t), source, lki, t, doubledBy)
+}
+
+// instanceTriggerContextLocked is the context one instance of t carries.
+//
+// #1223: the triggering event, read into a value HERE and carried from
+// here on. This is the last moment the CR 603.10 last-known-information
+// snapshot of the object the event was about is still in
+// lastKnownBattlefield — harvestLTB deletes it as its walk ends — so a
+// context built any later would be missing exactly the half a
+// dies-trigger needs.
+//
+// Caller must hold g.mu.
+func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAbility) TriggerContext {
 	tc := g.triggerContextLocked(ev)
 	if t.StampColorsAmongYours {
 		tc.ColorsAmongYours = g.colorsAmongPermanentsLocked(source.Controller)
@@ -1138,6 +1161,15 @@ func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characte
 		// same reason the event's own object is.
 		tc.Object = g.objectSnapshotLocked(ev.Source)
 	}
+	return tc
+}
+
+// dispatchTriggerFromContextLocked is the rest of an instance's dispatch,
+// from its context: also where an instance a doubler asked for joins
+// (trigger_tap_ask.go).
+//
+// Caller must hold g.mu.
+func (g *Game) dispatchTriggerFromContextLocked(tc TriggerContext, source Card, lki Characteristic, t TriggeredAbility, doubledBy doublerRef) {
 	// CR 603.3d, checked before any prompt: an ability whose target
 	// clause cannot be filled is never put on the stack, so nobody is
 	// asked a question whose only answer is "nothing happens".
@@ -1403,6 +1435,7 @@ func (g *Game) queueHarvestedTriggerLocked(item *StackItem) {
 	// source object (a game-built item, or a Build that pointed it at
 	// another card) names the object its source is now.
 	g.stampSourceObjectLocked(item)
+	g.rememberChosenModeLocked(item)
 	g.PendingTriggers = append(g.PendingTriggers, item)
 	g.EmitEvent(Event{
 		Kind:   EventTrigger,

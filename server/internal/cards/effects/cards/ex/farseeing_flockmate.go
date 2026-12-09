@@ -48,6 +48,7 @@ func init() {
 		return nil
 	}), effects.TargetCreature("target creature"))
 	backup.Keyword = game.KeywordBackup
+	backup.BackupShares = &game.BackupShare{GrantKey: farseeingFlockmateGrant}
 	effects.Register(effects.Spec{
 		OracleID:        "17c125b7-3c1c-4e44-98cb-11ea79e282c8",
 		Name:            "Farseeing Flockmate",

@@ -139,6 +139,12 @@ type PlayerTurnTally struct {
 	// you activate each turn" (#4475, equip_cost_alternative.go).
 	// Additive within schema v9.
 	EquipActivations int `json:"equipActivations,omitempty"`
+	// UnearthActivations counts the unearth abilities (CR 702.84a) this
+	// player activated this turn, written at the announce whether or not
+	// the ability resolves: Highway Reaver's "the first unearth ability you
+	// activate each turn" (S82 GAP11 seam S11-03, equip_cost_alternative.go).
+	// Additive within the snapshot version.
+	UnearthActivations int `json:"unearthActivations,omitempty"`
 	// PowerUpActivations counts the power-up abilities (CR 702.193)
 	// this player activated this turn, written at the announce whether
 	// or not the ability resolves: Advancing the Spirit's "the first
@@ -363,6 +369,11 @@ type TurnTally struct {
 	// graveyard cards (Microscope, S82 #6479, graveyard_becomes.go). They
 	// end at cleanup (CR 514.2). Additive.
 	GraveyardBecomes []GraveyardBecomesRecord `json:"graveyardBecomes,omitempty"`
+	// PlayerNameEdits is one entry per "delete the first letter of target
+	// player's name until end of turn" this turn (Stet, Draconic
+	// Proofreader, S82 seam S10-20, player_name_edit.go), naming the
+	// player. They end at cleanup (CR 514.2). Additive.
+	PlayerNameEdits []uuid.UUID `json:"playerNameEdits,omitempty"`
 	// TappedToPay records each permanent tapped to pay a cost of an
 	// activated ability this turn, with the ability's source (#6217,
 	// Vodalian War Machine's "destroy all Merfolk tapped this turn to pay
@@ -2184,6 +2195,12 @@ func (g *Game) recordDiedNameLocked(ev Event, c *Card) {
 	name := c.Name
 	if lki, ok := g.lastKnownBattlefield[ev.CardID]; ok {
 		name = lki.Name
+		// S11-14: a creature that had all card names as it died is
+		// filed under a key no card name can be, and every name
+		// reader below counts it for each card name.
+		if lki.AllCardNames {
+			name = diedAllCardNamesKey
+		}
 	}
 	if g.TurnTally.DiedNames == nil {
 		g.TurnTally.DiedNames = map[string]int{}
@@ -2196,7 +2213,20 @@ func (g *Game) recordDiedNameLocked(ev Event, c *Card) {
 //
 // Caller must hold g.mu.
 func (g *Game) DiedNamedThisTurn(name string) int {
-	return g.TurnTally.DiedNames[name]
+	return g.TurnTally.DiedNames[name] + g.diedWithAllCardNamesFor(name)
+}
+
+// diedAllCardNamesKey is the DiedNames key of a creature that had all card
+// names as it died (S11-14): no card name starts with a NUL.
+const diedAllCardNamesKey = "\x00all card names"
+
+// diedWithAllCardNamesFor is the creatures that died this turn with all
+// card names, when `name` is a card name (CR 201.2a), else zero.
+func (g *Game) diedWithAllCardNamesFor(name string) int {
+	if n := g.TurnTally.DiedNames[diedAllCardNamesKey]; n > 0 && isCardNameInReference(name) {
+		return n
+	}
+	return 0
 }
 
 // DiedNotNamedThisTurn reports how many creatures died this turn, under
@@ -2204,7 +2234,7 @@ func (g *Game) DiedNamedThisTurn(name string) int {
 //
 // Caller must hold g.mu.
 func (g *Game) DiedNotNamedThisTurn(name string) int {
-	return g.TurnTally.CreaturesDied - g.TurnTally.DiedNames[name]
+	return g.TurnTally.CreaturesDied - g.TurnTally.DiedNames[name] - g.diedWithAllCardNamesFor(name)
 }
 
 // DiedWithSubtypeThisTurn reports how many creatures died under
@@ -2561,6 +2591,7 @@ func cloneTurnTally(t TurnTally) TurnTally {
 			out.GraveyardBecomes[i] = r
 		}
 	}
+	out.PlayerNameEdits = append([]uuid.UUID(nil), t.PlayerNameEdits...)
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
 	out.PermanentDamagers = append([]PermanentDamagerRecord(nil), t.PermanentDamagers...)

@@ -37,6 +37,7 @@ func init() {
 			{
 				Cost:           effects.ManaAbilityCost{Tap: true, Mana: "{U}"},
 				Condition:      effects.ManaAtChargeCounters(12),
+				StationNumber:  12,
 				ProducedAmount: effects.ProducedPerPermanent("U", effects.MatchArtifact),
 				Label:          "12+ — {U}, {T}: Add {U} for each artifact you control",
 			},

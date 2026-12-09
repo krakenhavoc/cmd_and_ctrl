@@ -706,6 +706,16 @@ func checkTapListAlone(spec Spec) {
 // PayLife is a branch's or an optional cost's (KickerPayLife,
 // BuybackPayLife; ADR 0100's 2026-11-20 amendment).
 func CheckEitherCost(spec Spec) {
+	// S11-02 (ADR 0238): "it becomes a copy of <card>" rides a branch of
+	// the mandatory either/or cost, the one the caster picks.
+	if ac := spec.AdditionalCost; ac != nil && ac.BecomesForRestOfGame != "" {
+		panic(fmt.Sprintf("effects.Register: %q names a card to become outside a branch of its EitherCost (ADR 0238)", spec.Name))
+	}
+	for _, oc := range spec.OptionalCosts {
+		if oc.BecomesForRestOfGame != "" {
+			panic(fmt.Sprintf("effects.Register: %q optional cost %q names a card to become — only a branch of the mandatory EitherCost may (ADR 0238)", spec.Name, oc.Key))
+		}
+	}
 	if ac := spec.AdditionalCost; ac != nil && ac.DiscardFiltered() && ac.DiscardCards <= 0 && !ac.DiscardX {
 		panic(fmt.Sprintf("effects.Register: %q narrows a discard to land or creature cards but discards nothing (DiscardLandCost)", spec.Name))
 	}

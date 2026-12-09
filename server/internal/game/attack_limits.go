@@ -304,6 +304,11 @@ type AttackLimitError struct {
 	OthersPowerGreater bool
 	// OthersColors is the companion's required colors, for its sentence.
 	OthersColors []string
+	// EvenNumber is the refusal of a declaration with an odd number of
+	// creatures under "You can't attack with an odd number of creatures"
+	// (Rule with an Even Hand, S11-07; attack_parity.go). SourceName names
+	// the rule's card.
+	EvenNumber bool
 }
 
 // Error is the debug form: the sentence as a third party reads it.
@@ -322,6 +327,13 @@ func (e *AttackLimitError) Unwrap() error { return ErrAttackLimit }
 // Wanderer each combat." Built server-side so the client never
 // re-derives the limit.
 func (e *AttackLimitError) Sentence(viewer uuid.UUID) string {
+	if e.EvenNumber {
+		s := "You can't attack with an odd number of creatures"
+		if e.SourceName != "" {
+			s += " (" + e.SourceName + ")"
+		}
+		return s + "."
+	}
 	s := "No more than " + blockerCountPhrase(e.Max) + " can attack"
 	switch e.Scope {
 	case AttackLimitAttackingYou:

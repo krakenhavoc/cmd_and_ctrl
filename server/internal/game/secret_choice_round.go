@@ -78,6 +78,17 @@ type VoteAsk struct {
 	Relation string `json:"relation,omitempty"`
 	// Number, when set, makes the answer a number rather than an option.
 	Number *VoteNumber `json:"number,omitempty"`
+	// GuessAbout marks this ask as a GUESS about the answers to the
+	// asks it lists (0-based, earlier in the round): an opponent
+	// guessing the number you chose. A voter who chooses the outcome of
+	// their guesses (The Fact Checker, guess_outcome.go) is shown those
+	// answers, and GuessHint, as the ask is put. Empty for every other
+	// ask. S82 S11-15.
+	GuessAbout []int `json:"guessAbout,omitempty"`
+	// GuessHint is what else the guess is about, shown only to a voter
+	// who chooses the outcome ("the top card of their library is a
+	// land"). Built from what the guess reads, never shown otherwise.
+	GuessHint string `json:"guessHint,omitempty"`
 }
 
 // VoteNumber is the range of a number ask: Min up to Max, or no ceiling
@@ -94,6 +105,7 @@ type VoteNumber struct {
 
 func cloneVoteAsk(a VoteAsk) VoteAsk {
 	a.Allowed = append([]int(nil), a.Allowed...)
+	a.GuessAbout = append([]int(nil), a.GuessAbout...)
 	if a.Number != nil {
 		n := *a.Number
 		a.Number = &n
@@ -197,8 +209,9 @@ func (g *Game) askNextSecretLocked(v *CouncilVote) error {
 		if question == "" {
 			question = v.Question
 		}
+		shown := g.guessOutcomeShownLocked(v, &a)
 		if n := a.Number; n != nil {
-			if g.queueSecretNumberLocked(v, n, question) {
+			if g.queueSecretNumberLocked(v, n, question, shown) {
 				return nil
 			}
 			continue
@@ -216,6 +229,7 @@ func (g *Game) askNextSecretLocked(v *CouncilVote) error {
 			Count:       1,
 			Source:      v.Source,
 			Reason:      question,
+			GuessShown:  shown,
 			PickOptions: options,
 			CouncilVote: v,
 		})
@@ -228,7 +242,7 @@ func (g *Game) askNextSecretLocked(v *CouncilVote) error {
 // queueSecretNumberLocked asks the current voter for a number, through
 // the pay_amount prompt with nothing paid. Reports whether it was asked.
 // Caller must hold g.mu.
-func (g *Game) queueSecretNumberLocked(v *CouncilVote, n *VoteNumber, question string) bool {
+func (g *Game) queueSecretNumberLocked(v *CouncilVote, n *VoteNumber, question, shown string) bool {
 	floor := max(n.Min, 0)
 	ceiling := n.Max
 	if n.NoMax {
@@ -248,6 +262,7 @@ func (g *Game) queueSecretNumberLocked(v *CouncilVote, n *VoteNumber, question s
 		Count:      1,
 		Source:     v.Source,
 		Reason:     question,
+		GuessShown: shown,
 		PayAmount: &PayAmountPrompt{
 			Min: floor, Max: ceiling, Goal: goal, Unit: PayAmountOther,
 			Resource: PayResourceNone, NoMax: n.NoMax, SelfDamage: n.SelfDamage,
@@ -346,4 +361,34 @@ func revealLabelsOf(v *CouncilVote, ballots []VoteBallot) ([]string, []VoteBallo
 		}
 	}
 	return labels, out
+}
+
+// guessOutcomeShownLocked is what a guess ask shows a voter who chooses
+// the outcome of their guesses (The Fact Checker, S82 S11-15), as the
+// prompt's GuessShown: the answers it is a guess about and its hint, so
+// the answer they give is the outcome they want. Empty for any other ask
+// or voter. The view sends it to the voter alone.
+// Caller must hold g.mu.
+func (g *Game) guessOutcomeShownLocked(v *CouncilVote, a *VoteAsk) string {
+	if len(a.GuessAbout) == 0 || !g.ChoosesGuessOutcomeForEffect(a.Voter) {
+		return ""
+	}
+	var parts []string
+	for _, ask := range a.GuessAbout {
+		for _, b := range v.Ballots {
+			if b.Ask != ask {
+				continue
+			}
+			switch {
+			case b.Option == VoteNumberIndex:
+				parts = append(parts, "the number chosen is "+strconv.Itoa(b.Number))
+			case b.Option >= 0 && b.Option < len(v.Options):
+				parts = append(parts, "the choice is "+v.Options[b.Option].Label)
+			}
+		}
+	}
+	if a.GuessHint != "" {
+		parts = append(parts, a.GuessHint)
+	}
+	return GuessShownText(parts...)
 }

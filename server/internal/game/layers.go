@@ -342,6 +342,17 @@ type StaticAbility struct {
 	// borrowed_triggers.go).
 	Borrows *AbilityBorrow
 
+	// SharesEquipmentBonuses is "<recipients> gain all bonuses conferred
+	// by Equipment attached to this creature" (The Kami Knight, S82 seam
+	// S10-14, #6479). The recipients are this static's AppliesTo, read
+	// with this static's source as the source; Apply is not called. Each
+	// Equipment attached to the source lends its equipped-creature
+	// statics to the recipients, at the Equipment's own timestamp, and
+	// only their bonuses: what raises power or toughness and the
+	// abilities they add (shared_equipment_bonuses.go). Plain data: the
+	// lent effects are built in the gather of each layer pass.
+	SharesEquipmentBonuses bool
+
 	// DependsOnHandSize declares that this ability's OUTPUT changes
 	// when somebody's hand does — Psychosis Crawler's "power and
 	// toughness are each equal to the number of cards in your hand".
@@ -602,6 +613,18 @@ type StaticAbility struct {
 	// effects.Register refuses one outside layers 4 and 5.
 	AffectsZones []ZoneKind
 
+	// WhileCommander declares a static that also functions off the
+	// battlefield, in every zone, while its card is the commander of the
+	// player who is its "you" (S82 seam S11-11, #6479, CR 113.6b, 903.3):
+	// The Goblin Mastermind's "As long as you control The Goblin
+	// Mastermind or it's your commander, ...". On the battlefield the
+	// static is gathered as any other; off it, the commander walk
+	// (commander_statics.go) binds it from the card where it sits, its
+	// owner (or a spell's controller) as "you". It combines with
+	// AffectsZones (the half over spells and cards), never with Zones.
+	// Catalog data; not persisted.
+	WhileCommander bool
+
 	// Label is this static's player-facing wording, as a stack label
 	// is for a triggered or activated row: "Attacks each combat if
 	// able." Shown in the art tile's static-ability chip (#2219,
@@ -757,6 +780,10 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// table with no such card pays one slice read. See
 	// static_zones.go.
 	out = append(out, g.declaredZoneStaticsLocked()...)
+	// S82 seam S11-11 (#6479): and a commander's static that functions in
+	// every zone while it is its owner's commander (The Goblin
+	// Mastermind). See commander_statics.go.
+	out = append(out, g.commanderContinuousEffectsLocked()...)
 	// #1547: Hall of the Bandit Lord's "it gains haste", read off the
 	// permanent's provenance — data, so it needs no catalog hook and
 	// survives the snapshot. See mana_spend_rider.go.
@@ -795,6 +822,10 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// CR 702.99a (#3867): a card encoded on a creature gives it cipher's
 	// triggered ability. One more source list; see cipher.go.
 	out = append(out, g.cipherContinuousEffectsLocked()...)
+	// S82 seam S10-14 (#6479): an Equipment's bonuses lent past the
+	// creature it equips (The Kami Knight). One more source list; see
+	// shared_equipment_bonuses.go.
+	out = append(out, g.sharedEquipmentBonusEffectsLocked()...)
 	if g.Battlefield == nil || CatalogStaticAbilities == nil {
 		return out
 	}
@@ -814,6 +845,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 		// because a removal that has not been applied in this pass has
 		// not happened.
 		abilities := staticAbilitiesOf(src)
+		// S10-13 (ADR 0236): the effects its counters carry
+		// (counter_statics.go), which are not its abilities.
+		out = append(out, counterStaticEffectsOf(src)...)
 		if len(abilities) == 0 {
 			continue
 		}
@@ -1092,6 +1126,11 @@ func definesPowerAndToughness(eff ContinuousEffect) bool {
 // or any future effect shape that is not sourced from a permanent.
 // Only a live source can have had its abilities removed.
 func effectSourceLocked(eff ContinuousEffect) *Card {
+	// S10-14: a lent Equipment bonus is the sharing creature's effect,
+	// so a creature that lost its abilities lends nothing.
+	if sb, ok := eff.(sharedBonusEffect); ok {
+		return sb.sharer
+	}
 	sce, ok := eff.(staticContinuousEffect)
 	if !ok || !sce.live {
 		return nil

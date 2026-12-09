@@ -75,8 +75,15 @@ var liarsPendulumNamed = effects.CardTail("then/s82-old-b602-liars-pendulum-name
 		Question: "Liar's Pendulum — is a card named " + name + " in their hand?",
 		YesLabel: "Yes, it is in their hand",
 		NoLabel:  "No, it is not in their hand",
-		Then:     liarsPendulumGuessed,
-		Carry:    []uuid.UUID{inHand},
+		// S11-15: a guesser who chooses the outcome is shown the answer.
+		GuessShown: effects.GuessShownFor(ctx.Game, opp, func() []string {
+			if inHand != uuid.Nil {
+				return []string{"a card named " + name + " is in their hand"}
+			}
+			return []string{"no card named " + name + " is in their hand"}
+		}),
+		Then:  liarsPendulumGuessed,
+		Carry: []uuid.UUID{inHand},
 	}.Apply(ctx)
 })
 

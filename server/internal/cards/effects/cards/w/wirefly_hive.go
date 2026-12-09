@@ -48,6 +48,6 @@ var wireflyHiveFlipped = effects.CoinFlipThen("coin-flip/wirefly-hive", func(ctx
 		return effects.CreateToken{Template: effects.TokenCard("2/2 colorless Insect artifact with flying named Wirefly"), N: 1}.Apply(ctx)
 	}
 	return effects.DestroyAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-		return c.Name == "Wirefly"
+		return game.PermanentHasName(c, "Wirefly")
 	}}.Apply(ctx)
 })

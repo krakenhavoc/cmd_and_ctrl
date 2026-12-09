@@ -46,6 +46,14 @@ func derivedTriggerDef(key string) *game.CardDef {
 			text = "All abilities of " + spec.Name + ", under it."
 		}
 		d = game.MergedPartDef(Defs[lender], text)
+	} else if lender, ok := game.TextBoxPartLender(key); ok {
+		// S11-01: the text box of another card, as a layer-6 grant
+		// (game/text_box_grant.go): every ability, as a merged part.
+		text := "The text box of another card."
+		if name := registryName(lender); name != "" {
+			text = "The text box of " + name + "."
+		}
+		d = game.MergedPartDef(Defs[lender], text)
 	} else if aug, host, ok := game.AugmentPartLender(key); ok {
 		// S7-09: an augment card combined with a host.
 		augName, hostName := registryName(aug), registryName(host)

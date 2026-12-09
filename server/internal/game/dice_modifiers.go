@@ -376,10 +376,10 @@ func (g *Game) diceModifierCostPayableLocked(pl *Player, src *Card, m DiceModifi
 	if m.Life > 0 && !g.CanPayLifeLocked(pl, m.Life) {
 		return false
 	}
-	if m.TapSelf && src.Tapped {
+	if m.TapSelf && !g.tappableLocked(src) {
 		return false
 	}
-	if m.TapSymbol && (src.Tapped || g.ActivationSummoningSickLocked(src, pl.ID)) {
+	if m.TapSymbol && (!g.tappableLocked(src) || g.ActivationSummoningSickLocked(src, pl.ID)) {
 		return false
 	}
 	if m.Activated && (!CanActivateAbilities(src) || g.ActivationGateLocked(pl.ID, *src, ZoneBattlefield, ActivationAbility{Label: m.Label}) != nil) {
@@ -403,7 +403,7 @@ func (g *Game) untappedSubtypeLocked(player uuid.UUID, subtype string) []uuid.UU
 	var out []uuid.UUID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == player && !c.Tapped && hasSubtype(c, subtype) {
+		if c.Controller == player && g.tappableLocked(c) && hasSubtype(c, subtype) {
 			out = append(out, c.InstanceID)
 		}
 	}
@@ -550,10 +550,10 @@ func (g *Game) payDiceModifierRestLocked(player uuid.UUID, src *Card, m DiceModi
 	if m.Life > 0 && !g.CanPayLifeLocked(pl, m.Life) {
 		return false
 	}
-	if m.TapSelf && src.Tapped {
+	if m.TapSelf && !g.tappableLocked(src) {
 		return false
 	}
-	if m.TapSymbol && (src.Tapped || g.ActivationSummoningSickLocked(src, player)) {
+	if m.TapSymbol && (!g.tappableLocked(src) || g.ActivationSummoningSickLocked(src, player)) {
 		return false
 	}
 	if m.Activated && (!CanActivateAbilities(src) || g.ActivationGateLocked(player, *src, ZoneBattlefield, ActivationAbility{Label: m.Label}) != nil) {
@@ -564,7 +564,7 @@ func (g *Game) payDiceModifierRestLocked(player uuid.UUID, src *Card, m DiceModi
 	}
 	if m.TapSubtype != "" {
 		t := g.diceBattlefieldCardLocked(tap)
-		if t == nil || t.Tapped || t.Controller != player || !hasSubtype(t, m.TapSubtype) {
+		if !g.tappableLocked(t) || t.Controller != player || !hasSubtype(t, m.TapSubtype) {
 			return false
 		}
 	}

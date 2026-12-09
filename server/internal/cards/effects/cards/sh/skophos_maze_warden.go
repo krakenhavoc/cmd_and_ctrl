@@ -45,7 +45,7 @@ func skophosMazeWardenCondition(ev game.Event, source *game.Card, _ game.Charact
 		return false
 	}
 	land, ok := g.LookupCardForEffect(ev.Source)
-	return ok && land.IsLand() && land.Controller == source.Controller && land.Name == "Labyrinth of Skophos"
+	return ok && land.IsLand() && land.Controller == source.Controller && game.PermanentHasName(land, "Labyrinth of Skophos")
 }
 
 func skophosMazeWardenFight(g *game.Game, item *game.StackItem) error {

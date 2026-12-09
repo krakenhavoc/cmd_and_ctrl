@@ -175,7 +175,10 @@ func (e *enumerator) castZones(anyGrant bool) []castZone {
 			castZone{other.Library, game.ZoneLibrary, "library", false},
 			// #5922: another seat's hand, open only under a stored
 			// permission over it (Sen Triplets).
-			castZone{other.Hand, game.ZoneHand, "hand", false})
+			castZone{other.Hand, game.ZoneHand, "hand", false},
+			// S11-09: another seat's sideboard, open only under a stored
+			// permission over a card in it (Command the Chaff).
+			castZone{other.Sideboard, game.ZoneOutside, "outside", false})
 	}
 	return out
 }
@@ -244,6 +247,18 @@ func (e *enumerator) castMoves() {
 		}
 		for _, c := range cards {
 			e.castMovesFromZone(c, zone.kind, zone.from, speed, landOwed, anyGrant, zone.mine)
+		}
+	}
+	// S11-09 (spellmorph): the card under a face-down permanent this seat
+	// controls, cast from the battlefield as the card it is.
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if !g.Battlefield.Cards[i].FaceDown {
+				continue
+			}
+			if c, ok := g.CastFromBattlefieldCandidateLocked(e.seat, g.Battlefield.Cards[i].InstanceID); ok {
+				e.castMovesFromZone(c, game.ZoneBattlefield, "battlefield", speed, landOwed, anyGrant, true)
+			}
 		}
 	}
 }
@@ -2223,9 +2238,12 @@ func (e *enumerator) castMoveEmitter(
 			ValueOnly: castValueOnly(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
 			// #4734: whether the announcement's declared answers match
 			// the window.
-			AnswersNow: e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
-			IdleHint:   idle,
-			Value:      xv,
+			// #6523: and a cast aimed at the seat's own trigger on top
+			// of the stack answers it.
+			AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+				e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid)),
+			IdleHint: idle,
+			Value:    xv,
 			Params: mustJSON(castParams{
 				InstanceID:         card.InstanceID.String(),
 				FromZone:           from,
@@ -2536,6 +2554,12 @@ func (e *enumerator) canPayExcluding(
 	// 202.3e), so mana spendable only on a spell with mana value N or
 	// greater pays for an X spell whose X is large enough. A no-op for
 	// anything but a cast.
+	// S10-15: a {D} is paid with a land play left this turn, never with
+	// mana (game.GiveUpLandDropsLocked), and the engine refuses a cast
+	// that can't give one up.
+	if !e.g.CanGiveUpLandDropsLocked(e.seat, cost.LandDrops) {
+		return false
+	}
 	spend = spend.WithX(x)
 	cost = e.g.CostAsPaidByExcludingForEffect(e.seat, spend, cost, x, excluded)
 	if e.p.ManaPool.CanPayFor(cost, x, spend) {
@@ -2701,6 +2725,9 @@ func (e *enumerator) legalModeSets(src game.TargetSource, ms *game.ModeSpec, q g
 		// and only a selection that reaches the total is a move.
 		out = slices.DeleteFunc(out, func(sel []int) bool { return !ms.TotalReached(sel) })
 	}
+	// S10-10: Far Out's widened count also reaches repeated selections
+	// it does not allow; only what the gate accepts is a move (#544).
+	out = slices.DeleteFunc(out, func(sel []int) bool { return e.g.ValidateModeChoiceForEffect(ms, q, sel) != nil })
 	if len(out) > limit {
 		// ADR 0122 §6.2: the walk was asked for one selection past the
 		// budget, which leaves the first ones as they were; a spare one

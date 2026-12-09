@@ -20,13 +20,13 @@ func TrekB5DifferentlyNamedLandsYouControl() func(q game.CostQuery) int {
 		if q.Game == nil || q.Game.Battlefield == nil {
 			return 0
 		}
-		names := map[string]bool{}
+		var lands []game.Card
 		for _, c := range q.Game.Battlefield.Cards {
 			if c.InstanceID != q.Card.InstanceID && c.Controller == q.Controller && c.IsLand() {
-				names[c.Name] = true
+				lands = append(lands, c)
 			}
 		}
-		return len(names)
+		return game.DifferentNameCount(lands)
 	}
 }
 

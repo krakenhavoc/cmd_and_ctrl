@@ -345,6 +345,9 @@ var gameFields = plan(
 	// ADR 0041 phase 3 tier 4 (#1497, P9) makes them data, so it is
 	// carried (GameSnapshot.LastKnownStack). Clone copies it for undo.
 	"lastKnownStack", carried, "GameSnapshot.LastKnownStack",
+	// S82 gap11 k016: CR 608.2h LKI for the abilities Goblin Blastronauts
+	// may copy (an ability that made a player roll, a visit ability).
+	"lastKnownAbilities", carried, "GameSnapshot.LastKnownAbilities",
 	// ADR 0054: the key and the per-turn stream counters ARE the
 	// randomness. Clone copies them (undo rewinds) and rngSnapshot
 	// carries them (a restore continues every stream).
@@ -474,6 +477,7 @@ var cardFields = plan(
 	"CounterStampedAt", carried, "",
 	"IsCommander", carried, "",
 	"CommanderColor", carried, "",
+	"RememberedChoice", carried, "",
 	"CommanderOf", carried, "",
 	// ADR 0172 §4: the companion stamp; the badge reads it.
 	"IsCompanion", carried, "",
@@ -484,6 +488,9 @@ var cardFields = plan(
 	"AttractionLights", carried, "",
 	"DeckChoices", carried, "",
 	"Printed", carried, "",
+	// S82 seam S11-04: the artist credit and expansion symbol an effect
+	// changed until end of turn.
+	"PrintingOverride", carried, "",
 	"HandModifier", carried, "",
 	"LifeModifier", carried, "",
 	"ContraptionBack", carried, "",
@@ -748,6 +755,7 @@ var cardFields = plan(
 	"Meld", carried, "",
 	"MeldedFrom", carried, "",
 	"MergedFrom", carried, "",
+	"Underneath", carried, "",
 	"MeldSplitFrom", carried, "",
 	// ADR 0071 (#757): the CR 716.2 level and CR 719.3 solved
 	// designations. Carried, and the reason is sharper than for the
@@ -814,6 +822,7 @@ var cardFields = plan(
 	// PrepareCopy's reason: a restore that dropped it would bring back
 	// a real card beside a permission that was meant to expire.
 	"CardCopy", carried, "",
+	"NoExtraTurnsFor", carried, "",
 	"PreparedBy", carried, "",
 	"Ransom", carried, "",
 	// ADR 0091 (#1331): the hideaway link. Carried — the zero value is
@@ -1063,6 +1072,8 @@ var playerFields = plan(
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",
+	"Favorites", carried, "",
+	"PsychicDamage", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not
@@ -1428,6 +1439,10 @@ var pendingChoiceFields = plan(
 	"ModeMin", carried, "",
 	"ModeMax", carried, "",
 	"ModeRepeatable", carried, "",
+	// S10-10: Far Out's widened prompt and the count without it.
+	"ModeFarOut", carried, "",
+	"ModePrintedMin", carried, "",
+	"ModePrintedMax", carried, "",
 	// ADR 0097: the used half of the offer and which restriction it
 	// is — shown greyed by the picker, so carried with the offer.
 	"ModeUsedIndex", carried, "",
@@ -1474,12 +1489,15 @@ var pendingChoiceFields = plan(
 	"CreatureCardName", carried, "",
 	"NonlandCardName", carried, "",
 	"ManaRainbow", carried, "",
+	"ManaLifeLoss", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	"NameVocabulary", carried, "",
 	"WordVocabulary", carried, "",
 	"WordMin", carried, "",
 	"WordMax", carried, "",
 	"WordExclude", carried, "",
+	"GuessShown", carried, "",
+	"WordCovered", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",
@@ -1505,6 +1523,9 @@ var pendingChoiceFields = plan(
 	// S9-13: the bottom card as the search began, which a reverse
 	// miracle (Sunimret) reads for as long as the search is open.
 	"SearchLibraryBottom", carried, "",
+	// S10-17: the permanents a card shuffled in mid-search may be, judged
+	// as the search opened; read for as long as it is open.
+	"SearchAdmitsShuffled", carried, "",
 	"SearchMax", carried, "",
 	"SearchMin", carried, "",
 	// S28 cascade: which card the "you may cast it without paying
@@ -1603,6 +1624,7 @@ var pendingChoiceFields = plan(
 	"pickTargetResume", dropped, "continuation frame: written as data with its ability as a catalog row ref and the walk's answers and fixed amounts (#4361 S14b, pendingChoices[].targetWalk, trigger_frame_keyed.go); a trigger with no catalog row, or whose TargetsFrom reads the board, is counted in ContinuationCensus.ChoiceResumeFrames",
 	"copyResume", dropped, "continuation frame: written as data with its item through the stack-item mirror and its steps listed again from the item (#4361 S15, pendingChoices[].copyWalk, copy_walk_keyed.go); an item the mirror cannot write whole is counted in ContinuationCensus.ChoiceResumeFrames",
 	"triggerResume", dropped, "continuation frame: written as data with its ability as a catalog row ref (#4361 S14a, pendingChoices[].triggerFrame, trigger_frame_keyed.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
+	"triggerExtra", dropped, "continuation frame: written as data with its ability as a catalog row ref (S11-05, pendingChoices[].triggerExtra, trigger_tap_ask.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
 	"searchResume", carried, "#4253 slice 5: a library search's frame, as SearchPrompt (its marker rides PickThen); data only since #4361 S4, so never counted",
 	"pickTail", carried, "#4253 slice 8: a keyed choose_cards pick's tail, as PickTail",
 	"scryThen", carried, "#4253 slice 3: a look-at's keyed then, as ScryThen (its key rides PickThen)",

@@ -98,6 +98,11 @@ func (g *Game) queueModePickLocked(tc TriggerContext, source Card, lki Character
 		q.X = ms.UpToCount.count(g, source.Controller, tc.Event)
 	}
 	modeMin, modeMax := g.modeBoundsLocked(ms, q)
+	// S10-10: with Far Out the prompt also carries the count without it.
+	farOut := g.farOutLocked(q)
+	plain := q
+	plain.ChosenByOpponent = true
+	printedMin, printedMax := g.modeBoundsLocked(ms, plain)
 	if !ms.Repeatable && modeMin > len(options) {
 		modeMin = max(ms.Min, len(options))
 	}
@@ -137,6 +142,9 @@ func (g *Game) queueModePickLocked(tc TriggerContext, source Card, lki Character
 		ModeMin:         modeMin,
 		ModeMax:         modeMax,
 		ModeRepeatable:  ms.Repeatable,
+		ModeFarOut:      farOut,
+		ModePrintedMin:  printedMin,
+		ModePrintedMax:  printedMax,
 		ModeUsedIndex:   usedIdx,
 		ModeUsedLabel:   usedLabel,
 		ModeNotChosen:   ms.NotChosen,
@@ -294,6 +302,21 @@ func (g *Game) ResolveModePick(choiceID, chooserID uuid.UUID, modes []int) error
 // validateModePick is the answer gate, kept separate so the bot's
 // enumerator and the tests can reason about it directly.
 func validateModePick(choice *PendingChoice, modes []int) error {
+	if !choice.ModeFarOut {
+		return validateModePickWithin(choice, choice.ModeMin, choice.ModeMax, modes)
+	}
+	// S10-10: as printed, or Far Out's one or more different modes.
+	if validateModePickWithin(choice, choice.ModePrintedMin, choice.ModePrintedMax, modes) == nil {
+		return nil
+	}
+	distinct := *choice
+	distinct.ModeRepeatable = false
+	return validateModePickWithin(&distinct, 1, len(choice.ModeOptionIndex), modes)
+}
+
+// validateModePickWithin is validateModePick's check against the bounds
+// [lo, hi].
+func validateModePickWithin(choice *PendingChoice, lo, hi int, modes []int) error {
 	offered := make(map[int]bool, len(choice.ModeOptionIndex))
 	for _, i := range choice.ModeOptionIndex {
 		offered[i] = true
@@ -308,7 +331,7 @@ func validateModePick(choice *PendingChoice, modes []int) error {
 		}
 		seen[m] = true
 	}
-	if len(modes) < choice.ModeMin || (choice.ModeMax > 0 && len(modes) > choice.ModeMax) {
+	if len(modes) < lo || (hi > 0 && len(modes) > hi) {
 		return ErrInvalidParam
 	}
 	return nil
@@ -337,6 +360,11 @@ func ModePickSelections(choice *PendingChoice, budget int) [][]int {
 	}
 	var out [][]int
 	add := func(sel []int) bool {
+		// S10-10: a Far Out prompt's widened bounds also reach repeated
+		// selections it does not allow; only what the gate accepts.
+		if choice.ModeFarOut && validateModePick(choice, sel) != nil {
+			return true
+		}
 		out = append(out, append([]int(nil), sel...))
 		return len(out) < budget
 	}

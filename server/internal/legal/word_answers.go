@@ -32,6 +32,26 @@ func (e *enumerator) wordAnswers(c *game.PendingChoice) []string {
 		}
 		return len(out) >= wordAnswersCap
 	}
+	if c.WordVocabulary == game.WordVocabularySet {
+		// S11-04: the symbols public cards show, then the database's
+		// first matches, then (a bare engine takes any label) one set.
+		for _, s := range e.g.PublicSetsLocked() {
+			if take(s) {
+				return out
+			}
+		}
+		if len(out) == 0 && game.Sets != nil {
+			for _, s := range game.Sets.SearchSets("a", wordAnswersCap+len(c.WordExclude)) {
+				if take(s) {
+					return out
+				}
+			}
+		}
+		if len(out) == 0 {
+			take(game.SetChoiceLabel("unh", "Unhinged"))
+		}
+		return out
+	}
 	if c.WordVocabulary == game.WordVocabularyArtist {
 		for _, a := range e.g.PublicArtistsLocked() {
 			if take(a) {

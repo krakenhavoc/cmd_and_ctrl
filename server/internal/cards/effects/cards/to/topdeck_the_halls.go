@@ -28,7 +28,9 @@ import (
 // Combat's upkeep win with an intervening "if" (CR 603.4), checked as the
 // upkeep begins and again as the trigger resolves.
 //
-// The one caveat is the reading of "decorated" itself, for the player.
+// The one caveat is the reading of "decorated" itself, for the player: an
+// owner-adopted reading (docs/rulings/un-readings.md, Q26), so the card is
+// filed Full with CaveatIsReading (S82 GAP11 k021).
 const TopdeckTheHallsOracleID = "ea8ed790-bd4e-403e-9f50-10c068db00c6"
 
 const topdeckTheHallsWinLabel = "Topdeck the Halls — if you control twelve or more decorated permanents, you win the game"
@@ -39,9 +41,10 @@ func topdeckTheHallsDecorated(c game.Card) bool { return c.PrintedDecorated() }
 func init() {
 	twelve := effects.YouControlAtLeast(12, topdeckTheHallsDecorated)
 	effects.Register(effects.Spec{
-		OracleID:     TopdeckTheHallsOracleID,
-		Name:         "Topdeck the Halls",
-		Completeness: effects.CompletenessCaveats,
+		OracleID:        TopdeckTheHallsOracleID,
+		Name:            "Topdeck the Halls",
+		Completeness:    effects.CompletenessFull,
+		CaveatIsReading: true,
 		Caveats: []string{
 			"Decorated cards are those marked foil in your deck list, promo printings, printings with a showcase, extended-art, inverted, borderless, full-art or older-than-the-set frame, and printings whose art differs from the card's first printing.",
 		},

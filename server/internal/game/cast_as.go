@@ -105,6 +105,13 @@ const (
 	// the caster's commanders, of their choice (the closed card-name prompt
 	// over their commanders' names).
 	CastAsYourCommander CastAsTo = "your_commander"
+	// CastAsGrantedAdventure is "Each creature card in your hand has a
+	// {1}{G} Adventure sorcery named Fetch Herbs with 'You gain 2 life.'"
+	// (Starting Town NPC, S82 GAP11 seam S11-09): the card may be cast as
+	// the Adventure the permission describes (CastAsPermission.Adventure),
+	// and as that spell resolves it is exiled and its controller may cast
+	// the card later from exile (CR 715.3d; cast_as_adventure.go).
+	CastAsGrantedAdventure CastAsTo = "granted_adventure"
 )
 
 // CastAsPermission is one printed "you may cast <cards> as though they
@@ -159,6 +166,9 @@ type CastAsPermission struct {
 	// ("If Enolc isn't a commander"). The card is its own source; no other
 	// object's permission is read from it.
 	Self bool
+	// Adventure is CastAsGrantedAdventure's Adventure: the spell the card
+	// may be cast as, written by the granting card (S11-09).
+	Adventure *GrantedAdventure
 }
 
 // CatalogCastAs is the catalog's cast-as permissions for a catalog key.
@@ -176,6 +186,26 @@ type CastAsRecord struct {
 	// By is the player who declared it, who alone may cast it so.
 	By       uuid.UUID `json:"by"`
 	Declared bool      `json:"declared,omitempty"`
+	// UntilEndOfTurn is "<this card> becomes that card until end of turn"
+	// (Standard Procedure, S82 GAP10 seam S10-16, owner answer Q27): the
+	// card IS the other card from the moment the effect resolves, not
+	// only for one declared cast, so passing priority does not undo it
+	// (revertCastAsDeclarationsLocked). It is cast as that card and stays
+	// that card on the stack; it ends at the cleanup step of the turn it
+	// was made (sweepCastAsUntilEndOfTurnLocked) or as the card moves
+	// anywhere but the stack (castAsAfterMove, CR 400.7). It names no
+	// permission: Source is the card itself and Slot is unused. Additive.
+	UntilEndOfTurn bool `json:"untilEndOfTurn,omitempty"`
+	// Adventure is a card cast as an Adventure a permission gave it
+	// (CastAsGrantedAdventure, S11-09): as that spell resolves it is
+	// exiled and its controller may cast the card later (CR 715.3d).
+	// Additive.
+	Adventure bool `json:"adventure,omitempty"`
+	// RestOfGame is "it becomes a copy of <card> for the rest of the game
+	// in all zones" (Banned Eldraine Card, S82 GAP11 seam S11-02, ADR
+	// 0238): no move ends it (castAsAfterMove), so the card is the other
+	// card in every zone from then on. Additive.
+	RestOfGame bool `json:"restOfGame,omitempty"`
 }
 
 func (r *CastAsRecord) clone() *CastAsRecord {
@@ -214,6 +244,8 @@ func isCastAsKind(k SpecialActionKind) bool {
 func castAsKindFor(to CastAsTo) SpecialActionKind {
 	switch to {
 	case CastAsNamedCard:
+		return SpecialActionCastAs
+	case CastAsGrantedAdventure:
 		return SpecialActionCastAs
 	case CastAsSameManaCost, CastAsYourCommander:
 		return SpecialActionCastAsChosen
@@ -465,12 +497,28 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 			grants = append(grants, gr)
 		}
 	}
-	if len(grants) == 0 || CatalogCardPool == nil {
+	if len(grants) == 0 {
+		return ErrSpecialActionNotOffered
+	}
+	// S11-09: a granted Adventure is the permission's own data; every
+	// other declaration reads the catalog's cards.
+	if CatalogCardPool == nil && !slices.ContainsFunc(grants, func(gr castAsGrant) bool { return gr.perm.To == CastAsGrantedAdventure }) {
 		return ErrSpecialActionNotOffered
 	}
 	switch kind {
 	case SpecialActionCastAs:
 		for _, gr := range grants {
+			if gr.perm.To == CastAsGrantedAdventure {
+				if gr.perm.Adventure != nil {
+					g.declareCastAsLocked(ptr, p.ID, gr.perm.Adventure.template(), gr)
+					ptr.CastAs.Adventure = true
+					return nil
+				}
+				continue
+			}
+			if CatalogCardPool == nil {
+				continue
+			}
 			if t, ok := CatalogCardPool.CatalogCardTemplate(gr.perm.Card); ok {
 				g.declareCastAsLocked(ptr, p.ID, t, gr)
 				return nil
@@ -478,6 +526,9 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 		}
 		return ErrSpecialActionNotOffered
 	case SpecialActionCastAsChosen:
+		if CatalogCardPool == nil {
+			return ErrSpecialActionNotOffered
+		}
 		names := g.castAsVocabularyLocked(grants, own)
 		if len(names) == 0 {
 			return ErrSpecialActionNotOffered
@@ -494,6 +545,9 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 		g.QueueChoiceForEffect(c)
 		return nil
 	case SpecialActionPlayAsBasicLand:
+		if CatalogCardPool == nil {
+			return ErrSpecialActionNotOffered
+		}
 		return g.playAsRandomBasicLandLocked(p, ptr, grants[0])
 	}
 	return ErrSpecialActionNotOffered
@@ -607,7 +661,7 @@ func (c *Card) restoreCastAs() {
 // declared cast or play keeps it and stops being only declared, a
 // resolving permanent spell keeps it, and every other move ends it.
 func (c *Card) castAsAfterMove(from, to ZoneKind, toKnown bool) {
-	if c.CastAs == nil {
+	if c.CastAs == nil || c.CastAs.RestOfGame {
 		return
 	}
 	switch {
@@ -631,7 +685,7 @@ func (g *Game) checkCastAsDeclarationLocked(playerID, cardID uuid.UUID, src *Zon
 		if card.InstanceID != cardID || card.CastAs == nil || !card.CastAs.Declared {
 			continue
 		}
-		if card.CastAs.By == playerID && g.castAsStillAllowedLocked(playerID, *card, src.Kind) {
+		if card.CastAs.By == playerID && (card.CastAs.UntilEndOfTurn || g.castAsStillAllowedLocked(playerID, *card, src.Kind)) {
 			return nil
 		}
 		card.restoreCastAs()
@@ -663,7 +717,7 @@ func (g *Game) castAsStillAllowedLocked(playerID uuid.UUID, card Card, zone Zone
 	if !g.castAsReaches(gr, rec.Own, zone) {
 		return false
 	}
-	if gr.perm.To == CastAsRandomBasicLand {
+	if gr.perm.To == CastAsRandomBasicLand || gr.perm.To == CastAsGrantedAdventure {
 		return true
 	}
 	f := FactsOfCatalogCard(card)
@@ -708,7 +762,7 @@ func (g *Game) revertCastAsDeclarationsLocked(player uuid.UUID) {
 	changed := false
 	for _, z := range g.castAsZonesLocked() {
 		for i := range z.Cards {
-			if c := &z.Cards[i]; c.CastAs != nil && c.CastAs.Declared && c.CastAs.By == player {
+			if c := &z.Cards[i]; c.CastAs != nil && c.CastAs.Declared && !c.CastAs.UntilEndOfTurn && c.CastAs.By == player {
 				c.restoreCastAs()
 				changed = true
 			}

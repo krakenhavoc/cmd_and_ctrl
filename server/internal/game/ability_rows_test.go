@@ -14,6 +14,7 @@ import (
 // of CardDef exactly once (TestEveryCardDefSlotIsClassifiedForAbilityRows),
 // so a slot added to CardDef is placed rather than silently dropped.
 var abilityRowFieldsNotRows = map[string]string{
+	"ChooseOneOrMoreModes":       "Far Out's mode-count rule (S10-10), a flag the mode bounds read; the card's own text is the row",
 	"GrantedReplacements":        "a grant bundle's replacement effects; the recipient's composite definition merges them into Replacements, which is the row",
 	"UntapCounterRemovals":       "an untap-step replacement a grant bundle carries (#6095); the bundle's GrantText is its row on the recipient",
 	"Resolve":                    "the spell's effect as it resolves, not an ability of the object",
@@ -25,6 +26,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"AsEnters":                   "the CR 614.12 choice as it enters; its answer is on the wire as chosen_color and the rest",
 	"AsTransformsInto":           "a transform's as-it-transforms clause, run once",
 	"AsEntersOthers":             "an as-it-enters clause over other objects, run once as the entry happens (#3862)",
+	"AsAnotherEnters":            "an as-it-enters clause over another permanent's entry, run once as that entry happens (S11-14)",
 	"AsAttached":                 "an attachment's as-it-becomes-attached choice, run once per attach (#2709)",
 	"StartingLoyalty":            "a characteristic (loyalty), shown as the loyalty pip",
 	"BattleDefense":              "a characteristic (defense), shown on the card",
@@ -58,6 +60,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"Splice":                     "a hand card's splice ability (ADR 0202), offered on the spell it splices onto",
 	"SpendOnly":                  "the spell's own spend-only clause on X (#2556): a restriction on how its cost is paid, shown by the cast surface",
 	"SpendOnlySources":           "the spell's own spend-only-by-source clause (#2556): the same, for the mana's source",
+	"VariableTargetCounts":       "the spell's own {Y}/{Z} target-count rule (S11-08): a cost and targeting fact, no ability",
 	"SelfCostModifiers":          "what THIS spell costs, shown by the cast surface",
 	"SelfAlternativeCosts":       "a grant bundle's alternative costs for the card that has it perpetually (S8-02), offered by the cast surface",
 	"SelfOptionalCosts":          "a grant bundle's optional additional costs for the card that has it perpetually (S8-02), offered by the cast surface",
@@ -87,6 +90,8 @@ var abilityRowFieldsNotRows = map[string]string{
 	"FlashIf":                    "the spell's own conditional cast timing, read by the cast gate (#5207)",
 	"CastTimeValues":             "a number the spell fixes as it is cast, read by its own resolution (#3781)",
 	"ChoosesCreatureTypeAsCast":  "a creature type the spell names as it is cast, read by its own target clauses (#6245)",
+	"CastsTogetherWith":          "the card a half is cast together with (B.F.M., S11-15), read by the cast and the entry gate; the combined object shows both cards",
+	"CastsTogetherTypeLine":      "the type line two halves print together (B.F.M., S11-15), the combined object's own type line",
 	"SpellDamageCantBePrevented": "a property of the spell's damage",
 	"Emblem":                     "an emblem's presentation",
 	"TokenText":                  "a token's printed text, already token_text",
@@ -111,6 +116,10 @@ var abilityRowFieldsNotRows = map[string]string{
 	"ReadsManaSpent":             "a waived payment's question, not an ability (#3855)",
 	"WantsManaFrom":              "an auto-tapper hint",
 	"WantsColors":                "an auto-tapper hint",
+
+	// S10-20: The Good Gamers' commander-damage clause, read as its damage to a
+	// player settles (commander_damage_counts_as.go).
+	"DamageCountsAsYourCommanderDamage": "its row is the printed static text",
 }
 
 func TestEveryCardDefSlotIsClassifiedForAbilityRows(t *testing.T) {

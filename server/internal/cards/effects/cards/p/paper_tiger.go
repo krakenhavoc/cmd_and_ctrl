@@ -28,7 +28,7 @@ func init() {
 				return target != nil && target.IsCreature()
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				if c.Name == "Rock Lobster" {
+				if game.CharacteristicHasName(*c, "Rock Lobster") {
 					c.Restrictions |= game.CantAttackOrBlock
 				}
 			},

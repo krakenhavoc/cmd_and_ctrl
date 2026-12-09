@@ -53,7 +53,11 @@ var sixyBeastGuesser = effects.ChoosePlayerThen("option-pick/six-y-beast-guesser
 	var carry []uuid.UUID
 	if opp != uuid.Nil {
 		effects.NotePileOrGuess(ctx)
-		asks = append(asks, effects.SecretNumberAsk(opp, "Six-y Beast — guess the number of +1/+1 counters (a right guess sacrifices it)", 0, 6, 3))
+		guess := effects.SecretNumberAsk(opp, "Six-y Beast — guess the number of +1/+1 counters (a right guess sacrifices it)", 0, 6, 3)
+		// S11-15: a guess about ask 0, shown to a guesser who chooses the
+		// outcome (The Fact Checker).
+		guess.GuessAbout = []int{0}
+		asks = append(asks, guess)
 		carry = []uuid.UUID{opp}
 	}
 	return effects.SecretChoices{

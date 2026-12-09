@@ -38,14 +38,14 @@ func TrekB19DifferentlyNamedLandsPT(label string) game.StaticAbility {
 		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 			n := 0
 			if g.Battlefield != nil {
-				names := map[string]bool{}
+				var lands []game.Card
 				for i := range g.Battlefield.Cards {
 					l := &g.Battlefield.Cards[i]
 					if l.Controller == source.Controller && l.IsLand() {
-						names[l.Name] = true
+						lands = append(lands, *l)
 					}
 				}
-				n = len(names)
+				n = game.DifferentNameCount(lands)
 			}
 			c.Power, c.Toughness = n, n
 		},

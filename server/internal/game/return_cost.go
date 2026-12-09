@@ -82,6 +82,14 @@ type ReturnToHandCost struct {
 	// "choose 1".
 	Label string
 
+	// ShuffleIntoLibrary makes the move "shuffle <it> into its owner's
+	// library" instead of a return to hand (S10-17, #6479: library
+	// ninjutsu's "Shuffle an unblocked attacker you control into its
+	// owner's library"). Same picks, same validator; the payer is
+	// payShuffleIntoLibraryCostLocked (search_activate.go). An activated
+	// ability's cost only. False for every other clause, additive.
+	ShuffleIntoLibrary bool `json:",omitempty"`
+
 	// CountFromX is "return X <permanents> you control to their owner's
 	// hand" (#6122, Infernal Harvest's additional cost "return X Swamps
 	// you control to their owner's hand"). The count is the X the cast

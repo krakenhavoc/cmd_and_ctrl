@@ -27,6 +27,24 @@ func Mutate(cost string) game.AlternativeCost {
 	}
 }
 
+// GrantedMutate is mutate as a perpetual grant bundle's SelfAlternativeCosts
+// offer, "It perpetually gains mutate {4}" (Ikori-All-You-Can-Eat; S82 GAP11
+// seam S11-03): the printed offer's price and target under
+// game.GrantedMutateKey, so a card that also prints mutate keeps both. The
+// card offers it to itself wherever it is cast from, as the printed keyword
+// does (CR 702.140a). It wires game.CatalogMutateTargets, the clause a
+// rebuilt stack item claiming the offer reads, as the card declaring it
+// registers.
+func GrantedMutate(cost string) game.GrantedAlternativeCost {
+	game.CatalogMutateTargets = mutateTargets
+	offer := Mutate(cost)
+	offer.Key = game.GrantedMutateKey
+	return game.GrantedAlternativeCost{Offer: offer}
+}
+
+// mutateTargets is mutate's target clause (CR 702.140a).
+func mutateTargets() *game.TargetSpec { return Mutate("").Targets }
+
 // MutateFromHandOrGraveyard is Mutate plus "You may cast this card from your
 // graveyard using its mutate ability" (Brokkos, Apex of Forever): two offers
 // with two keys, the shape BlitzFromHandOrGraveyard uses. "mutate" is bound to

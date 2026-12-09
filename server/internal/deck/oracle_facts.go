@@ -50,6 +50,15 @@ func (col *Collection) lockedOracleCache() *oracleFactsCache {
 // `face` when it is one of the card's faces, or of every face's text read
 // together when face < 0 (a single-faced card has one text).
 func OracleFactsOfCard(c cards.Card, face int) game.OracleFacts {
+	f := oracleTextFactsOfCard(c, face)
+	// S10-11: a Food token all_parts links to the card counts as well as
+	// one its text creates (Peregrin Took's "an additional Food token").
+	f.CreatesFood = f.CreatesFood || (face < 0 && CanCreateFoodTokens(c))
+	return f
+}
+
+// oracleTextFactsOfCard is OracleFactsOfCard's reading of the text alone.
+func oracleTextFactsOfCard(c cards.Card, face int) game.OracleFacts {
 	if len(c.CardFaces) == 0 {
 		return game.OracleFactsFromText(ownNames(c), c.OracleText, c.Keywords, false)
 	}
@@ -86,6 +95,9 @@ func (col *Collection) OracleFacts(oracleID string, face int) (game.OracleFacts,
 		return game.OracleFacts{}, false
 	}
 	f := OracleFactsOfCard(c, face)
+	if face < 0 {
+		f.Tokens = col.tokensOf(c) // S10-11: the whole card's tokens
+	}
 	cache.facts[key] = f
 	return f, true
 }

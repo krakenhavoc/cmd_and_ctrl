@@ -420,6 +420,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #5612: Plagiarize's draws-go-to-its-controller replacement, read
 		// by no layer. Its cases are in scoped_draws_to_controller_test.go.
 		ModDrawsGoToController: true,
+		// S10-18: Syr Acha's turn-long draw doubling, read by no layer. Its
+		// cases are in scoped_draws_doubled_test.go and cards/effects.
+		ModDrawsDoubled: true,
 		// S82: Mangara's Tome's next-draw replacement from its linked
 		// pile, read by no layer. Its cases are in draw_modified_test.go
 		// and cards/effects.
@@ -642,6 +645,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Johan's "attacking doesn't cause creatures you control to
 		// tap"; cases in attacking_doesnt_tap_test.go.
 		ModAttackingDoesntTap: true,
+		// S11-06: Ood Sphere's "can't become tapped"; cases in
+		// cant_become_tapped_test.go.
+		ModCantBecomeTapped: true,
 		// S82 ATQ (Titania's Song): a departed source's static rows; cases
 		// in static_outlives_source_test.go.
 		ModContinueStatic: true,

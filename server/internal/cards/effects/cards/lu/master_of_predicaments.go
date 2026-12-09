@@ -74,8 +74,12 @@ var masterOfPredicamentsChosen = game.RegisterChooseCardsThen("choose-cards/mast
 		Question: "Master of Predicaments — is the mana value of the card they chose greater than 4?",
 		YesLabel: "Greater than 4",
 		NoLabel:  "Not greater than 4",
-		Then:     masterOfPredicamentsGuessed,
-		Carry:    []uuid.UUID{r.Picked[0]},
+		// S11-15: a guesser who chooses the outcome is shown the answer.
+		GuessShown: effects.GuessShownFor(g, r.Carry[0], func() []string {
+			return []string{effects.GuessMVGreaterFact(g, r.Picked[0], 4)}
+		}),
+		Then:  masterOfPredicamentsGuessed,
+		Carry: []uuid.UUID{r.Picked[0]},
 	}.Apply(ctx)
 })
 

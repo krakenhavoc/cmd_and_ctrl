@@ -49,35 +49,38 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 	out := make([]game.ActivatedAbilityShape, len(in))
 	for i, a := range in {
 		out[i] = game.ActivatedAbilityShape{
-			Label:               a.Label,
-			Cost:                a.Cost,
-			Targets:             a.Targets,
-			Modes:               a.Modes,
-			SorcerySpeed:        a.SorcerySpeed,
-			Zones:               a.Zones,
-			Cycling:             a.Cycling,
-			Equip:               a.Equip,
-			Reconfigure:         a.Reconfigure,
-			UntapSelf:           a.UntapSelf,
-			Condition:           a.Condition,
-			ActiveWhen:          a.ActiveWhen,
-			Exhaust:             a.Exhaust,
-			Boast:               a.Boast,
-			PowerUp:             a.PowerUp,
-			ClassLevel:          a.ClassLevel,
-			Ninjutsu:            a.Ninjutsu,
-			CommanderTax:        a.CommanderTax,
-			OnlyOnce:            a.OnlyOnce,
-			CostModifiers:       a.CostModifiers,
-			Uncopyable:          a.Uncopyable,
-			AnyPlayer:           a.AnyPlayer,
-			OpponentsOnly:       a.OpponentsOnly,
-			OwnerOnly:           a.OwnerOnly,
-			GrantorOnly:         a.GrantorOnly,
-			DefendingPlayerOnly: a.DefendingPlayerOnly,
-			Purpose:             a.Purpose,
-			MayQuestion:         a.May.question(),
-			Effect:              a.Effect,
+			Label:                 a.Label,
+			Cost:                  a.Cost,
+			Targets:               a.Targets,
+			Modes:                 a.Modes,
+			SorcerySpeed:          a.SorcerySpeed,
+			SplitSecond:           a.SplitSecond,
+			Zones:                 a.Zones,
+			Cycling:               a.Cycling,
+			Unearth:               a.Unearth,
+			Equip:                 a.Equip,
+			Reconfigure:           a.Reconfigure,
+			UntapSelf:             a.UntapSelf,
+			Condition:             a.Condition,
+			ActiveWhen:            a.ActiveWhen,
+			Exhaust:               a.Exhaust,
+			Boast:                 a.Boast,
+			PowerUp:               a.PowerUp,
+			ClassLevel:            a.ClassLevel,
+			Ninjutsu:              a.Ninjutsu,
+			WhileSearchingLibrary: a.WhileSearchingLibrary,
+			CommanderTax:          a.CommanderTax,
+			OnlyOnce:              a.OnlyOnce,
+			CostModifiers:         a.CostModifiers,
+			Uncopyable:            a.Uncopyable,
+			AnyPlayer:             a.AnyPlayer,
+			OpponentsOnly:         a.OpponentsOnly,
+			OwnerOnly:             a.OwnerOnly,
+			GrantorOnly:           a.GrantorOnly,
+			DefendingPlayerOnly:   a.DefendingPlayerOnly,
+			Purpose:               a.Purpose,
+			MayQuestion:           a.May.question(),
+			Effect:                a.Effect,
 		}
 		// #5458 (S82): Merseine's "Only the controller of the enchanted
 		// creature may activate this ability".
@@ -98,6 +101,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 	for i, a := range in {
 		out[i] = game.ManaAbilityShape{
 			Zones:                     a.Zones,
+			StationNumber:             a.StationNumber,
 			ExileSelf:                 a.Cost.ExileSelf,
 			ReturnSelf:                a.Cost.ReturnSelf,
 			TapCost:                   a.Cost.Tap,
@@ -240,13 +244,17 @@ func BuildDef(spec Spec) *game.CardDef {
 		Splice:                            spec.Splice,
 		SpendOnly:                         spec.SpendOnly,
 		SpendOnlySources:                  spec.SpendOnlySources,
+		VariableTargetCounts:              spec.VariableTargetCounts,
 		SpellsYouCastHaveDelve:            spec.SpellsYouCastHaveDelve,
 		FirstSpellHasAssist:               spec.FirstSpellHasAssist,
 		JumpStartSpellsArentExiled:        spec.JumpStartSpellsArentExiled,
 		CastableFromLibraryTop:            spec.CastableFromLibraryTop,
 		AsYouCascadePutALand:              spec.AsYouCascadePutALand,
 		SplitSecondGrants:                 spec.SplitSecondGrants,
+		ActivatesOpponentsArtifacts:       spec.ActivatesOpponentsArtifacts,
 		SplitSecondIfKicked:               spec.SplitSecondIfKicked,
+		PlayersCantCommitCrimes:           spec.PlayersCantCommitCrimes,
+		CantAttackWithOddNumber:           spec.CantAttackWithOddNumber,
 		GrantedOptionalCosts:              spec.GrantedOptionalCosts,
 		GrantedTapCosts:                   spec.GrantedTapCosts,
 		CostModifiers:                     spec.CostModifiers,
@@ -260,6 +268,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		BlockTaxes:                        spec.BlockTaxes,
 		EquipCostAlternatives:             spec.EquipCostAlternatives,
 		CyclingCostAlternatives:           spec.CyclingCostAlternatives,
+		UnearthCostAlternatives:           spec.UnearthCostAlternatives,
 		TargetTaxes:                       spec.TargetTaxes,
 		LifePerTarget:                     spec.LifePerTarget,
 		ImposedSacrifices:                 spec.ImposedSacrifices,
@@ -274,11 +283,13 @@ func BuildDef(spec Spec) *game.CardDef {
 		LandCommander:                     spec.LandCommander,
 		CastsOnlyFromGraveyard:            spec.CastsOnlyFromGraveyard,
 		CastWhileSearchingLibrary:         spec.CastWhileSearchingLibrary,
+		SearchAdmitsSelf:                  spec.SearchAdmitsSelf,
 		CantSpendManaToCast:               spec.CantSpendManaToCast,
 		CantBecomeNight:                   spec.CantBecomeNight,
 		BedtimeStory:                      spec.BedtimeStory,
 		SpecialActions:                    spec.SpecialActions,
 		SpecialActionGrants:               spec.SpecialActionGrants,
+		ChooseOneOrMoreModes:              spec.ChooseOneOrMoreModes,
 		UntapStep:                         spec.UntapStep,
 		UntapStepRestrictions:             spec.UntapStepRestrictions,
 		ForetellOnAnyTurn:                 spec.ForetellOnAnyTurn,
@@ -316,6 +327,9 @@ func BuildDef(spec Spec) *game.CardDef {
 		EnchantedIsCopyOf:                          spec.EnchantedIsCopyOf,
 		ExtraVote:                                  spec.ExtraVote,
 		OpponentsFaceVillainousChoicesAgain:        spec.OpponentsFaceVillainousChoicesAgain,
+		ChoosesGuessOutcome:                        spec.ChoosesGuessOutcome,
+		CastsTogetherWith:                          spec.CastsTogetherWith,
+		CastsTogetherTypeLine:                      spec.CastsTogetherTypeLine,
 		ControlsOpponentsSearches:                  spec.ControlsOpponentsSearches,
 		OpponentsSearchTopN:                        spec.OpponentsSearchTopN,
 		OpponentsCantSearchLibraries:               spec.OpponentsCantSearchLibraries,
@@ -403,6 +417,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		// #6192: who assigns combat damage, and where.
 		YouAssignAttackersDamage:    spec.YouAssignAttackersDamage,
 		UnblockedAssignsToACreature: spec.UnblockedAssignsToACreature,
+		DividesAmongDefender:        spec.DividesAmongDefender,
 	}
 	if spec.Battle != nil {
 		d.BattleDefense = spec.Battle.Defense
@@ -417,6 +432,7 @@ func BuildDef(spec Spec) *game.CardDef {
 	}
 	d.StartingPlayer = spec.StartingPlayer
 	d.Pregame = spec.Pregame
+	d.DamageCountsAsYourCommanderDamage = spec.DamageCountsAsYourCommanderDamage
 	d.Rank = spec.Rank
 	// #659 / CR 702.62b: suspend's two triggered abilities are the
 	// KEYWORD's, not the card's. Grown here from the declaration so
@@ -504,6 +520,19 @@ func BuildDef(spec Spec) *game.CardDef {
 	}
 	if asEntersOthers := spec.AsEntersOthers; asEntersOthers != nil {
 		d.AsEntersOthers = liveCardHook(asEntersOthers)
+	}
+	if asAnother := spec.AsAnotherEnters; asAnother != nil {
+		d.AsAnotherEnters = func(g *game.Game, sourceID, enteringID uuid.UUID) error {
+			src, ok := g.LookupCardForEffect(sourceID)
+			if !ok {
+				return nil
+			}
+			in, ok := g.LookupCardForEffect(enteringID)
+			if !ok {
+				return nil
+			}
+			return asAnother(&src, &in, NewContext(g, nil))
+		}
 	}
 	if asTransforms := spec.AsTransformsInto; asTransforms != nil {
 		d.AsTransformsInto = liveCardHook(asTransforms)

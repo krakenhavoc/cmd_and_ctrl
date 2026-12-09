@@ -45,7 +45,7 @@ func init() {
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.ThisPermanent,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n := len(effects.TokenNamesControlledBy(g, source.Controller))
+				n := effects.DifferentlyNamedTokensOf(g, source.Controller)
 				c.Power += n
 				c.Toughness += n
 			},

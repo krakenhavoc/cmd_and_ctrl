@@ -124,6 +124,14 @@ type ModeSpec struct {
 	// card that does not say the words expects. Added by #764.
 	Repeatable bool
 
+	// ResolvesEveryMode declares that the spell's OnResolve performs every
+	// chosen occurrence itself, in printed order, each from its own target
+	// group (S10-10, far_out.go): a spell with text outside its bullets
+	// that must run once (Thermal Flux's delayed draw, Bind to Secrecy's
+	// spellbook draft). Such a spell is never resolved in per-mode passes.
+	// Catalog data, never persisted.
+	ResolvesEveryMode bool
+
 	// CountIsX is "Choose X. You may choose the same mode more than
 	// once." (#6125, Doomsday Confluence {X}{X}{B}): the number of modes
 	// IS the spell's announced X (CR 601.2b announces both, CR 700.2d lets
@@ -131,6 +139,16 @@ type ModeSpec struct {
 	// announce (modeBoundsLocked); X = 0 chooses none. A spell's ModeSpec
 	// only, always Repeatable; effects.Register refuses it elsewhere.
 	CountIsX bool `json:",omitempty"`
+
+	// RememberAs names each option for a card that remembers which one
+	// was chosen (S82 GAP11 seam S11-10, #6479): The Battle of Dragon
+	// Brothers' "choose Bolas or Ugin" is {"Bolas", "Ugin"}, and its back
+	// face's chapters read the answer. As a triggered ability whose clause
+	// declares it is put on the stack with one mode chosen (CR 700.2b),
+	// that option's name is written to the source card's
+	// Card.RememberedChoice, wherever the card is. Same length as Options,
+	// or nil (every other mode clause). Catalog data, never persisted.
+	RememberAs []string `json:",omitempty"`
 
 	// RaisedMax / RaisedMin / RaiseMaxIf are a CONDITIONAL mode count
 	// (#1590, #1655). While RaiseMaxIf holds, the upper bound is
@@ -446,6 +464,18 @@ type ModeCountQuery struct {
 	// everywhere else, which is also CR 107.3m's "the value of X for
 	// that permanent is 0" for any other ability of it.
 	X int
+
+	// ExtraModes raises the upper bound by this many (CastPermission.
+	// ExtraModes, Your Wish Is My Command's "you may choose an additional
+	// mode"), capped at the bullets unless they may repeat (CR 700.2d).
+	// An unbounded count stays unbounded. Zero for every other choice.
+	ExtraModes int
+
+	// ChosenByOpponent marks the choice an opponent makes for the
+	// caster's spell (CR 700.2e, opponent_mode.go): the caster is not
+	// choosing, so Far Out's "you may choose one or more modes" does not
+	// apply to it (S10-10, far_out.go).
+	ChosenByOpponent bool
 }
 
 // OptionalCostTimes counts how many times the optional cost keyed
@@ -564,6 +594,23 @@ func (g *Game) modeBoundsLocked(ms *ModeSpec, q ModeCountQuery) (lo, hi int) {
 	if ms == nil {
 		return 0, 0
 	}
+	lo, hi = g.modeBoundsBeforeExtraLocked(ms, q)
+	// S10-10: Far Out widens the count to "one or more" (far_out.go).
+	lo, hi = g.farOutBoundsLocked(ms, q, lo, hi)
+	if q.ExtraModes > 0 && hi > 0 {
+		hi += q.ExtraModes
+		if !ms.Repeatable && hi > len(ms.Options) {
+			hi = len(ms.Options)
+		}
+	}
+	return lo, hi
+}
+
+// modeBoundsBeforeExtraLocked is modeBoundsLocked before
+// ModeCountQuery.ExtraModes.
+//
+// Caller must hold g.mu.
+func (g *Game) modeBoundsBeforeExtraLocked(ms *ModeSpec, q ModeCountQuery) (lo, hi int) {
 	if ms.CountIsX {
 		// #6125: "Choose X" — exactly the announced X, uncapped, since
 		// the modes may repeat (CR 700.2d).
@@ -721,7 +768,12 @@ func castTargetSpecForItem(oracleID string, item *StackItem) *TargetSpec {
 			}
 		}
 	}
-	spec = TargetSpecUnderAlternativeCost(spec, AlternativeCostByKey(oracleID, item.AltCost))
+	alt := AlternativeCostByKey(oracleID, item.AltCost)
+	if alt == nil {
+		// S11-03: a perpetually gained mutate is no printed offer.
+		alt = grantedMutateOffer(item.AltCost)
+	}
+	spec = TargetSpecUnderAlternativeCost(spec, alt)
 	// ADR 0089 §3: the same rewrite the announce path applied, so a
 	// restored or copied promised Long River's Pull is still judged
 	// under "target spell".

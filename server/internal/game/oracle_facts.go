@@ -53,6 +53,93 @@ type OracleFacts struct {
 	// CapitalLetters is how many capital letters the rules text has,
 	// reminder text and mana symbols ({T}, {W}) left out.
 	CapitalLetters int
+	// CreatesFood: the card can create Food tokens (The Waffle Restaurant's
+	// deck rule, S82 seam S10-11): its text instructs a player to create a
+	// Food token (CR 111.10b), or Scryfall's all_parts links a Food token
+	// to it (Peregrin Took's "an additional Food token are created").
+	CreatesFood bool
+	// Tokens are the printed tokens the card can create, from Scryfall's
+	// all_parts joined over every printing (S82 seam S10-11): The Traveling
+	// Postman's "a token of the type of your choice that card can create".
+	// One entry per distinct printed token, in the database's order. Filled
+	// for the whole card (face < 0) by the server's database; a text alone
+	// does not carry them (OracleFactsFromText leaves them empty).
+	Tokens []PrintedToken
+	// Fights: the rules text tells creatures to fight (CR 701.14a).
+	// Reminder text is no instruction and is left out (S10-20, #6479).
+	Fights bool
+	// CountersSpells: the rules text tells a player to counter something
+	// ("counter target spell", "counter it"); with a target that is a
+	// spell, the spell "would counter a spell" (The Countering Runner,
+	// S10-20). Reminder text is left out.
+	CountersSpells bool
+	// Bites: the rules text tells a creature to deal damage equal to its
+	// power to something ("bite", The Zonian Brawler's reminder text).
+	// Reminder text is left out (S10-20, #6479).
+	Bites bool
+	// ReminderActivated is one entry per printed ACTIVATED ability that is
+	// not a mana ability, in printed order: whether that ability's line
+	// has reminder text (The Gaming Explainer's "activate abilities that
+	// have reminder text", S82 seam S11-08; reminder_text_abilities.go).
+	ReminderActivated []bool
+	// ReminderMana is the same for the printed mana abilities (CR 605.1a).
+	ReminderMana []bool
+}
+
+// PrintedToken is one printed token card's characteristics as the card
+// database records them (S82 seam S10-11): what a token made "of that type"
+// is, and the text its capital letters are counted in.
+type PrintedToken struct {
+	// ScryfallID is the token printing's ID.
+	ScryfallID string
+	Name       string
+	TypeLine   string
+	// Power and Toughness are as printed ("1", "*"); empty for a
+	// noncreature token.
+	Power     string
+	Toughness string
+	// Colors are WUBRG letters.
+	Colors []string
+	// Keywords is Scryfall's keyword list for the token.
+	Keywords []string
+	// Text is the token's oracle text.
+	Text string
+	// Copy marks a token that is a copy of something: Scryfall's "Copy"
+	// token card, and a token named for the card that makes it (embalm,
+	// eternalize, encore and the like make a token copy of the card).
+	Copy bool
+	// Transforms marks a double-faced token that transforms (CR 111.10i,
+	// the Incubator): these are its front face's characteristics, and it is
+	// one token. A double-faced printing whose faces do not transform is two
+	// printed tokens back to back (a pair of Roles) and is read as two.
+	Transforms bool
+}
+
+// IsCopyToken reports whether the printed token is Scryfall's stand-in for
+// "a token that's a copy of" something (a token card named Copy): it is no
+// type of token a card creates of its own (The Traveling Postman's "a token
+// other than a copy").
+func (p PrintedToken) IsCopyToken() bool {
+	return p.Copy || strings.EqualFold(strings.TrimSpace(p.Name), "copy")
+}
+
+// createFoodRE is an instruction that creates a Food token, inside one
+// sentence ("create a Food token", "creates two Food tokens").
+var createFoodRE = regexp.MustCompile(`(?i)\bcreates?\b[^.]*?\bFood tokens?\b`)
+
+// TextCreatesFood reports whether an oracle text instructs a player to
+// create a Food token (CR 111.10b), reminder text included.
+func TextCreatesFood(text string) bool { return createFoodRE.MatchString(text) }
+
+// TokenPrintingFactsSource is an optional reader an OracleFactsSource may
+// also be (S82 seam S10-11): the facts of a token PRINTING's oracle text, by
+// its Scryfall ID. A token that is no copy has no oracle ID; the printing
+// ADR 0078 draws it with is its printed token card, whose text it has
+// (capital offense counts a token's capital letters through it).
+type TokenPrintingFactsSource interface {
+	// TokenPrintingFacts returns the facts of the token printing with this
+	// Scryfall ID, false when the database does not know it.
+	TokenPrintingFacts(scryfallID string) (OracleFacts, bool)
 }
 
 // OracleFactsSource is the card database's oracle-text reader. Installed by
@@ -117,12 +204,45 @@ func CreatesAToken(c Card) bool {
 // RulesTextCapitalLetters is how many capital letters c's rules text has
 // (capital offense), reminder text left out. An object that lost all its
 // abilities (CR 613.1f) has no rules text left to count.
+//
+// A token that is no copy has no oracle ID (S82 seam S10-11): its rules text
+// is its printed token card's, the printing ADR 0078 drew it with, when the
+// database knows that printing; otherwise the text its catalog template
+// prints (TokenTextOf) and its printed keywords.
 func RulesTextCapitalLetters(c Card) int {
 	if c.effective != nil && c.effective.AbilitiesRemoved {
 		return 0
 	}
+	if c.IsToken() && c.OracleID == "" && !c.FaceDown {
+		return tokenRulesTextCapitalLetters(&c)
+	}
 	f, _ := CardOracleFacts(c)
 	return f.CapitalLetters
+}
+
+// tokenRulesTextCapitalLetters is RulesTextCapitalLetters for a token that is
+// no copy.
+func tokenRulesTextCapitalLetters(c *Card) int {
+	if src, ok := OracleTextFacts.(TokenPrintingFactsSource); ok && c.ScryfallID != "" {
+		if f, ok := src.TokenPrintingFacts(c.ScryfallID); ok {
+			return f.CapitalLetters
+		}
+	}
+	// The printed keyword line reads "Flying, vigilance": one capital, at
+	// the start of the line. A keyword the template's text already prints
+	// is counted there.
+	text := TokenTextOf(c)
+	var kws []string
+	for _, k := range c.Keywords {
+		if k = strings.ToLower(strings.TrimSpace(k)); k != "" && !strings.Contains(strings.ToLower(text), k) {
+			kws = append(kws, k)
+		}
+	}
+	n := OracleFactsFromText(nil, text, nil, false).CapitalLetters
+	if len(kws) > 0 {
+		n++
+	}
+	return n
 }
 
 // KeywordAndAbilityWordNames is the different keywords and ability words c
@@ -165,6 +285,15 @@ var (
 	// rollDieRE is an instruction to roll a die: "roll a d20", "roll two
 	// six-sided dice", "roll the planar die", "roll to visit your
 	// Attractions" (CR 702.159a), within one sentence.
+	// fightRE is an instruction to fight: "fights", "fight each other".
+	fightRE = regexp.MustCompile(`(?i)\bfights?\b`)
+	// counterSpellRE is the verb "counter" with what it counters:
+	// "counter target spell", "counter up to one target spell", "counter
+	// it", "counter that spell", "counter all spells".
+	counterSpellRE = regexp.MustCompile(`(?i)\bcounter (?:target|up to (?:one|two|three|four|x) target|any number of target|it\b|them\b|that spell|those spells|all spells|each spell)`)
+	// biteRE is "deals damage equal to its power to …" and the older
+	// "deals damage to … equal to its power".
+	biteRE    = regexp.MustCompile(`(?i)\bdeals? damage equal to (?:its|their) power to\b|\bdeals? damage to [^.]*?\bequal to (?:its|their) power\b`)
 	rollDieRE = regexp.MustCompile(`(?i)\brolls?\b[^.]*?(\bdi(?:e|ce)\b|\bd\d+\b)|\broll to visit\b`)
 )
 
@@ -253,7 +382,12 @@ func OracleFactsFromText(names []string, text string, keywords []string, onlyInT
 	}
 	slices.Sort(f.Keywords)
 	f.MakesToken = createTokenRE.MatchString(text)
+	f.CreatesFood = TextCreatesFood(text)
 	f.RollsDie = rollDieRE.MatchString(rules)
+	f.Fights = fightRE.MatchString(rules)
+	f.Bites = biteRE.MatchString(rules)
+	f.CountersSpells = counterSpellRE.MatchString(rules)
+	f.ReminderActivated, f.ReminderMana = activatedReminderLines(text)
 	depth := 0
 	for _, r := range rules {
 		switch {
@@ -278,7 +412,14 @@ func MergeOracleFacts(parts ...OracleFacts) OracleFacts {
 		out.Keywords = append(out.Keywords, p.Keywords...)
 		out.MakesToken = out.MakesToken || p.MakesToken
 		out.RollsDie = out.RollsDie || p.RollsDie
+		out.Fights = out.Fights || p.Fights
+		out.Bites = out.Bites || p.Bites
+		out.CountersSpells = out.CountersSpells || p.CountersSpells
 		out.CapitalLetters += p.CapitalLetters
+		out.CreatesFood = out.CreatesFood || p.CreatesFood
+		out.Tokens = append(out.Tokens, p.Tokens...)
+		out.ReminderActivated = append(out.ReminderActivated, p.ReminderActivated...)
+		out.ReminderMana = append(out.ReminderMana, p.ReminderMana...)
 	}
 	slices.Sort(out.CounterKinds)
 	out.CounterKinds = slices.Compact(out.CounterKinds)

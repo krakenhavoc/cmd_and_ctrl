@@ -188,6 +188,11 @@ func replacementModProblem(m Mod) string {
 		if m.Player == uuid.Nil {
 			return "a drawsGoToController replacement names no player"
 		}
+	case ModDrawsDoubled:
+		// S10-18: Syr Acha names the player whose draws are doubled.
+		if m.Player == uuid.Nil {
+			return "a drawsDoubled replacement names no player"
+		}
 	case ModNextDrawFromLinkedPile:
 		// S82: Mangara's Tome names the drawer and the pile's object.
 		if m.Player == uuid.Nil || len(m.Objects) == 0 {
@@ -220,6 +225,9 @@ func replacementModProblem(m Mod) string {
 		// S82: Johan (attacking_doesnt_tap.go), a rules gate checked here
 		// as False Dawn's spend grant is.
 		return attackingDoesntTapModProblem(m)
+	case ModCantBecomeTapped:
+		// S11-06: Ood Sphere (cant_become_tapped.go), a rules gate.
+		return cantBecomeTappedModProblem(m)
 	case ModManaYouAddIsColor, ModSpendColorAsAnyColor, ModLandManaIsTypeForPlayer:
 		// S82: False Dawn (mana_color_replacement.go); the spend grant is
 		// a rules gate, checked here with its sibling.
@@ -284,7 +292,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchLife
 	case ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne, ModRollTwoSummedNext:
 		return watchRollDie
-	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
+	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController, ModDrawsDoubled:
 		return watchDraw
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		return watchCounterPlaced
@@ -730,6 +738,12 @@ func (g *Game) gatherScopedReplacementsLocked(ev *ReplacementEvent, applied map[
 				// shield or a static doubler the order is still asked.
 				a.identity = replacementIdentity{card: "scoped:" + string(m.Kind)}
 			}
+			if m.Kind == ModDrawsDoubled {
+				// S10-18: two doublings of one draw commute (×2×2 either
+				// way), so CR 616 has one answer and no order is asked
+				// between them, as two Thought Reflections (#792).
+				a.identity = replacementIdentity{card: "scoped:" + string(m.Kind)}
+			}
 			if m.Kind == ModExileIfWouldDie {
 				// Two "exile it instead" records on one dying creature
 				// (two Lava Coils, whoever cast them) are one
@@ -821,7 +835,9 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne, ModRollTwoSummedNext,
 				// #5875: and the drawer draw replacements.
-				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
+				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController,
+				// S10-18: Syr Acha's turn-long doubling.
+				ModDrawsDoubled:
 				// CR 616.1 gives the ordering choice to the AFFECTED
 				// player — whoever is being dealt the damage — so a
 				// prevention shield or a redirection reports no
@@ -993,6 +1009,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return nextDrawFromPileAppliesLocked(m, ev)
 	case ModDrawsGoToController:
 		return drawsGoToControllerAppliesLocked(m, ev)
+	case ModDrawsDoubled:
+		return drawsDoubledAppliesLocked(m, ev)
 	case ModOneMoreCounter:
 		return oneMoreCounterAppliesLocked(g, m, ev)
 	case ModOneMorePlusOneCounter:
@@ -1163,6 +1181,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// "That player skips that draw and you draw a card": the draw is
 		// the record's controller's.
 		ev.DrawPlayer = e.Controller
+	case ModDrawsDoubled:
+		// "Draw two cards instead": the count the event carries, doubled,
+		// as DrawBecomes composes (CR 616.1).
+		ev.DrawCount *= 2
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		// "That many plus one": one window per kind, so one more each.
 		ev.CounterDelta++

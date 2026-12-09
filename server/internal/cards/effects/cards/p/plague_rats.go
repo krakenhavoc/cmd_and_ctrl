@@ -30,7 +30,7 @@ func init() {
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
 				n := 0
 				for _, p := range g.Battlefield.Cards {
-					if p.IsCreature() && p.Effective().Name == "Plague Rats" {
+					if p.IsCreature() && game.PermanentHasName(p, "Plague Rats") {
 						n++
 					}
 				}

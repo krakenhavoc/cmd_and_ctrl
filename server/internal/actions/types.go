@@ -31,6 +31,7 @@ var allTypes = []Type{
 	TypeFinishBlocks,
 	TypeClearCombat,
 	TypeRemoveFromCombat,
+	TypeUndeclareAttacker,
 	TypeRevealCard,
 	TypeAdvanceStep,
 	TypeSetMonarch,

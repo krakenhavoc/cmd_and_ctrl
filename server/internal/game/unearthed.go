@@ -32,3 +32,18 @@ func (g *Game) WasUnearthedForEffect(cardID uuid.UUID) bool {
 	c, ok := g.LookupCardForEffect(cardID)
 	return ok && c.Unearthed
 }
+
+// HasUnearthForEffect reports whether the card has an unearth ability
+// (CR 702.84a) where it is now: printed, granted by a static, or gained
+// perpetually (S82 GAP11 seam S11-03), each an activated row marked
+// ActivatedAbilityShape.Unearth. Highway Reaver's "target creature card in
+// your graveyard without unearth".
+func HasUnearthForEffect(c Card) bool {
+	rows, _ := ActivatedAbilitiesWithOrigins(c)
+	for _, r := range rows {
+		if r.Unearth {
+			return true
+		}
+	}
+	return false
+}

@@ -181,3 +181,25 @@ func TestS814ClausesWorkOnlyOnTheCommander(t *testing.T) {
 		t.Errorf("violations %v, want the Bird and the Bear (%s)", names, fmt.Sprint(len(names)))
 	}
 }
+
+// The Zonian Brawler (S82 seam S10-20, owner answer Q27 (a)): "If The Zonian
+// Brawler is your commander, your minimum deck size is 60" sets the minimum in
+// place of Commander's 100; the maximum stays 100 (CR 903.5a).
+func TestZonianBrawlerSetsTheMinimumDeckSizeTo60(t *testing.T) {
+	brawler := basicLegal("The Zonian Brawler", "Legendary Creature — Zonian Gamer", "W") // the filler cards are white
+	brawler.OracleText = "If The Zonian Brawler is your commander, your minimum deck size is 60 and your starting life total is 30. (That's right, you're playing Brawl!)\nWhenever a fighting or biting creature you control deals lethal damage to a creature, create a Food token and draw a card. (Biting is when a creature deals damage equal to its power to another creature.)"
+	deckOf := func(n int) *List {
+		list := commanderDeckOf(n)
+		list.Commanders = []cards.Card{brawler}
+		return list
+	}
+	for _, n := range []int{60, 80, 100} {
+		if err := seatable(Validate(deckOf(n), game.FormatCommander)); err != nil {
+			t.Errorf("a %d-card deck with The Zonian Brawler: %v", n, err)
+		}
+	}
+	assertHasViolation(t, Validate(deckOf(59), game.FormatCommander), CodeWrongCardCount)
+	assertHasViolation(t, Validate(deckOf(101), game.FormatCommander), CodeWrongCardCount)
+	// Any other commander still needs 100.
+	assertHasViolation(t, Validate(commanderDeckOf(60), game.FormatCommander), CodeWrongCardCount)
+}

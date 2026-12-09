@@ -83,6 +83,13 @@ type OpeningHandAction struct {
 	// opening_hand_exile.go). When it is set the action is an exile and
 	// not an entry, and the riders above are not read.
 	Exile *OpeningHandExile
+
+	// BecomeStartingPlayer is the fourth shape: "If <this> is in your
+	// opening hand and you're not the starting player, you may reveal it.
+	// If you do, you become the starting player." (Impatient Iguana, S82
+	// seam S10-20, starting_player_reveal.go). Set with NotStartingPlayer.
+	// When it is set the action is this reveal and not an entry.
+	BecomeStartingPlayer bool
 }
 
 // CatalogOpeningHand returns a card's opening-hand action, or nil when
@@ -96,11 +103,12 @@ var CatalogOpeningHand func(key string) *OpeningHandAction
 // after every hand is final.
 //
 // Caller must hold g.mu.
-func (g *Game) offerOpeningHandActionsLocked() {
+func (g *Game) offerOpeningHandActionsLocked() (holdFirstStep bool) {
 	if CatalogOpeningHand == nil {
-		return
+		return false
 	}
 	n := len(g.Seats)
+	var starter *startingPlayerOffer
 	for k := 0; k < n; k++ {
 		seat := g.Seats[(g.StartingSeat+k)%n]
 		if seat == nil || seat.Eliminated || seat.Hand == nil {
@@ -124,6 +132,14 @@ func (g *Game) offerOpeningHandActionsLocked() {
 			offers = append(offers, offer{id: c.InstanceID, name: c.Name, action: act})
 		}
 		for _, o := range offers {
+			if o.action.BecomeStartingPlayer {
+				// S10-20: asked one seat at a time, in turn order, once
+				// the others are queued (starting_player_reveal.go).
+				if starter == nil {
+					starter = &startingPlayerOffer{seat: seat.ID, card: o.id, name: o.name}
+				}
+				continue
+			}
 			if o.action.Reveal != nil {
 				g.queueOpeningHandRevealOfferLocked(seat.ID, o.id, o.name)
 				continue
@@ -135,6 +151,11 @@ func (g *Game) offerOpeningHandActionsLocked() {
 			g.queueOpeningHandOfferLocked(seat.ID, o.id, o.name, o.action)
 		}
 	}
+	if starter != nil {
+		g.queueStartingPlayerOfferLocked(*starter, g.Seats[g.StartingSeat].ID)
+		return true
+	}
+	return false
 }
 
 // openingHandQuestion is the prompt's header, the card's own words.

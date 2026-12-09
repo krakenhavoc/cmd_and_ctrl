@@ -1164,6 +1164,18 @@ const (
 	// Added in S46 (#757).
 	EventCaseSolved EventKind = "case_solved"
 
+	// EventFullyStationed — a Spacecraft's charge counters reached its
+	// highest station number (S82 GAP11 seam S11-14; Pirk, Heroic
+	// Captain's "Whenever you fully station a Spacecraft": "A Spacecraft
+	// is fully stationed when you unlock its highest station number", CR
+	// 721.2). Target / CardID = the Spacecraft, Actor = the player who
+	// put the counters that reached it (EventCounterPlaced's Actor),
+	// Source = the card whose effect put them, Amount = the station
+	// number. Emitted once per crossing, right after that placement's
+	// EventCounterPlaced: a Spacecraft that loses counters and reaches
+	// the number again is fully stationed again (station.go).
+	EventFullyStationed EventKind = "fully_stationed"
+
 	// EventDoorUnlocked — a Room was given one of its unlocked
 	// designations (CR 709.5c, ADR 0103). Source / CardID / Target =
 	// the Room, Actor = the player who unlocked it (the special
@@ -1938,6 +1950,14 @@ type Event struct {
 	// every other event.
 	TargeterKeyword string `json:"targeter_keyword,omitempty"`
 
+	// TargeterAbility is the catalog row (ADR 0041 P9) of the backup
+	// ability that did the targeting, on an EventBecomesTarget whose
+	// TargeterKeyword is "backup": what the ability shares is read off the
+	// row (BackupSharesOf) whether or not the item is still on the stack
+	// when a watcher resolves (Huge Truck, S82 seam S11-01). Nil on every
+	// other event.
+	TargeterAbility *AbilityRef `json:"targeter_ability,omitempty"`
+
 	// ResolvedStackItemID names the item that left the stack, on an
 	// ABILITY's EventResolve / EventFizzle (ADR 0119 §3), so the public
 	// log can say which item it was. A separate field from StackItemID
@@ -1981,6 +2001,20 @@ type Event struct {
 	// amounts for a permanent that is both), judged as the damage landed.
 	// 0 for any other event. Additive (#5908): "is dealt excess damage".
 	ExcessDamage int `json:"excess_damage,omitempty"`
+
+	// Lethal is, on an EventDealDamage to a creature, whether the damage
+	// was lethal damage as it landed: at least the creature's toughness
+	// less the damage already marked on it (CR 120.6), any nonzero amount
+	// from a source with deathtouch (CR 120.4a's reading of 702.2). False
+	// for any other event. Additive (S10-20, #6479): "deals lethal damage
+	// to a creature" (The Zonian Brawler).
+	Lethal bool `json:"lethal,omitempty"`
+
+	// DamageCause is, on a noncombat EventDealDamage a creature dealt to
+	// another creature, the instruction that made it deal the damage:
+	// DamageCauseFight or DamageCauseBite (damage_cause.go). Empty for
+	// anything else. Additive (S10-20, #6479).
+	DamageCause DamageCause `json:"damage_cause,omitempty"`
 
 	// DamageInstance is the ADR 0108 damage instance an EventDealDamage
 	// was dealt in (2026-10-13 amendment): every damage event one
@@ -2072,6 +2106,16 @@ type Event struct {
 	// PlanarFacePlaneswalk. Amount is 0 on such an event: the planar die
 	// has no numerical result (CR 901.9d). Empty on every other event.
 	PlanarFace string `json:"planarFace,omitempty"`
+
+	// RollCause is, on an EventRollDie, what made the player roll: the
+	// spell or ability that instructed it, or the CR 505.5 roll to visit
+	// (roll_cause.go, S82 gap11 k016, Goblin Blastronauts). Nil on a roll
+	// nothing instructed and on every other kind.
+	RollCause *RollCause `json:"rollCause,omitempty"`
+	// RollSeq is, on an EventRollToVisit and each EventVisitAttraction,
+	// the Seq of the EventRollDie of that roll: the visit abilities that
+	// "triggered from that roll". Zero on every other kind.
+	RollSeq uint64 `json:"rollSeq,omitempty"`
 
 	// Seats are the seat indexes an EventOpeningRoll names: the seats
 	// that tied, or the seats the host rolled for (ADR 0121 §3).
@@ -2649,6 +2693,16 @@ type Event struct {
 	// snapshot schema: omitted when empty.
 	TappedBy uuid.UUID `json:"tapped_by,omitempty"`
 
+	// UntappedBy is EventUntapCard's twin of TappedBy (S11-05, ADR 0239):
+	// the player who untapped the permanent, a cost's payer, the
+	// controller of the effect that untapped it, or in the untap step the
+	// permanent's controller (untapCauseLocked). Empty for a sandbox
+	// untap. "Whenever you untap another permanent" (Ham Sandwich) reads
+	// it. Its own field rather than TappedBy, so an untap event written
+	// before it reads back exactly as it was. Additive within the snapshot
+	// schema.
+	UntappedBy uuid.UUID `json:"untapped_by,omitempty"`
+
 	// PutBy is the player who PUT an EventETB's permanent onto the
 	// battlefield (#5746): a land play's player (CR 305.1), a resolving
 	// permanent spell's controller, the resolving spell or ability's
@@ -2743,9 +2797,14 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 	// (the doc above), so the stack answers; a missing item reads empty.
 	var kind StackItemKind
 	var keyword string
+	var ability *AbilityRef
 	if item := g.StackMeta[itemID]; item != nil {
 		kind = item.Kind
 		keyword = targeterKeyword(item)
+		if keyword == KeywordBackup {
+			ref := *item.Params.Ability
+			ability = &ref
+		}
 	}
 	for i, t := range targets {
 		switch t.Kind {
@@ -2757,6 +2816,7 @@ func (g *Game) emitBecameTargetLocked(actor, source, itemID uuid.UUID, targets [
 				StackItemID:     itemID,
 				TargeterKind:    kind,
 				TargeterKeyword: keyword,
+				TargeterAbility: ability,
 				Target:          t.ID,
 				CardID:          t.ID,
 				CrimeCommitted:  i == crimeSlot,

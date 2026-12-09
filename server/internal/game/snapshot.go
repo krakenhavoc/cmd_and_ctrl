@@ -800,6 +800,11 @@ type GameSnapshot struct {
 	// second rule: a binary before it drops the key from files it
 	// writes itself, so carrying it makes nothing worse for it.
 	LastKnownStack []lastKnownSpellSnapshot `json:"lastKnownStack,omitempty"`
+	// LastKnownAbilities is Game.lastKnownAbilities (S82 gap11 k016,
+	// roll_cause.go), sorted by item ID. Additive within the version: a
+	// file without it restores no record, so a restored Goblin
+	// Blastronauts copies only what is still on the stack.
+	LastKnownAbilities []lastKnownAbilitySnapshot `json:"lastKnownAbilities,omitempty"`
 
 	// Resolving is the stack item whose resolution is in flight, as
 	// plain data (#4270, resolving_item.go): the item, the card the
@@ -1133,6 +1138,13 @@ type playerSnapshot struct {
 	// Additive within the version: a file without it restores as an
 	// empty list.
 	BuddyList []string `json:"buddyList,omitempty"`
+	// Favorites is Player.Favorites (The Keeper of Favorite Cards, S10-20).
+	// Additive within the version: a file without it restores as an empty
+	// list.
+	Favorites []string `json:"favorites,omitempty"`
+	// PsychicDamage is Player.PsychicDamage (S10-20). Additive within the
+	// version: a file without it restores as none dealt.
+	PsychicDamage int `json:"psychicDamage,omitempty"`
 	// FirstSpellCast is Player.FirstSpellCast (#4973). Additive within
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
@@ -1318,6 +1330,11 @@ type cardSnapshot struct {
 	// within the version; absent means no colour was chosen, which is
 	// every card in every file written before the choice existed.
 	CommanderColor string `json:"commanderColor,omitempty"`
+	// RememberedChoice is Card.RememberedChoice (S82 GAP11 seam S11-10,
+	// The Battle of Dragon Brothers). Additive within the version; absent
+	// means the card remembers no choice, which is every card in every
+	// file written before it existed.
+	RememberedChoice string `json:"rememberedChoice,omitempty"`
 	// CommanderOf is Card.CommanderOf (S10-03, Barce). Additive within
 	// the version; absent or nil means the card is its owner's commander,
 	// which is every commander in every file written before it existed.
@@ -1349,6 +1366,11 @@ type cardSnapshot struct {
 	// absent means none, which every card in an older file and every
 	// token is. An older binary drops it and loses nothing it read.
 	Printed *PrintedFacts `json:"printed,omitempty"`
+	// PrintingOverride is Card.PrintingOverride (S82 seam S11-04): the
+	// artist credit and expansion symbol an effect gave the permanent
+	// until end of turn. Additive within the version; absent means none,
+	// which every card in an older file is.
+	PrintingOverride *PrintingOverride `json:"printingOverride,omitempty"`
 	// HandModifier and LifeModifier are Card.HandModifier and
 	// Card.LifeModifier (S82 seam S7-20, ADR 0232): a vanguard's printed
 	// modifiers. Additive within v9; absent means zero, which every card
@@ -1642,6 +1664,11 @@ type cardSnapshot struct {
 	// MergedFrom is Card.MergedFrom: a mutated permanent's components,
 	// topmost first (ADR 0223).
 	MergedFrom []cardSnapshot `json:"mergedFrom,omitempty"`
+	// Underneath is Card.Underneath: the cards underneath the object, in
+	// no zone (S82 seam S10-12, ADR 0235). Carried: they are cards their
+	// owners will get back. Additive within the schema; an older file has
+	// no key and reads as an empty pile.
+	Underneath []cardSnapshot `json:"underneath,omitempty"`
 	// MeldSplitFrom is CR 712.21c's link from the card that carried a
 	// melded permanent out of play to the other card it became, carried
 	// because a delayed "return it" can outlive a restore. ADR 0145.
@@ -1791,6 +1818,9 @@ type cardSnapshot struct {
 	// CardCopy is a copy of a card made to be cast (CR 707.12, #3258):
 	// the not-a-card marker, carried for PrepareCopy's reason. Additive.
 	CardCopy bool `json:"cardCopy,omitempty"`
+	// NoExtraTurnsFor is Niv-Mizzet's Diary's "It can't cause you to take
+	// extra turns" (S10-16). Additive.
+	NoExtraTurnsFor uuid.UUID `json:"noExtraTurnsFor,omitempty"`
 	// No `omitzero` on PreparedBy or HiddenBy below — see Provenance's
 	// comment above (#1492).
 	PreparedBy PermissionCardRef `json:"preparedBy"`
@@ -2414,7 +2444,10 @@ type pendingChoiceSnapshot struct {
 	ManaRiders        []ManaSpendRider  `json:"manaRiders,omitempty"`
 	ManaSourceKinds   ManaSourceKinds   `json:"manaSourceKinds,omitempty"`
 	// S8-19: rainbow mana's source fact, beside ManaSourceKinds. Additive.
-	ManaRainbow          bool                   `json:"manaRainbow,omitempty"`
+	ManaRainbow bool `json:"manaRainbow,omitempty"`
+	// S11-08: the pick's mana came from an ability that cost its
+	// controller life (Yawgmoth's Day Planner). Additive.
+	ManaLifeLoss         bool                   `json:"manaLifeLoss,omitempty"`
 	ManaAmounts          map[string]int         `json:"manaAmounts,omitempty"`
 	ManaDifferent        int                    `json:"manaDifferent,omitempty"`
 	ManaChosen           []string               `json:"manaChosen,omitempty"`
@@ -2465,6 +2498,9 @@ type pendingChoiceSnapshot struct {
 	ModeMin             int         `json:"modeMin,omitempty"`
 	ModeMax             int         `json:"modeMax,omitempty"`
 	ModeRepeatable      bool        `json:"modeRepeatable,omitempty"`
+	ModeFarOut          bool        `json:"modeFarOut,omitempty"`     // S10-10: PendingChoice.ModeFarOut
+	ModePrintedMin      int         `json:"modePrintedMin,omitempty"` // S10-10
+	ModePrintedMax      int         `json:"modePrintedMax,omitempty"` // S10-10
 	ModeUsedIndex       []int       `json:"modeUsedIndex,omitempty"`
 	ModeUsedLabel       []string    `json:"modeUsedLabel,omitempty"`
 	ModeNotChosen       ModeMemory  `json:"modeNotChosen,omitempty"`
@@ -2532,6 +2568,8 @@ type pendingChoiceSnapshot struct {
 	SearchGraveyardCards []uuid.UUID `json:"searchGraveyardCards,omitempty"`
 	SearchHandCards      []uuid.UUID `json:"searchHandCards,omitempty"`
 	SearchLibraryBottom  uuid.UUID   `json:"searchLibraryBottom,omitempty"`
+	// S10-17: PendingChoice.SearchAdmitsShuffled. Additive.
+	SearchAdmitsShuffled []uuid.UUID `json:"searchAdmitsShuffled,omitempty"`
 	SearchMax            int         `json:"searchMax"`
 	SearchMin            int         `json:"searchMin,omitempty"`
 	MayCastCard          uuid.UUID   `json:"mayCastCard,omitempty"`
@@ -2737,6 +2775,13 @@ type pendingChoiceSnapshot struct {
 	// PickThen says TriggerFrameKey, so a binary from before it refuses
 	// the file. Additive within the version.
 	TriggerFrame *triggerFrameSnapshot `json:"triggerFrame,omitempty"`
+	// TriggerExtra is the trigger a choose_cards pick holds for its
+	// additional instances (S11-05, trigger_tap_ask.go): a trigger frame
+	// as TriggerFrame writes one. Its PickThen is the pick's own key
+	// (engine/trigger-tap-extra), which a binary from before it does not
+	// register, so that binary refuses the file. Additive within the
+	// version.
+	TriggerExtra *triggerFrameSnapshot `json:"triggerExtra,omitempty"`
 	// TargetWalk is a trigger's CR 603.3d target walk written as data
 	// (#4361 S14b, trigger_frame_keyed.go), on its pick_target or on the
 	// option pick asking which opponent chooses a step: the five things
@@ -2779,6 +2824,16 @@ type pendingChoiceSnapshot struct {
 	WordMin        int      `json:"wordMin,omitempty"`
 	WordMax        int      `json:"wordMax,omitempty"`
 	WordExclude    []string `json:"wordExclude,omitempty"`
+
+	// S82 S11-15: what a guess prompt shows a chooser who chooses the
+	// outcome (The Fact Checker). Additive within the version.
+	GuessShown string `json:"guessShown,omitempty"`
+	// S82 gap11 k015 (Squirrel Farm): the card an artist prompt reveals
+	// with its credit covered. Additive within the version: a file without
+	// it restores a prompt that covers nothing, which is every prompt
+	// before it. A pointer, so every other prompt writes nothing (the
+	// #1492 omitzero rule).
+	WordCovered *uuid.UUID `json:"wordCovered,omitempty"`
 }
 
 type promiseSnapshot struct {
@@ -3375,6 +3430,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	}
 	s.LastKnownPermanents = cloneLastKnownPermanents(g.lastKnownPermanents)
 	s.LastKnownStack = snapshotLastKnownStack(g.lastKnownStack, cen)
+	s.LastKnownAbilities = snapshotLastKnownAbilities(g.lastKnownAbilities)
 	s.Resolving = snapshotResolving(g, cen)
 
 	// The turn-scoped block-rule registry retired with ADR 0041 tier
@@ -3651,6 +3707,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		CounterStampedAt:           copyStringInt64Map(c.CounterStampedAt),
 		IsCommander:                c.IsCommander,
 		CommanderColor:             c.CommanderColor,
+		RememberedChoice:           c.RememberedChoice,
 		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
 		IsSideboard:                c.IsSideboard,
@@ -3658,6 +3715,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
+		PrintingOverride:           c.PrintingOverride.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
@@ -3769,6 +3827,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Prepared:                   c.Prepared,
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
+		NoExtraTurnsFor:            c.NoExtraTurnsFor,
 		PreparedBy:                 c.PreparedBy,
 		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
@@ -3816,6 +3875,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 	}
 	for i := range c.MergedFrom {
 		out.MergedFrom = append(out.MergedFrom, snapshotCard(c.MergedFrom[i], cen))
+	}
+	for i := range c.Underneath {
+		out.Underneath = append(out.Underneath, snapshotCard(c.Underneath[i], cen))
 	}
 	return out
 }
@@ -3913,6 +3975,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Affiliations:                p.Affiliations.Clone(),
 		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
+		Favorites:                   append([]string(nil), p.Favorites...),
+		PsychicDamage:               p.PsychicDamage,
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	if p.FirstSpellCast.ID != uuid.Nil {
@@ -4194,6 +4258,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
 		ManaRainbow:           c.ManaRainbow,
+		ManaLifeLoss:          c.ManaLifeLoss,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),
@@ -4226,6 +4291,9 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ModeMin:               c.ModeMin,
 		ModeMax:               c.ModeMax,
 		ModeRepeatable:        c.ModeRepeatable,
+		ModeFarOut:            c.ModeFarOut,
+		ModePrintedMin:        c.ModePrintedMin,
+		ModePrintedMax:        c.ModePrintedMax,
 		ModeUsedIndex:         copyInts(c.ModeUsedIndex),
 		ModeUsedLabel:         copyStrings(c.ModeUsedLabel),
 		ModeNotChosen:         c.ModeNotChosen,
@@ -4258,6 +4326,8 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		WordMin:               c.WordMin,
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
+		GuessShown:            c.GuessShown,
+		WordCovered:           uuidPtrOrNil(c.WordCovered),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -4269,6 +4339,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
 		SearchLibraryBottom:   c.SearchLibraryBottom,
+		SearchAdmitsShuffled:  copyUUIDs(c.SearchAdmitsShuffled),
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
@@ -4331,6 +4402,13 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 	if tf != nil {
 		out.TriggerFrame, out.PickThen = tf, tf.marker()
 	}
+	// S11-05: a trigger waiting on a pick for its extra instances. nil for
+	// an ability that cannot be named: counted below, as a closure.
+	var te *triggerFrameSnapshot
+	if c.triggerExtra != nil {
+		te = snapshotTriggerFrame(c.triggerExtra.parts(), cen)
+		out.TriggerExtra = te
+	}
 	// #4361 S14b: a trigger's target walk, likewise. nil for an ability
 	// that cannot be named (D5) or whose statement reads the board.
 	tw := snapshotTargetWalkOf(c, cen)
@@ -4371,6 +4449,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		"pickTargetResume": c.pickTargetResume != nil && tw == nil,
 		"copyResume":       c.copyResume != nil && cw == nil,
 		"triggerResume":    c.triggerResume != nil && tf == nil,
+		"triggerExtra":     c.triggerExtra != nil && te == nil,
 		// #4361 S7b: the card-set pick's closure frame is gone. Every
 		// choose_cards pick is keyed, a run's reveal or permanent pick
 		// settles from its own fields, and an entry card choice's zone is
@@ -4748,6 +4827,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	}
 	g.lastKnownPermanents = cloneLastKnownPermanents(s.LastKnownPermanents)
 	g.lastKnownStack = restoreLastKnownStack(s.LastKnownStack)
+	g.lastKnownAbilities = restoreLastKnownAbilities(s.LastKnownAbilities)
 	g.resolving = restoreResolving(s.Resolving)
 
 	restoreRNG(g, s.RNG)
@@ -4808,6 +4888,16 @@ func (s *GameSnapshot) restoreGame() *Game {
 		if f := s.PendingChoices[i].TriggerFrame; f != nil && carriesTriggerFrame(s.PendingChoices[i].Kind) {
 			// #4361 S14a: a trigger paused in its announcement.
 			g.restoreTriggerFrameLocked(g.PendingChoices[i], f)
+		}
+		if f := s.PendingChoices[i].TriggerExtra; f != nil && s.PendingChoices[i].Kind == PendingChoiceChooseCards {
+			// S11-05: a trigger waiting on a pick for its extra
+			// instances. A lost row (Q3) restores the pick with no
+			// trigger behind it: it taps nothing and adds nothing.
+			if p, ok := f.rebuild(); ok {
+				g.PendingChoices[i].triggerExtra = p.triggerResume()
+			} else {
+				g.flagAbilitiesLostLocked(f.Source.InstanceID)
+			}
 		}
 		if w := s.PendingChoices[i].TargetWalk; w != nil && carriesTargetWalk(s.PendingChoices[i].Kind) {
 			// #4361 S14b: a trigger's target walk.
@@ -4948,6 +5038,7 @@ func restoreCard(c *cardSnapshot) Card {
 		CounterStampedAt:           copyStringInt64Map(c.CounterStampedAt),
 		IsCommander:                c.IsCommander,
 		CommanderColor:             c.CommanderColor,
+		RememberedChoice:           c.RememberedChoice,
 		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
 		IsSideboard:                c.IsSideboard,
@@ -4955,6 +5046,7 @@ func restoreCard(c *cardSnapshot) Card {
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
+		PrintingOverride:           c.PrintingOverride.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
@@ -5065,6 +5157,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Prepared:                   c.Prepared,
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
+		NoExtraTurnsFor:            c.NoExtraTurnsFor,
 		PreparedBy:                 c.PreparedBy,
 		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
@@ -5145,6 +5238,9 @@ func restoreCard(c *cardSnapshot) Card {
 	}
 	for i := range c.MergedFrom {
 		out.MergedFrom = append(out.MergedFrom, restoreCard(&c.MergedFrom[i]))
+	}
+	for i := range c.Underneath {
+		out.Underneath = append(out.Underneath, restoreCard(&c.Underneath[i]))
 	}
 	return out
 }
@@ -5239,6 +5335,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Affiliations:                p.Affiliations.Clone(),
 		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
+		Favorites:                   append([]string(nil), p.Favorites...),
+		PsychicDamage:               p.PsychicDamage,
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	// ADR 0018's eighth amendment (#3016): additive, absent restores empty.
@@ -5466,6 +5564,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
 		ManaRainbow:           c.ManaRainbow,
+		ManaLifeLoss:          c.ManaLifeLoss,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),
@@ -5498,6 +5597,9 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ModeMin:               c.ModeMin,
 		ModeMax:               c.ModeMax,
 		ModeRepeatable:        c.ModeRepeatable,
+		ModeFarOut:            c.ModeFarOut,
+		ModePrintedMin:        c.ModePrintedMin,
+		ModePrintedMax:        c.ModePrintedMax,
 		ModeUsedIndex:         copyInts(c.ModeUsedIndex),
 		ModeUsedLabel:         copyStrings(c.ModeUsedLabel),
 		ModeNotChosen:         c.ModeNotChosen,
@@ -5530,6 +5632,8 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		WordMin:               c.WordMin,
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
+		GuessShown:            c.GuessShown,
+		WordCovered:           uuidOrNil(c.WordCovered),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -5541,6 +5645,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
 		SearchLibraryBottom:   c.SearchLibraryBottom,
+		SearchAdmitsShuffled:  copyUUIDs(c.SearchAdmitsShuffled),
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,

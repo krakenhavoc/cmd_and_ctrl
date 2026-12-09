@@ -13,7 +13,7 @@ import (
 //	 player exiles the top card of their library.)
 //	 {2}: This creature gets +1/+1 until end of turn."
 //
-// Ingest is OldB305Ingest; the pump stacks with each activation.
+// Ingest is the engine keyword (game/ingest.go); the pump stacks with each activation.
 //
 // No simplification.
 func init() {
@@ -22,7 +22,7 @@ func init() {
 		OracleID:        "dd05294b-2c5b-48c2-a9f6-8a528baa3dff",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest},
 		Triggered:       []game.TriggeredAbility{effects.OldB305Ingest(name)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gets +1/+1 until end of turn.",

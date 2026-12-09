@@ -313,7 +313,7 @@ func (g *Game) excludeNonQualifyingSourcesLocked(controller uuid.UUID, excluded 
 		out[id] = full
 	}
 	skip := func(c Card) {
-		if !manaSourceKindsOf(c).HasAny(only) {
+		if !manaSourceKindsOf(c).HasAny(only) && !(only.Has(ManaSourceLifeLoss) && hasLifeLosingManaAbility(c)) {
 			out[c.InstanceID] = true
 		}
 	}

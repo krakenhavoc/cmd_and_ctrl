@@ -342,7 +342,13 @@ func (g *Game) attackRequirementsOfLocked(c *Card, assign map[uuid.UUID]uuid.UUI
 		return nil
 	}
 	var out []AttackRequirement
+	// The Kami Knight (S10-14): goad effects do nothing to a creature
+	// that can't be goaded, the marker and a continuous goad alike.
+	noGoad := goadsSuppressed(c)
 	for _, r := range c.Effective().AttackRequirements {
+		if noGoad && r.GoadedBy != uuid.Nil {
+			continue
+		}
 		if r.AfterTurn > 0 && g.Turn.Seq <= r.AfterTurn {
 			continue
 		}
@@ -358,6 +364,9 @@ func (g *Game) attackRequirementsOfLocked(c *Card, assign map[uuid.UUID]uuid.UUI
 		out = append(out, r)
 	}
 	for _, gd := range c.Goads {
+		if noGoad {
+			break
+		}
 		out = append(out,
 			AttackRequirement{GoadedBy: gd.By},
 			AttackRequirement{GoadedBy: gd.By, OtherThan: gd.By},
@@ -818,7 +827,9 @@ func (g *Game) attackRequirementReachLocked(ap uuid.UUID, assign map[uuid.UUID]u
 	// "Can't attack alone" (AttackLimitNotAlone, CR 506.5): a completion
 	// whose one attacker is such a creature counts only if a companion
 	// can be declared beside it for free.
-	return g.reachWithoutLoneNotAloneLocked(assign, out, best)
+	// S11-07: and under "You can't attack with an odd number of
+	// creatures", a completion that can end even.
+	return g.reachWithEvenNumberLocked(ap, assign, g.reachWithoutLoneNotAloneLocked(assign, out, best), best)
 }
 
 // onlyAloneAttackersLocked is every creature an active "can only attack
@@ -1280,6 +1291,12 @@ func (g *Game) attackCheckpointLocked() error {
 	// can't attack alone is refused while a free companion could join
 	// it; when none can, that creature is taken out of it.
 	if err := g.attackAloneCheckpointLocked(); err != nil {
+		return err
+	}
+	// S11-07, CR 508.1c: a declaration of an odd number of creatures under
+	// Rule with an Even Hand is refused; the player adds a creature or
+	// takes one back (UndeclareAttacker).
+	if err := g.attackParityCheckpointLocked(); err != nil {
 		return err
 	}
 	g.markAttackDeclarationJudgedLocked()

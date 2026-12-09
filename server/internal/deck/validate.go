@@ -275,6 +275,12 @@ func validateCommander(list *List, casual bool) error {
 	total := len(list.Commanders) + len(list.Mainboard)
 	cr := conspiracyRules(list)
 	minCards := 100 - cr.minReduction
+	// S10-20: a commander's "your minimum deck size is N" (The Zonian
+	// Brawler) sets the minimum in place of the 100; the maximum stays.
+	ranged := cr.minReduction > 0
+	if n := commanderDeckRulesOf(list.Commanders).minDeckSize; n > 0 && n < 100 {
+		minCards, ranged = max(n-cr.minReduction, 0), true
+	}
 	if rb := commanderRulebreaker(list.Commanders); rb.noMaxDeckSize || commanderDeckRulesOf(list.Commanders).noMaxDeckSize {
 		// "No maximum deck size" (rulebreaker.go; The Covert Blue Mage,
 		// commander_deck_rules.go): a deck still holds at least 100 cards.
@@ -284,12 +290,12 @@ func validateCommander(list *List, casual bool) error {
 				Message: fmt.Sprintf("deck has %d cards; expected at least %d", total, minCards),
 			})
 		}
-	} else if cr.minReduction > 0 && (total < minCards || total > 100) {
+	} else if ranged && (total < minCards || total > 100) {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
 			Message: fmt.Sprintf("deck has %d cards; expected %d to 100", total, minCards),
 		})
-	} else if cr.minReduction == 0 && total != 100 {
+	} else if !ranged && total != 100 {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
 			Message: fmt.Sprintf("deck has %d cards; expected 100", total),

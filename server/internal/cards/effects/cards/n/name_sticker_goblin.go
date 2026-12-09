@@ -49,7 +49,7 @@ func nameStickerCondition(ctx *effects.Context) bool {
 		if c.InstanceID == ctx.Source() {
 			onBattlefield = true
 		}
-		if c.Controller == ctx.Controller() && c.IsCreature() && c.Name == nameStickerGoblin {
+		if c.Controller == ctx.Controller() && c.IsCreature() && game.PermanentHasName(c, nameStickerGoblin) {
 			n++
 		}
 	}

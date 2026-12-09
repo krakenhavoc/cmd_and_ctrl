@@ -34,13 +34,10 @@ func init() {
 			if !ok {
 				return nil
 			}
-			name := target.Effective().Name
 			ids := []uuid.UUID{id}
-			if name != "" {
-				for _, c := range effects.MatchingBattlefield(ctx, effects.Creature()) {
-					if c.InstanceID != id && c.Effective().Name == name {
-						ids = append(ids, c.InstanceID)
-					}
+			for _, c := range effects.MatchingBattlefield(ctx, effects.Creature()) {
+				if c.InstanceID != id && game.NamesShared(target, c) {
+					ids = append(ids, c.InstanceID)
 				}
 			}
 			return ctx.Game.DealDamageEachKeyedForEffect(item.SourceCardID, ids, 4, game.KeyedTail{})

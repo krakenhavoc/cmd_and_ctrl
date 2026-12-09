@@ -18,7 +18,7 @@ func Std54FoodFightDamage(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	amount := 1
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && c.Name == "Food Fight" {
+		if c.Controller == item.Controller && game.PermanentHasName(c, "Food Fight") {
 			amount++
 		}
 	}

@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"slices"
+	"strconv"
 
 	"github.com/google/uuid"
 
@@ -139,10 +140,15 @@ var triviaMastermindCategory = effects.OptionPickThen("option-pick/the-trivia-ma
 		Min:      0,
 		NoMax:    true,
 		Question: "The Trivia Mastermind — guess the named card's " + triviaMastermindCategories[cat],
-		Goal:     func(*effects.Context) int { return 2 },
-		Then:     triviaMastermindGuessed,
-		Carry:    r.Carry[1:],
-		Nums:     []int{cat},
+		// S11-15: a guesser who chooses the outcome (The Fact Checker) is
+		// shown the value.
+		GuessShown: effects.GuessShownFor(ctx.Game, opp, func() []string {
+			return []string{triviaMastermindFact(ctx.Game, card, cat)}
+		}),
+		Goal:  func(*effects.Context) int { return 2 },
+		Then:  triviaMastermindGuessed,
+		Carry: r.Carry[1:],
+		Nums:  []int{cat},
 	}.Apply(ctx)
 })
 
@@ -215,4 +221,27 @@ func triviaMastermindHasPT(c game.Card) bool {
 func triviaMastermindInLibrary(g *game.Game, id uuid.UUID) bool {
 	z := g.FindCardZoneForEffect(id)
 	return z != nil && z.Kind == game.ZoneLibrary
+}
+
+// triviaMastermindFact is the value a guess in category `cat` is about,
+// for a guesser who chooses the outcome (S82 S11-15).
+func triviaMastermindFact(g *game.Game, card uuid.UUID, cat int) string {
+	c, ok := g.LookupCardForEffect(card)
+	if !ok {
+		return ""
+	}
+	name := triviaMastermindCategories[cat]
+	switch cat {
+	case 0, 1:
+		if !triviaMastermindHasPT(c) {
+			return "it has no " + name + ", so every guess is wrong"
+		}
+		v := g.PowerAnywhereForEffect(c)
+		if cat == 1 {
+			v = g.ToughnessAnywhereForEffect(c)
+		}
+		return "its " + name + " is " + strconv.Itoa(v)
+	}
+	mv, _ := g.ManaValueForEffect(c)
+	return "its mana value is " + strconv.Itoa(mv)
 }

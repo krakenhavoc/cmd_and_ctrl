@@ -22,6 +22,7 @@ func HasTheChosenNameStatic(label string, appliesTo func(*game.Card, *game.Game,
 			// it was given in an earlier timestamp either.
 			c.Name = source.ChosenName
 			c.AllNonlegendaryCreatureNames = false
+			c.AllCardNames = false
 		},
 	}
 }

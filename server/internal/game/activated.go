@@ -1113,6 +1113,16 @@ type ActivatedAbilityShape struct {
 	// "may this be activated right now".
 	SorcerySpeed bool
 
+	// SplitSecond is "This can't be responded to" on an activated
+	// ability (S82 GAP11 seam S11-13, The Fearsome Flock's "split second
+	// level up {2}{U}"). CR 702.61a defines split second for a spell; an
+	// ability that has it is read the same way: as long as the ability is
+	// on the stack, players can't cast other spells or activate abilities
+	// that aren't mana abilities. The activation stamps
+	// StackItem.SplitSecond, the one fact every split-second gate already
+	// reads (split_second.go), so nothing downstream changed.
+	SplitSecond bool `json:",omitempty"`
+
 	// Equip marks the CR 702.6 equip ability. Set by
 	// effects.EquipAbility and by no other card file.
 	//
@@ -1182,6 +1192,13 @@ type ActivatedAbilityShape struct {
 	// typecycling ability ("Basic landcycling {2}") is a cycling
 	// ability too even though its effect searches rather than draws.
 	Cycling bool
+
+	// Unearth marks the CR 702.84a unearth ability (S82 GAP11 seam S11-03),
+	// set by effects.Unearth and effects.UnearthPaying and by no other card
+	// file: "the unearth cost of the first unearth ability you activate each
+	// turn" (Highway Reaver) is a fact about what the card printed or gained,
+	// so it is a declarative bit, never a label match.
+	Unearth bool
 
 	// Condition is the ability's other activation instructions
 	// (CR 602.1b): "Activate only if an opponent controls four or
@@ -1328,6 +1345,15 @@ type ActivatedAbilityShape struct {
 	// modifier that prices "ninjutsu abilities" (Silver-Fur Master,
 	// AbilityCostSubject.Ninjutsu) and must not match on label prose.
 	Ninjutsu bool
+
+	// WhileSearchingLibrary is "Activate only while searching your
+	// library" (S10-17, #6479: Panglacial Shinobi's library ninjutsu): the
+	// row functions from its owner's library (Zones) and may be activated
+	// only while that player is answering an open search of it, for a card
+	// the search can see (search_activate.go). The search prompt offers it
+	// and the activation needs no priority, as a cast while searching does
+	// (search_cast.go). Data; false for every other row.
+	WhileSearchingLibrary bool `json:",omitempty"`
 
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15, commander_followups.go): fixed
@@ -1875,7 +1901,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// permanent offers at least one "Any player may activate" row;
 		// the row actually named is held to MayActivate below, after the
 		// index lookup, so the answer is about THAT ability.
-		if source.Controller != playerID && !HasAnyPlayerAbility(*source) {
+		if source.Controller != playerID && !HasAnyPlayerAbility(*source) &&
+			// S11-13: an opponent's artifact under The Fearsome
+			// Flock's permission (opponents_artifact_activation.go).
+			!g.reachesOpponentsArtifactLocked(playerID, *source, srcZone) {
 			return ErrCardCallerMismatch
 		}
 		// CR 602.5: "its activated abilities can't be activated"
@@ -1947,7 +1976,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// #4475, CR 118.9: the twin pays the alternative instead of the
 	// whole printed cost; everything else about the row is the row's.
 	if twin {
-		if !ab.Equip && !ab.Cycling {
+		if !ab.Equip && !ab.Cycling && !ab.Unearth {
 			return ErrInvalidParam
 		}
 		shape, ok := g.twinShapeFor(playerID, ab)
@@ -2010,6 +2039,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// nothing and pays nothing.
 	if !AbilityFunctionsFromZone(ab, srcZone) {
 		return ErrActivationZoneNotAllowed
+	}
+	// S10-17: "Activate only while searching your library".
+	if ab.WhileSearchingLibrary && !g.searchActivationOpenLocked(playerID, *source, srcZone) {
+		return ErrNotSearchingLibrary
 	}
 	// #1210, CR 602.5 / CR 101.2: the board-wide "can't be
 	// activated" gate — Cursed Totem, Linvala, Collector Ouphe,
@@ -2552,8 +2585,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// CR 602.2b / 700.2: the modes are announced with the targets, in
 	// that order — the chosen bullets are what decide which target
 	// clauses the activation even has (#764).
-	modeMin, modeMax := g.modeBoundsLocked(ab.Modes, g.modeQueryForSourceLocked(*source, playerID))
-	if err := validateModes(ab.Modes, modeMin, modeMax, params.Modes); err != nil {
+	// S10-10: with Far Out, the printed count or one or more different
+	// modes (far_out.go).
+	if err := g.validateModeChoiceLocked(ab.Modes, g.modeQueryForSourceLocked(*source, playerID), params.Modes); err != nil {
 		return err
 	}
 	if ab.Modes == nil && len(params.Modes) > 0 {
@@ -2691,6 +2725,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := g.refusePausedCostCardsLocked(moving, tapping, spending); err != nil {
 		return err
 	}
+	// S11-06: nor can one that can't become tapped be tapped to pay.
+	if err := g.refuseCantBecomeTappedLocked(tapping); err != nil {
+		return err
+	}
 	// ADR 0115: only the cards this payment puts into a hand or a
 	// library are asked first (CR 903.9b): the returns and the card put
 	// on top. A sacrificed, discarded or exiled commander is paid like
@@ -2776,6 +2814,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// "spend mana as though any color to activate those abilities"
 		// rider can cover the rows one borrow lent and nothing else.
 		riderCtx.AbilityOrigin = origins.At(index)
+		// S11-08: "activate abilities that have reminder text".
+		riderCtx.ReminderTextAbility = AbilityRowHasReminderText(*source, riderCtx.AbilityOrigin, false)
 		// CR 702.193 (#4571): "spend this mana only to activate power-up
 		// abilities" is asked of the row being paid for.
 		riderCtx.PowerUp = ab.PowerUp
@@ -2844,20 +2884,20 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// #5669: the source's own untap clause first, when it is what
 		// makes the {T} payable.
 		if untapsSourceFirst {
-			g.untapPermanentLocked(source)
+			g.untapPermanentByLocked(source, playerID)
 		}
 		source.Tapped = true
 		g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
 		// S8-31: Snow Mercy's further "{Q}, {T}" pairs, in printed order.
 		for range ab.Cost.TapUntapPairs {
-			g.untapPermanentLocked(source)
+			g.untapPermanentByLocked(source, playerID)
 			source.Tapped = true
 			g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
 		}
 	}
 	// CR 107.6: the untap symbol untaps the source as a cost.
 	if ab.Cost.UntapSelf {
-		g.untapPermanentLocked(source)
+		g.untapPermanentByLocked(source, playerID)
 	}
 	// ADR 0130 §4: "Exert this creature", beside the {T} and while the
 	// source is certainly on the battlefield (CR 701.43c), keyed to the
@@ -3012,7 +3052,14 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// are drained ABOVE the ability by the closing state-check pass
 	// (CR 603.3b).
 	returnedRefs := g.sacrificeRefsLocked(params.ReturnIDs) // #5948: which, named before they move
-	returnedAttacking, returnedBlocking, err := g.payReturnToHandCostCombatLocked(playerID, cardID, params.ReturnIDs, params.commanderAnswers)
+	var returnedAttacking, returnedBlocking uuid.UUID
+	if ab.Cost.ReturnToHand != nil && ab.Cost.ReturnToHand.ShuffleIntoLibrary {
+		// S10-17: "Shuffle an unblocked attacker you control into its
+		// owner's library" (library ninjutsu).
+		returnedAttacking, err = g.payShuffleIntoLibraryCostLocked(playerID, cardID, params.ReturnIDs)
+	} else {
+		returnedAttacking, returnedBlocking, err = g.payReturnToHandCostCombatLocked(playerID, cardID, params.ReturnIDs, params.commanderAnswers)
+	}
 	if err != nil {
 		return err
 	}
@@ -3233,10 +3280,14 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		Paid:       paid,
 		Uncopyable: ab.Uncopyable,
 		Cycling:    ab.Cycling,
-		Effect:     ab.Effect,
-		targetSpec: ab.Targets,
-		modeSpec:   ab.Modes,
-		Seq:        g.nextStackSeqLocked(),
+		// S11-13: "This can't be responded to" (CR 702.61a, read for an
+		// ability). SplitSecondActive is raised below, once the item is
+		// on the stack.
+		SplitSecond: ab.SplitSecond,
+		Effect:      ab.Effect,
+		targetSpec:  ab.Targets,
+		modeSpec:    ab.Modes,
+		Seq:         g.nextStackSeqLocked(),
 	}
 	if abilityRef != nil {
 		// Data, not only a closure: the body is the refusal token for
@@ -3248,6 +3299,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// onto the stack and asks it as it resolves (optional_trigger.go).
 	stampOptionalActivated(item, ab, abilityRef, answerCard, answerFaceDown)
 	g.StackMeta[itemID] = item
+	if item.SplitSecond {
+		g.SplitSecondActive = true
+	}
 	// #1547: what the mana did when it was spent. The cast path's
 	// call, for an ability: a rider whose filter admits an activation
 	// fires here, against the context the payment was solved under.
@@ -3279,6 +3333,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// every equip announce, either row, resolved or not.
 	if ab.Equip {
 		g.bumpPlayerTally(playerID, func(p *PlayerTurnTally) { p.EquipActivations++ })
+	}
+	// S11-03: "the first unearth ability you activate each turn"
+	// (Highway Reaver) counts every unearth announce, either row,
+	// resolved or not, as the equip count above does.
+	if ab.Unearth {
+		g.bumpPlayerTally(playerID, func(p *PlayerTurnTally) { p.UnearthActivations++ })
 	}
 	// #4527: "the first power-up ability you activate during each of
 	// your turns" (Advancing the Spirit) counts every power-up announce,
@@ -3410,7 +3470,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 			paidFirst = cardID
 		}
 		item.Paid.UntappedOthers = g.untappedRefsLocked(params.TapIDs)
-		g.payUntapOthersCostLocked(params.TapIDs, paidFirst)
+		g.payUntapOthersCostLocked(playerID, params.TapIDs, paidFirst)
 	} else {
 		item.Paid.TappedOthers = paidTapsFrom(g.payTapOthersCostLocked(playerID, params.TapIDs))
 		// #6217: which permanents paid this source's ability this turn.

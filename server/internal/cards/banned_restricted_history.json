@@ -1,0 +1,4709 @@
+{
+ "about": "Every card banned or restricted in a sanctioned Constructed format, ever (S82 S11-15, #6479, owner answer Q33 (a): Spike, Tournament Grinder's \"has been banned or restricted in a Constructed format\"). Each entry names one format, the status, the date it was seen and its source URL.",
+ "complete": false,
+ "built": "2026-12-09",
+ "formats": [
+  "standard",
+  "pioneer",
+  "modern",
+  "legacy",
+  "vintage",
+  "pauper"
+ ],
+ "verified_from": "Scryfall bulk data (all-cards.json.gz on work/s82-cards, cut from the 2026-11-23 bulk file): each card's current legalities. Scryfall mirrors Wizards' current banned and restricted list (https://magic.wizards.com/en/banned-restricted-list), but that page was not fetched: magic.wizards.com does not resolve from the cloud run that built this file.",
+ "missing": [
+  "Every Wizards banned and restricted announcement (magic.wizards.com, 1994 to 2026-11-23): no past announcement could be fetched, so no card that was banned or restricted and later unbanned or rotated is listed, in any format, at any date.",
+  "Standard, Pioneer, Modern, Legacy, Vintage and Pauper: only the status on 2026-11-23 is listed, not its announcement date or announcement URL.",
+  "Retired sanctioned Constructed formats (Extended, Block Constructed, Type 1.5, Frontier where sanctioned): none listed.",
+  "Digital-only formats (Historic, Explorer, Timeless, Alchemy, Standard Brawl): not listed; whether they count as sanctioned Constructed formats for Spike is an owner question.",
+  "Commander: not listed; it is not a DCI-sanctioned Constructed format."
+ ],
+ "cards": [
+  {
+   "oracle_id": "7bf6f13a-3c90-4bda-bc84-e026828bf4d1",
+   "name": "\"Lifetime\" Pass Holder",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "acee1d16-1651-4e2c-8138-cc6456c4ee71",
+   "name": "\"Name Sticker\" Goblin",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c1882cb4-f69e-441e-8871-743ed636cad0",
+   "name": "Aarakocra Sneak",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2b22cf44-7b03-4919-9812-6796bf193484",
+   "name": "Abuelo's Awakening",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "512a9ab9-ddd4-4872-b4f4-dee56f9f5575",
+   "name": "Adriana's Valor",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "86373537-7424-416a-8d89-cc38f6538458",
+   "name": "Advantageous Proclamation",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "20046568-b067-49fb-93b4-2ee86421f14b",
+   "name": "Aerialephant",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a4d751e0-41c1-4e90-853d-512f385acd81",
+   "name": "All That Glitters",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "85eefda9-4aab-467d-a08c-be026cb8ff42",
+   "name": "Amalia Benavides Aguirre",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "183a9488-e21f-448b-8b69-e53b56fa0a56",
+   "name": "Ambassador Blorpityblorpboop",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3ed14ea7-ee62-4604-af3b-deafb00108c3",
+   "name": "Amped Raptor",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a06f8476-0a23-413a-bc28-8dc2427fdc2a",
+   "name": "Amulet of Quoz",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "550c74d4-1fcb-406a-b02a-639a760a4380",
+   "name": "Ancestral Recall",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "02f16726-f2f6-4943-b71a-93f8e26251d3",
+   "name": "Ancient Den",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ec463bde-dadf-4044-8e41-71338fd4d62f",
+   "name": "Arcum's Astrolabe",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "8c912b1f-4584-4945-9931-f6850e5ebfa4",
+   "name": "Assemble the Rank and Vile",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3095f2cf-05c3-4381-929f-c526b6fc30a7",
+   "name": "Atog",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3bf3e503-0628-4550-84a9-7c1dd0a97457",
+   "name": "Baaallerina",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6f14f61f-e533-4541-b861-4dbaf0d88833",
+   "name": "Backup Plan",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2b0afb89-0944-4861-b9c3-e909e2ac215e",
+   "name": "Badgermole Cub",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "17fa98cd-ed8f-483f-9525-7e989a82ebb2",
+   "name": "Balance",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "39b4a47a-df51-4bd9-9a20-43ac80a5d352",
+   "name": "Balustrade Spy",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a7c69802-99c4-4778-934e-cc09ba58c267",
+   "name": "Basking Broodscale",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "54022a10-c9f0-458d-a0ed-228843cd9a40",
+   "name": "Bazaar of Baghdad",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fb8b8c58-7bdc-4daa-b48b-728a26e174dd",
+   "name": "Bioluminary",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f8b9dd54-0837-47f4-ad14-7a0322d46d5f",
+   "name": "Birthing Pod",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
+   "name": "Black Lotus",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ccba143d-ed9b-4044-bdad-f010a0e38e47",
+   "name": "Blazing Shoal",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fc0707c7-d504-4ccf-a0d2-3eb6e26e7a57",
+   "name": "Bloodstained Mire",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d",
+   "name": "Brago's Favor",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "36cd2364-d113-47d1-b2c4-b088d9eb88dd",
+   "name": "Brainstorm",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0f071f64-b69b-4fa0-999c-5028429e3cfb",
+   "name": "Bridge from Below",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a1ab033f-9605-4ca2-a98b-c0b2e1599609",
+   "name": "Bronze Tablet",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c7c7bffa-442d-4ba5-b778-ad394c192f27",
+   "name": "Candelabra of Tawnos",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ba5bc14b-db2c-4561-a6a4-a02443791260",
+   "name": "Carnival Carnivore",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "74027ba4-a6ba-4696-baf1-60ef0b27ee0a",
+   "name": "Chalice of the Void",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d1b815d1-2848-40d4-a555-66822d1becbc",
+   "name": "Channel",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41",
+   "name": "Chaos Orb",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "7e6c7b57-bd6a-4ac8-bcab-c3a879f479c2",
+   "name": "Chatterstorm",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "68982532-c0c8-477b-9dd4-180c6d22731e",
+   "name": "Chicken Troupe",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ec3d4466-547c-4e02-b1b5-a156ec4637e9",
+   "name": "Chrome Mox",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "886e00ab-c694-4839-b3fb-7a72048db4b2",
+   "name": "Clandestine Chameleon",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a610c77c-fe31-4465-a1c1-392db4ce4ed1",
+   "name": "Cleanse",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "adc1f3b4-cce7-42c9-a208-dbab1d1924f5",
+   "name": "Cloud of Faeries",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f705c0eb-9c6c-4315-a860-208ed0c5d93e",
+   "name": "Cloudpost",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5d9c7ca4-f735-4bee-b03f-4c0c76ee48ed",
+   "name": "Coming Attraction",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f6c079cd-69c2-4da4-ba41-91844a4d2f06",
+   "name": "Command Performance",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "018627e1-ba32-4452-b3d1-6c2a39759aff",
+   "name": "Complaints Clerk",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9e0ed4b0-28b5-44be-ab83-f1e8eb07138d",
+   "name": "Contract from Below",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "46b1a169-bc32-47bf-b379-fa0c3d13878f",
+   "name": "Cori-Steel Cutter",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "75564721-e4e9-463a-b49e-f0c7cd6f53a7",
+   "name": "Cranial Plating",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e958b3c5-0666-4a99-a933-e5cb8b0da9da",
+   "name": "Cranial Ram",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "4692740f-be90-459f-8d90-c4ae71771595",
+   "name": "Crusade",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c9b82110-7dfd-4617-9399-9510be449043",
+   "name": "Dark Depths",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "74f10b9a-a286-49b2-bfa1-a427ff041bd4",
+   "name": "Darkpact",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "70486bee-6ee7-41ea-b834-8caf4699302b",
+   "name": "Daze",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ae4b00ab-25ad-4177-8b86-af8b84d67ef3",
+   "name": "Deadbeat Attendant",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "457af74a-02b3-4659-846d-63e482667f34",
+   "name": "Deadly Dispute",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "22f1a4a4-c423-4d1c-8775-0ed604a9fa51",
+   "name": "Deathrite Shaman",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e4a338d5-8cd5-4583-893b-ebbede2280c6",
+   "name": "Dee Kay, Finder of the Lost",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "65a9f643-063f-406a-8d5a-5ebbe0f04c3d",
+   "name": "Demonic Attorney",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9a1412db-45ad-46ea-8f12-a85d203113d8",
+   "name": "Demonic Consultation",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "82004860-e589-4e38-8d61-8c0210e4ea39",
+   "name": "Demonic Tutor",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f8b17b89-26ce-4208-874a-9e1d66514640",
+   "name": "Dig Through Time",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c8625113-0ce4-4454-83a1-25c31b8bfb9a",
+   "name": "Disciple of the Vault",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0aafaef7-4827-4c80-87db-060f5be803f9",
+   "name": "Discourtesy Clerk",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2a248d6a-aa83-4e59-848b-46de8204b538",
+   "name": "Done for the Day",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e25ab152-e166-44df-8f92-668bab0e9619",
+   "name": "Double Stroke",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f73ba6ae-87c1-4e5d-ae52-59d11d7d6ba6",
+   "name": "Draconian Gate-Bot",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "352b64d2-2ae5-44ee-a64f-94932ef545d3",
+   "name": "Dread Return",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "4c05b382-58ab-4a2d-a81c-408ea273b6b6",
+   "name": "Dreadhorde Arcanist",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "50aa7aff-1f01-4224-9a83-01f74d703ec2",
+   "name": "Earthcraft",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "22e89c6d-2304-4def-8a74-e53a6271e9b9",
+   "name": "Echoing Boon",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "88e936c3-cab9-430f-baa1-930ff557cbf6",
+   "name": "Emissary's Ploy",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3a59c882-8bb8-49ba-862f-125020dd5bec",
+   "name": "Empty the Warrens",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "299fc083-0834-4064-8344-f895aff68867",
+   "name": "Entomb",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c7aecca5-2f67-4245-ab2d-e723d8b23a67",
+   "name": "Expressive Iteration",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "10d13ff6-c4d0-4753-8939-a8a90f0e92bb",
+   "name": "Eye of Ugin",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e89e1fae-bac3-4cc0-a233-24b9e08a5290",
+   "name": "Fall from Favor",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f5ca7b13-8003-4361-b827-7095c89f2750",
+   "name": "Falling Star",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e27193b7-1a47-4555-865d-b1fd4c6d597f",
+   "name": "Fastbond",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "33869ba6-13e5-4e48-8963-92f7965648fb",
+   "name": "Felidar Guardian",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "aa959340-c869-4caa-92c7-572bd8d23eef",
+   "name": "Field of the Dead",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5f589a11-1601-4a17-92d6-58e9dd9b00f2",
+   "name": "Fight the _____ Fight",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d41dc3a5-58e4-444a-b388-5a32ccbed0eb",
+   "name": "Finishing Move",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3e057471-e415-4105-9064-8236a0a5047d",
+   "name": "Flash",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
+   "name": "Flooded Strand",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "16e015b2-f8a3-4b1a-80be-58a8f5fb5e8c",
+   "name": "Frantic Search",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fbf9f8c5-849f-45d5-8129-5fc683c21a04",
+   "name": "Fury",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "973c684c-a396-4e40-8aaa-365bc64a6f9a",
+   "name": "Galvanic Relay",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a0a1cd2b-ed7c-4cce-8497-4873e1e5e3df",
+   "name": "Geological Appraiser",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1d67f5ff-1fce-45e5-b6a1-416c569351e2",
+   "name": "Gitaxian Probe",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5fae52ed-1b84-406e-951d-b0d329dc48a7",
+   "name": "Glimpse of Nature",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3786047e-f136-49f8-81d6-08beb3f9bcfd",
+   "name": "Glitterflitter",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "792e1072-00bf-4f63-b956-5f20cdf09f11",
+   "name": "Goblin Recruiter",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "686f4a37-b5e4-46d4-9e0e-11794b2d12cd",
+   "name": "Golgari Grave-Troll",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0259a9ed-0558-4183-b737-871ed5573c32",
+   "name": "Gran-Gran",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ebd2d760-5ad8-4027-b124-171822f3edfe",
+   "name": "Grapeshot",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f4819061-b0b5-48ab-af7b-6525c3d2eab7",
+   "name": "Great Furnace",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0d6b89dc-23fb-48e9-a54b-cea2838ae7c8",
+   "name": "Grief",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "16d8ee99-8ec8-429f-9ba7-818a74b6f910",
+   "name": "Gush",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "49e1e202-37bf-46ed-93d1-1adb13726039",
+   "name": "Heartfire Hero",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "16f6438d-2a29-41cb-bf0c-4d02bd66112b",
+   "name": "Hermit Druid",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dc671205-f2fa-454f-9957-921a6069ad53",
+   "name": "High Tide",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "b0d84455-dc35-45d3-901e-8d28363142f4",
+   "name": "Hired Heist",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "97acd977-164d-49d5-b3a1-72e0d75c9016",
+   "name": "Hogaak, Arisen Necropolis",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "20f7f33d-0c49-49f7-80fa-aed86e33a528",
+   "name": "Hold the Perimeter",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5e63b69c-d901-4a01-8dfa-88e044856239",
+   "name": "Hopeless Nightmare",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dfa62414-48c6-4e5c-8609-1ce507b41505",
+   "name": "Hymn of the Wilds",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "992d9a72-d34d-47d7-96fb-37f0efb515ef",
+   "name": "Hymn to Tourach",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "cf288b0a-a343-4ef7-ba02-4f83a6dabeaf",
+   "name": "Hypergenesis",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3",
+   "name": "Immediate Action",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "16cd0b90-f70c-4efa-b252-8de8784ef9a3",
+   "name": "Imperial Seal",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "632de66b-2314-4299-847c-16a84bf9121f",
+   "name": "Imprison",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "70caaa64-9623-4d05-9843-18460fea963b",
+   "name": "Incendiary Dissent",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "941350ba-30e2-4549-865f-ca1bd7626782",
+   "name": "Inverter of Truth",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9264c198-76c7-4ac0-9334-37c691de1b54",
+   "name": "Invigorate",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "854ad486-0c59-4c57-9a76-ab1dff0ff37c",
+   "name": "Invoke Prejudice",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "79172853-240c-4924-8b20-edf469946df4",
+   "name": "Iterative Analysis",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f0587c55-06c1-4930-a62e-668f37464ce9",
+   "name": "Jegantha, the Wellspring",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "89f5b21c-18da-4071-bc42-9cdc433734bf",
+   "name": "Jeweled Bird",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "b18b9869-8490-4875-a5bb-484c3299f2c5",
+   "name": "Jihad",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a20dd48d-d344-4db1-b0e9-a2b71c3cc9d1",
+   "name": "Karn, the Great Creator",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1bf08ba0-4235-4dea-9722-ed991a3b6044",
+   "name": "Kethis, the Hidden Hand",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "68e1f7e0-a9b3-437f-8086-0c0cb85f2880",
+   "name": "Krark-Clan Ironworks",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f3e28778-0149-4dbd-badb-ba5aeacacd76",
+   "name": "Kuldotha Rebirth",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "54ddf766-b528-488d-9b98-8a101bdb5de9",
+   "name": "Last Voyage of the _____",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1197a595-3afc-4f18-b868-bbb096771922",
+   "name": "Leyline of Abundance",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2111588d-9af5-4a33-989e-b074d83f0463",
+   "name": "Library of Alexandria",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a43d9793-b2ee-427c-95ca-285611aa1a4d",
+   "name": "Line Cutter",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "71433aef-5a06-449e-93b1-9565cb0afd93",
+   "name": "Lineprancers",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ee6099b0-fb1f-42f1-b862-7708c6e36d05",
+   "name": "Lion's Eye Diamond",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a698c9f5-325a-49f6-8902-eef09f4260c5",
+   "name": "Lodestone Golem",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "134d5b82-7940-4b33-a922-7f9d1f403e50",
+   "name": "Lotus Field",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5",
+   "name": "Lotus Petal",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3bc757c1-3adb-4321-8832-8e1cc9e687f7",
+   "name": "Lurrus of the Dream-Den",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fe2601a4-cbd5-4866-92a2-5586f737c9af",
+   "name": "Make a _____ Splash",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2c63e4e1-89d2-4bc6-a232-94e75c4b1c8a",
+   "name": "Mana Crypt",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "74d3277a-38e5-4732-afed-084a56148f20",
+   "name": "Mana Drain",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "736892cb-a34b-4bb9-b56c-e26e3db207a2",
+   "name": "Mana Vault",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "eb9c9a34-88a8-4afe-a053-806f6b29834f",
+   "name": "Memory Jar",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1a0770e6-b093-4439-baff-6889a50ba12e",
+   "name": "Mental Misstep",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "86cebe2a-95e7-4f22-99cc-e805aeaf347e",
+   "name": "Merchant Scroll",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "78f9c223-9982-4282-a496-a6f892f0a5bf",
+   "name": "Mind Twist",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "b3739b5a-5731-4c64-a244-815a363b0d5c",
+   "name": "Mind's Desire",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "67151297-3d25-4882-b562-56025ee81f48",
+   "name": "Minotaur de Force",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ba284fe6-bb29-455c-8321-9714a0cdc05e",
+   "name": "Mishra's Workshop",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3979067a-9c68-443d-a85f-d9f07be880b9",
+   "name": "Monastery Mentor",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dafd2713-d1bc-474b-b390-d2ff20b5375e",
+   "name": "Monastery Swiftspear",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f59fe075-f507-4a2c-a65c-725ff3084bd0",
+   "name": "Monitor Monitor",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "646a2371-54c0-4492-ac2f-20f109d6108c",
+   "name": "Monstrous Rage",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "376ee366-e082-402f-b4db-6592fcfcacd2",
+   "name": "Mox Emerald",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0677f49e-f8bf-4349-af52-2ccde9287c2e",
+   "name": "Mox Jet",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "824597b8-c89a-47ec-8526-7efc6e24ef0e",
+   "name": "Mox Pearl",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ed85fa82-e4fa-434b-92a8-36b6075708d1",
+   "name": "Mox Ruby",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d5ed1233-df87-4b90-8918-13922ec95249",
+   "name": "Mox Sapphire",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0e505699-8388-4862-93e0-059cef91cdd4",
+   "name": "Muzzio's Preparations",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ae1f2ab5-c6a5-4d49-a746-3cb4668bf805",
+   "name": "Mycosynth Lattice",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "4f0c3154-1917-4bb5-9ba2-446943a88808",
+   "name": "Myra the Magnificent",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "994bc16d-fdc6-475c-96df-beeb4d5aa03e",
+   "name": "Mystic Forge",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "17b60106-a4c7-410a-8ac3-ec8e74e29a7c",
+   "name": "Mystic Sanctuary",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fb81f95c-70f8-4eb7-8d15-15d0ae23ec03",
+   "name": "Mystical Tutor",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0ff11a61-6fe3-4c70-aba8-417023a5e54e",
+   "name": "Nadu, Winged Wisdom",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8",
+   "name": "Narcomoeba",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ab26fbe2-e808-48b9-8d0d-3fbb6c3d554f",
+   "name": "Narset, Parter of Veils",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3deb19f6-c1a3-4bca-a6ae-df5d0b42a66e",
+   "name": "Natural Unity",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "94a844d2-0574-45a7-b347-e0e329767c42",
+   "name": "Necropotence",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61",
+   "name": "Nexus of Fate",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "cf0dcb27-f02e-4065-81dc-75fbbb09ea3f",
+   "name": "Oath of Druids",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "60c60923-ff1b-43f7-8768-731499fcffc9",
+   "name": "Oko, Thief of Crowns",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d00ade82-caab-43c6-9756-6e9e6edfc519",
+   "name": "Once Upon a Time",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "02f31e00-646d-4971-8704-1583bbfcddd6",
+   "name": "Park Bleater",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0bd67481-6bd9-48d6-92bd-8933b5ea1eae",
+   "name": "Peregrine Drake",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ad6dd363-e1b7-4df4-b9b6-4f5c1fae3bc6",
+   "name": "Petting Zookeeper",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3407eb6e-b74d-4159-a801-d7163937953c",
+   "name": "Phlage, Titan of Fire's Fury",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "69fedfbb-5d88-4fe0-81e1-1e97a56c6aca",
+   "name": "Pin Collection",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ef86989d-ce80-4e55-aece-7d11710eeffa",
+   "name": "Polluted Delta",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "02090581-61aa-4348-ad57-451be8ee91c2",
+   "name": "Ponder",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "15710c57-369a-442b-b7ea-175f3d9d164d",
+   "name": "Power Play",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "37c49483-bef6-47c6-9354-ead8560d48da",
+   "name": "Pradesh Gypsies",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e9da499c-fa43-4e94-8395-5c030ff39502",
+   "name": "Price of Progress",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "41b05346-8531-4086-96a5-e973aff150cb",
+   "name": "Prize Wall",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ddd3f530-1ea4-4b1e-9f9b-5d34fa626529",
+   "name": "Proficient Pyrodancer",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "b749e9e4-0f2a-4157-8cca-facd6b48157f",
+   "name": "Proft's Eidetic Memory",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e157ad1e-be35-47f3-92db-01799f8fb6a5",
+   "name": "Psychic Frog",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1890ef1b-38e5-432d-b040-f33cea7814e7",
+   "name": "Punishing Fire",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a4f50771-4a10-4d5d-a7c4-0e24c873a0ae",
+   "name": "Quick Fixer",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "66d4a218-5404-4389-b495-eaeda9a34401",
+   "name": "Rad Rascal",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "37108cd4-bbab-4ce3-9ed6-f60e8422e703",
+   "name": "Ragavan, Nimble Pilferer",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d17576b2-4a47-4848-8908-3152c8b4afe2",
+   "name": "Rebirth",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "8772e5cc-d3f3-4d68-86e7-6c105f39930a",
+   "name": "Ride Guide",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "8a2e53f9-8100-488f-8504-b59e9bd1cc29",
+   "name": "Rite of Flame",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9ce17fde-71ec-482a-b9f9-78681bc894d8",
+   "name": "Robo-Piñata",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5e24a352-7c90-458b-9bb2-bd4bc22bc748",
+   "name": "Roxi, Publicist to the Stars",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "64dbed80-b3a2-4a0f-afe4-c3d968173e50",
+   "name": "Scampire",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fcb7c93c-46ab-49b5-a6e0-35d73f3be8f0",
+   "name": "Screaming Nemesis",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6048a682-f218-4039-8d5e-3e5156817fb2",
+   "name": "Seasoned Buttoneer",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "39451b4d-cd7a-40da-b457-cb51b609173f",
+   "name": "Seat of the Synod",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "15cef63b-903e-4f1b-a128-e59157e07c36",
+   "name": "Second Sunrise",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1342ee23-c3a0-4578-833a-e30a9fc9141c",
+   "name": "Secret Summoning",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f309fe9f-0732-4b81-a342-a394225cbbb1",
+   "name": "Secrets of Paradise",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "704723f3-0490-4d96-930a-aacc6d19ba8d",
+   "name": "Seeker of Skybreak",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "64bf8929-f5f2-4d50-8667-13b1d007bcfc",
+   "name": "Seething Song",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "13575cf9-65c1-4861-b21e-eb2155e07766",
+   "name": "Sensei's Divining Top",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "7df49476-7b6c-4b5d-bede-463a7d2e0a58",
+   "name": "Sentinel Dispatch",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fc04f621-338b-4d4c-bf57-5e5a00d990f0",
+   "name": "Shahrazad",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "44e0ffa3-8915-4c1f-8f1a-4aeea1365f07",
+   "name": "Simian Spirit Guide",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5a46ad2a-35b1-4dd5-b7c3-fec36b7c67ab",
+   "name": "Sinkhole",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "65986c1b-8e51-4604-b685-d82fa7d1263a",
+   "name": "Skullclamp",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1cbfe1f2-776b-429d-9a60-8da32058a927",
+   "name": "Sojourner's Companion",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6ad8011d-3471-4369-9d68-b264cc027487",
+   "name": "Sol Ring",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "fee680c6-afe2-4321-9d8a-8f81a612a53b",
+   "name": "Sorin, Imperious Bloodlord",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "52d90fc8-bd72-432b-a6f8-d4bf6398c50d",
+   "name": "Soul Swindler",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c100a597-8186-4b07-b34a-e1eca2146838",
+   "name": "Sovereign's Realm",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "63a19c7c-49d7-4b75-aac8-d0ff36c45fb8",
+   "name": "Sowing Mycospawn",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9372f286-5ea6-4abb-b695-1ad5f46efe34",
+   "name": "Spinnerette, Arachnobat",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "7af6b952-9e53-4f5d-ba6f-d31b42e91bbe",
+   "name": "Squirrel Squatters",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "aaf6b3ed-2396-46d7-a32d-7d24cc2eb449",
+   "name": "Step Right Up",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9c0d7d7d-5513-4e2b-b834-1ff999ab24f5",
+   "name": "Stiltstrider",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2583836d-7fd3-47b3-9b69-6814efe54a90",
+   "name": "Stirring Bard",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "124c8663-21f3-4cd8-a060-9d04be35c43f",
+   "name": "Stone-Throwing Devils",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "00c1788d-c52f-4839-9cd8-11fb86c418b6",
+   "name": "Stormchaser's Talent",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d21a89eb-7c5b-459a-acc7-12b20b13bf79",
+   "name": "Strip Mine",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e5df4597-1647-4ac2-bdb3-a517598d1431",
+   "name": "Summer Bloom",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "07b6326a-b73d-422b-bcb5-c508aa3fc558",
+   "name": "Summoner's Bond",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "119d719d-e965-45b4-9bc9-ac03211b10c2",
+   "name": "Survival of the Fittest",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "01efde9a-a20d-4972-b17f-c2d9eb024b0b",
+   "name": "Sword-Swallowing Seraph",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964",
+   "name": "Teferi, Time Raveler",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "272016e1-df1e-4376-9851-af8b1ecba2f4",
+   "name": "Tempest Efreet",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "8a9525f4-74a6-44f0-a1b1-d57937d7783b",
+   "name": "Temporal Fissure",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "9b0abb58-4e2c-45dc-99b1-61a4cb79354b",
+   "name": "The Fantasticar",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dcb9337b-d5fd-4cd2-a41f-900d170a5ded",
+   "name": "The Most Dangerous Gamer",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "3aa83ed2-f48b-4ce6-a614-2c54ddf50538",
+   "name": "The One Ring",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2550c2ae-834d-46e7-9ab4-d7bf7bfa6a78",
+   "name": "This Town Ain't Big Enough",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0c6c5336-9233-4ab1-9d55-79f20be7ea57",
+   "name": "Thorn of Amethyst",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6623cb85-fb1e-4561-8b21-0977c25096c2",
+   "name": "Tibalt's Trickery",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dc8290d7-83b0-49ef-b0de-7ebb3633a149",
+   "name": "Ticketomaton",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "99d4d99d-cf56-45aa-aa39-a250695612f2",
+   "name": "Time Vault",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86",
+   "name": "Time Walk",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "c823e687-6311-4c99-974b-fd77d204141a",
+   "name": "Timetwister",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2d2fab27-8793-4212-a512-c4f0c8c55eeb",
+   "name": "Timmerian Fiends",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "254878f0-be90-4653-a395-0c41258fceaf",
+   "name": "Tinker",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "dba4fd31-8931-42dd-bd86-45479c2abf74",
+   "name": "Tolarian Academy",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "5b6bdf5a-2742-4851-92cd-a857a3852836",
+   "name": "Treasure Cruise",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "8b4aa971-b919-4750-8388-33d4f42c9280",
+   "name": "Tree of Tales",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "69d994f2-b8f6-425f-9655-977c2144d40c",
+   "name": "Trinisphere",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "222fd9fc-7af4-4269-bbb9-cd7b8ac029bd",
+   "name": "Troll of Khazad-dûm",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "de45de7e-5bba-4612-8bb7-755710d93ecf",
+   "name": "Tusk and Whiskers",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ccf5a0d4-69e8-4607-a76c-cfca336899e4",
+   "name": "Undercity Informer",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "7647682d-d491-4cb1-add7-b4d745994e62",
+   "name": "Underdark Explorer",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "27e0948b-9916-473b-8d8c-a51bdfbc7457",
+   "name": "Underworld Breach",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1acbbf61-edf7-4f67-968b-6832c2dd54d1",
+   "name": "Unexpected Potential",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "050f5733-7c0b-4991-9a6c-7ea12ccf0ca9",
+   "name": "Up the Beanstalk",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ee302659-59ed-4eef-babe-451b9ccf7f14",
+   "name": "Uro, Titan of Nature's Wrath",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "4c6a0c30-b547-4eff-8ff4-0ca25803c076",
+   "name": "Urza's Saga",
+   "entries": [
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "ededbdae-d9dc-4206-9335-d7158f2d7700",
+   "name": "Vampiric Tutor",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "09496421-74e4-466a-9546-56f2a0c8eef4",
+   "name": "Vault of Whispers",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "002965be-a36f-4a09-9ce0-c6535bca1703",
+   "name": "Veil of Summer",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "4514777d-0589-4631-978b-ff244167c176",
+   "name": "Vexing Bauble",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "b8942c72-16ce-4f2f-875f-97a56e85a03e",
+   "name": "Vicious Battlerager",
+   "entries": [
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "0452be2a-e97a-4269-a9e3-b616265ecb2e",
+   "name": "Vivi Ornitier",
+   "entries": [
+    {
+     "format": "standard",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "4b515bb0-f275-4400-8032-3173b799ab40",
+   "name": "Walking Ballista",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "42bede0a-de6d-4de3-90ea-9d92b0fe8c64",
+   "name": "Weight Advantage",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "a8abd966-de7b-46a3-8ac7-8747ab35653a",
+   "name": "Wheel of Fortune",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "51f091a7-9b0b-4362-8e9c-c174752f369b",
+   "name": "White Plume Adventurer",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "15a71d11-da00-4c1a-bf64-ec3f627ed6a3",
+   "name": "Wicker Picker",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6f856f99-4cb4-479d-958d-964220965ed6",
+   "name": "Wilderness Reclamation",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50",
+   "name": "Windfall",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "29737a60-3ebd-40d9-b935-c4f54b90d45d",
+   "name": "Windswept Heath",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "02598a35-1b11-4abe-89cd-fc44c8c36c15",
+   "name": "Winota, Joiner of Forces",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "786b0b50-adc7-4d58-b578-1e80680b89bd",
+   "name": "Wizards of the _____",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "58c9454b-7027-48f4-9e17-310e27b916d1",
+   "name": "Wolf in _____ Clothing",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "6587a463-a108-4854-b6d1-944e89b8c8a4",
+   "name": "Wooded Foothills",
+   "entries": [
+    {
+     "format": "pioneer",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "652f6d90-b158-4f9b-a15e-3e677905331d",
+   "name": "Worldknit",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe",
+   "name": "Wrenn and Six",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "f7f76f39-a0de-4bda-86b6-0f291892fcec",
+   "name": "Yawgmoth's Bargain",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "322f0459-f394-44f0-977b-55fd0cbe0712",
+   "name": "Yawgmoth's Will",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "restricted",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "e15504a7-2b67-4185-b916-172145f10b19",
+   "name": "Yorion, Sky Nomad",
+   "entries": [
+    {
+     "format": "modern",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "7b515c56-7b1e-42a8-82b0-1b30201fb162",
+   "name": "Zirda, the Dawnwaker",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "82c2a58b-0ee2-454b-9ddd-670c1e788166",
+   "name": "_____ Balls of Fire",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "2ce375c8-7c37-40b3-95cf-e0aa958bb317",
+   "name": "_____ Bird Gets the Worm",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "88222fd2-8316-426c-8218-64f6be5ca0f8",
+   "name": "_____ Goblin",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "1009f979-b1fa-4427-bf9e-2a533a4ca19b",
+   "name": "_____ _____ Rocketship",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "75854e14-5f15-443d-b342-b27fc3ab4b6e",
+   "name": "_____ _____ _____ Trespasser",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  },
+  {
+   "oracle_id": "32921952-8846-418d-8689-c42dbc24a7b8",
+   "name": "_____-o-saurus",
+   "entries": [
+    {
+     "format": "legacy",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "vintage",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    },
+    {
+     "format": "pauper",
+     "status": "banned",
+     "as_of": "2026-11-23",
+     "source": "https://scryfall.com/docs/api/bulk-data"
+    }
+   ]
+  }
+ ]
+}

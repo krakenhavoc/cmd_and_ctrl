@@ -992,6 +992,15 @@ type Game struct {
 	// at the turn boundary. See stack_lki.go (#1255).
 	lastKnownStack map[uuid.UUID]lastKnownSpell
 
+	// lastKnownAbilities is CR 608.2h last-known information for the
+	// activated and triggered abilities a copy may name after they have
+	// left the stack (S82 gap11 k016, roll_cause.go): an ability that made
+	// a player roll, and a visit ability. Held as each item's on-disk
+	// mirror, so it is data and a restore rebuilds it from its catalog
+	// row. Keyed by stack item ID; cleared at the turn boundary with
+	// lastKnownStack.
+	lastKnownAbilities map[uuid.UUID]stackItemSnapshot
+
 	// lastKnownPermanents is CR 608.2h last-known information for
 	// permanents that left the battlefield this turn, one entry per
 	// departed OBJECT (instance ID + ObjectEpoch). Unlike
@@ -1896,6 +1905,11 @@ func (g *Game) beginPregameLocked() {
 		base := g.Settings.StartingLife
 		if p.Archenemy {
 			base = ArchenemyStartingLife
+		}
+		// S10-20: a commander's "your starting life total is N" (The
+		// Zonian Brawler) replaces the table's total.
+		if n, _ := g.commanderRuleNumbersLocked(p); n > 0 && !p.Archenemy {
+			base = n
 		}
 		// S7-21: a rank that sets the starting life ("You start at 50
 		// life") replaces the base, and a vanguard's modifier still

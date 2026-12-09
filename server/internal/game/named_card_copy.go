@@ -82,12 +82,24 @@ func (g *Game) CopyNamedCardAndOfferCastForEffect(offer CardCopyOffer, name stri
 // Caller must hold g.mu.
 func (g *Game) outsideCardCopyCandidateLocked(chooser, id uuid.UUID) (Card, bool) {
 	p := g.playerByIDLocked(chooser)
-	if p == nil || p.Sideboard == nil {
+	if p == nil {
 		return Card{}, false
 	}
-	for _, c := range p.Sideboard.Cards {
-		if c.InstanceID == id {
-			return c, true
+	if p.Sideboard != nil {
+		for _, c := range p.Sideboard.Cards {
+			if c.InstanceID == id {
+				return c, true
+			}
+		}
+	}
+	// S11-09 (Command the Chaff): a card in ANOTHER player's sideboard,
+	// which only a stored permission of the chooser's over that card
+	// object reaches (foreignOutsideForCastLocked).
+	if pile := g.foreignOutsideForCastLocked(p, id); pile != nil {
+		for _, c := range pile.Cards {
+			if c.InstanceID == id {
+				return c, true
+			}
 		}
 	}
 	return Card{}, false

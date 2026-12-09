@@ -29,6 +29,10 @@ type GrantedTapCost struct {
 	// ActiveWhen gates the grant on a designation of its source (a Room
 	// door, CR 709.5). Zero is always on.
 	ActiveWhen Designation
+	// EveryCaster is a grant that reaches every player's spells, not only
+	// its controller's: a face-up plane's "Noncreature spells have convoke"
+	// (Ood Sphere, S11-06; CR 901.7). Read from the command zone too.
+	EveryCaster bool
 }
 
 // CatalogGrantedTapCosts is the catalog hook for a permanent's grants,
@@ -57,17 +61,16 @@ func (g *Game) TapPermanentsCostForCastLocked(caster uuid.UUID, card Card, from 
 	if CatalogGrantedTapCosts == nil || g.Battlefield == nil {
 		return out
 	}
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
-		if src.Controller != caster {
-			continue
-		}
+	grants := func(src *Card) {
 		key := catalogAbilityKeyOf(src)
 		if key == "" {
-			continue
+			return
 		}
 		for _, gr := range CatalogGrantedTapCosts(key) {
 			if gr.Cost.Empty() {
+				continue
+			}
+			if src.Controller != caster && !gr.EveryCaster {
 				continue
 			}
 			if gr.ActiveWhen.IsGate() && !gr.ActiveWhen.Active(*src) {
@@ -79,6 +82,15 @@ func (g *Game) TapPermanentsCostForCastLocked(caster uuid.UUID, card Card, from 
 			out = out.WithAlso(gr.Cost)
 		}
 	}
+	for i := range g.Battlefield.Cards {
+		grants(&g.Battlefield.Cards[i])
+	}
+	// S11-06: a face-up plane's grant (CR 901.7), Ood Sphere's "Noncreature
+	// spells have convoke"; an emblem's reaches its controller's spells.
+	g.forEachCommandSourceLocked(func(src *Card) bool {
+		grants(src)
+		return true
+	})
 	return out
 }
 

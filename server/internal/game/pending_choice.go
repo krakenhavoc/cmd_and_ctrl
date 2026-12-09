@@ -411,6 +411,11 @@ type PendingChoice struct {
 	// out of ManaSourceKinds, whose recorded value every existing snapshot
 	// fixes. Additive.
 	ManaRainbow bool
+	// ManaLifeLoss is ManaSourceLifeLoss for the mana this pick mints
+	// (S11-08): the mana ability that queued it caused its controller to
+	// lose life (tagLifeLossManaLocked sets it once the ability's rider has
+	// run). Kept out of ManaSourceKinds like ManaRainbow. Additive.
+	ManaLifeLoss bool
 
 	// ManaAmounts is how many mana a PendingChoiceMana adds for each
 	// colour in ColorOptions — "{T}: Add three mana of any one color"
@@ -697,6 +702,14 @@ type PendingChoice struct {
 	ModeMin, ModeMax int
 	ModeRepeatable   bool
 
+	// ModeFarOut marks a prompt Far Out widened (S10-10, far_out.go):
+	// ModeMin / ModeMax are the widened bounds, and ModePrintedMin /
+	// ModePrintedMax the count without it. A choice is legal as printed
+	// (repeats allowed where ModeRepeatable says so) or as one or more
+	// different modes.
+	ModeFarOut                     bool
+	ModePrintedMin, ModePrintedMax int
+
 	// ModeUsedIndex / ModeUsedLabel are the options the ability has
 	// ALREADY chosen under its "that hasn't been chosen" restriction
 	// (ADR 0097), in printed order — not on offer, and never a legal
@@ -954,6 +967,17 @@ type PendingChoice struct {
 	WordMin        int
 	WordMax        int
 	WordExclude    []string
+	// GuessShown is what a GUESS prompt shows its chooser alone when
+	// they choose the outcome of their guesses (The Fact Checker, S82
+	// S11-15, guess_outcome.go): the answer the guess is about. The view
+	// sends it to the chooser only. Empty on every other prompt.
+	GuessShown string
+	// WordCovered is, on an artist prompt, a card in a hand revealed with
+	// its artist credit covered (Squirrel Farm, S82 gap11 k015, owner
+	// answer Q32 (a)): the prompt asks who drew it, and the table sees it
+	// as a text-only card (CoveredCardLocked), never its image or credit.
+	// Nil on every other prompt.
+	WordCovered uuid.UUID
 
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
@@ -1007,6 +1031,14 @@ type PendingChoice struct {
 	// wire. Consumed by ResolveTriggerPrompt on submit. Added in
 	// S19 sub-PR 2.
 	triggerResume *triggerResumeFrame
+
+	// triggerExtra is the trigger a choose_cards pick holds while its
+	// doubler's controller chooses what to tap for its additional
+	// instances (S11-05, trigger_tap_ask.go): the same five things a
+	// "you may" frame holds. Written as pendingChoiceSnapshot.TriggerExtra
+	// by its catalog row. While it is open the trigger queue is held
+	// (triggerAnnouncementOpenLocked).
+	triggerExtra *triggerResumeFrame
 
 	// PayCost is the printed cost string ("{2}", "{1}", "{X}"
 	// already substituted) for a PendingChoicePayUnless entry.
@@ -1096,6 +1128,17 @@ type PendingChoice struct {
 	// another player's library or of an empty one. Server-only: not on
 	// the wire.
 	SearchLibraryBottom uuid.UUID
+
+	// SearchAdmitsShuffled are the permanents that would match this
+	// search's criteria as cards in the searched library (S10-17,
+	// search_activate.go): judged as the prompt opens, while the search's
+	// predicate is still live, and only when the searched library holds a
+	// row that can be activated while searching it (library ninjutsu,
+	// whose cost shuffles an attacker into its owner's library). A card
+	// shuffled in mid-search joins SearchCards only if it is listed here,
+	// so the prompt keeps no predicate (no route from Game to a func).
+	// Empty for every other search. Server-only: not on the wire.
+	SearchAdmitsShuffled []uuid.UUID
 
 	// SearchMax is how many of SearchCards the chooser may take.
 	SearchMax int
@@ -1757,6 +1800,29 @@ type DamageAssignmentFrame struct {
 	// all of it to what the attacker attacks (trample_to_player). Zero in
 	// every other prompt, and in a frame restored from before the field.
 	OneCreature bool `json:",omitempty"`
+	// AmongDefender marks an attacker that "may assign [its] combat damage
+	// divided as you choose among defending player and/or any number of
+	// creatures they control" (Butcher Orgg; S82 seam S10-19,
+	// divide_among_defender.go), blocked or not. BlockerIDs are every
+	// creature DefendingPlayer controls, the attacker's blockers first,
+	// then UsualTarget when there is one; trample_to_player is the share
+	// dealt to DefendingPlayer, never to a planeswalker or battle. Any
+	// division that adds up is accepted, with no lethal damage owed.
+	// Zero in every other prompt, and in a frame restored from before the
+	// field.
+	AmongDefender bool `json:",omitempty"`
+	// DefendingPlayer is the player an AmongDefender attacker's player
+	// share is dealt to. Nil in every other prompt.
+	DefendingPlayer uuid.UUID `json:",omitempty"`
+	// UsualTarget is, on an AmongDefender prompt, the planeswalker or
+	// battle the attacker attacks when the damage it would assign anyway
+	// can reach it (it is unblocked, or it has trample): listed last in
+	// BlockerIDs so the ordinary assignment stays an answer. Damage on it
+	// is that ordinary assignment: all of the power when unblocked, or,
+	// for a trampler, lethal damage on every live blocker and the rest on
+	// it, with nothing on the defending player or another creature. Nil
+	// when the attacker attacks a player, and in every other prompt.
+	UsualTarget uuid.UUID `json:",omitempty"`
 	// HasDeathtouch is true when the attacker has deathtouch (CR
 	// 702.2c — 1 damage is lethal). The server uses this to relax
 	// trample's lethal-to-every-blocker rule (CR 702.19b): 1 damage
@@ -2182,7 +2248,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 		// #1212: the snapshot the CHOICE carried, not a live lookup —
 		// the source may have been sacrificed to pay for the ability
 		// whose colour is being answered here.
-		withRainbow(choice.ManaSourceKinds, choice.ManaRainbow),
+		withLifeLoss(withRainbow(choice.ManaSourceKinds, choice.ManaRainbow), choice.ManaLifeLoss),
 		tapped,
 		nil,
 	)
@@ -3871,7 +3937,14 @@ func (g *Game) ResolveDamageAssignment(
 			asUnblocked = false
 		}
 	}
-	if trampleToPlayer > 0 && !frame.AllowTrample && !asUnblocked {
+	if frame.AmongDefender {
+		// S10-19, Butcher Orgg: any division among the defending player
+		// and their creatures, or the ordinary assignment
+		// (divide_among_defender.go); none of the checks below apply.
+		if !g.amongDefenderAnswerOKLocked(frame, ordered, trampleToPlayer) {
+			return ErrInvalidParam
+		}
+	} else if trampleToPlayer > 0 && !frame.AllowTrample && !asUnblocked {
 		return ErrInvalidParam
 	}
 	// Sum check.
@@ -3881,7 +3954,7 @@ func (g *Game) ResolveDamageAssignment(
 	}
 	// With no blocker left to divide among, the same attacker may also
 	// decline (assign nothing): the only other thing it could do.
-	declined := frame.AsThoughUnblocked && len(frame.BlockerIDs) == 0 && total == 0
+	declined := (frame.AsThoughUnblocked && len(frame.BlockerIDs) == 0 && total == 0) || frame.AmongDefender
 	if total != frame.AttackerPower && !declined {
 		return ErrInvalidParam
 	}
@@ -3910,7 +3983,7 @@ func (g *Game) ResolveDamageAssignment(
 	// max(1, toughness less damage marked), and 1 from deathtouch (CR
 	// 702.2c). A blocker that has left the battlefield, or that already
 	// carries lethal damage, needs nothing.
-	if trampleToPlayer > 0 && !asUnblocked {
+	if trampleToPlayer > 0 && !asUnblocked && !frame.AmongDefender {
 		for _, e := range ordered {
 			lethal := 1
 			blk := findBattlefieldCard(g, e.BlockerID)
@@ -4005,6 +4078,12 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 	// player or permanent the creature is attacking). So the target id
 	// is used as-is and the routing happens in
 	// dealCombatDamageToAttackTargetLocked.
+	if frame.AmongDefender && frame.DefendingPlayer != uuid.Nil {
+		// S10-19, Butcher Orgg: the player share is the defending
+		// player's, whatever the attacker attacks.
+		g.markCombatDamageToPlayerFromFrameLocked(frame.DefendingPlayer, trampleToPlayer, frame)
+		return
+	}
 	var defenderID uuid.UUID
 	if atkCard := findBattlefieldCard(g, frame.AttackerID); atkCard != nil {
 		defenderID = atkCard.AttackingTarget
