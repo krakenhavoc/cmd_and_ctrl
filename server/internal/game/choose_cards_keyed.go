@@ -84,6 +84,10 @@ type CardsChosen struct {
 	// shield is the engine's own consequence of a choose_source prompt
 	// (choose_source_keyed.go); nil on every other pick.
 	shield *SourceShield
+	// extra is the trigger a doubler's pick holds for its additional
+	// instances (PendingChoice.triggerExtra, trigger_tap_ask.go); nil on
+	// every other pick.
+	extra *triggerResumeFrame
 }
 
 // SetRuleFunc is a registered set rule: is `picked`, the live cards in
@@ -223,6 +227,7 @@ func (g *Game) runKeyedChooseCardsLocked(c *PendingChoice, picked []uuid.UUID, a
 			Run:        c.promptRun,
 			ordered:    cloneOrderedPicks(c.ordered),
 			shield:     cloneSourceShield(c.sourceShield),
+			extra:      c.triggerExtra,
 		})
 	})
 }

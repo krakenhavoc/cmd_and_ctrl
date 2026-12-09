@@ -2553,6 +2553,7 @@ choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
 choose engine/outside-pick-playtest
+choose engine/trigger-tap-extra
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
 choose manifest-bread/pick

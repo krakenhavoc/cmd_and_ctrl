@@ -295,6 +295,11 @@ type ChooseCardsPrompt struct {
 	// (#1027) and ChooseCardsRunThenKeyedForEffect (#1743), and the catalog
 	// never builds a run by hand.
 	promptRun uuid.UUID
+
+	// triggerExtra is a trigger whose additional instances wait on this
+	// pick (PendingChoice.triggerExtra, trigger_tap_ask.go). Engine
+	// plumbing: only the harvest sets it.
+	triggerExtra *triggerResumeFrame
 }
 
 // QueueChooseCardsForEffect queues a card-set pick and returns its ID.
@@ -357,6 +362,8 @@ func (g *Game) QueueChooseCardsForEffect(p ChooseCardsPrompt) uuid.UUID {
 		ChooseAnyOwner:    p.AnyOwner && live != "",
 		// #4290: a keyed leg of a prompted run.
 		promptRun: p.promptRun,
+		// S11-05: a trigger waiting on this pick for its extra instances.
+		triggerExtra: p.triggerExtra,
 	})
 }
 

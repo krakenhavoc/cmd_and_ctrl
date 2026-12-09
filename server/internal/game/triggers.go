@@ -1113,21 +1113,36 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 		return
 	}
 	extra := g.triggerDoublersLocked(pass, source, lki, t, origin)
+	asks := g.triggerTapAsksLocked(pass, source, lki, t, origin)
 	for n := 0; n < occurrences; n++ {
 		g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, doublerRef{})
 		for _, d := range extra {
 			g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, d)
 		}
+		// S11-05: a doubler that asks first (trigger_tap_ask.go). The
+		// context is read here, while the event's last-known information
+		// is still there, and travels with the question.
+		for _, a := range asks {
+			g.askTriggerTapLocked(g.instanceTriggerContextLocked(pass.ev, source, t), source, lki, t, a)
+		}
 	}
 }
 
 func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characteristic, t TriggeredAbility, doubledBy doublerRef) {
-	// #1223: the triggering event, read into a value HERE and
-	// carried from here on. This is the last moment the CR 603.10
-	// last-known-information snapshot of the object the event was
-	// about is still in lastKnownBattlefield — harvestLTB deletes it
-	// as its walk ends — so a context built any later would be
-	// missing exactly the half a dies-trigger needs.
+	g.dispatchTriggerFromContextLocked(g.instanceTriggerContextLocked(ev, source, t), source, lki, t, doubledBy)
+}
+
+// instanceTriggerContextLocked is the context one instance of t carries.
+//
+// #1223: the triggering event, read into a value HERE and carried from
+// here on. This is the last moment the CR 603.10 last-known-information
+// snapshot of the object the event was about is still in
+// lastKnownBattlefield — harvestLTB deletes it as its walk ends — so a
+// context built any later would be missing exactly the half a
+// dies-trigger needs.
+//
+// Caller must hold g.mu.
+func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAbility) TriggerContext {
 	tc := g.triggerContextLocked(ev)
 	if t.StampColorsAmongYours {
 		tc.ColorsAmongYours = g.colorsAmongPermanentsLocked(source.Controller)
@@ -1138,6 +1153,15 @@ func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characte
 		// same reason the event's own object is.
 		tc.Object = g.objectSnapshotLocked(ev.Source)
 	}
+	return tc
+}
+
+// dispatchTriggerFromContextLocked is the rest of an instance's dispatch,
+// from its context: also where an instance a doubler asked for joins
+// (trigger_tap_ask.go).
+//
+// Caller must hold g.mu.
+func (g *Game) dispatchTriggerFromContextLocked(tc TriggerContext, source Card, lki Characteristic, t TriggeredAbility, doubledBy doublerRef) {
 	// CR 603.3d, checked before any prompt: an ability whose target
 	// clause cannot be filled is never put on the stack, so nobody is
 	// asked a question whose only answer is "nothing happens".

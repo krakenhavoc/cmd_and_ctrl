@@ -8113,7 +8113,7 @@ func copiesOfOneSourceBlindAbility(items []*StackItem) bool {
 // Caller must hold g.mu.
 func (g *Game) triggerAnnouncementOpenLocked() bool {
 	for _, c := range g.PendingChoices {
-		if c != nil && (c.triggerResume != nil || c.pickTargetResume != nil || c.modePickResume != nil) {
+		if c != nil && (c.triggerResume != nil || c.pickTargetResume != nil || c.modePickResume != nil || c.triggerExtra != nil) {
 			return true
 		}
 	}

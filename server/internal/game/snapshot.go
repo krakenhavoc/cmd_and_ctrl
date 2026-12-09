@@ -2757,6 +2757,13 @@ type pendingChoiceSnapshot struct {
 	// PickThen says TriggerFrameKey, so a binary from before it refuses
 	// the file. Additive within the version.
 	TriggerFrame *triggerFrameSnapshot `json:"triggerFrame,omitempty"`
+	// TriggerExtra is the trigger a choose_cards pick holds for its
+	// additional instances (S11-05, trigger_tap_ask.go): a trigger frame
+	// as TriggerFrame writes one. Its PickThen is the pick's own key
+	// (engine/trigger-tap-extra), which a binary from before it does not
+	// register, so that binary refuses the file. Additive within the
+	// version.
+	TriggerExtra *triggerFrameSnapshot `json:"triggerExtra,omitempty"`
 	// TargetWalk is a trigger's CR 603.3d target walk written as data
 	// (#4361 S14b, trigger_frame_keyed.go), on its pick_target or on the
 	// option pick asking which opponent chooses a step: the five things
@@ -4361,6 +4368,13 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 	if tf != nil {
 		out.TriggerFrame, out.PickThen = tf, tf.marker()
 	}
+	// S11-05: a trigger waiting on a pick for its extra instances. nil for
+	// an ability that cannot be named: counted below, as a closure.
+	var te *triggerFrameSnapshot
+	if c.triggerExtra != nil {
+		te = snapshotTriggerFrame(c.triggerExtra.parts(), cen)
+		out.TriggerExtra = te
+	}
 	// #4361 S14b: a trigger's target walk, likewise. nil for an ability
 	// that cannot be named (D5) or whose statement reads the board.
 	tw := snapshotTargetWalkOf(c, cen)
@@ -4401,6 +4415,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		"pickTargetResume": c.pickTargetResume != nil && tw == nil,
 		"copyResume":       c.copyResume != nil && cw == nil,
 		"triggerResume":    c.triggerResume != nil && tf == nil,
+		"triggerExtra":     c.triggerExtra != nil && te == nil,
 		// #4361 S7b: the card-set pick's closure frame is gone. Every
 		// choose_cards pick is keyed, a run's reveal or permanent pick
 		// settles from its own fields, and an entry card choice's zone is
@@ -4838,6 +4853,16 @@ func (s *GameSnapshot) restoreGame() *Game {
 		if f := s.PendingChoices[i].TriggerFrame; f != nil && carriesTriggerFrame(s.PendingChoices[i].Kind) {
 			// #4361 S14a: a trigger paused in its announcement.
 			g.restoreTriggerFrameLocked(g.PendingChoices[i], f)
+		}
+		if f := s.PendingChoices[i].TriggerExtra; f != nil && s.PendingChoices[i].Kind == PendingChoiceChooseCards {
+			// S11-05: a trigger waiting on a pick for its extra
+			// instances. A lost row (Q3) restores the pick with no
+			// trigger behind it: it taps nothing and adds nothing.
+			if p, ok := f.rebuild(); ok {
+				g.PendingChoices[i].triggerExtra = p.triggerResume()
+			} else {
+				g.flagAbilitiesLostLocked(f.Source.InstanceID)
+			}
 		}
 		if w := s.PendingChoices[i].TargetWalk; w != nil && carriesTargetWalk(s.PendingChoices[i].Kind) {
 			// #4361 S14b: a trigger's target walk.
