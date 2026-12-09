@@ -1045,6 +1045,33 @@ const conjurableRecordsJSON = `[
 		"toughness": "3"
 	},
 	{
+		"id": "e141f975-945e-4e2c-ac04-6083b5bdaf16",
+		"oracle_id": "8d11aa49-d4cd-48b1-aa0f-8548fa733416",
+		"name": "Kinnan, Bonder Prodigy",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Human Druid",
+		"mana_cost": "{G}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"G",
+			"U"
+		],
+		"color_identity": [
+			"G",
+			"U"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Whenever you tap a nonland permanent for mana, add one mana of any type that permanent produced.\n{5}{G}{U}: Look at the top five cards of your library. You may put a non-Human creature card from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "cc1f65c8-4941-41ac-9340-f741725ec71c",
 		"oracle_id": "08e6c786-d553-4c23-9137-cfad84146739",
 		"name": "Kraken Hatchling",

@@ -121,7 +121,10 @@ func (e *enumerator) activatedMoves() {
 		// game.MayActivate the engine refuses on. The fast negative
 		// keeps the walk off every permanent that has none, which is
 		// nearly all of them.
-		if source.Controller != e.seat && !game.HasAnyPlayerAbility(*source) {
+		// S11-13: or an opponent's artifact under a permission to
+		// activate it as though the seat controlled it.
+		if source.Controller != e.seat && !game.HasAnyPlayerAbility(*source) &&
+			!g.ReachesOpponentsArtifactForEffect(e.seat, *source) {
 			continue
 		}
 		// CR 602.5: an Arrested or Fettered permanent's activated

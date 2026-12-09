@@ -902,6 +902,11 @@ type Spec struct {
 	// under a spell already on the stack. Not stamped at cast. Build one
 	// with InstantAndSorcerySpellsYouControlHaveSplitSecond.
 	SplitSecondGrants []game.SplitSecondGrant
+	// ActivatesOpponentsArtifacts declares a permanent's "You may activate
+	// abilities of artifacts your opponents control as though you control
+	// them" (The Fearsome Flock's LEVEL 4+, S11-13). Read live off the
+	// battlefield; see game/opponents_artifact_activation.go.
+	ActivatesOpponentsArtifacts []game.OpponentsArtifactActivation
 
 	// SplitSecondIfKicked is the spell's own "If this spell was kicked, it has
 	// split second" (CR 702.61, CR 702.33; Molten Disaster): the spell has
@@ -2697,6 +2702,9 @@ type ActivatedAbility struct {
 	// order. Declare the target clause on the OPTION, not here.
 	Modes        *game.ModeSpec
 	SorcerySpeed bool
+	// SplitSecond is "This can't be responded to" (S11-13, CR 702.61a
+	// read for an ability): see game.ActivatedAbilityShape.SplitSecond.
+	SplitSecond bool
 	// Zones is the set of zones this ability functions from
 	// (CR 113.6). Nil — nearly every ability — means the
 	// battlefield. Cycling declares ZoneHand; a graveyard activation

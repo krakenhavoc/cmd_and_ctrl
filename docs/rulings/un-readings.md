@@ -119,3 +119,17 @@ A "fighting or biting creature" is one dealing damage because a fight or bite ef
 ### The No Mana Bard
 
 The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).
+
+## Q30
+
+The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
+plan, owner answer Q30 (a)). The text of each is the planner's, from
+`s82/GAP11PLAN.md` on `work/s82-cards`.
+
+### The Fearsome Flock
+
+"It becomes a Treasure": its artifact subtypes become Treasure (CR 205.1a: a set subtype replaces the existing ones of that set) and it gains "{T}, Sacrifice this artifact: Add one mana of any color" (the Treasure ability of CR 111.10a); it stays a noncreature artifact and keeps its other abilities.
+
+### The Kinnan Hirer
+
+"Activate the 5GU ability of each creature named Kinnan": each activation is a real activation and its {5}{G}{U} is paid again (CR 602.2: to activate an ability is to put it on the stack and pay its costs); one you can't pay is not activated.

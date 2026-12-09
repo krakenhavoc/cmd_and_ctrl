@@ -1113,6 +1113,16 @@ type ActivatedAbilityShape struct {
 	// "may this be activated right now".
 	SorcerySpeed bool
 
+	// SplitSecond is "This can't be responded to" on an activated
+	// ability (S82 GAP11 seam S11-13, The Fearsome Flock's "split second
+	// level up {2}{U}"). CR 702.61a defines split second for a spell; an
+	// ability that has it is read the same way: as long as the ability is
+	// on the stack, players can't cast other spells or activate abilities
+	// that aren't mana abilities. The activation stamps
+	// StackItem.SplitSecond, the one fact every split-second gate already
+	// reads (split_second.go), so nothing downstream changed.
+	SplitSecond bool `json:",omitempty"`
+
 	// Equip marks the CR 702.6 equip ability. Set by
 	// effects.EquipAbility and by no other card file.
 	//
@@ -1891,7 +1901,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// permanent offers at least one "Any player may activate" row;
 		// the row actually named is held to MayActivate below, after the
 		// index lookup, so the answer is about THAT ability.
-		if source.Controller != playerID && !HasAnyPlayerAbility(*source) {
+		if source.Controller != playerID && !HasAnyPlayerAbility(*source) &&
+			// S11-13: an opponent's artifact under The Fearsome
+			// Flock's permission (opponents_artifact_activation.go).
+			!g.reachesOpponentsArtifactLocked(playerID, *source, srcZone) {
 			return ErrCardCallerMismatch
 		}
 		// CR 602.5: "its activated abilities can't be activated"
@@ -3263,10 +3276,14 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		Paid:       paid,
 		Uncopyable: ab.Uncopyable,
 		Cycling:    ab.Cycling,
-		Effect:     ab.Effect,
-		targetSpec: ab.Targets,
-		modeSpec:   ab.Modes,
-		Seq:        g.nextStackSeqLocked(),
+		// S11-13: "This can't be responded to" (CR 702.61a, read for an
+		// ability). SplitSecondActive is raised below, once the item is
+		// on the stack.
+		SplitSecond: ab.SplitSecond,
+		Effect:      ab.Effect,
+		targetSpec:  ab.Targets,
+		modeSpec:    ab.Modes,
+		Seq:         g.nextStackSeqLocked(),
 	}
 	if abilityRef != nil {
 		// Data, not only a closure: the body is the refusal token for
@@ -3278,6 +3295,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// onto the stack and asks it as it resolves (optional_trigger.go).
 	stampOptionalActivated(item, ab, abilityRef, answerCard, answerFaceDown)
 	g.StackMeta[itemID] = item
+	if item.SplitSecond {
+		g.SplitSecondActive = true
+	}
 	// #1547: what the mana did when it was spent. The cast path's
 	// call, for an ability: a rider whose filter admits an activation
 	// fires here, against the context the payment was solved under.

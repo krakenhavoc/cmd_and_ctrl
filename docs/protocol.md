@@ -4349,6 +4349,19 @@ Feral Hydra, Excavation) says everyone.
   "mana_abilities": ["own:0"], …}`), and the activation is an
   `activate_across` log line. A mana activation by the controller stays
   off the log.
+- **Opponents' artifacts, as though you controlled them** (2026-12-09,
+  S82 GAP11 seam S11-13, #6479). The Fearsome Flock's LEVEL 4+ "You may
+  activate abilities of artifacts your opponents control as though you
+  control them". No new field: a seat holding the permission gets the
+  per-seat copy of every artifact an opponent controls, and in it every
+  activated and mana row that is not already `any_player` (or another
+  named activator) is marked `any_player: true`, meaning "the viewer may
+  activate this row", as Piracy's land rows are (with no restriction on
+  the mana). The seat sends the ordinary `activate_ability` /
+  `activate_mana_ability`; it pays the costs, sacrifice-this included
+  (CR 609.4), the stack item and the mana are its own, and the digest
+  lists the moves as it does any `any_player` row. A permanent's own
+  controller's view is unchanged.
 - **`chosen_player: true` on a `mana_abilities[i]` row, and the
   `mana_pick_for_player` choice** (2026-11-27, #6101). "Choose a player.
   That player adds one mana of any color they choose." (Spectral

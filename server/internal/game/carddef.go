@@ -253,6 +253,11 @@ type CardDef struct {
 	// split second" (Molten Disaster, S82 gap c016): stamped on the stack item at
 	// the cast, once the kicker choice is known (split_second.go).
 	SplitSecondIfKicked bool
+	// ActivatesOpponentsArtifacts are a permanent's "You may activate
+	// abilities of artifacts your opponents control as though you control
+	// them" (The Fearsome Flock, S11-13), read live off the battlefield;
+	// see opponents_artifact_activation.go.
+	ActivatesOpponentsArtifacts []OpponentsArtifactActivation
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield
