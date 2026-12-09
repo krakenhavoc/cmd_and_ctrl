@@ -670,6 +670,7 @@ body s82-bns-b27/dinosaur-spell-gains-fight
 body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
+body s82-gap11-k014/davriel-attacker-discards
 body s82-gap7-f110/phyrexian-harvester-discard
 body s82-gap7-f142/vhal-elements-damage
 body s82-gap7-f142/vhal-mortality-reanimate
@@ -2043,6 +2044,7 @@ choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
 choose choose-cards/s82-gap11-k005-ham-sandwich-remove-counter
 choose choose-cards/s82-gap11-k005-the-no-mana-bard-put
+choose choose-cards/s82-gap11-k014-davriel-exile-two
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
 choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
@@ -2690,6 +2692,7 @@ condition attack/attacks-you-or-tasha-unholy-archmage
 condition attack/each-assassin-you-control
 condition attack/each-creature-you-control-unblocked
 condition attack/nontoken-creatures-attack
+condition attack/s82-gap11-k014-davriel-opponent-attacks-you
 condition attack/that-creature-attacks-an-opponent-of-the-controller
 condition attack/that-creature-attacks-the-monarch
 condition attack/that-creature-unblocked
@@ -3821,6 +3824,8 @@ option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
 option option-pick/s82-gap11-k005-ham-sandwich-counter-kind
 option option-pick/s82-gap11-k005-the-no-mana-bard-attacks
+option option-pick/s82-gap11-k014-davriel-condition
+option option-pick/s82-gap11-k014-davriel-offer
 option option-pick/s82-gap8-by-gnome-means-kind
 option option-pick/s82-gap8-everythingamajig-becomes
 option option-pick/s82-gap8-everythingamajig-kind

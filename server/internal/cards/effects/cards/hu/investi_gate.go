@@ -69,19 +69,10 @@ func investiGateAsk(ctx *effects.Context, first int, then game.OptionPickThen) e
 	return effects.PickOption{Question: question, Options: opts, ThenKey: then, Nums: nums}.Apply(ctx)
 }
 
-// investiGateGuildPicked is the guild index the answer names: Nums holds the
-// guild index of each option shown, in order.
-func investiGateGuildPicked(r game.OptionPicked) int {
-	if r.Index < 0 || r.Index >= len(r.Nums) {
-		return -1
-	}
-	return r.Nums[r.Index]
-}
-
 // investiGateFirst asks for the second guild. An on-disk key: never renamed,
 // never reused.
 var investiGateFirst = effects.OptionPickThen("option-pick/investi-gate-first-guild", func(ctx *effects.Context, r game.OptionPicked) error {
-	first := investiGateGuildPicked(r)
+	first := effects.PickedNum(r)
 	if first < 0 {
 		return effects.Investigate{N: 1}.Apply(ctx)
 	}
@@ -95,7 +86,7 @@ var investiGateSecond = effects.OptionPickThen("option-pick/investi-gate-second-
 	if len(r.Nums) > 0 {
 		picked = append(picked, r.Nums[len(r.Nums)-1])
 	}
-	if second := investiGateGuildPicked(r); second >= 0 && second < len(investiGateGuilds) {
+	if second := effects.PickedNum(r); second >= 0 && second < len(investiGateGuilds) {
 		picked = append(picked, second)
 	}
 	var groups []game.TokenGroup
