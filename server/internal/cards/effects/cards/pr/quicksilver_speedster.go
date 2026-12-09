@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "cc20f910-03e9-4019-a62a-2e713ddb3c06",
 		Name:            "Quicksilver, Speedster",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "double strike", "haste"},
 		CastTimings:     []game.CastTimingRule{effects.CastAsThoughFlashWhileSourceTapped(label)},

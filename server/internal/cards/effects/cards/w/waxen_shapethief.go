@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "6c540822-4ceb-4ebf-b777-da172ada3f1b",
 		Name:            "Waxen Shapethief",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated:       []effects.ActivatedAbility{effects.Cycling("{2}")},

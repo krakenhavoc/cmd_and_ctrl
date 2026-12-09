@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366",
 		Name:            "Solitude",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "lifelink"},
 		AlternativeCosts: []game.AlternativeCost{

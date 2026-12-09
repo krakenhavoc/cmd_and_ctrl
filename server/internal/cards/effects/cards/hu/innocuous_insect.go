@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "78b676ce-4d6e-41eb-acb1-f1f8e9aad85b",
 		Name:            "Innocuous Insect",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.Buyback("{1}{U}")},

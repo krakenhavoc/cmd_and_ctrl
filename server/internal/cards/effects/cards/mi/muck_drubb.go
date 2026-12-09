@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "032a5616-bbaf-4659-86c4-43edf29b9788",
 		Name:            "Muck Drubb",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Madness:         "{2}{B}",

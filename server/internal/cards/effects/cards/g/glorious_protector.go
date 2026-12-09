@@ -44,6 +44,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "6bdc4996-f7d9-4dc4-b70a-aa63f6816b1d",
 		Name:            "Glorious Protector",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		SpecialActions:  []game.SpecialAction{effects.Foretell("{2}{W}")},

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "4746828f-46ea-439f-88de-5e54cc536545",
 		Name:             "Dirge Bat",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash", "flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Mutate("{4}{B}{B}")},

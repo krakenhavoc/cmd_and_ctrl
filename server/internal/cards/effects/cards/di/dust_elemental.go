@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4d08e822-6535-44b7-a100-e5e1e8f5c3e3",
 		Name:            "Dust Elemental",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "fear"},
 		Triggered: []game.TriggeredAbility{

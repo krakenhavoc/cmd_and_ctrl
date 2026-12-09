@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f2c9957e-d673-4b32-a201-811849c5de31",
 		Name:            "Teferi, Druid of Argoth",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{

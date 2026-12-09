@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "60e6a140-c7fb-4fbe-bd74-6bbb925080e7",
 		Name:            "Sulfur Elemental",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "split second"},
 		Static: []game.StaticAbility{

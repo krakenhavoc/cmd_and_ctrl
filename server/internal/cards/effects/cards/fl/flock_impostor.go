@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "6522070b-7002-44fd-8deb-832fe67ef9a9",
 		Name:            "Flock Impostor",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordChangeling, "flash", "flying"},
 		Triggered: []game.TriggeredAbility{

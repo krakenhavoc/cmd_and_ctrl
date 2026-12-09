@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f4b1bbd1-f1b2-4c7d-bafd-9d2857f92a89",
 		Name:            "Ice-Fang Coatl",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Static: []game.StaticAbility{

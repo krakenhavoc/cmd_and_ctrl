@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7a2fa0a6-1324-4714-8896-6bb97640578a",
 		Name:            "Jeskai Barricade",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "defender"},
 		Triggered: []game.TriggeredAbility{

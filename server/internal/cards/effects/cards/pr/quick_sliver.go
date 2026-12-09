@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "530a5740-041c-42df-8fe0-fcea87258038",
 		Name:            "Quick Sliver",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{{

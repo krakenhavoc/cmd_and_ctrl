@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7f7c917b-f940-4f43-bafa-31f50a6d9d6f",
 		Name:            "Gandalf, Friend of the Shire",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{

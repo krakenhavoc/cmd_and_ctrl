@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e76ae81f-729c-4def-ae83-6870a696cbe8",
 		Name:            "Disruptor of Currents",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		TapCost:         effects.Convoke(),

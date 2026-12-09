@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          "c578ac2f-1d38-4cee-8687-8566373b005d",
 		Name:              "Oura, the Imitator",
+		Purpose:           game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:      effects.CompletenessFull,
 		PrintedKeywords:   []string{"flash", "flying", "lifelink"},
 		LibraryTopVisible: game.LibraryTopOwner,

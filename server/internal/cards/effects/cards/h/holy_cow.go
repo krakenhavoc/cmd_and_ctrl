@@ -24,7 +24,7 @@ func init() {
 		Name:            "Holy Cow",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
-		Purpose:         game.Purpose{LifeGain: 2, Scry: 1},
+		Purpose:         game.Purpose{LifeGain: 2, Scry: 1, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Holy Cow — you gain 2 life and scry 1",
 				effects.Do(effects.GainLife{Amount: 2}, effects.Scry{N: 1})),

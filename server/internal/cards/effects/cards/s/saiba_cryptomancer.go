@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "15f89b06-5025-4c9f-bf51-e25bc5c2dd6b",
 		Name:            "Saiba Cryptomancer",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "hexproof"},
 		Triggered: []game.TriggeredAbility{

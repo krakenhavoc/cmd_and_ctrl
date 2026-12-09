@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "3b38f314-d997-4c2a-b4c9-40dbe780993d",
 		Name:            "The Lord of the Eagles",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		SelfCostModifiers: []game.CostModifier{

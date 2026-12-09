@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "bb9e77c0-eb94-4bba-9b71-1935be280b75",
 		Name:            "Masako the Humorless",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		BlockRules:      []game.BlockRule{{TappedCanBlock: true}},

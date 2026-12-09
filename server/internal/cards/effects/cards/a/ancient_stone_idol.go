@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5f981cca-5cd9-49e4-ab1a-bbbf6fc7e737",
 		Name:            "Ancient Stone Idol",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "trample"},
 		SelfCostModifiers: []game.CostModifier{
