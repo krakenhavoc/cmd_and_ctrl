@@ -86,7 +86,12 @@ const (
 	// CR 506.4). Params carry `{instance_id}`. Controller-gated like
 	// the declarations, unlike its table-wide sibling clear_combat.
 	TypeRemoveFromCombat Type = "remove_from_combat"
-	TypeAdvanceStep      Type = "advance_step"
+	// TypeUndeclareAttacker takes one STAGED attacker back out of the
+	// declaration in progress (S82 S11-07): params `{attacker}`.
+	// Controller-gated like declare_attacker. Refused once the
+	// declaration is locked in.
+	TypeUndeclareAttacker Type = "undeclare_attacker"
+	TypeAdvanceStep       Type = "advance_step"
 	// TypeRevealCard reveals a HAND card to the table, or shows it to
 	// one player (#671, ADR 0028's 2026-10-13 amendment). Params carry
 	// `{card_id, to?}`; omit `to` for the whole table. Controller-gated;
@@ -1745,6 +1750,22 @@ func dispatch(g *game.Game, a Action) error {
 			return err
 		}
 		return g.ClearCombat()
+
+	case TypeUndeclareAttacker:
+		var p struct {
+			Attacker string `json:"attacker"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		attackerID, err := uuid.Parse(p.Attacker)
+		if err != nil {
+			return fmt.Errorf("undeclare_attacker attacker: %w", err)
+		}
+		if err := requireCardController(g, a.Caller, attackerID); err != nil {
+			return err
+		}
+		return g.UndeclareAttacker(a.Caller, attackerID)
 
 	case TypeRemoveFromCombat:
 		var p struct {

@@ -934,6 +934,12 @@ type Spec struct {
 	// as a spell is cast, an ability is activated or a triggered ability is
 	// put on the stack. Never judged again at resolution.
 	PlayersCantCommitCrimes bool
+	// CantAttackWithOddNumber is a face-up conspiracy's "You can't attack
+	// with an odd number of creatures" (Rule with an Even Hand): the
+	// owner's declaration of attackers must be an even number (zero is
+	// even), judged as the declaration is finished (CR 508.1c) and in the
+	// CR 508.1d requirement reach.
+	CantAttackWithOddNumber bool
 
 	// GrantedOptionalCosts are a permanent's "<spells> you cast have
 	// <optional cost>" (#3245): Silverquill, the Disputant's casualty 1.

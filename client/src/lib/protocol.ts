@@ -273,6 +273,9 @@ export type ActionType =
   // #672 (CR 506.4): take ONE creature out of combat; params
   // `{instance_id}`. The per-card sibling of clear_combat.
   | "remove_from_combat"
+  // S82 S11-07: take ONE staged attacker back out of the declaration in
+  // progress, before it is locked in; params `{attacker}`.
+  | "undeclare_attacker"
   // #671: reveal a HAND card to the table, or show it to one player;
   // params `{card_id, to?}`.
   | "reveal_card"
@@ -1078,7 +1081,11 @@ export interface LegalMoveView {
     | "finish_blocks"
     // ADR 0121 §4: roll_opening and choose_starting_player, the only
     // moves while `opening_roll` is open. Carries no card.
-    | "opening_roll";
+    | "opening_roll"
+    // S82 S11-07: undeclare_attacker, taking one staged attacker back
+    // while an odd declaration under "You can't attack with an odd
+    // number of creatures" withholds the pass. Its source is the attacker.
+    | "undeclare_attack";
   label: string;
   // Instance ID of the card the move is about, when there is one.
   // Moves with no card (pass_priority, keep_hand, mulligan) carry the

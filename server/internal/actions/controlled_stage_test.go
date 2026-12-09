@@ -36,13 +36,13 @@ func TestControlledVerbAllowedPerStage(t *testing.T) {
 		{"emrakul, the controlled turn", game.ControlTurn,
 			typeSet(TypePassPriority, TypeEndTurn, TypeCastSpell, TypeActivateAbility,
 				TypeActivateLoyalty, TypeActivateManaAbility, TypeSpecialAction, TypeOutsidePlay,
-				TypeDeclareAttacker, TypeDeclareAttackers, TypeResolveChoice, TypeDiscardSelection)},
+				TypeDeclareAttacker, TypeDeclareAttackers, TypeUndeclareAttacker, TypeResolveChoice, TypeDiscardSelection)},
 		// #3999: a combat phase's rules verbs. Not end_turn (it would
 		// walk the turn on past the control) and not the cleanup discard.
 		{"secret of bloodbending, the controlled combat phase", game.ControlCombat,
 			typeSet(TypePassPriority, TypeCastSpell, TypeActivateAbility,
 				TypeActivateLoyalty, TypeActivateManaAbility, TypeSpecialAction, TypeOutsidePlay,
-				TypeDeclareAttacker, TypeDeclareAttackers, TypeResolveChoice)},
+				TypeDeclareAttacker, TypeDeclareAttackers, TypeUndeclareAttacker, TypeResolveChoice)},
 		// #4154: Master Warcraft's declarer makes one declaration for
 		// the player, and nothing else.
 		{"master warcraft, a declaration chosen for the player", game.ControlDeclaring,

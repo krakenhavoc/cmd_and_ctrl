@@ -1,8 +1,6 @@
 package cardsmi
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -25,18 +23,7 @@ func init() {
 		Name:         "Mr. Orfeo, the Boulder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.Targeting(
-				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return effects.AttackDeclaredByYou(ev, source.Controller)
-				}, "Mr. Orfeo, the Boulder — double target creature's power until end of turn",
-					effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-						id := effects.FirstLegalBattlefieldTarget(ctx)
-						if id == uuid.Nil {
-							return nil
-						}
-						return effects.DoublePowerUntilEOT(ctx, id, "Mr. Orfeo, the Boulder — double power")
-					}))),
-				effects.TargetCreature("target creature"))),
+			effects.WheneverYouAttackDoubleTargetCreaturesPower("Mr. Orfeo, the Boulder"),
 		},
 	})
 }
