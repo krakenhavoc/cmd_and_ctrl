@@ -57,9 +57,12 @@ func init() {
 			Label:    "{T}: Add one mana of any color",
 		}},
 		Activated: []effects.ActivatedAbility{{
-			Label:  "{5}{G}{U}: Activate the 5GU ability of each creature named Kinnan, Bonder Prodigy you control.",
-			Cost:   effects.ManaCost(theKinnanHirerCost),
-			Effect: theKinnanHirerActivateKinnans,
+			Label: "{5}{G}{U}: Activate the 5GU ability of each creature named Kinnan, Bonder Prodigy you control.",
+			// The activations it makes are Kinnan's, whose row answers
+			// nothing but value (kinnan_bonder_prodigy.go).
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Cost:    effects.ManaCost(theKinnanHirerCost),
+			Effect:  theKinnanHirerActivateKinnans,
 		}},
 	})
 }
