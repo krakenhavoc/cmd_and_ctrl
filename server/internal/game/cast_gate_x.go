@@ -41,7 +41,7 @@ func (q CastQuery) SpellManaValue() (mv int, ok bool) {
 	if err != nil {
 		return 0, false
 	}
-	return cost.ManaValueWithX(q.XValue), true
+	return cost.ManaValueWithX(q.XValue) + q.vars, true
 }
 
 // refusesManaValue reports whether the restriction's ManaValueCeiling

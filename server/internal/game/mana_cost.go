@@ -88,6 +88,17 @@ type ParsedCost struct {
 	// XValue to produce the total generic-mana demand.
 	XSlots int
 
+	// VarSlots counts the cost's other announced variables, {Y} and the
+	// {Z} that follows it (The Ultimate Nightmare of Wizards of the Coast®
+	// Customer Service's {X}{Y}{Z}{R}{R}; S82 seam S11-08). CR 107.3p: "Y
+	// follows the same rules as X", and the card prints {Z} as the next
+	// variable of the same series, so a cost that prints {Y} reads its {Z}
+	// as one too; a cost without {Y} reads {Z} as rainbow mana (S8-19).
+	// Like X they are 0 everywhere but the stack (CR 107.3g), so the parse
+	// adds nothing for them; what a cast announces for them is priced as
+	// generic mana by the card's own rule (cost_variables.go).
+	VarSlots int
+
 	// XReduced is generic mana a cost reduction will take off the mana
 	// announced for {X} (#2701). CR 601.2f totals the cost with X at its
 	// announced value (CR 107.3a) before it takes the reductions off, and
@@ -474,6 +485,11 @@ func ParseCost(s string) (ParsedCost, error) {
 			return ParsedCost{}, fmt.Errorf("cost: unterminated '{' at position %d in %q", i, s)
 		}
 		token := s[i+1 : end]
+		if isCostVariableToken(token, s) {
+			out.VarSlots++
+			i = end + 1
+			continue
+		}
 		if err := absorbToken(token, &out); err != nil {
 			return ParsedCost{}, fmt.Errorf("cost: %w (token %q in %q)", err, token, s)
 		}

@@ -7,7 +7,7 @@ import (
 )
 
 // s11_08_helpers.go — S82 seam S11-08 (#6479): the target clauses The
-// Gaming Explainer's −3 reads.
+// Gaming Explainer's −3 and The Ultimate Nightmare read.
 
 // GamingExplainerSeatClauses is "for each player, up to one target nonland
 // permanent that player controls without reminder text": one clause per
@@ -23,4 +23,13 @@ func GamingExplainerSeatClauses() *game.TargetSpec {
 			}).WithCount(0, 1))
 	}
 	return Clauses(clauses[0], clauses[1:]...)
+}
+
+// UltimateNightmareTargets is "Y target creatures and Z target players or
+// planeswalkers" with Y and Z the counts declared (VariableTargetCounts):
+// two "any number" clauses, creatures first.
+func UltimateNightmareTargets() *game.TargetSpec {
+	walkers := TargetPlayerOrPlaneswalker()
+	walkers.Label = "Z target players or planeswalkers"
+	return Clauses(TargetCreature("Y target creatures").WithCount(0, 0), walkers.WithCount(0, 0))
 }

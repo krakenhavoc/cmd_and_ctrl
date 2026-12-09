@@ -2184,7 +2184,8 @@ func (g *Game) ManaValueForEffect(c Card) (mv int, ok bool) {
 	if err != nil {
 		return 0, false
 	}
-	return cost.ManaValueWithX(g.announcedXOnStackLocked(c.InstanceID)), true
+	// S11-08: and the variables after X a spell announced (CR 107.3p).
+	return cost.ManaValueWithX(g.announcedXOnStackLocked(c.InstanceID)) + g.announcedVarsOnStackLocked(c.InstanceID), true
 }
 
 // castManaValueLocked is the mana value of the spell `sc` on the stack,

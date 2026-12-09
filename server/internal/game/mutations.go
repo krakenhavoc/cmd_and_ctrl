@@ -4602,6 +4602,17 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// (commanderTaxLocked); CastSpell charges the life.
 	taxMana, _ := commanderTaxLocked(p, card, params.FromZone)
 	cost.Generic += taxMana
+	// S11-08, CR 107.3p: the variables after X (The Ultimate Nightmare's
+	// {Y} and {Z}) are the target counts the announcement declares, paid
+	// as generic mana when the cost paid prints them. A cost that does not
+	// (cast without paying its mana cost) fixes them at 0 (CR 107.3b), so
+	// no target may be declared for them.
+	if vars := variableTargetCount(card, params.Targets); vars > 0 {
+		if cost.VarSlots == 0 {
+			return ParsedCost{}, chosen, fmt.Errorf("%w: %s's {Y} and {Z} are 0 when its mana cost is not paid, so it can have no such targets (CR 107.3b)", ErrInvalidParam, card.Name)
+		}
+		cost.Generic += vars
+	}
 	// ADR 0073 §3, CR 601.2f: the mana half of the optional additional
 	// costs the caster announced. Added AFTER the alternative-cost
 	// swap and the commander tax and BEFORE the cost modifiers, which

@@ -241,6 +241,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		Splice:                            spec.Splice,
 		SpendOnly:                         spec.SpendOnly,
 		SpendOnlySources:                  spec.SpendOnlySources,
+		VariableTargetCounts:              spec.VariableTargetCounts,
 		SpellsYouCastHaveDelve:            spec.SpellsYouCastHaveDelve,
 		FirstSpellHasAssist:               spec.FirstSpellHasAssist,
 		JumpStartSpellsArentExiled:        spec.JumpStartSpellsArentExiled,
