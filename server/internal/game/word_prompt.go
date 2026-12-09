@@ -125,6 +125,10 @@ type WordPrompt struct {
 	// no view projects, rather than noted, and no event names it, so no
 	// other player learns it. Ignored when Then is set.
 	Secret bool
+	// Covered is, on an artist prompt, the card in a hand the prompt is
+	// about, revealed with its artist credit covered (Squirrel Farm):
+	// PendingChoice.WordCovered.
+	Covered uuid.UUID
 }
 
 // QueueWordPromptForEffect queues the prompt and returns its ID, or
@@ -142,6 +146,7 @@ func (g *Game) QueueWordPromptForEffect(p WordPrompt) uuid.UUID {
 		WordMin:        p.MinLetters,
 		WordMax:        p.MaxLetters,
 		WordExclude:    append([]string(nil), p.Exclude...),
+		WordCovered:    p.Covered,
 	}
 	then := p.Then
 	switch {

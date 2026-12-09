@@ -1794,6 +1794,16 @@ export interface TurnSkipOrderView {
   recommended: number;
 }
 
+// S82 gap11 k015: PendingChoiceView.covered_card, a revealed card shown
+// with its artist credit covered. No image, artist or set by design.
+export interface CoveredCardView {
+  name: string;
+  mana_cost?: string;
+  type_line?: string;
+  oracle_text?: string;
+  pt?: string;
+}
+
 export interface PendingChoiceView {
   id: string;
   kind:
@@ -2284,6 +2294,11 @@ export interface PendingChoiceView {
   word_max?: number;
   word_exclude?: string[];
   word_options?: string[];
+  // S82 gap11 k015 (Q32 (a)): on an "artist" choose_word prompt that
+  // guesses the artist of a card revealed with its credit covered
+  // (Squirrel Farm): the card as text only, with no image, artist or set.
+  // Public. Absent on every other prompt.
+  covered_card?: CoveredCardView;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser

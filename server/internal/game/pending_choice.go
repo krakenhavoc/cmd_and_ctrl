@@ -962,6 +962,12 @@ type PendingChoice struct {
 	WordMin        int
 	WordMax        int
 	WordExclude    []string
+	// WordCovered is, on an artist prompt, a card in a hand revealed with
+	// its artist credit covered (Squirrel Farm, S82 gap11 k015, owner
+	// answer Q32 (a)): the prompt asks who drew it, and the table sees it
+	// as a text-only card (CoveredCardLocked), never its image or credit.
+	// Nil on every other prompt.
+	WordCovered uuid.UUID
 
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry

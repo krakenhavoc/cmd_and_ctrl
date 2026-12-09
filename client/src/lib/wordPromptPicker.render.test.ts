@@ -135,6 +135,42 @@ describe("ChoicePromptModal — choose an artist (S8-35)", () => {
   });
 });
 
+describe("ChoicePromptModal — guess the artist of a covered card (S82 gap11 k015)", () => {
+  const guess = {
+    reason: "Squirrel Farm — guess the artist of the revealed card",
+    word_vocabulary: "artist" as const,
+    word_options: ["Mark Tedin"],
+    covered_card: {
+      name: "Guay Bear",
+      mana_cost: "{1}{G}",
+      type_line: "Creature — Bear",
+      oracle_text: "Trample",
+      pt: "2/2",
+    },
+  };
+
+  it("shows the revealed card as text only, with no image and no credit", () => {
+    const { container, sent } = mount(guess);
+    const card = container.querySelector(`[aria-label="${L.coveredCard}"]`) as HTMLElement;
+    expect(card).not.toBeNull();
+    expect(card.textContent).toContain("Guay Bear");
+    expect(card.textContent).toContain("Creature — Bear");
+    expect(card.textContent).toContain("Trample");
+    expect(card.textContent).toContain("2/2");
+    expect(card.querySelector("img")).toBeNull();
+    // The guess is the artist picker's answer.
+    click(container.querySelector("button.type-pick") as HTMLElement);
+    expect(sent).toEqual([
+      { type: "resolve_choice", params: { choice_id: "choice-word", word: "Mark Tedin" } },
+    ]);
+  });
+
+  it("shows no covered card on an ordinary artist prompt", () => {
+    const { container } = mount({ ...guess, covered_card: undefined });
+    expect(container.querySelector(`[aria-label="${L.coveredCard}"]`)).toBeNull();
+  });
+});
+
 describe("ChoicePromptModal — choose a word (S8-35)", () => {
   const word = {
     reason: "Meddling Kids — choose a word with four or more letters",

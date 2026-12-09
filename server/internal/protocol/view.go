@@ -619,6 +619,14 @@ type PendingChoiceView struct {
 	WordMax        int      `json:"word_max,omitempty"`
 	WordExclude    []string `json:"word_exclude,omitempty"`
 	WordOptions    []string `json:"word_options,omitempty"`
+	// CoveredCard populates a "choose_word" artist prompt that is a guess
+	// about a revealed card whose artist credit is covered (Squirrel Farm,
+	// S82 gap11 k015, owner answer Q32 (a)): the card as text only, with
+	// no image, no artist and no set, so the guesser sees what was
+	// revealed and not the credit. Public, like the reveal: every viewer
+	// gets it. Absent on every other prompt, and once the card has left
+	// the hand.
+	CoveredCard *CoveredCardView `json:"covered_card,omitempty"`
 
 	// CollectionOptions populates the ADR 0198 "outside_collection" kind:
 	// the cards the prompt suggests from the card database, each with
@@ -1247,6 +1255,18 @@ type CouncilBallotView struct {
 	Voter  string `json:"voter"`
 	Option int    `json:"option"`
 	Number int    `json:"number,omitempty"`
+}
+
+// CoveredCardView is PendingChoiceView.CoveredCard: a card shown with its
+// artist credit covered (game.CoveredCard). It has no image, artist or set
+// field by design, so no client can draw the printing it hides.
+type CoveredCardView struct {
+	Name       string `json:"name"`
+	ManaCost   string `json:"mana_cost,omitempty"`
+	TypeLine   string `json:"type_line,omitempty"`
+	OracleText string `json:"oracle_text,omitempty"`
+	// PT is "2/3" for a creature card with numeric printed stats.
+	PT string `json:"pt,omitempty"`
 }
 
 // PickOptionView is one branch of an "option_pick" prompt (#568):
@@ -12491,6 +12511,14 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if _, ok := game.WordChoiceAccepts(c, a); ok {
 						v.WordOptions = append(v.WordOptions, a)
 					}
+				}
+			}
+			// S82 gap11 k015: the revealed card whose credit is covered,
+			// as text only.
+			if cc, ok := g.CoveredCardLocked(c); ok {
+				v.CoveredCard = &CoveredCardView{
+					Name: cc.Name, ManaCost: cc.ManaCost, TypeLine: cc.TypeLine,
+					OracleText: cc.OracleText, PT: cc.PT,
 				}
 			}
 			// S11-04: a set prompt suggests the expansion symbols public

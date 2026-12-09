@@ -602,6 +602,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: 'a "the symbol of your choice" prompt (S82 seam S11-04, #6479): the box that searches every Magic set the card database knows',
   }),
+  coveredCard: label({
+    name: "revealed card, artist credit covered",
+    kind: "aria",
+    role: "group",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: 'a "guess the artist" prompt (Squirrel Farm, S82 gap11 k015, #6479): the revealed card shown as text only, with no image and no artist credit',
+  }),
   saddledBadge: dynamicLabel({
     stem: "saddled ",
     match: "prefix",
