@@ -3019,6 +3019,14 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 			// ability-removing effect contributes none.
 			gatherFrom(card, catalogAbilityKeyOf(card))
 		}
+		// S11-03 (#6479): a spell's perpetually gained replacement
+		// effects (Conductive Current's "if this spell would deal
+		// noncombat damage …"), read off its perpetual grant bundles
+		// alone (perpetual_spell_replacements.go).
+		spells, spellKeys := g.perpetualSpellReplacementSourcesLocked()
+		for i := range spells {
+			gatherFrom(&spells[i], spellKeys[i])
+		}
 		// #4521, CR 608.2f / 614.4: a leg of a simultaneous exit is also
 		// replaced by the members of its batch that already left, read off
 		// the copies taken when the event began
