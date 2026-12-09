@@ -1482,6 +1482,7 @@ var pendingChoiceFields = plan(
 	"CreatureCardName", carried, "",
 	"NonlandCardName", carried, "",
 	"ManaRainbow", carried, "",
+	"ManaLifeLoss", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	"NameVocabulary", carried, "",
 	"WordVocabulary", carried, "",

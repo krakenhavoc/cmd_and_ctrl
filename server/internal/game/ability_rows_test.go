@@ -59,6 +59,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"Splice":                     "a hand card's splice ability (ADR 0202), offered on the spell it splices onto",
 	"SpendOnly":                  "the spell's own spend-only clause on X (#2556): a restriction on how its cost is paid, shown by the cast surface",
 	"SpendOnlySources":           "the spell's own spend-only-by-source clause (#2556): the same, for the mana's source",
+	"VariableTargetCounts":       "the spell's own {Y}/{Z} target-count rule (S11-08): a cost and targeting fact, no ability",
 	"SelfCostModifiers":          "what THIS spell costs, shown by the cast surface",
 	"SelfAlternativeCosts":       "a grant bundle's alternative costs for the card that has it perpetually (S8-02), offered by the cast surface",
 	"SelfOptionalCosts":          "a grant bundle's optional additional costs for the card that has it perpetually (S8-02), offered by the cast surface",
