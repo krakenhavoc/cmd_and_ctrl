@@ -437,6 +437,15 @@ func (g *Game) autoTapTopUpWithLocked(
 	// spell" — the sources that could not pay are out of every plan
 	// below, the pool top-up and the costed pass alike.
 	excluded = g.excludeNonQualifyingSourcesLocked(controller, excluded, ctx.SourceOnly)
+	// S11-08: and the cost's own (a cast permission's "only mana produced
+	// by abilities that caused you to lose life"). Trigger mana is never
+	// such mana (a triggered mana ability is not the ability that cost the
+	// life), so it is not counted.
+	ctx = ctx.narrowedBy(cost)
+	if ctx.costSourceOnly != 0 {
+		excluded = g.excludeNonQualifyingSourcesLocked(controller, excluded, ctx.costSourceOnly)
+		triggerMana = false
+	}
 	// #3853: the whole wish — #1212's source kinds plus what the spell's
 	// riders and colour readings prefer. Ordering only, read by the
 	// planner's comparators and the pool's spend order; see

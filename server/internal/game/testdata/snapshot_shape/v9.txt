@@ -907,6 +907,7 @@ battlefield.cards[].provenance.mana	array
 battlefield.cards[].provenance.manaOnPaper	bool
 battlefield.cards[].provenance.mana[]	object
 battlefield.cards[].provenance.mana[].Color	string
+battlefield.cards[].provenance.mana[].LifeLoss	bool
 battlefield.cards[].provenance.mana[].Rainbow	bool
 battlefield.cards[].provenance.mana[].Restrictions	array
 battlefield.cards[].provenance.mana[].Restrictions[]	string
@@ -1989,6 +1990,7 @@ delayedTriggers[].copiesSpell.card.provenance.mana	array
 delayedTriggers[].copiesSpell.card.provenance.manaOnPaper	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[]	object
 delayedTriggers[].copiesSpell.card.provenance.mana[].Color	string
+delayedTriggers[].copiesSpell.card.provenance.mana[].LifeLoss	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[].Rainbow	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[].Restrictions	array
 delayedTriggers[].copiesSpell.card.provenance.mana[].Restrictions[]	string
@@ -2204,6 +2206,7 @@ delayedTriggers[].copiesSpell.item.paid.LifePaid	number:int
 delayedTriggers[].copiesSpell.item.paid.Mana	array
 delayedTriggers[].copiesSpell.item.paid.Mana[]	object
 delayedTriggers[].copiesSpell.item.paid.Mana[].Color	string
+delayedTriggers[].copiesSpell.item.paid.Mana[].LifeLoss	bool
 delayedTriggers[].copiesSpell.item.paid.Mana[].Rainbow	bool
 delayedTriggers[].copiesSpell.item.paid.Mana[].Restrictions	array
 delayedTriggers[].copiesSpell.item.paid.Mana[].Restrictions[]	string
@@ -3497,6 +3500,7 @@ enteringTokens[].provenance.mana	array
 enteringTokens[].provenance.manaOnPaper	bool
 enteringTokens[].provenance.mana[]	object
 enteringTokens[].provenance.mana[].Color	string
+enteringTokens[].provenance.mana[].LifeLoss	bool
 enteringTokens[].provenance.mana[].Rainbow	bool
 enteringTokens[].provenance.mana[].Restrictions	array
 enteringTokens[].provenance.mana[].Restrictions[]	string
@@ -4641,6 +4645,7 @@ exile.cards[].provenance.mana	array
 exile.cards[].provenance.manaOnPaper	bool
 exile.cards[].provenance.mana[]	object
 exile.cards[].provenance.mana[].Color	string
+exile.cards[].provenance.mana[].LifeLoss	bool
 exile.cards[].provenance.mana[].Rainbow	bool
 exile.cards[].provenance.mana[].Restrictions	array
 exile.cards[].provenance.mana[].Restrictions[]	string
@@ -5597,6 +5602,7 @@ followUpParks[].then.permission.seesLibraryTop	bool
 followUpParks[].then.permission.sneakCost	string
 followUpParks[].then.permission.source	custom(uuid.UUID)
 followUpParks[].then.permission.sourceName	string
+followUpParks[].then.permission.spendOnlySources	number:uint16
 followUpParks[].then.permission.timing	string
 followUpParks[].then.permission.topOfGraveyardOnly	bool
 followUpParks[].then.permission.topOfLibraryOnly	bool
@@ -6447,6 +6453,7 @@ frozenEntries[].event.counterTail.then.permission.seesLibraryTop	bool
 frozenEntries[].event.counterTail.then.permission.sneakCost	string
 frozenEntries[].event.counterTail.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.permission.sourceName	string
+frozenEntries[].event.counterTail.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.counterTail.then.permission.timing	string
 frozenEntries[].event.counterTail.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.counterTail.then.permission.topOfLibraryOnly	bool
@@ -7270,6 +7277,7 @@ frozenEntries[].event.damageTail.each.each.permission.seesLibraryTop	bool
 frozenEntries[].event.damageTail.each.each.permission.sneakCost	string
 frozenEntries[].event.damageTail.each.each.permission.source	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.permission.sourceName	string
+frozenEntries[].event.damageTail.each.each.permission.spendOnlySources	number:uint16
 frozenEntries[].event.damageTail.each.each.permission.timing	string
 frozenEntries[].event.damageTail.each.each.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.topOfLibraryOnly	bool
@@ -8084,6 +8092,7 @@ frozenEntries[].event.damageTail.each.then.permission.seesLibraryTop	bool
 frozenEntries[].event.damageTail.each.then.permission.sneakCost	string
 frozenEntries[].event.damageTail.each.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.permission.sourceName	string
+frozenEntries[].event.damageTail.each.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.damageTail.each.then.permission.timing	string
 frozenEntries[].event.damageTail.each.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.topOfLibraryOnly	bool
@@ -9310,6 +9319,7 @@ frozenEntries[].event.damageTail.then.permission.seesLibraryTop	bool
 frozenEntries[].event.damageTail.then.permission.sneakCost	string
 frozenEntries[].event.damageTail.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.permission.sourceName	string
+frozenEntries[].event.damageTail.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.damageTail.then.permission.timing	string
 frozenEntries[].event.damageTail.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.damageTail.then.permission.topOfLibraryOnly	bool
@@ -10288,6 +10298,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.seesLibraryTo
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.sneakCost	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.sourceName	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.timing	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.topOfLibraryOnly	bool
@@ -11186,6 +11197,7 @@ frozenEntries[].event.entryTail.batch.then.permission.seesLibraryTop	bool
 frozenEntries[].event.entryTail.batch.then.permission.sneakCost	string
 frozenEntries[].event.entryTail.batch.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.permission.sourceName	string
+frozenEntries[].event.entryTail.batch.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.entryTail.batch.then.permission.timing	string
 frozenEntries[].event.entryTail.batch.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.topOfLibraryOnly	bool
@@ -12000,6 +12012,7 @@ frozenEntries[].event.entryTail.keyed.permission.seesLibraryTop	bool
 frozenEntries[].event.entryTail.keyed.permission.sneakCost	string
 frozenEntries[].event.entryTail.keyed.permission.source	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.permission.sourceName	string
+frozenEntries[].event.entryTail.keyed.permission.spendOnlySources	number:uint16
 frozenEntries[].event.entryTail.keyed.permission.timing	string
 frozenEntries[].event.entryTail.keyed.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.topOfLibraryOnly	bool
@@ -12850,6 +12863,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.seesLibraryTop	b
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.sneakCost	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.source	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.sourceName	string
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.spendOnlySources	number:uint16
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.timing	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.topOfLibraryOnly	bool
@@ -13686,6 +13700,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.seesLibraryTop	bool
 frozenEntries[].event.entryTail.tokens.then.permission.sneakCost	string
 frozenEntries[].event.entryTail.tokens.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.permission.sourceName	string
+frozenEntries[].event.entryTail.tokens.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.entryTail.tokens.then.permission.timing	string
 frozenEntries[].event.entryTail.tokens.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.topOfLibraryOnly	bool
@@ -14918,6 +14933,7 @@ frozenEntries[].event.keywordActionTail.armyToken.provenance.mana	array
 frozenEntries[].event.keywordActionTail.armyToken.provenance.manaOnPaper	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[]	object
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Color	string
+frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].LifeLoss	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Rainbow	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Restrictions	array
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Restrictions[]	string
@@ -15542,6 +15558,7 @@ frozenEntries[].event.keywordActionTail.then.permission.seesLibraryTop	bool
 frozenEntries[].event.keywordActionTail.then.permission.sneakCost	string
 frozenEntries[].event.keywordActionTail.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.permission.sourceName	string
+frozenEntries[].event.keywordActionTail.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.keywordActionTail.then.permission.timing	string
 frozenEntries[].event.keywordActionTail.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.topOfLibraryOnly	bool
@@ -16385,6 +16402,7 @@ frozenEntries[].event.lifeTail.each.then.permission.seesLibraryTop	bool
 frozenEntries[].event.lifeTail.each.then.permission.sneakCost	string
 frozenEntries[].event.lifeTail.each.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.permission.sourceName	string
+frozenEntries[].event.lifeTail.each.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.lifeTail.each.then.permission.timing	string
 frozenEntries[].event.lifeTail.each.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.topOfLibraryOnly	bool
@@ -17202,6 +17220,7 @@ frozenEntries[].event.lifeTail.then.permission.seesLibraryTop	bool
 frozenEntries[].event.lifeTail.then.permission.sneakCost	string
 frozenEntries[].event.lifeTail.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.permission.sourceName	string
+frozenEntries[].event.lifeTail.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.lifeTail.then.permission.timing	string
 frozenEntries[].event.lifeTail.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.lifeTail.then.permission.topOfLibraryOnly	bool
@@ -18416,6 +18435,7 @@ frozenEntries[].event.millTail.run.planned[].provenance.mana	array
 frozenEntries[].event.millTail.run.planned[].provenance.manaOnPaper	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[]	object
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Color	string
+frozenEntries[].event.millTail.run.planned[].provenance.mana[].LifeLoss	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Restrictions	array
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Restrictions[]	string
@@ -19428,6 +19448,7 @@ frozenEntries[].event.millTail.run.seen[].provenance.mana	array
 frozenEntries[].event.millTail.run.seen[].provenance.manaOnPaper	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[]	object
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Color	string
+frozenEntries[].event.millTail.run.seen[].provenance.mana[].LifeLoss	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Restrictions	array
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Restrictions[]	string
@@ -20045,6 +20066,7 @@ frozenEntries[].event.millTail.run.then.permission.seesLibraryTop	bool
 frozenEntries[].event.millTail.run.then.permission.sneakCost	string
 frozenEntries[].event.millTail.run.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.permission.sourceName	string
+frozenEntries[].event.millTail.run.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.millTail.run.then.permission.timing	string
 frozenEntries[].event.millTail.run.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.millTail.run.then.permission.topOfLibraryOnly	bool
@@ -20857,6 +20879,7 @@ frozenEntries[].event.millTail.then.permission.seesLibraryTop	bool
 frozenEntries[].event.millTail.then.permission.sneakCost	string
 frozenEntries[].event.millTail.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.permission.sourceName	string
+frozenEntries[].event.millTail.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.millTail.then.permission.timing	string
 frozenEntries[].event.millTail.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.millTail.then.permission.topOfLibraryOnly	bool
@@ -21703,6 +21726,7 @@ frozenEntries[].event.stackItem.paid.LifePaid	number:int
 frozenEntries[].event.stackItem.paid.Mana	array
 frozenEntries[].event.stackItem.paid.Mana[]	object
 frozenEntries[].event.stackItem.paid.Mana[].Color	string
+frozenEntries[].event.stackItem.paid.Mana[].LifeLoss	bool
 frozenEntries[].event.stackItem.paid.Mana[].Rainbow	bool
 frozenEntries[].event.stackItem.paid.Mana[].Restrictions	array
 frozenEntries[].event.stackItem.paid.Mana[].Restrictions[]	string
@@ -22934,6 +22958,7 @@ frozenEntries[].event.tokenGroups[].template.provenance.mana	array
 frozenEntries[].event.tokenGroups[].template.provenance.manaOnPaper	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[]	object
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Color	string
+frozenEntries[].event.tokenGroups[].template.provenance.mana[].LifeLoss	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Rainbow	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Restrictions	array
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Restrictions[]	string
@@ -23552,6 +23577,7 @@ frozenEntries[].event.tokenTail.then.permission.seesLibraryTop	bool
 frozenEntries[].event.tokenTail.then.permission.sneakCost	string
 frozenEntries[].event.tokenTail.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.permission.sourceName	string
+frozenEntries[].event.tokenTail.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.tokenTail.then.permission.timing	string
 frozenEntries[].event.tokenTail.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.tokenTail.then.permission.topOfLibraryOnly	bool
@@ -24780,6 +24806,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.manaOnPaper	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Color	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].LifeLoss	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Rainbow	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions[]	string
@@ -25806,6 +25833,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.manaOnPaper	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Color	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].LifeLoss	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions[]	string
@@ -26818,6 +26846,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.manaOnPaper	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Color	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].LifeLoss	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions[]	string
@@ -27435,6 +27464,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.seesLibraryTop	bo
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.sneakCost	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.sourceName	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.timing	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	bool
@@ -28285,6 +28315,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.seesLibrary
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.sneakCost	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.source	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.sourceName	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.spendOnlySources	number:uint16
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.timing	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.topOfLibraryOnly	bool
@@ -29097,6 +29128,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.seesLibraryTop	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.sneakCost	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.sourceName	string
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.timing	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
@@ -29929,6 +29961,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.seesLibraryTop	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.sneakCost	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.sourceName	string
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.timing	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.topOfLibraryOnly	bool
@@ -30840,6 +30873,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.seesLibraryTop	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.sneakCost	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.source	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.sourceName	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.spendOnlySources	number:uint16
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.timing	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.topOfGraveyardOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bool
@@ -32049,6 +32083,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.manaOnPaper	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Color	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].LifeLoss	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions[]	string
@@ -34456,6 +34491,7 @@ lastKnownStack[].card.provenance.mana	array
 lastKnownStack[].card.provenance.manaOnPaper	bool
 lastKnownStack[].card.provenance.mana[]	object
 lastKnownStack[].card.provenance.mana[].Color	string
+lastKnownStack[].card.provenance.mana[].LifeLoss	bool
 lastKnownStack[].card.provenance.mana[].Rainbow	bool
 lastKnownStack[].card.provenance.mana[].Restrictions	array
 lastKnownStack[].card.provenance.mana[].Restrictions[]	string
@@ -34671,6 +34707,7 @@ lastKnownStack[].item.paid.LifePaid	number:int
 lastKnownStack[].item.paid.Mana	array
 lastKnownStack[].item.paid.Mana[]	object
 lastKnownStack[].item.paid.Mana[].Color	string
+lastKnownStack[].item.paid.Mana[].LifeLoss	bool
 lastKnownStack[].item.paid.Mana[].Rainbow	bool
 lastKnownStack[].item.paid.Mana[].Restrictions	array
 lastKnownStack[].item.paid.Mana[].Restrictions[]	string
@@ -36013,6 +36050,7 @@ match.decks[].fixed[].provenance.mana	array
 match.decks[].fixed[].provenance.manaOnPaper	bool
 match.decks[].fixed[].provenance.mana[]	object
 match.decks[].fixed[].provenance.mana[].Color	string
+match.decks[].fixed[].provenance.mana[].LifeLoss	bool
 match.decks[].fixed[].provenance.mana[].Rainbow	bool
 match.decks[].fixed[].provenance.mana[].Restrictions	array
 match.decks[].fixed[].provenance.mana[].Restrictions[]	string
@@ -37023,6 +37061,7 @@ match.decks[].main[].provenance.mana	array
 match.decks[].main[].provenance.manaOnPaper	bool
 match.decks[].main[].provenance.mana[]	object
 match.decks[].main[].provenance.mana[].Color	string
+match.decks[].main[].provenance.mana[].LifeLoss	bool
 match.decks[].main[].provenance.mana[].Rainbow	bool
 match.decks[].main[].provenance.mana[].Restrictions	array
 match.decks[].main[].provenance.mana[].Restrictions[]	string
@@ -38036,6 +38075,7 @@ match.decks[].side[].provenance.mana	array
 match.decks[].side[].provenance.manaOnPaper	bool
 match.decks[].side[].provenance.mana[]	object
 match.decks[].side[].provenance.mana[].Color	string
+match.decks[].side[].provenance.mana[].LifeLoss	bool
 match.decks[].side[].provenance.mana[].Rainbow	bool
 match.decks[].side[].provenance.mana[].Restrictions	array
 match.decks[].side[].provenance.mana[].Restrictions[]	string
@@ -38702,6 +38742,7 @@ movesAwaitingTokens[].counterTail.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].counterTail.then.permission.sneakCost	string
 movesAwaitingTokens[].counterTail.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.permission.sourceName	string
+movesAwaitingTokens[].counterTail.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].counterTail.then.permission.timing	string
 movesAwaitingTokens[].counterTail.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.topOfLibraryOnly	bool
@@ -39525,6 +39566,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.seesLibraryTop	bool
 movesAwaitingTokens[].damageTail.each.each.permission.sneakCost	string
 movesAwaitingTokens[].damageTail.each.each.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.permission.sourceName	string
+movesAwaitingTokens[].damageTail.each.each.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].damageTail.each.each.permission.timing	string
 movesAwaitingTokens[].damageTail.each.each.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.topOfLibraryOnly	bool
@@ -40339,6 +40381,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].damageTail.each.then.permission.sneakCost	string
 movesAwaitingTokens[].damageTail.each.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.permission.sourceName	string
+movesAwaitingTokens[].damageTail.each.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].damageTail.each.then.permission.timing	string
 movesAwaitingTokens[].damageTail.each.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.topOfLibraryOnly	bool
@@ -41565,6 +41608,7 @@ movesAwaitingTokens[].damageTail.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].damageTail.then.permission.sneakCost	string
 movesAwaitingTokens[].damageTail.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.permission.sourceName	string
+movesAwaitingTokens[].damageTail.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].damageTail.then.permission.timing	string
 movesAwaitingTokens[].damageTail.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.topOfLibraryOnly	bool
@@ -42543,6 +42587,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.seesLibraryTo
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.sneakCost	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.sourceName	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.timing	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.topOfLibraryOnly	bool
@@ -43441,6 +43486,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.sneakCost	string
 movesAwaitingTokens[].entryTail.batch.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.permission.sourceName	string
+movesAwaitingTokens[].entryTail.batch.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].entryTail.batch.then.permission.timing	string
 movesAwaitingTokens[].entryTail.batch.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.topOfLibraryOnly	bool
@@ -44255,6 +44301,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.seesLibraryTop	bool
 movesAwaitingTokens[].entryTail.keyed.permission.sneakCost	string
 movesAwaitingTokens[].entryTail.keyed.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.permission.sourceName	string
+movesAwaitingTokens[].entryTail.keyed.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].entryTail.keyed.permission.timing	string
 movesAwaitingTokens[].entryTail.keyed.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.topOfLibraryOnly	bool
@@ -45105,6 +45152,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.seesLibraryTop	b
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.sneakCost	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.sourceName	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.timing	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.topOfLibraryOnly	bool
@@ -45941,6 +45989,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.sneakCost	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.permission.sourceName	string
+movesAwaitingTokens[].entryTail.tokens.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].entryTail.tokens.then.permission.timing	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.topOfLibraryOnly	bool
@@ -47173,6 +47222,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana	array
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.manaOnPaper	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Color	string
+movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Restrictions	array
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Restrictions[]	string
@@ -47797,6 +47847,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.sneakCost	string
 movesAwaitingTokens[].keywordActionTail.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.permission.sourceName	string
+movesAwaitingTokens[].keywordActionTail.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].keywordActionTail.then.permission.timing	string
 movesAwaitingTokens[].keywordActionTail.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.topOfLibraryOnly	bool
@@ -48640,6 +48691,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.sneakCost	string
 movesAwaitingTokens[].lifeTail.each.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.permission.sourceName	string
+movesAwaitingTokens[].lifeTail.each.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].lifeTail.each.then.permission.timing	string
 movesAwaitingTokens[].lifeTail.each.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.topOfLibraryOnly	bool
@@ -49457,6 +49509,7 @@ movesAwaitingTokens[].lifeTail.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].lifeTail.then.permission.sneakCost	string
 movesAwaitingTokens[].lifeTail.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.permission.sourceName	string
+movesAwaitingTokens[].lifeTail.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].lifeTail.then.permission.timing	string
 movesAwaitingTokens[].lifeTail.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.topOfLibraryOnly	bool
@@ -50671,6 +50724,7 @@ movesAwaitingTokens[].millTail.run.planned[].provenance.mana	array
 movesAwaitingTokens[].millTail.run.planned[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[]	object
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Color	string
+movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Restrictions[]	string
@@ -51683,6 +51737,7 @@ movesAwaitingTokens[].millTail.run.seen[].provenance.mana	array
 movesAwaitingTokens[].millTail.run.seen[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[]	object
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Color	string
+movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Restrictions[]	string
@@ -52300,6 +52355,7 @@ movesAwaitingTokens[].millTail.run.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].millTail.run.then.permission.sneakCost	string
 movesAwaitingTokens[].millTail.run.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.permission.sourceName	string
+movesAwaitingTokens[].millTail.run.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].millTail.run.then.permission.timing	string
 movesAwaitingTokens[].millTail.run.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.topOfLibraryOnly	bool
@@ -53112,6 +53168,7 @@ movesAwaitingTokens[].millTail.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].millTail.then.permission.sneakCost	string
 movesAwaitingTokens[].millTail.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.permission.sourceName	string
+movesAwaitingTokens[].millTail.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].millTail.then.permission.timing	string
 movesAwaitingTokens[].millTail.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].millTail.then.permission.topOfLibraryOnly	bool
@@ -53958,6 +54015,7 @@ movesAwaitingTokens[].stackItem.paid.LifePaid	number:int
 movesAwaitingTokens[].stackItem.paid.Mana	array
 movesAwaitingTokens[].stackItem.paid.Mana[]	object
 movesAwaitingTokens[].stackItem.paid.Mana[].Color	string
+movesAwaitingTokens[].stackItem.paid.Mana[].LifeLoss	bool
 movesAwaitingTokens[].stackItem.paid.Mana[].Rainbow	bool
 movesAwaitingTokens[].stackItem.paid.Mana[].Restrictions	array
 movesAwaitingTokens[].stackItem.paid.Mana[].Restrictions[]	string
@@ -55189,6 +55247,7 @@ movesAwaitingTokens[].tokenGroups[].template.provenance.mana	array
 movesAwaitingTokens[].tokenGroups[].template.provenance.manaOnPaper	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[]	object
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Color	string
+movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Restrictions	array
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Restrictions[]	string
@@ -55807,6 +55866,7 @@ movesAwaitingTokens[].tokenTail.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].tokenTail.then.permission.sneakCost	string
 movesAwaitingTokens[].tokenTail.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.permission.sourceName	string
+movesAwaitingTokens[].tokenTail.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].tokenTail.then.permission.timing	string
 movesAwaitingTokens[].tokenTail.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.topOfLibraryOnly	bool
@@ -57035,6 +57095,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.manaOnPaper	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Color	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Restrictions	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Restrictions[]	string
@@ -58061,6 +58122,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Color	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions[]	string
@@ -59073,6 +59135,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Color	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions[]	string
@@ -59690,6 +59753,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.seesLibraryTop	bo
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.sneakCost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.sourceName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.timing	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	bool
@@ -60540,6 +60604,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.seesLibrary
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.sneakCost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.sourceName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.timing	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.topOfLibraryOnly	bool
@@ -61352,6 +61417,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.sneakCost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.sourceName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.timing	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
@@ -62184,6 +62250,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.sneakCost	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.sourceName	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.timing	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.topOfLibraryOnly	bool
@@ -63095,6 +63162,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.seesLibraryTop	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.sneakCost	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.source	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.sourceName	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.spendOnlySources	number:uint16
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.timing	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.topOfGraveyardOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bool
@@ -64304,6 +64372,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Color	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].LifeLoss	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Restrictions[]	string
@@ -64599,6 +64668,7 @@ pausedModeWalk.item.paid.LifePaid	number:int
 pausedModeWalk.item.paid.Mana	array
 pausedModeWalk.item.paid.Mana[]	object
 pausedModeWalk.item.paid.Mana[].Color	string
+pausedModeWalk.item.paid.Mana[].LifeLoss	bool
 pausedModeWalk.item.paid.Mana[].Rainbow	bool
 pausedModeWalk.item.paid.Mana[].Restrictions	array
 pausedModeWalk.item.paid.Mana[].Restrictions[]	string
@@ -65016,6 +65086,7 @@ pausedResolutionTail.item.paid.LifePaid	number:int
 pausedResolutionTail.item.paid.Mana	array
 pausedResolutionTail.item.paid.Mana[]	object
 pausedResolutionTail.item.paid.Mana[].Color	string
+pausedResolutionTail.item.paid.Mana[].LifeLoss	bool
 pausedResolutionTail.item.paid.Mana[].Rainbow	bool
 pausedResolutionTail.item.paid.Mana[].Restrictions	array
 pausedResolutionTail.item.paid.Mana[].Restrictions[]	string
@@ -65426,6 +65497,7 @@ pausedStepWalk.item.paid.LifePaid	number:int
 pausedStepWalk.item.paid.Mana	array
 pausedStepWalk.item.paid.Mana[]	object
 pausedStepWalk.item.paid.Mana[].Color	string
+pausedStepWalk.item.paid.Mana[].LifeLoss	bool
 pausedStepWalk.item.paid.Mana[].Rainbow	bool
 pausedStepWalk.item.paid.Mana[].Restrictions	array
 pausedStepWalk.item.paid.Mana[].Restrictions[]	string
@@ -67071,6 +67143,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana	array
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.manaOnPaper	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Color	string
+pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].LifeLoss	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Restrictions	array
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Restrictions[]	string
@@ -68103,6 +68176,7 @@ pendingChoices[].attackSplit.settled.groups[].template.provenance.mana	array
 pendingChoices[].attackSplit.settled.groups[].template.provenance.manaOnPaper	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[]	object
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Color	string
+pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].LifeLoss	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Restrictions	array
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Restrictions[]	string
@@ -68725,6 +68799,7 @@ pendingChoices[].attackSplit.tail.permission.seesLibraryTop	bool
 pendingChoices[].attackSplit.tail.permission.sneakCost	string
 pendingChoices[].attackSplit.tail.permission.source	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.permission.sourceName	string
+pendingChoices[].attackSplit.tail.permission.spendOnlySources	number:uint16
 pendingChoices[].attackSplit.tail.permission.timing	string
 pendingChoices[].attackSplit.tail.permission.topOfGraveyardOnly	bool
 pendingChoices[].attackSplit.tail.permission.topOfLibraryOnly	bool
@@ -69929,6 +70004,7 @@ pendingChoices[].attackSplit.template.provenance.mana	array
 pendingChoices[].attackSplit.template.provenance.manaOnPaper	bool
 pendingChoices[].attackSplit.template.provenance.mana[]	object
 pendingChoices[].attackSplit.template.provenance.mana[].Color	string
+pendingChoices[].attackSplit.template.provenance.mana[].LifeLoss	bool
 pendingChoices[].attackSplit.template.provenance.mana[].Rainbow	bool
 pendingChoices[].attackSplit.template.provenance.mana[].Restrictions	array
 pendingChoices[].attackSplit.template.provenance.mana[].Restrictions[]	string
@@ -70184,6 +70260,7 @@ pendingChoices[].copyWalk.item.paid.LifePaid	number:int
 pendingChoices[].copyWalk.item.paid.Mana	array
 pendingChoices[].copyWalk.item.paid.Mana[]	object
 pendingChoices[].copyWalk.item.paid.Mana[].Color	string
+pendingChoices[].copyWalk.item.paid.Mana[].LifeLoss	bool
 pendingChoices[].copyWalk.item.paid.Mana[].Rainbow	bool
 pendingChoices[].copyWalk.item.paid.Mana[].Restrictions	array
 pendingChoices[].copyWalk.item.paid.Mana[].Restrictions[]	string
@@ -71403,6 +71480,7 @@ pendingChoices[].copyWalk.src.provenance.mana	array
 pendingChoices[].copyWalk.src.provenance.manaOnPaper	bool
 pendingChoices[].copyWalk.src.provenance.mana[]	object
 pendingChoices[].copyWalk.src.provenance.mana[].Color	string
+pendingChoices[].copyWalk.src.provenance.mana[].LifeLoss	bool
 pendingChoices[].copyWalk.src.provenance.mana[].Rainbow	bool
 pendingChoices[].copyWalk.src.provenance.mana[].Restrictions	array
 pendingChoices[].copyWalk.src.provenance.mana[].Restrictions[]	string
@@ -72739,6 +72817,7 @@ pendingChoices[].diceRoll.coin.then.permission.seesLibraryTop	bool
 pendingChoices[].diceRoll.coin.then.permission.sneakCost	string
 pendingChoices[].diceRoll.coin.then.permission.source	custom(uuid.UUID)
 pendingChoices[].diceRoll.coin.then.permission.sourceName	string
+pendingChoices[].diceRoll.coin.then.permission.spendOnlySources	number:uint16
 pendingChoices[].diceRoll.coin.then.permission.timing	string
 pendingChoices[].diceRoll.coin.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].diceRoll.coin.then.permission.topOfLibraryOnly	bool
@@ -73795,6 +73874,7 @@ pendingChoices[].diceRoll.resumeCoin.then.permission.seesLibraryTop	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.sneakCost	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.source	custom(uuid.UUID)
 pendingChoices[].diceRoll.resumeCoin.then.permission.sourceName	string
+pendingChoices[].diceRoll.resumeCoin.then.permission.spendOnlySources	number:uint16
 pendingChoices[].diceRoll.resumeCoin.then.permission.timing	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.topOfLibraryOnly	bool
@@ -74621,6 +74701,7 @@ pendingChoices[].diceRoll.then.permission.seesLibraryTop	bool
 pendingChoices[].diceRoll.then.permission.sneakCost	string
 pendingChoices[].diceRoll.then.permission.source	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.permission.sourceName	string
+pendingChoices[].diceRoll.then.permission.spendOnlySources	number:uint16
 pendingChoices[].diceRoll.then.permission.timing	string
 pendingChoices[].diceRoll.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].diceRoll.then.permission.topOfLibraryOnly	bool
@@ -76296,6 +76377,7 @@ pendingChoices[].divideShield.walk.each.permission.seesLibraryTop	bool
 pendingChoices[].divideShield.walk.each.permission.sneakCost	string
 pendingChoices[].divideShield.walk.each.permission.source	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.permission.sourceName	string
+pendingChoices[].divideShield.walk.each.permission.spendOnlySources	number:uint16
 pendingChoices[].divideShield.walk.each.permission.timing	string
 pendingChoices[].divideShield.walk.each.permission.topOfGraveyardOnly	bool
 pendingChoices[].divideShield.walk.each.permission.topOfLibraryOnly	bool
@@ -77110,6 +77192,7 @@ pendingChoices[].divideShield.walk.then.permission.seesLibraryTop	bool
 pendingChoices[].divideShield.walk.then.permission.sneakCost	string
 pendingChoices[].divideShield.walk.then.permission.source	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.permission.sourceName	string
+pendingChoices[].divideShield.walk.then.permission.spendOnlySources	number:uint16
 pendingChoices[].divideShield.walk.then.permission.timing	string
 pendingChoices[].divideShield.walk.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].divideShield.walk.then.permission.topOfLibraryOnly	bool
@@ -77930,6 +78013,7 @@ pendingChoices[].libraryOrder.then.permission.seesLibraryTop	bool
 pendingChoices[].libraryOrder.then.permission.sneakCost	string
 pendingChoices[].libraryOrder.then.permission.source	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.permission.sourceName	string
+pendingChoices[].libraryOrder.then.permission.spendOnlySources	number:uint16
 pendingChoices[].libraryOrder.then.permission.timing	string
 pendingChoices[].libraryOrder.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].libraryOrder.then.permission.topOfLibraryOnly	bool
@@ -78282,6 +78366,7 @@ pendingChoices[].manaChosen	array
 pendingChoices[].manaChosen[]	string
 pendingChoices[].manaDifferent	number:int
 pendingChoices[].manaLabel	string
+pendingChoices[].manaLifeLoss	bool
 pendingChoices[].manaPicksLeft	array
 pendingChoices[].manaPicksLeft[]	object
 pendingChoices[].manaPicksLeft[].amounts	map:string
@@ -78813,6 +78898,7 @@ pendingChoices[].nameThen.permission.seesLibraryTop	bool
 pendingChoices[].nameThen.permission.sneakCost	string
 pendingChoices[].nameThen.permission.source	custom(uuid.UUID)
 pendingChoices[].nameThen.permission.sourceName	string
+pendingChoices[].nameThen.permission.spendOnlySources	number:uint16
 pendingChoices[].nameThen.permission.timing	string
 pendingChoices[].nameThen.permission.topOfGraveyardOnly	bool
 pendingChoices[].nameThen.permission.topOfLibraryOnly	bool
@@ -80181,6 +80267,7 @@ pendingChoices[].pickTail.permission.seesLibraryTop	bool
 pendingChoices[].pickTail.permission.sneakCost	string
 pendingChoices[].pickTail.permission.source	custom(uuid.UUID)
 pendingChoices[].pickTail.permission.sourceName	string
+pendingChoices[].pickTail.permission.spendOnlySources	number:uint16
 pendingChoices[].pickTail.permission.timing	string
 pendingChoices[].pickTail.permission.topOfGraveyardOnly	bool
 pendingChoices[].pickTail.permission.topOfLibraryOnly	bool
@@ -81046,6 +81133,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.seesLibrary
 pendingChoices[].replacementResume.event.counterTail.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.counterTail.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.counterTail.then.permission.timing	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.topOfLibraryOnly	bool
@@ -81869,6 +81957,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.seesLib
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.sneakCost	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.sourceName	string
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.timing	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.topOfLibraryOnly	bool
@@ -82683,6 +82772,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.seesLib
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.timing	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.topOfLibraryOnly	bool
@@ -83909,6 +83999,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.seesLibraryT
 pendingChoices[].replacementResume.event.damageTail.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.damageTail.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.damageTail.then.permission.timing	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.topOfLibraryOnly	bool
@@ -84887,6 +84978,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.timing	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.topOfLibraryOnly	bool
@@ -85785,6 +85877,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.seesLib
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.timing	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.topOfLibraryOnly	bool
@@ -86599,6 +86692,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.seesLibraryT
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.sneakCost	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.sourceName	string
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.timing	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.topOfLibraryOnly	bool
@@ -87449,6 +87543,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.sneakCost	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.sourceName	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.timing	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.topOfLibraryOnly	bool
@@ -88285,6 +88380,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.seesLi
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.timing	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.topOfLibraryOnly	bool
@@ -89517,6 +89613,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Restrictions[]	string
@@ -90141,6 +90238,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.seesL
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.timing	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.topOfLibraryOnly	bool
@@ -90984,6 +91082,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.seesLibra
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.timing	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.topOfLibraryOnly	bool
@@ -91801,6 +91900,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.seesLibraryTop
 pendingChoices[].replacementResume.event.lifeTail.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.lifeTail.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.lifeTail.then.permission.timing	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.topOfLibraryOnly	bool
@@ -93015,6 +93115,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana	
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Restrictions[]	string
@@ -94027,6 +94128,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana	arr
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Restrictions[]	string
@@ -94644,6 +94746,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.seesLibrar
 pendingChoices[].replacementResume.event.millTail.run.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.millTail.run.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.millTail.run.then.permission.timing	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.topOfLibraryOnly	bool
@@ -95456,6 +95559,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.seesLibraryTop
 pendingChoices[].replacementResume.event.millTail.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.millTail.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.millTail.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.millTail.then.permission.timing	string
 pendingChoices[].replacementResume.event.millTail.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.topOfLibraryOnly	bool
@@ -96302,6 +96406,7 @@ pendingChoices[].replacementResume.event.stackItem.paid.LifePaid	number:int
 pendingChoices[].replacementResume.event.stackItem.paid.Mana	array
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[]	object
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Color	string
+pendingChoices[].replacementResume.event.stackItem.paid.Mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Restrictions	array
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Restrictions[]	string
@@ -97533,6 +97638,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana	
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Restrictions[]	string
@@ -98151,6 +98257,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.seesLibraryTo
 pendingChoices[].replacementResume.event.tokenTail.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.tokenTail.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.tokenTail.then.permission.timing	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.topOfLibraryOnly	bool
@@ -99379,6 +99486,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pro
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions[]	string
@@ -100405,6 +100513,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prov
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions[]	string
@@ -101417,6 +101526,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provena
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions[]	string
@@ -102034,6 +102144,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.timing	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	bool
@@ -102884,6 +102995,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.sneakCost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.sourceName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.timing	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.topOfLibraryOnly	bool
@@ -103696,6 +103808,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.see
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.timing	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
@@ -104528,6 +104641,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.s
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.timing	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.topOfLibraryOnly	bool
@@ -105439,6 +105553,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.sneakCost	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.sourceName	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.spendOnlySources	number:uint16
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.timing	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.topOfGraveyardOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bool
@@ -106648,6 +106763,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].LifeLoss	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions[]	string
@@ -107297,6 +107413,7 @@ pendingChoices[].scryThen.permission.seesLibraryTop	bool
 pendingChoices[].scryThen.permission.sneakCost	string
 pendingChoices[].scryThen.permission.source	custom(uuid.UUID)
 pendingChoices[].scryThen.permission.sourceName	string
+pendingChoices[].scryThen.permission.spendOnlySources	number:uint16
 pendingChoices[].scryThen.permission.timing	string
 pendingChoices[].scryThen.permission.topOfGraveyardOnly	bool
 pendingChoices[].scryThen.permission.topOfLibraryOnly	bool
@@ -108166,6 +108283,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.seesLibraryTop	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.sneakCost	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.source	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.permission.sourceName	string
+pendingChoices[].searchPrompt.spec.thenTail.permission.spendOnlySources	number:uint16
 pendingChoices[].searchPrompt.spec.thenTail.permission.timing	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.topOfGraveyardOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.topOfLibraryOnly	bool
@@ -110219,6 +110337,7 @@ pendingChoices[].targetWalk.frame.source.provenance.mana	array
 pendingChoices[].targetWalk.frame.source.provenance.manaOnPaper	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[]	object
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Color	string
+pendingChoices[].targetWalk.frame.source.provenance.mana[].LifeLoss	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Rainbow	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Restrictions	array
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Restrictions[]	string
@@ -111846,6 +111965,7 @@ pendingChoices[].triggerFrame.source.provenance.mana	array
 pendingChoices[].triggerFrame.source.provenance.manaOnPaper	bool
 pendingChoices[].triggerFrame.source.provenance.mana[]	object
 pendingChoices[].triggerFrame.source.provenance.mana[].Color	string
+pendingChoices[].triggerFrame.source.provenance.mana[].LifeLoss	bool
 pendingChoices[].triggerFrame.source.provenance.mana[].Rainbow	bool
 pendingChoices[].triggerFrame.source.provenance.mana[].Restrictions	array
 pendingChoices[].triggerFrame.source.provenance.mana[].Restrictions[]	string
@@ -112238,6 +112358,7 @@ pendingTriggers[].paid.LifePaid	number:int
 pendingTriggers[].paid.Mana	array
 pendingTriggers[].paid.Mana[]	object
 pendingTriggers[].paid.Mana[].Color	string
+pendingTriggers[].paid.Mana[].LifeLoss	bool
 pendingTriggers[].paid.Mana[].Rainbow	bool
 pendingTriggers[].paid.Mana[].Restrictions	array
 pendingTriggers[].paid.Mana[].Restrictions[]	string
@@ -113769,6 +113890,7 @@ phasedOut.cards[].provenance.mana	array
 phasedOut.cards[].provenance.manaOnPaper	bool
 phasedOut.cards[].provenance.mana[]	object
 phasedOut.cards[].provenance.mana[].Color	string
+phasedOut.cards[].provenance.mana[].LifeLoss	bool
 phasedOut.cards[].provenance.mana[].Rainbow	bool
 phasedOut.cards[].provenance.mana[].Restrictions	array
 phasedOut.cards[].provenance.mana[].Restrictions[]	string
@@ -114787,6 +114909,7 @@ planechase.deck.cards[].provenance.mana	array
 planechase.deck.cards[].provenance.manaOnPaper	bool
 planechase.deck.cards[].provenance.mana[]	object
 planechase.deck.cards[].provenance.mana[].Color	string
+planechase.deck.cards[].provenance.mana[].LifeLoss	bool
 planechase.deck.cards[].provenance.mana[].Rainbow	bool
 planechase.deck.cards[].provenance.mana[].Restrictions	array
 planechase.deck.cards[].provenance.mana[].Restrictions[]	string
@@ -115802,6 +115925,7 @@ planechase.faceUp.cards[].provenance.mana	array
 planechase.faceUp.cards[].provenance.manaOnPaper	bool
 planechase.faceUp.cards[].provenance.mana[]	object
 planechase.faceUp.cards[].provenance.mana[].Color	string
+planechase.faceUp.cards[].provenance.mana[].LifeLoss	bool
 planechase.faceUp.cards[].provenance.mana[].Rainbow	bool
 planechase.faceUp.cards[].provenance.mana[].Restrictions	array
 planechase.faceUp.cards[].provenance.mana[].Restrictions[]	string
@@ -117089,6 +117213,7 @@ resolving.card.provenance.mana	array
 resolving.card.provenance.manaOnPaper	bool
 resolving.card.provenance.mana[]	object
 resolving.card.provenance.mana[].Color	string
+resolving.card.provenance.mana[].LifeLoss	bool
 resolving.card.provenance.mana[].Rainbow	bool
 resolving.card.provenance.mana[].Restrictions	array
 resolving.card.provenance.mana[].Restrictions[]	string
@@ -117304,6 +117429,7 @@ resolving.item.paid.LifePaid	number:int
 resolving.item.paid.Mana	array
 resolving.item.paid.Mana[]	object
 resolving.item.paid.Mana[].Color	string
+resolving.item.paid.Mana[].LifeLoss	bool
 resolving.item.paid.Mana[].Rainbow	bool
 resolving.item.paid.Mana[].Restrictions	array
 resolving.item.paid.Mana[].Restrictions[]	string
@@ -118866,6 +118992,7 @@ seats[].attractionDeck.cards[].provenance.mana	array
 seats[].attractionDeck.cards[].provenance.manaOnPaper	bool
 seats[].attractionDeck.cards[].provenance.mana[]	object
 seats[].attractionDeck.cards[].provenance.mana[].Color	string
+seats[].attractionDeck.cards[].provenance.mana[].LifeLoss	bool
 seats[].attractionDeck.cards[].provenance.mana[].Rainbow	bool
 seats[].attractionDeck.cards[].provenance.mana[].Restrictions	array
 seats[].attractionDeck.cards[].provenance.mana[].Restrictions[]	string
@@ -119207,6 +119334,7 @@ seats[].castPermissions[].seesLibraryTop	bool
 seats[].castPermissions[].sneakCost	string
 seats[].castPermissions[].source	custom(uuid.UUID)
 seats[].castPermissions[].sourceName	string
+seats[].castPermissions[].spendOnlySources	number:uint16
 seats[].castPermissions[].timing	string
 seats[].castPermissions[].topOfGraveyardOnly	bool
 seats[].castPermissions[].topOfLibraryOnly	bool
@@ -120101,6 +120229,7 @@ seats[].command.cards[].provenance.mana	array
 seats[].command.cards[].provenance.manaOnPaper	bool
 seats[].command.cards[].provenance.mana[]	object
 seats[].command.cards[].provenance.mana[].Color	string
+seats[].command.cards[].provenance.mana[].LifeLoss	bool
 seats[].command.cards[].provenance.mana[].Rainbow	bool
 seats[].command.cards[].provenance.mana[].Restrictions	array
 seats[].command.cards[].provenance.mana[].Restrictions[]	string
@@ -121118,6 +121247,7 @@ seats[].companion.cards[].provenance.mana	array
 seats[].companion.cards[].provenance.manaOnPaper	bool
 seats[].companion.cards[].provenance.mana[]	object
 seats[].companion.cards[].provenance.mana[].Color	string
+seats[].companion.cards[].provenance.mana[].LifeLoss	bool
 seats[].companion.cards[].provenance.mana[].Rainbow	bool
 seats[].companion.cards[].provenance.mana[].Restrictions	array
 seats[].companion.cards[].provenance.mana[].Restrictions[]	string
@@ -122133,6 +122263,7 @@ seats[].contraptionDeck.cards[].provenance.mana	array
 seats[].contraptionDeck.cards[].provenance.manaOnPaper	bool
 seats[].contraptionDeck.cards[].provenance.mana[]	object
 seats[].contraptionDeck.cards[].provenance.mana[].Color	string
+seats[].contraptionDeck.cards[].provenance.mana[].LifeLoss	bool
 seats[].contraptionDeck.cards[].provenance.mana[].Rainbow	bool
 seats[].contraptionDeck.cards[].provenance.mana[].Restrictions	array
 seats[].contraptionDeck.cards[].provenance.mana[].Restrictions[]	string
@@ -123151,6 +123282,7 @@ seats[].departedPermanents[].source.provenance.mana	array
 seats[].departedPermanents[].source.provenance.manaOnPaper	bool
 seats[].departedPermanents[].source.provenance.mana[]	object
 seats[].departedPermanents[].source.provenance.mana[].Color	string
+seats[].departedPermanents[].source.provenance.mana[].LifeLoss	bool
 seats[].departedPermanents[].source.provenance.mana[].Rainbow	bool
 seats[].departedPermanents[].source.provenance.mana[].Restrictions	array
 seats[].departedPermanents[].source.provenance.mana[].Restrictions[]	string
@@ -124192,6 +124324,7 @@ seats[].emblems.cards[].provenance.mana	array
 seats[].emblems.cards[].provenance.manaOnPaper	bool
 seats[].emblems.cards[].provenance.mana[]	object
 seats[].emblems.cards[].provenance.mana[].Color	string
+seats[].emblems.cards[].provenance.mana[].LifeLoss	bool
 seats[].emblems.cards[].provenance.mana[].Rainbow	bool
 seats[].emblems.cards[].provenance.mana[].Restrictions	array
 seats[].emblems.cards[].provenance.mana[].Restrictions[]	string
@@ -125309,6 +125442,7 @@ seats[].graveyard.cards[].provenance.mana	array
 seats[].graveyard.cards[].provenance.manaOnPaper	bool
 seats[].graveyard.cards[].provenance.mana[]	object
 seats[].graveyard.cards[].provenance.mana[].Color	string
+seats[].graveyard.cards[].provenance.mana[].LifeLoss	bool
 seats[].graveyard.cards[].provenance.mana[].Rainbow	bool
 seats[].graveyard.cards[].provenance.mana[].Restrictions	array
 seats[].graveyard.cards[].provenance.mana[].Restrictions[]	string
@@ -126322,6 +126456,7 @@ seats[].hand.cards[].provenance.mana	array
 seats[].hand.cards[].provenance.manaOnPaper	bool
 seats[].hand.cards[].provenance.mana[]	object
 seats[].hand.cards[].provenance.mana[].Color	string
+seats[].hand.cards[].provenance.mana[].LifeLoss	bool
 seats[].hand.cards[].provenance.mana[].Rainbow	bool
 seats[].hand.cards[].provenance.mana[].Restrictions	array
 seats[].hand.cards[].provenance.mana[].Restrictions[]	string
@@ -127340,6 +127475,7 @@ seats[].junkyard.cards[].provenance.mana	array
 seats[].junkyard.cards[].provenance.manaOnPaper	bool
 seats[].junkyard.cards[].provenance.mana[]	object
 seats[].junkyard.cards[].provenance.mana[].Color	string
+seats[].junkyard.cards[].provenance.mana[].LifeLoss	bool
 seats[].junkyard.cards[].provenance.mana[].Rainbow	bool
 seats[].junkyard.cards[].provenance.mana[].Restrictions	array
 seats[].junkyard.cards[].provenance.mana[].Restrictions[]	string
@@ -128388,6 +128524,7 @@ seats[].library.cards[].provenance.mana	array
 seats[].library.cards[].provenance.manaOnPaper	bool
 seats[].library.cards[].provenance.mana[]	object
 seats[].library.cards[].provenance.mana[].Color	string
+seats[].library.cards[].provenance.mana[].LifeLoss	bool
 seats[].library.cards[].provenance.mana[].Rainbow	bool
 seats[].library.cards[].provenance.mana[].Restrictions	array
 seats[].library.cards[].provenance.mana[].Restrictions[]	string
@@ -128552,6 +128689,7 @@ seats[].lostToSinceLastWin{}	number:int
 seats[].manaPool	array
 seats[].manaPool[]	object
 seats[].manaPool[].Color	string
+seats[].manaPool[].LifeLoss	bool
 seats[].manaPool[].Rainbow	bool
 seats[].manaPool[].Restrictions	array
 seats[].manaPool[].Restrictions[]	string
@@ -129456,6 +129594,7 @@ seats[].schemeDeck.cards[].provenance.mana	array
 seats[].schemeDeck.cards[].provenance.manaOnPaper	bool
 seats[].schemeDeck.cards[].provenance.mana[]	object
 seats[].schemeDeck.cards[].provenance.mana[].Color	string
+seats[].schemeDeck.cards[].provenance.mana[].LifeLoss	bool
 seats[].schemeDeck.cards[].provenance.mana[].Rainbow	bool
 seats[].schemeDeck.cards[].provenance.mana[].Restrictions	array
 seats[].schemeDeck.cards[].provenance.mana[].Restrictions[]	string
@@ -130471,6 +130610,7 @@ seats[].scrapheap.cards[].provenance.mana	array
 seats[].scrapheap.cards[].provenance.manaOnPaper	bool
 seats[].scrapheap.cards[].provenance.mana[]	object
 seats[].scrapheap.cards[].provenance.mana[].Color	string
+seats[].scrapheap.cards[].provenance.mana[].LifeLoss	bool
 seats[].scrapheap.cards[].provenance.mana[].Rainbow	bool
 seats[].scrapheap.cards[].provenance.mana[].Restrictions	array
 seats[].scrapheap.cards[].provenance.mana[].Restrictions[]	string
@@ -131485,6 +131625,7 @@ seats[].sideboard.cards[].provenance.mana	array
 seats[].sideboard.cards[].provenance.manaOnPaper	bool
 seats[].sideboard.cards[].provenance.mana[]	object
 seats[].sideboard.cards[].provenance.mana[].Color	string
+seats[].sideboard.cards[].provenance.mana[].LifeLoss	bool
 seats[].sideboard.cards[].provenance.mana[].Rainbow	bool
 seats[].sideboard.cards[].provenance.mana[].Restrictions	array
 seats[].sideboard.cards[].provenance.mana[].Restrictions[]	string
@@ -132989,6 +133130,7 @@ stack.cards[].provenance.mana	array
 stack.cards[].provenance.manaOnPaper	bool
 stack.cards[].provenance.mana[]	object
 stack.cards[].provenance.mana[].Color	string
+stack.cards[].provenance.mana[].LifeLoss	bool
 stack.cards[].provenance.mana[].Rainbow	bool
 stack.cards[].provenance.mana[].Restrictions	array
 stack.cards[].provenance.mana[].Restrictions[]	string
@@ -133207,6 +133349,7 @@ stackMeta[].paid.LifePaid	number:int
 stackMeta[].paid.Mana	array
 stackMeta[].paid.Mana[]	object
 stackMeta[].paid.Mana[].Color	string
+stackMeta[].paid.Mana[].LifeLoss	bool
 stackMeta[].paid.Mana[].Rainbow	bool
 stackMeta[].paid.Mana[].Restrictions	array
 stackMeta[].paid.Mana[].Restrictions[]	string

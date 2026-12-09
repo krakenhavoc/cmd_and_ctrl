@@ -3816,6 +3816,9 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// not the source tapped: a cracked Gold still has to be
 		// describable after the sacrifice below has ended it.
 		tappedForMana := *card
+		// S11-08: the life lost before this source's cost, for the
+		// life-loss tag after its rider (tagLifeLossManaLocked).
+		lifeLostBefore := g.lifeLostSoFarLocked(p.ID)
 		if tapped {
 			g.EmitEvent(Event{Kind: EventTapCard, Actor: p.ID, CardID: cardID})
 		}
@@ -3934,6 +3937,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// #6210: "mana of a color of your choice instead" makes the
 		// colour this cast still needs (mana_color_of_choice.go).
 		asked, booked = g.steerChosenColorLocked(p.ID, cardID, asked, booked, tapped, pending)
+		poolMark := markManaPool(p)
 		if len(asked) > 0 {
 			// #1222: through the one production body, which opens the
 			// CR 106.12b window on the amount. The plan already priced
@@ -4018,6 +4022,8 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				})
 			}
 		}
+		// S11-08: mana from an ability that cost its controller life.
+		g.tagLifeLossManaLocked(p, lifeLostBefore, poolMark, "")
 		// #5644: the ability has resolved, rider and all; the triggered
 		// mana abilities below resolve after it and announce their own.
 		g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, len(addedColors))
@@ -4667,6 +4673,11 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// of Base) carries it to costAsPaidByLocked, which folds it for the
 	// announced X. String() ignores it: the price shown stays printed.
 	cost.SpendOnly = SpellSpendOnlyFor(CatalogKey(card)).ResolveFor(card)
+	// S11-08: the claimed permission's own "only mana produced by …"
+	// (Yawgmoth's Day Planner), stamped beside it for the same reason.
+	if grant != nil {
+		cost.SourceOnly = grant.SpendOnlySources
+	}
 	return cost, chosen, nil
 }
 
@@ -9333,6 +9344,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// the battlefield has layers (CR 613 runs on permanents), so a
 	// Simian Spirit Guide in hand is the creature card it prints.
 	srcKinds := manaSourceKindsOf(*card)
+	// S11-08: the life lost this turn before the cost runs, so the mana
+	// is tagged as an ability's that caused its controller to lose life
+	// exactly when it did (tagLifeLossManaLocked, below the rider).
+	lifeLostBefore := g.lifeLostSoFarLocked(playerID)
 	// #1864: read before the cost runs, for the reason srcKinds is.
 	var acrossController uuid.UUID
 	if srcZone == ZoneBattlefield && card.Controller != playerID {
@@ -9753,6 +9768,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// its colour is not known yet, and ResolveManaChoice fires for it.
 	var addedColors []string
 	forChosen := false
+	// S11-08: the pool before this activation's own production, and the
+	// run its colour picks carry, for the life-loss tag below the rider.
+	poolMark := markManaPool(p)
+	var pickRun string
 	if chosen != playerID {
 		if fixed, ok := fixedManaSlots(slots); ok {
 			// #5458 (S82): "That player adds {G}{G}{G}" (Valleymaker),
@@ -9939,6 +9958,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			// last colour is named; that answer announces it.
 			ManaAbilityRun: uuid.NewString(),
 		}
+		pickRun = choice.ManaAbilityRun
 		// The "becomes that color" rider waits for the colour too.
 		choice.ManaRecolorsSource = ab.SourceBecomesProducedColor
 		if first := picks[0]; first.Different > 0 {
@@ -9980,6 +10000,14 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		if err := g.ChangePlayerLifeForEffect(cardID, playerID, paid.XValue); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: playerID, Source: cardID, ErrorMsg: err.Error()})
 		}
+	}
+	// S11-08: the ability has resolved, rider and all (CR 605.3b). If it
+	// cost its controller life, by its cost or its rider, the mana it made
+	// and the picks it left open are mana "produced by abilities that
+	// caused you to lose life" (Yawgmoth's Day Planner). Mana that went to
+	// another player's pool is not tagged: it is not that player's loss.
+	if !forChosen && chosen == playerID {
+		g.tagLifeLossManaLocked(p, lifeLostBefore, poolMark, pickRun)
 	}
 	// #5644: with no colour left to pick the ability has resolved, and
 	// what it produced is known. One that queued a pick announces this

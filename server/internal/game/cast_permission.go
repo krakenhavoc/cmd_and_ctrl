@@ -1250,6 +1250,16 @@ type CastPermission struct {
 	// Additive.
 	AnyColorFromSnow bool `json:"anyColorFromSnow,omitempty"`
 
+	// SpendOnlySources is "Only mana produced by <sources> may be spent to
+	// cast spells this way" (Yawgmoth's Day Planner's abilities that
+	// caused you to lose life, ManaSourceLifeLoss; S82 seam S11-08): a
+	// cast through this permission may be paid only with mana whose source
+	// kinds include one of these. The pricer stamps it on the cost
+	// (ParsedCost.SourceOnly, cost_source_only.go), so the pool, the
+	// auto-tapper, the probe and the preview hold the payment to it.
+	// Additive.
+	SpendOnlySources ManaSourceKinds `json:"spendOnlySources,omitempty"`
+
 	// --- the window ------------------------------------------------
 
 	// Duration is when the permission ENDS (CR 611.2), in the one

@@ -144,6 +144,18 @@ type ParsedCost struct {
 	// spend_only.go), which folds the restricted part into coloured
 	// requirements the solvers already understand.
 	SpendOnly *ManaSpendOnly
+
+	// SourceOnly is the source half of a cast permission's own payment
+	// rule (S82 seam S11-08, cost_source_only.go): "Only mana produced by
+	// abilities that caused you to lose life may be spent to cast spells
+	// this way" (Yawgmoth's Day Planner). When set, only mana whose
+	// recorded source kinds (ManaToken.Kinds) include one of these may pay
+	// any part of this cost. Stamped by the cast pricer from the
+	// permission the cast claims (CastPermission.SpendOnlySources), so it
+	// rides the cost into every payment and probe; the pool solver and the
+	// auto-tapper read it beside the spend context's own SourceOnly
+	// (ManaSpendContext.narrowedBy). String() and ManaValue() ignore it.
+	SourceOnly ManaSourceKinds
 }
 
 // ColorRequirement is one colored-mana slot — ONE symbol, whatever

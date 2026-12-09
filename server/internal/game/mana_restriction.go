@@ -551,6 +551,13 @@ type ManaSpendContext struct {
 	// other payment, which means no source restriction.
 	SourceOnly ManaSourceKinds
 
+	// costSourceOnly is the cost's own source restriction
+	// (ParsedCost.SourceOnly, S11-08), copied here by narrowedBy at the
+	// pool solver and the auto-tapper so allowsToken holds a token to both
+	// it and SourceOnly. Unexported: never stored, always re-read from the
+	// cost being paid.
+	costSourceOnly ManaSourceKinds
+
 	// NoMana is the spell's own "You can't spend mana to cast this
 	// spell" (Hogaak, Arisen Necropolis, #6227): when set, NO mana may
 	// pay for it, whatever its colour, source or restrictions, so the
@@ -1032,6 +1039,9 @@ func (ctx ManaSpendContext) allowsToken(tok ManaToken) bool {
 		return false
 	}
 	if ctx.SourceOnly != 0 && !tok.Kinds().HasAny(ctx.SourceOnly) {
+		return false
+	}
+	if ctx.costSourceOnly != 0 && !tok.Kinds().HasAny(ctx.costSourceOnly) {
 		return false
 	}
 	return ctx.allows(tok.Restrictions)

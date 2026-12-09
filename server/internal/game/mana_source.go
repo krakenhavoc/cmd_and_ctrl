@@ -115,6 +115,19 @@ const (
 	// land-type and granted, could make. Colorless is not a colour (CR
 	// 105.1), so a Sol Ring is not one and a Treasure is.
 	ManaSourceRainbow
+
+	// ManaSourceLifeLoss is mana "produced by an ability that caused you to
+	// lose life" (Yawgmoth's Day Planner, S82 seam S11-08): the mana
+	// ability that made it caused its controller to lose life, by a cost
+	// paid in life (CR 119.4: paying life is losing it) or by its own
+	// effect ("This land deals 1 damage to you", and damage causes loss of
+	// life, CR 120.3a). Not a fact about the permanent, so manaSourceKindsOf
+	// never sets it: the activation measures the controller's life lost
+	// while it resolves and tags what it minted (tagLifeLossManaLocked).
+	// Kept out of ManaToken.SourceKinds, as Rainbow is, in its own field
+	// (ManaToken.LifeLoss, PendingChoice.ManaLifeLoss), and read with it
+	// through Kinds. Additive.
+	ManaSourceLifeLoss
 )
 
 // Has reports whether every bit in `want` is set. The zero `want` is
