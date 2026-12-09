@@ -10555,9 +10555,15 @@ func (c *CardView) stampAnyPlayerOffers(g *game.Game, card game.Card, controller
 	piracy := func(seat uuid.UUID) bool {
 		return card.IsLand() && len(c.ManaAbilities) > 0 && g.MayTapForeignLandsLocked(seat)
 	}
+	// S11-13: an artifact is reachable by a seat that may activate
+	// abilities of its opponents' artifacts as though it controlled them
+	// (The Fearsome Flock).
+	asThough := func(seat uuid.UUID) bool {
+		return (len(c.ActivatedAbilities) > 0 || len(c.ManaAbilities) > 0) && g.ReachesOpponentsArtifactForEffect(seat, card)
+	}
 	anyPiracy := false
 	for _, p := range g.Seats {
-		if p != nil && p.ID != controller && piracy(p.ID) {
+		if p != nil && p.ID != controller && (piracy(p.ID) || asThough(p.ID)) {
 			anyPiracy = true
 			break
 		}
@@ -10570,15 +10576,16 @@ func (c *CardView) stampAnyPlayerOffers(g *game.Game, card game.Card, controller
 			continue
 		}
 		seatPiracy := piracy(p.ID)
-		if !anyRow && !anyMana && !seatPiracy {
+		seatAsThough := asThough(p.ID)
+		if !anyRow && !anyMana && !seatPiracy && !seatAsThough {
 			continue
 		}
 		rows := c.ActivatedAbilities
-		if anyRow {
+		if anyRow || seatAsThough {
 			rows = c.anyPlayerActivatedRowsFor(g, card, p.ID, restricted)
 		}
 		mana := c.ManaAbilities
-		if anyMana || seatPiracy {
+		if anyMana || seatPiracy || seatAsThough {
 			mana = c.anyPlayerManaRowsFor(g, card, p.ID, restricted)
 		}
 		if c.abilityOffers == nil {
@@ -10597,15 +10604,25 @@ func (c *CardView) stampAnyPlayerOffers(g *game.Game, card game.Card, controller
 // (public) rows.
 func (c *CardView) anyPlayerActivatedRowsFor(g *game.Game, card game.Card, seat uuid.UUID, restricted bool) []ActivatedAbilityView {
 	mine := viewOfActivatedAbilities(g, card, seat, game.ZoneBattlefield, restricted)
+	// S11-13: under The Fearsome Flock's permission every plain row of an
+	// opponent's artifact is the seat's too, as though it controlled the
+	// artifact (CR 609.4). The seat's copy marks it AnyPlayer, which to the
+	// client means "the viewer may activate this row", as Piracy's mana
+	// rows do.
+	asThough := g.ReachesOpponentsArtifactForEffect(seat, card)
+	seatsOwn := func(a ActivatedAbilityView) bool { return a.reachesAcross() || asThough }
 	byIndex := make(map[int]ActivatedAbilityView, len(mine))
 	for _, a := range mine {
-		if a.reachesAcross() {
+		if seatsOwn(a) {
+			if !a.reachesAcross() {
+				a.AnyPlayer = true
+			}
 			byIndex[a.Index] = a
 		}
 	}
 	rows := make([]ActivatedAbilityView, len(c.ActivatedAbilities))
 	for i, a := range c.ActivatedAbilities {
-		if own, ok := byIndex[a.Index]; ok && a.reachesAcross() {
+		if own, ok := byIndex[a.Index]; ok && seatsOwn(a) {
 			// The grantor's name rides the exported row only
 			// (stampGrantedAbilities); keep it on this copy too.
 			own.GrantedBy = a.GrantedBy
@@ -10639,11 +10656,16 @@ func (c *CardView) anyPlayerManaRowsFor(g *game.Game, card game.Card, seat uuid.
 	// AnyPlayer, which to the client means "the viewer may activate this
 	// row", and shows the "only to cast spells" tag its mana will carry.
 	piracy := card.IsLand() && g.MayTapForeignLandsLocked(seat)
-	seatsOwn := func(m ManaAbilityView) bool { return m.AnyPlayer || (piracy && m.TapCost) }
+	// S11-13: every mana row of an opponent's artifact under The Fearsome
+	// Flock's permission, with no restriction on its mana.
+	asThough := g.ReachesOpponentsArtifactForEffect(seat, card)
+	seatsOwn := func(m ManaAbilityView) bool { return m.AnyPlayer || asThough || (piracy && m.TapCost) }
 	byIndex := make(map[int]ManaAbilityView, len(mine))
 	for _, m := range mine {
 		if seatsOwn(m) {
-			if !m.AnyPlayer {
+			if !m.AnyPlayer && asThough {
+				m.AnyPlayer = true
+			} else if !m.AnyPlayer {
 				m.AnyPlayer = true
 				m.Restrictions = append(append([]string(nil), m.Restrictions...), game.ManaRestrictCast)
 			}

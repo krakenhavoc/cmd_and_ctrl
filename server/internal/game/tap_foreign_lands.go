@@ -68,7 +68,11 @@ func (g *Game) tapsForeignLand(player uuid.UUID, source Card, zone ZoneKind, ab 
 // The one gate ActivateManaAbility, the enumerator and the view share.
 // Caller must hold g.mu.
 func (g *Game) MayActivateManaLocked(player uuid.UUID, source Card, zone ZoneKind, ab ManaAbilityShape) bool {
-	return MayActivateMana(player, source, zone, ab) || g.tapsForeignLand(player, source, zone, ab)
+	return MayActivateMana(player, source, zone, ab) || g.tapsForeignLand(player, source, zone, ab) ||
+		// S11-13: an opponent's artifact, as though `player` controlled
+		// it (opponents_artifact_activation.go).
+		(g.reachesOpponentsArtifactLocked(player, source, zone) &&
+			MayActivateMana(player, asThoughControlled(source, player), zone, ab))
 }
 
 // MayReachManaAcrossLocked is the fast negative for a battlefield
@@ -77,7 +81,8 @@ func (g *Game) MayActivateManaLocked(player uuid.UUID, source Card, zone ZoneKin
 // permission). The row actually named is still held to
 // MayActivateManaLocked. Caller must hold g.mu.
 func (g *Game) MayReachManaAcrossLocked(player uuid.UUID, source Card) bool {
-	return HasAnyPlayerManaAbility(source) || (source.IsLand() && g.MayTapForeignLandsLocked(player))
+	return HasAnyPlayerManaAbility(source) || (source.IsLand() && g.MayTapForeignLandsLocked(player)) ||
+		g.reachesOpponentsArtifactLocked(player, source, ZoneBattlefield)
 }
 
 // foreignLandRestrictionLocked is the "Spend this mana only to cast

@@ -201,9 +201,12 @@ func (g *Game) abilitySourceCardLocked(item *StackItem) Card {
 //     through the CR 603.3b APNAP queue, so the flag has nothing to
 //     say about it.
 //   - HoldPriority, CastFromZone, AltCost, Foretold, FaceDown,
-//     AltCostExiles, SplitSecond. Every one of these is a fact about
-//     a CAST, and none of them is meaningful on an ability item in
-//     the first place.
+//     AltCostExiles. Every one of these is a fact about a CAST, and
+//     none of them is meaningful on an ability item in the first place.
+//
+// SplitSecond IS copied (S11-13): on an ability item it is the
+// ability's own "This can't be responded to" (The Fearsome Flock's split
+// second level up), part of the text a copy has (CR 707.10).
 func (g *Game) createAbilityCopyLocked(item *StackItem, controller uuid.UUID, targets []TargetRef) {
 	if g.StackMeta == nil {
 		g.StackMeta = make(map[uuid.UUID]*StackItem)
@@ -233,6 +236,7 @@ func (g *Game) createAbilityCopyLocked(item *StackItem, controller uuid.UUID, ta
 		XValue:    item.XValue,
 		// CR 707.10: a copy of a cycling ability is one too (#6169).
 		Cycling:      item.Cycling,
+		SplitSecond:  item.SplitSecond,
 		Distribution: cloneDistributionLocked(item.Distribution),
 		Paid:         copiedPaidCost(item.Paid),
 		// #2055, CR 707.10: the opponents named are a choice made as
@@ -255,6 +259,9 @@ func (g *Game) createAbilityCopyLocked(item *StackItem, controller uuid.UUID, ta
 		Seq:        g.nextStackSeqLocked(),
 	}
 	g.StackMeta[copyID] = meta
+	if meta.SplitSecond {
+		g.SplitSecondActive = true
+	}
 
 	// CR 707.10a, said by omission: no EventActivateAbility and no
 	// EventTrigger. The copy was created, not activated and not
