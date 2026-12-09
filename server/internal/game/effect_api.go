@@ -1425,6 +1425,13 @@ func (g *Game) UntapTargetForEffect(cardID uuid.UUID) error {
 	return g.setTapStateLocked(cardID, false)
 }
 
+// UntapTargetForEffectBy is UntapTargetForEffect naming the player who
+// untaps it (EventUntapCard's TappedBy, S11-05). A zero by is
+// UntapTargetForEffect, which names the resolving effect's controller.
+func (g *Game) UntapTargetForEffectBy(cardID, by uuid.UUID) error {
+	return g.setTapStateByLocked(cardID, false, by)
+}
+
 // setTapStateLocked is the internal helper behind TapCard and the
 // TapTarget / UntapTarget effect primitives. Caller must hold g.mu.
 //
@@ -1453,7 +1460,7 @@ func (g *Game) setTapStateByLocked(cardID uuid.UUID, tapped bool, by uuid.UUID) 
 			continue
 		}
 		if !tapped {
-			g.untapPermanentLocked(c)
+			g.untapPermanentByLocked(c, by)
 			return nil
 		}
 		if c.Tapped {

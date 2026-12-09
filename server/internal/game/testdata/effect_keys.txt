@@ -2040,6 +2040,7 @@ choose choose-cards/s82-gap-b142-riths-grove-return
 choose choose-cards/s82-gap-b143-trevas-ruins-return
 choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
+choose choose-cards/s82-gap11-k005-ham-sandwich-remove-counter
 choose choose-cards/s82-gap11-k005-the-no-mana-bard-put
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
 choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
@@ -3811,6 +3812,7 @@ option option-pick/s82-bns-b45-alchemists-gift-keyword
 option option-pick/s82-bro-b11-argivian-avenger-keyword
 option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
+option option-pick/s82-gap11-k005-ham-sandwich-counter-kind
 option option-pick/s82-gap11-k005-the-no-mana-bard-attacks
 option option-pick/s82-gap8-by-gnome-means-kind
 option option-pick/s82-gap8-everythingamajig-becomes
