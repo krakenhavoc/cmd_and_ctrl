@@ -427,6 +427,14 @@ type TriggeredAbility struct {
 	// nothing in the harvest path branches on it.
 	Keyword string
 
+	// BackupShares is what a backup ability (Keyword "backup", CR
+	// 702.165a) shares with another creature it targets: "it also gains
+	// the [non-backup abilities printed below this one] until end of
+	// turn", as data, so a watcher can read it off the row (Huge Truck's
+	// "gains all of the backup abilities shared this way", S82 seam S11-01,
+	// backup_shares.go). Nil on every other row.
+	BackupShares *BackupShare
+
 	// Zones is WHERE this ability watches from (CR 113.6, #925). Nil
 	// — the answer for all but a handful of cards — means the
 	// battlefield, which is where abilities live. {ZoneGraveyard} is
