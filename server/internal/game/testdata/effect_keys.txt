@@ -2040,6 +2040,7 @@ choose choose-cards/s82-gap-b142-riths-grove-return
 choose choose-cards/s82-gap-b143-trevas-ruins-return
 choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
+choose choose-cards/s82-gap11-k005-the-no-mana-bard-put
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
 choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
@@ -3504,6 +3505,7 @@ option dice/modify-more
 option dice/order-replacements
 option dice/pokey-flip
 option dice/reroll-stored
+option engine/token-life-loss-opponent
 option meld/order
 option mutate/over-under
 option option-pick/abstract-performance-opponent
@@ -3808,6 +3810,7 @@ option option-pick/s82-bns-b45-alchemists-gift-keyword
 option option-pick/s82-bro-b11-argivian-avenger-keyword
 option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
+option option-pick/s82-gap11-k005-the-no-mana-bard-attacks
 option option-pick/s82-gap8-by-gnome-means-kind
 option option-pick/s82-gap8-everythingamajig-becomes
 option option-pick/s82-gap8-everythingamajig-kind
@@ -4416,6 +4419,7 @@ payunless pay-unless/rose-room-treasurer-damage
 payunless pay-unless/rush-of-inspiration-discard
 payunless pay-unless/ruthless-sniper-counter
 payunless pay-unless/s82-gap-b154-isu-counter
+payunless pay-unless/s82-gap11-k005-the-no-mana-bard
 payunless pay-unless/s82-gap5-d081-circle-of-affliction-drain
 payunless pay-unless/s82-gap5-d084-shrouded-lore-repeat
 payunless pay-unless/s82-gap7-f139-karlach-punisher
@@ -5978,6 +5982,7 @@ tail engine/spell-copy-token-alt-cost
 tail engine/spell-copy-token-control
 tail engine/surveil-routed
 tail engine/suspend-exiled
+tail engine/token-life-loss-lost
 tail engine/value-chosen-nothing
 tail enlightened-confidant/return-top-card
 tail ensign-pavel-chekov/after-exile
@@ -6700,6 +6705,7 @@ tail s82-gap-b141/spinal-embrace-life
 tail s82-gap-b142/orims-thunder-damage
 tail s82-gap-b144/monkey-cage-tokens
 tail s82-gap-b21/anax-kynaios-land-then-draw
+tail s82-gap11-k005-the-no-mana-bard/entered
 tail s82-gap7-f109/inquisitor-captain-shuffle-other
 tail s82-gap7-f109/inquisitor-captain-sought
 tail s82-gap7-f110/phyrexian-harvester-sought
