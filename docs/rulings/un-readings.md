@@ -125,3 +125,7 @@ plan, owner answer Q30 (a)). The text of each is the planner's, from
 ### The Fearsome Flock
 
 "It becomes a Treasure": its artifact subtypes become Treasure (CR 205.1a: a set subtype replaces the existing ones of that set) and it gains "{T}, Sacrifice this artifact: Add one mana of any color" (the Treasure ability of CR 111.10a); it stays a noncreature artifact and keeps its other abilities.
+
+### The Kinnan Hirer
+
+"Activate the 5GU ability of each creature named Kinnan": each activation is a real activation and its {5}{G}{U} is paid again (CR 602.2: to activate an ability is to put it on the stack and pay its costs); one you can't pay is not activated.

@@ -161,3 +161,46 @@ func TestS1113SplitSecondOnAnActivatedAbility(t *testing.T) {
 		t.Error("split second outlived the ability")
 	}
 }
+
+// ActivateAbilityCostingForEffect (The Kinnan Hirer, Q30): each matching row
+// is a real activation paid again; one that can't be paid is not made and
+// costs nothing.
+func TestS1113ActivateAbilityCostingForEffect(t *testing.T) {
+	withCatalogDefs(t, map[string]*CardDef{
+		"s1113-drawer": {Activated: []ActivatedAbilityShape{{
+			Label:  "{1}: You draw a card.",
+			Cost:   AbilityCost{Mana: "{1}"},
+			Effect: func(*Game, *StackItem) error { return nil },
+		}}},
+	})
+	g := newActiveGame(t)
+	advanceTo(t, g, StepPrecombatMain)
+	me := g.Seats[0]
+	var mine uuid.UUID
+	g.WithWriteLock(func() { mine = pushBattlefieldForTest(g, me.ID, "Drawer", "Artifact", "s1113-drawer") })
+	g.WithWriteLock(func() {
+		if n := g.ActivateAbilityCostingForEffect(me.ID, mine, "{1}"); n != 0 {
+			t.Errorf("activated %d with no mana, want 0", n)
+		}
+		if len(g.StackMeta) != 0 {
+			t.Error("an unpaid activation reached the stack")
+		}
+	})
+	fillPool(g, me, 1)
+	g.WithWriteLock(func() {
+		if n := g.ActivateAbilityCostingForEffect(me.ID, mine, "{1}"); n != 1 {
+			t.Errorf("activated %d, want 1", n)
+		}
+		if n := g.ActivateAbilityCostingForEffect(me.ID, mine, "{2}"); n != 0 {
+			t.Errorf("a row of another cost was activated %d times", n)
+		}
+	})
+	if me.ManaPool.Total() != 0 || len(g.StackMeta) != 1 {
+		t.Errorf("pool %d, stack %d; want the {1} spent and one item", me.ManaPool.Total(), len(g.StackMeta))
+	}
+	for _, it := range g.StackMeta {
+		if it.Controller != me.ID || it.SourceCardID != mine {
+			t.Errorf("stack item %+v, want the activator's activation of the rock", it)
+		}
+	}
+}
