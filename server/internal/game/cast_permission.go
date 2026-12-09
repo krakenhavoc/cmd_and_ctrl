@@ -3081,6 +3081,14 @@ func (g *Game) permissionReachesPileLocked(holder uuid.UUID, perm *CastPermissio
 		owner := g.playerByIDLocked(perm.PileOwnerFor(holder))
 		return owner != nil && owner.Hand != nil && owner.Hand.Contains(card.InstanceID)
 	}
+	// S11-09: a standing right over the outside container (Wish, The
+	// Holodeck) is over the holder's OWN cards outside the game (CR
+	// 400.11a puts each card there with its owner); another player's
+	// sideboard is reached only by a stored permission naming a card in it
+	// (Command the Chaff, cast_outside_foreign.go).
+	if zone == ZoneOutside {
+		return card.Owner == holder
+	}
 	if zone != ZoneGraveyard && zone != ZoneLibrary {
 		return true
 	}
