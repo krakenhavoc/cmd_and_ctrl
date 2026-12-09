@@ -1452,6 +1452,7 @@ choose choose-cards/juxtapose-pick
 choose choose-cards/kaalia-of-the-vast-put
 choose choose-cards/kaalia-zenith-seeker-take
 choose choose-cards/kaito-dancing-shadow-return
+choose choose-cards/kallist-rhoka-exchange
 choose choose-cards/kamiz-obscura-oculus-discarded
 choose choose-cards/kamiz-obscura-oculus-double-strike
 choose choose-cards/kari-zevs-expertise-cast
