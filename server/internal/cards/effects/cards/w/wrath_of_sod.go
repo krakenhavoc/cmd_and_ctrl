@@ -17,13 +17,15 @@ import (
 // "{T}: Add one mana of this card's color", for as long as the counter
 // stays. "This card's color" is the owner's Q27 reading: a permanent of
 // several colours adds one mana of any one of them, a colourless one adds
-// {C} (docs/rulings/un-readings.md, Q27).
+// {C} (docs/rulings/un-readings.md, Q27). It is filed Full with the reading
+// as its one caveat (CaveatIsReading, S82 GAP11 k021).
 func init() {
 	effects.RegisterManabondCounter()
 	effects.Register(effects.Spec{
-		OracleID:     "69909846-94f9-4b2c-918f-274ba2aa4279",
-		Name:         "Wrath of Sod",
-		Completeness: effects.CompletenessCaveats,
+		OracleID:        "69909846-94f9-4b2c-918f-274ba2aa4279",
+		Name:            "Wrath of Sod",
+		Completeness:    effects.CompletenessFull,
+		CaveatIsReading: true,
 		Caveats: []string{
 			"Following the owner's reading, a creature turned into a land this way adds one mana of any one of its colors, or {C} if it is colorless.",
 		},

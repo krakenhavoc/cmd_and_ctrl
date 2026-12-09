@@ -115,3 +115,14 @@ The chosen triggered ability goes on the stack under your control as though its 
 ### The Zonian Brawler
 
 A "fighting or biting creature" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.
+
+## Q26
+
+The owner answered GAP9's Q26 (a) on 2026-12-07 for #6479 (raised by the S9-24
+worker). The text is the owner answer's, from `s82/GAP9PLAN.md` on
+`work/s82-cards`. Recorded here by GAP11 batch k021, which files the card Full
+with this reading as its one caveat.
+
+### Topdeck the Halls
+
+"Decorated" (premiums, promos, alternate frames or art) is read from the printing's Scryfall data. Premium = the deck entry's foil mark (S8-39); promo = Scryfall's promo flag; alternate frame = a printing whose `frame_effects` include showcase, extendedart or inverted, or whose `border_color` is borderless, or `full_art` is true, or whose `frame` is older than its set's usual frame; alternate art = a printing whose `illustration_id` differs from the card's first printing's.
