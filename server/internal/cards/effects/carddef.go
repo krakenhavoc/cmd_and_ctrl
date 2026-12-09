@@ -319,6 +319,8 @@ func BuildDef(spec Spec) *game.CardDef {
 		ExtraVote:                                  spec.ExtraVote,
 		OpponentsFaceVillainousChoicesAgain:        spec.OpponentsFaceVillainousChoicesAgain,
 		ChoosesGuessOutcome:                        spec.ChoosesGuessOutcome,
+		CastsTogetherWith:                          spec.CastsTogetherWith,
+		CastsTogetherTypeLine:                      spec.CastsTogetherTypeLine,
 		ControlsOpponentsSearches:                  spec.ControlsOpponentsSearches,
 		OpponentsSearchTopN:                        spec.OpponentsSearchTopN,
 		OpponentsCantSearchLibraries:               spec.OpponentsCantSearchLibraries,

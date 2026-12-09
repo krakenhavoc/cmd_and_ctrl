@@ -115,3 +115,16 @@ The chosen triggered ability goes on the stack under your control as though its 
 ### The Zonian Brawler
 
 A "fighting or biting creature" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.
+
+## Q30
+
+The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
+plan, owner answer Q30 (a)). The text of each is the planner's, from
+`s82/GAP11PLAN.md` on `work/s82-cards`. Each card built under one names its
+reading in a one-sentence caveat, flagged `CaveatIsReading`.
+
+### B.F.M. (Big Furry Monster), both halves
+
+B.F.M. is one permanent made of two cards: you cast the left half and the right half together as one spell (both in hand, paying both costs), it enters as one 99/99 object represented by both cards, and when it leaves both cards go to the same zone. "If one B.F.M. card leaves the battlefield, sacrifice the other" then never has a lone half to sacrifice.
+
+In C2 the spell is cast from the right half, the one with the mana cost ({B} fifteen times; the left half has none); the left half joins it from the same hand as it is cast. A lone half can never enter the battlefield.

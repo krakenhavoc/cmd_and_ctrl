@@ -88,6 +88,8 @@ var abilityRowFieldsNotRows = map[string]string{
 	"FlashIf":                    "the spell's own conditional cast timing, read by the cast gate (#5207)",
 	"CastTimeValues":             "a number the spell fixes as it is cast, read by its own resolution (#3781)",
 	"ChoosesCreatureTypeAsCast":  "a creature type the spell names as it is cast, read by its own target clauses (#6245)",
+	"CastsTogetherWith":          "the card a half is cast together with (B.F.M., S11-15), read by the cast and the entry gate; the combined object shows both cards",
+	"CastsTogetherTypeLine":      "the type line two halves print together (B.F.M., S11-15), the combined object's own type line",
 	"SpellDamageCantBePrevented": "a property of the spell's damage",
 	"Emblem":                     "an emblem's presentation",
 	"TokenText":                  "a token's printed text, already token_text",

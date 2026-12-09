@@ -1701,6 +1701,17 @@ type Spec struct {
 	// permanent that lost its abilities changes nothing.
 	ChoosesGuessOutcome bool
 
+	// CastsTogetherWith is the oracle ID of the card this one is cast
+	// together with as one spell, and CastsTogetherTypeLine the type
+	// line the two print together: B.F.M. (Big Furry Monster), one
+	// creature printed across two cards (S82 S11-15, owner answer Q30
+	// (a), game/two_card_spell.go). The half with the mana cost is cast,
+	// the other is combined into the spell from the hand, and a half
+	// never enters the battlefield alone. Pair it with
+	// CastsTogetherCondition as the cast condition.
+	CastsTogetherWith     string
+	CastsTogetherTypeLine string
+
 	// ControlsOpponentsSearches declares Opposition Agent's two printed
 	// statics (CR 723.2, #3998, ADR 0166's 2026-10-16 amendment): "You
 	// control your opponents while they're searching their libraries"
