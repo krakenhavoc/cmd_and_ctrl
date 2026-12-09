@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "76aea8c6-3bab-45e9-afb4-65e5597bb2fa",
 		Name:         "Surge of Thoughtweft",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Surge of Thoughtweft — +1/+1"},

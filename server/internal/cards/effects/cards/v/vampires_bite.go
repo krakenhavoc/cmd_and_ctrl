@@ -22,7 +22,7 @@ func init() {
 		Name:          "Vampire's Bite",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{B}")},
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:       effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

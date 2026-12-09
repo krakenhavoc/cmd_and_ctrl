@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5249dd0d-3bda-452e-ac6e-774c0ebc2e41",
 		Name:         "Haste Magic",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "haste")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

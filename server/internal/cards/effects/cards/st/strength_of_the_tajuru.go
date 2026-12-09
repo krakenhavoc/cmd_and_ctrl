@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "132401fb-6754-4190-9c85-1e57e7f63ed6",
 		Name:          "Strength of the Tajuru",
+		Purpose:       game.Purpose{Answers: game.AnswerPump},
 		Completeness:  effects.CompletenessFull,
 		XMatters:      true,
 		OptionalCosts: []game.AdditionalCost{effects.Multikicker("{1}", 20)},

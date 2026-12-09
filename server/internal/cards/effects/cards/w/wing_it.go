@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "7b0b05a0-0be4-498f-be54-8d68b818f90a",
 		Name:         "Wing It",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), Scry: 1},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), Scry: 1, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -21,7 +21,7 @@ func init() {
 		Name:         "Hope and Glory",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "5b83fede-851c-4e9d-98ba-d88f6caffc1b",
 		Name:         "Sudden Spinnerets",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(effects.IkoBoostTheTargetUntilEOT(1, 3, "Sudden Spinnerets — +1/+3"), effects.IkoCounterOnTheTarget(game.CounterReach), effects.IkoUntapTheTarget()),
 	})

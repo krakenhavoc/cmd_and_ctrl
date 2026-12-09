@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cc3abacc-6643-49c5-8df8-5b56ab20fba5",
 		Name:         "Headlong Rush",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GrantKeywordUntilEOT{

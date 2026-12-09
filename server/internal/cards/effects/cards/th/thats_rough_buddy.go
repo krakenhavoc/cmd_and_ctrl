@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "fc3ee37a-f676-44af-80d0-774ff271ce11",
 		Name:         "That's Rough Buddy",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

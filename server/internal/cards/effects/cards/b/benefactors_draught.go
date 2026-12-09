@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "85113e73-26f7-4938-b7a7-607e704af0ca",
 		Name:         "Benefactor's Draught",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			all := ctx.Game.BattlefieldCardsForEffect()

@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bd9f4f20-cdef-4a20-b4cb-4f25c137a786",
 		Name:         "Dreadful as the Storm",
-		Purpose:      game.Purpose{RingTempts: 1},
+		Purpose:      game.Purpose{RingTempts: 1, Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8788f555-8c18-4842-9716-385afae2b9a4",
 		Name:         "Blinkmoth Infusion",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for artifacts", effects.Artifact()),

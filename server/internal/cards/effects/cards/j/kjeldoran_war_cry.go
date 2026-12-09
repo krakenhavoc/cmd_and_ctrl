@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e45a1626-d659-4eda-bc6b-bd8119ce7386",
 		Name:         "Kjeldoran War Cry",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := 1

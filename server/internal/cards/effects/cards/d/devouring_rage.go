@@ -28,7 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "19a8c2d3-b06e-4a76-bb28-8928ce84186c",
 		Name:           "Devouring Rage",
-		Purpose:        effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), game.AnswerPump|game.AnswerSacOutlet),
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeAnyNumberCost("any number of Spirits", effects.HasSubtype("Spirit")),
 		Targets:        effects.TargetCreature("target creature"),

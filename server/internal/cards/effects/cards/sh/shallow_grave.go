@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9843d8a6-bcbf-40c2-8c41-316e97db9c62",
 		Name:         "Shallow Grave",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    shallowGraveReturn,
 	})

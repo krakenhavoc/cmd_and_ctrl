@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5b4b08a5-3af8-4c33-ab5e-7bee7f79e77a",
 		Name:         "Nocturnal Raid",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.OfColor(ctx.TextColor("B"))), Power: 2, Label: "Nocturnal Raid — +2/+0"}.Apply(ctx)

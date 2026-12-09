@@ -15,6 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8d3c4e50-6709-42f9-97e7-3165ee501684",
 		Name:         "Psychic Puppetry",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{U}"),
 		Targets:      effects.TargetPermanent("target permanent"),

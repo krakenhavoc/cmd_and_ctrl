@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2fc1d037-d371-4936-bc82-0b72897fa77f",
 		Name:         "Graphic Violence",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseArtistThen(ctx, "Graphic Violence — choose an artist", ctx.ItemTail(graphicViolenceArtistChosen))

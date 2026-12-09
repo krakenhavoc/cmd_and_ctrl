@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "1f08072d-7dec-4f0d-b465-dda62eb17630",
 		Name:               "Warrior's Stand",
+		Purpose:            game.Purpose{Answers: game.AnswerPump},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

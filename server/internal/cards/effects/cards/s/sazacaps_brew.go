@@ -29,7 +29,7 @@ func init() {
 		OracleID:       "ac7d1986-8388-4e4c-973e-d90382b12acf",
 		Name:           "Sazacap's Brew",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}),
+		Purpose:        effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}), game.AnswerPump),
 		AdditionalCost: effects.DiscardCost(1),
 		Targets:        effects.TargetPlayer("target player"),
 		Gift: effects.GiftATappedFish().Instead(effects.Clauses(

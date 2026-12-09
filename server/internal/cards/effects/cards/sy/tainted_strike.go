@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "95a53dd7-76dc-46f1-8833-fafd02ba49c4",
 		Name:         "Tainted Strike",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "infect")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "infect")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

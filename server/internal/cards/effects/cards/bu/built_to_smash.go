@@ -23,7 +23,7 @@ func init() {
 		Name:         "Built to Smash",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

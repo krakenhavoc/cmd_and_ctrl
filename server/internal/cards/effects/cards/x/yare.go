@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f0f24c6d-80fb-4e99-a74d-6ed9d349ed3d",
 		Name:         "Yare",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature defending player controls", effects.ControlledByDefendingPlayer()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

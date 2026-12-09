@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "32eb5d30-f4e7-48ef-b5f6-051ddddd4175",
 		Name:         "Barge In",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

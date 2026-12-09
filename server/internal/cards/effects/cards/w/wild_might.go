@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3f8fa982-73ee-410a-8873-0afc8a6f11fc",
 		Name:         "Wild Might",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

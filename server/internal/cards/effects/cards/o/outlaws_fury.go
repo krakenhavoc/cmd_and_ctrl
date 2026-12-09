@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5b5ef88c-f863-4f55-91fc-a63f7f3c1b3f",
 		Name:         "Outlaws' Fury",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.BoostUntilEOT{

@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6344c96a-efa5-4125-8219-d333228391cf",
 		Name:         "Blazing Crescendo",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

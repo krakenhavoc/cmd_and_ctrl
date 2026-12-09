@@ -21,7 +21,7 @@ func init() {
 		OracleID:      "96c65faf-859c-4436-a551-5538409a9792",
 		Name:          "Explosive Growth",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{5}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

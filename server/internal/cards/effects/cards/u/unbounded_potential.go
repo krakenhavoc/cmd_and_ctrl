@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "d9ae08cf-eef0-407a-ad2c-08b4c89f99f0",
 		Name:          "Unbounded Potential",
+		Purpose:       game.Purpose{Answers: game.AnswerPump},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{3}{W}")},
 		Modes: effects.Entwining(effects.ChooseOne(

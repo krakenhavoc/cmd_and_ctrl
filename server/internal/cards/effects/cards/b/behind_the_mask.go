@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "85ac3efc-5e19-4661-b52f-116f57e39581",
 		Name:          "Behind the Mask",
+		Purpose:       game.Purpose{Answers: game.AnswerPump},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalCollectEvidence(6)},
 		Targets:       effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),

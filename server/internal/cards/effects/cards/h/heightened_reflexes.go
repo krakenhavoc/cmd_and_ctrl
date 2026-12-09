@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "513fd896-ab78-44fb-b136-f7c93288dc63",
 		Name:         "Heightened Reflexes",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(effects.IkoBoostTheTargetUntilEOT(1, 0, "Heightened Reflexes — +1/+0"), effects.IkoCounterOnTheTarget(game.CounterFirstStrike)),
 	})

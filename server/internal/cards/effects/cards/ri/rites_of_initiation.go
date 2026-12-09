@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "77aa591d-efb5-48b5-98aa-5c8912ede11b",
 		Name:         "Rites of Initiation",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			hand := len(effects.AllHandCardIDs(ctx.Game, ctx.Controller()))

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a905dafa-1818-471a-a485-d84be447263b",
 		Name:         "Rhystic Shield",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Toughness: 1, Label: "Rhystic Shield — +0/+1"}).Apply(ctx); err != nil {

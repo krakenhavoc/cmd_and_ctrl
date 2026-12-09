@@ -1,6 +1,8 @@
 package cardssy
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
@@ -20,7 +22,7 @@ func init() {
 		OracleID:     "2c5e30c3-0b9f-4d3e-af44-be7fcd34df25",
 		Name:         "Take Heart",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

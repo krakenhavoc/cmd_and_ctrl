@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "862511a3-672f-44fe-8121-a9afe1d1404f",
 		Name:          "Heroic Charge",
+		Purpose:       game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

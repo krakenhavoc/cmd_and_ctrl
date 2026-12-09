@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bbb4f08f-3016-40c2-ae7c-afc720eeb27a",
 		Name:         "Waxing Moon",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to one target Werewolf you control", effects.YouControl(), effects.OfSubtype("Werewolf")).WithCount(0, 1),
 		OnResolve: effects.ResolveSteps(

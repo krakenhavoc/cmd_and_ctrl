@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bd101a9b-4c1e-44c8-b9ef-cd79c4d28f36",
 		Name:         "Tawnos's Tinkering",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact, creature, or land you control", effects.And(effects.YouControl(), effects.Or(effects.Artifact(), effects.Creature(), effects.Land()))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

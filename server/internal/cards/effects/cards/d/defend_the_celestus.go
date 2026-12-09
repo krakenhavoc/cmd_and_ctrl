@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c079a636-cfd4-49cd-bcd4-54375b3fa355",
 		Name:         "Defend the Celestus",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("one, two, or three target creatures you control", effects.YouControl()).
 			WithCount(1, 3).Dividing(effects.Divide(3)),

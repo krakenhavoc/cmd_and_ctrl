@@ -26,7 +26,7 @@ func init() {
 		Name:         "Might of the Meek",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample"))},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample")), Answers: game.AnswerPump | game.AnswerCombatGrant},
 		OnResolve:    effects.ResolveSteps(effects.Instruction(mightOfTheMeekPump), effects.DrawCards{N: 1}),
 	})
 }

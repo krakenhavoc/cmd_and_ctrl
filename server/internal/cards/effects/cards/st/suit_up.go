@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "29bbbbfe-77cb-411f-9c1b-f7e4724685c6",
 		Name:         "Suit Up",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump | game.AnswerAnimate},
 		Targets:      effects.TargetPermanent("target creature or Vehicle", effects.Or(effects.Creature(), effects.Subtype("Vehicle"))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

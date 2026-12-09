@@ -40,7 +40,7 @@ func init() {
 		Name:         "Galuf's Final Act",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)), game.AnswerPump),
 		Grants: []effects.AbilityGrant{{
 			Key:       grantKey,
 			Triggered: []game.TriggeredAbility{dies},

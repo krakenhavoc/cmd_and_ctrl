@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "db951ec2-d751-479d-af1f-885d3cf50027",
 		Name:         "Aphotic Wisps",
-		Purpose:      aphoticWispsPurpose(),
+		Purpose:      effects.WithAnswers(aphoticWispsPurpose(), game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.OldB537WispsResolve("Aphotic Wisps", "B", "black",

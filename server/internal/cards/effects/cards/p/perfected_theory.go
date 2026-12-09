@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d824a319-fa74-42e4-9cbe-dba1576d6bad",
 		Name:         "Perfected Theory",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Target creature has base power and toughness 1/1 until end of turn.",

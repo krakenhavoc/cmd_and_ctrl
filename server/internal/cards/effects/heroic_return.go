@@ -25,6 +25,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "4b7a8c05-15cd-452e-b9fc-83800e81793d",
 		Name:         "Heroic Return",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			CostsLess(2, "This spell costs {2} less to cast if a creature is attacking you.", ACreatureIsAttackingYou()),

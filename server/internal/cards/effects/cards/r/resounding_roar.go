@@ -25,7 +25,7 @@ func init() {
 		Name:         "Resounding Roar",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return oldB508PumpFirstLegalTarget(ctx, 3, "Resounding Roar — +3/+3")
 		},

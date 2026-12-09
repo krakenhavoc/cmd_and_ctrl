@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "9dbc2fc8-ed42-4534-9676-bf0695cd518c",
 		Name:         "You're Not Alone",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 2

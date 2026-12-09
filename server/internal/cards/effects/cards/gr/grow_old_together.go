@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "b02ce2b7-9765-419d-a863-e5ea41576174",
 		Name:         "Grow Old Together",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{Tutors: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			p := ctx.Game.PlayerByIDForEffect(you)

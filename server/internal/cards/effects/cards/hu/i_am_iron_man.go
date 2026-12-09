@@ -28,7 +28,7 @@ func init() {
 		Name:         "I Am Iron Man",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")), game.AnswerPump|game.AnswerCombatGrant|game.AnswerAnimate),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

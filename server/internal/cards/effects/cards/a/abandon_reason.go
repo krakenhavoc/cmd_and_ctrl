@@ -17,7 +17,7 @@ func init() {
 		Name:         "Abandon Reason",
 		Completeness: effects.CompletenessFull,
 		Madness:      "{1}{R}",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.ClauseTargets(0) {

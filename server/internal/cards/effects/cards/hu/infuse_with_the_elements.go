@@ -16,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:            "beea5db2-1771-417f-9a31-028b3d31aa66",
 		Name:                "Infuse with the Elements",
+		Purpose:             game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:        effects.CompletenessFull,
 		ReadsManaSpent:      game.ReadsOwnPayment,
 		WantsDistinctColors: true,

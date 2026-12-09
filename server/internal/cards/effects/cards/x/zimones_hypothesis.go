@@ -32,7 +32,7 @@ func init() {
 		OracleID:     "ae27fa09-ab73-44b4-8e86-44d626ec221d",
 		Name:         "Zimone's Hypothesis",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}}, game.AnswerPump|game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ChoosePermanents{
 				Question: "Zimone's Hypothesis — you may put a +1/+1 counter on a creature",

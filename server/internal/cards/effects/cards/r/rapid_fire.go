@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,7 +27,7 @@ func init() {
 		CastCondition:      effects.OldB871BeforeBlockersAreDeclared,
 		CastConditionLabel: "Cast this spell only before blockers are declared.",
 		Targets:            effects.TargetCreature("target creature"),
-		Purpose:            effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "first strike")),
+		Purpose:            effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "first strike")), game.AnswerCombatGrant),
 		OnResolve:          effects.OldB871RapidFire,
 	})
 }

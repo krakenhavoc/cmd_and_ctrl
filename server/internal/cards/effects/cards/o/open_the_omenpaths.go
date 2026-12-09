@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9ac01998-6e26-4ba5-b66c-614ec831caef",
 		Name:         "Open the Omenpaths",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Add two mana of any one color and two mana of any other color. Spend this mana only to cast creature or enchantment spells."),

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2dbe8aaa-2e34-4552-8da7-cf8ecbbaa7b6",
 		Name:         "Biomass Mutation",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
