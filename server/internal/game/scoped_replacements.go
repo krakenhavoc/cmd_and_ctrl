@@ -225,6 +225,9 @@ func replacementModProblem(m Mod) string {
 		// S82: Johan (attacking_doesnt_tap.go), a rules gate checked here
 		// as False Dawn's spend grant is.
 		return attackingDoesntTapModProblem(m)
+	case ModCantBecomeTapped:
+		// S11-06: Ood Sphere (cant_become_tapped.go), a rules gate.
+		return cantBecomeTappedModProblem(m)
 	case ModManaYouAddIsColor, ModSpendColorAsAnyColor, ModLandManaIsTypeForPlayer:
 		// S82: False Dawn (mana_color_replacement.go); the spend grant is
 		// a rules gate, checked here with its sibling.

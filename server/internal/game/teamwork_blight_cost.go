@@ -136,6 +136,9 @@ func (g *Game) validateTapCreaturesLocked(playerID uuid.UUID, n int, ids, otherT
 		if c.Tapped {
 			return ErrAlreadyTapped
 		}
+		if g.CantBecomeTappedLocked(c) {
+			return ErrCantBecomeTapped
+		}
 	}
 	return nil
 }
@@ -202,7 +205,7 @@ func (g *Game) TeamworkOptionsForEffect(playerID uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != playerID || c.Tapped || !c.IsCreature() {
+		if c.Controller != playerID || !g.tappableLocked(c) || !c.IsCreature() {
 			continue
 		}
 		out = append(out, c.InstanceID)
@@ -310,7 +313,7 @@ func (g *Game) validateTeamworkLocked(playerID uuid.UUID, plan []costPayment, id
 		if !c.IsCreature() {
 			return ErrNotACreature
 		}
-		if c.Tapped {
+		if !g.tappableLocked(c) {
 			return ErrAlreadyTapped
 		}
 		total += c.CurrentPower()

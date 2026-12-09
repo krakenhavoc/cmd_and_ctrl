@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [Commanders III (S10-03, #6479)](#commanders-iii-s10-03-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
+  - [Spells that become other cards (S11-02, #6479)](#spells-that-become-other-cards-s11-02-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Tokens a card can create, and a token's own text (S10-11, #6479)](#tokens-a-card-can-create-and-a-tokens-own-text-s10-11-6479)
   - [Cards underneath a permanent (S10-12, #6479)](#cards-underneath-a-permanent-s10-12-6479)
@@ -256,6 +257,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
   - [Triggers and replacements one-offs (S10-18, #6479)](#triggers-and-replacements-one-offs-s10-18-6479)
   - [Combat one-offs (S10-19, #6479)](#combat-one-offs-s10-19-6479)
+  - [What made a player roll (S82 gap11 k016, #6479)](#what-made-a-player-roll-s82-gap11-k016-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -1335,6 +1337,27 @@ companion container, revealed, and offers the companion special action on
 its own; the view lists them all in `companions`. "If it's the first time
 this ability has resolved this game" is `g.ResolvedThisGameForEffect` and
 `g.NoteResolvedThisGameForEffect`, keyed by the physical card.
+
+### Spells that become other cards (S11-02, #6479)
+
+[ADR 0238](decisions/0238-spells-that-become-other-cards.md),
+[game/spell_becomes.go](../server/internal/game/spell_becomes.go). Three
+shapes, all the S8-25 cast-as object written at a new moment:
+
+- "Target spell becomes a copy of <card>" (Transcantation):
+  `g.SpellBecomesCatalogCardForEffect(spellID, oracleID, newTargets, source, reason)`.
+  The spell takes the card's characteristics, target clause and resolution,
+  drops its modes and X, keeps its targets slot for slot where the new clause
+  has room, and with `newTargets` its controller gets the CR 115.7d prompt.
+- "<this spell> becomes a copy of that creature" (Kallist Rhoka):
+  `g.SpellBecomesCopyForEffect(spellID, values, from)`. A permanent spell
+  enters as the copy (CR 400.7a); any other move ends it. Read both objects'
+  values first (`CopiableValuesOfSpellForEffect`, `CopiableValuesForEffect`)
+  for a simultaneous exchange.
+- "As an additional cost ... pay A, B or C. It becomes a copy respectively of
+  X, Y, Z for the rest of the game in all zones" (Banned Eldraine Card): an
+  `EitherCost` whose branches set `AdditionalCost.BecomesForRestOfGame` to an
+  oracle ID. Register refuses it outside a branch. No move ends that copy.
 
 ### Deck-building choices on a deck row (S9-07, #6479)
 
@@ -19795,3 +19818,19 @@ else is needed for that sentence.
   damage to the player. Banding and Defensive Formation, which take the
   assignment away from its controller, win; nothing is asked when the
   ability changes nothing.
+
+### What made a player roll (S82 gap11 k016, #6479)
+
+- **"Copy the spell, ability, or Attraction visit that caused you to roll
+  that die"** (Goblin Blastronauts, owner answer Q30 (a)) reads
+  `Event.RollCause` off the `EventRollDie` it triggered on and calls
+  `game.CopyRollCauseForEffect` (`game/roll_cause.go`). The dice door
+  stamps the cause as a roll enters it (`DiceRoll.Cause`): the spell or
+  ability resolving when the roll was instructed, the ability whose cost is
+  the roll, or `RollCauseVisit` for the CR 505.5 roll to visit. The cause
+  is remembered as it rolls (a spell in `lastKnownStack`, an ability in
+  `Game.lastKnownAbilities` as its on-disk mirror), so a copy made after it
+  has left the stack comes from last-known information (CR 608.2h). A
+  visit is the visit abilities whose triggering event carries that roll's
+  `Event.RollSeq`, on the stack or remembered as they left it. An ability
+  with no catalog row is never remembered: it cannot be rebuilt from data.

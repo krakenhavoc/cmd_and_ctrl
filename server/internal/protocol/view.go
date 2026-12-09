@@ -619,6 +619,14 @@ type PendingChoiceView struct {
 	WordMax        int      `json:"word_max,omitempty"`
 	WordExclude    []string `json:"word_exclude,omitempty"`
 	WordOptions    []string `json:"word_options,omitempty"`
+	// CoveredCard populates a "choose_word" artist prompt that is a guess
+	// about a revealed card whose artist credit is covered (Squirrel Farm,
+	// S82 gap11 k015, owner answer Q32 (a)): the card as text only, with
+	// no image, no artist and no set, so the guesser sees what was
+	// revealed and not the credit. Public, like the reveal: every viewer
+	// gets it. Absent on every other prompt, and once the card has left
+	// the hand.
+	CoveredCard *CoveredCardView `json:"covered_card,omitempty"`
 
 	// GuessShown is what a guess prompt shows a chooser who chooses the
 	// outcome of their guesses (S82 S11-15, The Fact Checker: "If you
@@ -1254,6 +1262,18 @@ type CouncilBallotView struct {
 	Voter  string `json:"voter"`
 	Option int    `json:"option"`
 	Number int    `json:"number,omitempty"`
+}
+
+// CoveredCardView is PendingChoiceView.CoveredCard: a card shown with its
+// artist credit covered (game.CoveredCard). It has no image, artist or set
+// field by design, so no client can draw the printing it hides.
+type CoveredCardView struct {
+	Name       string `json:"name"`
+	ManaCost   string `json:"mana_cost,omitempty"`
+	TypeLine   string `json:"type_line,omitempty"`
+	OracleText string `json:"oracle_text,omitempty"`
+	// PT is "2/3" for a creature card with numeric printed stats.
+	PT string `json:"pt,omitempty"`
 }
 
 // PickOptionView is one branch of an "option_pick" prompt (#568):
@@ -9555,6 +9575,13 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		}
 	}
 	opts.Cards = filterToController(g, opts.Cards, caster)
+	// S11-06: a permanent that can't become tapped pays no tap cost.
+	if !tc.Untaps {
+		opts.Cards = slices.DeleteFunc(opts.Cards, func(id string) bool {
+			u, err := uuid.Parse(id)
+			return err == nil && g.CantBecomeTappedByIDLocked(u)
+		})
+	}
 	opts.Players = nil
 	opts.Min, opts.Max, opts.CountFromX = 0, 0, false
 	v.Options = opts
@@ -12525,6 +12552,14 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if _, ok := game.WordChoiceAccepts(c, a); ok {
 						v.WordOptions = append(v.WordOptions, a)
 					}
+				}
+			}
+			// S82 gap11 k015: the revealed card whose credit is covered,
+			// as text only.
+			if cc, ok := g.CoveredCardLocked(c); ok {
+				v.CoveredCard = &CoveredCardView{
+					Name: cc.Name, ManaCost: cc.ManaCost, TypeLine: cc.TypeLine,
+					OracleText: cc.OracleText, PT: cc.PT,
 				}
 			}
 			// S11-04: a set prompt suggests the expansion symbols public
@@ -15716,7 +15751,9 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	// #662: every target clause below is chosen BY this object — the
 	// permanent, or since #660 the hand card whose cycling ability
 	// this is — so the protection check has the source it needs.
-	abilitySrc := game.SourceObject(caster, &c)
+	// S11-06: and it is the activation's announcement, so a "can't commit
+	// crimes" bar leaves out what the activation gate would refuse.
+	abilitySrc := game.SourceObject(caster, &c).AsAnnouncement()
 	// #4475: an equip ability's {0} twin (Kíli the Resourceful,
 	// game/equip_cost_alternative.go) is a row of its own after the
 	// permanent's rows, with its own index and ref; everything else is

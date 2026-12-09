@@ -431,7 +431,8 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			continue
 		}
 		if ab.Cost.Tap {
-			if source.Tapped {
+			// S11-06: one that can't become tapped can't pay {T}.
+			if source.Tapped || e.g.CantBecomeTappedLocked(source) {
 				continue
 			}
 			// CR 302.6, through the gate ActivateCatalogAbility
@@ -2524,7 +2525,7 @@ func (e *enumerator) crewPayment(crew int, except uuid.UUID, use game.CostPowerU
 	var pool []candidate
 	for i := range e.g.Battlefield.Cards {
 		c := &e.g.Battlefield.Cards[i]
-		if c.Controller != e.seat || !c.IsCreature() || c.Tapped || c.InstanceID == except {
+		if c.Controller != e.seat || !c.IsCreature() || c.Tapped || e.g.CantBecomeTappedLocked(c) || c.InstanceID == except {
 			continue
 		}
 		// CR 702.122d: a creature that can't crew Vehicles pays no crew
@@ -2771,7 +2772,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 			continue
 		}
 		if ab.TapCost {
-			if source.Tapped {
+			if source.Tapped || g.CantBecomeTappedLocked(source) {
 				continue
 			}
 			// CR 302.6, the gate ActivateManaAbility asks (#3928).

@@ -602,6 +602,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: 'a "the symbol of your choice" prompt (S82 seam S11-04, #6479): the box that searches every Magic set the card database knows',
   }),
+  coveredCard: label({
+    name: "revealed card, artist credit covered",
+    kind: "aria",
+    role: "group",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: 'a "guess the artist" prompt (Squirrel Farm, S82 gap11 k015, #6479): the revealed card shown as text only, with no image and no artist credit',
+  }),
   saddledBadge: dynamicLabel({
     stem: "saddled ",
     match: "prefix",
@@ -906,6 +913,13 @@ export const LABEL_SPECS = {
     role: "button",
     owners: ["lib/combatDock.ts"],
     doc: "ADR 0130 §7: the dock's choice for a creature that may be exerted, attacking and exerting it",
+  }),
+  takeBackAttack: label({
+    name: "Take back attack",
+    kind: "text",
+    role: "menuitem",
+    owners: ["lib/contextMenu.logic.ts"],
+    doc: "S82 S11-07: the card menu's row on a staged attacker the server offers to take back (undeclare_attacker)",
   }),
   declareAttackerAndExert: label({
     name: "Declare attacker and exert",

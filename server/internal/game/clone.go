@@ -564,6 +564,7 @@ func (g *Game) cloneLocked() *Game {
 	// #1255: an undo across a counterspell rewinds the record with the
 	// spell, so a replay that counters it again records it again.
 	out.lastKnownStack = cloneLastKnownStack(g.lastKnownStack)
+	out.lastKnownAbilities = cloneLastKnownAbilities(g.lastKnownAbilities)
 	// #1379: an undo across a removal spell rewinds the record with
 	// the permanent it describes.
 	out.lastKnownPermanents = cloneLastKnownPermanents(g.lastKnownPermanents)
@@ -1589,6 +1590,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	// Copied, not shared: rememberLeavingSpellLocked inserts into the
 	// live map, and an undo snapshot may be restored more than once.
 	g.lastKnownStack = cloneLastKnownStack(src.lastKnownStack)
+	g.lastKnownAbilities = cloneLastKnownAbilities(src.lastKnownAbilities)
 	g.lastKnownPermanents = cloneLastKnownPermanents(src.lastKnownPermanents)
 	// #808: the paused events' once-per-event marks rewind with the
 	// prompts that own them — see cloneLocked.

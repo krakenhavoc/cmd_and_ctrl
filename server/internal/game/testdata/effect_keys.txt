@@ -1454,6 +1454,7 @@ choose choose-cards/juxtapose-pick
 choose choose-cards/kaalia-of-the-vast-put
 choose choose-cards/kaalia-zenith-seeker-take
 choose choose-cards/kaito-dancing-shadow-return
+choose choose-cards/kallist-rhoka-exchange
 choose choose-cards/kamiz-obscura-oculus-discarded
 choose choose-cards/kamiz-obscura-oculus-double-strike
 choose choose-cards/kari-zevs-expertise-cast
@@ -2340,6 +2341,7 @@ choose choose-cards/spirit-of-resilience-copy
 choose choose-cards/split-the-party-return
 choose choose-cards/spm-black-cat-exile
 choose choose-cards/spry-and-mighty-two
+choose choose-cards/squirrel-farm-reveal
 choose choose-cards/srams-expertise-cast
 choose choose-cards/ss-botany-bay-you-exile
 choose choose-cards/starlight-spectacular-pick
@@ -2776,6 +2778,7 @@ condition good-king-mog/you-cast-a-noncreature-spell
 condition granted-storm/cast-from-graveyard
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
+condition jaces-thuuuuunder-junction/left-plane
 condition leaves/the-linked-creature
 condition loki-laufeyson/next-cast
 condition lose-control-of-that/lost-control
@@ -6263,6 +6266,8 @@ tail isareth/exile-instead
 tail isolated-watchtower/after-scry
 tail itazura-lingering-wick/exiled
 tail jace-the-mind-sculptor/tuck-hand-then-shuffle
+tail jaces-thuuuuunder-junction/additional-counters
+tail jaces-thuuuuunder-junction/record-returns
 tail jacob-frye/copy-and-cast
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose
@@ -7860,6 +7865,7 @@ tail then/spiteful-repossession-step
 tail then/split-the-spoils-exiled
 tail then/spring-cleaning-clashed
 tail then/springjack-knight-clashed
+tail then/squirrel-farm-guessed
 tail then/stain-the-mind-named
 tail then/stand-or-fall-chosen-pile
 tail then/standstill-opponents-draw-three

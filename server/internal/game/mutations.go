@@ -2351,6 +2351,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if err := g.refusePausedCostCardsLocked(moving, params.TapIDs, params.TeamworkIDs, params.BlightIDs, params.ConspireIDs); err != nil {
 		return err
 	}
+	// S11-06: a permanent that can't become tapped convokes, improvises,
+	// waterbends and teams up for nothing.
+	if err := g.refuseCantBecomeTappedLocked(params.TapIDs, params.TeamworkIDs); err != nil {
+		return err
+	}
 	// ADR 0115: of those, only a card the payment puts into a hand or
 	// a library is asked first (CR 903.9b), and the cast costs that do
 	// are the returns to hand: the alternative cost's (Daze, Gush), a
@@ -2925,6 +2930,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		}
 		g.noteForageLocked(playerID, cardID)
 	}
+	// S11-02 (ADR 0238): the paid branch may make the spell another card
+	// for the rest of the game (Banned Eldraine Card), before the cast is
+	// counted and announced, so both read the card it became.
+	g.becomeForRestOfGameLocked(cardID, addCost, &card)
 	// #5223, CR 701.59a: an announced "you may collect evidence N" has
 	// been paid with the exiles above, so the caster has collected
 	// evidence — announced for "whenever you collect evidence", with the
@@ -3653,7 +3662,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// before anything else, which was right while every planned
 		// source tapped; a Gold that something else tapped is still a
 		// sacrifice the plan may make.
-		if manaSourceTappedOut(card, ab) {
+		if g.manaSourceTappedOut(card, ab) {
 			continue
 		}
 		// #1445 / #1427: the planner's paused-exit check, re-asked
@@ -5526,6 +5535,9 @@ func (g *Game) resolveTopAbilityLocked() {
 		return
 	}
 	delete(g.StackMeta, top.ID)
+	// S82 gap11 k016: a visit ability is remembered as it leaves, for a
+	// copy of "the Attraction visit" (roll_cause.go).
+	g.rememberLeavingVisitLocked(top)
 	// #920: the same park the spell path does, without a card — an
 	// ability has none on the stack. Nothing copies an ability yet
 	// (that is the ability-copy seam), but "the item currently
@@ -9342,6 +9354,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// its way out cannot pay, or activate. See
 	// refusePausedCostCardsLocked.
 	if err := g.refusePausedCostCardsLocked(moving, tapping, spending); err != nil {
+		return err
+	}
+	// S11-06: nor can one that can't become tapped be tapped for mana.
+	if err := g.refuseCantBecomeTappedLocked(tapping); err != nil {
 		return err
 	}
 	// ADR 0115: nothing a mana ability's cost moves goes to a hand or a

@@ -3359,10 +3359,30 @@
         {/each}
       </div>
     {:else if isArtistPick}
-      <p class="prompt-hint">
-        Choose an artist. The suggestions are the artists of the cards everyone can currently see;
-        type to search every artist credited on a card.
-      </p>
+      {#if active?.covered_card}
+        {@const cc = active.covered_card}
+        <!-- S82 gap11 k015 (Q32 (a)): the revealed card as text only, its artist credit covered. -->
+        <div class="covered-card" role="group" aria-label={L.coveredCard}>
+          <div class="covered-head">
+            <span class="covered-name">{cc.name}</span>
+            {#if cc.mana_cost}<ManaCost cost={cc.mana_cost} size={14} />{/if}
+          </div>
+          {#if cc.type_line}<p class="covered-type">{cc.type_line}</p>{/if}
+          {#if cc.oracle_text}<p class="covered-text">{cc.oracle_text}</p>{/if}
+          <div class="covered-foot">
+            <span class="covered-credit">Artist covered</span>
+            {#if cc.pt}<span class="covered-pt">{cc.pt}</span>{/if}
+          </div>
+        </div>
+        <p class="prompt-hint">
+          Guess who drew this card. Type to search every artist credited on a card.
+        </p>
+      {:else}
+        <p class="prompt-hint">
+          Choose an artist. The suggestions are the artists of the cards everyone can currently see;
+          type to search every artist credited on a card.
+        </p>
+      {/if}
       <input
         class="type-filter"
         type="text"
@@ -4500,6 +4520,56 @@
     margin: 0;
     padding: 4px 0;
     --card-w: 120px;
+  }
+  .covered-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-sunken);
+  }
+  .covered-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .covered-name {
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .covered-type {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+  .covered-text {
+    margin: 0;
+    font-size: 0.8125rem;
+    white-space: pre-line;
+    color: var(--fg);
+  }
+  .covered-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .covered-credit {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-dim);
+  }
+  .covered-pt {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--fg);
   }
   .dock-subject figcaption {
     font-size: 0.8125rem;

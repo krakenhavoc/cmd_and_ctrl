@@ -256,7 +256,7 @@ func (g *Game) tapOthersStateOKLocked(tc *TapOthersCost, c *Card) bool {
 	if TapOthersUntaps(tc) {
 		return c.Tapped && !g.CantBecomeUntappedLocked(c)
 	}
-	return !c.Tapped
+	return g.tappableLocked(c)
 }
 
 // UntapOthersSourcePaysForEffect reports whether the SOURCE of an
@@ -564,7 +564,7 @@ func (g *Game) payTapOthersCostLocked(playerID uuid.UUID, ids []uuid.UUID) []Car
 	paid := make([]Card, 0, len(ids))
 	for _, id := range ids {
 		c := findBattlefieldCard(g, id)
-		if c == nil || c.Tapped {
+		if !g.tappableLocked(c) {
 			continue
 		}
 		c.Tapped = true

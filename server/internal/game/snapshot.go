@@ -800,6 +800,11 @@ type GameSnapshot struct {
 	// second rule: a binary before it drops the key from files it
 	// writes itself, so carrying it makes nothing worse for it.
 	LastKnownStack []lastKnownSpellSnapshot `json:"lastKnownStack,omitempty"`
+	// LastKnownAbilities is Game.lastKnownAbilities (S82 gap11 k016,
+	// roll_cause.go), sorted by item ID. Additive within the version: a
+	// file without it restores no record, so a restored Goblin
+	// Blastronauts copies only what is still on the stack.
+	LastKnownAbilities []lastKnownAbilitySnapshot `json:"lastKnownAbilities,omitempty"`
 
 	// Resolving is the stack item whose resolution is in flight, as
 	// plain data (#4270, resolving_item.go): the item, the card the
@@ -2823,6 +2828,12 @@ type pendingChoiceSnapshot struct {
 	// S82 S11-15: what a guess prompt shows a chooser who chooses the
 	// outcome (The Fact Checker). Additive within the version.
 	GuessShown string `json:"guessShown,omitempty"`
+	// S82 gap11 k015 (Squirrel Farm): the card an artist prompt reveals
+	// with its credit covered. Additive within the version: a file without
+	// it restores a prompt that covers nothing, which is every prompt
+	// before it. A pointer, so every other prompt writes nothing (the
+	// #1492 omitzero rule).
+	WordCovered *uuid.UUID `json:"wordCovered,omitempty"`
 }
 
 type promiseSnapshot struct {
@@ -3419,6 +3430,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	}
 	s.LastKnownPermanents = cloneLastKnownPermanents(g.lastKnownPermanents)
 	s.LastKnownStack = snapshotLastKnownStack(g.lastKnownStack, cen)
+	s.LastKnownAbilities = snapshotLastKnownAbilities(g.lastKnownAbilities)
 	s.Resolving = snapshotResolving(g, cen)
 
 	// The turn-scoped block-rule registry retired with ADR 0041 tier
@@ -4315,6 +4327,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
 		GuessShown:            c.GuessShown,
+		WordCovered:           uuidPtrOrNil(c.WordCovered),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -4814,6 +4827,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	}
 	g.lastKnownPermanents = cloneLastKnownPermanents(s.LastKnownPermanents)
 	g.lastKnownStack = restoreLastKnownStack(s.LastKnownStack)
+	g.lastKnownAbilities = restoreLastKnownAbilities(s.LastKnownAbilities)
 	g.resolving = restoreResolving(s.Resolving)
 
 	restoreRNG(g, s.RNG)
@@ -5619,6 +5633,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		WordMax:               c.WordMax,
 		WordExclude:           copyStrings(c.WordExclude),
 		GuessShown:            c.GuessShown,
+		WordCovered:           uuidOrNil(c.WordCovered),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
