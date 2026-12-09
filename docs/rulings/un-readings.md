@@ -155,3 +155,7 @@ The Spacecraft token has station (CR 702.184a) and "{6+}: flying, 2/2" (CR 721.2
 B.F.M. is one permanent made of two cards: you cast the left half and the right half together as one spell (both in hand, paying both costs), it enters as one 99/99 object represented by both cards, and when it leaves both cards go to the same zone. "If one B.F.M. card leaves the battlefield, sacrifice the other" then never has a lone half to sacrifice.
 
 In C2 the spell is cast from the right half, the one with the mana cost ({B} fifteen times; the left half has none); the left half joins it from the same hand as it is cast. A lone half can never enter the battlefield.
+
+### Goblin Blastronauts
+
+"Copy the ... Attraction visit that caused you to roll that die": rolling to visit is a turn-based action that does not use the stack (CR 505.5, 701.52a), so you copy each visit ability that triggered from that roll (CR 702.159a), prize included, and may choose new targets. For a spell or ability, it is copied from last-known information if it has already left the stack.

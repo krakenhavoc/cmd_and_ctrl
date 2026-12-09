@@ -51,8 +51,9 @@ func (g *Game) RollDiceIgnoringLowestForEffect(d RandomDraw, sides, n, ignore in
 		results = keepAllButLowest(rolled, ignore)
 	}
 	batch := g.eventSeq + 1
+	cause := g.rollCauseLocked(DiceRoll{})
 	for _, result := range results {
-		g.EmitEvent(Event{Kind: EventRollDie, Actor: d.Player, Source: d.Source, Amount: result, Sides: sides, BatchSeq: batch})
+		g.EmitEvent(Event{Kind: EventRollDie, Actor: d.Player, Source: d.Source, Amount: result, Sides: sides, BatchSeq: batch, RollCause: copyRollCause(cause)})
 	}
 	return results, nil
 }

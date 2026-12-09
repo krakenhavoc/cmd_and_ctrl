@@ -800,6 +800,11 @@ type GameSnapshot struct {
 	// second rule: a binary before it drops the key from files it
 	// writes itself, so carrying it makes nothing worse for it.
 	LastKnownStack []lastKnownSpellSnapshot `json:"lastKnownStack,omitempty"`
+	// LastKnownAbilities is Game.lastKnownAbilities (S82 gap11 k016,
+	// roll_cause.go), sorted by item ID. Additive within the version: a
+	// file without it restores no record, so a restored Goblin
+	// Blastronauts copies only what is still on the stack.
+	LastKnownAbilities []lastKnownAbilitySnapshot `json:"lastKnownAbilities,omitempty"`
 
 	// Resolving is the stack item whose resolution is in flight, as
 	// plain data (#4270, resolving_item.go): the item, the card the
@@ -3425,6 +3430,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	}
 	s.LastKnownPermanents = cloneLastKnownPermanents(g.lastKnownPermanents)
 	s.LastKnownStack = snapshotLastKnownStack(g.lastKnownStack, cen)
+	s.LastKnownAbilities = snapshotLastKnownAbilities(g.lastKnownAbilities)
 	s.Resolving = snapshotResolving(g, cen)
 
 	// The turn-scoped block-rule registry retired with ADR 0041 tier
@@ -4821,6 +4827,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	}
 	g.lastKnownPermanents = cloneLastKnownPermanents(s.LastKnownPermanents)
 	g.lastKnownStack = restoreLastKnownStack(s.LastKnownStack)
+	g.lastKnownAbilities = restoreLastKnownAbilities(s.LastKnownAbilities)
 	g.resolving = restoreResolving(s.Resolving)
 
 	restoreRNG(g, s.RNG)

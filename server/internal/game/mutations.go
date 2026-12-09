@@ -5535,6 +5535,9 @@ func (g *Game) resolveTopAbilityLocked() {
 		return
 	}
 	delete(g.StackMeta, top.ID)
+	// S82 gap11 k016: a visit ability is remembered as it leaves, for a
+	// copy of "the Attraction visit" (roll_cause.go).
+	g.rememberLeavingVisitLocked(top)
 	// #920: the same park the spell path does, without a card — an
 	// ability has none on the stack. Nothing copies an ability yet
 	// (that is the ability-copy seam), but "the item currently
