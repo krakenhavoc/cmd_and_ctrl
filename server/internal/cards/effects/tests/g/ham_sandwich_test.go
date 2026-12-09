@@ -225,8 +225,8 @@ func TestHamSandwichIgnoresFoodAndYourUntapStep(t *testing.T) {
 		for _, ev := range g2.Events[from:] {
 			if ev.Kind == game.EventUntapCard && ev.CardID == rock {
 				untapped = true
-				if ev.TappedBy != me2.ID {
-					t.Errorf("the untap step's untap names %v, want the controller", ev.TappedBy)
+				if ev.UntappedBy != me2.ID {
+					t.Errorf("the untap step's untap names %v, want the controller", ev.UntappedBy)
 				}
 			}
 		}

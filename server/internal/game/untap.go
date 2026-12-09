@@ -324,7 +324,7 @@ func (g *Game) untapPermanentLocked(c *Card) {
 }
 
 // untapCauseLocked is the player who untaps `c` when its caller names
-// nobody (S11-05, Event.TappedBy on EventUntapCard): in the untap step's
+// nobody (S11-05, Event.UntappedBy on EventUntapCard): in the untap step's
 // turn-based action (CR 502.3) the permanent's controller, who untaps it
 // whether it is the active player's or another player's untapping during
 // it (Seedborn Muse); otherwise the controller of the spell or ability
@@ -343,7 +343,7 @@ func (g *Game) untapCauseLocked(c *Card) uuid.UUID {
 
 // untapPermanentByLocked is untapPermanentLocked naming the player who
 // untaps it: a cost's payer, an effect's controller. uuid.Nil asks
-// untapCauseLocked. The player rides EventUntapCard as TappedBy, which is
+// untapCauseLocked. The player rides EventUntapCard as UntappedBy, which is
 // what "whenever you untap a permanent" reads (Ham Sandwich).
 //
 // Caller must hold g.mu in write mode.
@@ -380,10 +380,10 @@ func (g *Game) untapPermanentByLocked(c *Card, by uuid.UUID) {
 	c.Tapped = false
 	g.markAbilitiesOfUntappedSourceLocked(c)
 	g.EmitEvent(Event{
-		Kind:     EventUntapCard,
-		Actor:    c.Controller,
-		CardID:   c.InstanceID,
-		TappedBy: by,
+		Kind:       EventUntapCard,
+		Actor:      c.Controller,
+		CardID:     c.InstanceID,
+		UntappedBy: by,
 	})
 }
 

@@ -2661,13 +2661,17 @@ type Event struct {
 	// creature an opponent controls" reads. It is an event fact, so it
 	// rides the trigger context into a snapshot. Additive within the
 	// snapshot schema: omitted when empty.
-	//
-	// On an EventUntapCard (S11-05) it is the player who untapped the
-	// permanent: a cost's payer, the controller of the effect that
-	// untapped it, or in the untap step the permanent's controller
-	// (untapCauseLocked). Empty for a sandbox untap. "Whenever you untap
-	// another permanent" (Ham Sandwich) reads it.
 	TappedBy uuid.UUID `json:"tapped_by,omitempty"`
+
+	// UntappedBy is EventUntapCard's twin of TappedBy (S11-05, ADR 0239):
+	// the player who untapped the permanent, a cost's payer, the
+	// controller of the effect that untapped it, or in the untap step the
+	// permanent's controller (untapCauseLocked). Empty for a sandbox
+	// untap. "Whenever you untap another permanent" (Ham Sandwich) reads
+	// it. Its own field rather than TappedBy, so an untap event written
+	// before it reads back exactly as it was. Additive within the snapshot
+	// schema.
+	UntappedBy uuid.UUID `json:"untapped_by,omitempty"`
 
 	// PutBy is the player who PUT an EventETB's permanent onto the
 	// battlefield (#5746): a land play's player (CR 305.1), a resolving

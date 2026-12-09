@@ -27,7 +27,7 @@ import (
 // kind, when it has several), as Snowfall's "may add" is asked on a manual
 // tap (ADR 0074 amendment, ADR 0239).
 //
-// The untap clause reads who untapped the permanent (S11-05: TappedBy on
+// The untap clause reads who untapped the permanent (S11-05: UntappedBy on
 // EventUntapCard, the payer of a cost, the controller of an effect, the
 // permanent's controller in an untap step) and whether it is your untap
 // step. One ability with three conditions: each untapped permanent is its
@@ -86,7 +86,7 @@ func hamSandwichCondition(ev game.Event, source *game.Card, _ game.Characteristi
 	you := source.Controller
 	switch ev.Kind {
 	case game.EventUntapCard:
-		if ev.TappedBy != you || ev.CardID == source.InstanceID {
+		if ev.UntappedBy != you || ev.CardID == source.InstanceID {
 			return false
 		}
 		if g.Turn.Step == game.StepUntap && effects.IsYourTurn(g, you) {

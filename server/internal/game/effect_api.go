@@ -1426,7 +1426,7 @@ func (g *Game) UntapTargetForEffect(cardID uuid.UUID) error {
 }
 
 // UntapTargetForEffectBy is UntapTargetForEffect naming the player who
-// untaps it (EventUntapCard's TappedBy, S11-05). A zero by is
+// untaps it (EventUntapCard's UntappedBy, S11-05). A zero by is
 // UntapTargetForEffect, which names the resolving effect's controller.
 func (g *Game) UntapTargetForEffectBy(cardID, by uuid.UUID) error {
 	return g.setTapStateByLocked(cardID, false, by)

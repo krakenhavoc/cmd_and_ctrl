@@ -7,12 +7,12 @@ import (
 )
 
 // untap_cause_test.go — S11-05 (#6479, ADR 0239): EventUntapCard names
-// who untapped the permanent (Event.TappedBy).
+// who untapped the permanent (Event.UntappedBy).
 
 func untapEventBy(g *Game, cardID uuid.UUID) (uuid.UUID, bool) {
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		if ev := g.Events[i]; ev.Kind == EventUntapCard && ev.CardID == cardID {
-			return ev.TappedBy, true
+			return ev.UntappedBy, true
 		}
 	}
 	return uuid.Nil, false
@@ -29,7 +29,7 @@ func TestUntapNamesTheGivenPlayer(t *testing.T) {
 		}
 	})
 	if by, ok := untapEventBy(g, id); !ok || by != payer {
-		t.Errorf("TappedBy %v (event %v), want the named player", by, ok)
+		t.Errorf("UntappedBy %v (event %v), want the named player", by, ok)
 	}
 
 	other := pushTappedPermanent(g, owner, "Other Rock", "", "Artifact", true)
