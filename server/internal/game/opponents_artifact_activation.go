@@ -103,3 +103,10 @@ func asThoughControlled(source Card, player uuid.UUID) Card {
 	source.Controller = player
 	return source
 }
+
+// ArtifactTypes is CR 205.3g's list of artifact types, for a card that sets
+// an object's artifact subtypes (CR 205.1a: "when an effect sets one or more
+// of an object's subtypes, the new subtype(s) replaces any existing subtypes
+// from the appropriate set"): The Fearsome Flock's "It becomes a Treasure"
+// loses every one of them and adds Treasure, in one layer 4 record.
+func ArtifactTypes() []string { return append([]string(nil), artifactTypes...) }
