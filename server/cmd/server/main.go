@@ -630,6 +630,9 @@ func main() {
 		// chosen word in its rules text" reads its Oracle text.
 		game.Artists = col
 		game.OracleRulesText = col.OracleRulesText
+		// S11-04 (#6479): "the symbol of your choice" is checked against,
+		// and searched in, the sets the same database's printings come from.
+		game.Sets = col
 		// S8-12: the facts of a card's oracle text (counter kinds named,
 		// keywords and ability words, tokens, die rolls, capital letters)
 		// and Mise's "choose a nonland card name", from the same database.

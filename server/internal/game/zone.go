@@ -447,6 +447,9 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.DealtDamage = false
 		c.Saddled = false
 		c.SaddledBy = nil
+		// S82 seam S11-04 / CR 400.7: a new object shows its printing as
+		// printed; the until-end-of-turn credit or symbol was the old one's.
+		c.PrintingOverride = nil
 		// ADR 0071 amendment (#2698) / CR 400.7 + CR 701.60: and so is
 		// the suspected designation — a suspected creature that is
 		// flickered or bounced comes back a new, unsuspected object.

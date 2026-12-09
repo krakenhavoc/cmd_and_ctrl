@@ -1854,6 +1854,11 @@ name or of one of its words, then contains), leaving out any the prompt rules
 out. A credit naming two artists ("A & B") lists each. Empty when `q` is blank
 or the server has no card index.
 
+A prompt with `word_vocabulary: "set"` (S82 seam S11-04, Greater Morphling's
+"the symbol of your choice") is searched the same way over the Magic sets of the
+card database's printings: at most 20 set labels (`"War of the Spark (WAR)"`)
+whose code matches or whose name contains `q`, exact code or name first.
+
 It is not a general search. It answers only the player seat that owes the named
 open artist prompt: no spectator, no admin bypass, and nothing once the prompt
 is answered or for a letters-only word prompt. Read-only.

@@ -424,6 +424,7 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		c.AuraFormEndCost = ""
 		c.Saddled = false
 		c.SaddledBy = nil
+		c.PrintingOverride = nil
 		c.Suspected = false
 		c.SuspectedAt = 0
 		c.PairedWith = uuid.Nil

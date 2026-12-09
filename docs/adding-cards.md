@@ -1777,9 +1777,19 @@ out. Both ride one prompt, `game.PendingChoiceWord` (`choose_word`,
   card index (`game.OracleRulesText`). In a test, install one with
   `effectstest.InstallRulesTexts` and artists with `effectstest.InstallArtists`.
 
-An artist or a word that an effect *changes* (Brushstroke Paintermage, Greater
-Morphling) is not built: printed facts are stamped once and never changed by
-an effect.
+An artist credit or an expansion symbol that an effect *changes* until end of
+turn (Brushstroke Paintermage, Greater Morphling) is S11-04 (#6479):
+`effects.ArtistBecomesChosenUntilEOT(ctx, id, name)` and
+`effects.SymbolBecomesChosenUntilEOT(ctx, id, name)` ask the artist, or a set
+(the word prompt's `"set"` vocabulary, `effects.ChooseSetThen`, answered as
+`game.SetChoiceLabel` "War of the Spark (WAR)"), and lay it over the
+permanent's printing with `game.SetPrintingOverrideForEffect`
+(`Card.PrintingOverride`, `game/printing_override.go`). `Card.Facts()` returns
+the facts with the change applied, so every reader (`ArtBy`, `PrintedInSet`,
+"protection from <artist>") sees it; the turn-end sweep and any zone change
+drop it. Read `Facts()`, never `Card.Printed`, when a change should count. In a
+test, install sets with a `game.SetSource` as `effectstest.InstallArtists`
+does for artists.
 
 Also not built on this seam: a hidden noted word other players guess letters of
 (Hangman), a guess about a hidden artist credit (Squirrel Farm, Q13), an

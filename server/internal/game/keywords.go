@@ -111,6 +111,7 @@ var canonicalKeywords = map[string]bool{
 	"forestwalk":         true,
 	"desertwalk":         true,
 	"nonbasic landwalk":  true,
+	"basic landwalk":     true,
 	"artifact landwalk":  true,
 	"snow landwalk":      true,
 	"legendary landwalk": true,

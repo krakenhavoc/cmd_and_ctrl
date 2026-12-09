@@ -1013,7 +1013,10 @@
   // a debounced search, and only listed names are sent. A word is free
   // letters within the card's bounds, checked here before it is sent.
   const isWordPick = $derived(active?.kind === "choose_word");
-  const isArtistPick = $derived(isWordPick && active?.word_vocabulary === "artist");
+  // S11-04: "the symbol of your choice" (Greater Morphling) is a set, a
+  // closed list searched like the artists.
+  const isSetPick = $derived(isWordPick && active?.word_vocabulary === "set");
+  const isArtistPick = $derived(isWordPick && (active?.word_vocabulary === "artist" || isSetPick));
   let wordTyped = $state("");
   let artistResults = $state<string[]>([]);
   let lastWordID: string | null = null;
@@ -2340,10 +2343,14 @@
     if (isWordPick) {
       const typed = typedWord;
       return {
-        label: c.reason || (isArtistPick ? "Choose an artist" : "Choose a word"),
-        src: isArtistPick
-          ? "choose an artist"
-          : `choose a word · ${wordRule(c.word_min, c.word_max)}`,
+        label:
+          c.reason ||
+          (isSetPick ? "Choose a set" : isArtistPick ? "Choose an artist" : "Choose a word"),
+        src: isSetPick
+          ? "choose an expansion symbol"
+          : isArtistPick
+            ? "choose an artist"
+            : `choose a word · ${wordRule(c.word_min, c.word_max)}`,
         width: 560,
         primary: confirmAction(`Choose “${typed || "…"}”`, () => pickWord(typed), {
           disabled: typed === "",
@@ -3194,6 +3201,33 @@
           <button type="button" class="type-pick" onclick={() => pickCardName(n)}>{n}</button>
         {:else}
           <p class="prompt-hint">No visible card matches — press Enter to name it anyway.</p>
+        {/each}
+      </div>
+    {:else if isSetPick}
+      <p class="prompt-hint">
+        Choose a Magic set by its expansion symbol. The suggestions are the sets of the cards
+        everyone can currently see; type to search every set.
+      </p>
+      <input
+        class="type-filter"
+        type="text"
+        data-sheet-focus
+        placeholder="Search sets…"
+        aria-label={L.wordSetSearch}
+        autocomplete="off"
+        spellcheck="false"
+        bind:value={wordTyped}
+        onkeydown={onWordKey}
+      />
+      <div class="type-list">
+        {#each artistRows as a (a)}
+          <button type="button" class="type-pick" onclick={() => pickWord(a)}>{a}</button>
+        {:else}
+          <p class="prompt-hint">
+            {wordTyped.trim().length >= WORD_MIN_QUERY
+              ? `No set matches “${wordTyped.trim()}”.`
+              : "Type at least two letters to search."}
+          </p>
         {/each}
       </div>
     {:else if isArtistPick}

@@ -2276,10 +2276,13 @@ export interface PendingChoiceView {
   creature_card_name?: boolean;
   // S8-35: on a "choose_word" prompt. word_vocabulary is "artist" (an
   // illustrator the card database credits; word_options suggests the
-  // artists of cards in public zones) or "word" (letters only, word_min
-  // to word_max letters; absent means 1 and 40). word_exclude are answers
-  // the card rules out. Absent on every other prompt.
-  word_vocabulary?: "artist" | "word";
+  // artists of cards in public zones), "set" (S11-04: a Magic set by its
+  // label, "War of the Spark (WAR)"; word_options suggests the expansion
+  // symbols public cards show, and the same search covers the rest) or
+  // "word" (letters only, word_min to word_max letters; absent means 1
+  // and 40). word_exclude are answers the card rules out. Absent on every
+  // other prompt.
+  word_vocabulary?: "artist" | "set" | "word";
   word_min?: number;
   word_max?: number;
   word_exclude?: string[];
@@ -6318,6 +6321,12 @@ export interface CardView extends CastSurfaceView {
   // given to the object in public, and it is the reason the creature
   // cannot block. Absent — not `false` — for everything else.
   suspected?: boolean;
+  // S82 seam S11-04 (#6479): the artist credit and expansion symbol an
+  // effect gave this permanent until end of turn (Brushstroke
+  // Paintermage, Greater Morphling). Every rule asking about its artist
+  // or set reads these; the card image still prints the originals.
+  // Public. Absent when nothing changed them.
+  printing_override?: PrintingOverrideView;
   // #5675 (CR 702.95b): the instance ID of the creature a soulbond
   // ability paired this one with, on both creatures of the pair.
   // Public, and kept on a face-down permanent. Absent for an unpaired
@@ -7279,4 +7288,17 @@ export interface WallTimerView {
 export interface AffiliationView {
   kind: "clan" | "college" | "super" | string;
   value: string;
+}
+
+/**
+ * PrintingOverrideView is CardView.printing_override (S82 seam S11-04):
+ * what a permanent's printing shows until end of turn. `artist` is the
+ * illustrator its art is now credited to; `set` (Scryfall's lower-case
+ * code) and `set_name` are the set whose expansion symbol it now shows.
+ * An absent field is unchanged from the printing.
+ */
+export interface PrintingOverrideView {
+  artist?: string;
+  set?: string;
+  set_name?: string;
 }
