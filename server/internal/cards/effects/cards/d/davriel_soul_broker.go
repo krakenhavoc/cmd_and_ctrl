@@ -276,18 +276,10 @@ func davrielMinusTwo(g *game.Game, item *game.StackItem) error {
 	return davrielAsk(effects.NewContext(g, item), davrielName+" — accept one of Davriel's offers", davrielOffers, davrielOfferPicked)
 }
 
-// davrielPicked is the list position the answer names, or -1.
-func davrielPicked(r game.OptionPicked) int {
-	if r.Index < 0 || r.Index >= len(r.Nums) {
-		return -1
-	}
-	return r.Nums[r.Index]
-}
-
 // davrielOfferPicked carries out the offer, then asks for a condition. An
 // on-disk key: never renamed, never reused.
 var davrielOfferPicked = effects.OptionPickThen("option-pick/s82-gap11-k014-davriel-offer", func(ctx *effects.Context, r game.OptionPicked) error {
-	if err := davrielOffer(ctx, davrielPicked(r)); err != nil {
+	if err := davrielOffer(ctx, effects.PickedNum(r)); err != nil {
 		return err
 	}
 	return davrielAsk(ctx, davrielName+" — accept one of Davriel's conditions", davrielConditions, davrielConditionPicked)
@@ -296,7 +288,7 @@ var davrielOfferPicked = effects.OptionPickThen("option-pick/s82-gap11-k014-davr
 // davrielConditionPicked carries out the condition. An on-disk key: never
 // renamed, never reused.
 var davrielConditionPicked = effects.OptionPickThen("option-pick/s82-gap11-k014-davriel-condition", func(ctx *effects.Context, r game.OptionPicked) error {
-	return davrielCondition(ctx, davrielPicked(r))
+	return davrielCondition(ctx, effects.PickedNum(r))
 })
 
 func davrielGraveyardCreatures(ctx *effects.Context) []game.Card {

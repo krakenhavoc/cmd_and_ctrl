@@ -27,3 +27,13 @@ func CostsLessColored(unit, label string, when ...CostPredicate) game.CostModifi
 		Unit:      &u,
 	}
 }
+
+// PickedNum is the number a keyed option pick carried for the option chosen
+// (PickOption.Nums holds one per option shown, in order): Investi-Gate's
+// guild, Davriel's offer or condition. -1 when nobody chose.
+func PickedNum(r game.OptionPicked) int {
+	if r.Index < 0 || r.Index >= len(r.Nums) {
+		return -1
+	}
+	return r.Nums[r.Index]
+}
