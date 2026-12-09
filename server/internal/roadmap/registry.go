@@ -220,9 +220,11 @@ var items = []Item{
 		Keywords: []string{
 			"plainswalk", "islandwalk", "swampwalk", "mountainwalk", "forestwalk", "desertwalk", "nonbasic landwalk", "artifact landwalk",
 			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk",
+			"basic landwalk",
 		},
 		Probe: hasKeyword("plainswalk", "islandwalk", "swampwalk", "mountainwalk", "forestwalk", "desertwalk", "nonbasic landwalk", "artifact landwalk",
-			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk"),
+			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk",
+			"basic landwalk"),
 		Printed: `(?im)^(?:[a-z' -]+[,;] )*(?:(?:snow )?(?:plains|island|swamp|mountain|forest|land)|desert|nonbasic land|legendary land)walk\b`,
 		Phrases: []string{"landwalk", "snow swampwalk"},
 	},

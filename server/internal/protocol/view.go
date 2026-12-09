@@ -14596,6 +14596,9 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// no such ability to have asked the question, so there is nothing
 	// true left to say.
 	out.ChosenColor = ""
+	// S82 seam S11-04: the changed credit and symbol are facts of the
+	// hidden printing (CR 708.2).
+	out.PrintingOverride = nil
 	out.NamedTribe = ""
 	out.ChosenName = ""
 	out.ChosenOption = ""
