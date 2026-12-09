@@ -1016,9 +1016,7 @@
   // S11-04: "the symbol of your choice" (Greater Morphling) is a set, a
   // closed list searched like the artists.
   const isSetPick = $derived(isWordPick && active?.word_vocabulary === "set");
-  const isArtistPick = $derived(
-    isWordPick && (active?.word_vocabulary === "artist" || isSetPick),
-  );
+  const isArtistPick = $derived(isWordPick && (active?.word_vocabulary === "artist" || isSetPick));
   let wordTyped = $state("");
   let artistResults = $state<string[]>([]);
   let lastWordID: string | null = null;
