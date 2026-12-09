@@ -316,6 +316,11 @@ func (g *Game) BlockPairRefusalLocked(attacker, blocker *Card) BlockRefusal {
 		!blocker.HasSubtype("Cat") && !blocker.HasSubtype("Rat") {
 		return BlockRefusal{Reason: BlockReasonCantBeBlockedExceptBy, Source: attacker.InstanceID, Label: ratmanshipAllowed}
 	}
+	// Nimble (S11-12): "can't be blocked by creatures with power 3 or
+	// greater", read off the reminder text as ratmanship is.
+	if HasKeyword(attacker, KeywordNimble) && blocker.PowerForComparison() >= nimbleMinPower {
+		return BlockRefusal{Reason: BlockReasonCantBeBlockedBy, Source: attacker.InstanceID, Label: nimbleRefused}
+	}
 	if HasKeyword(attacker, "skulk") && blocker.PowerForComparison() > attacker.PowerForComparison() {
 		return BlockRefusal{Reason: BlockReasonSkulk, Source: attacker.InstanceID}
 	}
