@@ -19,7 +19,7 @@ const sodOracle = "69909846-94f9-4b2c-918f-274ba2aa4279"
 
 func TestWrathOfSodCarriesTheQ27Caveat(t *testing.T) {
 	spec, ok := effects.Lookup(sodOracle)
-	if !ok || spec.Completeness != effects.CompletenessCaveats || len(spec.Caveats) != 1 {
+	if !ok || spec.Completeness != effects.CompletenessFull || !spec.CaveatIsReading || len(spec.Caveats) != 1 {
 		t.Fatalf("registered %v, completeness %v, caveats %v", ok, spec.Completeness, spec.Caveats)
 	}
 }

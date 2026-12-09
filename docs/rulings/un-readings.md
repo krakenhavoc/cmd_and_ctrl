@@ -120,6 +120,17 @@ A "fighting or biting creature" is one dealing damage because a fight or bite ef
 
 The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).
 
+## Q26
+
+The owner answered GAP9's Q26 (a) on 2026-12-07 for #6479 (raised by the S9-24
+worker). The text is the owner answer's, from `s82/GAP9PLAN.md` on
+`work/s82-cards`. Recorded here by GAP11 batch k021, which files the card Full
+with this reading as its one caveat.
+
+### Topdeck the Halls
+
+"Decorated" (premiums, promos, alternate frames or art) is read from the printing's Scryfall data. Premium = the deck entry's foil mark (S8-39); promo = Scryfall's promo flag; alternate frame = a printing whose `frame_effects` include showcase, extendedart or inverted, or whose `border_color` is borderless, or `full_art` is true, or whose `frame` is older than its set's usual frame; alternate art = a printing whose `illustration_id` differs from the card's first printing's.
+
 ## Q30
 
 The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
