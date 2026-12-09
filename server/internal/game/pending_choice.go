@@ -411,6 +411,11 @@ type PendingChoice struct {
 	// out of ManaSourceKinds, whose recorded value every existing snapshot
 	// fixes. Additive.
 	ManaRainbow bool
+	// ManaLifeLoss is ManaSourceLifeLoss for the mana this pick mints
+	// (S11-08): the mana ability that queued it caused its controller to
+	// lose life (tagLifeLossManaLocked sets it once the ability's rider has
+	// run). Kept out of ManaSourceKinds like ManaRainbow. Additive.
+	ManaLifeLoss bool
 
 	// ManaAmounts is how many mana a PendingChoiceMana adds for each
 	// colour in ColorOptions — "{T}: Add three mana of any one color"
@@ -2232,7 +2237,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 		// #1212: the snapshot the CHOICE carried, not a live lookup —
 		// the source may have been sacrificed to pay for the ability
 		// whose colour is being answered here.
-		withRainbow(choice.ManaSourceKinds, choice.ManaRainbow),
+		withLifeLoss(withRainbow(choice.ManaSourceKinds, choice.ManaRainbow), choice.ManaLifeLoss),
 		tapped,
 		nil,
 	)

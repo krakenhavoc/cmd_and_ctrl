@@ -838,6 +838,16 @@ type Spec struct {
 	// qualifying permanents only. Zero for every other card.
 	SpendOnlySources game.ManaSourceKinds
 
+	// VariableTargetCounts is a spell whose cost variables after X ({Y},
+	// {Z}) are the target counts of its first target clauses, in order:
+	// The Ultimate Nightmare of Wizards of the Coast® Customer Service's
+	// "X damage to each of Y target creatures and Z target players or
+	// planeswalkers" (S82 seam S11-08; game/cost_variables.go).
+	// The clauses are "any number" ones (WithCount(0, 0)); each declared
+	// target is paid as one generic mana and counts toward the spell's mana
+	// value on the stack.
+	VariableTargetCounts bool
+
 	// SpellsYouCastHaveDelve is a permanent's "Spells you cast have
 	// delve" (Teval, Arbiter of Virtue; ADR 0100 sub-PR 2). A static
 	// ability of the permanent (CR 604.1), read off the battlefield as a

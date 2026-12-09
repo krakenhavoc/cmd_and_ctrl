@@ -1072,6 +1072,12 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		}
 		for _, cand := range cands {
 			picked := &cand.ab
+			// S11-08: an ability whose mana could not pay this cast (a
+			// painland's {C} for a cast that takes only mana from an
+			// ability that cost life).
+			if !wish.autoTapCandidateQualifies(c, picked) {
+				continue
+			}
 			// #6204: of another player's land, only the {T} rows the
 			// permission reaches (MayActivateManaLocked's own test).
 			if foreign && !g.MayActivateManaLocked(controller, c, ZoneBattlefield, *picked) {

@@ -2434,7 +2434,10 @@ type pendingChoiceSnapshot struct {
 	ManaRiders        []ManaSpendRider  `json:"manaRiders,omitempty"`
 	ManaSourceKinds   ManaSourceKinds   `json:"manaSourceKinds,omitempty"`
 	// S8-19: rainbow mana's source fact, beside ManaSourceKinds. Additive.
-	ManaRainbow          bool                   `json:"manaRainbow,omitempty"`
+	ManaRainbow bool `json:"manaRainbow,omitempty"`
+	// S11-08: the pick's mana came from an ability that cost its
+	// controller life (Yawgmoth's Day Planner). Additive.
+	ManaLifeLoss         bool                   `json:"manaLifeLoss,omitempty"`
 	ManaAmounts          map[string]int         `json:"manaAmounts,omitempty"`
 	ManaDifferent        int                    `json:"manaDifferent,omitempty"`
 	ManaChosen           []string               `json:"manaChosen,omitempty"`
@@ -4233,6 +4236,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
 		ManaRainbow:           c.ManaRainbow,
+		ManaLifeLoss:          c.ManaLifeLoss,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),
@@ -5534,6 +5538,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
 		ManaRainbow:           c.ManaRainbow,
+		ManaLifeLoss:          c.ManaLifeLoss,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),

@@ -613,12 +613,21 @@ type PermissionFilter struct {
 	// Friend to Maybe Too Many's "Familiar spells you cast have flash"
 	// (S82 #5465).
 	FamiliarOnly bool `json:"familiarOnly,omitempty"`
+
+	// ReminderTextOnly narrows the filter to cards that have reminder text
+	// (Card.PrintedHasReminderText): The Gaming Explainer's "Cast any
+	// number of spells from among them with reminder text" (S82 seam
+	// S11-08). Additive.
+	ReminderTextOnly bool `json:"reminderTextOnly,omitempty"`
 }
 
 // Matches reports whether a card in the zone qualifies under this
 // filter. The zero filter matches everything.
 func (f PermissionFilter) Matches(c Card) bool {
 	if f.SideboardCardsOnly && !c.IsSideboard {
+		return false
+	}
+	if f.ReminderTextOnly && !c.PrintedHasReminderText() {
 		return false
 	}
 	if f.LandsOnly && !c.IsLand() {
@@ -1249,6 +1258,16 @@ type CastPermission struct {
 	// an {S} is left alone. Ignored when AnyColor or AnyType is set.
 	// Additive.
 	AnyColorFromSnow bool `json:"anyColorFromSnow,omitempty"`
+
+	// SpendOnlySources is "Only mana produced by <sources> may be spent to
+	// cast spells this way" (Yawgmoth's Day Planner's abilities that
+	// caused you to lose life, ManaSourceLifeLoss; S82 seam S11-08): a
+	// cast through this permission may be paid only with mana whose source
+	// kinds include one of these. The pricer stamps it on the cost
+	// (ParsedCost.SourceOnly, cost_source_only.go), so the pool, the
+	// auto-tapper, the probe and the preview hold the payment to it.
+	// Additive.
+	SpendOnlySources ManaSourceKinds `json:"spendOnlySources,omitempty"`
 
 	// --- the window ------------------------------------------------
 

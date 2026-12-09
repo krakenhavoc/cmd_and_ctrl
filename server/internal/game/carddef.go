@@ -215,6 +215,12 @@ type CardDef struct {
 	// by basic lands to cast this spell" (Imperiosaur) — read into the
 	// cast's ManaSpendContext (ManaSpendForCast).
 	SpendOnlySources ManaSourceKinds
+	// VariableTargetCounts marks a spell whose cost variables after X
+	// ({Y}, {Z}) are the target counts of its first clauses, in order
+	// (The Ultimate Nightmare; S82 seam S11-08,
+	// cost_variables.go). Read through
+	// CatalogVariableTargetCounts.
+	VariableTargetCounts bool
 	// SpellsYouCastHaveDelve is a permanent's "Spells you cast have
 	// delve" (Teval, Arbiter of Virtue; ADR 0100 sub-PR 2). Read from
 	// the battlefield through DelveForLocked.
@@ -1384,6 +1390,12 @@ func init() {
 			return d.SpendOnlySources
 		}
 		return 0
+	}
+	CatalogVariableTargetCounts = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.VariableTargetCounts
+		}
+		return false
 	}
 	CatalogDelve = func(key string) bool {
 		if d := catalogDef(key); d != nil {

@@ -2831,7 +2831,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 				continue
 			}
 			// #1600: widened as ActivateManaAbility widens it.
-			manaSpend = game.ManaSpendForAbilityRow(*source, origins.At(idx))
+			manaSpend = game.ManaSpendForManaAbilityRow(*source, origins.At(idx))
 			manaSpend.CostHasX = manaSpend.CostHasX || cost.XSlots > 0
 			manaCostAsPaid = g.CostAsPaidByForEffect(e.seat, manaSpend, cost, manaX)
 			sourceOnly := game.ManaActivationAutoTapExclusions(source.InstanceID, game.ManaAbilityParams{})

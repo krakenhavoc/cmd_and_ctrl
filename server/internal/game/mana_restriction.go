@@ -551,6 +551,13 @@ type ManaSpendContext struct {
 	// other payment, which means no source restriction.
 	SourceOnly ManaSourceKinds
 
+	// costSourceOnly is the cost's own source restriction
+	// (ParsedCost.SourceOnly, S11-08), copied here by narrowedBy at the
+	// pool solver and the auto-tapper so allowsToken holds a token to both
+	// it and SourceOnly. Unexported: never stored, always re-read from the
+	// cost being paid.
+	costSourceOnly ManaSourceKinds
+
 	// NoMana is the spell's own "You can't spend mana to cast this
 	// spell" (Hogaak, Arisen Necropolis, #6227): when set, NO mana may
 	// pay for it, whatever its colour, source or restrictions, so the
@@ -680,6 +687,14 @@ type ManaSpendContext struct {
 	// printing has a watermark: what ManaRestrictSpellWatermark reads. False
 	// for every payment that is not a cast.
 	WatermarkSpell bool
+
+	// ReminderTextSpell is a cast of a spell that has reminder text (its
+	// printing's rules text does, Card.PrintedHasReminderText), and
+	// ReminderTextAbility an activation of an ability whose own printed
+	// line does (AbilityRowHasReminderText): what ManaRestrictReminderText
+	// reads (The Gaming Explainer, S82 seam S11-08). Additive.
+	ReminderTextSpell   bool `json:",omitempty"`
+	ReminderTextAbility bool `json:",omitempty"`
 
 	// FreerunningSpell is set when the spell being cast has freerunning
 	// (it offers a freerunning alternative cost): what
@@ -832,6 +847,17 @@ func (ctx ManaSpendContext) SpellHasName(named string) bool {
 func ManaSpendForAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
 	ctx := ManaSpendForAbility(c)
 	ctx.AbilityOrigin = o
+	// S11-08: the row, for "activate abilities that have reminder text".
+	ctx.ReminderTextAbility = AbilityRowHasReminderText(c, o, false)
+	return ctx
+}
+
+// ManaSpendForManaAbilityRow is ManaSpendForAbilityRow for a row of c's
+// MANA abilities (a filter land's {W/U}), whose reminder text is read off
+// the printed mana abilities (S11-08).
+func ManaSpendForManaAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
+	ctx := ManaSpendForAbilityRow(c, o)
+	ctx.ReminderTextAbility = AbilityRowHasReminderText(c, o, true)
 	return ctx
 }
 
@@ -1003,6 +1029,7 @@ func ManaSpendForCast(c Card) ManaSpendContext {
 		FaceDownSpell:            c.FaceDown,
 		NoAbilitiesSpell:         c.FaceDown || PrintsNoAbilities(c),
 		WatermarkSpell:           !c.FaceDown && c.PrintedWatermark() != "",
+		ReminderTextSpell:        !c.FaceDown && c.PrintedHasReminderText(),
 		FreerunningSpell:         !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "freerunning") != nil,
 		ForetellSpell:            (!c.FaceDown || CardIsForetold(c)) && CardHasForetell(c),
 		FlashbackSpell:           !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "flashback") != nil,
@@ -1032,6 +1059,9 @@ func (ctx ManaSpendContext) allowsToken(tok ManaToken) bool {
 		return false
 	}
 	if ctx.SourceOnly != 0 && !tok.Kinds().HasAny(ctx.SourceOnly) {
+		return false
+	}
+	if ctx.costSourceOnly != 0 && !tok.Kinds().HasAny(ctx.costSourceOnly) {
 		return false
 	}
 	return ctx.allows(tok.Restrictions)
@@ -1115,6 +1145,9 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.Purpose == SpendPurposeCast && ctx.NoAbilitiesSpell
 	case ManaRestrictSpellWatermark:
 		return ctx.Purpose == SpendPurposeCast && ctx.WatermarkSpell
+	case ManaRestrictReminderText:
+		return (ctx.Purpose == SpendPurposeCast && ctx.ReminderTextSpell) ||
+			(ctx.Purpose == SpendPurposeActivate && ctx.ReminderTextAbility)
 	case ManaRestrictSpellFreerunning:
 		return ctx.Purpose == SpendPurposeCast && ctx.FreerunningSpell
 	case ManaRestrictKickedSpell:

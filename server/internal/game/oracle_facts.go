@@ -77,6 +77,13 @@ type OracleFacts struct {
 	// power to something ("bite", The Zonian Brawler's reminder text).
 	// Reminder text is left out (S10-20, #6479).
 	Bites bool
+	// ReminderActivated is one entry per printed ACTIVATED ability that is
+	// not a mana ability, in printed order: whether that ability's line
+	// has reminder text (The Gaming Explainer's "activate abilities that
+	// have reminder text", S82 seam S11-08; reminder_text_abilities.go).
+	ReminderActivated []bool
+	// ReminderMana is the same for the printed mana abilities (CR 605.1a).
+	ReminderMana []bool
 }
 
 // PrintedToken is one printed token card's characteristics as the card
@@ -380,6 +387,7 @@ func OracleFactsFromText(names []string, text string, keywords []string, onlyInT
 	f.Fights = fightRE.MatchString(rules)
 	f.Bites = biteRE.MatchString(rules)
 	f.CountersSpells = counterSpellRE.MatchString(rules)
+	f.ReminderActivated, f.ReminderMana = activatedReminderLines(text)
 	depth := 0
 	for _, r := range rules {
 		switch {
@@ -410,6 +418,8 @@ func MergeOracleFacts(parts ...OracleFacts) OracleFacts {
 		out.CapitalLetters += p.CapitalLetters
 		out.CreatesFood = out.CreatesFood || p.CreatesFood
 		out.Tokens = append(out.Tokens, p.Tokens...)
+		out.ReminderActivated = append(out.ReminderActivated, p.ReminderActivated...)
+		out.ReminderMana = append(out.ReminderMana, p.ReminderMana...)
 	}
 	slices.Sort(out.CounterKinds)
 	out.CounterKinds = slices.Compact(out.CounterKinds)
