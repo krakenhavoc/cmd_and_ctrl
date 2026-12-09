@@ -711,7 +711,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == chooser && !c.Tapped && a.Of.matchesLocked(g, c) {
+			if c.Controller == chooser && g.tappableLocked(c) && a.Of.matchesLocked(g, c) {
 				out = append(out, c.InstanceID)
 			}
 		}

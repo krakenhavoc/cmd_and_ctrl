@@ -259,6 +259,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
 	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
 	{field: "ActivatesOpponentsArtifacts", fallback: "You may activate abilities of artifacts your opponents control as though you control them", ownLabel: true},
+	{field: "PlayersCantCommitCrimes", label: boolRow("Players can't commit crimes.")},
 	{field: "GrantedOptionalCosts", fallback: "Spells you cast have an additional cost", ownLabel: true},
 	{field: "GrantedTapCosts", fallback: "Spells you cast have convoke", ownLabel: true},
 	{field: "CostModifiers", fallback: "Cost-changing effect", ownLabel: true},

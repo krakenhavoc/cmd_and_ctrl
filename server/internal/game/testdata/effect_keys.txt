@@ -2777,6 +2777,7 @@ condition good-king-mog/you-cast-a-noncreature-spell
 condition granted-storm/cast-from-graveyard
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
+condition jaces-thuuuuunder-junction/left-plane
 condition leaves/the-linked-creature
 condition loki-laufeyson/next-cast
 condition lose-control-of-that/lost-control
@@ -6264,6 +6265,8 @@ tail isareth/exile-instead
 tail isolated-watchtower/after-scry
 tail itazura-lingering-wick/exiled
 tail jace-the-mind-sculptor/tuck-hand-then-shuffle
+tail jaces-thuuuuunder-junction/additional-counters
+tail jaces-thuuuuunder-junction/record-returns
 tail jacob-frye/copy-and-cast
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose

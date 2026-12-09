@@ -1463,7 +1463,9 @@ func (g *Game) setTapStateByLocked(cardID uuid.UUID, tapped bool, by uuid.UUID) 
 			g.untapPermanentByLocked(c, by)
 			return nil
 		}
-		if c.Tapped {
+		// S11-06: an effect can't tap a permanent that can't become
+		// tapped (Ood Sphere); it simply stays untapped.
+		if c.Tapped || g.CantBecomeTappedLocked(c) {
 			return nil
 		}
 		c.Tapped = true

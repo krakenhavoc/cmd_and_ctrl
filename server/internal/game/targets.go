@@ -179,6 +179,26 @@ type TargetSource struct {
 	// and by stackItemSourceLocked from StackItem.ModeChooser. uuid.Nil
 	// on every other walk.
 	modeChooser uuid.UUID
+
+	// announced says the walk chooses targets AS a spell is cast, an
+	// ability is activated or a triggered ability is put on the stack:
+	// the three moments CR 700.13 calls committing a crime. Set by
+	// SourceCast, SourceActivating and WithTrigger (and AsAnnouncement for
+	// the view's activation rows); cleared by stackItemSourceLocked, so the
+	// CR 608.2b re-check never reads it. A copy's or a retarget's new
+	// targets are not announced (they are no crime). Read only by
+	// crimeBarredLocked (crime_ban.go, S82 S11-06).
+	announced bool
+}
+
+// AsAnnouncement is this source as the announcement walk of a spell or an
+// ability (TargetSource.announced): for a caller that builds a plain
+// SourceObject for what it offers as a cast or an activation's targets
+// (the view's activated-ability rows), so a "can't commit crimes" bar
+// leaves the same targets out there as at the announcement itself.
+func (s TargetSource) AsAnnouncement() TargetSource {
+	s.announced = true
+	return s
 }
 
 // forClause is this source judging the target clause `spec`: it carries
@@ -211,6 +231,7 @@ func (s TargetSource) IsTriggered() bool { return s.triggered }
 // reflexive trigger's) attaches no event.
 func (s TargetSource) WithTrigger(tc TriggerContext) TargetSource {
 	s.triggered = true
+	s.announced = true
 	if !tc.Fired() {
 		return s
 	}
@@ -388,7 +409,7 @@ func SourceObject(controller uuid.UUID, obj *Card) TargetSource {
 // announces them (#4869). The cast gate, the view's cast stamps and the
 // bot's enumerator all build their source here, so they agree.
 func SourceCast(controller uuid.UUID, obj *Card) TargetSource {
-	return TargetSource{Controller: controller, Object: obj, casting: true, spell: true}
+	return TargetSource{Controller: controller, Object: obj, casting: true, spell: true, announced: true}
 }
 
 // SourceActivating is SourceObject for the announcement of an activated
@@ -396,7 +417,7 @@ func SourceCast(controller uuid.UUID, obj *Card) TargetSource {
 // "as you activate this ability" reads (as_activated_more_creatures.go,
 // more_life.go).
 func SourceActivating(controller uuid.UUID, obj *Card) TargetSource {
-	return TargetSource{Controller: controller, Object: obj, announcing: true}
+	return TargetSource{Controller: controller, Object: obj, announcing: true, announced: true}
 }
 
 // SourceSnapshot is the value-copy case (spell_copy.go, an LKI read).
@@ -485,6 +506,9 @@ func (g *Game) stackItemSourceLocked(item *StackItem) TargetSource {
 		// carries.
 		src = src.WithTrigger(*item.Trigger)
 	}
+	// S11-06: the item is on the stack; its targets were announced
+	// already, and a re-check is not a new choice (CR 700.13).
+	src.announced = false
 	return src
 }
 
@@ -2086,6 +2110,9 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 		if pinned, ok := g.pinnedCastTargetsLocked(src); ok {
 			out = keepPinnedTargets(out, pinned)
 		}
+		// S11-06, CR 700.13: "Players can't commit crimes" leaves out
+		// every choice that would be one, on an announcement walk.
+		out = g.dropCrimeTargetsLocked(src, out)
 	}
 	return out
 }
@@ -2306,6 +2333,9 @@ func (g *Game) targetLegalLocked(src TargetSource, spec *TargetSpec, ref TargetR
 func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef, targeting bool) bool {
 	if targeting && spec != nil {
 		src = src.forClause(spec)
+	}
+	if targeting && g.crimeBarredLocked(src, ref) {
+		return false
 	}
 	switch ref.Kind {
 	case TargetSelf, TargetNone:

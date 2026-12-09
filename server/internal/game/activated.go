@@ -2725,6 +2725,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := g.refusePausedCostCardsLocked(moving, tapping, spending); err != nil {
 		return err
 	}
+	// S11-06: nor can one that can't become tapped be tapped to pay.
+	if err := g.refuseCantBecomeTappedLocked(tapping); err != nil {
+		return err
+	}
 	// ADR 0115: only the cards this payment puts into a hand or a
 	// library are asked first (CR 903.9b): the returns and the card put
 	// on top. A sacrificed, discarded or exiled commander is paid like

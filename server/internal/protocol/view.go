@@ -9555,6 +9555,13 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		}
 	}
 	opts.Cards = filterToController(g, opts.Cards, caster)
+	// S11-06: a permanent that can't become tapped pays no tap cost.
+	if !tc.Untaps {
+		opts.Cards = slices.DeleteFunc(opts.Cards, func(id string) bool {
+			u, err := uuid.Parse(id)
+			return err == nil && g.CantBecomeTappedByIDLocked(u)
+		})
+	}
 	opts.Players = nil
 	opts.Min, opts.Max, opts.CountFromX = 0, 0, false
 	v.Options = opts
@@ -15716,7 +15723,9 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	// #662: every target clause below is chosen BY this object — the
 	// permanent, or since #660 the hand card whose cycling ability
 	// this is — so the protection check has the source it needs.
-	abilitySrc := game.SourceObject(caster, &c)
+	// S11-06: and it is the activation's announcement, so a "can't commit
+	// crimes" bar leaves out what the activation gate would refuse.
+	abilitySrc := game.SourceObject(caster, &c).AsAnnouncement()
 	// #4475: an equip ability's {0} twin (Kíli the Resourceful,
 	// game/equip_cost_alternative.go) is a row of its own after the
 	// permanent's rows, with its own index and ref; everything else is

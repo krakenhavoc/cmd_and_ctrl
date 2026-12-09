@@ -37,7 +37,7 @@ func (g *Game) tapGrantorOfLocked(cost AbilityCost, origin AbilityOrigin) (uuid.
 		return uuid.Nil, ErrInvalidParam
 	}
 	c := findBattlefieldCard(g, origin.GrantedBy)
-	if c == nil || c.Tapped {
+	if !g.tappableLocked(c) {
 		return uuid.Nil, ErrInvalidParam
 	}
 	return origin.GrantedBy, nil
@@ -71,7 +71,7 @@ func (g *Game) payTapGrantorCostLocked(playerID, grantor uuid.UUID) {
 		return
 	}
 	c := findBattlefieldCard(g, grantor)
-	if c == nil || c.Tapped {
+	if !g.tappableLocked(c) {
 		return
 	}
 	c.Tapped = true

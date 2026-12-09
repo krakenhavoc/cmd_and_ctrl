@@ -263,6 +263,12 @@ type CardDef struct {
 	// them" (The Fearsome Flock, S11-13), read live off the battlefield;
 	// see opponents_artifact_activation.go.
 	ActivatesOpponentsArtifacts []OpponentsArtifactActivation
+	// PlayersCantCommitCrimes is "Players can't commit crimes" (Jace's
+	// Thuuuuunder Junction, S82 S11-06): a static of a face-up command-zone
+	// source that bars every target choice that would be a crime (CR
+	// 700.13) as a spell is cast, an ability is activated or a trigger is
+	// put on the stack. Read live by crimesBannedLocked; see crime_ban.go.
+	PlayersCantCommitCrimes bool
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield
