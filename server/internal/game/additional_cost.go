@@ -589,6 +589,14 @@ type AdditionalCost struct {
 	// to the total, and nothing when it is not paid. Only on an optional
 	// cost of a card that has assist.
 	Assist bool
+
+	// BecomesForRestOfGame is the oracle ID of the catalog card the spell
+	// becomes a copy of, for the rest of the game in all zones, when this
+	// branch of an either/or cost is paid (Banned Eldraine Card, S82 GAP11
+	// seam S11-02, ADR 0238): "pay {B}, {3}{R}{G}, ... It becomes a copy
+	// respectively of Cauldron Familiar, Escape to the Wilds, ...". Written
+	// as the spell becomes cast (becomeForRestOfGameLocked). Additive.
+	BecomesForRestOfGame string `json:",omitempty"`
 }
 
 // Branched reports whether this is an either/or cost (ADR 0100 §2).

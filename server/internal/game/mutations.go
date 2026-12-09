@@ -2925,6 +2925,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		}
 		g.noteForageLocked(playerID, cardID)
 	}
+	// S11-02 (ADR 0238): the paid branch may make the spell another card
+	// for the rest of the game (Banned Eldraine Card), before the cast is
+	// counted and announced, so both read the card it became.
+	g.becomeForRestOfGameLocked(cardID, addCost, &card)
 	// #5223, CR 701.59a: an announced "you may collect evidence N" has
 	// been paid with the exiles above, so the caster has collected
 	// evidence — announced for "whenever you collect evidence", with the
