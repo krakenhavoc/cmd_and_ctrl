@@ -2342,6 +2342,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if err := g.refusePausedCostCardsLocked(moving, params.TapIDs, params.TeamworkIDs, params.BlightIDs, params.ConspireIDs); err != nil {
 		return err
 	}
+	// S11-06: a permanent that can't become tapped convokes, improvises,
+	// waterbends and teams up for nothing.
+	if err := g.refuseCantBecomeTappedLocked(params.TapIDs, params.TeamworkIDs); err != nil {
+		return err
+	}
 	// ADR 0115: of those, only a card the payment puts into a hand or
 	// a library is asked first (CR 903.9b), and the cast costs that do
 	// are the returns to hand: the alternative cost's (Daze, Gush), a
@@ -3634,7 +3639,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// before anything else, which was right while every planned
 		// source tapped; a Gold that something else tapped is still a
 		// sacrifice the plan may make.
-		if manaSourceTappedOut(card, ab) {
+		if g.manaSourceTappedOut(card, ab) {
 			continue
 		}
 		// #1445 / #1427: the planner's paused-exit check, re-asked
@@ -9286,6 +9291,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// its way out cannot pay, or activate. See
 	// refusePausedCostCardsLocked.
 	if err := g.refusePausedCostCardsLocked(moving, tapping, spending); err != nil {
+		return err
+	}
+	// S11-06: nor can one that can't become tapped be tapped for mana.
+	if err := g.refuseCantBecomeTappedLocked(tapping); err != nil {
 		return err
 	}
 	// ADR 0115: nothing a mana ability's cost moves goes to a hand or a

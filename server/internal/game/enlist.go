@@ -192,11 +192,16 @@ func (g *Game) enlistedByLocked(id uuid.UUID) *Card {
 // continuously since the turn began.
 //
 // Caller must hold g.mu, with layers fresh.
-func enlistableLocked(cand *Card, attackerID, controller uuid.UUID) bool {
+func (g *Game) enlistableLocked(cand *Card, attackerID, controller uuid.UUID) bool {
 	if cand == nil || cand.InstanceID == attackerID || cand.Controller != controller {
 		return false
 	}
 	if !cand.IsCreature() || cand.Tapped || cand.AttackingTarget != uuid.Nil {
+		return false
+	}
+	// S11-06: enlisting taps the creature (CR 702.154a), which one that
+	// can't become tapped can't do.
+	if g.CantBecomeTappedLocked(cand) {
 		return false
 	}
 	return !HasSummoningSickness(cand)
@@ -216,7 +221,7 @@ func (g *Game) EnlistCandidatesForEffect(attacker *Card) []uuid.UUID {
 	var out []uuid.UUID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if !enlistableLocked(c, attacker.InstanceID, attacker.Controller) {
+		if !g.enlistableLocked(c, attacker.InstanceID, attacker.Controller) {
 			continue
 		}
 		if g.enlistedByLocked(c.InstanceID) != nil {
@@ -259,7 +264,7 @@ func (g *Game) validateEnlistChoicesLocked(decls []AttackDeclaration) error {
 		if !g.canEnlistLocked(attacker) || attacking[d.Enlist] || taken[d.Enlist] {
 			return ErrCantEnlist
 		}
-		if !enlistableLocked(findBattlefieldCard(g, d.Enlist), attacker.InstanceID, attacker.Controller) {
+		if !g.enlistableLocked(findBattlefieldCard(g, d.Enlist), attacker.InstanceID, attacker.Controller) {
 			return ErrCantEnlist
 		}
 		if by := g.enlistedByLocked(d.Enlist); by != nil && by.InstanceID != d.Attacker {
@@ -280,7 +285,7 @@ func (g *Game) validateEnlistChoicesLocked(decls []AttackDeclaration) error {
 // Caller must hold g.mu in write mode.
 func (g *Game) payEnlistLocked(attackerID, controller, enlistedID uuid.UUID) {
 	cand := findBattlefieldCard(g, enlistedID)
-	if !enlistableLocked(cand, attackerID, controller) {
+	if !g.enlistableLocked(cand, attackerID, controller) {
 		return
 	}
 	if err := g.setTapStateLocked(enlistedID, true); err != nil {

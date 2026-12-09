@@ -9533,6 +9533,13 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		}
 	}
 	opts.Cards = filterToController(g, opts.Cards, caster)
+	// S11-06: a permanent that can't become tapped pays no tap cost.
+	if !tc.Untaps {
+		opts.Cards = slices.DeleteFunc(opts.Cards, func(id string) bool {
+			u, err := uuid.Parse(id)
+			return err == nil && g.CantBecomeTappedByIDLocked(u)
+		})
+	}
 	opts.Players = nil
 	opts.Min, opts.Max, opts.CountFromX = 0, 0, false
 	v.Options = opts

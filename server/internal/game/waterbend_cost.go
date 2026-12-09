@@ -117,7 +117,7 @@ func (g *Game) WaterbendOptionsForEffect(playerID, exclude uuid.UUID, wb *TapPer
 			continue
 		}
 		c := findBattlefieldCard(g, id)
-		if c == nil || c.Controller != playerID || c.Tapped {
+		if c == nil || c.Controller != playerID || !g.tappableLocked(c) {
 			continue
 		}
 		out = append(out, id)

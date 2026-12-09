@@ -433,6 +433,10 @@ func (g *Game) validateTapPermanentsCostLocked(playerID uuid.UUID, c *TapPermane
 		if card.Controller != playerID || card.Tapped != c.Untaps {
 			return ErrInvalidParam
 		}
+		// S11-06: a permanent that can't become tapped pays no tap cost.
+		if !c.Untaps && g.CantBecomeTappedLocked(card) {
+			return ErrCantBecomeTapped
+		}
 		if c.Untaps && (g.CantBecomeUntappedLocked(card) || card.Counters[CounterStun] > 0) {
 			return ErrInvalidParam
 		}
@@ -486,7 +490,7 @@ func (g *Game) payTapPermanentsCostForLocked(playerID uuid.UUID, c *TapPermanent
 	}
 	for _, id := range ids {
 		card := g.findBattlefieldCardLocked(id)
-		if card == nil || card.Tapped {
+		if !g.tappableLocked(card) {
 			continue
 		}
 		card.Tapped = true
