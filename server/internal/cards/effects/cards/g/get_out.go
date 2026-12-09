@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b2f3c27e-b646-4449-901a-8b809cdfa84e",
 		Name:         "Get Out",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target creature or enchantment spell.",

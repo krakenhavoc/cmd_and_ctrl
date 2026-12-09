@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6dd5782d-2d1a-4d6b-8381-e15d0d5be24f",
 		Name:         "Stoic Rebuttal",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Metalcraft — This spell costs {1} less to cast if you control three or more artifacts.", effects.SomB1MetalcraftCost()),

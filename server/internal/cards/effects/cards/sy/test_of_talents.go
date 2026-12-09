@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d808262d-43ca-46f8-ab8b-b584773f9c58",
 		Name:         "Test of Talents",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target instant or sorcery spell", effects.Or(effects.Instant(), effects.Sorcery())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

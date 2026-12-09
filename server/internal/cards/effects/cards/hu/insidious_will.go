@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8088d110-2314-45c3-b6ee-3f55d1f388e4",
 		Name:         "Insidious Will",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target spell.", effects.TargetSpell("target spell"), effects.CounterTheModesTarget),

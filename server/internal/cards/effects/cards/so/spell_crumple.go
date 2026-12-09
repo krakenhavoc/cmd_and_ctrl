@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d4ab7848-5c37-4c6b-be29-0bb703333e5b",
 		Name:         "Spell Crumple",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

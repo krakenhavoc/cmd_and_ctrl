@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c22b5968-adea-4f74-877d-8ac2ee452769",
 		Name:         "Scent of Brine",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.OldB706RevealAnyNumber("Scent of Brine", "U", "choose-cards/s82-old-b706-scent-of-brine", effects.OldB706CounterUnlessPaysPerRevealed("Scent of Brine")),

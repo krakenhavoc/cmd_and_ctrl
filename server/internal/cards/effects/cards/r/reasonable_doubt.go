@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "020503f5-0915-4cd5-a617-1c7bde045e10",
 		Name:         "Reasonable Doubt",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetSpell("target spell"),

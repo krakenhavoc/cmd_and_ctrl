@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "38c43f30-0e01-4dcd-88fc-f1de318a5e29",
 		Name:          "Highly Illogical",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{1}{U}"), effects.TargetSpell("target spell"))},
 		Targets:       effects.TargetSpell("target spell with mana value 2 or less", effects.ManaValueLE(2)),

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "d95f1797-56f9-41be-a5fe-8398961f4b8b",
 		Name:          "Prohibit",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}")},
 		Targets:       effects.TargetSpell("target spell"),

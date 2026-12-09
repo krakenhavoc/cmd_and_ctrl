@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a123aab8-3f3a-4187-abcb-21a99dcf13bb",
 		Name:         "Riverwalk Technique",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("The owner of target nonland permanent puts it on their choice of the top or bottom of their library.",

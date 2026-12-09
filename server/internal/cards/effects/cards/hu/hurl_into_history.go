@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "016718df-2eb5-499f-adea-18231c0375b3",
 		Name:         "Hurl into History",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Discovers:    true,
 		Targets:      effects.TargetSpell("target artifact or creature spell", effects.Or(effects.Artifact(), effects.Creature())),

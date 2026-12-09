@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4485bf9-e7ff-48b5-a983-02900939ee9d",
 		Name:         "Spider-Sense",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpellOrAbility("target instant spell, sorcery spell, or triggered ability",
 			effects.AnyStackItem(effects.ASpellItem(effects.Or(effects.Instant(), effects.Sorcery())), spiderSenseTriggeredAbilityItem)),

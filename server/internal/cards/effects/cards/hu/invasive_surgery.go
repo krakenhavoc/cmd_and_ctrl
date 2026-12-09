@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "545f56c6-b10f-4868-8aa8-ea3154980854",
 		Name:         "Invasive Surgery",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target sorcery spell", effects.Sorcery()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

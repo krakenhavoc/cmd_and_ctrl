@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f1993767-1d07-49c8-b8dc-04ec9840a999",
 		Name:         "Long River's Pull",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		Gift:         effects.GiftACard().Instead(effects.TargetSpell("target spell")),

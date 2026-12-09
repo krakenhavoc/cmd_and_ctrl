@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "b2faa8b6-e433-4171-9774-9170484530c4",
 		Name:         "Teferi's Response",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpellOrAbility("target spell or ability an opponent controls that targets a land you control", effects.SpellOrAbilityTargetingYourLand()),
 		OnResolve:    effects.TeferisResponseResolve,
 	})

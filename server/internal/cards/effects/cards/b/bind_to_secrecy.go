@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d93fef14-c821-4a65-9e84-f268f777737f",
 		Name:         "Bind to Secrecy",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ResolvingEveryMode(effects.ChooseOne(
 			effects.Mode("Counter target noncreature spell.",

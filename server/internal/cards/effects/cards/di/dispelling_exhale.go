@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "dd3a4b64-0987-4e9b-a18d-c54365438857",
 		Name:          "Dispelling Exhale",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Dragon")},
 		Targets:       effects.TargetSpell("target spell"),
