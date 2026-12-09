@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e245a736-5f65-4159-8e39-e279e1f8794f",
 		Name:         "Chant of Vitu-Ghazi",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		OnResolve: effects.SourceShieldSpell(effects.PreventDamageFromSource{Protect: effects.ShieldAnything, Then: effects.PreventedGainLifeBody,

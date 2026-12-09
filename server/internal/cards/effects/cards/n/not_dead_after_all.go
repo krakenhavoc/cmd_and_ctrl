@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "380c367f-73ea-485f-a37b-5af0ba160893",
 		Name:         "Not Dead After All",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		Grants: []effects.AbilityGrant{{

@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "448d9391-9d15-4aa1-87b3-a1d755666c03",
 		Name:         "Mental Modulation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Mental Modulation — costs {1} less during your turn", func(q game.CostQuery) bool {
 				return q.Game != nil && effects.IsYourTurn(q.Game, q.Controller)

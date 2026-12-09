@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e0bea449-7601-48ee-a522-f1bbe6905f6d",
 		Name:         "Ravenous Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		AlternativeCosts: []game.AlternativeCost{{

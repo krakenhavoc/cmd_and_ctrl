@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "efc9498a-b740-44de-aef3-01a1fa4ee49a",
 		Name:         "Dredge",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 		OnResolve:    effects.DredgeResolve,
 	})
 }

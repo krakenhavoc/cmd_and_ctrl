@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f6ed46e2-08f9-4e89-aae3-e5dd7f30f007",
 		Name:         "Brought Back",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to two target permanent cards in your graveyard that were put there from the battlefield this turn",
 			effects.YouOwn(), effects.Permanent(), effects.PutThereFromTheBattlefieldThisTurn).WithCount(0, 2),

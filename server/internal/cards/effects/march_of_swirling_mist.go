@@ -32,6 +32,7 @@ func init() {
 	Register(Spec{
 		OracleID:       "debc69ea-372a-4720-838a-16856cd50b07",
 		Name:           "March of Swirling Mist",
+		Purpose:        game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:   CompletenessFull,
 		AdditionalCost: ExileAnyNumberFromHandCost("blue cards", "U"),
 		SelfCostModifiers: []game.CostModifier{

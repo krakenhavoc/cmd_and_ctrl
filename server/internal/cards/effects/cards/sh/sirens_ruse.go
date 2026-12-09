@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "58a55d14-b03b-4648-b168-ad35ff088b19",
 		Name:         "Siren's Ruse",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

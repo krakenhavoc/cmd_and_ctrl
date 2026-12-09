@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f49302c5-8510-4360-841c-a59f53f87e0b",
 		Name:         "Icy Blast",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.OldB347XTargetCreatures(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

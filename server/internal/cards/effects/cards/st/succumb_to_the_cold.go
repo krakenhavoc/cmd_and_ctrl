@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "73992788-8084-459c-8375-9ccc8579c5d7",
 		Name:         "Succumb to the Cold",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("one or two target creatures an opponent controls", effects.OpponentControls()).WithCount(1, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

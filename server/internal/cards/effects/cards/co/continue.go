@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "175c76c8-f36c-4948-aaa8-0208eac5f0d3",
 		Name:         "Continue?",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("up to four target creature cards in your graveyard that were put there from the battlefield this turn",
 			effects.Creature(), effects.YouOwn(), effects.PutThereFromTheBattlefieldThisTurn).WithCount(0, 4),

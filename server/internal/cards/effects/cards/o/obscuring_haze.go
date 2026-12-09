@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d0a31db0-69db-405c-99a3-945617900c54",
 		Name:         "Obscuring Haze",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.FreeIfYouControlCommander("Cast without paying its mana cost (you control a commander)"),

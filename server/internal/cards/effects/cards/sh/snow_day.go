@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "057729d0-f7ed-465b-91aa-fb2c6d6612b2",
 		Name:         "Snow Day",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2, Discards: 1},
+		Purpose:      game.Purpose{Draws: 2, Discards: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ids := effects.LegalTargetIDs(ctx); len(ids) > 0 {

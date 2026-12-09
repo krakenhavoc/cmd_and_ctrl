@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "686b44ec-3446-4e1f-a15f-9d8557db6d70",
 		Name:            "Center Soul",
-		Purpose:         effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")), game.AnswerProtect),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature you control", effects.YouControl()),

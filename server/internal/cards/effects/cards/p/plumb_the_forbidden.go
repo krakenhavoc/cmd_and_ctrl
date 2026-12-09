@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "b099fc54-cdbc-46cb-b4e4-7c2ca77b115b",
 		Name:           "Plumb the Forbidden",
+		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeAnyNumberCost("one or more creatures", effects.Creature()),
 		Triggered: []game.TriggeredAbility{{

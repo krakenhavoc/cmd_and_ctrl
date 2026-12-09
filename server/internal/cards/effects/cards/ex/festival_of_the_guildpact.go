@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "f8d1fbec-6ec1-47fa-ba02-fcee906db0d7",
 		Name:         "Festival of the Guildpact",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPrevent},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if x := ctx.X(); x > 0 {
 				if err := (effects.PreventNextDamage{Target: ctx.Controller(), Amount: x,

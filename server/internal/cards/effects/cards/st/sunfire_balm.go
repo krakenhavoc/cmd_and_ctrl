@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "61d2f269-8674-4429-a07c-59972afd9ede",
 		Name:         "Sunfire Balm",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

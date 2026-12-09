@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e23ba169-4eb5-4083-a199-ac7e3026e67f",
 		Name:         "Glyph of Delusion",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target Wall", effects.OfSubtype("Wall")),

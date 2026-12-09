@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c5edfaae-3ecd-41ad-970f-8cecb09bf1e4",
 		Name:         "Sivvi's Ruse",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "free",

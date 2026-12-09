@@ -14,6 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "382097b3-f753-493c-bde4-101c0538feb4",
 		Name:         "Frost Breath",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

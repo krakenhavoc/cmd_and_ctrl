@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "09a400bd-83f1-4fac-a218-64c9f041874f",
 		Name:          "Stall for Time",
-		Purpose:       game.Purpose{Draws: 1},
+		Purpose:       game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{U}")},
 		Targets:       effects.TargetCreature("up to two target creatures").WithCount(0, 2),

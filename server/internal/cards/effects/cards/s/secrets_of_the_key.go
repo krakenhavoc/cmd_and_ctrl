@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "55c7ce94-3cd3-42f3-9dd8-0c118fa626c8",
 		Name:             "Secrets of the Key",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tokens: 1},
+		Purpose:          game.Purpose{Tokens: 1, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

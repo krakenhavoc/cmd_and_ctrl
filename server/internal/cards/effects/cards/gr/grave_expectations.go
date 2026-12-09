@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8f39065f-0b29-43ec-94bd-73027ce7f0cb",
 		Name:         "Grave Expectations",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeSteps("Heist target opponent's library.", effects.HeistTargetOpponent(), effects.Heist{}),

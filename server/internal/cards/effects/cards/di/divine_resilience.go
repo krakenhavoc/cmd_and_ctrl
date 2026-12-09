@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4f6e2e47-34df-4bf3-a546-e06b42840167",
 		Name:         "Divine Resilience",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive),
 		Completeness: effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{2}{W}"),
 			effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0))},

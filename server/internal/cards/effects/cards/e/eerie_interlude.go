@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0634091a-a74c-4cea-b6d1-7324a725554a",
 		Name:         "Eerie Interlude",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -67,6 +67,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9381b4a5-a8e0-412d-bc7f-ae15afa0f135",
 		Name:         "Teferi's Reproach",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

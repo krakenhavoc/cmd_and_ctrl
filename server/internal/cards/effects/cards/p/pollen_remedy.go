@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "ff52f955-98de-4f12-9ec7-f1d73e3edae9",
 		Name:          "Pollen Remedy",
+		Purpose:       game.Purpose{Answers: game.AnswerPrevent},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetAny().WithCount(0, 0).Dividing(effects.Divide(3)),
 		OptionalCosts: []game.AdditionalCost{kicker},

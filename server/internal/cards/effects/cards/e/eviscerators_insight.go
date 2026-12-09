@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "81a398ee-e534-43b7-88fe-45155d6aba3a",
 		Name:             "Eviscerator's Insight",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 2},
+		Purpose:          game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		AdditionalCost:   effects.SacrificeCost("an artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{B}")},

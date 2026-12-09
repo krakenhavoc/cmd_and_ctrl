@@ -1,6 +1,8 @@
 package cardsx
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "49aa87c7-034b-409d-b37f-50db6a42e533",
 		Name:         "You See a Guard Approach",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Distract the Guard — Tap target creature.",

@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e83e1f99-1f9b-49fc-bdc7-5f6335e401e4",
 		Name:         "Blessed Breath",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")), game.AnswerProtect),
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{W}"),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "905a6d6c-5ef8-4afa-89bb-9d85a854743f",
 		Name:         "Revealing Wind",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{Label: "Revealing Wind: prevent all combat damage"}).Apply(ctx); err != nil {

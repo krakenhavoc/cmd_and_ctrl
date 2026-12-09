@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5b27b794-580c-472d-b63e-99b271eb115d",
 		Name:         "Wicked Slumber",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Targets:      effects.TargetCreature("up to two target creatures", effects.Creature()).WithCount(0, 2),

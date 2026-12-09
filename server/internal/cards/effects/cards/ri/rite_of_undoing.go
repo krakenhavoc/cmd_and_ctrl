@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9dbfa026-e364-4111-a03a-e9b1693bc7b7",
 		Name:         "Rite of Undoing",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		Targets: effects.Clauses(

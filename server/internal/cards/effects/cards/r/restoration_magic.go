@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ddbe0d17-5cac-417c-afc0-e4aebae83205",
 		Name:         "Restoration Magic",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Cure — Target permanent gains hexproof and indestructible until end of turn.", "{0}",

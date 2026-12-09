@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "07a39452-f9d5-41ba-acbc-fc5e7f698f64",
 		Name:          "Plunge into Darkness",
+		Purpose:       game.Purpose{Answers: game.AnswerSacOutlet},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{B}")},
 		Modes: effects.Entwining(effects.ChooseOne(

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "f79f84c9-2023-4348-863b-a3b4bc382904",
 		Name:         "Meditate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 4, SkipsTurns: 1},
+		Purpose:      game.Purpose{Draws: 4, SkipsTurns: 1, Answers: game.AnswerValue},
 		// The skip waits for a prompt the draws ask (a dredge offer; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
