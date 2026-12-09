@@ -196,6 +196,35 @@ type FaceDownListing struct {
 	// CanTurnFaceUpForEffect). It leaves face down as any face-down
 	// permanent does (CR 708.9 reveals it as it leaves).
 	CantTurnFaceUp bool `json:"cantTurnFaceUp,omitempty"`
+	// NotedName is a name the putting effect noted for this object (S82
+	// GAP11 seam S11-10, #6479): Magar of the Magic Strings' "Note the name
+	// of target instant or sorcery card in your graveyard and put it onto
+	// the battlefield face down. It's a 3/3 creature with 'Whenever this
+	// creature deals combat damage to a player, you may create a copy of
+	// the card with the noted name …'". The listed text (TextKey) reads it
+	// off the object it is on, so it is per object, kept as the body is,
+	// and copied with it. A trigger that needs it after the object has left
+	// stamps it on its item as it triggers. Empty is no noted name, every
+	// listing before it.
+	NotedName string `json:"notedName,omitempty"`
+}
+
+// ListedGrantTextKey is a FaceDownListing.TextKey naming one granted
+// ability bundle (copy_grants.go) as the whole of a listed body's text:
+// the grant-only composite "|grant:<name>", which catalogDef answers with
+// the bundle's rows and no card's (S11-10, Magar of the Magic Strings).
+func ListedGrantTextKey(name string) string {
+	return catalogKeyWithGrants("", []string{GrantKey(name)})
+}
+
+// NotedNameOf is the name the listing that made `c` face down noted
+// (FaceDownListing.NotedName), or "" for a card with no listing or no
+// noted name.
+func NotedNameOf(c *Card) string {
+	if c == nil || c.FaceDownListed == nil {
+		return ""
+	}
+	return c.FaceDownListed.NotedName
 }
 
 // clone is the deep copy clone.go and the snapshot take. nil in, nil

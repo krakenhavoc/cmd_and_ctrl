@@ -1182,3 +1182,16 @@ declares none. So the cast produces its own state, `FaceDownDisguisedGranted` ("
 cast, and an ability that functions on the battlefield, keeps the latter on the object for the rest of the game with no
 duration stated, so the offer stands after the Agent has left. A card that also prints disguise is offered its own cost
 too, the cheaper first. The offer itself is the granted alternative cost of ADR 0118's amendment below.
+
+## Amendment 2026-12-09 — a listed body whose text is a granted bundle, and a noted name (S82 GAP11 seam S11-10, #6479)
+
+Magar of the Magic Strings: "Note the name of target instant or sorcery card in your graveyard and put it onto the
+battlefield face down. It's a 3/3 creature with 'Whenever this creature deals combat damage to a player, you may create
+a copy of the card with the noted name …' and 'If this creature would leave the battlefield, exile it instead …'". A
+listed body (CR 708.2) may now carry abilities that no catalog row but the putting card's declares: its
+`FaceDownListing.TextKey` is `game.ListedGrantTextKey(name)`, the grant-only composite `|grant:<name>` that `catalogDef`
+already answers with one `AbilityGrant` bundle's rows (triggers, replacements and the rest) and nothing of the card
+underneath. S10-21's bread named a token row the same way. The noted name is `FaceDownListing.NotedName`, per object, kept
+and copied with the body and cleared with it when the card turns face up; a trigger of the body that needs it after the
+body has left (its own replacement exiles it) stamps it on the item as it triggers (`StackItem.Params.Name`). Snapshot:
+additive (`faceDownListed.notedName`). No func reachable from `Game`; no new on-disk key but the bundle's name.

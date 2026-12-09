@@ -285,6 +285,7 @@ battlefield.cards[].faceDown	bool
 battlefield.cards[].faceDownKind	string
 battlefield.cards[].faceDownListed	object
 battlefield.cards[].faceDownListed.cantTurnFaceUp	bool
+battlefield.cards[].faceDownListed.notedName	string
 battlefield.cards[].faceDownListed.power	number:int
 battlefield.cards[].faceDownListed.subtypes	array
 battlefield.cards[].faceDownListed.subtypes[]	string
@@ -1367,6 +1368,7 @@ delayedTriggers[].copiesSpell.card.faceDown	bool
 delayedTriggers[].copiesSpell.card.faceDownKind	string
 delayedTriggers[].copiesSpell.card.faceDownListed	object
 delayedTriggers[].copiesSpell.card.faceDownListed.cantTurnFaceUp	bool
+delayedTriggers[].copiesSpell.card.faceDownListed.notedName	string
 delayedTriggers[].copiesSpell.card.faceDownListed.power	number:int
 delayedTriggers[].copiesSpell.card.faceDownListed.subtypes	array
 delayedTriggers[].copiesSpell.card.faceDownListed.subtypes[]	string
@@ -2875,6 +2877,7 @@ enteringTokens[].faceDown	bool
 enteringTokens[].faceDownKind	string
 enteringTokens[].faceDownListed	object
 enteringTokens[].faceDownListed.cantTurnFaceUp	bool
+enteringTokens[].faceDownListed.notedName	string
 enteringTokens[].faceDownListed.power	number:int
 enteringTokens[].faceDownListed.subtypes	array
 enteringTokens[].faceDownListed.subtypes[]	string
@@ -4019,6 +4022,7 @@ exile.cards[].faceDown	bool
 exile.cards[].faceDownKind	string
 exile.cards[].faceDownListed	object
 exile.cards[].faceDownListed.cantTurnFaceUp	bool
+exile.cards[].faceDownListed.notedName	string
 exile.cards[].faceDownListed.power	number:int
 exile.cards[].faceDownListed.subtypes	array
 exile.cards[].faceDownListed.subtypes[]	string
@@ -10704,6 +10708,7 @@ frozenEntries[].event.entryTail.batch.opts.entersWithCounters{}	number:int
 frozenEntries[].event.entryTail.batch.opts.faceDown	string
 frozenEntries[].event.entryTail.batch.opts.faceDownListed	object
 frozenEntries[].event.entryTail.batch.opts.faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.entryTail.batch.opts.faceDownListed.notedName	string
 frozenEntries[].event.entryTail.batch.opts.faceDownListed.power	number:int
 frozenEntries[].event.entryTail.batch.opts.faceDownListed.subtypes	array
 frozenEntries[].event.entryTail.batch.opts.faceDownListed.subtypes[]	string
@@ -14037,6 +14042,7 @@ frozenEntries[].event.extraTurnsAfterMove[].source	custom(uuid.UUID)
 frozenEntries[].event.faceDown	string
 frozenEntries[].event.faceDownListed	object
 frozenEntries[].event.faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.faceDownListed.notedName	string
 frozenEntries[].event.faceDownListed.power	number:int
 frozenEntries[].event.faceDownListed.subtypes	array
 frozenEntries[].event.faceDownListed.subtypes[]	string
@@ -14296,6 +14302,7 @@ frozenEntries[].event.keywordActionTail.armyToken.faceDown	bool
 frozenEntries[].event.keywordActionTail.armyToken.faceDownKind	string
 frozenEntries[].event.keywordActionTail.armyToken.faceDownListed	object
 frozenEntries[].event.keywordActionTail.armyToken.faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.keywordActionTail.armyToken.faceDownListed.notedName	string
 frozenEntries[].event.keywordActionTail.armyToken.faceDownListed.power	number:int
 frozenEntries[].event.keywordActionTail.armyToken.faceDownListed.subtypes	array
 frozenEntries[].event.keywordActionTail.armyToken.faceDownListed.subtypes[]	string
@@ -17794,6 +17801,7 @@ frozenEntries[].event.millTail.run.planned[].faceDown	bool
 frozenEntries[].event.millTail.run.planned[].faceDownKind	string
 frozenEntries[].event.millTail.run.planned[].faceDownListed	object
 frozenEntries[].event.millTail.run.planned[].faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.millTail.run.planned[].faceDownListed.notedName	string
 frozenEntries[].event.millTail.run.planned[].faceDownListed.power	number:int
 frozenEntries[].event.millTail.run.planned[].faceDownListed.subtypes	array
 frozenEntries[].event.millTail.run.planned[].faceDownListed.subtypes[]	string
@@ -18806,6 +18814,7 @@ frozenEntries[].event.millTail.run.seen[].faceDown	bool
 frozenEntries[].event.millTail.run.seen[].faceDownKind	string
 frozenEntries[].event.millTail.run.seen[].faceDownListed	object
 frozenEntries[].event.millTail.run.seen[].faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.millTail.run.seen[].faceDownListed.notedName	string
 frozenEntries[].event.millTail.run.seen[].faceDownListed.power	number:int
 frozenEntries[].event.millTail.run.seen[].faceDownListed.subtypes	array
 frozenEntries[].event.millTail.run.seen[].faceDownListed.subtypes[]	string
@@ -22312,6 +22321,7 @@ frozenEntries[].event.tokenGroups[].template.faceDown	bool
 frozenEntries[].event.tokenGroups[].template.faceDownKind	string
 frozenEntries[].event.tokenGroups[].template.faceDownListed	object
 frozenEntries[].event.tokenGroups[].template.faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.tokenGroups[].template.faceDownListed.notedName	string
 frozenEntries[].event.tokenGroups[].template.faceDownListed.power	number:int
 frozenEntries[].event.tokenGroups[].template.faceDownListed.subtypes	array
 frozenEntries[].event.tokenGroups[].template.faceDownListed.subtypes[]	string
@@ -24158,6 +24168,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.faceDown	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownKind	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownListed	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownListed.notedName	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownListed.power	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownListed.subtypes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.faceDownListed.subtypes[]	string
@@ -25184,6 +25195,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDown	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownKind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownListed	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownListed.notedName	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownListed.power	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownListed.subtypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faceDownListed.subtypes[]	string
@@ -26196,6 +26208,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDown	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownKind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownListed	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownListed.notedName	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownListed.power	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownListed.subtypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faceDownListed.subtypes[]	string
@@ -30339,6 +30352,7 @@ frozenEntries[].event.zoneRoute.exchange.faceDown	string
 frozenEntries[].event.zoneRoute.exchange.haste	bool
 frozenEntries[].event.zoneRoute.exchange.listed	object
 frozenEntries[].event.zoneRoute.exchange.listed.cantTurnFaceUp	bool
+frozenEntries[].event.zoneRoute.exchange.listed.notedName	string
 frozenEntries[].event.zoneRoute.exchange.listed.power	number:int
 frozenEntries[].event.zoneRoute.exchange.listed.subtypes	array
 frozenEntries[].event.zoneRoute.exchange.listed.subtypes[]	string
@@ -31427,6 +31441,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].faceDown	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownKind	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownListed	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownListed.cantTurnFaceUp	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownListed.notedName	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownListed.power	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownListed.subtypes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].faceDownListed.subtypes[]	string
@@ -33834,6 +33849,7 @@ lastKnownStack[].card.faceDown	bool
 lastKnownStack[].card.faceDownKind	string
 lastKnownStack[].card.faceDownListed	object
 lastKnownStack[].card.faceDownListed.cantTurnFaceUp	bool
+lastKnownStack[].card.faceDownListed.notedName	string
 lastKnownStack[].card.faceDownListed.power	number:int
 lastKnownStack[].card.faceDownListed.subtypes	array
 lastKnownStack[].card.faceDownListed.subtypes[]	string
@@ -35391,6 +35407,7 @@ match.decks[].fixed[].faceDown	bool
 match.decks[].fixed[].faceDownKind	string
 match.decks[].fixed[].faceDownListed	object
 match.decks[].fixed[].faceDownListed.cantTurnFaceUp	bool
+match.decks[].fixed[].faceDownListed.notedName	string
 match.decks[].fixed[].faceDownListed.power	number:int
 match.decks[].fixed[].faceDownListed.subtypes	array
 match.decks[].fixed[].faceDownListed.subtypes[]	string
@@ -36401,6 +36418,7 @@ match.decks[].main[].faceDown	bool
 match.decks[].main[].faceDownKind	string
 match.decks[].main[].faceDownListed	object
 match.decks[].main[].faceDownListed.cantTurnFaceUp	bool
+match.decks[].main[].faceDownListed.notedName	string
 match.decks[].main[].faceDownListed.power	number:int
 match.decks[].main[].faceDownListed.subtypes	array
 match.decks[].main[].faceDownListed.subtypes[]	string
@@ -37414,6 +37432,7 @@ match.decks[].side[].faceDown	bool
 match.decks[].side[].faceDownKind	string
 match.decks[].side[].faceDownListed	object
 match.decks[].side[].faceDownListed.cantTurnFaceUp	bool
+match.decks[].side[].faceDownListed.notedName	string
 match.decks[].side[].faceDownListed.power	number:int
 match.decks[].side[].faceDownListed.subtypes	array
 match.decks[].side[].faceDownListed.subtypes[]	string
@@ -42959,6 +42978,7 @@ movesAwaitingTokens[].entryTail.batch.opts.entersWithCounters{}	number:int
 movesAwaitingTokens[].entryTail.batch.opts.faceDown	string
 movesAwaitingTokens[].entryTail.batch.opts.faceDownListed	object
 movesAwaitingTokens[].entryTail.batch.opts.faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].entryTail.batch.opts.faceDownListed.notedName	string
 movesAwaitingTokens[].entryTail.batch.opts.faceDownListed.power	number:int
 movesAwaitingTokens[].entryTail.batch.opts.faceDownListed.subtypes	array
 movesAwaitingTokens[].entryTail.batch.opts.faceDownListed.subtypes[]	string
@@ -46292,6 +46312,7 @@ movesAwaitingTokens[].extraTurnsAfterMove[].source	custom(uuid.UUID)
 movesAwaitingTokens[].faceDown	string
 movesAwaitingTokens[].faceDownListed	object
 movesAwaitingTokens[].faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].faceDownListed.notedName	string
 movesAwaitingTokens[].faceDownListed.power	number:int
 movesAwaitingTokens[].faceDownListed.subtypes	array
 movesAwaitingTokens[].faceDownListed.subtypes[]	string
@@ -46551,6 +46572,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.faceDown	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.faceDownKind	string
 movesAwaitingTokens[].keywordActionTail.armyToken.faceDownListed	object
 movesAwaitingTokens[].keywordActionTail.armyToken.faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.faceDownListed.notedName	string
 movesAwaitingTokens[].keywordActionTail.armyToken.faceDownListed.power	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.faceDownListed.subtypes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.faceDownListed.subtypes[]	string
@@ -50049,6 +50071,7 @@ movesAwaitingTokens[].millTail.run.planned[].faceDown	bool
 movesAwaitingTokens[].millTail.run.planned[].faceDownKind	string
 movesAwaitingTokens[].millTail.run.planned[].faceDownListed	object
 movesAwaitingTokens[].millTail.run.planned[].faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].millTail.run.planned[].faceDownListed.notedName	string
 movesAwaitingTokens[].millTail.run.planned[].faceDownListed.power	number:int
 movesAwaitingTokens[].millTail.run.planned[].faceDownListed.subtypes	array
 movesAwaitingTokens[].millTail.run.planned[].faceDownListed.subtypes[]	string
@@ -51061,6 +51084,7 @@ movesAwaitingTokens[].millTail.run.seen[].faceDown	bool
 movesAwaitingTokens[].millTail.run.seen[].faceDownKind	string
 movesAwaitingTokens[].millTail.run.seen[].faceDownListed	object
 movesAwaitingTokens[].millTail.run.seen[].faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].millTail.run.seen[].faceDownListed.notedName	string
 movesAwaitingTokens[].millTail.run.seen[].faceDownListed.power	number:int
 movesAwaitingTokens[].millTail.run.seen[].faceDownListed.subtypes	array
 movesAwaitingTokens[].millTail.run.seen[].faceDownListed.subtypes[]	string
@@ -54567,6 +54591,7 @@ movesAwaitingTokens[].tokenGroups[].template.faceDown	bool
 movesAwaitingTokens[].tokenGroups[].template.faceDownKind	string
 movesAwaitingTokens[].tokenGroups[].template.faceDownListed	object
 movesAwaitingTokens[].tokenGroups[].template.faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].tokenGroups[].template.faceDownListed.notedName	string
 movesAwaitingTokens[].tokenGroups[].template.faceDownListed.power	number:int
 movesAwaitingTokens[].tokenGroups[].template.faceDownListed.subtypes	array
 movesAwaitingTokens[].tokenGroups[].template.faceDownListed.subtypes[]	string
@@ -56413,6 +56438,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDown	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownKind	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownListed	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownListed.notedName	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownListed.power	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownListed.subtypes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faceDownListed.subtypes[]	string
@@ -57439,6 +57465,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDown	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownKind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownListed	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownListed.notedName	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownListed.power	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownListed.subtypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faceDownListed.subtypes[]	string
@@ -58451,6 +58478,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDown	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownKind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownListed	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownListed.notedName	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownListed.power	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownListed.subtypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faceDownListed.subtypes[]	string
@@ -62594,6 +62622,7 @@ movesAwaitingTokens[].zoneRoute.exchange.faceDown	string
 movesAwaitingTokens[].zoneRoute.exchange.haste	bool
 movesAwaitingTokens[].zoneRoute.exchange.listed	object
 movesAwaitingTokens[].zoneRoute.exchange.listed.cantTurnFaceUp	bool
+movesAwaitingTokens[].zoneRoute.exchange.listed.notedName	string
 movesAwaitingTokens[].zoneRoute.exchange.listed.power	number:int
 movesAwaitingTokens[].zoneRoute.exchange.listed.subtypes	array
 movesAwaitingTokens[].zoneRoute.exchange.listed.subtypes[]	string
@@ -63682,6 +63711,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDown	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownKind	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownListed	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownListed.cantTurnFaceUp	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownListed.notedName	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownListed.power	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownListed.subtypes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faceDownListed.subtypes[]	string
@@ -66449,6 +66479,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.faceDown	bool
 pendingChoices[].attackSplit.settled.chosen[].template.faceDownKind	string
 pendingChoices[].attackSplit.settled.chosen[].template.faceDownListed	object
 pendingChoices[].attackSplit.settled.chosen[].template.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].attackSplit.settled.chosen[].template.faceDownListed.notedName	string
 pendingChoices[].attackSplit.settled.chosen[].template.faceDownListed.power	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.faceDownListed.subtypes	array
 pendingChoices[].attackSplit.settled.chosen[].template.faceDownListed.subtypes[]	string
@@ -67481,6 +67512,7 @@ pendingChoices[].attackSplit.settled.groups[].template.faceDown	bool
 pendingChoices[].attackSplit.settled.groups[].template.faceDownKind	string
 pendingChoices[].attackSplit.settled.groups[].template.faceDownListed	object
 pendingChoices[].attackSplit.settled.groups[].template.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].attackSplit.settled.groups[].template.faceDownListed.notedName	string
 pendingChoices[].attackSplit.settled.groups[].template.faceDownListed.power	number:int
 pendingChoices[].attackSplit.settled.groups[].template.faceDownListed.subtypes	array
 pendingChoices[].attackSplit.settled.groups[].template.faceDownListed.subtypes[]	string
@@ -69307,6 +69339,7 @@ pendingChoices[].attackSplit.template.faceDown	bool
 pendingChoices[].attackSplit.template.faceDownKind	string
 pendingChoices[].attackSplit.template.faceDownListed	object
 pendingChoices[].attackSplit.template.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].attackSplit.template.faceDownListed.notedName	string
 pendingChoices[].attackSplit.template.faceDownListed.power	number:int
 pendingChoices[].attackSplit.template.faceDownListed.subtypes	array
 pendingChoices[].attackSplit.template.faceDownListed.subtypes[]	string
@@ -70781,6 +70814,7 @@ pendingChoices[].copyWalk.src.faceDown	bool
 pendingChoices[].copyWalk.src.faceDownKind	string
 pendingChoices[].copyWalk.src.faceDownListed	object
 pendingChoices[].copyWalk.src.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].copyWalk.src.faceDownListed.notedName	string
 pendingChoices[].copyWalk.src.faceDownListed.power	number:int
 pendingChoices[].copyWalk.src.faceDownListed.subtypes	array
 pendingChoices[].copyWalk.src.faceDownListed.subtypes[]	string
@@ -85303,6 +85337,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.opts.entersWithCounters
 pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDown	string
 pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDownListed	object
 pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.entryTail.batch.opts.faceDownListed.subtypes[]	string
@@ -88636,6 +88671,7 @@ pendingChoices[].replacementResume.event.extraTurnsAfterMove[].source	custom(uui
 pendingChoices[].replacementResume.event.faceDown	string
 pendingChoices[].replacementResume.event.faceDownListed	object
 pendingChoices[].replacementResume.event.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.faceDownListed.subtypes[]	string
@@ -88895,6 +88931,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDown	bo
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownKind	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownListed	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faceDownListed.subtypes[]	string
@@ -92393,6 +92430,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].faceDown	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownKind	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownListed	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].faceDownListed.subtypes[]	string
@@ -93405,6 +93443,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].faceDown	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownKind	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownListed	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].faceDownListed.subtypes[]	string
@@ -96911,6 +96950,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.faceDown	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownKind	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownListed	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.faceDownListed.subtypes[]	string
@@ -98757,6 +98797,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fac
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownKind	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownListed	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faceDownListed.subtypes[]	string
@@ -99783,6 +99824,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].face
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownKind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownListed	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faceDownListed.subtypes[]	string
@@ -100795,6 +100837,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDow
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownKind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownListed	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faceDownListed.subtypes[]	string
@@ -104938,6 +104981,7 @@ pendingChoices[].replacementResume.event.zoneRoute.exchange.faceDown	string
 pendingChoices[].replacementResume.event.zoneRoute.exchange.haste	bool
 pendingChoices[].replacementResume.event.zoneRoute.exchange.listed	object
 pendingChoices[].replacementResume.event.zoneRoute.exchange.listed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.zoneRoute.exchange.listed.notedName	string
 pendingChoices[].replacementResume.event.zoneRoute.exchange.listed.power	number:int
 pendingChoices[].replacementResume.event.zoneRoute.exchange.listed.subtypes	array
 pendingChoices[].replacementResume.event.zoneRoute.exchange.listed.subtypes[]	string
@@ -106026,6 +106070,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDown	b
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownKind	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownListed	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownListed.notedName	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownListed.power	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownListed.subtypes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faceDownListed.subtypes[]	string
@@ -109597,6 +109642,7 @@ pendingChoices[].targetWalk.frame.source.faceDown	bool
 pendingChoices[].targetWalk.frame.source.faceDownKind	string
 pendingChoices[].targetWalk.frame.source.faceDownListed	object
 pendingChoices[].targetWalk.frame.source.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].targetWalk.frame.source.faceDownListed.notedName	string
 pendingChoices[].targetWalk.frame.source.faceDownListed.power	number:int
 pendingChoices[].targetWalk.frame.source.faceDownListed.subtypes	array
 pendingChoices[].targetWalk.frame.source.faceDownListed.subtypes[]	string
@@ -111224,6 +111270,7 @@ pendingChoices[].triggerFrame.source.faceDown	bool
 pendingChoices[].triggerFrame.source.faceDownKind	string
 pendingChoices[].triggerFrame.source.faceDownListed	object
 pendingChoices[].triggerFrame.source.faceDownListed.cantTurnFaceUp	bool
+pendingChoices[].triggerFrame.source.faceDownListed.notedName	string
 pendingChoices[].triggerFrame.source.faceDownListed.power	number:int
 pendingChoices[].triggerFrame.source.faceDownListed.subtypes	array
 pendingChoices[].triggerFrame.source.faceDownListed.subtypes[]	string
@@ -113147,6 +113194,7 @@ phasedOut.cards[].faceDown	bool
 phasedOut.cards[].faceDownKind	string
 phasedOut.cards[].faceDownListed	object
 phasedOut.cards[].faceDownListed.cantTurnFaceUp	bool
+phasedOut.cards[].faceDownListed.notedName	string
 phasedOut.cards[].faceDownListed.power	number:int
 phasedOut.cards[].faceDownListed.subtypes	array
 phasedOut.cards[].faceDownListed.subtypes[]	string
@@ -114165,6 +114213,7 @@ planechase.deck.cards[].faceDown	bool
 planechase.deck.cards[].faceDownKind	string
 planechase.deck.cards[].faceDownListed	object
 planechase.deck.cards[].faceDownListed.cantTurnFaceUp	bool
+planechase.deck.cards[].faceDownListed.notedName	string
 planechase.deck.cards[].faceDownListed.power	number:int
 planechase.deck.cards[].faceDownListed.subtypes	array
 planechase.deck.cards[].faceDownListed.subtypes[]	string
@@ -115180,6 +115229,7 @@ planechase.faceUp.cards[].faceDown	bool
 planechase.faceUp.cards[].faceDownKind	string
 planechase.faceUp.cards[].faceDownListed	object
 planechase.faceUp.cards[].faceDownListed.cantTurnFaceUp	bool
+planechase.faceUp.cards[].faceDownListed.notedName	string
 planechase.faceUp.cards[].faceDownListed.power	number:int
 planechase.faceUp.cards[].faceDownListed.subtypes	array
 planechase.faceUp.cards[].faceDownListed.subtypes[]	string
@@ -116467,6 +116517,7 @@ resolving.card.faceDown	bool
 resolving.card.faceDownKind	string
 resolving.card.faceDownListed	object
 resolving.card.faceDownListed.cantTurnFaceUp	bool
+resolving.card.faceDownListed.notedName	string
 resolving.card.faceDownListed.power	number:int
 resolving.card.faceDownListed.subtypes	array
 resolving.card.faceDownListed.subtypes[]	string
@@ -118244,6 +118295,7 @@ seats[].attractionDeck.cards[].faceDown	bool
 seats[].attractionDeck.cards[].faceDownKind	string
 seats[].attractionDeck.cards[].faceDownListed	object
 seats[].attractionDeck.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].attractionDeck.cards[].faceDownListed.notedName	string
 seats[].attractionDeck.cards[].faceDownListed.power	number:int
 seats[].attractionDeck.cards[].faceDownListed.subtypes	array
 seats[].attractionDeck.cards[].faceDownListed.subtypes[]	string
@@ -119479,6 +119531,7 @@ seats[].command.cards[].faceDown	bool
 seats[].command.cards[].faceDownKind	string
 seats[].command.cards[].faceDownListed	object
 seats[].command.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].command.cards[].faceDownListed.notedName	string
 seats[].command.cards[].faceDownListed.power	number:int
 seats[].command.cards[].faceDownListed.subtypes	array
 seats[].command.cards[].faceDownListed.subtypes[]	string
@@ -120496,6 +120549,7 @@ seats[].companion.cards[].faceDown	bool
 seats[].companion.cards[].faceDownKind	string
 seats[].companion.cards[].faceDownListed	object
 seats[].companion.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].companion.cards[].faceDownListed.notedName	string
 seats[].companion.cards[].faceDownListed.power	number:int
 seats[].companion.cards[].faceDownListed.subtypes	array
 seats[].companion.cards[].faceDownListed.subtypes[]	string
@@ -121511,6 +121565,7 @@ seats[].contraptionDeck.cards[].faceDown	bool
 seats[].contraptionDeck.cards[].faceDownKind	string
 seats[].contraptionDeck.cards[].faceDownListed	object
 seats[].contraptionDeck.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].contraptionDeck.cards[].faceDownListed.notedName	string
 seats[].contraptionDeck.cards[].faceDownListed.power	number:int
 seats[].contraptionDeck.cards[].faceDownListed.subtypes	array
 seats[].contraptionDeck.cards[].faceDownListed.subtypes[]	string
@@ -122529,6 +122584,7 @@ seats[].departedPermanents[].source.faceDown	bool
 seats[].departedPermanents[].source.faceDownKind	string
 seats[].departedPermanents[].source.faceDownListed	object
 seats[].departedPermanents[].source.faceDownListed.cantTurnFaceUp	bool
+seats[].departedPermanents[].source.faceDownListed.notedName	string
 seats[].departedPermanents[].source.faceDownListed.power	number:int
 seats[].departedPermanents[].source.faceDownListed.subtypes	array
 seats[].departedPermanents[].source.faceDownListed.subtypes[]	string
@@ -123570,6 +123626,7 @@ seats[].emblems.cards[].faceDown	bool
 seats[].emblems.cards[].faceDownKind	string
 seats[].emblems.cards[].faceDownListed	object
 seats[].emblems.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].emblems.cards[].faceDownListed.notedName	string
 seats[].emblems.cards[].faceDownListed.power	number:int
 seats[].emblems.cards[].faceDownListed.subtypes	array
 seats[].emblems.cards[].faceDownListed.subtypes[]	string
@@ -124687,6 +124744,7 @@ seats[].graveyard.cards[].faceDown	bool
 seats[].graveyard.cards[].faceDownKind	string
 seats[].graveyard.cards[].faceDownListed	object
 seats[].graveyard.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].graveyard.cards[].faceDownListed.notedName	string
 seats[].graveyard.cards[].faceDownListed.power	number:int
 seats[].graveyard.cards[].faceDownListed.subtypes	array
 seats[].graveyard.cards[].faceDownListed.subtypes[]	string
@@ -125700,6 +125758,7 @@ seats[].hand.cards[].faceDown	bool
 seats[].hand.cards[].faceDownKind	string
 seats[].hand.cards[].faceDownListed	object
 seats[].hand.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].hand.cards[].faceDownListed.notedName	string
 seats[].hand.cards[].faceDownListed.power	number:int
 seats[].hand.cards[].faceDownListed.subtypes	array
 seats[].hand.cards[].faceDownListed.subtypes[]	string
@@ -126718,6 +126777,7 @@ seats[].junkyard.cards[].faceDown	bool
 seats[].junkyard.cards[].faceDownKind	string
 seats[].junkyard.cards[].faceDownListed	object
 seats[].junkyard.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].junkyard.cards[].faceDownListed.notedName	string
 seats[].junkyard.cards[].faceDownListed.power	number:int
 seats[].junkyard.cards[].faceDownListed.subtypes	array
 seats[].junkyard.cards[].faceDownListed.subtypes[]	string
@@ -127766,6 +127826,7 @@ seats[].library.cards[].faceDown	bool
 seats[].library.cards[].faceDownKind	string
 seats[].library.cards[].faceDownListed	object
 seats[].library.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].library.cards[].faceDownListed.notedName	string
 seats[].library.cards[].faceDownListed.power	number:int
 seats[].library.cards[].faceDownListed.subtypes	array
 seats[].library.cards[].faceDownListed.subtypes[]	string
@@ -128834,6 +128895,7 @@ seats[].schemeDeck.cards[].faceDown	bool
 seats[].schemeDeck.cards[].faceDownKind	string
 seats[].schemeDeck.cards[].faceDownListed	object
 seats[].schemeDeck.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].schemeDeck.cards[].faceDownListed.notedName	string
 seats[].schemeDeck.cards[].faceDownListed.power	number:int
 seats[].schemeDeck.cards[].faceDownListed.subtypes	array
 seats[].schemeDeck.cards[].faceDownListed.subtypes[]	string
@@ -129849,6 +129911,7 @@ seats[].scrapheap.cards[].faceDown	bool
 seats[].scrapheap.cards[].faceDownKind	string
 seats[].scrapheap.cards[].faceDownListed	object
 seats[].scrapheap.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].scrapheap.cards[].faceDownListed.notedName	string
 seats[].scrapheap.cards[].faceDownListed.power	number:int
 seats[].scrapheap.cards[].faceDownListed.subtypes	array
 seats[].scrapheap.cards[].faceDownListed.subtypes[]	string
@@ -130863,6 +130926,7 @@ seats[].sideboard.cards[].faceDown	bool
 seats[].sideboard.cards[].faceDownKind	string
 seats[].sideboard.cards[].faceDownListed	object
 seats[].sideboard.cards[].faceDownListed.cantTurnFaceUp	bool
+seats[].sideboard.cards[].faceDownListed.notedName	string
 seats[].sideboard.cards[].faceDownListed.power	number:int
 seats[].sideboard.cards[].faceDownListed.subtypes	array
 seats[].sideboard.cards[].faceDownListed.subtypes[]	string
@@ -132367,6 +132431,7 @@ stack.cards[].faceDown	bool
 stack.cards[].faceDownKind	string
 stack.cards[].faceDownListed	object
 stack.cards[].faceDownListed.cantTurnFaceUp	bool
+stack.cards[].faceDownListed.notedName	string
 stack.cards[].faceDownListed.power	number:int
 stack.cards[].faceDownListed.subtypes	array
 stack.cards[].faceDownListed.subtypes[]	string
