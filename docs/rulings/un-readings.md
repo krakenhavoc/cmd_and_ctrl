@@ -119,3 +119,13 @@ A "fighting or biting creature" is one dealing damage because a fight or bite ef
 ### The No Mana Bard
 
 The replacement is per Treasure: for each Treasure a player would create, an opponent of your choice loses 2 life instead (three Treasures at once: 6 life, one opponent chosen per Treasure).
+
+## Q30
+
+The owner adopted the GAP11 planner's readings on 2026-12-08 for #6479 (GAP11
+plan, owner answer Q30 (a)). The text of each is the planner's, from
+`s82/GAP11PLAN.md` on `work/s82-cards`.
+
+### Goblin Blastronauts
+
+"Copy the ... Attraction visit that caused you to roll that die": rolling to visit is a turn-based action that does not use the stack (CR 505.5, 701.52a), so you copy each visit ability that triggered from that roll (CR 702.159a), prize included, and may choose new targets. For a spell or ability, it is copied from last-known information if it has already left the stack.

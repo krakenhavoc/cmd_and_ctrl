@@ -2087,6 +2087,16 @@ type Event struct {
 	// has no numerical result (CR 901.9d). Empty on every other event.
 	PlanarFace string `json:"planarFace,omitempty"`
 
+	// RollCause is, on an EventRollDie, what made the player roll: the
+	// spell or ability that instructed it, or the CR 505.5 roll to visit
+	// (roll_cause.go, S82 gap11 k016, Goblin Blastronauts). Nil on a roll
+	// nothing instructed and on every other kind.
+	RollCause *RollCause `json:"rollCause,omitempty"`
+	// RollSeq is, on an EventRollToVisit and each EventVisitAttraction,
+	// the Seq of the EventRollDie of that roll: the visit abilities that
+	// "triggered from that roll". Zero on every other kind.
+	RollSeq uint64 `json:"rollSeq,omitempty"`
+
 	// Seats are the seat indexes an EventOpeningRoll names: the seats
 	// that tied, or the seats the host rolled for (ADR 0121 §3).
 	Seats []int `json:"seats,omitempty"`
