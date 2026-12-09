@@ -23,7 +23,7 @@ func init() {
 		Name:         "Fireblast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(2, "two Mountains", 0, effects.HasSubtype("Mountain")),
 		},

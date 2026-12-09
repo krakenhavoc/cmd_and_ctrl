@@ -47,6 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f7e55117-69fb-412e-b16e-d92e0f95f629",
 		Name:         "Cathartic Pyre",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Cathartic Pyre deals 3 damage to target creature or planeswalker.",

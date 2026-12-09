@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "5e715875-28e0-44b4-af25-f6bb8ddec823",
 		Name:         "Ral's Outburst",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok {

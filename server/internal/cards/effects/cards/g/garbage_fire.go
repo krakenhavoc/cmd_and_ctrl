@@ -25,7 +25,7 @@ func init() {
 		Name:         "Garbage Fire",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 1}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 1}), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

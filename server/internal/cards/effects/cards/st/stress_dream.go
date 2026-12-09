@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "52124954-b0b6-492c-8d03-fe54c220facc",
 		Name:         "Stress Dream",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
 		OnResolve: effects.ResolveSteps(

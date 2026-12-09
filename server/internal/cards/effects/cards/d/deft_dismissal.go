@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7cbe863a-6654-4f54-b4ec-e1040e830174",
 		Name:         "Deft Dismissal",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("one, two, or three target attacking or blocking creatures", effects.AttackingOrBlocking()).
 			WithCount(1, 3).Dividing(effects.Divide(3)),

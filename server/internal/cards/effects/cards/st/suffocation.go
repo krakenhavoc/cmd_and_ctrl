@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "57aeb106-dc4f-4069-b596-f997263dc0cf",
 		Name:         "Suffocation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		CastCondition: func(g *game.Game, caster uuid.UUID, c game.Card) bool {
 			_, ok := g.LastSpellDamageToPlayerThisTurnForEffect(caster, c.TextColor("R"), "Instant", "Sorcery")
 			return ok

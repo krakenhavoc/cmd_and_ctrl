@@ -38,7 +38,7 @@ func init() {
 		Targets: effects.TargetCreature("target creature you don't control",
 			effects.OpponentControls()),
 		// The overload cast clears the clause (it is the sweep below).
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{1}{R}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true}}),
 		},

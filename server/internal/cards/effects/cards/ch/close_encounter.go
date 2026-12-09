@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "032fdd08-2ea7-442e-8162-0a8e5a585253",
 		Name:           "Close Encounter",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.ChooseCreatureOrWarpedCardCost(),
 		Targets:        effects.TargetCreature("target creature"),

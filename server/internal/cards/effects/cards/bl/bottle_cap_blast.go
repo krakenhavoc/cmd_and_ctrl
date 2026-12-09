@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Improvise(),
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {
 				return nil

@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "71d178b3-e5ca-4576-83f7-8dce74758acd",
 		Name:            "Brutal Expulsion",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Modes: effects.ChooseN("Choose one or both", 1, 2,

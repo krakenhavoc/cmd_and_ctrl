@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "543599e2-8312-43a6-ab26-0be17e690d4f",
 		Name:         "Overblaze",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{2}{R}{R}"),
 		Targets:      effects.TargetPermanent("target permanent"),

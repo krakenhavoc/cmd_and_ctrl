@@ -25,7 +25,7 @@ func init() {
 		Name:         "Violent Echoes",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove),
 		// Empower Jace waits for a prompt the damage asks (a CR 616 order; CR 608.2c, #4155).
 		// The first step files the lethal amount and the event cursor; the second reads the
 		// damage dealt after the cursor from the log.

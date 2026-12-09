@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4a59d86e-405d-4c70-b2a5-c64f5cecfd9e",
 		Name:         "Electrodominance",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),

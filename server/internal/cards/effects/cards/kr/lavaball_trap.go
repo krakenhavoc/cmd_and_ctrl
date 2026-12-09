@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "a9cdfb6c-6087-4b0d-b8a5-175f3546b23a",
 		Name:         "Lavaball Trap",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4}}, game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",
 			Label:     "If an opponent had two or more lands enter the battlefield under their control this turn, pay {3}{R}{R}",

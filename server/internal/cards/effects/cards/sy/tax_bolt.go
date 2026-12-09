@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "885afcc2-9b4f-4dae-8690-8b5a04d1aa01",
 		Name:         "Tax Bolt",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

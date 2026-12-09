@@ -1,6 +1,8 @@
 package cardsch
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a3acb58d-3fb1-4602-8575-d78b716b0ea5",
 		Name:         "Choose Your Weapon",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Two-Weapon Fighting — Double target creature's power and toughness until end of turn.",

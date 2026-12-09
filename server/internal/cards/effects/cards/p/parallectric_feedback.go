@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a01071c5-aca5-4faa-8a8a-30b50b642f42",
 		Name:         "Parallectric Feedback",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {

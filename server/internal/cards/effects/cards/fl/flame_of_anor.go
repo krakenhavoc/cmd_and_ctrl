@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ecd49d85-9c8c-4cc9-9a83-072ecd433677",
 		Name:         "Flame of Anor",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Target player draws two cards.", effects.TargetPlayer("target player")),

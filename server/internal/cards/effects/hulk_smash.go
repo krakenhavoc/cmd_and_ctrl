@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:      "5f97d49c-d0fa-4776-9455-93c1a172cd83",
 		Name:          "HULK SMASH!",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{Teamwork(4)},
 		Modes: ChooseOne(

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "4b6aa5e2-b539-46cd-804b-cd9e996a9456",
 		Name:         "Psychotic Haze",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}}, game.AnswerRemove),
 		Madness:      "{1}{B}",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B23DamageEachCreatureAndEachPlayer(ctx, 1)

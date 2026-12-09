@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "131dc114-cd48-43d9-93b3-88df85640e09",
 		Name:         "Arrow Volley Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("any number of target attacking creatures",
 			effects.IsAttackingCreature()).WithCount(0, 0).Dividing(effects.Divide(5)),

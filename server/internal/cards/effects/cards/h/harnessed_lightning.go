@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "d8dd7e7f-0053-44bb-bac0-1a08843d4c49",
 		Name:         "Harnessed Lightning",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Energy: 3},
+		Purpose:      game.Purpose{Energy: 3, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.GetEnergyThenPayAnyAmountToDamageTarget("Harnessed Lightning", 3),
 	})

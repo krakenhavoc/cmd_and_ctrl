@@ -24,7 +24,7 @@ func init() {
 		Name:         "Executioner's Swing",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature that dealt damage this turn", effects.MshA6DealtDamageThisTurn()),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

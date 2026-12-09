@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "22647b1a-5a7c-41b5-b820-b2e9f49c7aad",
 		Name:         "Eye for an Eye",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.RedirectSpell(effects.RedirectDamage{Choose: true, Protect: effects.ShieldYou, Next: true, Then: effects.ThatMuchToTheSourcesControllerBody}),
 	})

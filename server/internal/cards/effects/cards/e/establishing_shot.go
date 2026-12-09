@@ -22,7 +22,7 @@ func init() {
 		Name:         "Establishing Shot",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			amount := 2
 			if p := ctx.Game.PlayerByIDForEffect(ctx.Controller()); p != nil && p.FirstSpellCast.ID == item.SourceCardID {

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3b207754-9172-426a-8efc-a9c3912d94bb",
 		Name:         "Maestros Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Look at the top five cards of your library. Put one of those cards into your hand and the rest into your graveyard.", nil,

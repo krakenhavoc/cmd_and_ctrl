@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "90b1226f-4c90-47fd-98f3-ad4edd3b3518",
 		Name:             "Jennika's Technique",
-		Purpose:          game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
+		Purpose:          effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove),
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

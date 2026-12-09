@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fa3e28b1-131c-4223-81e0-18dfbab22c26",
 		Name:         "Prismari Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeWithPurpose(effects.ModeDoing("Prismari Command deals 2 damage to any target.",

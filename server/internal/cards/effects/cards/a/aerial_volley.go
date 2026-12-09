@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ab855992-34da-42a2-b7c7-dec4db849159",
 		Name:         "Aerial Volley",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("one, two, or three target creatures with flying",
 			effects.HasKeyword("flying")).WithCount(1, 3).Dividing(effects.Divide(3)),

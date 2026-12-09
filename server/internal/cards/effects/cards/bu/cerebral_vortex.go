@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "c68b4003-e539-4b88-acc9-e95c100173c0",
 		Name:         "Cerebral Vortex",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}), game.AnswerRemove),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(cerebralVortexDraw), effects.Instruction(cerebralVortexDamage)),
 	})

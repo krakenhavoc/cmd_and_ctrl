@@ -26,7 +26,7 @@ func init() {
 		Name:         "Coordinated Barrage",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
-		Purpose:      effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Coordinated Barrage — choose a creature type",
 				ctx.ItemTail(coordinatedBarrageTypeChosen))

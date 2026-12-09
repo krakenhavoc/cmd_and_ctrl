@@ -23,7 +23,7 @@ func init() {
 		Name:         "Twinstrike",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if effects.CardsInHand(ctx.Game, ctx.Controller()) == 0 {
 				return effects.DestroyEachLegalTarget(item, ctx)

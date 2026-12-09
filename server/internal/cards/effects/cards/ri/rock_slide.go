@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0b2e7c1a-dc07-4138-a560-dc80fa723860",
 		Name:         "Rock Slide",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets: effects.TargetCreature("any number of target attacking or blocking creatures without flying",

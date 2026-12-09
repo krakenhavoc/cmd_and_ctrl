@@ -23,7 +23,7 @@ func init() {
 		Name:         "Roku's Mastery",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 2},
+		Purpose:      game.Purpose{Scry: 2, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "4b23a89c-89ba-41ad-b894-ec02221689eb",
 		Name:         "Death Spark",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		OnResolve:    effects.DamageToFirstTargetStep(1),
 		Triggered:    []game.TriggeredAbility{upkeep},

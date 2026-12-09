@@ -21,7 +21,7 @@ func init() {
 		Name:             "Thunderous Wrath",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetAny(),
-		Purpose:          effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{R}")},
 		OnResolve:        effects.DamageToFirstTargetStep(5),
 	})

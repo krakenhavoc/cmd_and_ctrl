@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "c0cc881c-b63b-44dd-8157-67680c65fc3d",
 		Name:         "Chandra's Triumph",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets: effects.TargetPermanent("target creature or planeswalker an opponent controls",
 			effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "623c1873-cd83-4a5f-b391-fd0d2bb89061",
 		Name:         "Thunder Magic",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
 			bullet("Thunder — Thunder Magic deals 2 damage to target creature.", "{0}", 2),

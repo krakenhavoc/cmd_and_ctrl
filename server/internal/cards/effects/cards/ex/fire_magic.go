@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c87db803-3490-41bc-af7a-78f99bcd77c8",
 		Name:         "Fire Magic",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
 			bullet("Fire — Fire Magic deals 1 damage to each creature.", "{0}", 1),

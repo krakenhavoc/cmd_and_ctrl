@@ -1,6 +1,8 @@
 package cardsj
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45b1a19b-6a0c-4534-9106-99c2e5fc30d6",
 		Name:         "Khaaaaaaaaaaaannn!",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),

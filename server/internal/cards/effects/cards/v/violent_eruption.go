@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "842578ca-0a86-4e96-bfd5-45931488f7c1",
 		Name:         "Violent Eruption",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Madness:      "{1}{R}{R}",
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.Divide(4)),

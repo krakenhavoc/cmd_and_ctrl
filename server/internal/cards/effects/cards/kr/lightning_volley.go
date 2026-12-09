@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "93b6083b-f49a-4641-b76f-8ccbec22f91d",
 		Name:         "Lightning Volley",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key: grant,

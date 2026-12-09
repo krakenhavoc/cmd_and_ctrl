@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "5d36e5ee-1e23-48fe-ad13-081cc153342b",
 		Name:         "Crash Landing",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b",
 		Name:         "Burst Lightning",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OptionalCosts: []game.AdditionalCost{

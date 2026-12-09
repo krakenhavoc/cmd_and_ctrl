@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "970dc070-3668-4584-9904-2897b27bb806",
 		Name:         "Twin Bolt",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny().WithCount(1, 2).Dividing(effects.Divide(2)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

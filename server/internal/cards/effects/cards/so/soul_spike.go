@@ -30,7 +30,7 @@ func init() {
 				"two black cards"),
 		},
 		Targets: effects.TargetAny(),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.S82B48DamageToTheFirstTarget(4)),
 			effects.GainLife{Amount: 4},

@@ -1,6 +1,8 @@
 package cardsn
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +24,7 @@ func init() {
 		Name:         "Narset's Rebuke",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		// The mana and the exile rider wait for a prompt the damage asks (a CR 616 order;
 		// CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

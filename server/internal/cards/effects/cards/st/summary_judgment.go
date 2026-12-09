@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "ae198ce9-097b-4204-b599-12bdb36f5195",
 		Name:         "Summary Judgment",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {

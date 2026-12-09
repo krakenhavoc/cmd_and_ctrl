@@ -29,7 +29,7 @@ func init() {
 		Name:         "Eelectrocute",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve:    effects.DamageToFirstTargetStep(2),
 		CastableZonesIf: []game.ConditionalCastZone{{
 			Zone: game.ZoneGraveyard,

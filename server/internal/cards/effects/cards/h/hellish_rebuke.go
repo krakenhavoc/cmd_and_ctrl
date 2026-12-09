@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5d307515-6ea1-4b1f-8e4b-49bfebfbdfcc",
 		Name:         "Hellish Rebuke",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key: hellishRebukeTrigger,

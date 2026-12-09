@@ -26,7 +26,7 @@ func init() {
 		Name:          "Magma Burst",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetAny(),
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OptionalCosts: []game.AdditionalCost{kicker},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.OldB208DamageClauseTarget(ctx, 0, 3) }),

@@ -25,7 +25,7 @@ func init() {
 			effects.CostsLessPerCardDrawnThisTurn(),
 		},
 		Targets:   effects.TargetCreature("target creature"),
-		Purpose:   effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve: effects.DamageToFirstTargetStep(4),
 	})
 }

@@ -23,7 +23,7 @@ func init() {
 		Name:          "Lava Dart",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetAny(),
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		CastableZones: []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{
 			effects.FlashbackSacrifice(1, "a Mountain", effects.HasSubtype("Mountain")),
