@@ -255,6 +255,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Continuous-effect one-offs II (S9-21, #6479)](#continuous-effect-one-offs-ii-s9-21-6479)
   - [Triggers and replacements one-offs (S10-18, #6479)](#triggers-and-replacements-one-offs-s10-18-6479)
   - [Combat one-offs (S10-19, #6479)](#combat-one-offs-s10-19-6479)
+  - [What made a player roll (S82 gap11 k016, #6479)](#what-made-a-player-roll-s82-gap11-k016-6479)
   - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -19729,3 +19730,19 @@ else is needed for that sentence.
   damage to the player. Banding and Defensive Formation, which take the
   assignment away from its controller, win; nothing is asked when the
   ability changes nothing.
+
+### What made a player roll (S82 gap11 k016, #6479)
+
+- **"Copy the spell, ability, or Attraction visit that caused you to roll
+  that die"** (Goblin Blastronauts, owner answer Q30 (a)) reads
+  `Event.RollCause` off the `EventRollDie` it triggered on and calls
+  `game.CopyRollCauseForEffect` (`game/roll_cause.go`). The dice door
+  stamps the cause as a roll enters it (`DiceRoll.Cause`): the spell or
+  ability resolving when the roll was instructed, the ability whose cost is
+  the roll, or `RollCauseVisit` for the CR 505.5 roll to visit. The cause
+  is remembered as it rolls (a spell in `lastKnownStack`, an ability in
+  `Game.lastKnownAbilities` as its on-disk mirror), so a copy made after it
+  has left the stack comes from last-known information (CR 608.2h). A
+  visit is the visit abilities whose triggering event carries that roll's
+  `Event.RollSeq`, on the stack or remembered as they left it. An ability
+  with no catalog row is never remembered: it cannot be rebuilt from data.
