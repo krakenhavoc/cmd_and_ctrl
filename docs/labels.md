@@ -113,6 +113,7 @@ registered, or when this file is stale.
 | `declareAttackers` | `declare attackers` | dialog, group | aria | `lib/combatDock.ts` | the attack request's dialog and its row group |
 | `attackPlain` | `Attack` | button | text | `lib/combatDock.ts` | ADR 0130 §7: the dock's choice for a creature that may be exerted, attacking without exerting it |
 | `attackAndExert` | `Attack and exert` | button | text | `lib/combatDock.ts` | ADR 0130 §7: the dock's choice for a creature that may be exerted, attacking and exerting it |
+| `takeBackAttack` | `Take back attack` | menuitem | text | `lib/contextMenu.logic.ts` | S82 S11-07: the card menu's row on a staged attacker the server offers to take back (undeclare_attacker) |
 | `declareAttackerAndExert` | `Declare attacker and exert` | menuitem | text | `lib/contextMenu.logic.ts` | ADR 0130 §7: the card menu's row beside Declare attacker, for a creature that may be exerted |
 | `exertAttacker` | `Exert <name>` (starts with `Exert `) | switch | aria | `lib/components/board/AttackDeclarationModal.svelte` | ADR 0130 §7: the Choose attackers picker's per-row Exert toggle |
 | `bandAttacker` | `Band <name>` (starts with `Band `) | switch | aria | `lib/components/board/AttackDeclarationModal.svelte` | ADR 0224: the Choose attackers picker's per-row Band toggle, shown when a creature there has banding |

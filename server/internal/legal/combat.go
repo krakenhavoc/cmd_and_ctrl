@@ -845,7 +845,7 @@ func (e *enumerator) undeclareAttackerMoves() {
 			Type:        TypeUndeclareAttacker,
 			Player:      e.seat,
 			Params:      params,
-			Kind:        KindAttack,
+			Kind:        KindUndeclareAttack,
 			Label:       "Take back " + c.Name + "'s attack",
 			Source:      c.InstanceID,
 			AlwaysLegal: true,

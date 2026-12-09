@@ -72,6 +72,13 @@ const (
 	// without parsing labels, and so nothing that prices game moves
 	// ever prices one.
 	KindOpeningRoll Kind = "opening_roll"
+	// KindUndeclareAttack takes one staged attacker back out of the
+	// declaration in progress (undeclare_attacker, S82 S11-07). Its own
+	// kind rather than an attack, because it declares nothing: a client
+	// must not read it as "this creature may attack". Offered only while
+	// an odd declaration under "You can't attack with an odd number of
+	// creatures" withholds the pass, and marked AlwaysLegal.
+	KindUndeclareAttack Kind = "undeclare_attack"
 )
 
 // Wire action types this package emits. Kept as strings rather than

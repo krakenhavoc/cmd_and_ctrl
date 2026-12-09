@@ -885,6 +885,13 @@ export const LABEL_SPECS = {
     owners: ["lib/combatDock.ts"],
     doc: "ADR 0130 §7: the dock's choice for a creature that may be exerted, attacking and exerting it",
   }),
+  takeBackAttack: label({
+    name: "Take back attack",
+    kind: "text",
+    role: "menuitem",
+    owners: ["lib/contextMenu.logic.ts"],
+    doc: "S82 S11-07: the card menu's row on a staged attacker the server offers to take back (undeclare_attacker)",
+  }),
   declareAttackerAndExert: label({
     name: "Declare attacker and exert",
     kind: "text",
