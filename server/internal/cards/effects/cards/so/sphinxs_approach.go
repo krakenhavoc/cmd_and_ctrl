@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "48b1ac27-430f-4fd9-a71b-6ad125c57fe3",
 		Name:         "Sphinx's Approach",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		// The exile offer waits for a prompt the draws ask (a dredge offer; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(effects.DrawCards{N: 2}, effects.Instruction(func(ctx *effects.Context) error {

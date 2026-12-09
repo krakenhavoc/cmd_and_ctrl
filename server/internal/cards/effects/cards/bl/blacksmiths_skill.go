@@ -21,7 +21,7 @@ func init() {
 		Name:         "Blacksmith's Skill",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof", "indestructible")), game.AnswerProtect|game.AnswerSurvive|game.AnswerPump),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard || !ctx.IsTargetLegal(item.Targets[0]) {
 				return nil

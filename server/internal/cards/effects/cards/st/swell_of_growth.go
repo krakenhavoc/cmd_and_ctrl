@@ -21,7 +21,7 @@ func init() {
 		Name:         "Swell of Growth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      swellOfGrowthPurpose(),
+		Purpose:      effects.WithAnswers(swellOfGrowthPurpose(), game.AnswerPump),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.BoostTargetUntilEOT("Swell of Growth — +2/+2 until end of turn", 2, 2)(ctx.Game, ctx.Item)

@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "231a6f8a-624a-4bff-8648-0b4ef910a6aa",
 		Name:         "You Look Upon the Tarrasque",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Run and Hide — Prevent all combat damage that would be dealt to you and creatures you control this turn."),

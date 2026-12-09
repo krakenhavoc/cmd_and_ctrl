@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "59674589-b174-4150-b8d6-30d25c5ead4c",
 		Name:         "Break of Day",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			mine := effects.PermanentsControlledByMatching(ctx.Game, ctx.Controller(), effects.Creature())

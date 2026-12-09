@@ -23,7 +23,7 @@ func init() {
 		Name:            "Unfathomable Truths",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         game.Purpose{Draws: 3, Tokens: 1, CreatureTokens: 1},
+		Purpose:         game.Purpose{Draws: 3, Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DrawCards{N: 3}).Apply(ctx); err != nil {
 				return err

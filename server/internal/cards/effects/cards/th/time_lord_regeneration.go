@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a9a17d40-1675-49d9-9cbd-f6fe1b075d0c",
 		Name:         "Time Lord Regeneration",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target Time Lord you control", effects.YouControl(), effects.GapB94TimeLordCard()),
 		Grants: []effects.AbilityGrant{{

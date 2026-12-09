@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e5a06062-0513-48af-b92a-420ebbeb1695",
 		Name:         "Gilt-Leaf Ambush",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{

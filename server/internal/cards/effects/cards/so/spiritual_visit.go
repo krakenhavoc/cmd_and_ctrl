@@ -16,7 +16,7 @@ func init() {
 		Name:         "Spiritual Visit",
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{W}"),
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("1/1 colorless Spirit"), N: 1}.Apply(ctx)
 		},

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "561af57d-d43d-4d98-9ef6-18a0843f22ae",
 		Name:         "Defend the Rider",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Target permanent you control gains hexproof and indestructible until end of turn.",

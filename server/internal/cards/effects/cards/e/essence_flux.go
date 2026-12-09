@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "64824ae5-efab-4b55-9d3c-b9c690bad857",
 		Name:         "Essence Flux",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

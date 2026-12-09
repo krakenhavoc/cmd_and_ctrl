@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact or creature you control",
 			effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()),
-		Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof", "indestructible")),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof", "indestructible")), game.AnswerProtect|game.AnswerSurvive|game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ts := ctx.LegalTargets()
 			if len(ts) == 0 {

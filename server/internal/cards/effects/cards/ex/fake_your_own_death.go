@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ad01df89-29fe-44c7-a133-91425f8ff09c",
 		Name:         "Fake Your Own Death",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{

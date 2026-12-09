@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9b9a10ff-5a5d-4df8-88aa-18d84ff9117c",
 		Name:         "Inspiring Call",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The grant waits for a prompt the draw asks (CR 608.2c, #4155). Neither

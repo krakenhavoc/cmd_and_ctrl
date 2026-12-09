@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "47cd98e2-0eaf-4292-a840-c5e8d035c83c",
 		Name:         "Stone Idol Trap",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.PermanentsOnBattlefield(effects.AttackingCreature()),
 				"This spell costs {1} less to cast for each attacking creature."),

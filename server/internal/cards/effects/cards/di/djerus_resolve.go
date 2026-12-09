@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c48ce123-bb07-4221-b3b3-0a458e101ca1",
 		Name:         "Djeru's Resolve",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},

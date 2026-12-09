@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "add60aad-2532-4f59-bfb9-f0168c2adda6",
 		Name:         "Cosmic Rebirth",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target permanent card in your graveyard", effects.Permanent(), effects.YouOwn()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

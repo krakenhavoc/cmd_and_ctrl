@@ -23,7 +23,7 @@ func init() {
 		OracleID:        "fedb1947-9fa5-4655-8d02-b370fa63dd16",
 		Name:            "Commence the Endgame",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{Draws: 2},
+		Purpose:         game.Purpose{Draws: 2, Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		CantBeCountered: true,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

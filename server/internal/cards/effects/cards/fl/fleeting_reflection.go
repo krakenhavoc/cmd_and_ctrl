@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "c915f815-77d7-4e08-b178-82b29a58bb03",
 		Name:         "Fleeting Reflection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof")), game.AnswerProtect|game.AnswerCombatGrant),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.Distinct(effects.TargetCreature("up to one other target creature").WithCount(0, 1)),

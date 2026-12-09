@@ -25,7 +25,7 @@ func init() {
 		Name:              "Gorilla Tactics",
 		Completeness:      effects.CompletenessFull,
 		DiscardByOpponent: game.DiscardByOpponentTrigger,
-		Purpose:           game.Purpose{Tokens: 1},
+		Purpose:           game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("2/2 green Gorilla"), N: 1}.Apply(ctx)
 		},

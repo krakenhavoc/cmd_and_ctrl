@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "30c09562-0bca-4382-ae84-aca00e0eb89b",
 		Name:            "Savage Summoning",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

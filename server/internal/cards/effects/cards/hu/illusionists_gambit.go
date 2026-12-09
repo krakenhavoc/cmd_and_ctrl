@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "333745d9-e930-439b-94d6-3aeea2877f69",
 		Name:         "Illusionist's Gambit",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)

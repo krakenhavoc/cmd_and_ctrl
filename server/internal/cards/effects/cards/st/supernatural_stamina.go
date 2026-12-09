@@ -26,7 +26,7 @@ func init() {
 		Name:         "Supernatural Stamina",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerSurvive|game.AnswerPump),
 		Grants: []effects.AbilityGrant{{
 			Key: supernaturalStaminaGrant,
 			Triggered: []game.TriggeredAbility{
