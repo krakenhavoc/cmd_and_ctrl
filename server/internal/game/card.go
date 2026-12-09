@@ -210,6 +210,13 @@ type Card struct {
 	// share it, never write through it.
 	Printed *PrintedFacts
 
+	// PrintingOverride is what an effect has made this permanent's
+	// printing show until end of turn: another artist's credit, another
+	// set's expansion symbol (S82 seam S11-04, printing_override.go).
+	// Laid over Printed by Facts. Battlefield state: cleared at the turn's
+	// end and on any zone change (CR 400.7), never copiable (CR 707.2).
+	PrintingOverride *PrintingOverride
+
 	// HandModifier and LifeModifier are a vanguard card's printed hand
 	// and life modifiers (CR 313.6, 313.7; S82 seam S7-20, ADR 0232),
 	// stamped by the deck importer from Scryfall's hand_modifier and

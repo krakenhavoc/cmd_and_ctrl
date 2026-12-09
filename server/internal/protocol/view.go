@@ -608,7 +608,10 @@ type PendingChoiceView struct {
 	// "choose_word" kind (#6479): "artist" (the answer must be an
 	// illustrator the card database credits; WordOptions suggests the
 	// artists of cards in public zones and the chooser may search the rest
-	// through GET /games/{id}/word-options) or "word" (letters only,
+	// through GET /games/{id}/word-options), "set" (S11-04: a Magic set by
+	// its label, "War of the Spark (WAR)"; WordOptions suggests the
+	// expansion symbols public cards show and the same route searches the
+	// rest) or "word" (letters only,
 	// WordMin to WordMax letters, 0 meaning no bound). WordExclude are the
 	// answers the card rules out. Absent on every other prompt.
 	WordVocabulary string   `json:"word_vocabulary,omitempty"`
@@ -4535,6 +4538,14 @@ type CardView struct {
 	// about the hidden card, and the table needs it to know why the
 	// creature cannot block.
 	Suspected bool `json:"suspected,omitempty"`
+	// PrintingOverride is the artist credit and expansion symbol an effect
+	// gave the permanent until end of turn (S82 seam S11-04, Brushstroke
+	// Paintermage, Greater Morphling), which every rule that asks about
+	// its artist or set reads in place of the printed ones. The card image
+	// still shows the printed credit and symbol, so the client draws these
+	// beside it. Public: the change and its choice were made in public.
+	// Absent when nothing changed them.
+	PrintingOverride *PrintingOverrideView `json:"printing_override,omitempty"`
 	// PairedWith is the instance ID of the creature a soulbond ability
 	// paired this one with (CR 702.95b, #5675), on both creatures of the
 	// pair. Public, read off the card, and kept on a face-down
@@ -12482,6 +12493,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					}
 				}
 			}
+			// S11-04: a set prompt suggests the expansion symbols public
+			// cards show, as set labels.
+			if c.WordVocabulary == game.WordVocabularySet {
+				for _, s := range g.PublicSetsLocked() {
+					if a, ok := game.WordChoiceAccepts(c, s); ok {
+						v.WordOptions = append(v.WordOptions, a)
+					}
+				}
+			}
 		}
 		// ADR 0198: a pick from the card database as the chooser's
 		// collection. The suggestions are plain names on the choice; the
@@ -14980,6 +15000,9 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		view.Renowned = c.Renowned
 		view.Saddled = c.Saddled
 		view.Suspected = c.Suspected
+		if o := c.PrintingOverride; o != nil && (o.Artist != "" || o.SetCode != "") {
+			view.PrintingOverride = &PrintingOverrideView{Artist: o.Artist, Set: o.SetCode, SetName: o.SetName}
+		}
 		if c.PairedWith != uuid.Nil {
 			view.PairedWith = ids.of(c.PairedWith)
 		}
@@ -17480,4 +17503,15 @@ func viewOfAffiliations(in []game.PlaneAffiliation) []AffiliationView {
 		out = append(out, AffiliationView{Kind: a.Kind, Value: a.Value})
 	}
 	return out
+}
+
+// PrintingOverrideView is CardView.PrintingOverride (S82 seam S11-04):
+// what the permanent's printing shows until end of turn. Artist is the
+// illustrator its art is now credited to; Set and SetName are the set
+// whose expansion symbol it now shows (Scryfall's lower-case code and the
+// set's name). An empty field is unchanged from the printing.
+type PrintingOverrideView struct {
+	Artist  string `json:"artist,omitempty"`
+	Set     string `json:"set,omitempty"`
+	SetName string `json:"set_name,omitempty"`
 }

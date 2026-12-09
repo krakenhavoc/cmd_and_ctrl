@@ -580,6 +580,28 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Card.svelte`],
     doc: "a paired creature's badge (#5675, CR 702.95b): the creature a soulbond ability paired it with; the name comes from the board, and an ID with no card there is left out",
   }),
+  printingOverrideBadge: dynamicLabel({
+    stem: "until end of turn, ",
+    match: "prefix",
+    shape: "until end of turn, art by <artist> and/or the expansion symbol of <set>",
+    make: (artist: string, set: string) =>
+      "until end of turn, " +
+      [artist ? `art by ${artist}` : "", set ? `the expansion symbol of ${set}` : ""]
+        .filter((s) => s !== "")
+        .join(" and "),
+    example: ["Rebecca Guay", "War of the Spark (WAR)"],
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`],
+    doc: "a permanent whose artist credit or expansion symbol an effect changed until end of turn (S82 seam S11-04: Brushstroke Paintermage, Greater Morphling): the credit and set every rule now reads",
+  }),
+  wordSetSearch: label({
+    name: "Search sets",
+    kind: "aria",
+    role: "textbox",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: 'a "the symbol of your choice" prompt (S82 seam S11-04, #6479): the box that searches every Magic set the card database knows',
+  }),
   saddledBadge: dynamicLabel({
     stem: "saddled ",
     match: "prefix",

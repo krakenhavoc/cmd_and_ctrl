@@ -688,6 +688,19 @@
   // so it shows on a face-down permanent too.
   const pairedNames = $derived(crewNames(view, card.paired_with ? [card.paired_with] : undefined));
   const isSaddled = $derived(!card.face_down && !!card.saddled);
+  // S82 seam S11-04: an artist credit or expansion symbol an effect
+  // changed until end of turn. The image keeps the printed ones, so the
+  // badge says what every rule now reads.
+  const printingOverride = $derived(
+    card.printing_override?.artist || card.printing_override?.set
+      ? L.printingOverrideBadge(
+          card.printing_override.artist ?? "",
+          card.printing_override.set
+            ? `${card.printing_override.set_name || card.printing_override.set} (${card.printing_override.set.toUpperCase()})`
+            : "",
+        )
+      : "",
+  );
   const designationBadge = $derived(
     card.suspected
       ? "SUSPECTED"
@@ -709,7 +722,9 @@
                       ? "CREWED"
                       : card.paired_with
                         ? "PAIRED"
-                        : "",
+                        : printingOverride
+                          ? "PRINTING"
+                          : "",
   );
   const designationTitle = $derived(
     card.suspected
@@ -730,7 +745,9 @@
                     ? `${L.crewedBadge(crewers)} (CR 702.122)`
                     : card.paired_with
                       ? `${L.pairedBadge(pairedNames)} — soulbond (CR 702.95)`
-                      : `Class level ${card.class_level ?? 1}`,
+                      : (card.class_level ?? 0) > 0 || !printingOverride
+                        ? `Class level ${card.class_level ?? 1}`
+                        : printingOverride,
   );
 
   // Hover delay (settings.display.hoverDelayMs) defers the write to

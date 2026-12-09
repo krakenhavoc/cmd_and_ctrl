@@ -719,6 +719,8 @@ func deepenCard(out *Card) {
 	}
 	// S82 seam S7-10: the printing's facts, plain values.
 	out.Printed = out.Printed.Clone()
+	// S82 seam S11-04: the until-end-of-turn printing change.
+	out.PrintingOverride = out.PrintingOverride.Clone()
 	// ADR 0208: the stickers on the object, plain values.
 	if len(out.Stickers) > 0 {
 		out.Stickers = append([]PlacedSticker(nil), out.Stickers...)

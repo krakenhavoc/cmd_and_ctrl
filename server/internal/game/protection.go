@@ -1638,7 +1638,9 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	ch.SourceCounters = copyCounterMap(c.Counters)
 	// The printing's facts (S7-10): the border, watermark and collector
 	// number qualities of S82 gap7 f168.
-	ch.SourcePrinted = c.Printed
+	// S11-04: as the permanent shows them now, an until-end-of-turn
+	// artist or symbol change included.
+	ch.SourcePrinted = c.Facts()
 	// S8-12: the die-roll and hybrid-mana qualities. A face-down object
 	// has neither text nor mana cost (CR 708.2a).
 	f, _ := CardOracleFacts(*c)

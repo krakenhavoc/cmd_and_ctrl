@@ -484,6 +484,9 @@ var cardFields = plan(
 	"AttractionLights", carried, "",
 	"DeckChoices", carried, "",
 	"Printed", carried, "",
+	// S82 seam S11-04: the artist credit and expansion symbol an effect
+	// changed until end of turn.
+	"PrintingOverride", carried, "",
 	"HandModifier", carried, "",
 	"LifeModifier", carried, "",
 	"ContraptionBack", carried, "",

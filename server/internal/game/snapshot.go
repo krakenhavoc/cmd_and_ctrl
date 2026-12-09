@@ -1356,6 +1356,11 @@ type cardSnapshot struct {
 	// absent means none, which every card in an older file and every
 	// token is. An older binary drops it and loses nothing it read.
 	Printed *PrintedFacts `json:"printed,omitempty"`
+	// PrintingOverride is Card.PrintingOverride (S82 seam S11-04): the
+	// artist credit and expansion symbol an effect gave the permanent
+	// until end of turn. Additive within the version; absent means none,
+	// which every card in an older file is.
+	PrintingOverride *PrintingOverride `json:"printingOverride,omitempty"`
 	// HandModifier and LifeModifier are Card.HandModifier and
 	// Card.LifeModifier (S82 seam S7-20, ADR 0232): a vanguard's printed
 	// modifiers. Additive within v9; absent means zero, which every card
@@ -3678,6 +3683,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
+		PrintingOverride:           c.PrintingOverride.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
@@ -4985,6 +4991,7 @@ func restoreCard(c *cardSnapshot) Card {
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
+		PrintingOverride:           c.PrintingOverride.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,

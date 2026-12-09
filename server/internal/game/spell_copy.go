@@ -222,6 +222,7 @@ func (g *Game) copySpellFromLocked(src Card, item *StackItem, controller uuid.UU
 	// spell card associated with it" (CR 707.10), so it has no printing:
 	// no finish, set, border or watermark of a card (PrintedFacts).
 	src.Printed = nil
+	src.PrintingOverride = nil
 	spec := castTargetSpecForItem(CatalogKey(src), item)
 	g.offerCopyTargetsLocked(src, item, controller, spec, mayChooseNewTargets, gains)
 }
