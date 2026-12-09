@@ -99,6 +99,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 	for i, a := range in {
 		out[i] = game.ManaAbilityShape{
 			Zones:                     a.Zones,
+			StationNumber:             a.StationNumber,
 			ExileSelf:                 a.Cost.ExileSelf,
 			ReturnSelf:                a.Cost.ReturnSelf,
 			TapCost:                   a.Cost.Tap,

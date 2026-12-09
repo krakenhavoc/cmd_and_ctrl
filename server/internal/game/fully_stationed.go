@@ -20,7 +20,7 @@ import "github.com/google/uuid"
 
 // HighestStationNumber is the highest {N+} station number among the
 // object's rows (statics, activated and triggered abilities), or 0 for an
-// object with none. A face-down object has no catalog key (CR 708.2a).
+// object with none. A mana ability's station symbol is its StationNumber. A face-down object has no catalog key (CR 708.2a).
 func HighestStationNumber(c *Card) int {
 	if c == nil || c.FaceDown {
 		return 0
@@ -43,6 +43,13 @@ func HighestStationNumber(c *Card) int {
 	if CatalogActivatedAbilities != nil {
 		for _, a := range CatalogActivatedAbilities(key) {
 			take(a.ActiveWhen)
+		}
+	}
+	if CatalogManaAbilities != nil {
+		for _, m := range CatalogManaAbilities(key) {
+			if m.StationNumber > hi {
+				hi = m.StationNumber
+			}
 		}
 	}
 	if CatalogTriggers != nil {

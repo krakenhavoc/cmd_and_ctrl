@@ -2888,6 +2888,11 @@ type ManaAbility struct {
 	Produced string
 	Label    string
 
+	// StationNumber is the {N+} station symbol the ability is printed
+	// behind (CR 721.2a), the data game.HighestStationNumber reads; its
+	// Condition is the gate itself (ManaAtChargeCounters). S11-14.
+	StationNumber int
+
 	// GainLifeX is "You gain X life" after the mana, X the X the
 	// activation announced (#6125, Springjack Pasture). Needs an X in the
 	// cost (Register refuses it otherwise); see
