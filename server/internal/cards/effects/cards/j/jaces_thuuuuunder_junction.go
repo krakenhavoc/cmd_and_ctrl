@@ -40,7 +40,11 @@ func init() {
 		Completeness:            effects.CompletenessFull,
 		PlayersCantCommitCrimes: true,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkToThis(jacesThunderJunctionExileKey, jacesThunderJunctionExile),
+			// ADR 0126: a mass exile of every outlaw, whoever controls it
+			// (CR 700.12: an object with an outlaw creature type, so a
+			// Kindred permanent too), until the game leaves the plane.
+			effects.TriggerWithPurpose(effects.WhenYouPlaneswalkToThis(jacesThunderJunctionExileKey, jacesThunderJunctionExile),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepExile, Partial: true}}),
 			effects.WheneverChaosEnsues("Jace's Thuuuuunder Junction — put a +1/+1 counter on each creature you control, then an additional +1/+1 counter on those creatures for each outlaw card exiled with this plane",
 				jacesThunderJunctionChaos),
 		},
