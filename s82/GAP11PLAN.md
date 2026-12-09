@@ -337,7 +337,13 @@ GAP7's Q0–Q15, GAP8's Q16–Q22, GAP9's Q23–Q26 and GAP10's Q27–Q28 are an
 
 ## Owner answers
 
-(none recorded yet)
+Recorded 2026-12-08 (owner, via the question prompt):
+
+- **Q29: (a).** A closed choice with no typing. The prompt offers "a new name", which the engine fills with a unique one: Naming Screen draws four letters from a fixed, reviewed word list; Pirk's tokens are "Spacecraft 1", "Spacecraft 2" and so on. It also offers the name of any creature (Naming Screen) or legendary permanent (Pirk) you control. Batch k018 is unblocked.
+- **Q30: (a).** All six readings are adopted as written above (Goblin Blastronauts, The Fearsome Flock, The Kinnan Hirer, Pirk, B.F.M. both halves). They go in `docs/rulings/un-readings.md` under a "Q30" heading, and each card is built with one caveat sentence naming its reading, flagged `CaveatIsReading`. B.F.M.'s two-card cast is in scope (protocol and client work included). Batches k016, k017, k018 and k019's B.F.M. are unblocked.
+- **Q31: (b).** Oozeavite and Takesies // Backsies are left out under Q19. Batch k020 is not built. S11-16 is not built.
+- **Q32: (a).** Squirrel Farm: the revealed card is shown as a text-only card view without image or artist, and the opponent picks an artist from the Q17 artist typeahead. The Fact Checker: the opponent answers with a mana-symbol picker, a type-line typeahead over Scryfall's type lines and two number fields (or "none"), and the engine compares. Its replacement applies to every guess prompt. Guess Who it Is! is left out under Q10. Batch k015 and The Fact Checker in k019 are unblocked.
+- **Q33: (a).** A checked-in data file lists every card ever banned or restricted in a sanctioned Constructed format, built from Wizards' banned and restricted announcements, with the source URL for each entry. The outside-the-game pick filters on it. The worker building Spike builds the file too. Spike in k019 is unblocked.
 
 ## Data pending
 
