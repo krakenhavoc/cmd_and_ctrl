@@ -1172,6 +1172,9 @@ func Register(spec Spec) {
 	// zone layer step finds a Mycosynth Lattice by one map read per
 	// permanent.
 	game.IndexZoneLayers(spec.OracleID, spec.Static)
+	// S82 seam S11-11 (#6479): and the statics that work in every zone
+	// while the card is its owner's commander (game/commander_statics.go).
+	game.IndexCommanderStatics(spec.OracleID, spec.Static)
 	// #5427: and the card's own "as long as this card isn't on the
 	// battlefield, it's a ..." (game/off_battlefield_self.go).
 	checkOffBattlefieldSelf(spec.Name, spec.OffBattlefield)
@@ -1328,6 +1331,13 @@ func checkStaticZones(card, what string, statics []game.StaticAbility) {
 					panic(fmt.Sprintf("effects.Register: %q %s %d affects objects in %s — %s", card, what, i, zone, why))
 				}
 			}
+		}
+		// S82 seam S11-11: a commander's every-zone static is a
+		// battlefield static (or a zone layer one) that the commander walk
+		// also binds off the battlefield; a declared source zone would be
+		// gathered twice.
+		if s.WhileCommander && len(s.Zones) > 0 {
+			panic(fmt.Sprintf("effects.Register: %q %s %d works while it's your commander beside a declared source zone — WhileCommander already covers every zone", card, what, i))
 		}
 		for _, zone := range s.Zones {
 			if why := game.StaticZoneUnsupported(zone); why != "" {
