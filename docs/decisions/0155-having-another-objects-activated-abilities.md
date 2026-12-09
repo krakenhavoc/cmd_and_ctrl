@@ -569,3 +569,42 @@ card comes back to exile, until Koh's ability chooses again. Koh's candidates ar
 - Not addressed: a lent trigger's stack line keeps the lender's row label for its text; the effect reads Koh as its
   source (CR 201.5b) and the line shows Koh as the source.
 
+
+## Amendment 2026-12-09: a whole text box, and backup shares as data (S82 seam S11-01, #6479)
+
+### Context
+
+GAP11's seam S11-01 asked for statics, keywords and triggers lent by catalog key. Two cards drove it: Do-It-Yourself
+Seraph ("This creature has the text box of each card exiled with this creature in addition to its own") and Huge
+Truck ("Whenever another creature you control becomes the target of a backup ability, Huge Truck permanently gains
+all of the backup abilities shared this way").
+
+### Decisions
+
+**B1. A text box is a layer-6 grant of a merged part, not a borrow row.** The borrow step lends rows one at a time;
+a text box is every row of every kind, replacements and cost modifiers included. ADR 0223 already has a part that
+means "every ability of that card" (`MergedPartDef`, carried by a mutated permanent and S8-18's combined creature as
+a copy grant). The same definition granted in layer 6 (`Characteristic.GrantAbility`) is "has the text box of":
+every reader that composes a layer-6 grant into `CatalogAbilityKey` (trigger harvest, activation and mana paths,
+`granted_statics.go`, replacements, cost modifiers, the other merged slots) sees the lender's abilities as the
+borrower's, with the borrower as their source (CR 201.5b). The part has its own prefix, `grant:text-box:<key>`
+(`game.TextBoxPartKey`), so the granted-abilities line reads "The text box of X."; the catalog answers it with
+`MergedPartDef`. Keyword abilities ride the ability list, so `game.GiveTextBoxOf` appends the lender's tokens in the
+same layer-6 step. Statics follow ADR 0093 Decision 10 for a granted static (layers 6, 7b, 7c and 7e; no static in
+layers 1-5 and none that removes, grants or borrows), as for every layer-6 grant. Nothing is stored: the grant is
+layer-6 output and names a catalog key, so the closure census does not move.
+
+**B2. What a backup ability shares is data on its row.** `effects.BackupAlso` kept its grant key, keywords and mods
+inside its closure. It now also writes them on the row (`TriggeredAbility.BackupShares`, a `game.BackupShare`), and
+a became-target event whose targeter is a backup ability names that row (`Event.TargeterAbility`, additive,
+omitempty). `game.BackupSharesOf` reads the share back through the running catalog, so a watcher needs neither a
+closure nor the backup ability still on the stack.
+
+### Consequences
+
+- Do-It-Yourself Seraph and Huge Truck ship Full with no caveats.
+- Polis the Planeshifter and The Whiteboarder stay out: Polis's "Rolls of the planar die don't affect Polis" needs
+  every plane row that keys on the planar die told apart from the same row on a non-plane, and "do Polis's chaos
+  ensues effect" needs a triggered row's effect run inside an activated ability's resolution; The Whiteboarder's
+  "note ... one of its abilities" needs catalog rows grouped into printed abilities, which the catalog does not
+  record.
