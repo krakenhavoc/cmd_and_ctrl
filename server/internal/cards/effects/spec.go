@@ -901,6 +901,13 @@ type Spec struct {
 	// from the first instant (no cast trigger, which they could answer).
 	SplitSecondIfKicked bool
 
+	// PlayersCantCommitCrimes is "Players can't commit crimes" (CR 700.13;
+	// Jace's Thuuuuunder Junction): a static of a face-up plane (or any
+	// command-zone source) that bars a target choice that would be a crime
+	// as a spell is cast, an ability is activated or a triggered ability is
+	// put on the stack. Never judged again at resolution.
+	PlayersCantCommitCrimes bool
+
 	// GrantedOptionalCosts are a permanent's "<spells> you cast have
 	// <optional cost>" (#3245): Silverquill, the Disputant's casualty 1.
 	// Build each with SpellsYouCastHave (casualty.go). Read from the

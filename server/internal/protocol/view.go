@@ -15639,7 +15639,9 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	// #662: every target clause below is chosen BY this object — the
 	// permanent, or since #660 the hand card whose cycling ability
 	// this is — so the protection check has the source it needs.
-	abilitySrc := game.SourceObject(caster, &c)
+	// S11-06: and it is the activation's announcement, so a "can't commit
+	// crimes" bar leaves out what the activation gate would refuse.
+	abilitySrc := game.SourceObject(caster, &c).AsAnnouncement()
 	// #4475: an equip ability's {0} twin (Kíli the Resourceful,
 	// game/equip_cost_alternative.go) is a row of its own after the
 	// permanent's rows, with its own index and ref; everything else is
