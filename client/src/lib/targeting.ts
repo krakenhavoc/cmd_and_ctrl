@@ -288,7 +288,17 @@ export interface SplicePaymentChoice {
 // #3955: "outside" is the owner's own sideboard (ADR 0198's 2026-10-16
 // amendment), castable only under a granted permission (Spawnsire of
 // Ulamog's free cast, Wish's play).
-export type CastSourceZone = "command" | "exile" | "graveyard" | "library" | "outside";
+//
+// S11-09: "battlefield" is the card under a face-down permanent the viewer
+// controls, cast from the battlefield as the card it is (spellmorph). The
+// server stamps `castable_here` on that permanent for its controller alone.
+export type CastSourceZone =
+  | "command"
+  | "exile"
+  | "graveyard"
+  | "library"
+  | "outside"
+  | "battlefield";
 
 // applyCastChoices writes a CastChoices onto a cast_spell payload.
 // Undefined fields are omitted rather than sent as null — the server

@@ -1315,6 +1315,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerManaAbilities.svelte`],
     doc: "a mana ability the viewer has as a player, bound to no card (#4885, Channel): beside the mana pool on your own panel until end of turn; each press pays the life and adds the mana, greyed when the life can't be paid (CR 119.4)",
   }),
+  castFromBattlefield: dynamicLabel({
+    stem: "Cast ",
+    match: "prefix",
+    shape: "Cast <card>",
+    make: (name: string) => `Cast ${name}`,
+    example: ["Spellmorph Raise Dead"],
+    kind: "text",
+    role: "menuitem",
+    owners: [`${BOARD}Card.svelte`],
+    doc: "the card menu's row on a face-down permanent you control whose card is cast from the battlefield (spellmorph, S11-09): starts that card's cast, with its own price and targets",
+  }),
   payLifeForMana: label({
     name: "Pay life for {B}…",
     kind: "text",

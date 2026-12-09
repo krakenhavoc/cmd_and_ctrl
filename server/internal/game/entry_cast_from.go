@@ -1,5 +1,7 @@
 package game
 
+import "github.com/google/uuid"
+
 // entry_cast_from.go — S82 GAP batch 6 (#5948): "wasn't cast from your hand"
 // asked inside a CR 614 entry window.
 
@@ -17,4 +19,19 @@ func (g *Game) EntryCastFromHandForEffect(ev *ReplacementEvent) bool {
 		return false
 	}
 	return ev.stackItem.CastFromZone == ZoneHand
+}
+
+// EntrySpellCastFromForEffect is the zone the resolving spell an entry event
+// is turning into a permanent was cast from, and the player who cast it
+// (its controller): Starting Town NPC's "each creature card you cast from
+// exile enters ... with an additional +1/+1 counter" (S11-09). ok is false
+// for every entry that is not a resolving spell and for a copy of a spell,
+// which was not cast.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) EntrySpellCastFromForEffect(ev *ReplacementEvent) (zone ZoneKind, caster uuid.UUID, ok bool) {
+	if ev == nil || ev.stackItem == nil || ev.stackItem.IsCopy {
+		return "", uuid.Nil, false
+	}
+	return ev.stackItem.CastFromZone, ev.stackItem.Controller, true
 }

@@ -887,6 +887,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if !found {
 		return ErrCardNotFound
 	}
+	// S11-09: a card cast from the battlefield is judged as the card it
+	// is, face up (CR 601.2a, CR 708.9), never as the 2/2 it was.
+	if src.Kind == ZoneBattlefield {
+		card = castCardFromBattlefield(card)
+	}
 	// An alternative cost that fixes X (Bringer of Green Zenith's
 	// Twilight, CR 107.3) sets it before anything below reads it.
 	params = withAlternativeCostX(card.OracleID, params)
@@ -1098,6 +1103,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// reason the cast exists, so a cast that does not claim its offer is
 	// refused as the lookup would have refused a card nothing covers.
 	if src.Kind == ZoneHand && src != p.Hand && grant == nil {
+		return ErrCardNotFound
+	}
+	// S11-09: the same for a card in another player's sideboard.
+	if src.Kind == ZoneOutside && src != p.Sideboard && src != p.Companion && grant == nil {
 		return ErrCardNotFound
 	}
 	// #1729: a permission good for a set number of spells ("you may
@@ -2465,7 +2474,12 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	}
 	// Non-land: route through the stack. The card lives in
 	// Game.Stack; the announce-time choices live in StackMeta.
-	if _, err := MoveCard(src, g.Stack, cardID); err != nil {
+	if src.Kind == ZoneBattlefield {
+		// S11-09: a permanent cast from the battlefield leaves it.
+		if err := g.castLeaveBattlefieldLocked(cardID); err != nil {
+			return err
+		}
+	} else if _, err := MoveCard(src, g.Stack, cardID); err != nil {
 		return err
 	}
 	// S8-25: a cast as another card spends its permission's limits.
@@ -4800,6 +4814,21 @@ func (g *Game) castSourceZoneLocked(p *Player, cardID uuid.UUID, fromZone string
 		// derived permission opens (companion_old.go).
 		if p.Companion != nil && p.Companion.Contains(cardID) {
 			return p.Companion, nil
+		}
+		// S11-09 (Command the Chaff): ANOTHER player's sideboard, the
+		// foreign hand's exception (#5457) for the outside container. A
+		// stored permission the caster holds over that card object is
+		// the only key (foreignOutsideForCastLocked).
+		if pile := g.foreignOutsideForCastLocked(p, cardID); pile != nil {
+			return pile, nil
+		}
+		return nil, ErrCardNotFound
+	case ZoneBattlefield:
+		// S11-09 (cast_from_battlefield.go): a face-down permanent the
+		// caster controls whose card is cast from the battlefield
+		// (spellmorph). Nothing else on the battlefield is a cast source.
+		if g.castsFromBattlefieldLocked(p.ID, findBattlefieldCard(g, cardID)) {
+			return g.Battlefield, nil
 		}
 		return nil, ErrCardNotFound
 	default:

@@ -296,6 +296,11 @@ func castZoneFromWire(fromZone string) (ZoneKind, bool) {
 		// permission can name; castSourceZoneLocked resolves it to the
 		// caller's own and only a granted permission opens it.
 		return ZoneOutside, true
+	case string(ZoneBattlefield):
+		// S11-09 (spellmorph, cast_from_battlefield.go): the card under a
+		// face-down permanent the caster controls, and only one whose card
+		// declares the battlefield a place it is cast from.
+		return ZoneBattlefield, true
 	case string(ZoneLibrary):
 		// S42, CR 401.5. The wire says "library"; the TOP-CARD half of
 		// the rule is enforced by the permission (CastPermission.

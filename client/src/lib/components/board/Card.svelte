@@ -205,6 +205,13 @@
     // popover. It draws no pip and does not light the ready ring.
     // Undefined: no row.
     onCastAnyway?: () => void;
+    // S11-09 (spellmorph): the popover's "Cast <card>" row on a face-down
+    // permanent the viewer controls whose card is cast from the
+    // battlefield. Shown only while the server stamps `castable_here` on
+    // it, which it does for the controller alone. It starts the ordinary
+    // cast chain from the battlefield; counts toward `hasMenu`.
+    // Undefined: no row.
+    onCastFromBattlefield?: () => void;
     // ADR 0131 §4: the popover's "Pay life for {B}…" row, on a hand card
     // whose cost has a symbol K'rrik lets life pay. It starts the cast
     // with the life stepper open. Counts toward `hasMenu`. Undefined: no
@@ -380,6 +387,7 @@
     onActivateManaAbility,
     onRawTap,
     onCastAnyway,
+    onCastFromBattlefield,
     onPayLife,
     castAnywayBlocked = "",
     onMenuAction,
@@ -462,6 +470,12 @@
   const castAnywayRow = $derived(
     onCastAnyway && !$tutorialRunning ? castAnywayItem(castAnywayBlocked) : undefined,
   );
+  // S11-09: the battlefield cast's row, a label contract.
+  const castFromBattlefieldRow = $derived<MenuItem | undefined>(
+    onCastFromBattlefield && card.face_down && card.castable_here
+      ? { id: "cast-from-battlefield", label: L.castFromBattlefield(displayName(card)) }
+      : undefined,
+  );
   // ADR 0131 §4: the Payment group's row, a label contract.
   const payLifeRow = $derived<MenuItem | undefined>(
     onPayLife ? { id: "pay-life", label: PAY_LIFE_LABEL, hint: PAY_LIFE_TITLE } : undefined,
@@ -476,6 +490,7 @@
       loyaltyRows.length > 0 ||
       sandbox ||
       !!castAnywayRow ||
+      !!castFromBattlefieldRow ||
       !!payLifeRow ||
       // #3831: any card the viewer can see has its rulings.
       offersRulings(card),
@@ -1653,6 +1668,8 @@
         {onCastAnyway}
         payLife={payLifeRow}
         {onPayLife}
+        castFromBattlefield={castFromBattlefieldRow}
+        {onCastFromBattlefield}
         onClose={closeAbilityPopover}
       />
     </div>

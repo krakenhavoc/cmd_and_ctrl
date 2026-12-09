@@ -2570,6 +2570,7 @@ choose resolution-cast/abstract-performance-rest-to-hand
 choose resolution-cast/baral-and-kari-zev-ragavan
 choose resolution-cast/cmdr-troi-copy-or-draw
 choose resolution-cast/cmdr2-s43-epic-experiment-rest
+choose resolution-cast/command-the-chaff-exile
 choose resolution-cast/commander-spock-after-cast
 choose resolution-cast/glorious-purpose-rest-to-hand
 choose resolution-cast/great-synthesis-flicker

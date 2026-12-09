@@ -169,6 +169,11 @@
     // Undefined keeps those rows, and their star pip, out of the
     // popover.
     onSpecialAction?: (action: MenuAction) => void;
+    // S11-09 (spellmorph): starts the cast of the card under a face-down
+    // permanent the viewer controls, from the battlefield. Wired on the
+    // viewer's own panel only; Card shows the row only while the server
+    // stamps `castable_here` on the permanent.
+    onCastFromBattlefield?: (card: CardView) => void;
     // ADR 0105 sub-PR 5: the combat rings (legalActions.ts
     // combatRings), already empty while highlights are off. A
     // candidate (a creature that may attack or block) wears the ready
@@ -205,6 +210,7 @@
     legal = NO_LEGAL_ACTIONS,
     legalGate = NO_LEGAL_ACTIONS,
     onSpecialAction,
+    onCastFromBattlefield,
     combat = NO_COMBAT_RINGS,
     pileCount = $bindable(0),
     budget = 0,
@@ -517,6 +523,9 @@
                   combatPip={combatPipFor(legal, combat, memberIDs ?? [c.instance_id])}
                   pips={cPips}
                   onSpecialAction={specialFor(c)}
+                  onCastFromBattlefield={onCastFromBattlefield
+                    ? () => onCastFromBattlefield(c)
+                    : undefined}
                   {legal}
                   {legalGate}
                   enchantedPlayer={curseTargets[c.instance_id]}
