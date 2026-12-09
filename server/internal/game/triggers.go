@@ -1403,6 +1403,7 @@ func (g *Game) queueHarvestedTriggerLocked(item *StackItem) {
 	// source object (a game-built item, or a Build that pointed it at
 	// another card) names the object its source is now.
 	g.stampSourceObjectLocked(item)
+	g.rememberChosenModeLocked(item)
 	g.PendingTriggers = append(g.PendingTriggers, item)
 	g.EmitEvent(Event{
 		Kind:   EventTrigger,

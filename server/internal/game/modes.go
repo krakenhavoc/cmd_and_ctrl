@@ -140,6 +140,16 @@ type ModeSpec struct {
 	// only, always Repeatable; effects.Register refuses it elsewhere.
 	CountIsX bool `json:",omitempty"`
 
+	// RememberAs names each option for a card that remembers which one
+	// was chosen (S82 GAP11 seam S11-10, #6479): The Battle of Dragon
+	// Brothers' "choose Bolas or Ugin" is {"Bolas", "Ugin"}, and its back
+	// face's chapters read the answer. As a triggered ability whose clause
+	// declares it is put on the stack with one mode chosen (CR 700.2b),
+	// that option's name is written to the source card's
+	// Card.RememberedChoice, wherever the card is. Same length as Options,
+	// or nil (every other mode clause). Catalog data, never persisted.
+	RememberAs []string `json:",omitempty"`
+
 	// RaisedMax / RaisedMin / RaiseMaxIf are a CONDITIONAL mode count
 	// (#1590, #1655). While RaiseMaxIf holds, the upper bound is
 	// RaisedMax instead of Max, and the lower bound is RaisedMin

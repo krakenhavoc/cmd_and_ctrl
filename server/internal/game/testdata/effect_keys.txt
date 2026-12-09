@@ -5469,6 +5469,7 @@ tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
+tail card-name/fate-reforged-elder-dragon
 tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
 tail card-name/old-d094-dementia-sliver
@@ -6324,6 +6325,7 @@ tail manifest-dread/again
 tail manifest-dread/attach-source
 tail manifest-dread/put-counters
 tail manifest-from-hand/prompt-run/kozilek-the-broken-reality-draw
+tail manifest-hand/fate-reforged-draw-seven
 tail many-partings/create-food
 tail mardu-siegebreaker/sacrifice-the-tokens
 tail mari-the-killing-quill/after-exile

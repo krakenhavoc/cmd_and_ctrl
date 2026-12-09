@@ -945,6 +945,7 @@ battlefield.cards[].regenerationCounterShields	number:int
 battlefield.cards[].regenerationDrawers	array
 battlefield.cards[].regenerationDrawers[]	custom(uuid.UUID)
 battlefield.cards[].regenerationShields	number:int
+battlefield.cards[].rememberedChoice	string
 battlefield.cards[].renowned	bool
 battlefield.cards[].returnedAura	bool
 battlefield.cards[].ringBearer	bool
@@ -2028,6 +2029,7 @@ delayedTriggers[].copiesSpell.card.regenerationCounterShields	number:int
 delayedTriggers[].copiesSpell.card.regenerationDrawers	array
 delayedTriggers[].copiesSpell.card.regenerationDrawers[]	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.regenerationShields	number:int
+delayedTriggers[].copiesSpell.card.rememberedChoice	string
 delayedTriggers[].copiesSpell.card.renowned	bool
 delayedTriggers[].copiesSpell.card.returnedAura	bool
 delayedTriggers[].copiesSpell.card.ringBearer	bool
@@ -3537,6 +3539,7 @@ enteringTokens[].regenerationCounterShields	number:int
 enteringTokens[].regenerationDrawers	array
 enteringTokens[].regenerationDrawers[]	custom(uuid.UUID)
 enteringTokens[].regenerationShields	number:int
+enteringTokens[].rememberedChoice	string
 enteringTokens[].renowned	bool
 enteringTokens[].returnedAura	bool
 enteringTokens[].ringBearer	bool
@@ -4682,6 +4685,7 @@ exile.cards[].regenerationCounterShields	number:int
 exile.cards[].regenerationDrawers	array
 exile.cards[].regenerationDrawers[]	custom(uuid.UUID)
 exile.cards[].regenerationShields	number:int
+exile.cards[].rememberedChoice	string
 exile.cards[].renowned	bool
 exile.cards[].returnedAura	bool
 exile.cards[].ringBearer	bool
@@ -14962,6 +14966,7 @@ frozenEntries[].event.keywordActionTail.armyToken.regenerationCounterShields	num
 frozenEntries[].event.keywordActionTail.armyToken.regenerationDrawers	array
 frozenEntries[].event.keywordActionTail.armyToken.regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.regenerationShields	number:int
+frozenEntries[].event.keywordActionTail.armyToken.rememberedChoice	string
 frozenEntries[].event.keywordActionTail.armyToken.renowned	bool
 frozenEntries[].event.keywordActionTail.armyToken.returnedAura	bool
 frozenEntries[].event.keywordActionTail.armyToken.ringBearer	bool
@@ -18461,6 +18466,7 @@ frozenEntries[].event.millTail.run.planned[].regenerationCounterShields	number:i
 frozenEntries[].event.millTail.run.planned[].regenerationDrawers	array
 frozenEntries[].event.millTail.run.planned[].regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].regenerationShields	number:int
+frozenEntries[].event.millTail.run.planned[].rememberedChoice	string
 frozenEntries[].event.millTail.run.planned[].renowned	bool
 frozenEntries[].event.millTail.run.planned[].returnedAura	bool
 frozenEntries[].event.millTail.run.planned[].ringBearer	bool
@@ -19474,6 +19480,7 @@ frozenEntries[].event.millTail.run.seen[].regenerationCounterShields	number:int
 frozenEntries[].event.millTail.run.seen[].regenerationDrawers	array
 frozenEntries[].event.millTail.run.seen[].regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].regenerationShields	number:int
+frozenEntries[].event.millTail.run.seen[].rememberedChoice	string
 frozenEntries[].event.millTail.run.seen[].renowned	bool
 frozenEntries[].event.millTail.run.seen[].returnedAura	bool
 frozenEntries[].event.millTail.run.seen[].ringBearer	bool
@@ -22981,6 +22988,7 @@ frozenEntries[].event.tokenGroups[].template.regenerationCounterShields	number:i
 frozenEntries[].event.tokenGroups[].template.regenerationDrawers	array
 frozenEntries[].event.tokenGroups[].template.regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.regenerationShields	number:int
+frozenEntries[].event.tokenGroups[].template.rememberedChoice	string
 frozenEntries[].event.tokenGroups[].template.renowned	bool
 frozenEntries[].event.tokenGroups[].template.returnedAura	bool
 frozenEntries[].event.tokenGroups[].template.ringBearer	bool
@@ -24828,6 +24836,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationCounterShi
 frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationDrawers	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationShields	number:int
+frozenEntries[].event.tokensAfterMove[].groups[].template.rememberedChoice	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.renowned	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.returnedAura	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.ringBearer	bool
@@ -25855,6 +25864,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationCounterShie
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationShields	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].rememberedChoice	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].renowned	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].returnedAura	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].ringBearer	bool
@@ -26868,6 +26878,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationCounterShields
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationShields	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].rememberedChoice	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].renowned	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].returnedAura	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].ringBearer	bool
@@ -32101,6 +32112,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationCounterShields	nu
 frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationDrawers	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationDrawers[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationShields	number:int
+frozenEntries[].event.zoneRoute.simultaneousExit[].rememberedChoice	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].renowned	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].returnedAura	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].ringBearer	bool
@@ -34509,6 +34521,7 @@ lastKnownStack[].card.regenerationCounterShields	number:int
 lastKnownStack[].card.regenerationDrawers	array
 lastKnownStack[].card.regenerationDrawers[]	custom(uuid.UUID)
 lastKnownStack[].card.regenerationShields	number:int
+lastKnownStack[].card.rememberedChoice	string
 lastKnownStack[].card.renowned	bool
 lastKnownStack[].card.returnedAura	bool
 lastKnownStack[].card.ringBearer	bool
@@ -36067,6 +36080,7 @@ match.decks[].fixed[].regenerationCounterShields	number:int
 match.decks[].fixed[].regenerationDrawers	array
 match.decks[].fixed[].regenerationDrawers[]	custom(uuid.UUID)
 match.decks[].fixed[].regenerationShields	number:int
+match.decks[].fixed[].rememberedChoice	string
 match.decks[].fixed[].renowned	bool
 match.decks[].fixed[].returnedAura	bool
 match.decks[].fixed[].ringBearer	bool
@@ -37078,6 +37092,7 @@ match.decks[].main[].regenerationCounterShields	number:int
 match.decks[].main[].regenerationDrawers	array
 match.decks[].main[].regenerationDrawers[]	custom(uuid.UUID)
 match.decks[].main[].regenerationShields	number:int
+match.decks[].main[].rememberedChoice	string
 match.decks[].main[].renowned	bool
 match.decks[].main[].returnedAura	bool
 match.decks[].main[].ringBearer	bool
@@ -38092,6 +38107,7 @@ match.decks[].side[].regenerationCounterShields	number:int
 match.decks[].side[].regenerationDrawers	array
 match.decks[].side[].regenerationDrawers[]	custom(uuid.UUID)
 match.decks[].side[].regenerationShields	number:int
+match.decks[].side[].rememberedChoice	string
 match.decks[].side[].renowned	bool
 match.decks[].side[].returnedAura	bool
 match.decks[].side[].ringBearer	bool
@@ -47232,6 +47248,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.regenerationCounterShields	num
 movesAwaitingTokens[].keywordActionTail.armyToken.regenerationDrawers	array
 movesAwaitingTokens[].keywordActionTail.armyToken.regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.regenerationShields	number:int
+movesAwaitingTokens[].keywordActionTail.armyToken.rememberedChoice	string
 movesAwaitingTokens[].keywordActionTail.armyToken.renowned	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.returnedAura	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.ringBearer	bool
@@ -50731,6 +50748,7 @@ movesAwaitingTokens[].millTail.run.planned[].regenerationCounterShields	number:i
 movesAwaitingTokens[].millTail.run.planned[].regenerationDrawers	array
 movesAwaitingTokens[].millTail.run.planned[].regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].regenerationShields	number:int
+movesAwaitingTokens[].millTail.run.planned[].rememberedChoice	string
 movesAwaitingTokens[].millTail.run.planned[].renowned	bool
 movesAwaitingTokens[].millTail.run.planned[].returnedAura	bool
 movesAwaitingTokens[].millTail.run.planned[].ringBearer	bool
@@ -51744,6 +51762,7 @@ movesAwaitingTokens[].millTail.run.seen[].regenerationCounterShields	number:int
 movesAwaitingTokens[].millTail.run.seen[].regenerationDrawers	array
 movesAwaitingTokens[].millTail.run.seen[].regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].regenerationShields	number:int
+movesAwaitingTokens[].millTail.run.seen[].rememberedChoice	string
 movesAwaitingTokens[].millTail.run.seen[].renowned	bool
 movesAwaitingTokens[].millTail.run.seen[].returnedAura	bool
 movesAwaitingTokens[].millTail.run.seen[].ringBearer	bool
@@ -55251,6 +55270,7 @@ movesAwaitingTokens[].tokenGroups[].template.regenerationCounterShields	number:i
 movesAwaitingTokens[].tokenGroups[].template.regenerationDrawers	array
 movesAwaitingTokens[].tokenGroups[].template.regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.regenerationShields	number:int
+movesAwaitingTokens[].tokenGroups[].template.rememberedChoice	string
 movesAwaitingTokens[].tokenGroups[].template.renowned	bool
 movesAwaitingTokens[].tokenGroups[].template.returnedAura	bool
 movesAwaitingTokens[].tokenGroups[].template.ringBearer	bool
@@ -57098,6 +57118,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationCounterShi
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationDrawers	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationShields	number:int
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.rememberedChoice	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.renowned	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.returnedAura	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.ringBearer	bool
@@ -58125,6 +58146,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationCounterShie
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationDrawers	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationShields	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].rememberedChoice	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].renowned	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].returnedAura	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].ringBearer	bool
@@ -59138,6 +59160,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationCounterShields
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationDrawers	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationShields	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].rememberedChoice	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].renowned	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].returnedAura	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].ringBearer	bool
@@ -64371,6 +64394,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationCounterShields	nu
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationDrawers	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationDrawers[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationShields	number:int
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].rememberedChoice	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].renowned	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].returnedAura	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].ringBearer	bool
@@ -67139,6 +67163,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.regenerationCounterShield
 pendingChoices[].attackSplit.settled.chosen[].template.regenerationDrawers	array
 pendingChoices[].attackSplit.settled.chosen[].template.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.regenerationShields	number:int
+pendingChoices[].attackSplit.settled.chosen[].template.rememberedChoice	string
 pendingChoices[].attackSplit.settled.chosen[].template.renowned	bool
 pendingChoices[].attackSplit.settled.chosen[].template.returnedAura	bool
 pendingChoices[].attackSplit.settled.chosen[].template.ringBearer	bool
@@ -68172,6 +68197,7 @@ pendingChoices[].attackSplit.settled.groups[].template.regenerationCounterShield
 pendingChoices[].attackSplit.settled.groups[].template.regenerationDrawers	array
 pendingChoices[].attackSplit.settled.groups[].template.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.regenerationShields	number:int
+pendingChoices[].attackSplit.settled.groups[].template.rememberedChoice	string
 pendingChoices[].attackSplit.settled.groups[].template.renowned	bool
 pendingChoices[].attackSplit.settled.groups[].template.returnedAura	bool
 pendingChoices[].attackSplit.settled.groups[].template.ringBearer	bool
@@ -69999,6 +70025,7 @@ pendingChoices[].attackSplit.template.regenerationCounterShields	number:int
 pendingChoices[].attackSplit.template.regenerationDrawers	array
 pendingChoices[].attackSplit.template.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.regenerationShields	number:int
+pendingChoices[].attackSplit.template.rememberedChoice	string
 pendingChoices[].attackSplit.template.renowned	bool
 pendingChoices[].attackSplit.template.returnedAura	bool
 pendingChoices[].attackSplit.template.ringBearer	bool
@@ -71474,6 +71501,7 @@ pendingChoices[].copyWalk.src.regenerationCounterShields	number:int
 pendingChoices[].copyWalk.src.regenerationDrawers	array
 pendingChoices[].copyWalk.src.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.regenerationShields	number:int
+pendingChoices[].copyWalk.src.rememberedChoice	string
 pendingChoices[].copyWalk.src.renowned	bool
 pendingChoices[].copyWalk.src.returnedAura	bool
 pendingChoices[].copyWalk.src.ringBearer	bool
@@ -89591,6 +89619,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regeneratio
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regenerationDrawers	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regenerationShields	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.rememberedChoice	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.renowned	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.returnedAura	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.ringBearer	bool
@@ -93090,6 +93119,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationCoun
 pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationShields	number:int
+pendingChoices[].replacementResume.event.millTail.run.planned[].rememberedChoice	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].renowned	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].returnedAura	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].ringBearer	bool
@@ -94103,6 +94133,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationCounter
 pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationShields	number:int
+pendingChoices[].replacementResume.event.millTail.run.seen[].rememberedChoice	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].renowned	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].returnedAura	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].ringBearer	bool
@@ -97610,6 +97641,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationCoun
 pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationDrawers	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationShields	number:int
+pendingChoices[].replacementResume.event.tokenGroups[].template.rememberedChoice	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.renowned	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.returnedAura	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.ringBearer	bool
@@ -99457,6 +99489,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.reg
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.regenerationDrawers	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.regenerationShields	number:int
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.rememberedChoice	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.renowned	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.returnedAura	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.ringBearer	bool
@@ -100484,6 +100517,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].rege
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].regenerationShields	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].rememberedChoice	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].renowned	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].returnedAura	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].ringBearer	bool
@@ -101497,6 +101531,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regener
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regenerationShields	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].rememberedChoice	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].renowned	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].returnedAura	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].ringBearer	bool
@@ -106730,6 +106765,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerati
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerationShields	number:int
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].rememberedChoice	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].renowned	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].returnedAura	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].ringBearer	bool
@@ -110302,6 +110338,7 @@ pendingChoices[].targetWalk.frame.source.regenerationCounterShields	number:int
 pendingChoices[].targetWalk.frame.source.regenerationDrawers	array
 pendingChoices[].targetWalk.frame.source.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.regenerationShields	number:int
+pendingChoices[].targetWalk.frame.source.rememberedChoice	string
 pendingChoices[].targetWalk.frame.source.renowned	bool
 pendingChoices[].targetWalk.frame.source.returnedAura	bool
 pendingChoices[].targetWalk.frame.source.ringBearer	bool
@@ -111930,6 +111967,7 @@ pendingChoices[].triggerFrame.source.regenerationCounterShields	number:int
 pendingChoices[].triggerFrame.source.regenerationDrawers	array
 pendingChoices[].triggerFrame.source.regenerationDrawers[]	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.regenerationShields	number:int
+pendingChoices[].triggerFrame.source.rememberedChoice	string
 pendingChoices[].triggerFrame.source.renowned	bool
 pendingChoices[].triggerFrame.source.returnedAura	bool
 pendingChoices[].triggerFrame.source.ringBearer	bool
@@ -113854,6 +113892,7 @@ phasedOut.cards[].regenerationCounterShields	number:int
 phasedOut.cards[].regenerationDrawers	array
 phasedOut.cards[].regenerationDrawers[]	custom(uuid.UUID)
 phasedOut.cards[].regenerationShields	number:int
+phasedOut.cards[].rememberedChoice	string
 phasedOut.cards[].renowned	bool
 phasedOut.cards[].returnedAura	bool
 phasedOut.cards[].ringBearer	bool
@@ -114873,6 +114912,7 @@ planechase.deck.cards[].regenerationCounterShields	number:int
 planechase.deck.cards[].regenerationDrawers	array
 planechase.deck.cards[].regenerationDrawers[]	custom(uuid.UUID)
 planechase.deck.cards[].regenerationShields	number:int
+planechase.deck.cards[].rememberedChoice	string
 planechase.deck.cards[].renowned	bool
 planechase.deck.cards[].returnedAura	bool
 planechase.deck.cards[].ringBearer	bool
@@ -115889,6 +115929,7 @@ planechase.faceUp.cards[].regenerationCounterShields	number:int
 planechase.faceUp.cards[].regenerationDrawers	array
 planechase.faceUp.cards[].regenerationDrawers[]	custom(uuid.UUID)
 planechase.faceUp.cards[].regenerationShields	number:int
+planechase.faceUp.cards[].rememberedChoice	string
 planechase.faceUp.cards[].renowned	bool
 planechase.faceUp.cards[].returnedAura	bool
 planechase.faceUp.cards[].ringBearer	bool
@@ -117177,6 +117218,7 @@ resolving.card.regenerationCounterShields	number:int
 resolving.card.regenerationDrawers	array
 resolving.card.regenerationDrawers[]	custom(uuid.UUID)
 resolving.card.regenerationShields	number:int
+resolving.card.rememberedChoice	string
 resolving.card.renowned	bool
 resolving.card.returnedAura	bool
 resolving.card.ringBearer	bool
@@ -118955,6 +118997,7 @@ seats[].attractionDeck.cards[].regenerationCounterShields	number:int
 seats[].attractionDeck.cards[].regenerationDrawers	array
 seats[].attractionDeck.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].attractionDeck.cards[].regenerationShields	number:int
+seats[].attractionDeck.cards[].rememberedChoice	string
 seats[].attractionDeck.cards[].renowned	bool
 seats[].attractionDeck.cards[].returnedAura	bool
 seats[].attractionDeck.cards[].ringBearer	bool
@@ -120191,6 +120234,7 @@ seats[].command.cards[].regenerationCounterShields	number:int
 seats[].command.cards[].regenerationDrawers	array
 seats[].command.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].command.cards[].regenerationShields	number:int
+seats[].command.cards[].rememberedChoice	string
 seats[].command.cards[].renowned	bool
 seats[].command.cards[].returnedAura	bool
 seats[].command.cards[].ringBearer	bool
@@ -121209,6 +121253,7 @@ seats[].companion.cards[].regenerationCounterShields	number:int
 seats[].companion.cards[].regenerationDrawers	array
 seats[].companion.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].companion.cards[].regenerationShields	number:int
+seats[].companion.cards[].rememberedChoice	string
 seats[].companion.cards[].renowned	bool
 seats[].companion.cards[].returnedAura	bool
 seats[].companion.cards[].ringBearer	bool
@@ -122225,6 +122270,7 @@ seats[].contraptionDeck.cards[].regenerationCounterShields	number:int
 seats[].contraptionDeck.cards[].regenerationDrawers	array
 seats[].contraptionDeck.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].regenerationShields	number:int
+seats[].contraptionDeck.cards[].rememberedChoice	string
 seats[].contraptionDeck.cards[].renowned	bool
 seats[].contraptionDeck.cards[].returnedAura	bool
 seats[].contraptionDeck.cards[].ringBearer	bool
@@ -123244,6 +123290,7 @@ seats[].departedPermanents[].source.regenerationCounterShields	number:int
 seats[].departedPermanents[].source.regenerationDrawers	array
 seats[].departedPermanents[].source.regenerationDrawers[]	custom(uuid.UUID)
 seats[].departedPermanents[].source.regenerationShields	number:int
+seats[].departedPermanents[].source.rememberedChoice	string
 seats[].departedPermanents[].source.renowned	bool
 seats[].departedPermanents[].source.returnedAura	bool
 seats[].departedPermanents[].source.ringBearer	bool
@@ -124286,6 +124333,7 @@ seats[].emblems.cards[].regenerationCounterShields	number:int
 seats[].emblems.cards[].regenerationDrawers	array
 seats[].emblems.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].emblems.cards[].regenerationShields	number:int
+seats[].emblems.cards[].rememberedChoice	string
 seats[].emblems.cards[].renowned	bool
 seats[].emblems.cards[].returnedAura	bool
 seats[].emblems.cards[].ringBearer	bool
@@ -125404,6 +125452,7 @@ seats[].graveyard.cards[].regenerationCounterShields	number:int
 seats[].graveyard.cards[].regenerationDrawers	array
 seats[].graveyard.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].graveyard.cards[].regenerationShields	number:int
+seats[].graveyard.cards[].rememberedChoice	string
 seats[].graveyard.cards[].renowned	bool
 seats[].graveyard.cards[].returnedAura	bool
 seats[].graveyard.cards[].ringBearer	bool
@@ -126418,6 +126467,7 @@ seats[].hand.cards[].regenerationCounterShields	number:int
 seats[].hand.cards[].regenerationDrawers	array
 seats[].hand.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].hand.cards[].regenerationShields	number:int
+seats[].hand.cards[].rememberedChoice	string
 seats[].hand.cards[].renowned	bool
 seats[].hand.cards[].returnedAura	bool
 seats[].hand.cards[].ringBearer	bool
@@ -127437,6 +127487,7 @@ seats[].junkyard.cards[].regenerationCounterShields	number:int
 seats[].junkyard.cards[].regenerationDrawers	array
 seats[].junkyard.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].junkyard.cards[].regenerationShields	number:int
+seats[].junkyard.cards[].rememberedChoice	string
 seats[].junkyard.cards[].renowned	bool
 seats[].junkyard.cards[].returnedAura	bool
 seats[].junkyard.cards[].ringBearer	bool
@@ -128486,6 +128537,7 @@ seats[].library.cards[].regenerationCounterShields	number:int
 seats[].library.cards[].regenerationDrawers	array
 seats[].library.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].library.cards[].regenerationShields	number:int
+seats[].library.cards[].rememberedChoice	string
 seats[].library.cards[].renowned	bool
 seats[].library.cards[].returnedAura	bool
 seats[].library.cards[].ringBearer	bool
@@ -129555,6 +129607,7 @@ seats[].schemeDeck.cards[].regenerationCounterShields	number:int
 seats[].schemeDeck.cards[].regenerationDrawers	array
 seats[].schemeDeck.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].schemeDeck.cards[].regenerationShields	number:int
+seats[].schemeDeck.cards[].rememberedChoice	string
 seats[].schemeDeck.cards[].renowned	bool
 seats[].schemeDeck.cards[].returnedAura	bool
 seats[].schemeDeck.cards[].ringBearer	bool
@@ -130571,6 +130624,7 @@ seats[].scrapheap.cards[].regenerationCounterShields	number:int
 seats[].scrapheap.cards[].regenerationDrawers	array
 seats[].scrapheap.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].scrapheap.cards[].regenerationShields	number:int
+seats[].scrapheap.cards[].rememberedChoice	string
 seats[].scrapheap.cards[].renowned	bool
 seats[].scrapheap.cards[].returnedAura	bool
 seats[].scrapheap.cards[].ringBearer	bool
@@ -131586,6 +131640,7 @@ seats[].sideboard.cards[].regenerationCounterShields	number:int
 seats[].sideboard.cards[].regenerationDrawers	array
 seats[].sideboard.cards[].regenerationDrawers[]	custom(uuid.UUID)
 seats[].sideboard.cards[].regenerationShields	number:int
+seats[].sideboard.cards[].rememberedChoice	string
 seats[].sideboard.cards[].renowned	bool
 seats[].sideboard.cards[].returnedAura	bool
 seats[].sideboard.cards[].ringBearer	bool
@@ -133091,6 +133146,7 @@ stack.cards[].regenerationCounterShields	number:int
 stack.cards[].regenerationDrawers	array
 stack.cards[].regenerationDrawers[]	custom(uuid.UUID)
 stack.cards[].regenerationShields	number:int
+stack.cards[].rememberedChoice	string
 stack.cards[].renowned	bool
 stack.cards[].returnedAura	bool
 stack.cards[].ringBearer	bool

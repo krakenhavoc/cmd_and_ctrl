@@ -474,6 +474,7 @@ var cardFields = plan(
 	"CounterStampedAt", carried, "",
 	"IsCommander", carried, "",
 	"CommanderColor", carried, "",
+	"RememberedChoice", carried, "",
 	"CommanderOf", carried, "",
 	// ADR 0172 §4: the companion stamp; the badge reads it.
 	"IsCompanion", carried, "",
