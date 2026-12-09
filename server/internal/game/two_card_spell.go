@@ -39,21 +39,25 @@ import (
 //     entry of a lone half is refused (entryRefusalLocked), the "you must
 //     cast both" half of the text.
 //
-// Everything is data on the catalog definition, read by oracle ID. No
+// Everything is data on the catalog definition, read by catalog key. No
 // route from Game to a func.
 
 // CatalogCastsTogetherWith returns the oracle ID of the card the card
-// with this oracle ID is cast together with, and the type line the two
+// with this catalog key is cast together with, and the type line the two
 // print together; "" for every other card. Populated from
 // effects.Spec.CastsTogetherWith. A nil hook names none.
-var CatalogCastsTogetherWith func(oracleID string) (partner, typeLine string)
+var CatalogCastsTogetherWith func(key string) (partner, typeLine string)
 
 // castsTogetherOf is CatalogCastsTogetherWith for a card.
 func castsTogetherOf(c *Card) (partner, typeLine string) {
-	if CatalogCastsTogetherWith == nil || c == nil || c.OracleID == "" {
+	if CatalogCastsTogetherWith == nil || c == nil {
 		return "", ""
 	}
-	return CatalogCastsTogetherWith(c.OracleID)
+	key := BaseCatalogKey(catalogKeyOf(c))
+	if key == "" {
+		return "", ""
+	}
+	return CatalogCastsTogetherWith(key)
 }
 
 // CastsTogetherPartnerInHandForEffect returns a card in `player`'s hand

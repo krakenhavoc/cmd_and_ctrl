@@ -714,7 +714,7 @@ type CardDef struct {
 	// CastsTogetherWith is the oracle ID of the card this one is cast
 	// together with as one spell, and CastsTogetherTypeLine the type
 	// line the two print together (B.F.M., S82 S11-15, Q30 (a)). Read
-	// by oracle ID through CatalogCastsTogetherWith; see
+	// by catalog key through CatalogCastsTogetherWith; see
 	// two_card_spell.go.
 	CastsTogetherWith     string
 	CastsTogetherTypeLine string
@@ -1841,8 +1841,8 @@ func init() {
 		d := catalogDef(key)
 		return d != nil && d.OpponentsFaceVillainousChoicesAgain
 	}
-	CatalogCastsTogetherWith = func(oracleID string) (string, string) {
-		if d := catalogDef(oracleID); d != nil {
+	CatalogCastsTogetherWith = func(key string) (string, string) {
+		if d := catalogDef(key); d != nil {
 			return d.CastsTogetherWith, d.CastsTogetherTypeLine
 		}
 		return "", ""
