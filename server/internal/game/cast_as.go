@@ -186,6 +186,11 @@ type CastAsRecord struct {
 	// anywhere but the stack (castAsAfterMove, CR 400.7). It names no
 	// permission: Source is the card itself and Slot is unused. Additive.
 	UntilEndOfTurn bool `json:"untilEndOfTurn,omitempty"`
+	// RestOfGame is "it becomes a copy of <card> for the rest of the game
+	// in all zones" (Banned Eldraine Card, S82 GAP11 seam S11-02, ADR
+	// 0238): no move ends it (castAsAfterMove), so the card is the other
+	// card in every zone from then on. Additive.
+	RestOfGame bool `json:"restOfGame,omitempty"`
 }
 
 func (r *CastAsRecord) clone() *CastAsRecord {
@@ -617,7 +622,7 @@ func (c *Card) restoreCastAs() {
 // declared cast or play keeps it and stops being only declared, a
 // resolving permanent spell keeps it, and every other move ends it.
 func (c *Card) castAsAfterMove(from, to ZoneKind, toKnown bool) {
-	if c.CastAs == nil {
+	if c.CastAs == nil || c.CastAs.RestOfGame {
 		return
 	}
 	switch {

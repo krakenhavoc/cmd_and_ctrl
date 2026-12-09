@@ -241,6 +241,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0235 | [Cards underneath a permanent](0235-cards-underneath-a-permanent.md) | Accepted |
 | 0236 | [A counter that drives layered effects](0236-a-counter-that-drives-layered-effects.md) | Accepted |
 | 0237 | [Characteristics that hold in every zone](0237-characteristics-that-hold-in-every-zone.md) | Accepted |
+| 0238 | [Spells that become other cards](0238-spells-that-become-other-cards.md) | Proposed |
 
 ## Picking a number
 

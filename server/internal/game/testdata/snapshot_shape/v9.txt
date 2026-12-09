@@ -127,6 +127,7 @@ battlefield.cards[].castAs.own.TokenKey	string
 battlefield.cards[].castAs.own.Toughness	number:int
 battlefield.cards[].castAs.own.TypeLine	string
 battlefield.cards[].castAs.own.VariableToughness	bool
+battlefield.cards[].castAs.restOfGame	bool
 battlefield.cards[].castAs.slot	number:int
 battlefield.cards[].castAs.source	object
 battlefield.cards[].castAs.source.epoch	number:int
@@ -1209,6 +1210,7 @@ delayedTriggers[].copiesSpell.card.castAs.own.TokenKey	string
 delayedTriggers[].copiesSpell.card.castAs.own.Toughness	number:int
 delayedTriggers[].copiesSpell.card.castAs.own.TypeLine	string
 delayedTriggers[].copiesSpell.card.castAs.own.VariableToughness	bool
+delayedTriggers[].copiesSpell.card.castAs.restOfGame	bool
 delayedTriggers[].copiesSpell.card.castAs.slot	number:int
 delayedTriggers[].copiesSpell.card.castAs.source	object
 delayedTriggers[].copiesSpell.card.castAs.source.epoch	number:int
@@ -2717,6 +2719,7 @@ enteringTokens[].castAs.own.TokenKey	string
 enteringTokens[].castAs.own.Toughness	number:int
 enteringTokens[].castAs.own.TypeLine	string
 enteringTokens[].castAs.own.VariableToughness	bool
+enteringTokens[].castAs.restOfGame	bool
 enteringTokens[].castAs.slot	number:int
 enteringTokens[].castAs.source	object
 enteringTokens[].castAs.source.epoch	number:int
@@ -3861,6 +3864,7 @@ exile.cards[].castAs.own.TokenKey	string
 exile.cards[].castAs.own.Toughness	number:int
 exile.cards[].castAs.own.TypeLine	string
 exile.cards[].castAs.own.VariableToughness	bool
+exile.cards[].castAs.restOfGame	bool
 exile.cards[].castAs.slot	number:int
 exile.cards[].castAs.source	object
 exile.cards[].castAs.source.epoch	number:int
@@ -14138,6 +14142,7 @@ frozenEntries[].event.keywordActionTail.armyToken.castAs.own.TokenKey	string
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.Toughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.TypeLine	string
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.VariableToughness	bool
+frozenEntries[].event.keywordActionTail.armyToken.castAs.restOfGame	bool
 frozenEntries[].event.keywordActionTail.armyToken.castAs.slot	number:int
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source	object
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source.epoch	number:int
@@ -17636,6 +17641,7 @@ frozenEntries[].event.millTail.run.planned[].castAs.own.TokenKey	string
 frozenEntries[].event.millTail.run.planned[].castAs.own.Toughness	number:int
 frozenEntries[].event.millTail.run.planned[].castAs.own.TypeLine	string
 frozenEntries[].event.millTail.run.planned[].castAs.own.VariableToughness	bool
+frozenEntries[].event.millTail.run.planned[].castAs.restOfGame	bool
 frozenEntries[].event.millTail.run.planned[].castAs.slot	number:int
 frozenEntries[].event.millTail.run.planned[].castAs.source	object
 frozenEntries[].event.millTail.run.planned[].castAs.source.epoch	number:int
@@ -18648,6 +18654,7 @@ frozenEntries[].event.millTail.run.seen[].castAs.own.TokenKey	string
 frozenEntries[].event.millTail.run.seen[].castAs.own.Toughness	number:int
 frozenEntries[].event.millTail.run.seen[].castAs.own.TypeLine	string
 frozenEntries[].event.millTail.run.seen[].castAs.own.VariableToughness	bool
+frozenEntries[].event.millTail.run.seen[].castAs.restOfGame	bool
 frozenEntries[].event.millTail.run.seen[].castAs.slot	number:int
 frozenEntries[].event.millTail.run.seen[].castAs.source	object
 frozenEntries[].event.millTail.run.seen[].castAs.source.epoch	number:int
@@ -22154,6 +22161,7 @@ frozenEntries[].event.tokenGroups[].template.castAs.own.TokenKey	string
 frozenEntries[].event.tokenGroups[].template.castAs.own.Toughness	number:int
 frozenEntries[].event.tokenGroups[].template.castAs.own.TypeLine	string
 frozenEntries[].event.tokenGroups[].template.castAs.own.VariableToughness	bool
+frozenEntries[].event.tokenGroups[].template.castAs.restOfGame	bool
 frozenEntries[].event.tokenGroups[].template.castAs.slot	number:int
 frozenEntries[].event.tokenGroups[].template.castAs.source	object
 frozenEntries[].event.tokenGroups[].template.castAs.source.epoch	number:int
@@ -24000,6 +24008,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.TokenKey	st
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.Toughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.TypeLine	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.VariableToughness	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.restOfGame	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.slot	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
@@ -25026,6 +25035,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.TokenKey	str
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.Toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.VariableToughness	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.restOfGame	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
@@ -26038,6 +26048,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.TokenKey	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.Toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.VariableToughness	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.restOfGame	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
@@ -31269,6 +31280,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.TokenKey	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.Toughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.TypeLine	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.VariableToughness	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.restOfGame	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
@@ -33676,6 +33688,7 @@ lastKnownStack[].card.castAs.own.TokenKey	string
 lastKnownStack[].card.castAs.own.Toughness	number:int
 lastKnownStack[].card.castAs.own.TypeLine	string
 lastKnownStack[].card.castAs.own.VariableToughness	bool
+lastKnownStack[].card.castAs.restOfGame	bool
 lastKnownStack[].card.castAs.slot	number:int
 lastKnownStack[].card.castAs.source	object
 lastKnownStack[].card.castAs.source.epoch	number:int
@@ -35233,6 +35246,7 @@ match.decks[].fixed[].castAs.own.TokenKey	string
 match.decks[].fixed[].castAs.own.Toughness	number:int
 match.decks[].fixed[].castAs.own.TypeLine	string
 match.decks[].fixed[].castAs.own.VariableToughness	bool
+match.decks[].fixed[].castAs.restOfGame	bool
 match.decks[].fixed[].castAs.slot	number:int
 match.decks[].fixed[].castAs.source	object
 match.decks[].fixed[].castAs.source.epoch	number:int
@@ -36243,6 +36257,7 @@ match.decks[].main[].castAs.own.TokenKey	string
 match.decks[].main[].castAs.own.Toughness	number:int
 match.decks[].main[].castAs.own.TypeLine	string
 match.decks[].main[].castAs.own.VariableToughness	bool
+match.decks[].main[].castAs.restOfGame	bool
 match.decks[].main[].castAs.slot	number:int
 match.decks[].main[].castAs.source	object
 match.decks[].main[].castAs.source.epoch	number:int
@@ -37256,6 +37271,7 @@ match.decks[].side[].castAs.own.TokenKey	string
 match.decks[].side[].castAs.own.Toughness	number:int
 match.decks[].side[].castAs.own.TypeLine	string
 match.decks[].side[].castAs.own.VariableToughness	bool
+match.decks[].side[].castAs.restOfGame	bool
 match.decks[].side[].castAs.slot	number:int
 match.decks[].side[].castAs.source	object
 match.decks[].side[].castAs.source.epoch	number:int
@@ -46393,6 +46409,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.TokenKey	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.Toughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.TypeLine	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.VariableToughness	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.castAs.restOfGame	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.slot	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source	object
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source.epoch	number:int
@@ -49891,6 +49908,7 @@ movesAwaitingTokens[].millTail.run.planned[].castAs.own.TokenKey	string
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.Toughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.TypeLine	string
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.VariableToughness	bool
+movesAwaitingTokens[].millTail.run.planned[].castAs.restOfGame	bool
 movesAwaitingTokens[].millTail.run.planned[].castAs.slot	number:int
 movesAwaitingTokens[].millTail.run.planned[].castAs.source	object
 movesAwaitingTokens[].millTail.run.planned[].castAs.source.epoch	number:int
@@ -50903,6 +50921,7 @@ movesAwaitingTokens[].millTail.run.seen[].castAs.own.TokenKey	string
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.Toughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.TypeLine	string
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.VariableToughness	bool
+movesAwaitingTokens[].millTail.run.seen[].castAs.restOfGame	bool
 movesAwaitingTokens[].millTail.run.seen[].castAs.slot	number:int
 movesAwaitingTokens[].millTail.run.seen[].castAs.source	object
 movesAwaitingTokens[].millTail.run.seen[].castAs.source.epoch	number:int
@@ -54409,6 +54428,7 @@ movesAwaitingTokens[].tokenGroups[].template.castAs.own.TokenKey	string
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.Toughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.TypeLine	string
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.VariableToughness	bool
+movesAwaitingTokens[].tokenGroups[].template.castAs.restOfGame	bool
 movesAwaitingTokens[].tokenGroups[].template.castAs.slot	number:int
 movesAwaitingTokens[].tokenGroups[].template.castAs.source	object
 movesAwaitingTokens[].tokenGroups[].template.castAs.source.epoch	number:int
@@ -56255,6 +56275,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.TokenKey	st
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.Toughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.TypeLine	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.VariableToughness	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.restOfGame	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.slot	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
@@ -57281,6 +57302,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.TokenKey	str
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.Toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.VariableToughness	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.restOfGame	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
@@ -58293,6 +58315,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.TokenKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.Toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.VariableToughness	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.restOfGame	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
@@ -63524,6 +63547,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.TokenKey	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.Toughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.TypeLine	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.VariableToughness	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.restOfGame	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
@@ -66291,6 +66315,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.TokenKey	strin
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.Toughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.TypeLine	string
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.VariableToughness	bool
+pendingChoices[].attackSplit.settled.chosen[].template.castAs.restOfGame	bool
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.slot	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source	object
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source.epoch	number:int
@@ -67323,6 +67348,7 @@ pendingChoices[].attackSplit.settled.groups[].template.castAs.own.TokenKey	strin
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.Toughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.TypeLine	string
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.VariableToughness	bool
+pendingChoices[].attackSplit.settled.groups[].template.castAs.restOfGame	bool
 pendingChoices[].attackSplit.settled.groups[].template.castAs.slot	number:int
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source	object
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source.epoch	number:int
@@ -69149,6 +69175,7 @@ pendingChoices[].attackSplit.template.castAs.own.TokenKey	string
 pendingChoices[].attackSplit.template.castAs.own.Toughness	number:int
 pendingChoices[].attackSplit.template.castAs.own.TypeLine	string
 pendingChoices[].attackSplit.template.castAs.own.VariableToughness	bool
+pendingChoices[].attackSplit.template.castAs.restOfGame	bool
 pendingChoices[].attackSplit.template.castAs.slot	number:int
 pendingChoices[].attackSplit.template.castAs.source	object
 pendingChoices[].attackSplit.template.castAs.source.epoch	number:int
@@ -70623,6 +70650,7 @@ pendingChoices[].copyWalk.src.castAs.own.TokenKey	string
 pendingChoices[].copyWalk.src.castAs.own.Toughness	number:int
 pendingChoices[].copyWalk.src.castAs.own.TypeLine	string
 pendingChoices[].copyWalk.src.castAs.own.VariableToughness	bool
+pendingChoices[].copyWalk.src.castAs.restOfGame	bool
 pendingChoices[].copyWalk.src.castAs.slot	number:int
 pendingChoices[].copyWalk.src.castAs.source	object
 pendingChoices[].copyWalk.src.castAs.source.epoch	number:int
@@ -88737,6 +88765,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.slot	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source.epoch	number:int
@@ -92235,6 +92264,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.Token
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.slot	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source.epoch	number:int
@@ -93247,6 +93277,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.TokenKey
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.slot	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source.epoch	number:int
@@ -96753,6 +96784,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.Token
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.slot	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source.epoch	number:int
@@ -98599,6 +98631,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.cas
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.slot	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
@@ -99625,6 +99658,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].cast
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
@@ -100637,6 +100671,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
@@ -105868,6 +105903,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.Toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.VariableToughness	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.restOfGame	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.slot	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
@@ -109439,6 +109475,7 @@ pendingChoices[].targetWalk.frame.source.castAs.own.TokenKey	string
 pendingChoices[].targetWalk.frame.source.castAs.own.Toughness	number:int
 pendingChoices[].targetWalk.frame.source.castAs.own.TypeLine	string
 pendingChoices[].targetWalk.frame.source.castAs.own.VariableToughness	bool
+pendingChoices[].targetWalk.frame.source.castAs.restOfGame	bool
 pendingChoices[].targetWalk.frame.source.castAs.slot	number:int
 pendingChoices[].targetWalk.frame.source.castAs.source	object
 pendingChoices[].targetWalk.frame.source.castAs.source.epoch	number:int
@@ -111066,6 +111103,7 @@ pendingChoices[].triggerFrame.source.castAs.own.TokenKey	string
 pendingChoices[].triggerFrame.source.castAs.own.Toughness	number:int
 pendingChoices[].triggerFrame.source.castAs.own.TypeLine	string
 pendingChoices[].triggerFrame.source.castAs.own.VariableToughness	bool
+pendingChoices[].triggerFrame.source.castAs.restOfGame	bool
 pendingChoices[].triggerFrame.source.castAs.slot	number:int
 pendingChoices[].triggerFrame.source.castAs.source	object
 pendingChoices[].triggerFrame.source.castAs.source.epoch	number:int
@@ -112989,6 +113027,7 @@ phasedOut.cards[].castAs.own.TokenKey	string
 phasedOut.cards[].castAs.own.Toughness	number:int
 phasedOut.cards[].castAs.own.TypeLine	string
 phasedOut.cards[].castAs.own.VariableToughness	bool
+phasedOut.cards[].castAs.restOfGame	bool
 phasedOut.cards[].castAs.slot	number:int
 phasedOut.cards[].castAs.source	object
 phasedOut.cards[].castAs.source.epoch	number:int
@@ -114007,6 +114046,7 @@ planechase.deck.cards[].castAs.own.TokenKey	string
 planechase.deck.cards[].castAs.own.Toughness	number:int
 planechase.deck.cards[].castAs.own.TypeLine	string
 planechase.deck.cards[].castAs.own.VariableToughness	bool
+planechase.deck.cards[].castAs.restOfGame	bool
 planechase.deck.cards[].castAs.slot	number:int
 planechase.deck.cards[].castAs.source	object
 planechase.deck.cards[].castAs.source.epoch	number:int
@@ -115022,6 +115062,7 @@ planechase.faceUp.cards[].castAs.own.TokenKey	string
 planechase.faceUp.cards[].castAs.own.Toughness	number:int
 planechase.faceUp.cards[].castAs.own.TypeLine	string
 planechase.faceUp.cards[].castAs.own.VariableToughness	bool
+planechase.faceUp.cards[].castAs.restOfGame	bool
 planechase.faceUp.cards[].castAs.slot	number:int
 planechase.faceUp.cards[].castAs.source	object
 planechase.faceUp.cards[].castAs.source.epoch	number:int
@@ -116309,6 +116350,7 @@ resolving.card.castAs.own.TokenKey	string
 resolving.card.castAs.own.Toughness	number:int
 resolving.card.castAs.own.TypeLine	string
 resolving.card.castAs.own.VariableToughness	bool
+resolving.card.castAs.restOfGame	bool
 resolving.card.castAs.slot	number:int
 resolving.card.castAs.source	object
 resolving.card.castAs.source.epoch	number:int
@@ -118086,6 +118128,7 @@ seats[].attractionDeck.cards[].castAs.own.TokenKey	string
 seats[].attractionDeck.cards[].castAs.own.Toughness	number:int
 seats[].attractionDeck.cards[].castAs.own.TypeLine	string
 seats[].attractionDeck.cards[].castAs.own.VariableToughness	bool
+seats[].attractionDeck.cards[].castAs.restOfGame	bool
 seats[].attractionDeck.cards[].castAs.slot	number:int
 seats[].attractionDeck.cards[].castAs.source	object
 seats[].attractionDeck.cards[].castAs.source.epoch	number:int
@@ -119321,6 +119364,7 @@ seats[].command.cards[].castAs.own.TokenKey	string
 seats[].command.cards[].castAs.own.Toughness	number:int
 seats[].command.cards[].castAs.own.TypeLine	string
 seats[].command.cards[].castAs.own.VariableToughness	bool
+seats[].command.cards[].castAs.restOfGame	bool
 seats[].command.cards[].castAs.slot	number:int
 seats[].command.cards[].castAs.source	object
 seats[].command.cards[].castAs.source.epoch	number:int
@@ -120338,6 +120382,7 @@ seats[].companion.cards[].castAs.own.TokenKey	string
 seats[].companion.cards[].castAs.own.Toughness	number:int
 seats[].companion.cards[].castAs.own.TypeLine	string
 seats[].companion.cards[].castAs.own.VariableToughness	bool
+seats[].companion.cards[].castAs.restOfGame	bool
 seats[].companion.cards[].castAs.slot	number:int
 seats[].companion.cards[].castAs.source	object
 seats[].companion.cards[].castAs.source.epoch	number:int
@@ -121353,6 +121398,7 @@ seats[].contraptionDeck.cards[].castAs.own.TokenKey	string
 seats[].contraptionDeck.cards[].castAs.own.Toughness	number:int
 seats[].contraptionDeck.cards[].castAs.own.TypeLine	string
 seats[].contraptionDeck.cards[].castAs.own.VariableToughness	bool
+seats[].contraptionDeck.cards[].castAs.restOfGame	bool
 seats[].contraptionDeck.cards[].castAs.slot	number:int
 seats[].contraptionDeck.cards[].castAs.source	object
 seats[].contraptionDeck.cards[].castAs.source.epoch	number:int
@@ -122371,6 +122417,7 @@ seats[].departedPermanents[].source.castAs.own.TokenKey	string
 seats[].departedPermanents[].source.castAs.own.Toughness	number:int
 seats[].departedPermanents[].source.castAs.own.TypeLine	string
 seats[].departedPermanents[].source.castAs.own.VariableToughness	bool
+seats[].departedPermanents[].source.castAs.restOfGame	bool
 seats[].departedPermanents[].source.castAs.slot	number:int
 seats[].departedPermanents[].source.castAs.source	object
 seats[].departedPermanents[].source.castAs.source.epoch	number:int
@@ -123412,6 +123459,7 @@ seats[].emblems.cards[].castAs.own.TokenKey	string
 seats[].emblems.cards[].castAs.own.Toughness	number:int
 seats[].emblems.cards[].castAs.own.TypeLine	string
 seats[].emblems.cards[].castAs.own.VariableToughness	bool
+seats[].emblems.cards[].castAs.restOfGame	bool
 seats[].emblems.cards[].castAs.slot	number:int
 seats[].emblems.cards[].castAs.source	object
 seats[].emblems.cards[].castAs.source.epoch	number:int
@@ -124529,6 +124577,7 @@ seats[].graveyard.cards[].castAs.own.TokenKey	string
 seats[].graveyard.cards[].castAs.own.Toughness	number:int
 seats[].graveyard.cards[].castAs.own.TypeLine	string
 seats[].graveyard.cards[].castAs.own.VariableToughness	bool
+seats[].graveyard.cards[].castAs.restOfGame	bool
 seats[].graveyard.cards[].castAs.slot	number:int
 seats[].graveyard.cards[].castAs.source	object
 seats[].graveyard.cards[].castAs.source.epoch	number:int
@@ -125542,6 +125591,7 @@ seats[].hand.cards[].castAs.own.TokenKey	string
 seats[].hand.cards[].castAs.own.Toughness	number:int
 seats[].hand.cards[].castAs.own.TypeLine	string
 seats[].hand.cards[].castAs.own.VariableToughness	bool
+seats[].hand.cards[].castAs.restOfGame	bool
 seats[].hand.cards[].castAs.slot	number:int
 seats[].hand.cards[].castAs.source	object
 seats[].hand.cards[].castAs.source.epoch	number:int
@@ -126560,6 +126610,7 @@ seats[].junkyard.cards[].castAs.own.TokenKey	string
 seats[].junkyard.cards[].castAs.own.Toughness	number:int
 seats[].junkyard.cards[].castAs.own.TypeLine	string
 seats[].junkyard.cards[].castAs.own.VariableToughness	bool
+seats[].junkyard.cards[].castAs.restOfGame	bool
 seats[].junkyard.cards[].castAs.slot	number:int
 seats[].junkyard.cards[].castAs.source	object
 seats[].junkyard.cards[].castAs.source.epoch	number:int
@@ -127608,6 +127659,7 @@ seats[].library.cards[].castAs.own.TokenKey	string
 seats[].library.cards[].castAs.own.Toughness	number:int
 seats[].library.cards[].castAs.own.TypeLine	string
 seats[].library.cards[].castAs.own.VariableToughness	bool
+seats[].library.cards[].castAs.restOfGame	bool
 seats[].library.cards[].castAs.slot	number:int
 seats[].library.cards[].castAs.source	object
 seats[].library.cards[].castAs.source.epoch	number:int
@@ -128676,6 +128728,7 @@ seats[].schemeDeck.cards[].castAs.own.TokenKey	string
 seats[].schemeDeck.cards[].castAs.own.Toughness	number:int
 seats[].schemeDeck.cards[].castAs.own.TypeLine	string
 seats[].schemeDeck.cards[].castAs.own.VariableToughness	bool
+seats[].schemeDeck.cards[].castAs.restOfGame	bool
 seats[].schemeDeck.cards[].castAs.slot	number:int
 seats[].schemeDeck.cards[].castAs.source	object
 seats[].schemeDeck.cards[].castAs.source.epoch	number:int
@@ -129691,6 +129744,7 @@ seats[].scrapheap.cards[].castAs.own.TokenKey	string
 seats[].scrapheap.cards[].castAs.own.Toughness	number:int
 seats[].scrapheap.cards[].castAs.own.TypeLine	string
 seats[].scrapheap.cards[].castAs.own.VariableToughness	bool
+seats[].scrapheap.cards[].castAs.restOfGame	bool
 seats[].scrapheap.cards[].castAs.slot	number:int
 seats[].scrapheap.cards[].castAs.source	object
 seats[].scrapheap.cards[].castAs.source.epoch	number:int
@@ -130705,6 +130759,7 @@ seats[].sideboard.cards[].castAs.own.TokenKey	string
 seats[].sideboard.cards[].castAs.own.Toughness	number:int
 seats[].sideboard.cards[].castAs.own.TypeLine	string
 seats[].sideboard.cards[].castAs.own.VariableToughness	bool
+seats[].sideboard.cards[].castAs.restOfGame	bool
 seats[].sideboard.cards[].castAs.slot	number:int
 seats[].sideboard.cards[].castAs.source	object
 seats[].sideboard.cards[].castAs.source.epoch	number:int
@@ -132209,6 +132264,7 @@ stack.cards[].castAs.own.TokenKey	string
 stack.cards[].castAs.own.Toughness	number:int
 stack.cards[].castAs.own.TypeLine	string
 stack.cards[].castAs.own.VariableToughness	bool
+stack.cards[].castAs.restOfGame	bool
 stack.cards[].castAs.slot	number:int
 stack.cards[].castAs.source	object
 stack.cards[].castAs.source.epoch	number:int
