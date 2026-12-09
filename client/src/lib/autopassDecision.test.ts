@@ -2,9 +2,15 @@ import { describe, it, expect } from "vitest";
 
 import { autopassDecision, isBluff, stepStopFor, type AutopassGates } from "./autopassDecision";
 import { defaultSettings } from "./settings";
-import { ownsEveryStackItem } from "./holdPriority";
+import { ownsEveryStackItem, topIsOwnTrigger } from "./holdPriority";
 import type { CardView, GameView, LegalMoveView, PlayerView, StackItemView } from "./protocol";
-import { DEFAULT_RESPONSES, hasPlay, hasResponse, keyWindow } from "./responseWindow";
+import {
+  DEFAULT_RESPONSES,
+  hasMatchedResponse,
+  hasPlay,
+  hasResponse,
+  keyWindow,
+} from "./responseWindow";
 import { noteStackSeen, stackHoldRemainingMs } from "./stackHold";
 import { stackEmpty } from "./timing";
 
@@ -1259,5 +1265,143 @@ describe("autopassDecision — #4734: rule 7's new clause", () => {
     const g = gates({ step: "upkeep", stepStop: true, hasPlay: false, hasResponse: false });
     expect(autopassDecision(g)).toBe("pass");
     expect(autopassDecision({ ...g, stepStopsOnlyWhenCanAct: false })).toBe("hold");
+  });
+});
+
+// #6523: the #323 own-stack carve-out passes the viewer's own spells,
+// because casting was already the decision. A trigger is not a cast:
+// with the viewer's own trigger on top (Edea, Possessed Sorceress's
+// beginning-of-combat steal) and a move the server says answers it
+// (Strionic Resonator aimed at it, answers_now: true), the carve-out
+// holds so the viewer can copy it.
+describe("autopassDecision — #6523: your own trigger you can answer", () => {
+  const me = "p0";
+  const seatOf = (id: string, seat: number): PlayerView => ({
+    id,
+    name: id,
+    seat,
+    life: 40,
+    library: { kind: "library", owner: id, count: 0, cards: [] },
+    hand: { kind: "hand", owner: id, count: 0, cards: [] },
+    graveyard: { kind: "graveyard", owner: id, count: 0, cards: [] },
+    command: { kind: "command", owner: id, count: 0, cards: [] },
+    commander_damage: {},
+    life_history: [],
+  });
+  const mv = (kind: LegalMoveView["kind"], extras: Partial<LegalMoveView> = {}): LegalMoveView => ({
+    type: "x",
+    player: me,
+    kind,
+    label: kind,
+    ...extras,
+  });
+  const trigger: StackItemView = {
+    id: "edea-steal",
+    kind: "triggered",
+    controller: me,
+    owner: me,
+    source_card_id: "edea",
+    label: "Edea, Possessed Sorceress — gain control of target creature an opponent controls",
+  };
+  const spell: StackItemView = {
+    id: "my-spell",
+    kind: "spell",
+    controller: me,
+    owner: me,
+    source_card_id: "my-spell",
+  };
+  // The Resonator move as the server sends it: aimed at the stack, and,
+  // when the viewer's own trigger is on top and it names it, answers_now.
+  const resonator = (answersNow?: boolean): LegalMoveView =>
+    mv("activate", {
+      source: "strionic-resonator",
+      targets_stack: true,
+      has_targets: true,
+      ...(answersNow === undefined ? {} : { answers_now: answersNow }),
+    });
+  const frame = (items: StackItemView[], moves: LegalMoveView[]): GameView => ({
+    id: "g",
+    state: "active",
+    seats: [seatOf("p0", 0), seatOf("p1", 1)],
+    battlefield: { kind: "battlefield", owner: "", count: 0, cards: [] },
+    stack: { kind: "stack", owner: "", count: 0, cards: [] },
+    exile: { kind: "exile", owner: "", count: 0, cards: [] },
+    turn: {
+      seq: 1,
+      number: 1,
+      active_seat: 0,
+      priority_holder: 0,
+      phase: "combat",
+      step: "begin_combat",
+    },
+    mulligans_open: false,
+    stack_items: items,
+    split_second_active: false,
+    legal_moves: [mv("pass"), mv("mana", { source: "island" }), ...moves],
+  });
+  const gatesFor = (view: GameView, overrides: Partial<AutopassGates> = {}): AutopassGates =>
+    gates({
+      step: view.turn.step,
+      viewerIsActive: true,
+      stackEmpty: stackEmpty(view),
+      ownsEveryStackItem: ownsEveryStackItem(view, me),
+      topIsOwnTrigger: topIsOwnTrigger(view, me),
+      hasResponse: hasResponse(view, me, DEFAULT_RESPONSES),
+      matchedResponse: hasMatchedResponse(view, me, DEFAULT_RESPONSES),
+      hasPlay: hasPlay(view, me, DEFAULT_RESPONSES),
+      ...overrides,
+    });
+
+  it("holds your own trigger when Strionic Resonator can copy it", () => {
+    const g = gatesFor(frame([trigger], [resonator(true)]));
+    expect(g.autoPassOwnStack).toBe(true);
+    expect(g.ownsEveryStackItem).toBe(true);
+    expect(g.topIsOwnTrigger).toBe(true);
+    expect(autopassDecision(g)).toBe("hold");
+  });
+
+  it("still passes your own spell with Strionic Resonator out and the setting on", () => {
+    // The spell on top of your own trigger: the server sends the
+    // Resonator move no verdict, and casting was the decision.
+    const onTrigger = gatesFor(frame([trigger, spell], [resonator()]));
+    expect(onTrigger.topIsOwnTrigger).toBe(false);
+    expect(autopassDecision(onTrigger)).toBe("pass");
+    // Your spell alone, and the Resonator with nothing to copy.
+    expect(autopassDecision(gatesFor(frame([spell], [resonator()])))).toBe("pass");
+  });
+
+  it("still passes your own trigger when nothing you hold answers it", () => {
+    const g = gatesFor(frame([trigger], []));
+    expect(g.topIsOwnTrigger).toBe(true);
+    expect(g.matchedResponse).toBe(false);
+    expect(autopassDecision(g)).toBe("pass");
+  });
+
+  it("an answer the server did not match does not hold your own trigger", () => {
+    // An instant in hand with no verdict, or a move the server says
+    // answers nothing here, is no reason to stop on your own trigger.
+    for (const extra of [mv("cast", { source: "instant" }), resonator(false)]) {
+      expect(autopassDecision(gatesFor(frame([trigger], [extra]))), extra.source).toBe("pass");
+    }
+  });
+
+  it("holds as before with the setting off, and Skip to my turn still passes", () => {
+    const view = frame([trigger], [resonator(true)]);
+    expect(autopassDecision(gatesFor(view, { autoPassOwnStack: false }))).toBe("hold");
+    expect(autopassDecision(gatesFor(frame([trigger], []), { autoPassOwnStack: false }))).toBe(
+      "hold",
+    );
+    expect(autopassDecision(gatesFor(view, { autopassToggle: true }))).toBe("pass");
+  });
+
+  it("an opponent's trigger on top is not yours", () => {
+    const theirs: StackItemView = {
+      ...trigger,
+      id: "their-trigger",
+      controller: "p1",
+      owner: "p1",
+    };
+    expect(topIsOwnTrigger(frame([trigger, theirs], []), me)).toBe(false);
+    expect(topIsOwnTrigger(frame([theirs, trigger], []), me)).toBe(true);
   });
 });

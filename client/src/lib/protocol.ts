@@ -1156,6 +1156,9 @@ export interface LegalMoveView {
   // combat_defender_only on that move, which keep their meaning for
   // every other reader. In the viewer's own main phase with an empty
   // stack a cast or activation is a play whatever this says.
+  // #6523: true on a move aimed at the viewer's own triggered ability on
+  // top of the stack (Strionic Resonator copying it), whatever it
+  // declares; the own-stack auto-pass holds for it.
   answers_now?: boolean;
   // #1918: a player-facing sentence on a LEGAL cast that would do
   // nothing on the board as it stands ("Overloaded, this does nothing

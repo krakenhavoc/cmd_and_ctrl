@@ -151,6 +151,23 @@ export function ownsEveryStackItem(
   return true;
 }
 
+// topIsOwnTrigger reports whether the top item of the stack is a
+// triggered ability the viewer controls (#6523). `stack_items` runs
+// bottom to top, so the top is the last one. It is the half of #323's
+// carve-out that does not pass on its own: nobody chose to put a trigger
+// on the stack, so a move that answers it (Strionic Resonator copying
+// it) is a reason to hold, where casting a spell already was the
+// decision.
+export function topIsOwnTrigger(
+  snap: GameView | null | undefined,
+  viewerID: string | null | undefined,
+): boolean {
+  if (!snap || !viewerID) return false;
+  const items = snap.stack_items ?? [];
+  const top = items[items.length - 1];
+  return !!top && top.kind === "triggered" && top.controller === viewerID;
+}
+
 // _resetForTests is the vitest teardown hook. Not for prod use.
 export function _resetForTests(): void {
   held.set(false);

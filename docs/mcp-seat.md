@@ -374,7 +374,9 @@ What to know about how they behave:
 
   Holding an instant (#4186) it matches the browser at its defaults. A
   stack that is entirely your own (your spell, your trigger, your upkeep
-  trigger) passes, as the browser's "auto-pass my own stack" does; an
+  trigger) passes, as the browser's "auto-pass my own stack" does,
+  except that your own trigger on top stops you when you hold a move that
+  answers it, such as Strionic Resonator copying it (#6523); an
   opponent's answer on top of it stops you when you can respond. Your
   upkeep and the other unticked steps of your turn pass. Your own main
   phases still stop, and so do the browser's: there the instant is a

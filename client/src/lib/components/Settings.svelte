@@ -1358,7 +1358,8 @@
               </label>
               <p class="help">
                 Casting is already the decision. To respond to your own spell, click
-                <strong>hold</strong> before you cast.
+                <strong>hold</strong> before you cast. Your own trigger still stops when you can answer
+                it, like copying it with Strionic Resonator.
               </p>
 
               <fieldset class="step-stops" disabled={$settings.gameplay.passMode !== "smart"}>
