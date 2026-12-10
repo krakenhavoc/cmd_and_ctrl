@@ -159,3 +159,21 @@ In C2 the spell is cast from the right half, the one with the mana cost ({B} fif
 ### Goblin Blastronauts
 
 "Copy the ... Attraction visit that caused you to roll that die": rolling to visit is a turn-based action that does not use the stack (CR 505.5, 701.52a), so you copy each visit ability that triggered from that roll (CR 702.159a), prize included, and may choose new targets. For a spell or ability, it is copied from last-known information if it has already left the stack.
+
+## Q36
+
+The owner answered Q36 on 2026-12-10 for #6479 (GAP12, Werewhat, #5465):
+where the exiled card is while it is Werewhat's back face, and where it goes
+when Werewhat leaves the battlefield. Werewhat is built Full under this
+reading with no caveat: the reading answers a question the card's text
+leaves open, it does not change what the text says.
+
+### Werewhat
+
+"That card becomes this creature's back face": the exiled card stays in
+exile the whole time; Werewhat's back face uses that card's face (its front
+face as it sat in exile, CR 712.8a, with nightbound added); when Werewhat
+leaves the battlefield the card stays in exile and Werewhat leaves alone, as
+the single-faced card it is. The back face has the card's own abilities and
+art, and while it is up Werewhat's mana value is its front face's (CR
+712.8e).
