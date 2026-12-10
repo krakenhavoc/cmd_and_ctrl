@@ -2969,6 +2969,11 @@ func castParamsFromPreviewQuery(r *http.Request, xValue int) (game.CastSpellPara
 	if params.SplicePayments, err = actions.ParseSplicePayments(q.Get("splice_payments")); err != nil {
 		return params, httpError(http.StatusBadRequest, err.Error())
 	}
+	// S82 GAP12 (#6479): the loyalty spent as mana of any colour, which
+	// pays part of the price before the auto-tapper plans the rest.
+	if params.LoyaltyPayments, err = actions.ParseLoyaltyPayments(q.Get("loyalty_payments")); err != nil {
+		return params, httpError(http.StatusBadRequest, err.Error())
+	}
 	ids, err := uuidListParam(q.Get("tap_ids"), "tap_ids")
 	if err != nil {
 		return params, err

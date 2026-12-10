@@ -931,6 +931,11 @@ func dispatch(g *game.Game, a Action) error {
 			// paying for {1} of the generic mana. Absent pays the
 			// whole cost with mana.
 			DelveIDs []string `json:"delve_ids,omitempty"`
+			// S82 GAP12 (#6479) — loyalty spent as mana of any color
+			// (Ashiok, Genderfear): each entry names a planeswalker the
+			// caster controls and how many loyalty counters it gives
+			// up. Absent spends none.
+			LoyaltyPayments []loyaltyPaymentWire `json:"loyalty_payments,omitempty"`
 			// ADR 0034 — which printed face of a multi-face card is
 			// being cast or played. Absent (0) is the front face,
 			// which is the right answer for every single-faced card
@@ -1032,6 +1037,11 @@ func dispatch(g *game.Game, a Action) error {
 			}
 			params.SplicePayments = append(params.SplicePayments, pay)
 		}
+		loyalty, lerr := loyaltyPaymentsFromWire(p.LoyaltyPayments)
+		if lerr != nil {
+			return fmt.Errorf("cast_spell %w", lerr)
+		}
+		params.LoyaltyPayments = loyalty
 		if p.CostBranch != nil {
 			b := *p.CostBranch
 			params.CostBranch = &b
@@ -3704,6 +3714,41 @@ func (w splicePaymentWire) toPayment() (game.SplicePayment, error) {
 		out.Opponent = id
 	}
 	return out, nil
+}
+
+// loyaltyPaymentWire is one entry of cast_spell's `loyalty_payments`
+// (S82 GAP12, #6479): a planeswalker and the loyalty it pays.
+type loyaltyPaymentWire struct {
+	PermanentID string `json:"permanent_id"`
+	Amount      int    `json:"amount"`
+}
+
+// loyaltyPaymentsFromWire parses `loyalty_payments`. The amounts are
+// checked by the engine, which refuses a zero or one above the loyalty.
+func loyaltyPaymentsFromWire(wire []loyaltyPaymentWire) ([]game.LoyaltyPayment, error) {
+	var out []game.LoyaltyPayment
+	for i, w := range wire {
+		id, err := uuid.Parse(w.PermanentID)
+		if err != nil {
+			return nil, fmt.Errorf("loyalty_payments[%d].permanent_id: %w", i, err)
+		}
+		out = append(out, game.LoyaltyPayment{PermanentID: id, Amount: w.Amount})
+	}
+	return out, nil
+}
+
+// ParseLoyaltyPayments reads the cast_spell `loyalty_payments` wire shape
+// from its JSON array, for the auto-tap preview, which carries it in a
+// query string. An empty string is no payments.
+func ParseLoyaltyPayments(raw string) ([]game.LoyaltyPayment, error) {
+	if raw == "" {
+		return nil, nil
+	}
+	var wire []loyaltyPaymentWire
+	if err := json.Unmarshal([]byte(raw), &wire); err != nil {
+		return nil, fmt.Errorf("loyalty_payments: %w", err)
+	}
+	return loyaltyPaymentsFromWire(wire)
 }
 
 // ParseSplicePayments reads the cast_spell `splice_payments` wire shape

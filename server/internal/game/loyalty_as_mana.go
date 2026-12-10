@@ -358,3 +358,24 @@ func (g *Game) castFundableLocked(p *Player, card Card, params CastSpellParams, 
 	_, _, ok := g.autoTapFundedLocked(p, cost, params.XValue, spend, excluded, WantedManaSourcesFor(card))
 	return ok
 }
+
+// LoyaltyPayersForEffect lists the planeswalkers `player` controls with
+// any loyalty, each as the most it can pay (Amount is its loyalty), in
+// battlefield order: what a loyalty payment may name, for the view.
+// Caller must hold g.mu.
+func (g *Game) LoyaltyPayersForEffect(player uuid.UUID) []LoyaltyPayment {
+	var out []LoyaltyPayment
+	if g.Battlefield == nil {
+		return out
+	}
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller != player || !c.IsPlaneswalker() || c.Counters[CounterLoyalty] <= 0 {
+			continue
+		}
+		if g.zoneChangePausedLocked(c.InstanceID) {
+			continue
+		}
+		out = append(out, LoyaltyPayment{PermanentID: c.InstanceID, Amount: c.Counters[CounterLoyalty]})
+	}
+	return out
+}
