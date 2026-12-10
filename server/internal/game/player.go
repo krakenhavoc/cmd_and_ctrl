@@ -405,6 +405,13 @@ type Player struct {
 	UntappedLandsAsTurnBegan    int
 	UntappedLandsAsTurnBeganSeq int
 
+	// ManaCounterPoolSpent is how much of The Snapstone Wielder's pool
+	// (mana_counter_pool.go, S82 GAP12) this player has spent in the turn
+	// whose Turn.Seq is ManaCounterPoolSpentSeq. Another turn's stamp is a
+	// pool untouched this turn, so nothing resets it.
+	ManaCounterPoolSpent    int
+	ManaCounterPoolSpentSeq int
+
 	// UpkeepsBegun counts the upkeep steps this player has begun
 	// (ADR 0108 §5, #1888). It goes up by one as the step begins,
 	// before any "at the beginning of your upkeep" trigger is checked,

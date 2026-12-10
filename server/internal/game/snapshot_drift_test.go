@@ -976,6 +976,10 @@ var playerFields = plan(
 	"LifeAsTurnBeganSeq", carried, "",
 	"UntappedLandsAsTurnBegan", carried, "",
 	"UntappedLandsAsTurnBeganSeq", carried, "",
+	// S82 GAP12: what was spent of The Snapstone Wielder's pool this
+	// turn. Carried: not derivable from the board.
+	"ManaCounterPoolSpent", carried, "",
+	"ManaCounterPoolSpentSeq", carried, "",
 	// ADR 0108 §5: the upkeep counter Card.ControlledSinceUpkeep is
 	// compared against. Carried, for TurnsBegun's reason.
 	"UpkeepsBegun", carried, "",

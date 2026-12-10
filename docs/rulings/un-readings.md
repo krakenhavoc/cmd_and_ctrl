@@ -173,6 +173,17 @@ The Food ability of the top card of each player's library ("{2}, {T}, Sacrifice 
 
 In C2: the top card's owner activates it (CR 108.4). "Sacrifice" is a cost that puts the card into its owner's graveyard (not a sacrifice and not a mill), paid as the ability is activated, so the card is gone before anyone can respond and the next card becomes the Food. "Any time you could activate a mana ability" is any time the game is active, the window a mana ability has in this engine; the ability still uses the stack. "Is a Food artifact" has no "in addition to its other types", so its card types and their subtypes become Artifact and Food (CR 205.1a): a land on top is not a land there, and having no mana cost it cannot be cast from there either (CR 202.1b, 118.6).
 
+## Q35
+
+The owner answered Q35 on 2026-12-10 for #6479 (GAP12, The Snapstone
+Wielder). The card is built with this reading and no caveat.
+
+### The Snapstone Wielder
+
+"During each of your turns, you can spend mana of any color equal to the number of mana counters you have": at the start of each of your turns you have a pool of N mana of any color (N = your mana counters) spendable during that turn; unspent amount is lost at end of turn; counters are not removed.
+
+In C2 the pool is offered as a player mana ability, "add one mana of any color", usable during your turn as many times as N allows (`game/mana_counter_pool.go`). N is the number of mana counters you have when you use it, so the counter your upkeep gives you is in that turn's pool. Mana it adds empties from your mana pool as steps and phases end like any other mana (CR 500.5); what you have not yet taken from the pool waits until the end of the turn.
+
 ## Q36
 
 The owner answered Q36 on 2026-12-10 for #6479 (GAP12, Werewhat, #5465):

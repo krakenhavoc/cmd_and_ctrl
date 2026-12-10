@@ -998,6 +998,11 @@ type playerSnapshot struct {
 	// with seq 0, which matches no turn, and the reader counts nothing.
 	UntappedLandsAsTurnBegan    int `json:"untappedLandsAsTurnBegan,omitempty"`
 	UntappedLandsAsTurnBeganSeq int `json:"untappedLandsAsTurnBeganSeq,omitempty"`
+	// ManaCounterPoolSpent and its Seq are Player's (S82 GAP12, The
+	// Snapstone Wielder's pool). Additive within the version: a file
+	// written before them restores with seq 0, a pool untouched this turn.
+	ManaCounterPoolSpent    int `json:"manaCounterPoolSpent,omitempty"`
+	ManaCounterPoolSpentSeq int `json:"manaCounterPoolSpentSeq,omitempty"`
 	// UpkeepsBegun is Player.UpkeepsBegun (ADR 0108 §5): the upkeep
 	// counter echo's "since the beginning of your last upkeep" is
 	// measured in. Absent from every earlier file, which restores as
@@ -3933,6 +3938,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
 		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		ManaCounterPoolSpent:        p.ManaCounterPoolSpent,
+		ManaCounterPoolSpentSeq:     p.ManaCounterPoolSpentSeq,
 		UpkeepsBegun:                p.UpkeepsBegun,
 		EndStepTurn:                 p.EndStepTurn,
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
@@ -5297,6 +5304,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
 		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		ManaCounterPoolSpent:        p.ManaCounterPoolSpent,
+		ManaCounterPoolSpentSeq:     p.ManaCounterPoolSpentSeq,
 		UpkeepsBegun:                p.UpkeepsBegun,
 		EndStepTurn:                 p.EndStepTurn,
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),

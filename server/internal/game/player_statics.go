@@ -364,6 +364,15 @@ type PlayerStatic struct {
 	// ActivationGateLocked asks.
 	CantActivateLoyaltyAbilities bool `json:"cantActivateLoyaltyAbilities,omitempty"`
 
+	// ManaCounterPool is The Snapstone Wielder's "for the rest of the
+	// game, … During each of your turns, you can spend mana of any color
+	// equal to the number of mana counters you have" (S82 GAP12, #6479,
+	// mana_counter_pool.go), granted for an indefinite duration as the
+	// game begins. The SEVENTEENTH payload, told apart by the bit; it
+	// carries no Keyword. Its READERS are manaCounterPoolSourceLocked
+	// (the offer and its activation).
+	ManaCounterPool bool `json:"manaCounterPool,omitempty"`
+
 	// Source is the card that granted it, for the log and for the
 	// view's attribution. Never read by any rule: a granted ability
 	// outlives its source, which is the whole reason it is stored

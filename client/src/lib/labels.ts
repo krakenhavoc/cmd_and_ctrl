@@ -1351,6 +1351,18 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerManaAbilities.svelte`],
     doc: "a mana ability the viewer has as a player, bound to no card (#4885, Channel): beside the mana pool on your own panel until end of turn; each press pays the life and adds the mana, greyed when the life can't be paid (CR 119.4)",
   }),
+  playerManaPool: dynamicLabel({
+    stem: " left this turn",
+    match: "suffix",
+    shape: "<source>: add <mana>, <N> left this turn",
+    make: (source: string, produced: string, left: number) =>
+      `${source}: add ${produced}, ${left} left this turn`,
+    example: ["The Snapstone Wielder", "{W|U|B|R|G}", 2],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}PlayerManaAbilities.svelte`],
+    doc: "a player mana ability limited to so many uses a turn and costing no life (S82 GAP12, The Snapstone Wielder's pool of mana of any color, owner answer Q35): beside the mana pool on your own panel; each press adds one mana and asks its color, greyed once none is left or on another player's turn",
+  }),
   castFromBattlefield: dynamicLabel({
     stem: "Cast ",
     match: "prefix",

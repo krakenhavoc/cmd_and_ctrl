@@ -111,6 +111,22 @@ type ConspiracyPregame struct {
 	// opening hand is drawn, and the record is the player's
 	// (type_equivalence.go).
 	CommanderTypeEquivalence bool
+	// CommanderNoLandCards is the other condition a commander's
+	// start-of-game rule can print (The Snapstone Wielder, S82 GAP12,
+	// #6479): "If <this> is your commander and your deck contains no land
+	// cards, …". It applies when a card of this entry is a commander its
+	// owner has in the command zone as the game begins and no card of that
+	// owner's deck (the library and the hand while the game begins, CR
+	// 103.2a) is a land card. StartingHandSize is then the owner's starting
+	// hand size (CR 103.5) and nothing more: unlike CommanderMonoColor's it
+	// sets no maximum hand size.
+	CommanderNoLandCards bool
+	// ManaCounterUpkeep is the rest of that rule (mana_counter_pool.go):
+	// "for the rest of the game, at the beginning of your upkeep, you get a
+	// mana counter. During each of your turns, you can spend mana of any
+	// color equal to the number of mana counters you have." Installed on the
+	// owner as the opening hand is dealt; read only with CommanderNoLandCards.
+	ManaCounterUpkeep bool
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
@@ -402,31 +418,76 @@ func (g *Game) GrantOutsideBasicLandPlaysForEffect(player, source uuid.UUID, sou
 // commanderPregamesLocked is the start-of-game rules (Pregame) of the
 // commanders p owns in the command zone whose condition holds: a rule with a
 // CommanderMonoColor applies only when the combined colour identity of p's
-// commanders (CR 903.4) is that one colour. A card with no such rule, or one
-// that is not p's commander, gives nothing.
+// commanders (CR 903.4) is that one colour, and one with CommanderNoLandCards
+// only when p's deck has no land card. A card with no such rule, or one that
+// is not p's commander, gives nothing.
 //
 // Caller must hold g.mu.
 func (g *Game) commanderPregamesLocked(p *Player) []*ConspiracyPregame {
+	var out []*ConspiracyPregame
+	for _, cp := range g.commanderPregameCardsLocked(p) {
+		out = append(out, cp.pregame)
+	}
+	return out
+}
+
+// commanderPregame is one commander's start-of-game rule whose condition
+// holds, with the commander that has it.
+type commanderPregame struct {
+	card    *Card
+	pregame *ConspiracyPregame
+}
+
+// commanderPregameCardsLocked is commanderPregamesLocked with each rule's
+// commander. Caller must hold g.mu.
+func (g *Game) commanderPregameCardsLocked(p *Player) []commanderPregame {
 	if p == nil || p.Command == nil {
 		return nil
 	}
-	var out []*ConspiracyPregame
+	var out []commanderPregame
 	for i := range p.Command.Cards {
 		c := &p.Command.Cards[i]
 		if !c.IsCommander || c.CommanderPlayer() != p.ID {
 			continue
 		}
 		d := catalogDef(CatalogKey(*c))
-		if d == nil || d.Pregame == nil || d.Pregame.CommanderMonoColor == "" {
+		if d == nil || d.Pregame == nil {
 			continue
 		}
-		id := commanderIdentityFor(g, p)
-		if id.State != identityKnown || len(id.Colors) != 1 || id.Colors[0] != d.Pregame.CommanderMonoColor {
+		switch {
+		case d.Pregame.CommanderMonoColor != "":
+			id := commanderIdentityFor(g, p)
+			if id.State != identityKnown || len(id.Colors) != 1 || id.Colors[0] != d.Pregame.CommanderMonoColor {
+				continue
+			}
+		case d.Pregame.CommanderNoLandCards:
+			if deckHasLandCard(p) {
+				continue
+			}
+		default:
 			continue
 		}
-		out = append(out, d.Pregame)
+		out = append(out, commanderPregame{card: c, pregame: d.Pregame})
 	}
 	return out
+}
+
+// deckHasLandCard reports whether p's deck holds a land card while the game
+// begins: its library, and its hand once the opening hand is drawn (a
+// mulligan asks again). Read off each card's front face, the one a card in
+// a library or hand has (CR 712.8a).
+func deckHasLandCard(p *Player) bool {
+	for _, z := range []*Zone{p.Library, p.Hand} {
+		if z == nil {
+			continue
+		}
+		for _, c := range z.Cards {
+			if typeLineHas(c.TypeLine, "land") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // commanderPregameHandSizeLocked is the starting hand size a commander of p's
@@ -468,8 +529,23 @@ func (g *Game) commanderPregameLifeLocked(p *Player) int {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) applyCommanderPregameLocked(p *Player) {
-	if n, ok := g.commanderPregameHandSizeLocked(p); ok {
-		_ = g.SetMaxHandSizeForEffect(p.ID, n)
+	size, found := 0, false
+	for _, cp := range g.commanderPregameCardsLocked(p) {
+		pg := cp.pregame
+		if pg.CommanderNoLandCards {
+			// The Snapstone Wielder: a starting hand size only, and the
+			// rest-of-game mana counters (mana_counter_pool.go).
+			if pg.ManaCounterUpkeep {
+				g.installManaCounterPoolLocked(p, cp.card)
+			}
+			continue
+		}
+		if pg.StartingHandSize > 0 && (!found || pg.StartingHandSize < size) {
+			size, found = pg.StartingHandSize, true
+		}
+	}
+	if found {
+		_ = g.SetMaxHandSizeForEffect(p.ID, size)
 	}
 }
 
