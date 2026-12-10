@@ -90,17 +90,8 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost: effects.Plus(effects.ManaCost("{3}{B}{B}"),
 				effects.ExileFromGraveyard(1, "an artifact card", effects.MatchArtifact)),
-			Zones: []game.ZoneKind{game.ZoneGraveyard},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
-					return nil
-				}
-				return effects.ReturnFromGraveyard{
-					Target:     item.SourceCardID,
-					Dest:       game.ZoneBattlefield,
-					Controller: item.Controller,
-				}.Apply(effects.NewContext(g, item))
-			},
+			Zones:  []game.ZoneKind{game.ZoneGraveyard},
+			Effect: effects.ReturnThisFromGraveyardToBattlefield,
 		}},
 	})
 }
