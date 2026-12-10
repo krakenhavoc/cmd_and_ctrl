@@ -132798,6 +132798,8 @@ seats[].losesAtNextSba	bool
 seats[].lossCause	string
 seats[].lostToSinceLastWin	map:array
 seats[].lostToSinceLastWin{}	number:int
+seats[].manaCounterPoolSpent	number:int
+seats[].manaCounterPoolSpentSeq	number:int
 seats[].manaPool	array
 seats[].manaPool[]	object
 seats[].manaPool[].Color	string
@@ -136158,6 +136160,7 @@ seats[].statics[].lifeTotalLocked	bool
 seats[].statics[].manaAbility	object
 seats[].statics[].manaAbility.lifeCost	number:int
 seats[].statics[].manaAbility.produced	string
+seats[].statics[].manaCounterPool	bool
 seats[].statics[].nextSpell	object
 seats[].statics[].nextSpell.active	bool
 seats[].statics[].nextSpell.affinityFor	string

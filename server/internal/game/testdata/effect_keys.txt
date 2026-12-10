@@ -785,6 +785,7 @@ body slave-of-bolas/sacrifice
 body slight-malfunction/damage
 body slumbering-walker/return-from-graveyard
 body smoke-bomb/unblockable
+body snapstone/mana-counter
 body snaremaster-sprite/tap-and-stun
 body snc-b04/obscura-interceptor-return-spell
 body snc-b04/psychic-pickpocket-return-permanent

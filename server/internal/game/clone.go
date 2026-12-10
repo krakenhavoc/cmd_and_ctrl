@@ -865,6 +865,8 @@ func clonePlayer(p *Player) *Player {
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
 		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		ManaCounterPoolSpent:        p.ManaCounterPoolSpent,
+		ManaCounterPoolSpentSeq:     p.ManaCounterPoolSpentSeq,
 		UpkeepsBegun:                p.UpkeepsBegun,
 		EndStepTurn:                 p.EndStepTurn,
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),

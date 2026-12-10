@@ -3174,6 +3174,10 @@ export interface PlayerManaAbilityView {
   life_cost: number;
   produced: string;
   usable: boolean;
+  /** How many more times it may be used this turn, present only for an
+   *  ability limited that way (The Snapstone Wielder's pool of mana of any
+   *  color, S82 GAP12). It costs no life; show the count instead. */
+  uses_left?: number;
 }
 
 export interface PlayerView {
