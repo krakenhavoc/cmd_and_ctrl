@@ -26,7 +26,8 @@ import (
 // Loyalty is not mana: nothing is added to a pool, no mana ability is
 // activated (so a Phyrexian Revoker naming the planeswalker does not stop
 // it), and no "mana spent to cast it" reader counts it. The counters come
-// off as a COST (CR 118.3, 606.4's cost-counter path), in the window the
+// off as a COST (CR 118.3), through the path a loyalty ability's cost
+// uses (payCostCounterLocked), in the window the
 // convoke taps use, with the spell already on the stack; a planeswalker
 // left with no loyalty goes to its owner's graveyard at the next state
 // check (CR 704.5i).
