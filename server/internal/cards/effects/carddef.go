@@ -50,6 +50,7 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 	for i, a := range in {
 		out[i] = game.ActivatedAbilityShape{
 			Label:                 a.Label,
+			Keyword:               a.Keyword,
 			Cost:                  a.Cost,
 			Targets:               a.Targets,
 			Modes:                 a.Modes,
@@ -100,6 +101,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 	out := make([]game.ManaAbilityShape, len(in))
 	for i, a := range in {
 		out[i] = game.ManaAbilityShape{
+			Keyword:                   a.Keyword,
 			Zones:                     a.Zones,
 			StationNumber:             a.StationNumber,
 			ExileSelf:                 a.Cost.ExileSelf,

@@ -1655,6 +1655,13 @@ func (ev *ReplacementEvent) AddCounterAtETB(name string, n int) {
 // tracking + CR 616 order-choose prompt are all enforced centrally;
 // cards stay declarative.
 type ReplacementEffect struct {
+	// Keyword marks the row as part of a keyword ability written as rows
+	// (S82 GAP12, keyword_abilities.go): the keyword's CR 702 name, lower
+	// case ("bloodthirst", "umbra armor"), so the keyword can be lent as a
+	// unit. Stamped by the keyword's constructor. Catalog data; not
+	// persisted.
+	Keyword string
+
 	// SelfEntersTapped is printed metadata for an unconditional self
 	// replacement, set by the shared constructor (#4317). Read by the
 	// card-purpose projection; never used to execute the replacement.

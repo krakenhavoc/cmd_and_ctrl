@@ -344,6 +344,19 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		if len(g.CastPermissions) > 0 {
 			merged.CastPermissions = append(append([]CastPermission(nil), merged.CastPermissions...), g.CastPermissions...)
 		}
+		// S82 GAP12: a part may carry "you may pay {0} rather than pay
+		// the equip / cycling / unearth cost" clauses (a lent max speed,
+		// Highway Reaver's), read off the composite key like the cost
+		// modifiers above.
+		if len(g.EquipCostAlternatives) > 0 {
+			merged.EquipCostAlternatives = append(append([]EquipCostAlternative(nil), merged.EquipCostAlternatives...), g.EquipCostAlternatives...)
+		}
+		if len(g.CyclingCostAlternatives) > 0 {
+			merged.CyclingCostAlternatives = append(append([]EquipCostAlternative(nil), merged.CyclingCostAlternatives...), g.CyclingCostAlternatives...)
+		}
+		if len(g.UnearthCostAlternatives) > 0 {
+			merged.UnearthCostAlternatives = append(append([]EquipCostAlternative(nil), merged.UnearthCostAlternatives...), g.UnearthCostAlternatives...)
+		}
 		// ADR 0223, CR 702.140e: a component under a mutated permanent
 		// lends EVERY ability, its replacement effects included ("if
 		// this creature would die, …" keeps working from underneath).

@@ -282,6 +282,12 @@ var TokenArtResolver func(req TokenArtRequest) string
 // activate_mana_ability call to look up the ability's cost shape +
 // produced-mana string.
 type ManaAbilityShape struct {
+	// Keyword marks the row as part of a keyword ability written as rows
+	// (S82 GAP12, keyword_abilities.go): "max speed" on Muraganda
+	// Raceway's "Max speed — {T}: Add {C}{C}". Catalog data; not
+	// persisted.
+	Keyword string
+
 	// Zones is the CR 113.6 dimension on a MANA ability: the zones
 	// this ability functions from. Nil means the battlefield and
 	// nowhere else, which is every mana ability the catalog held

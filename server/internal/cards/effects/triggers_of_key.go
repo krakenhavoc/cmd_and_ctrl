@@ -54,6 +54,10 @@ func derivedTriggerDef(key string) *game.CardDef {
 			text = "The text box of " + name + "."
 		}
 		d = game.MergedPartDef(Defs[lender], text)
+	} else if name, lender, ok := game.KeywordPartLender(key); ok {
+		// S82 GAP12: one keyword ability of another entry, as its marked
+		// rows (game/keyword_abilities.go).
+		d = game.KeywordRowsDef(keywordLenderDef(lender), name, keywordPartText(name, lender))
 	} else if aug, host, ok := game.AugmentPartLender(key); ok {
 		// S7-09: an augment card combined with a host.
 		augName, hostName := registryName(aug), registryName(host)
@@ -92,4 +96,25 @@ func registryName(key string) string {
 		return spec.Name
 	}
 	return ""
+}
+
+// keywordLenderDef is the definition whose rows a keyword part lends: a
+// card's, a token's or a grant bundle's entry. Nil for the empty lender
+// (a keyword with no rows) and for a derived key, so a keyword part never
+// resolves through another derived definition.
+func keywordLenderDef(lender string) *game.CardDef {
+	if lender == "" {
+		return nil
+	}
+	return Defs[lender]
+}
+
+// keywordPartText is a keyword part's granted-abilities line: "Ward, from
+// Hexbane Tortoise." or "Kicker." when no card is filed under the lender.
+func keywordPartText(name, lender string) string {
+	text := strings.ToUpper(name[:1]) + name[1:]
+	if n := registryName(lender); n != "" {
+		return text + ", from " + n + "."
+	}
+	return text + "."
 }

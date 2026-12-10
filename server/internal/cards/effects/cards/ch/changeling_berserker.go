@@ -29,7 +29,7 @@ func init() {
 		Name:            "Changeling Berserker",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordChangeling, "haste"},
-		Triggered:       []game.TriggeredAbility{changelingBerserkerChampion.Trigger()},
+		Triggered:       []game.TriggeredAbility{effects.KeywordRow(changelingBerserkerChampion.Trigger(), "champion")},
 	})
 }
 

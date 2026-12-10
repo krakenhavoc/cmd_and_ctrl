@@ -1079,6 +1079,13 @@ type ActivatedAbilityShape struct {
 	// deals 1 damage to any target."
 	Label string
 
+	// Keyword marks the row as part of a keyword ability written as
+	// rows (S82 GAP12, keyword_abilities.go): the keyword's CR 702 name,
+	// lower case ("crew", "level up"). Optional: ActivatedRowKeyword also
+	// reads the keyword flags below and the label. Catalog data; not
+	// persisted.
+	Keyword string
+
 	Cost AbilityCost
 
 	// Targets is the ability's target clause, validated at announce

@@ -13,8 +13,8 @@ import (
 //	 When this Vehicle enters, incubate 2.
 //	 Crew 2"
 //
-// Crew comes from the printed card data like every Vehicle's; haste is
-// a printed keyword that matters once it is crewed. The enters trigger
+// Crew 2 is the ordinary crew row (effects.CrewCost); haste is a printed
+// keyword that matters once it is crewed. The enters trigger
 // makes the Incubator (CR 701.53a, ADR 0185).
 //
 // No simplification.
@@ -27,5 +27,11 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Marauding Dreadship — incubate 2", effects.Do(effects.Incubate{N: 2})),
 		},
+		Activated: []effects.ActivatedAbility{{
+			Label:   "Crew 2",
+			Cost:    effects.CrewCost(2),
+			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Effect:  effects.CrewEffect("Marauding Dreadship"),
+		}},
 	})
 }
