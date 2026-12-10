@@ -15,7 +15,7 @@ func Cmdr2S33YourCommanderAttacked(ev game.Event, source *game.Card, _ game.Char
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander && c.Owner == source.Controller
+	return ok && c.IsCommander && c.CommanderPlayer() == source.Controller
 }
 
 // cmdr2S33CondThisPowerAtLeast is an intervening "if its power is N or

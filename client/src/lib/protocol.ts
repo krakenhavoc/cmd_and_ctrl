@@ -273,6 +273,9 @@ export type ActionType =
   // #672 (CR 506.4): take ONE creature out of combat; params
   // `{instance_id}`. The per-card sibling of clear_combat.
   | "remove_from_combat"
+  // S82 S11-07: take ONE staged attacker back out of the declaration in
+  // progress, before it is locked in; params `{attacker}`.
+  | "undeclare_attacker"
   // #671: reveal a HAND card to the table, or show it to one player;
   // params `{card_id, to?}`.
   | "reveal_card"
@@ -290,6 +293,10 @@ export type ActionType =
   // #6126: Serum Powder's clause, the mulligan window's third answer.
   // Params `{card_id}`; offered as a legal_moves entry of the same type.
   | "mulligan_exile_hand"
+  // S9-13: No-Regrets Egret's clause, a further mulligan-window answer:
+  // reveal the card, look at the top of the library. Params `{card_id}`;
+  // offered as a legal_moves entry of the same type.
+  | "mulligan_reveal_look"
   | "pass_priority"
   | "pass_turn"
   | "end_turn"
@@ -455,11 +462,18 @@ export interface PlanechaseView {
   deck_count: number;
   // The face-up planar cards, in the order turned up: ordinary
   // CardViews with layout "planar". Empty until every hand is kept.
+  // S9-02 (CR 311.4): a plane's activated abilities are its
+  // `zone_abilities`, on the planar controller's frame alone (CR 901.6),
+  // sent as an ordinary `activate_ability` with the plane as source.
   face_up: CardView[];
   // How many times the planar die special action was taken this turn,
   // and what the active player would pay to take it now ("{0}", "{1}").
   die_rolls: number;
   die_cost: string;
+  // S82 seam S10-05: set when the table is not playing Planechase and an
+  // effect put a plane face up anyway (Seek Bolas's Counsel). There is no
+  // planar deck and no planar die: no die button.
+  no_planar_die?: boolean;
 }
 
 /** GameView.archenemy (ADR 0231 §7). */
@@ -812,6 +826,11 @@ export interface OutcomeView {
   // The winner of a win.
   winner?: string;
   winner_seat?: number;
+  // S8-16: every winner of a game several players won at once
+  // (Princess Twilight Sparkle, Team-Up!), in seat order; `winner` and
+  // `winner_seat` are then absent.
+  winners?: string[];
+  winner_seats?: number[];
   // "last_standing" (every opponent left, CR 104.2a), "effect" (an
   // effect said this player wins, CR 104.2b) or "all_lost" (everyone
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop
@@ -992,7 +1011,8 @@ export interface LegalSourceView {
   mana_abilities?: string[];
   // Live special-action kinds: foretell, suspend, turn_face_up, plot.
   special_actions?: string[];
-  // from_zone of each cast or land move.
+  // from_zone of each cast or land move ("battlefield" since S11-09:
+  // a face-down permanent's card cast from the battlefield).
   zones?: string[];
   // Printed faces the cast moves cast (0 is the front).
   faces?: number[];
@@ -1061,7 +1081,11 @@ export interface LegalMoveView {
     | "finish_blocks"
     // ADR 0121 §4: roll_opening and choose_starting_player, the only
     // moves while `opening_roll` is open. Carries no card.
-    | "opening_roll";
+    | "opening_roll"
+    // S82 S11-07: undeclare_attacker, taking one staged attacker back
+    // while an odd declaration under "You can't attack with an odd
+    // number of creatures" withholds the pass. Its source is the attacker.
+    | "undeclare_attack";
   label: string;
   // Instance ID of the card the move is about, when there is one.
   // Moves with no card (pass_priority, keep_hand, mulligan) carry the
@@ -1140,6 +1164,9 @@ export interface LegalMoveView {
   // combat_defender_only on that move, which keep their meaning for
   // every other reader. In the viewer's own main phase with an empty
   // stack a cast or activation is a play whatever this says.
+  // #6523: true on a move aimed at the viewer's own triggered ability on
+  // top of the stack (Strionic Resonator copying it), whatever it
+  // declares; the own-stack auto-pass holds for it.
   answers_now?: boolean;
   // #1918: a player-facing sentence on a LEGAL cast that would do
   // nothing on the board as it stands ("Overloaded, this does nothing
@@ -1149,7 +1176,7 @@ export interface LegalMoveView {
   // ADR 0122 §6.2: the move's answer is an open set — any card name
   // ("card_name"), or any X from `min` to `max` ("x") — with the rest
   // of `params` unchanged. Advice, never sent back.
-  value?: { kind: "card_name" | "x"; min?: number; max?: number };
+  value?: { kind: "card_name" | "creature_card_name" | "word" | "x"; min?: number; max?: number };
   // What the move charges beyond its mana, in the components `params`
   // cannot name — the ones the engine reads off the ability rather
   // than off the payload. Absent for the overwhelming majority of
@@ -1529,6 +1556,9 @@ export type LogKind =
   // object that gave it, when there is one.
   | "monarch"
   | "initiative"
+  // S82 seam S9-06: a player became the head chef (Ms. Bumbleflower, the
+  // monarch's Food-making twin). `seat` is the new head chef.
+  | "head_chef"
   // ADR 0138 (#2122): a player's speed changed (CR 702.179). `seat` is
   // the player and `amount` the new speed. Narrated because the
   // start-your-engines state-based action has no card behind it.
@@ -1661,8 +1691,9 @@ export interface LogEvent {
   // Set only when that combat had a first-strike step; combat with no
   // first strike or double strike anywhere is untagged, so its
   // presence alone means there are two beats. Read it, don't derive it
-  // from keywords (#187, ADR 0053 Decision 1).
-  combat_step?: "first_strike" | "regular";
+  // from keywords (#187, ADR 0053 Decision 1). "last_strike" is the
+  // step after regular damage, for last and triple strike (S8-17).
+  combat_step?: "first_strike" | "regular" | "last_strike";
   // ADR 0118 §2 (#2188): a `cast` entry whose caster cast it without
   // paying its mana cost (`force_cast`). The `text` already ends
   // " without paying its mana cost"; this is for a client that wants
@@ -1772,6 +1803,16 @@ export interface TurnSkipOrderView {
   others?: string[];
   // The recommended answer's index: always 0, "use my skip".
   recommended: number;
+}
+
+// S82 gap11 k015: PendingChoiceView.covered_card, a revealed card shown
+// with its artist credit covered. No image, artist or set by design.
+export interface CoveredCardView {
+  name: string;
+  mana_cost?: string;
+  type_line?: string;
+  oracle_text?: string;
+  pt?: string;
 }
 
 export interface PendingChoiceView {
@@ -1929,6 +1970,13 @@ export interface PendingChoiceView {
     // filter over it beside a free-text box. The server accepts
     // whatever comes back, trimmed and non-empty.
     | "choose_card_name"
+    // S8-35 (#6479): "choose an artist" / "choose a word" — Drawn
+    // Together, Meddling Kids, Tainted Monkey. Answered with
+    // resolve_choice { word: "Rebecca Guay" }. word_vocabulary says
+    // which: "artist" is a closed list the server checks (word_options
+    // suggest, api.searchWordOptions finds the rest), "word" is letters
+    // only, word_min to word_max letters.
+    | "choose_word"
     // ADR 0198: "a card you own from outside the game" for a seat whose
     // deck has no sideboard — any card in the card database the effect's
     // filter accepts. collection_options are suggestions (no
@@ -2234,6 +2282,9 @@ export interface PendingChoiceView {
   // the stack), sorted. A SUGGESTION list and not a legal set: the
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
+  // S8-03 (#6479): on a prompt whose named card is then copied (Killer
+  // Cosplay), name_options is the CLOSED legal set of catalog card names
+  // and the server refuses any other answer.
   name_options?: string[];
   // #6097: on a "choose_card_name" prompt, true when the answer must be
   // the name of a creature card (Psychic Paper). The server checks it
@@ -2241,6 +2292,32 @@ export interface PendingChoiceView {
   // then holds only creature card names, and the picker searches the
   // rest (api.searchCreatureNames). Absent on every other prompt.
   creature_card_name?: boolean;
+  // S8-35: on a "choose_word" prompt. word_vocabulary is "artist" (an
+  // illustrator the card database credits; word_options suggests the
+  // artists of cards in public zones), "set" (S11-04: a Magic set by its
+  // label, "War of the Spark (WAR)"; word_options suggests the expansion
+  // symbols public cards show, and the same search covers the rest) or
+  // "word" (letters only, word_min to word_max letters; absent means 1
+  // and 40). word_exclude are answers the card rules out. Absent on every
+  // other prompt.
+  // S11-15 (#6479, Q32 (a)): "card_facts" is The Fact Checker's answer, four
+  // parts joined by " | " (mana cost, type line, power, toughness; see
+  // lib/cardFacts.ts); api.searchWordOptions searches type lines for it.
+  word_vocabulary?: "artist" | "set" | "word" | "card_facts";
+  word_min?: number;
+  word_max?: number;
+  word_exclude?: string[];
+  word_options?: string[];
+  // S11-15 (#6479): what a guess prompt shows a chooser who chooses the
+  // outcome of their guesses (The Fact Checker: "If you would guess a card,
+  // instead just choose the outcome you want"): the answer the guess is
+  // about, one sentence. Sent to the chooser alone; absent otherwise.
+  guess_shown?: string;
+  // S82 gap11 k015 (Q32 (a)): on an "artist" choose_word prompt that
+  // guesses the artist of a card revealed with its credit covered
+  // (Squirrel Farm): the card as text only, with no image, artist or set.
+  // Public. Absent on every other prompt.
+  covered_card?: CoveredCardView;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser
@@ -2400,6 +2477,18 @@ export interface PendingChoiceView {
   // cast with a cast_spell naming this prompt as `search_cast`; the search
   // then goes on. Chooser-only.
   search_castable?: CardView[];
+  // S10-17: the abilities of cards in the searcher's library they may
+  // activate right now because they are searching it ("Activate only while
+  // searching your library", Panglacial Shinobi's library ninjutsu). Each is
+  // activated with an activate_ability naming this prompt as
+  // `search_activate`, its `ability_index` and one of `return_options` as
+  // `return_ids`; the search then goes on. Chooser-only.
+  search_activatable?: SearchActivationView[];
+  // S9-13: on a scry prompt, the cards the chooser sees and may cast right
+  // now for their scrycast cost (Biting Remark), each with a cast_spell
+  // naming this prompt as `scry_cast`; the scry then goes on without it.
+  // Chooser-only.
+  scry_castable?: CardView[];
   // #3217: on a "search your library and/or graveyard" prompt, the
   // instance IDs among `options` that are in the searcher's graveyard.
   // Everything else is a library card. Absent for a library-only search.
@@ -2632,8 +2721,9 @@ export interface PendingChoiceView {
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
-// once per turn, or once ever, for one object's ability.
-export type ModeNotChosen = "this_turn" | "ever";
+// once per turn, once ever, or (S8-27) not again in the controller's next
+// combat ("last_combat"), for one object's ability.
+export type ModeNotChosen = "this_turn" | "ever" | "last_combat";
 
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
@@ -2756,6 +2846,18 @@ export interface DamageAssignmentView {
   // blocker_card_ids are those creatures, and the answer is all of
   // attacker_power on exactly one of them, or all of it to the player.
   one_creature?: boolean;
+  // S82 seam S10-19: an attacker that may divide its combat damage as its
+  // controller chooses among the defending player and any creatures that
+  // player controls, blocked or not (Butcher Orgg). blocker_card_ids are
+  // those creatures, its blockers first; trample_to_player is the
+  // defending player's share. Any split adding up to attacker_power is
+  // accepted, with no lethal damage owed. usual_target_card_id, when set,
+  // is the planeswalker or battle it attacks, listed last in
+  // blocker_card_ids: damage on it is the ordinary assignment (all of it
+  // when unblocked; for a trampler, lethal on each blocker and the rest on
+  // it), with nothing on the player or another creature.
+  among_defender?: boolean;
+  usual_target_card_id?: string;
   // #2956 (ADR 0147): the server's canonical split
   // (legal.CanonicalDamageSplit), the one the bots answer with. The
   // prompt pre-fills it, and with "Auto-assign combat damage" on the
@@ -3028,6 +3130,22 @@ export interface PayToCancelView {
   label: string;
   source_name?: string;
   at: string;
+  // S10-08 (#6479): super haste's debt ("You may pay its mana cost any time
+  // during your next turn. At the beginning of that turn's end step, if you
+  // haven't paid its mana cost, you lose the game."): payable only during
+  // the seat's next turn. Absent for #6220's "before that step".
+  next_turn_only?: boolean;
+}
+
+// RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin
+// Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at any
+// time to return it to their hand.)"): a button on the seat's own panel
+// that sends `special_action { kind: "ransom", card_id: id, strict: true,
+// auto_tap: true }` while the seat has priority.
+export interface RansomView {
+  id: string;
+  name: string;
+  cost: string;
 }
 
 // PayToPreventView is Guardian Angel's "until end of turn, you may pay {1}
@@ -3071,6 +3189,17 @@ export interface PlayerView {
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
+  // S82 seam S9-06 (Ms. Bumbleflower): true while the player is the head
+  // chef, "like the monarch but you create a Food token rather than draw
+  // a card"; absent otherwise. Public; the engine moves it itself.
+  head_chef?: boolean;
+  // S82 seam S8-13: the player's Ravnican guild as its two colour letters
+  // in WUBRG order ("WU"); absent for none. Public.
+  guild?: string;
+  // S82 seam S8-13: the clans, colleges and roles a face-up plane gave the
+  // player (Goldengrave, Strixhaven Rivalry, Showdown of the Supers);
+  // absent for none. Public.
+  affiliations?: AffiliationView[];
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;
@@ -3159,6 +3288,15 @@ export interface PlayerView {
   discord_id?: string;
   discord_avatar_hash?: string;
   display_name?: string;
+  // S82 seam S10-20: the seat's name as the game reads it this turn, set
+  // only while an effect has changed it (Stet, Draconic Proofreader's
+  // "delete the first letter of target player's name until end of turn").
+  // Shown in place of display_name / name while it is set.
+  game_name?: string;
+  // S82 seam S10-20: the psychic damage the seat has been dealt this game
+  // (The Countering Runner); it costs no life and 20 of it loses the game.
+  // Absent at zero.
+  psychic_damage?: number;
   // Bot seat (S31, ADR 0033). is_bot marks a seat driven by a
   // server-side policy runner rather than a WebSocket client;
   // bot_tier is its difficulty tier ("random", "heuristic", …) and
@@ -3197,6 +3335,12 @@ export interface PlayerView {
   // next turns they will skip. Public, identical for every viewer; absent
   // at zero.
   turn_skips?: number;
+  // S8-20 (owner answer Q11 (a)): this player's real-time timers a card
+  // started (Noyd, Keeper of the Void's 30 minutes), on the table clock.
+  // Each says how much was left as the frame was made and whether it is
+  // counting down; the client counts down from it locally. Public.
+  // Absent when none.
+  timers?: WallTimerView[];
   // The playmat the seat's signed-in owner chose (ADR 0128): a
   // same-origin path, /playmats/<uuid>, drawn behind that seat's
   // battlefield. Public and identical for every viewer. Absent for a
@@ -3269,6 +3413,11 @@ export interface PlayerView {
   // (companion)", kind "companion") for the owner only, and the row
   // sends `special_action { card_id, kind: "companion" }`.
   companion?: CardView;
+  // S9-05 (#6479): every companion this seat has waiting outside the
+  // game, in order, when there is more than one (The Keeper of Kaldra
+  // adds three mid-game). Absent with one or none; when present its first
+  // entry is `companion`. Same posture as `companion`.
+  companions?: CardView[];
   // ADR 0227: this seat's conspiracy cards in the command zone (CR 315).
   // Absent for a seat with none. A face-up one is public; a face-down
   // one (hidden agenda) is redacted for everyone but its owner, who sees
@@ -3281,6 +3430,11 @@ export interface PlayerView {
   // `zone_abilities` are the abilities its owner may activate from the
   // command zone, present for the owner only.
   vanguard?: VanguardView;
+  // Seam S7-21: this seat's Rank card in the command zone, on a table with
+  // the Rank cards option only. Public. Its `zone_abilities` are the
+  // abilities its owner may activate from the command zone, present for
+  // the owner only.
+  rank?: CardView;
   // ADR 0191 §7: the cards this seat owns outside the game, its deck's
   // sideboard. OWNER ONLY: present on your own seat and absent on every
   // other, for a spectator and for the controller of your turn. Only an
@@ -3389,6 +3543,11 @@ export interface PlayerView {
   // `special_action { kind: "pay_to_cancel", card_id: id, strict: true,
   // auto_tap: true }`; live while the seat's legal_moves carry that move.
   pay_to_cancel?: PayToCancelView[];
+  // S9-12: the cards this seat owns in exile with a ransom on them. Its
+  // own frame only. Each row is a button that sends `special_action {
+  // kind: "ransom", card_id: id, strict: true, auto_tap: true }`; live
+  // while the seat's legal_moves carry that move.
+  ransoms?: RansomView[];
   // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
   // end of turn. Its own frame only. Each row is a button that sends
   // `special_action { kind: "pay_to_prevent", card_id: target, strict:
@@ -3532,6 +3691,11 @@ export interface ModeSpecView {
   // to more; the server refuses a selection that does. Absent for a
   // modal card without pawprints.
   pawprints?: number;
+  // S9-12: "Choose any number of modes that total exactly 4" (Pick Your
+  // Poison). `pawprints` is then a total the chosen options' weights
+  // must reach exactly, and each option's `pawprints` is the number
+  // printed in brackets before it ("[2]"), not a {P} count.
+  exact_total?: boolean;
   // #5771, CR 700.2e: "An opponent chooses one —" (Fatal Lore). The
   // caster does not choose the mode: the card is cast with no mode and
   // no target and no picker opens. The server asks the caster which
@@ -3758,6 +3922,12 @@ export interface OptionalCostView {
   key: string;
   label?: string;
   mana_cost?: string;
+  // S9-12: the costs that share an exclusive group may not be paid
+  // together (Traverse Valley's "Kicker—Forage": exile three cards from
+  // your graveyard, or sacrifice a Food). The picker unticks the others
+  // when one is ticked; the server refuses two. Absent for every other
+  // cost.
+  exclusive_group?: string;
   // How many times this cost may be paid for one cast: 1 for kicker
   // and buyback, the multikicker cap above that. 1 renders a
   // checkbox, more renders a stepper.
@@ -3887,6 +4057,36 @@ export interface OptionalCostView {
   target_mode?: string;
   legal_targets?: LegalTargetsView;
   clauses?: LegalTargetsView[];
+  // S10-15: the target clause for each COMBINATION of several offers
+  // paid together (Cleaver Blow's multicleave). `costs` are the offer
+  // indices whose payment changes the clause; `sets[m]` is the clause
+  // when exactly the costs whose bit is set in m are paid (bit k is
+  // costs[k]). Stamped on the first of those offers only; while it is
+  // present no offer carries its own trio. Absent on every other card.
+  paid_set_targets?: PaidSetTargetsView;
+}
+
+// PaidSetTargetsView is OptionalCostView.paid_set_targets.
+export interface PaidSetTargetsView {
+  costs: number[];
+  sets: TargetClauseSetView[];
+}
+
+// TargetClauseSetView is one combination's clause, in an offer's shape.
+export interface TargetClauseSetView {
+  target_mode?: string;
+  legal_targets?: LegalTargetsView;
+  clauses?: LegalTargetsView[];
+}
+
+// SearchActivationView is one PendingChoiceView.search_activatable row
+// (S10-17): the library card, the index activate_ability names, the
+// ability's label, and the permanents its cost may shuffle or return.
+export interface SearchActivationView {
+  card: CardView;
+  ability_index: number;
+  label: string;
+  return_options?: string[];
 }
 
 // AlternativeCostView is one "you may cast this spell for its
@@ -3947,6 +4147,13 @@ export interface AlternativeCostView {
   // the cast flow opens SacrificeCostModal for it. The picked IDs
   // still ride `alt_cost_ids`, not `sacrifice_ids`.
   sacrifice_options?: LegalTargetsView;
+  // S9-12: an offer's second, battlefield component (Lunar Hatchling's
+  // "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards
+  // from your graveyard"). The additional cost's fields of the same names:
+  // the cast flow opens the same exile picker after the offer's own, and
+  // the picks ride cast_spell as `exile_permanent_ids`. Own seat only.
+  exile_permanent_label?: string;
+  exile_permanent_options?: LegalTargetsView;
   // ADR 0135 §2: the `pay_options` cards are DISCARDED, not exiled or
   // returned (retrace's land, Snag's Forest card, Foil's two cards). The
   // picker words its prompt "Discard". A discard with a set rule (Foil's
@@ -4153,7 +4360,8 @@ export interface PayCardsView {
 
 // A pay-unless payment that names nothing and is not mana (#6189).
 export interface PayStateView {
-  action: "counters_on_source" | "draw" | "exile_library_top";
+  // "land_drop" (S10-15): give up `count` land plays left this turn ({D}).
+  action: "counters_on_source" | "draw" | "exile_library_top" | "land_drop";
   count: number;
   payable: boolean;
 }
@@ -4214,6 +4422,10 @@ export interface TapCostView {
   // picker's hint. Absent for waterbend, where each permanent pays
   // exactly {1}.
   color_clause?: boolean;
+  // Untap convoke (Shadowmoor Draw Spell): `options` are the viewer's
+  // TAPPED creatures, and each one picked is untapped to pay. Absent for
+  // every other tap cost.
+  untaps?: boolean;
   // How many permanents may be tapped — the mana value of what the
   // cast owes. 0 means "as many as the announced X", which is how a
   // waterbend {X} cost arrives (its size isn't chosen yet when the
@@ -4236,6 +4448,9 @@ export interface TapCostView {
 // client greys the row rather than re-deriving a rule it would get
 // backwards (foretell is legal under split second; suspend is not).
 export interface SpecialActionView {
+  // S8-25 (#6479): also "cast_as", "cast_as_chosen" and
+  // "play_as_basic_land", the free declarations of a cast as another card
+  // (game/cast_as.go): sent like any other row, with no cost, door or route.
   kind: string;
   label: string;
   cost?: string;
@@ -4297,6 +4512,10 @@ export interface SpecialActionView {
   // sends them as `return_ids`.
   return_options?: string[];
   return_count?: number;
+  // S82 #6479 (Skirk Volcanist): the return_options are sacrificed rather
+  // than returned ("Morph—Sacrifice two Mountains"); still sent as
+  // `return_ids`.
+  return_sacrifices?: boolean;
   // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
   // may choose another creature on the battlefield" (CR 708.11) lists the
   // creatures it could become a copy of; the client asks (none allowed) and
@@ -4574,6 +4793,13 @@ export interface ActivatedAbilityView {
   // cannot be paid (CR 701.68b).
   blight?: number;
   blight_options?: LegalTargetsView;
+  // S9-12: "Blight X", "X can't be greater than the greatest toughness
+  // among creatures you control" (Blighted Nightmare). `demands_x` is set
+  // too; the announced X is the number of -1/-1 counters, put on the one
+  // creature picked from `blight_options` (none needed at X = 0).
+  // `blight_x_max` is the ceiling, absent at 0.
+  blight_x?: boolean;
+  blight_x_max?: number;
   // #1310: the CR 701.67 clause of a "Waterbend {N}:" cost (Aang,
   // Swift Savior; Katara, Water Tribe's Hope), in the same TapCostView
   // shape a hand card's convoke / waterbend ships as `tap_cost`, so
@@ -5356,6 +5582,12 @@ export interface CastSurfaceView {
   // asks for the type before the targets, narrows the picker to that
   // type's cards and sends the type as `chosen_creature_type`.
   cast_creature_types?: BeholdTypeOption[];
+  // S9-12: a chosen-colour cost reduction applies to this cast (Lona,
+  // Tracker of the Known's "cost {W}, {U}, {B}, {R}, or {G} less"): the
+  // colours of the cost the caster may take the mana off, W, U, B, R, G
+  // order. The client asks which and sends `reduction_color`. Absent when
+  // none applies or the cost has one colour (the server takes it).
+  reduction_colors?: string[];
   legal_targets?: LegalTargetsView;
   // #764: every clause of a MULTI-clause target statement, in
   // printed order, each with its own legal set, count and printed
@@ -5771,6 +6003,11 @@ export interface CardView extends CastSurfaceView {
   // ADR 0108 §2 (CR 701.19c): this permanent can't be regenerated this
   // turn (Incinerate, Whippoorwill). Public; battlefield only.
   cant_be_regenerated?: boolean;
+  // #6530 (#6529, CR 701.35a): the sources detaining this permanent:
+  // until that player's next turn it can't attack or block and its
+  // activated abilities can't be activated. The restrictions themselves
+  // are in `restrictions`; this says why. Public; battlefield only.
+  detained_by?: string[];
   // #4692 (CR 101.2): this permanent can't have counters put on it
   // (Blossombind). The server refuses every placement; the card shows a
   // chip. Public; battlefield only.
@@ -5800,7 +6037,9 @@ export interface CardView extends CastSurfaceView {
   // Gonti, Night Minister; Outrageous Robbery), or one of the
   // CR 708.2 permanent states
   // "manifested" / "morphed" / "disguised" / "cloaked" / "turned" /
-  // "masked" (#6219, Illusionary Mask). PUBLIC —
+  // "masked" (#6219, Illusionary Mask) / "disguised_granted" (S10-03:
+  // a commander cast with the disguise Disguise Agent grants, turned face
+  // up for its mana cost; the badge says DISGUISED). PUBLIC —
   // everyone can see that a permanent is a morph — so it survives the
   // non-knower redaction and labels the card back.
   face_down_kind?: string;
@@ -6032,7 +6271,9 @@ export interface CardView extends CastSurfaceView {
   // not casts: they use no stack and there is nothing to respond to,
   // so a row fires `special_action` directly with no picker in
   // between. Hidden from every seat but the hand's owner, like
-  // `zone_abilities`.
+  // `zone_abilities`. S8-15: a card in its owner's COMMAND ZONE may
+  // carry one too (Commander Suspend's suspend, priced with the
+  // commander tax). Public like the zone; only the owner may take it.
   special_actions?: SpecialActionView[];
   // S21 sub-PR 2: CR 302.6 summoning sickness — entered this turn
   // without haste, so it can't attack or pay a {T} cost.
@@ -6116,6 +6357,12 @@ export interface CardView extends CastSurfaceView {
   // given to the object in public, and it is the reason the creature
   // cannot block. Absent — not `false` — for everything else.
   suspected?: boolean;
+  // S82 seam S11-04 (#6479): the artist credit and expansion symbol an
+  // effect gave this permanent until end of turn (Brushstroke
+  // Paintermage, Greater Morphling). Every rule asking about its artist
+  // or set reads these; the card image still prints the originals.
+  // Public. Absent when nothing changed them.
+  printing_override?: PrintingOverrideView;
   // #5675 (CR 702.95b): the instance ID of the creature a soulbond
   // ability paired this one with, on both creatures of the pair.
   // Public, and kept on a face-down permanent. Absent for an unpaired
@@ -6167,6 +6414,11 @@ export interface CardView extends CastSurfaceView {
   // International wrote down and the digits it crossed out. Public;
   // absent when none. Same lifecycle and redaction as chosen_color.
   notes?: string[];
+  // S9-03 (#6479): the dice results stored on this permanent, in order —
+  // Centaur of Attention's five d6, Socketed Sprocketer's installed
+  // result. Public; absent when none. Same lifecycle and redaction as
+  // notes. Rendered through `chosenValueChips`.
+  stored_dice?: number[];
   // #5948 (CR 903.4b): the colour this commander's owner chose for it
   // before the game began — The Prismatic Piper, Faceless One, Clara
   // Oswald. One uppercase letter. PUBLIC in every zone (the rule has it
@@ -6183,7 +6435,10 @@ export interface CardView extends CastSurfaceView {
   // rendered as a read-only chip on hand-zone cards. Omitted for
   // lands and for placeholder / demo-seed cards. Also zeroed on the
   // per-viewer redaction path when the viewer is not a knower of the
-  // card (so opponent hand-counts don't leak cost shapes).
+  // card (so opponent hand-counts don't leak cost shapes). S82 S8-01
+  // (#6479): the card's CURRENT mana cost, so an Alchemy "its mana cost
+  // perpetually becomes {5}" or "perpetually incorporates {1}{G}" shows
+  // the changed cost in every zone. Same field and type.
   mana_cost?: string;
   // S15: activated mana abilities on this permanent. Populated for
   // catalog mana rocks (Sol Ring, Arcane Signet, Birds of Paradise)
@@ -6306,6 +6561,15 @@ export interface CardView extends CastSurfaceView {
   // of, and what its owner gets back when it leaves. Absent on every
   // other card.
   merged_from?: CardFaceView[];
+  // S82 seam S10-12 (ADR 0235): the cards underneath this object, bottom
+  // first — Mountain Mover's Mountains, the artifact Weaponized Scrap
+  // covers. They are in no zone and go wherever this card goes. Absent on
+  // every other card and on a face-down object.
+  underneath?: CardFaceView[];
+  // S8-18: a COMBINED creature — several cards combined into one, a copy
+  // of several creatures at once, or an augmented host. Its merged_from,
+  // when present, are the cards it is made of. Absent on every other card.
+  combined?: boolean;
   // ADR 0145 (CR 712.4): a meld card's combined back face — the
   // permanent it and its partner become when they meld. Absent on
   // every other card and on a melded permanent.
@@ -6390,8 +6654,13 @@ export interface ProtectionView {
   // "mana_value_even", "multityped_creatures", "noncreature_permanents"
   // (#4307), "multicolored" (#4834), "mana_value_at_least" (value = N)
   // or "colorless" (a source with no colour, #5650), "mana_value"
-  // (exactly N, #6149) or "permanents_with_counter" (value = the
-  // counter kind, #6149).
+  // (exactly N, #6149), "permanents_with_counter" (value = the
+  // counter kind, #6149) or "non_shiny_cards" (a card source that is
+  // neither foil-marked in its deck nor a Secret Lair printing, S8-39).
+  // S82 S9-20 adds "name_sticker_letter" (value = the lowercase first
+  // letters of the name stickers on the permanent, empty for none; Knight
+  // in _____ Armor) and "modified_creatures" (no value; Louvaq, the
+  // Aberrant). Others show `printed` alone.
   kind: string;
   // What the rules compare — the wire colour ("R"), the lowercase
   // card type ("artifact"), the canonical singular subtype
@@ -6736,7 +7005,9 @@ export interface TurnView {
   // The rest of this turn, in order: every step still to come, with the
   // phase it belongs to, including added phases and steps. Absent at
   // cleanup. `first_strike_damage` is listed in every combat and walked
-  // through when no combatant has first or double strike (#717).
+  // through when no combatant has first or double strike (#717);
+  // `last_strike_damage` (S8-17, last and triple strike) is listed only
+  // in a combat that has it, added as its first damage step begins.
   upcoming?: PlannedStepView[];
   // #328: seat indices that owe a declare-blockers decision — under
   // attack, holding at least one creature that could legally block
@@ -6899,6 +7170,9 @@ export interface TableSettingsView {
   // ADR 0232 §1: a Vanguard table (each seat is dealt a vanguard card).
   // Absent is off. Fixed once the game is active.
   vanguard?: boolean;
+  // Seam S7-21: a Rank cards table (each seat is dealt a Rank card at
+  // random). Absent is off. Fixed once the game is active.
+  ranks?: boolean;
   // ADR 0231: the Archenemy option. Absent is off; -1 is an archenemy
   // chosen at random as the game starts; 1..n the seat the host chose.
   // Fixed once the game is active.
@@ -7027,4 +7301,40 @@ export interface VanguardView {
   hand_modifier: number;
   // Added to the owner's starting life.
   life_modifier: number;
+}
+
+// S8-20: one real-time timer a card started (PlayerView.timers).
+export interface WallTimerView {
+  id: string;
+  // The card that started it, as it was then; absent when it was hidden.
+  source_name?: string;
+  length_ms: number;
+  // How much of the table clock was left as the frame was made.
+  remaining_ms: number;
+  // True while it counts down: false once it has run out, and while the
+  // table clock is held (a seat disconnected, the table paused).
+  running?: boolean;
+  // S9-09: a timed prompt's timer names the PendingChoiceView.id it
+  // bounds ("you have ten seconds to search your library"); absent for a
+  // card's own timer.
+  prompt_id?: string;
+}
+
+// S82 seam S8-13: one plane affiliation of a player.
+export interface AffiliationView {
+  kind: "clan" | "college" | "super" | string;
+  value: string;
+}
+
+/**
+ * PrintingOverrideView is CardView.printing_override (S82 seam S11-04):
+ * what a permanent's printing shows until end of turn. `artist` is the
+ * illustrator its art is now credited to; `set` (Scryfall's lower-case
+ * code) and `set_name` are the set whose expansion symbol it now shows.
+ * An absent field is unchanged from the printing.
+ */
+export interface PrintingOverrideView {
+  artist?: string;
+  set?: string;
+  set_name?: string;
 }

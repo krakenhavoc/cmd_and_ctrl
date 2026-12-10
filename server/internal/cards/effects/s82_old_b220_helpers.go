@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -38,16 +36,14 @@ func S82OldB220NextTurnInstantSorceryBan(ctx *Context, label string) error {
 // `player` controls, names compared case-insensitively on the battlefield
 // object as it stands (CR 201.2).
 func S82OldB220DifferentlyNamedLands(g *game.Game, player uuid.UUID) int {
-	names := map[string]bool{}
+	var lands []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller != player || !c.IsLand() {
 			continue
 		}
-		if name := strings.ToLower(strings.TrimSpace(c.Name)); name != "" {
-			names[name] = true
-		}
+		lands = append(lands, c)
 	}
-	return len(names)
+	return game.DifferentNameCount(lands)
 }
 
 // S82OldB220UnattachedHost is the permanent an Equipment became unattached

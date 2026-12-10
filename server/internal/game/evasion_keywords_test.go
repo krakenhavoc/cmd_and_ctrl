@@ -23,6 +23,21 @@ func evasionFixture(name string, power int, colors []string, artifact bool, keyw
 	return c
 }
 
+// subtypedEvasionFixture is evasionFixture with one creature subtype.
+func subtypedEvasionFixture(name, subtype string) *Card {
+	c := evasionFixture(name, 2, nil, false)
+	c.TypeLine = "Creature — " + subtype
+	c.effective.Subtypes = []string{subtype}
+	return c
+}
+
+// changelingEvasionFixture is a creature with every creature type (CR 702.73a).
+func changelingEvasionFixture() *Card {
+	c := evasionFixture("Shapeshifter", 2, nil, false, KeywordChangeling)
+	c.effective.AllCreatureTypes = true
+	return c
+}
+
 func TestEvasionKeywordsBlockPairTable(t *testing.T) {
 	g := newActiveGame(t)
 	for _, tc := range []struct {
@@ -43,6 +58,17 @@ func TestEvasionKeywordsBlockPairTable(t *testing.T) {
 		{"shadow matches shadow", evasionFixture("Shadow", 2, nil, false, "shadow"), evasionFixture("Shadow", 2, nil, false, "shadow"), "", false},
 		{"horsemanship requires horsemanship", evasionFixture("Horse", 2, nil, false, "horsemanship"), evasionFixture("Ground", 2, nil, false), BlockReasonHorsemanship, false},
 		{"horsemanship matches horsemanship", evasionFixture("Horse", 2, nil, false, "horsemanship"), evasionFixture("Horse", 2, nil, false, "horsemanship"), "", false},
+		{"ratmanship refuses an ordinary creature", evasionFixture("Rat", 2, nil, false, KeywordRatmanship), evasionFixture("Ground", 2, nil, false), BlockReasonCantBeBlockedExceptBy, false},
+		{"ratmanship matches ratmanship", evasionFixture("Rat", 2, nil, false, KeywordRatmanship), evasionFixture("Other", 2, nil, false, KeywordRatmanship), "", false},
+		{"ratmanship allows a Cat", evasionFixture("Rat", 2, nil, false, KeywordRatmanship), subtypedEvasionFixture("Cat", "Cat"), "", false},
+		{"ratmanship allows a Rat", evasionFixture("Rat", 2, nil, false, KeywordRatmanship), subtypedEvasionFixture("Rat", "Rat"), "", false},
+		{"ratmanship allows a changeling", evasionFixture("Rat", 2, nil, false, KeywordRatmanship), changelingEvasionFixture(), "", false},
+		{"ratmanship refuses a Dog", evasionFixture("Rat", 2, nil, false, KeywordRatmanship), subtypedEvasionFixture("Dog", "Dog"), BlockReasonCantBeBlockedExceptBy, false},
+		{"a ratmanship blocker may block an ordinary attacker", evasionFixture("Ground", 2, nil, false), evasionFixture("Rat", 2, nil, false, KeywordRatmanship), "", false},
+		{"nimble refuses power 3", evasionFixture("Nimble", 1, nil, false, KeywordNimble), evasionFixture("Three", 3, nil, false), BlockReasonCantBeBlockedBy, false},
+		{"nimble refuses power 5", evasionFixture("Nimble", 4, nil, false, KeywordNimble), evasionFixture("Five", 5, nil, false), BlockReasonCantBeBlockedBy, false},
+		{"nimble allows power 2", evasionFixture("Nimble", 1, nil, false, KeywordNimble), evasionFixture("Two", 2, nil, false), "", false},
+		{"a nimble blocker may block anything", evasionFixture("Big", 5, nil, false), evasionFixture("Nimble", 1, nil, false, KeywordNimble), "", false},
 		{"skulk refuses greater power", evasionFixture("Skulk", 2, nil, false, "skulk"), evasionFixture("Big", 3, nil, false), BlockReasonSkulk, false},
 		{"skulk allows equal power", evasionFixture("Skulk", 2, nil, false, "skulk"), evasionFixture("Equal", 2, nil, false), "", false},
 		{"skulk refuses zero power against negative power", evasionFixture("Skulk", -1, nil, false, "skulk"), evasionFixture("Zero", 0, nil, false), BlockReasonSkulk, false},
@@ -71,7 +97,7 @@ func TestEvasionKeywordsBlockPairTable(t *testing.T) {
 }
 
 func TestEvasionKeywordsAreCanonical(t *testing.T) {
-	for _, keyword := range []string{"fear", "intimidate", "shadow", "horsemanship", "skulk"} {
+	for _, keyword := range []string{"fear", "intimidate", "shadow", "horsemanship", "skulk", KeywordRatmanship, KeywordNimble} {
 		if got, ok := CanonicalKeyword(" " + keyword + " "); !ok || got != keyword {
 			t.Errorf("CanonicalKeyword(%q) = (%q, %v)", keyword, got, ok)
 		}

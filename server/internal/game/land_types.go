@@ -69,7 +69,7 @@ func typeIn(s string, list []string) bool {
 // abilities is the same effect's other half: the caller's static or
 // record declares RemovesAbilities in layer 4.
 func (c *Characteristic) SetLandSubtypes(types []string) {
-	kept := make([]string, 0, len(c.Subtypes)+len(types))
+	kept := make([]string, 0, len(c.Subtypes))
 	for _, s := range c.Subtypes {
 		if !IsLandType(s) {
 			kept = append(kept, s)
@@ -207,6 +207,10 @@ func (g *Game) durationPhraseLocked(d Duration, sourceName string) string {
 		return "until a player casts a creature spell"
 	case UntilTurnedFaceDown:
 		return "until it is turned face down"
+	case UntilAPlayerPlaneswalks:
+		return "until a player planeswalks"
+	case UntilEndOfTurnOrRollOfOne:
+		return "until end of turn or until a player rolls a 1"
 	case UntilEndOfCombat:
 		return "until end of combat"
 	case ThisTurnAndNextTurn:
@@ -240,6 +244,10 @@ func conditionPhrase(c DurationCondition, counterKind, sourceName string) string
 		return "that permanent remains tapped"
 	case WhilePinnedIsEnchanted:
 		return "that permanent is enchanted"
+	case WhilePinnedIsHaunted:
+		return "that permanent remains haunted"
+	case WhilePinnedRemainsFaceDown:
+		return "that permanent remains face down"
 	}
 	if sourceName == "" {
 		return ""

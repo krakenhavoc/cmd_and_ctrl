@@ -307,6 +307,20 @@ func (g *Game) BlockPairRefusalLocked(attacker, blocker *Card) BlockRefusal {
 	if HasKeyword(attacker, "horsemanship") && !HasKeyword(blocker, "horsemanship") {
 		return BlockRefusal{Reason: BlockReasonHorsemanship, Source: attacker.InstanceID}
 	}
+	// Ratmanship (Mister Cheddar, Cheese Sliver, S82 S9-20): "They can't be
+	// blocked except by Cats, Rats, or other creatures with ratmanship."
+	// The reminder text is the whole rule, so it is read as the closed
+	// "can't be blocked except by" form, and the refusal reuses that
+	// reason and its sentence rather than adding a wire token.
+	if HasKeyword(attacker, KeywordRatmanship) && !HasKeyword(blocker, KeywordRatmanship) &&
+		!blocker.HasSubtype("Cat") && !blocker.HasSubtype("Rat") {
+		return BlockRefusal{Reason: BlockReasonCantBeBlockedExceptBy, Source: attacker.InstanceID, Label: ratmanshipAllowed}
+	}
+	// Nimble (S11-12): "can't be blocked by creatures with power 3 or
+	// greater", read off the reminder text as ratmanship is.
+	if HasKeyword(attacker, KeywordNimble) && blocker.PowerForComparison() >= nimbleMinPower {
+		return BlockRefusal{Reason: BlockReasonCantBeBlockedBy, Source: attacker.InstanceID, Label: nimbleRefused}
+	}
 	if HasKeyword(attacker, "skulk") && blocker.PowerForComparison() > attacker.PowerForComparison() {
 		return BlockRefusal{Reason: BlockReasonSkulk, Source: attacker.InstanceID}
 	}

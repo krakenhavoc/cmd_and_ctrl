@@ -318,6 +318,11 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 				if removedRows {
 					own, ownIdx = dropRemovedActivated(c, own, ownIdx)
 				}
+				// S9-10: a copy grant's bundle (CR 707.9a) is merged
+				// into the composite key, so its "equal to its mana
+				// cost" row is one of the object's own (The
+				// Miniaturizer's Equipment token copy).
+				own = withSourceManaCosts(c, own)
 			}
 		}
 	}
@@ -340,7 +345,7 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 			continue
 		}
 		if out == nil {
-			out = make([]ActivatedAbilityShape, 0, len(own)+len(abs))
+			out = make([]ActivatedAbilityShape, 0, len(own))
 			out = append(out, own...)
 			if wantOrigins {
 				origins = ownOrigins(len(own), ownIdx)
@@ -351,14 +356,7 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 			// "Its cost is equal to its mana cost" (embalm from Cursecloth
 			// Wrappings): one bundle serves every card, so the cost is read
 			// off the card that has the row.
-			if a.Cost.ManaFromSource && a.Cost.Mana == "" {
-				a.Cost.Mana = c.ManaCost
-			}
-			// "{X}, where X is its mana value" (Graywater's Fixer's encore):
-			// the same, read off the card's mana value (CR 202.3).
-			if a.Cost.ManaValueFromSource && a.Cost.Mana == "" {
-				a.Cost.Mana = "{" + strconv.Itoa(c.ManaValue()) + "}"
-			}
+			a = withSourceManaCost(c, a)
 			out = append(out, a)
 			if wantOrigins {
 				origins = append(origins, AbilityOrigin{
@@ -396,7 +394,7 @@ func withBorrowedActivated(c *Card, rows []ActivatedAbilityShape, origins Abilit
 	if len(rows) == 0 {
 		return lent, lentOrigins
 	}
-	out := make([]ActivatedAbilityShape, 0, len(rows)+len(lent))
+	out := make([]ActivatedAbilityShape, 0, len(rows))
 	out = append(out, rows...)
 	out = append(out, lent...)
 	if !wantOrigins {
@@ -535,7 +533,7 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	// ability is a different ability, and a Forest under Chromatic
 	// Lantern has both (ADR 0093 Decision 5).
 	covered := producibleColors(declared)
-	out := make([]ManaAbilityShape, 0, len(declared)+len(intrinsic)+len(granted)+len(borrowed))
+	out := make([]ManaAbilityShape, 0, len(declared))
 	var origins AbilityOrigins
 	if wantOrigins {
 		origins = make(AbilityOrigins, 0, cap(out))
@@ -708,4 +706,58 @@ func eventTargetIsGrantActivator(t TriggeredAbility, source *Card, ev Event) boo
 		n++
 	}
 	return false
+}
+
+// manaCostReducedBy is `cost` with `n` generic mana taken off it, never
+// below {0} and never touching a coloured symbol (CR 118.7, 118.7a): the price a
+// granted row's ManaFromSourceReducedBy names (Sue, Everlasting Dinosaur's
+// "its mana cost minus {2}", S82 seam S8-09). An empty cost, a zero
+// reduction or a cost that does not parse is returned unchanged.
+func manaCostReducedBy(cost string, n int) string {
+	if n <= 0 || cost == "" {
+		return cost
+	}
+	pc, err := ParseCost(cost)
+	if err != nil {
+		return cost
+	}
+	// CR 118.7: a mana component reduced to nothing is {0}.
+	if out := reduceGeneric(pc, n).String(); out != "" {
+		return out
+	}
+	return "{0}"
+}
+
+// withSourceManaCost writes a bundle row's "equal to its mana cost" or
+// "{X}, where X is its mana value" mana from the card that has the row.
+// One bundle serves every card, so the cost is read off that card: the
+// embalm from Cursecloth Wrappings, Graywater's Fixer's encore (CR 202.3).
+func withSourceManaCost(c *Card, a ActivatedAbilityShape) ActivatedAbilityShape {
+	if a.Cost.ManaFromSource && a.Cost.Mana == "" {
+		a.Cost.Mana = manaCostReducedBy(c.ManaCost, a.Cost.ManaFromSourceReducedBy)
+	}
+	if a.Cost.ManaValueFromSource && a.Cost.Mana == "" {
+		a.Cost.Mana = "{" + strconv.Itoa(c.ManaValue()) + "}"
+	}
+	return a
+}
+
+// withSourceManaCosts is withSourceManaCost over the object's own rows. It
+// copies the list only when a row needs writing, so the catalog's slice is
+// never changed and an object with no such row allocates nothing.
+func withSourceManaCosts(c *Card, rows []ActivatedAbilityShape) []ActivatedAbilityShape {
+	var out []ActivatedAbilityShape
+	for i, a := range rows {
+		if (!a.Cost.ManaFromSource && !a.Cost.ManaValueFromSource) || a.Cost.Mana != "" {
+			continue
+		}
+		if out == nil {
+			out = append([]ActivatedAbilityShape(nil), rows...)
+		}
+		out[i] = withSourceManaCost(c, a)
+	}
+	if out == nil {
+		return rows
+	}
+	return out
 }

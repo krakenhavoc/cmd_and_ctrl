@@ -225,6 +225,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// 400.7a, inheritSpellControlLocked).
 	c.stackGranted = nil
 	c.stackColors, c.stackColored = nil, false
+	c.stackSubtypes, c.stackSubtyped = nil, false
 	// ADR 0160's 2026-10-15 amendment / CR 400.7: a changed word belongs
 	// to the object. A permanent spell's record is handed to the
 	// permanent it becomes (CR 400.7a) and rebuilt from there by the
@@ -248,6 +249,26 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// of a bestowed spell seeds it afresh (bestow.go), and a countered
 	// or bounced one is an ordinary creature card in its new zone.
 	c.Bestowed = false
+	// S8-25 / CR 400.7: a card cast as though it were another card is
+	// that card only as the cast, the spell and the permanent it becomes
+	// (cast_as.go); every other move ends it. The memory of a cast-as
+	// permission belongs to its source object.
+	if dst != nil {
+		c.castAsAfterMove(src.Kind, dst.Kind, true)
+	} else {
+		c.castAsAfterMove(src.Kind, "", false)
+	}
+	c.CastAsChosen = nil
+	c.CastAsTurn = 0
+	// S9-14 (#6479): "if it was unearthed" (Malfegor Avatar). Unearth marks
+	// the card in its graveyard just before it returns (MarkUnearthedForEffect),
+	// so the mark rides the move to the battlefield, where the enters trigger
+	// reads it, and the move from there to exile (the unearth replacement),
+	// where "whenever a creature you control is exiled, if it was unearthed"
+	// reads it. Every other move forgets it (CR 400.7).
+	if !unearthedMoveKeepsMark(src, dst) {
+		c.Unearthed = false
+	}
 	// #4455 / CR 400.7: suspend an effect gave an exiled card belonged to
 	// that object. The card in its new zone has only what it prints.
 	c.SuspendGranted = false
@@ -351,6 +372,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.ColorCDADropped = false
 		// #5675 / CR 400.7: and so does a keyword a copy exception took.
 		c.LostKeywords = nil
+		c.CopyLostAbilities = nil
 		// #742: the chosen colour belongs to the entry too, for the
 		// same reason — a bounced Coldsteel Heart chooses again.
 		c.ChosenColor = ""
@@ -384,6 +406,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.ChosenCard = ObjectRef{}
 		c.Notes = nil
 		c.PlayerNotes = nil
+		c.StoredDice = nil
 		c.Devoured = 0
 		c.DevouredTally = 0
 		c.TributePaid = false
@@ -424,6 +447,9 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.DealtDamage = false
 		c.Saddled = false
 		c.SaddledBy = nil
+		// S82 seam S11-04 / CR 400.7: a new object shows its printing as
+		// printed; the until-end-of-turn credit or symbol was the old one's.
+		c.PrintingOverride = nil
 		// ADR 0071 amendment (#2698) / CR 400.7 + CR 701.60: and so is
 		// the suspected designation — a suspected creature that is
 		// flickered or bounced comes back a new, unsuspected object.
@@ -492,6 +518,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.PhaseInLockedBy = uuid.Nil
 		c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = uuid.Nil, 0, uuid.Nil
 		c.PhaseInBarredWhileTapped = false
+		c.PhaseInOnPlaneswalk = false
 		c.PhaseInBarredThroughPlayer, c.PhaseInBarredThroughTurn = uuid.Nil, 0
 		c.PhasedOutIndirect = false
 		c.TapOnPhaseIn = false
@@ -548,6 +575,9 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// the link is dropped on every move, unconditionally, and a copy
 	// that came back to exile by some route names nothing.
 	c.PreparedBy = PermissionCardRef{}
+	// S9-12: a ransom is on the card as it sits in exile; any move ends
+	// that object, and a card that comes back to exile was not ransomed.
+	c.Ransom = ""
 	// ADR 0091, CR 400.7: the hideaway link names the card as it sat in
 	// exile. Any move ends that object, and a card that comes back to
 	// exile by some other route was not exiled by the hideaway.
@@ -598,8 +628,11 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// characteristics become the copy's NORMAL characteristics", so a
 	// countered All Aboard is still All Aboard in the graveyard for the
 	// moment before CR 704.5e removes it — never a Skycoach Conductor.
-	if c.ActiveFace != 0 && !c.PrepareCopy && dst.Kind != ZoneBattlefield && dst.Kind != ZoneStack {
-		c.SetFace(0)
+	//
+	// A sleeved-transformed card (Plant a Sapling) rests on its back face
+	// instead (restingFace, sleeved_transformed.go).
+	if rest := c.restingFace(); c.ActiveFace != rest && !c.PrepareCopy && dst.Kind != ZoneBattlefield && dst.Kind != ZoneStack {
+		c.SetFace(rest)
 	}
 	// CR 710.4 / 110.5d (ADR 0151 decision 1): a flipped permanent that
 	// leaves the battlefield "retains no memory of its status". Only a
@@ -712,4 +745,15 @@ func countersRemainOn(oracleID string) bool {
 	}
 	_, ok := countersRemainCards[oracleID]
 	return ok
+}
+
+// unearthedMoveKeepsMark reports whether a move keeps Card.Unearthed: the
+// unearth return itself (graveyard to battlefield) and the unearthed
+// permanent's exile (battlefield to exile). S9-14.
+func unearthedMoveKeepsMark(src, dst *Zone) bool {
+	if src == nil || dst == nil {
+		return false
+	}
+	return (src.Kind == ZoneGraveyard && dst.Kind == ZoneBattlefield) ||
+		(src.Kind == ZoneBattlefield && dst.Kind == ZoneExile)
 }

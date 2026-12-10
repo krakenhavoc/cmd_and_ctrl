@@ -44,6 +44,26 @@ func (ev *ReplacementEvent) EnterAsCopyOfPermanentForEffect(g *Game, id uuid.UUI
 	return true
 }
 
+// EnterAsCopyOfValuesForEffect makes the entering permanent enter as a copy
+// of a card that is not on the battlefield, by its copiable values (S82 GAP8
+// seam S8-03, #6479: The Inspector Inspector's "enter as a copy of Thraben
+// Inspector", the catalog template, CR 707.13). No object is copied, so the
+// copy event names none. It reports false and changes nothing when the event
+// is not an entry onto the battlefield.
+//
+// Caller must hold g.mu (write) — every caller is a replacement's Replace.
+func (ev *ReplacementEvent) EnterAsCopyOfValuesForEffect(g *Game, values PrintedValues) bool {
+	if ev == nil || g == nil || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield {
+		return false
+	}
+	v := values.Clone()
+	ev.EntersAsCopyOf = &v
+	ev.copySourceID = uuid.Nil
+	ev.copyUntilEndOfTurn = false
+	ev.copyUntilTurnedFaceDown = false
+	return true
+}
+
 // EnteringAsCreatureForEffect reports whether the permanent this entry is
 // moving onto the battlefield is a creature as it would exist there
 // (CR 614.12): a copy it has already been told to enter as is what it is.

@@ -121,7 +121,7 @@ func (g *Game) askUntapTypeChoiceLocked(activePlayer uuid.UUID, sources, set []u
 		for i, t := range ch.Types {
 			opts[i] = ChoiceOption{Label: titleWord(t)}
 		}
-		carry := make([]uuid.UUID, 0, len(sources)+len(set))
+		carry := make([]uuid.UUID, 0, len(sources))
 		carry = append(append(carry, sources...), set...)
 		id := g.QueueOptionPickForEffect(OptionPickPrompt{
 			Chooser:  activePlayer,

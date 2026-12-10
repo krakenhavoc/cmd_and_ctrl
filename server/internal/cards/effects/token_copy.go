@@ -286,6 +286,9 @@ func TokenCopyTemplateFromCard(src game.Card) game.Card {
 		// CR 707.9b: and so is a keyword an earlier copy exception took
 		// away (#5675).
 		LostKeywords: append([]string(nil), src.LostKeywords...),
+		// S8-23, CR 707.9b: and so is an own ability an earlier copy
+		// exception left out.
+		CopyLostAbilities: append([]game.OwnAbilityRemoval(nil), src.CopyLostAbilities...),
 	}
 	if src.OracleID == "" && src.TokenKey != "" {
 		// A copy of a TOKEN (CR 707.2) takes the token's catalog
@@ -347,7 +350,7 @@ func tokenTypeLine(printed string) string {
 // and the legend rule applies to it.
 func RetypedTypeLine(printed string, subtypes ...string) string {
 	super, types, _ := game.ParseTypeLine(printed)
-	head := make([]string, 0, len(super)+len(types))
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	line := strings.Join(head, " ")

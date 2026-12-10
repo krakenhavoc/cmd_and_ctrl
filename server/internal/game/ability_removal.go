@@ -142,7 +142,9 @@ func CatalogAbilityKey(c Card) string { return catalogAbilityKeyOf(&c) }
 func catalogAbilityKeyOf(c *Card) string {
 	own := ownAbilityKey(c)
 	if c.effective == nil {
-		return own
+		// S8-23: off the battlefield (and before a new permanent's first
+		// layer pass) the rows a copy exception left out are still gone.
+		return withRemovedRows(own, c.CopyLostAbilities)
 	}
 	// #1859: a row of the object's own definition switched off one at a
 	// time rides the key, ahead of the grants (own_ability_removal.go).
@@ -176,6 +178,12 @@ func (c Card) HasLostAllAbilities() bool { return c.lostAllAbilities() }
 // reason faceDownPermanent gives (#1498).
 func (c *Card) lostAllAbilities() bool {
 	if c.effective == nil {
+		// S9-16: off the battlefield, a static's CR 613.1f removal over
+		// the card's zone (Yixlid Jailer), stamped by the zone layer
+		// step (zone_layers.go).
+		if z := c.zoneLayered; z != nil && z.AbilitiesRemoved {
+			return true
+		}
 		// S7-04: off the battlefield, a card that perpetually lost all
 		// its abilities has none in any zone (perpetual.go) — no
 		// cycling, no flashback, no "from your graveyard".

@@ -153,7 +153,11 @@ type MatchGame struct {
 	// Cause the outcome's cause.
 	Kind   string    `json:"kind"`
 	Winner uuid.UUID `json:"winner,omitempty"`
-	Cause  string    `json:"cause,omitempty"`
+	// WinnerSeats is every winning seat of a game several players won
+	// at once (S8-16, GameOutcome.WinnerSeats); each of them counts the
+	// game as won.
+	WinnerSeats uint8  `json:"winnerSeats,omitempty"`
+	Cause       string `json:"cause,omitempty"`
 	// StartingSeat is the seat that took the first turn, and Turns the
 	// turn number the game ended on.
 	StartingSeat int `json:"startingSeat"`
@@ -163,6 +167,10 @@ type MatchGame struct {
 	// DecidedMatch says this game's winner won the match with it
 	// because an effect said so (Match.WinnerTakesMatch).
 	DecidedMatch bool `json:"decidedMatch,omitempty"`
+	// EndedOn is the UTC calendar day ("2006-01-02") the game ended on,
+	// for "games won that day" (S8-33, Ghazbán Ogress). Additive: a game
+	// recorded before it has none and is no day's.
+	EndedOn string `json:"endedOn,omitempty"`
 }
 
 // MatchDeck is one seat's pool: the cards it registered, split the way
@@ -280,6 +288,18 @@ func (m *Match) Wins(player uuid.UUID) int {
 	return n
 }
 
+// matchWinsLocked is Match.Wins for a seated player, counting too the games
+// several players won at once with this one among them (S8-16).
+func (g *Game) matchWinsLocked(p *Player) int {
+	n := g.Match.Wins(p.ID)
+	for _, mg := range g.Match.Games {
+		if mg.Kind == OutcomeWin && mg.Winner == uuid.Nil && (GameOutcome{WinnerSeats: mg.WinnerSeats}).HasWinnerSeat(p.Seat) {
+			n++
+		}
+	}
+	return n
+}
+
 // GameNumber is the number of the game in play, or of the last game
 // played while the table is between games or the match is over.
 func (m *Match) GameNumber() int {
@@ -389,17 +409,19 @@ func (g *Game) matchGameEndedLocked(o GameOutcome) {
 	m.Games = append(m.Games, MatchGame{
 		Kind:         o.Kind,
 		Winner:       o.Winner,
+		WinnerSeats:  o.WinnerSeats,
 		Cause:        o.Cause,
 		StartingSeat: g.StartingSeat,
 		Turns:        g.Turn.Round,
 		Chooser:      m.Chooser,
+		EndedOn:      Today(),
 	})
 	if m.ConcededBy != uuid.Nil {
 		m.Over = true
 		m.Winner = g.matchOpponentLocked(m.ConcededBy)
 		return
 	}
-	if m.WinnerTakesMatch && o.Kind == OutcomeWin {
+	if m.WinnerTakesMatch && o.Kind == OutcomeWin && o.Winner != uuid.Nil {
 		m.Games[len(m.Games)-1].DecidedMatch = true
 		m.Over = true
 		m.Winner = o.Winner
@@ -413,7 +435,7 @@ func (g *Game) matchGameEndedLocked(o GameOutcome) {
 	// CR 103.1: the loser of this game chooses who takes the first
 	// turn of the next; after a draw, whoever chose for this one.
 	chooser := m.Chooser
-	if o.Kind == OutcomeWin {
+	if o.Kind == OutcomeWin && o.Winner != uuid.Nil {
 		chooser = g.matchOpponentLocked(o.Winner)
 	}
 	if chooser == uuid.Nil {
@@ -439,14 +461,22 @@ func (g *Game) matchDecidedLocked() (uuid.UUID, bool) {
 		if p == nil {
 			continue
 		}
-		switch w := m.Wins(p.ID); {
-		case w >= need:
-			return p.ID, true
+		switch w := g.matchWinsLocked(p); {
+		case w >= need && bestWins >= need:
+			// S8-16: a game every player won can bring two players
+			// to the winning count at once; neither has won more.
+			tied = true
 		case w > bestWins:
 			best, bestWins, tied = p.ID, w, false
 		case w == bestWins:
 			tied = true
 		}
+	}
+	if bestWins >= need {
+		if tied {
+			return uuid.Nil, true
+		}
+		return best, true
 	}
 	if len(m.Games) < m.BestOf {
 		return uuid.Nil, false
@@ -880,6 +910,8 @@ func (g *Game) beginNextMatchGameLocked() {
 
 	// ADR 0232: each seat keeps its vanguard in the match's next game.
 	vanguards := g.vanguardsBySeatLocked()
+	// S7-21: and its rank.
+	ranks := g.ranksBySeatLocked()
 	g.RestoreFrom(ng)
 	g.resetTransientsForNewGameLocked()
 	if g.Settings.Planechase {
@@ -888,6 +920,9 @@ func (g *Game) beginNextMatchGameLocked() {
 		}
 	}
 	if err := g.setUpVanguardsLocked(vanguards); err != nil {
+		g.EmitEvent(Event{Kind: EventEffectError, Actor: b.Chooser, ErrorMsg: err.Error()})
+	}
+	if err := g.setUpRanksLocked(ranks); err != nil {
 		g.EmitEvent(Event{Kind: EventEffectError, Actor: b.Chooser, ErrorMsg: err.Error()})
 	}
 	g.beginPregameLocked()
@@ -902,6 +937,12 @@ func (g *Game) beginNextMatchGameLocked() {
 		Amount: next.GameNumber(),
 		Label:  choice,
 	})
+	// S7-21: "You choose the starting player" (Captain) makes the rank's
+	// owner the chooser in every game of the match, in place of the loser
+	// of the previous one (CR 103.1).
+	if g.openRankChooserLocked(false) {
+		return
+	}
 	g.dealAndBeginLocked(start)
 }
 

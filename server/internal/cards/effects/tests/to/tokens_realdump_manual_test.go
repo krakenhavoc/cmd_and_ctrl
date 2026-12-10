@@ -54,6 +54,14 @@ import (
 // regression, and a template on this list that starts matching is a
 // stale exemption to delete.
 var knownUnmatchedTokens = map[string]string{
+	// Master of the Wild Hunt Avatar (MTGO Vanguard) creates "a green creature
+	// token that's a 2/2 Wolf, a 2/3 Antelope with forestwalk, a 3/2 Cat with
+	// shroud, or a 4/4 Rhino with trample, chosen at random". The Wolf and the
+	// Rhino are printed tokens; no Antelope or Cat token card with these
+	// characteristics was ever printed. The templates follow the oracle text.
+	"2/3 green Antelope with forestwalk": "no Antelope token card was printed for Master of the Wild Hunt Avatar",
+	"3/2 green Cat with shroud":          "no 3/2 Cat token card was printed for Master of the Wild Hunt Avatar",
+
 	// Court of Embereth (Wilds of Eldraine Commander) creates "a 3/1 red
 	// Knight creature token". The only Knight token cards in the dump are 2/2
 	// white and 3/3 white ones; no 3/1 red Knight was printed. The template
@@ -434,6 +442,22 @@ var knownUnmatchedTokens = map[string]string{
 	// Expansion-Symbol creature token". No token card was printed for it; the
 	// template follows the oracle text.
 	"1/1 colorless Expansion-Symbol": "no Expansion-Symbol token card was printed for Symbol Status",
+	// Evil Comes to Fruition (Archenemy: Nicol Bolas, S82 gap7 f219, #6479)
+	// creates "seven 3/3 green Elemental creature tokens". No such token card was
+	// printed; the template follows the oracle text.
+	"3/3 green Elemental": "no 3/3 green Elemental token card was printed for Evil Comes to Fruition",
+	// The Iron Guardian Stirs (Archenemy, S82 gap7 f221, #6479) creates "a 4/6
+	// colorless Golem artifact creature token". No 4/6 Golem token card was
+	// printed (the Golem tokens are 4/4); the template follows the oracle text.
+	"4/6 colorless Golem artifact creature": "no 4/6 Golem token card was printed for The Iron Guardian Stirs",
+	// The Cobra King (Unknown Event) creates "a 1/1 blue Serpent creature
+	// token named Cobra Coil": no token card was printed for it, and the
+	// card's own text gives every characteristic (owner answer Q18 a).
+	"1/1 blue Serpent named Cobra Coil": "The Cobra King: a token its own text defines (Q18 a)",
+	// The Big Idea (Unstable, S82 S9-03, #6479) creates "1/1 red Brainiac
+	// creature tokens". Its only token card (Unstable tokens) is silver-bordered, which
+	// the ADR 0078 pool leaves out; the template matches that card.
+	"1/1 red Brainiac": "The Big Idea: the Brainiac token card is silver-bordered (Unstable tokens)",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
@@ -478,6 +502,12 @@ func TestRealDumpEveryTokenTemplateMatchesAPrintedToken(t *testing.T) {
 	}
 
 	for key, why := range unmatched {
+		// S8-36 (Q18 (a)): a token its defining card's own text describes
+		// has no printed token card by design; the coverage audit holds it
+		// to that card's text instead (TestSelfDefinedTokensAreDefinedByTheirCard).
+		if _, selfDefined := effects.SelfDefinedTokens[key]; selfDefined {
+			continue
+		}
 		if _, ok := knownUnmatchedTokens[key]; !ok {
 			t.Errorf("%s matches no printed token card (%s).\n"+
 				"\tEither the template's characteristics are wrong — check the oracle text of the card "+

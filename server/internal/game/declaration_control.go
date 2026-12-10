@@ -199,7 +199,7 @@ func (g *Game) BeginDeclarationControlForEffect(dc DeclarationControl) bool {
 	}
 	dc.TurnSeq = g.Turn.Seq
 	// A fresh slice: an undo entry may share the old backing array.
-	next := make([]DeclarationControl, len(g.DeclarationControls), len(g.DeclarationControls)+1)
+	next := make([]DeclarationControl, len(g.DeclarationControls))
 	copy(next, g.DeclarationControls)
 	g.DeclarationControls = append(next, dc)
 	return true

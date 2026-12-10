@@ -55,7 +55,7 @@ func init() {
 func greatestOwnedCommanderManaValue(g *game.Game, player uuid.UUID) int {
 	best := 0
 	consider := func(c game.Card) {
-		if c.IsCommander && c.Owner == player && c.ManaValue() > best {
+		if c.IsCommander && c.CommanderPlayer() == player && c.ManaValue() > best {
 			best = c.ManaValue()
 		}
 	}

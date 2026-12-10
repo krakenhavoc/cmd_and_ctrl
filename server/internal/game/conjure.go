@@ -109,11 +109,21 @@ type ConjureSpec struct {
 	// Power Nine" is nine).
 	Names []string
 	// Zone is ZoneHand, ZoneLibrary, ZoneGraveyard or ZoneBattlefield, or
-	// ZoneExile for a duplicate (ConjureDuplicateForEffect).
+	// ZoneExile for a duplicate (ConjureDuplicateForEffect) or a named card.
 	Zone ZoneKind
 	// Tapped, for a battlefield conjure, enters each card tapped ("conjure
 	// a card named Mishra's Foundry onto the battlefield tapped").
 	Tapped bool
+	// Counters, for a battlefield conjure, are the counters each card enters
+	// with ("conjure a card … onto the battlefield tapped with eight charge
+	// counters on it", CR 122.6): placed as it enters, not after.
+	Counters map[string]int
+	// FaceDown, for an exile conjure, puts each card into exile face down
+	// with no viewer (FaceDownExiled): "conjure a random card from …'s
+	// spellbook into exile face down with three egg counters on it"
+	// (Darigaaz, Shivan Champion). The log names no card, and Counters are
+	// placed on it as it lands. Additive (S82 GAP9 batch h001, #6479).
+	FaceDown bool
 	// FromTop, for a library conjure, puts each card that many cards down
 	// from the top ("conjure a card named X into your library seventh from
 	// the top": 7). Zero or one is the top.
@@ -179,6 +189,13 @@ func (g *Game) ConjureForEffect(spec ConjureSpec) ([]uuid.UUID, error) {
 	}
 	switch spec.Zone {
 	case ZoneHand, ZoneLibrary, ZoneGraveyard:
+		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
+	case ZoneExile:
+		// A named card conjured into exile (Dazzling Flameweaver, Kayla's
+		// Kindling): the shared exile zone, as for a duplicate.
+		if spec.TokenCard {
+			return nil, ErrInvalidParam
+		}
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		if spec.TokenCard {
@@ -260,7 +277,18 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		if spec.Zone == ZoneHand {
 			c.AddKnower(p.ID)
 		}
-		if spec.Zone == ZoneExile {
+		if spec.Zone == ZoneExile && spec.FaceDown {
+			c.FaceDown = true
+			c.FaceDownKind = FaceDownExiled
+			for k, n := range spec.Counters {
+				if n > 0 {
+					if c.Counters == nil {
+						c.Counters = map[string]int{}
+					}
+					c.Counters[k] += n
+				}
+			}
+		} else if spec.Zone == ZoneExile {
 			for _, seat := range g.Seats {
 				if seat != nil {
 					c.AddKnower(seat.ID)
@@ -280,6 +308,8 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		}
 		if spec.TokenCard {
 			g.emitTokenCardCreatedLocked(spec, t.Name)
+		} else if spec.FaceDown && spec.Zone == ZoneExile {
+			g.emitConjuredLocked(spec, "")
 		} else {
 			g.emitConjuredLocked(spec, t.Name)
 		}
@@ -360,7 +390,7 @@ func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templat
 		}
 		g.enteringTokens = append(g.enteringTokens, c)
 		step := tokenEntryStep{ID: c.InstanceID}
-		if opts := (TokenEntryOptions{Tapped: spec.Tapped}); spec.Tapped || (i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{})) {
+		if opts := (TokenEntryOptions{Tapped: spec.Tapped, Counters: spec.Counters}); spec.Tapped || len(spec.Counters) > 0 || (i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{})) {
 			if i < len(spec.AttachTo) {
 				opts.AttachedTo = spec.AttachTo[i]
 			}

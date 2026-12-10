@@ -56,9 +56,12 @@ var canonicalKeywords = map[string]bool{
 	"reach":         true,
 	"first strike":  true,
 	"double strike": true,
-	"deathtouch":    true,
-	"lifelink":      true,
-	"trample":       true,
+	// S8-17 (last_strike.go): the Un combat damage keywords.
+	KeywordLastStrike:   true,
+	KeywordTripleStrike: true,
+	"deathtouch":        true,
+	"lifelink":          true,
+	"trample":           true,
 	// Trample over planeswalkers (CR 702.19c, #5501) is trample with one
 	// exception: attacking a planeswalker, the excess past its loyalty may
 	// go to its controller. Its consumer is the combat damage pass
@@ -108,6 +111,7 @@ var canonicalKeywords = map[string]bool{
 	"forestwalk":         true,
 	"desertwalk":         true,
 	"nonbasic landwalk":  true,
+	"basic landwalk":     true,
 	"artifact landwalk":  true,
 	"snow landwalk":      true,
 	"legendary landwalk": true,
@@ -121,6 +125,12 @@ var canonicalKeywords = map[string]bool{
 	"shadow":             true,
 	"horsemanship":       true,
 	"skulk":              true,
+	// ratmanship joins with Mister Cheddar, Cheese Sliver (S82 S9-20), in
+	// the change that teaches BlockPairRefusalLocked its reminder text.
+	KeywordRatmanship: true,
+	// nimble joins with Brigid, Who's Seen Some Stuff (S82 S11-12), in
+	// the change that teaches BlockPairRefusalLocked its reminder text.
+	KeywordNimble: true,
 	// cycling (CR 702.29) joins with #660, in the same change that
 	// teaches the engine to honour it: a cycling ability is a real
 	// CR 602 activation from hand now (effects.Cycling,
@@ -412,6 +422,12 @@ var canonicalKeywords = map[string]bool{
 	// printed, imported or granted flanking triggers and a creature
 	// that loses it does not. CUMULATIVE (CR 702.25b).
 	KeywordFlanking: true,
+	// ingest (CR 702.115) joins with S82 seam S10-14 (#6479), in the same
+	// change that teaches the engine to honour it: a TRIGGERED keyword
+	// built like flanking (keywordTriggersFor, ingest.go), so a printed,
+	// imported or granted ingest (Oddric, Lunar Marquis) triggers and a
+	// creature that loses it does not. CUMULATIVE (CR 702.115b).
+	KeywordIngest: true,
 	// alpha strike (Unfinity's Aardwolf's Advantage, S82 gap7 f158, #6479)
 	// is first strike for one combat pairing: a creature with it has first
 	// strike as long as it is blocking, or being blocked by, a creature
@@ -424,6 +440,16 @@ var canonicalKeywords = map[string]bool{
 	// does not define, a TRIGGERED keyword built like melee
 	// (keywordTriggersFor, double_team.go). CUMULATIVE (CR 113.2c).
 	KeywordDoubleTeam: true,
+	// prismatic (S82 GAP8 seam S8-34, #6479) joins in the same change that
+	// teaches the engine to honour it: an Alchemy keyword the CR does not
+	// define, "Mana of any type can be spent to cast prismatic spells"
+	// (prismatic.go). Its consumer is the one cast pricer.
+	KeywordPrismatic: true,
+	// proliferatelink (Phyrexian Seedling, a Mystery Booster 2 playtest
+	// card; S82 GAP6) joins in the change that teaches the damage tail to
+	// honour it (proliferatelink.go): damage dealt by the source also
+	// makes its controller proliferate that many times.
+	KeywordProliferatelink: true,
 	// banding (CR 702.22) joins with #5723 (ADR 0224), in the same change
 	// that teaches the engine to honour it (banding.go): the attack
 	// declaration's bands (CR 702.22c-e), a blocker of one member
@@ -490,6 +516,12 @@ var canonicalKeywords = map[string]bool{
 	// (aggressive.go): the additional combat phase after the first, in
 	// which only creatures with aggressive may attack.
 	KeywordAggressive: true,
+
+	// deworded (Mystery Booster 2's Muraganda Eldrazi, S82 GAP8b, #6479)
+	// joins with its consumer, Card.HasNoAbilities (deworded.go): a
+	// creature with it counts as having no abilities while every ability
+	// it has still works.
+	KeywordDeworded: true,
 }
 
 // KeywordChangeling is the canonical token for changeling (CR
@@ -897,6 +929,15 @@ func forEachAbilityToken(c *Card, fn func(token string) bool) {
 	for _, a := range keywordCounterTokens(c) {
 		if !fn(a) {
 			return
+		}
+	}
+	// S10-01: the card's own conditional keywords in every zone
+	// (all_zones_self.go); on the battlefield they are in `effective`.
+	if s := allZonesSelfOff(c); s != nil {
+		for _, a := range s.Keywords {
+			if !fn(a) {
+				return
+			}
 		}
 	}
 	if CatalogPrintedKeywords == nil {

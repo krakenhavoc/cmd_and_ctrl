@@ -69,7 +69,7 @@ func (g *Game) TakeExtraTurnsForEffect(player, source uuid.UUID, n int) []int {
 		return nil
 	}
 	p := g.playerByIDLocked(player)
-	if p == nil || p.Eliminated {
+	if p == nil || p.Eliminated || g.extraTurnBarredLocked(player) {
 		return nil
 	}
 	refs := make([]int, n)
@@ -86,7 +86,7 @@ func (g *Game) TakeExtraTurnsForEffect(player, source uuid.UUID, n int) []int {
 	// hands the live game the backing array an undo snapshot holds,
 	// and writing into its spare capacity would rewrite that snapshot
 	// (the trap sweepScopedStaticsLocked documents).
-	queue := make([]ExtraTurn, len(g.ExtraTurns), len(g.ExtraTurns)+n)
+	queue := make([]ExtraTurn, len(g.ExtraTurns))
 	copy(queue, g.ExtraTurns)
 	for i := n - 1; i >= 0; i-- {
 		queue = append(queue, ExtraTurn{Ref: refs[i], Seat: p.Seat, Source: source})
@@ -132,7 +132,7 @@ func (g *Game) queueAnchoredExtraTurnLocked(seat int, source uuid.UUID, ref, flo
 	for at > 0 && g.ExtraTurns[at-1].Ref > floor {
 		at--
 	}
-	queue := make([]ExtraTurn, 0, len(g.ExtraTurns)+1)
+	queue := make([]ExtraTurn, 0, len(g.ExtraTurns))
 	queue = append(queue, g.ExtraTurns[:at]...)
 	queue = append(queue, ExtraTurn{Ref: ref, Seat: seat, Source: source})
 	queue = append(queue, g.ExtraTurns[at:]...)

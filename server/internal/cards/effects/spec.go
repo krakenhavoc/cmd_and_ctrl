@@ -84,6 +84,18 @@ type Spec struct {
 	// stack, Item is nil). Nil for nearly every card.
 	AsEntersOthers func(card *game.Card, ctx *Context) error
 
+	// AsAnotherEnters is an "As a <kind> enters" clause of this permanent
+	// that applies to ANOTHER permanent's entry (Naming Screen's "As a
+	// creature token you control enters, name it using up to four
+	// letters", S11-14): `source` is this permanent, `entering` the one
+	// entering, which is already on the battlefield. The clause decides
+	// whether the entering permanent is of its kind. Run for every entry
+	// while this permanent is on the battlefield (CR 614.12: it already
+	// exists), as AsEnters runs, so a choice it asks is queued. Same
+	// contract as AsEnters otherwise (Item is nil). Nil for nearly every
+	// card.
+	AsAnotherEnters func(source, entering *game.Card, ctx *Context) error
+
 	// AsTransformsInto is the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), declared on the Spec of the face being turned TO — a back
@@ -116,6 +128,15 @@ type Spec struct {
 	// (game/off_battlefield_self.go); on the battlefield the card is
 	// its printed self. Nil for every other card.
 	OffBattlefield *game.OffBattlefieldSelf
+
+	// AllZonesSelf is the card's own conditional characteristics in every
+	// zone, "as long as this card's intensity is 3 or more, it has base
+	// power and toughness 4/4, has flying and vigilance, and is named
+	// Radiant Swan" (Awestruck Cygnet, S10-01): Register builds the
+	// battlefield half as the card's statics on itself and files the
+	// record for the other zones (game/all_zones_self.go). Nil for every
+	// other card.
+	AllZonesSelf *game.AllZonesSelf
 
 	// StartingLoyalty is the loyalty counter count a planeswalker
 	// enters the battlefield with. 0 means "not a planeswalker" or
@@ -311,6 +332,12 @@ type Spec struct {
 	// (game/devoid.go). Not a keyword, so it shows no badge.
 	PrintedColorless bool
 
+	// TeachCost is "Teach {cost}" (game.CardDef.TeachCost, game/teach.go):
+	// the spell is exiled taught to a creature its controller controls as
+	// it resolves, and that creature can copy it and cast the copy for this
+	// cost.
+	TeachCost string
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers
@@ -339,6 +366,13 @@ type Spec struct {
 	// AugmentWhen. Nil and empty on every other card.
 	AugmentTrigger func(host game.TriggeredAbility, label string) game.TriggeredAbility
 	AugmentText    string
+
+	// AugmentActivated is an augment card whose incomplete ability is an
+	// activated one, a cost and a colon (S8-24, game/augment.go): declare
+	// its Cost (and SorcerySpeed when printed) here and the printed
+	// "{cost}:" in AugmentText; leave Effect, Targets and Label empty —
+	// the host's row supplies them. Nil on every other card.
+	AugmentActivated *ActivatedAbility
 
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities: a
 	// trigger that fires when a permanent is TAPPED FOR MANA, adds
@@ -816,6 +850,16 @@ type Spec struct {
 	// qualifying permanents only. Zero for every other card.
 	SpendOnlySources game.ManaSourceKinds
 
+	// VariableTargetCounts is a spell whose cost variables after X ({Y},
+	// {Z}) are the target counts of its first target clauses, in order:
+	// The Ultimate Nightmare of Wizards of the Coast® Customer Service's
+	// "X damage to each of Y target creatures and Z target players or
+	// planeswalkers" (S82 seam S11-08; game/cost_variables.go).
+	// The clauses are "any number" ones (WithCount(0, 0)); each declared
+	// target is paid as one generic mana and counts toward the spell's mana
+	// value on the stack.
+	VariableTargetCounts bool
+
 	// SpellsYouCastHaveDelve is a permanent's "Spells you cast have
 	// delve" (Teval, Arbiter of Virtue; ADR 0100 sub-PR 2). A static
 	// ability of the permanent (CR 604.1), read off the battlefield as a
@@ -836,6 +880,26 @@ type Spec struct {
 	//	FirstSpellHasAssist: true, // Yume, Chronicler of Valor
 	FirstSpellHasAssist bool
 
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09):
+	// a static ability of the permanent (CR 604.1), read off the
+	// battlefield as a spell its controller cast with jump-start leaves the
+	// stack, so the spell goes where it otherwise would (a permanent spell
+	// resolves onto the battlefield) instead of into exile (CR 702.133a):
+	//
+	//	JumpStartSpellsArentExiled: true, // Jiffy, Vehicle Repairer
+	JumpStartSpellsArentExiled bool
+
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09):
+	// an ability that functions from the library (CR 113.6b), read off the
+	// top card of each library, so its owner sees it and may cast it at its
+	// own timing and price while it is there and not once another card is:
+	//
+	//	CastableFromLibraryTop: true, // Chittering Illuminator
+	CastableFromLibraryTop bool
+
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
 	// Bloom): cascade's land step for this permanent's controller.
@@ -850,6 +914,11 @@ type Spec struct {
 	// under a spell already on the stack. Not stamped at cast. Build one
 	// with InstantAndSorcerySpellsYouControlHaveSplitSecond.
 	SplitSecondGrants []game.SplitSecondGrant
+	// ActivatesOpponentsArtifacts declares a permanent's "You may activate
+	// abilities of artifacts your opponents control as though you control
+	// them" (The Fearsome Flock's LEVEL 4+, S11-13). Read live off the
+	// battlefield; see game/opponents_artifact_activation.go.
+	ActivatesOpponentsArtifacts []game.OpponentsArtifactActivation
 
 	// SplitSecondIfKicked is the spell's own "If this spell was kicked, it has
 	// split second" (CR 702.61, CR 702.33; Molten Disaster): the spell has
@@ -858,6 +927,19 @@ type Spec struct {
 	// optional costs the caster chose, so the opponents' responses are refused
 	// from the first instant (no cast trigger, which they could answer).
 	SplitSecondIfKicked bool
+
+	// PlayersCantCommitCrimes is "Players can't commit crimes" (CR 700.13;
+	// Jace's Thuuuuunder Junction): a static of a face-up plane (or any
+	// command-zone source) that bars a target choice that would be a crime
+	// as a spell is cast, an ability is activated or a triggered ability is
+	// put on the stack. Never judged again at resolution.
+	PlayersCantCommitCrimes bool
+	// CantAttackWithOddNumber is a face-up conspiracy's "You can't attack
+	// with an odd number of creatures" (Rule with an Even Hand): the
+	// owner's declaration of attackers must be an even number (zero is
+	// even), judged as the declaration is finished (CR 508.1c) and in the
+	// CR 508.1d requirement reach.
+	CantAttackWithOddNumber bool
 
 	// GrantedOptionalCosts are a permanent's "<spells> you cast have
 	// <optional cost>" (#3245): Silverquill, the Disputant's casualty 1.
@@ -922,6 +1004,12 @@ type Spec struct {
 	// here panics at Register: no printed card sets a floor on its own
 	// cost. Nil for nearly every card.
 	SelfCostModifiers []game.CostModifier
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (game.CardDef.SetInMotionChoosesOpponent,
+	// S8-31): the archenemy is asked as the scheme turns face up, and the
+	// answer is the scheme's Card.ChosenPlayer.
+	SetInMotionChoosesOpponent bool
 
 	// ExhaustPermissions is "you may activate exhaust abilities as
 	// though they haven't been activated" (#1184, CR 609.4) — Elvish
@@ -1008,6 +1096,15 @@ type Spec struct {
 	// ability, the equip twin's way, replacing the ability's mana and leaving
 	// the rest of its cost (the discard). Nil for nearly every card.
 	CyclingCostAlternatives []game.EquipCostAlternative
+
+	// UnearthCostAlternatives is "you may pay {0} rather than pay the
+	// unearth cost of the first unearth ability you activate each turn"
+	// (Highway Reaver's max speed ability; S82 GAP11 seam S11-03): a CR
+	// 118.9 alternative cost this permanent offers its controller for
+	// unearth abilities, read from the battlefield. The engine derives a
+	// twin row for each unearth ability, the equip twin's way, replacing
+	// the whole unearth cost. Nil for nearly every card.
+	UnearthCostAlternatives []game.EquipCostAlternative
 
 	// TargetTaxes is a cost a permanent adds to spells that TARGET
 	// something: "Spells your opponents cast that target this creature
@@ -1190,12 +1287,35 @@ type Spec struct {
 	// it with no CastableZones entry; Register refuses the pair. Additive.
 	CastsOnlyFromGraveyard bool
 
+	// LandPlayPaysManaCost is "You have to pay [its mana cost] to play this
+	// land as your land drop" (Glade of the Pump Spells, S82 GAP6): playing
+	// the land (CR 305.1) costs its printed mana cost, paid as a spell's
+	// cost is (auto-tap, the strict and permissive modes). A land put onto
+	// the battlefield any other way costs nothing. Additive.
+	LandPlayPaysManaCost bool
+
+	// LandCommander is "<this land> can be your commander" printed on a
+	// land (The Magical City, New; S82 GAP9, owner answer Q24 a). The deck
+	// checker reads the clause from the Oracle text; in the game, the land
+	// as a commander may be played from the command zone as the turn's land
+	// play, paying its commander tax in generic mana (CR 903.8's {2} per
+	// previous cast or play from there), and it returns to the command zone
+	// as any commander does. Additive.
+	LandCommander bool
+
 	// CastWhileSearchingLibrary is "While you're searching your library, you
 	// may cast this card from your library." (Panglacial Wurm, CR 701.23a,
 	// 608.2g, #6216): while its owner has an open search of their own library
 	// inside a resolution the card may be cast from the library, ignoring its
 	// type's timing (game/search_cast.go). Additive.
 	CastWhileSearchingLibrary bool
+
+	// SearchAdmitsSelf is "As you search your library for one or more
+	// cards, you may choose <this card> as one of those cards." (Omnipresent
+	// Impostor, S11-14): every search of its owner's own library offers the
+	// card whatever quality the search states (game/all_card_names.go).
+	// Additive.
+	SearchAdmitsSelf bool
 
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis): the cast is refused, in every mode, while
@@ -1207,6 +1327,12 @@ type Spec struct {
 	// Eternal Dawn): while this permanent is on the battlefield the game
 	// does not become night.
 	CantBecomeNight bool
+
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk): the Saga gets no lore counter as it enters, and its
+	// controller puts its lore counter on it at the beginning of their end
+	// step rather than their precombat main phase. Additive.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
@@ -1233,6 +1359,12 @@ type Spec struct {
 	// Register refuses at boot a grant whose kind or zone the engine
 	// cannot carry out (game.SpecialActionGrantBuilt).
 	SpecialActionGrants []game.SpecialActionGrant
+
+	// ChooseOneOrMoreModes is Far Out's rule (S10-10, game/far_out.go):
+	// while this permanent is on the battlefield, its controller may
+	// choose one or more different modes for the spells and abilities they
+	// control, rather than the indicated number.
+	ChooseOneOrMoreModes bool
 
 	// Madness is the card's madness cost (CR 702.35), as printed:
 	//
@@ -1285,6 +1417,32 @@ type Spec struct {
 	// that many times" (Liesa, Shroud of Dusk, #6151): the commander tax
 	// (CR 903.8) is charged as 2 life per previous cast instead of {2}.
 	CommanderTaxInLife bool
+
+	// OpponentCommanderDamageMultiplier is "If an opponent would be dealt
+	// commander damage, they receive triple that amount of commander
+	// damage instead" (Triple Threat, S8-15): 3. A static of the
+	// permanent, read while it is on the battlefield with its abilities.
+	OpponentCommanderDamageMultiplier int
+
+	// OldCompanion is "Old Companion — ... (You may cast this from outside
+	// the game if this is companion without paying {3} first.)" (The
+	// Companion of the Wilds, S10-03): while the card waits outside the
+	// game as its owner's companion, they may cast it from there. The
+	// deck condition is the companion's own (internal/deck).
+	OldCompanion bool
+
+	// SecretCommanders is Command From the Shadows' "Players play with
+	// each of their commanders face down and secret until they cast them
+	// for the first time." (S10-03): on a conspiracy that starts the game
+	// face up, every commander is known to its owner alone until it is
+	// cast (game/secret_commanders.go), and the lobby names none.
+	SecretCommanders bool
+
+	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
+	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
+	// chosen player (AsEnters ChoosePlayerAsEnters). A static of the
+	// permanent, read while it is on the battlefield with its abilities.
+	ChosenPlayerCommanderLimit int
 
 	// Activated is the list of CR 602 activated abilities the card
 	// offers from the battlefield — the fourth ability type, added
@@ -1511,6 +1669,13 @@ type Spec struct {
 	// #4184.
 	YourPlaneswalkersLoyaltyTwiceEachTurn bool
 
+	// YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn declares "As long
+	// as <this> entered this turn, you may activate the loyalty abilities
+	// of planeswalkers you control twice this turn rather than only once"
+	// (Quintorius, Fate Splitter): YourPlaneswalkersLoyaltyTwiceEachTurn
+	// gated on the source's entry this turn (S8-32).
+	YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn bool
+
 	// YouAssignAttackersDamage declares the printed static "Rather than
 	// the attacking player, you assign the combat damage of each creature
 	// attacking you. You can divide that creature's combat damage as you
@@ -1527,6 +1692,15 @@ type Spec struct {
 	// in the combat damage step, for all of its damage to one such creature
 	// or to what it attacks. Judged through CatalogAbilityKey. #6192.
 	UnblockedAssignsToACreature bool
+
+	// DividesAmongDefender declares the printed "You may assign this
+	// creature's combat damage divided as you choose among defending
+	// player and/or any number of creatures they control." (Butcher
+	// Orgg): its controller is asked, in the combat damage step, for any
+	// division among the defending player and that player's creatures,
+	// or for the damage it would assign anyway. Judged through
+	// CatalogAbilityKey. S82 seam S10-19.
+	DividesAmongDefender bool
 
 	// ActivateAsThoughHaste declares the printed static "You may
 	// activate abilities of creatures you control as though those
@@ -1550,6 +1724,13 @@ type Spec struct {
 	// on top of the copies on every layer recompute (game/full_text.go).
 	FullTextOfTopGraveyardCreature *game.FullTextStatic
 
+	// EnchantedIsCopyOf declares an Aura's printed static "Enchanted
+	// permanent is a <card>. (It's no longer anything else.)" (Ensoul
+	// Ring, S9-10): the enchanted permanent is a copy of that catalog
+	// card in layer 1 for as long as the Aura is attached to it
+	// (game/static_aura_copy.go).
+	EnchantedIsCopyOf *game.EnchantedCopy
+
 	// ExtraVote declares the printed static "While voting, you get an
 	// additional vote" (game.ExtraVoteYouGet, Brago's Representative)
 	// or "While voting, you may vote an additional time"
@@ -1566,6 +1747,26 @@ type Spec struct {
 	// CatalogAbilityKey, so a permanent that lost its abilities adds
 	// none.
 	OpponentsFaceVillainousChoicesAgain bool
+
+	// ChoosesGuessOutcome declares the printed static "If you would
+	// guess a card, instead just choose the outcome you want" (The Fact
+	// Checker, S82 S11-15, owner answer Q32 (a)). Every guess prompt the
+	// catalog asks reads it through ChoosesGuessOutcome: its controller
+	// answers knowing what the guess is about, so the answer they give
+	// is the outcome they want. Judged through CatalogAbilityKey, so a
+	// permanent that lost its abilities changes nothing.
+	ChoosesGuessOutcome bool
+
+	// CastsTogetherWith is the oracle ID of the card this one is cast
+	// together with as one spell, and CastsTogetherTypeLine the type
+	// line the two print together: B.F.M. (Big Furry Monster), one
+	// creature printed across two cards (S82 S11-15, owner answer Q30
+	// (a), game/two_card_spell.go). The half with the mana cost is cast,
+	// the other is combined into the spell from the hand, and a half
+	// never enters the battlefield alone. Pair it with
+	// CastsTogetherCondition as the cast condition.
+	CastsTogetherWith     string
+	CastsTogetherTypeLine string
 
 	// ControlsOpponentsSearches declares Opposition Agent's two printed
 	// statics (CR 723.2, #3998, ADR 0166's 2026-10-16 amendment): "You
@@ -1624,6 +1825,13 @@ type Spec struct {
 	// Judged through CatalogAbilityKey as each draw is made.
 	DrawsFromBottom bool
 
+	// DrawsFromAnywhere declares Heart of a Duelist's "You may draw cards
+	// from anywhere in your library": each draw its controller performs
+	// asks which card, counted from the top, without looking
+	// (game/draw_from_anywhere.go). Judged through CatalogAbilityKey as
+	// each draw is made.
+	DrawsFromAnywhere bool
+
 	// DamageCantBePrevented declares this permanent's printed "damage
 	// can't be prevented" statics (CR 615.12, ADR 0107 §5):
 	//
@@ -1649,6 +1857,12 @@ type Spec struct {
 	// game" forms are stored instead (PlayersCantGainLifeThisTurn,
 	// PlayerCantGainLifeForRestOfGame).
 	CantGainLife []game.CantGainLifeStatic
+
+	// PlayersCantBecomeMonarch is a printed "Players can't become the
+	// monarch" static (Fioran Reformist's democracy, S82 seam S8-13):
+	// while this permanent is on the battlefield nobody becomes the
+	// monarch. Read through game.CatalogPlayersCantBecomeMonarch.
+	PlayersCantBecomeMonarch bool
 
 	// DrawLimits declares this permanent's printed draw restrictions
 	// (CR 121.2b, #3927):
@@ -1698,6 +1912,13 @@ type Spec struct {
 	// though it were mana of any color to cast that spell" (Breeches,
 	// impulse exile) is CastPermission.AnyColor, not this.
 	AnyColorSpend []game.AnyColorSpendStatic
+
+	// CastAs declares this card's "you may cast <cards> as though they
+	// were <another card>" (S82 GAP8 seam S8-25, game/cast_as.go): Form of
+	// the Mulldrifter, Richard Garfield, Ph.D., Fourth Stage of Magic
+	// Design, Dakkon Blackblade Avatar. Pure data; read from the
+	// battlefield and the command zone through game.CatalogCastAs.
+	CastAs []game.CastAsPermission
 
 	// LifeForMana declares this permanent's printed "for each {B} in a
 	// cost, you may pay 2 life rather than pay that mana" static
@@ -1806,6 +2027,18 @@ type Spec struct {
 	// controller flips (called or uncalled), so the rule ends with the
 	// permanent or its abilities. See game/coin_flip_rules.go.
 	CoinFlipRules []game.CoinFlipRule
+
+	// DiceModifiers declares a printed "you may ... to reroll / increase /
+	// decrease a die" (CR 706.2a, 706.2b): Monitor Monitor's "Once each
+	// turn, you may pay {1} to reroll one or more dice you rolled."
+	//
+	//	DiceModifiers: []game.DiceModifier{{Label: "Monitor Monitor", Reroll: true, Several: true, OncePerTurn: true, Mana: "{1}"}},
+	//
+	// DERIVED, not stored: every roll through the dice door asks the
+	// battlefield, through game.CatalogDiceModifiers keyed by
+	// CatalogAbilityKey, in the window between the roll and its result.
+	// See game/dice_modifiers.go.
+	DiceModifiers []game.DiceModifier
 
 	// WantsDistinctColors declares a spell that READS the colours of
 	// the mana that paid for it: converge (CR 207.2c — Painful
@@ -2082,6 +2315,28 @@ type Spec struct {
 	// (game/mulligan_exile_hand.go, #6126).
 	MulliganExileHand bool
 
+	// MulliganRevealLookTop declares No-Regrets Egret's "Any time you
+	// could mulligan and this card is in your hand, you may reveal it.
+	// If you do, look at the top N cards of your library." N; the engine
+	// offers the deciding seat a further answer in the mulligan window
+	// (game/mulligan_look_top.go, S9-13).
+	MulliganRevealLookTop int
+
+	// ReverseMiracleCost declares Sunimret's "Reverse miracle <cost>": the
+	// search prompt offers the card while it began the search at the
+	// bottom of its owner's library, cast for this cost only
+	// (game/reverse_miracle.go, S9-13). The card also lists the matching
+	// game.AlternativeCost (Key game.AltCostKeyReverseMiracle, SpellCondition
+	// game.ReverseMiracleCastOpen).
+	ReverseMiracleCost string
+
+	// ScrycastCost declares Biting Remark's "Scrycast <cost>": the scry
+	// prompt offers the card while its owner sees it scrying, cast for
+	// this cost only (game/scry_cast.go, S9-13). The card also lists the
+	// matching game.AlternativeCost (Key game.AltCostKeyScrycast,
+	// SpellCondition game.ScrycastOpen).
+	ScrycastCost string
+
 	// LibraryTopVisible declares the printed clause that makes this
 	// permanent's controller's top library card visible (CR 401.5) —
 	// game.LibraryTopOwner for "you may look at the top card of your
@@ -2126,6 +2381,10 @@ type Spec struct {
 	// its "as this enters, choose an opponent" stored.
 	RevealsChosenPlayersDraws bool
 
+	// RevealsEveryPlayersDraws declares "Players reveal each card they
+	// draw" (Sea of Sand, S8-32; game.CardDef.RevealsEveryPlayersDraws).
+	RevealsEveryPlayersDraws bool
+
 	// AttackOnlyNearestOpponentInChosenDirection declares "each player
 	// may attack only the nearest opponent in the chosen direction and
 	// planeswalkers controlled by that opponent" (Pramikon, Sky
@@ -2144,6 +2403,22 @@ type Spec struct {
 	// until-end-of-turn form a resolved ability calls
 	// game.LookAtFaceDownCreaturesThisTurnForEffect.
 	LooksAtFaceDownCreatures bool
+
+	// InvertsUntilEndOfTurnPumps declares "If a creature would get + some
+	// amount of power or toughness until end of turn, instead it gets -
+	// that amount" (Surprise, Nerd!, S9-21;
+	// game.CardDef.InvertsUntilEndOfTurnPumps).
+	InvertsUntilEndOfTurnPumps bool
+
+	// PowerPerShorterCreature declares "~ gets +N/+0 for each creature on
+	// the battlefield that it's taller than" (The Judge of Height, S9-21;
+	// game.CardDef.PowerPerShorterCreature).
+	PowerPerShorterCreature int
+
+	// OpponentsCantRemovePoisonCounters declares "your opponents can't
+	// remove poison counters" (Quest Compleated Beast, S9-21;
+	// game.CardDef.OpponentsCantRemovePoisonCounters).
+	OpponentsCantRemovePoisonCounters bool
 
 	// DiscardByOpponent declares what "if a spell or ability an
 	// opponent controls causes you to discard this card" does for this
@@ -2262,6 +2537,20 @@ type Spec struct {
 	// reach the harvester. See emblem.go and ADR 0064.
 	Emblem *EmblemSpec
 
+	// MoreEmblems are the further emblems this card's abilities create,
+	// for the rare card with more than one (Kaya, Ghost Haunter's −1 and
+	// −2, S82 S9-20). The i-th is filed under game.EmblemVariantKey(OracleID,
+	// i+2) and made by CreateEmblem{Variant: i+2}. Needs Emblem. Nil for
+	// every other card.
+	MoreEmblems []EmblemSpec
+
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): every mana
+	// value read of the card in a graveyard (a collect evidence total, a
+	// "mana value N or less" predicate) sees N. A graveyard is always its
+	// owner's (CR 404.2). Zero for every other card.
+	GraveyardManaValue int
+
 	// Grants are the ability bundles this card's COPY effect can give
 	// the copy — "except … it has '<ability>'" (CR 707.9a). Nil for
 	// every card that grants none, which is nearly all of them.
@@ -2302,6 +2591,14 @@ type Spec struct {
 	// for the next engineer: the engineering reason belongs in the
 	// file's doc comment, where there is room for it.
 	Caveats []string
+	// CaveatIsReading marks a CompletenessFull card whose one Caveats
+	// sentence states the owner-adopted reading the card is built under
+	// (docs/rulings/un-readings.md, S82 Q23 on #6479), not a clause the
+	// engine leaves out. Every printed clause happens; the sentence tells
+	// the player how text that admits two readings is read. Register
+	// accepts Caveats on a Full card only with this set, and then exactly
+	// one; the catalog publishes it on the card while it stays "full".
+	CaveatIsReading bool
 	// Battle is a battle's printed battle data — its defense and its
 	// subtype (CR 310). Nil for every card that is not a battle,
 	// which is nearly all of them.
@@ -2335,6 +2632,10 @@ type Spec struct {
 	// (Mulligans continue as normal.)" (Rift; S7-06): the owner is asked as
 	// the deal begins (game/starting_deck.go).
 	StartInOpeningHand bool
+	// VanguardRequirement is a vanguard's printed "Requirement —" line
+	// (CR 313 has none; the card's own text is the rule): a seat whose
+	// starting deck does not meet it is not dealt the vanguard.
+	VanguardRequirement game.VanguardRequirement
 	// BeginInGraveyard is "You may begin the game with this card in your
 	// graveyard. If you do, you lose N life." (Buried Ogre, S7-12): the
 	// engine asks its owner before the libraries are shuffled
@@ -2360,6 +2661,18 @@ type Spec struct {
 	// "before drawing your opening hand, choose 1, 2, or 3" (Emissary's
 	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
 	Pregame *game.ConspiracyPregame
+	// DamageCountsAsYourCommanderDamage is "All damage dealt by this
+	// creature to an opponent counts as commander damage for your commander
+	// (including noncombat damage and even if this isn't your commander)"
+	// (The Good Gamers, S82 seam S10-20): game.CardDef's field of the same
+	// name.
+	DamageCountsAsYourCommanderDamage bool
+
+	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
+	// game/rank.go): "You start at 50 life", "You choose the starting
+	// player", "You start the game with a Treasure token". Nil for every
+	// other card.
+	Rank *game.RankPregame
 
 	// XMatters declares that everything this card does scales with
 	// the announced X (CR 601.2b / 602.2b), so an announcement of
@@ -2441,6 +2754,9 @@ type ActivatedAbility struct {
 	// order. Declare the target clause on the OPTION, not here.
 	Modes        *game.ModeSpec
 	SorcerySpeed bool
+	// SplitSecond is "This can't be responded to" (S11-13, CR 702.61a
+	// read for an ability): see game.ActivatedAbilityShape.SplitSecond.
+	SplitSecond bool
 	// Zones is the set of zones this ability functions from
 	// (CR 113.6). Nil — nearly every ability — means the
 	// battlefield. Cycling declares ZoneHand; a graveyard activation
@@ -2454,6 +2770,11 @@ type ActivatedAbility struct {
 	// activating it emits EventCycle. Set by the Cycling /
 	// Typecycling constructors; no card file sets it directly.
 	Cycling bool
+	// Unearth marks the CR 702.84a unearth ability, so "the unearth cost
+	// of the first unearth ability you activate each turn" (Highway
+	// Reaver, S82 GAP11 seam S11-03) can find it. Set by Unearth and
+	// UnearthPaying; no card file sets it directly.
+	Unearth bool
 	// Equip marks the CR 702.6 equip ability, so a card that speaks
 	// ABOUT equip abilities can find them — Leonin Shikari's "you
 	// may activate equip abilities any time you could cast an
@@ -2519,6 +2840,17 @@ type ActivatedAbility struct {
 	// Ninjutsu and CommanderNinjutsu constructors (ninjutsu.go), which
 	// also write the label.
 	Ninjutsu bool
+
+	// WhileSearchingLibrary is "Activate only while searching your
+	// library" (S10-17: library ninjutsu, game.ActivatedAbility's field of
+	// the same name). Set it through LibraryNinjutsu (ninjutsu.go), with
+	// Zones naming the library.
+	WhileSearchingLibrary bool
+
+	// CommanderTax is "the commander tax applies" on an ability that
+	// works from the command zone (S8-15): fixed commander ninjutsu. Set
+	// it through FixedCommanderNinjutsu (ninjutsu.go).
+	CommanderTax bool
 	// OnlyOnce is the printed "Activate only once." on an ability that
 	// is not an exhaust ability (CR 602.5b, #5221): Possessed Goat,
 	// Haunted Screen. One bit, no card logic: the engine reads the
@@ -2621,6 +2953,11 @@ type ManaAbility struct {
 	Produced string
 	Label    string
 
+	// StationNumber is the {N+} station symbol the ability is printed
+	// behind (CR 721.2a), the data game.HighestStationNumber reads; its
+	// Condition is the gate itself (ManaAtChargeCounters). S11-14.
+	StationNumber int
+
 	// GainLifeX is "You gain X life" after the mana, X the X the
 	// activation announced (#6125, Springjack Pasture). Needs an X in the
 	// cost (Register refuses it otherwise); see
@@ -2648,7 +2985,8 @@ type ManaAbility struct {
 	// hand — the zone, the exile cost and the label travel together
 	// and a declaration missing any of them is refused at boot.
 	//
-	// Only the hand and the graveyard are supported (game.supportedManaAbilityZones);
+	// Only the hand, the graveyard and, for a face-up plane, the command
+	// zone are supported (game.supportedManaAbilityZones, S10-06);
 	// Register refuses the rest, because a zone no consumer walks is
 	// a mana ability the engine would silently never offer.
 	Zones []game.ZoneKind
@@ -2849,6 +3187,12 @@ type ManaAbility struct {
 	// Nil for every mana ability but Empowered Autogenerator today.
 	//
 	// Added in the #1370 fix.
+	// Random is an output decided by a die or a coin (S8-06,
+	// game.ManaRandom): Jack-in-the-Mox, Mana Screw. Produced is then
+	// ignored. A called coin asks a question, so its row must also be
+	// OnlyAsAnInstant.
+	Random *game.ManaRandom
+
 	PreRider func(g *game.Game, controller, source uuid.UUID) error
 
 	// NarrowToCommanderIdentity intersects a pipe-syntax Produced

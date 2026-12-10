@@ -283,6 +283,12 @@ const (
 	// does not say which optional costs it pays (ManaSpendForCast on
 	// its own) refuses it; ManaSpendForCastParams stamps the choice.
 	ManaRestrictKickedSpell = "spell:kicked"
+
+	// ManaRestrictSecondSpellThisTurn permits the token only on the cost
+	// of the payer's second spell cast this turn (ManaSpendContext.
+	// SpellNumber): "Spend this mana only to cast your second spell in a
+	// turn" (Second City, S82 seam S9-01).
+	ManaRestrictSecondSpellThisTurn = "spell:second-this-turn"
 	// ManaRestrictSpellNotOwned permits the token only on a spell its
 	// payer does not own (#5457, CR 106.6, CR 108.3): Thieving Varmint's
 	// "Spend this mana only to cast spells you don't own". It compares
@@ -291,6 +297,14 @@ const (
 	// does a cast whose payer or owner the payment did not name (weaker
 	// than printed, never stronger).
 	ManaRestrictSpellNotOwned = "spell:not-owned"
+	// ManaRestrictSpellNotFromStartingDeck permits the token only on a spell
+	// that isn't from its caster's starting deck (S82, S7-06, CR 103.2a):
+	// The Mystical Archive's "Spend this mana only to cast spells that
+	// aren't from your starting deck". A conjured card, a card from the
+	// sideboard or the companion, a token or a copy of a card is not from
+	// it (ManaSpendContext.NotFromStartingDeckSpell), and neither is a
+	// spell its caster does not own. An activation never satisfies it.
+	ManaRestrictSpellNotFromStartingDeck = "spell:not-from-starting-deck"
 	// ManaRestrictSpellNoAbilities permits the token only on a spell with
 	// no abilities (S82, CR 106.6, CR 113.1): Jasmine Boreal of the
 	// Seven's "Spend this mana only to cast creature spells with no
@@ -537,6 +551,13 @@ type ManaSpendContext struct {
 	// other payment, which means no source restriction.
 	SourceOnly ManaSourceKinds
 
+	// costSourceOnly is the cost's own source restriction
+	// (ParsedCost.SourceOnly, S11-08), copied here by narrowedBy at the
+	// pool solver and the auto-tapper so allowsToken holds a token to both
+	// it and SourceOnly. Unexported: never stored, always re-read from the
+	// cost being paid.
+	costSourceOnly ManaSourceKinds
+
 	// NoMana is the spell's own "You can't spend mana to cast this
 	// spell" (Hogaak, Arisen Necropolis, #6227): when set, NO mana may
 	// pay for it, whatever its colour, source or restrictions, so the
@@ -640,6 +661,16 @@ type ManaSpendContext struct {
 	// false for every payment that is not a cast.
 	KickedSpell bool
 
+	// SpellNumber is which spell this is among the spells the payer has
+	// cast this turn, counting this one (it becomes cast once its costs
+	// are paid, CR 601.2i): what ManaRestrictSecondSpellThisTurn reads
+	// ("Spend this mana only to cast your second spell in a turn", Second
+	// City, S82 seam S9-01, #6479). Stamped from the game's tally by
+	// Game.WithSpellNumberForEffect at the cast payment sites; zero
+	// wherever nobody stamped it, which that restriction refuses (weaker,
+	// never stronger). Additive: a stored context from before it reads 0.
+	SpellNumber int
+
 	// YourCommander is set when the spell being cast is a commander its
 	// caster owns (CR 903.3d): what ManaRestrictYourCommander reads.
 	// Set by ManaSpendForCast; false for every payment that is not a
@@ -656,6 +687,14 @@ type ManaSpendContext struct {
 	// printing has a watermark: what ManaRestrictSpellWatermark reads. False
 	// for every payment that is not a cast.
 	WatermarkSpell bool
+
+	// ReminderTextSpell is a cast of a spell that has reminder text (its
+	// printing's rules text does, Card.PrintedHasReminderText), and
+	// ReminderTextAbility an activation of an ability whose own printed
+	// line does (AbilityRowHasReminderText): what ManaRestrictReminderText
+	// reads (The Gaming Explainer, S82 seam S11-08). Additive.
+	ReminderTextSpell   bool `json:",omitempty"`
+	ReminderTextAbility bool `json:",omitempty"`
 
 	// FreerunningSpell is set when the spell being cast has freerunning
 	// (it offers a freerunning alternative cost): what
@@ -678,6 +717,12 @@ type ManaSpendContext struct {
 	// ManaRestrictSpellNotOwned compares with Payer (#5457). Set by
 	// ManaSpendForCast; zero for every payment that is not a cast.
 	SpellOwner uuid.UUID
+
+	// NotFromStartingDeckSpell is set when the spell being cast is not from
+	// its owner's starting deck by its own marks (S7-06): what
+	// ManaRestrictSpellNotFromStartingDeck reads, together with the payer
+	// and SpellOwner. False for every payment that is not a cast.
+	NotFromStartingDeckSpell bool
 
 	// ManaValue is the mana value of the spell being cast as it is on
 	// the stack, and ManaValueKnown whether the engine could read its
@@ -802,6 +847,17 @@ func (ctx ManaSpendContext) SpellHasName(named string) bool {
 func ManaSpendForAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
 	ctx := ManaSpendForAbility(c)
 	ctx.AbilityOrigin = o
+	// S11-08: the row, for "activate abilities that have reminder text".
+	ctx.ReminderTextAbility = AbilityRowHasReminderText(c, o, false)
+	return ctx
+}
+
+// ManaSpendForManaAbilityRow is ManaSpendForAbilityRow for a row of c's
+// MANA abilities (a filter land's {W/U}), whose reminder text is read off
+// the printed mana abilities (S11-08).
+func ManaSpendForManaAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
+	ctx := ManaSpendForAbilityRow(c, o)
+	ctx.ReminderTextAbility = AbilityRowHasReminderText(c, o, true)
 	return ctx
 }
 
@@ -811,6 +867,18 @@ func ManaSpendForAbilityRow(c Card, o AbilityOrigin) ManaSpendContext {
 // (ManaRestrictSpellNotOwned) can answer.
 func (ctx ManaSpendContext) PaidBy(payer uuid.UUID) ManaSpendContext {
 	ctx.Payer = payer
+	return ctx
+}
+
+// WithSpellNumberForEffect stamps a cast's spend context with which spell
+// it is among the spells its payer has cast this turn, counting it
+// (ManaSpendContext.SpellNumber): the tally so far plus one, since the
+// spell becomes cast only once its costs are paid (CR 601.2i). Any other
+// context is returned as it is. Caller must hold g.mu.
+func (g *Game) WithSpellNumberForEffect(ctx ManaSpendContext) ManaSpendContext {
+	if ctx.Purpose == SpendPurposeCast && ctx.Payer != uuid.Nil {
+		ctx.SpellNumber = g.SpellsCastThisTurn[ctx.Payer].Total + 1
+	}
 	return ctx
 }
 
@@ -946,30 +1014,32 @@ func (ctx ManaSpendContext) withManaValueOf(manaCost string) ManaSpendContext {
 func ManaSpendForCast(c Card) ManaSpendContext {
 	ch := c.Effective()
 	return ManaSpendContext{
-		Purpose:          SpendPurposeCast,
-		Types:            ch.Types,
-		Subtypes:         ch.Subtypes,
-		Supertypes:       ch.Supertypes,
-		Colors:           c.EffectiveColors(),
-		AllCreatureTypes: HasAllCreatureTypes(&c),
-		HasDevoid:        c.printsDevoid(),
-		SourceOnly:       SpendOnlySourcesFor(CatalogKey(c)),
-		NoMana:           CantSpendManaFor(c),
-		CostHasX:         strings.Contains(manaCostForValue(c), "{X}"),
-		CostHasC:         CostStringHasColorless(manaCostForValue(c)),
-		ManaCostHasX:     strings.Contains(manaCostForValue(c), "{X}"),
-		FaceDownSpell:    c.FaceDown,
-		NoAbilitiesSpell: c.FaceDown || PrintsNoAbilities(c),
-		WatermarkSpell:   !c.FaceDown && c.PrintedWatermark() != "",
-		FreerunningSpell: !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "freerunning") != nil,
-		ForetellSpell:    (!c.FaceDown || CardIsForetold(c)) && CardHasForetell(c),
-		FlashbackSpell:   !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "flashback") != nil,
-		YourCommander:    c.IsCommander && c.Owner != uuid.Nil && c.Owner == c.Controller,
-		SpellOwner:       c.Owner,
-		spellName:        spellNameForSpend(c),
-		spellCard:        c.InstanceID,
-		spellWatermark:   spellWatermarkForSpend(c),
-		wish:             newSpendWish(c),
+		Purpose:                  SpendPurposeCast,
+		Types:                    ch.Types,
+		Subtypes:                 ch.Subtypes,
+		Supertypes:               ch.Supertypes,
+		Colors:                   c.EffectiveColors(),
+		AllCreatureTypes:         HasAllCreatureTypes(&c),
+		HasDevoid:                c.printsDevoid(),
+		SourceOnly:               SpendOnlySourcesFor(CatalogKey(c)),
+		NoMana:                   CantSpendManaFor(c),
+		CostHasX:                 strings.Contains(manaCostForValue(c), "{X}"),
+		CostHasC:                 CostStringHasColorless(manaCostForValue(c)),
+		ManaCostHasX:             strings.Contains(manaCostForValue(c), "{X}"),
+		FaceDownSpell:            c.FaceDown,
+		NoAbilitiesSpell:         c.FaceDown || PrintsNoAbilities(c),
+		WatermarkSpell:           !c.FaceDown && c.PrintedWatermark() != "",
+		ReminderTextSpell:        !c.FaceDown && c.PrintedHasReminderText(),
+		FreerunningSpell:         !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "freerunning") != nil,
+		ForetellSpell:            (!c.FaceDown || CardIsForetold(c)) && CardHasForetell(c),
+		FlashbackSpell:           !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "flashback") != nil,
+		YourCommander:            c.IsCommander && c.CommanderPlayer() != uuid.Nil && c.CommanderPlayer() == c.Controller,
+		SpellOwner:               c.Owner,
+		NotFromStartingDeckSpell: c.NotFromStartingDeck || c.CardCopy || c.PrepareCopy || c.IsToken() || c.Conjured || c.IsSideboard || c.IsCompanion,
+		spellName:                spellNameForSpend(c),
+		spellCard:                c.InstanceID,
+		spellWatermark:           spellWatermarkForSpend(c),
+		wish:                     newSpendWish(c),
 	}.withCastManaValue(c)
 }
 
@@ -988,7 +1058,10 @@ func (ctx ManaSpendContext) allowsToken(tok ManaToken) bool {
 	if ctx.NoMana {
 		return false
 	}
-	if ctx.SourceOnly != 0 && !tok.SourceKinds.HasAny(ctx.SourceOnly) {
+	if ctx.SourceOnly != 0 && !tok.Kinds().HasAny(ctx.SourceOnly) {
+		return false
+	}
+	if ctx.costSourceOnly != 0 && !tok.Kinds().HasAny(ctx.costSourceOnly) {
 		return false
 	}
 	return ctx.allows(tok.Restrictions)
@@ -1072,12 +1145,20 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.Purpose == SpendPurposeCast && ctx.NoAbilitiesSpell
 	case ManaRestrictSpellWatermark:
 		return ctx.Purpose == SpendPurposeCast && ctx.WatermarkSpell
+	case ManaRestrictReminderText:
+		return (ctx.Purpose == SpendPurposeCast && ctx.ReminderTextSpell) ||
+			(ctx.Purpose == SpendPurposeActivate && ctx.ReminderTextAbility)
 	case ManaRestrictSpellFreerunning:
 		return ctx.Purpose == SpendPurposeCast && ctx.FreerunningSpell
 	case ManaRestrictKickedSpell:
 		return ctx.Purpose == SpendPurposeCast && ctx.KickedSpell
+	case ManaRestrictSecondSpellThisTurn:
+		return ctx.Purpose == SpendPurposeCast && ctx.SpellNumber == 2
 	case ManaRestrictSpellNotOwned:
 		return ctx.Purpose == SpendPurposeCast && ctx.Payer != uuid.Nil && ctx.SpellOwner != uuid.Nil && ctx.Payer != ctx.SpellOwner
+	case ManaRestrictSpellNotFromStartingDeck:
+		return ctx.Purpose == SpendPurposeCast &&
+			(ctx.NotFromStartingDeckSpell || (ctx.Payer != uuid.Nil && ctx.SpellOwner != uuid.Nil && ctx.Payer != ctx.SpellOwner))
 	case ManaRestrictUnlock:
 		return ctx.Purpose == SpendPurposeUnlock
 	case ManaRestrictTurnFaceUp:

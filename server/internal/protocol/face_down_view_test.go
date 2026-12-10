@@ -51,6 +51,10 @@ var redactedCardKeys = map[string]bool{
 	// shield, and neither says which card it is.
 	"exiled_if_it_dies":   true,
 	"cant_be_regenerated": true,
+	// #6530: "detained by Lavinia of the Tenth" names the detainer, a
+	// public effect in front of the table, and says nothing about which
+	// card the permanent is (a face-down creature can be detained).
+	"detained_by": true,
 	// ADR 0187 §4: "assigns no combat damage this turn", a bit like the
 	// regeneration mark above.
 	"assigns_no_combat_damage": true,
@@ -269,6 +273,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		RegenerationShields:   2,
 		ExiledIfItDies:        []string{"Lava Coil"},
 		CantBeRegenerated:     true,
+		DetainedBy:            []string{"Lavinia of the Tenth"},
 		AssignsNoCombatDamage: true,
 		RiotHaste:             true,
 		LandTypeEffects:       []LandTypeEffectView{{Types: []string{"Island"}, Until: "until end of turn", Source: "Tidal Warrior"}},
@@ -351,7 +356,10 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		RingBearer:             true,
 		Suspected:              true,
 		PairedWith:             "paired-partner",
-		Prepared:               true,
+		// S82 seam S11-04: deliberately NOT in redactedCardKeys. The
+		// credit and symbol are facts of the hidden printing.
+		PrintingOverride: &PrintingOverrideView{Artist: "Rebecca Guay", Set: "war", SetName: "War of the Spark"},
+		Prepared:         true,
 		// #781. Deliberately NOT added to redactedCardKeys: both are
 		// public on a card the viewer can see and both are stripped
 		// from one they cannot, because "Elf" names Cavern of Souls
@@ -363,6 +371,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		ChosenOption:   "Khans",
 		ChosenNumber:   7,
 		Notes:          []string{"Number 3141592653"},
+		StoredDice:     []int{3, 3, 6},
 		CommanderColor: "R",
 		Intensity:      &one,
 		ManaCost:       "{2}{U}",
@@ -411,6 +420,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		MeldsInto:  &CardFaceView{Name: "Hidden Whole", Image: "/cards/whole/image"},
 		// ADR 0223: a mutated permanent's components name the card too.
 		MergedFrom: []CardFaceView{{Name: "Hidden Component", Image: "/cards/component/image"}},
+		Underneath: []CardFaceView{{Name: "Hidden Pile", Image: "/cards/pile/image"}},
+		Combined:   true,
 	}
 }
 
@@ -425,6 +436,7 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		// #6245: the types offered for a spell that names one as it is
 		// cast, each with that type's legal cards.
 		CastCreatureTypes: []BeholdTypeOption{{Type: "Elf", Cards: []string{"c"}}},
+		ReductionColors:   []string{"W", "U"},
 		LegalTargets:      lt,
 		Clauses:           []LegalTargetsView{*lt, *lt},
 		// #1172: the nested blocks carry every field of their own too,
@@ -449,6 +461,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			// #1727: never set beside pay_options on a real offer, but
 			// the redaction table has to see it filled.
 			SacrificeOptions: lt,
+			// S9-12: an escape's battlefield half.
+			ExilePermanentLabel: "a land you control", ExilePermanentOptions: lt,
 			// ADR 0135 §4: an emerge offer's flag and prices.
 			ReducesByManaValue: true,
 			SacrificePrices:    map[string]AltCostPriceView{"x": {ManaValue: 4, Price: "{1}{U}{U}"}},
@@ -911,8 +925,11 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	"ClosesOnPass": surfacePrivate,
 	// #6245: per-viewer legal targets, grouped by creature type.
 	"CastCreatureTypes": surfacePrivate,
-	"LegalTargets":      surfacePrivate,
-	"Clauses":           surfacePrivate,
+	// S9-12: which colours a chosen-colour reduction (Lona) may take off
+	// for the asking seat, whose modifiers it reads.
+	"ReductionColors": surfacePrivate,
+	"LegalTargets":    surfacePrivate,
+	"Clauses":         surfacePrivate,
 	// #1389: what the asking seat would be charged. A cost modifier
 	// may be scoped to one player, so it is theirs alone.
 	"CastPrices": surfacePrivate,
@@ -1069,6 +1086,11 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	// #1727: "the creatures YOU control" for a sacrifice price — the
 	// same per-seat list as pay_options, in the sacrifice picker's shape.
 	"SacrificeOptions": surfacePrivate,
+	// S9-12: an offer's battlefield half (Lunar Hatchling's "Exile a land
+	// you control") — its words are printed; the permanents YOU control
+	// that could pay are one seat's.
+	"ExilePermanentLabel":   surfacePublicPile,
+	"ExilePermanentOptions": surfacePrivate,
 	// ADR 0135 §1: "the untapped creatures YOU control" for a tap price,
 	// in the tap picker's shape.
 	"TapOptions": surfacePrivate,

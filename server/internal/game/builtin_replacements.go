@@ -93,7 +93,9 @@ var commanderZoneReplacement = ReplacementEffect{
 		if !ok {
 			return false
 		}
-		return card.IsCommander
+		// S8-15: not into a command zone that already holds its
+		// owner's maximum (Spice Rack, commander_followups.go).
+		return card.IsCommander && !g.commandZoneFullLocked(card.CommanderPlayer())
 	},
 	Replace: func(ev *ReplacementEvent, g *Game, _ *Card) error {
 		card, ok := g.LookupCardForEffect(ev.CardID)
@@ -101,7 +103,9 @@ var commanderZoneReplacement = ReplacementEffect{
 			return nil
 		}
 		ev.NewZone = ZoneCommand
-		ev.NewZoneOwner = card.Owner
+		// S10-03: the command zone of the player whose commander it
+		// is, its owner's but for a card Barce made another's.
+		ev.NewZoneOwner = card.CommanderPlayer()
 		return nil
 	},
 	Controller: func(ev *ReplacementEvent, g *Game, _ *Card) uuid.UUID {
@@ -109,7 +113,7 @@ var commanderZoneReplacement = ReplacementEffect{
 		if !ok {
 			return uuid.Nil
 		}
-		return card.Owner
+		return card.CommanderPlayer()
 	},
 	Label: "Commander zone replacement",
 	// #1397: lets the gather honour an answer given before the move.

@@ -278,7 +278,7 @@ func B38OtherCreaturesYouControlNamed(g *game.Game, controller, self uuid.UUID, 
 		if c.InstanceID == self || c.Controller != controller || !c.IsCreature() {
 			continue
 		}
-		if c.Effective().Name == name {
+		if game.PermanentHasName(c, name) {
 			n++
 		}
 	}

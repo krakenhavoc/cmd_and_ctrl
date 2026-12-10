@@ -212,6 +212,10 @@ func (g *Game) replaceLossLocked(p *Player, cause LossCause) bool {
 	total := row.Life
 	if row.StartingLife {
 		total = g.Settings.StartingLife
+		if p.StartingLife > 0 {
+			// S8-14: the player's own starting life total.
+			total = p.StartingLife
+		}
 	}
 	if delta := total - p.Life; delta != 0 {
 		_ = g.ChangePlayerLifeForEffect(source, p.ID, delta)
@@ -298,7 +302,7 @@ func (g *Game) askPlaneswalkOrderTopTwoLocked(player uuid.UUID, sources []uuid.U
 	top, second := &deck.Cards[n-1], &deck.Cards[n-2]
 	top.AddKnower(player)
 	second.AddKnower(player)
-	carry := make([]uuid.UUID, 0, len(sources)+1)
+	carry := make([]uuid.UUID, 0, len(sources))
 	carry = append(carry, player)
 	carry = append(carry, sources[1:]...)
 	g.QueueOptionPickForEffect(OptionPickPrompt{

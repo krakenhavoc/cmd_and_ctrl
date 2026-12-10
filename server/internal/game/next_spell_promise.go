@@ -266,6 +266,15 @@ type PromisedCounter struct {
 	// was written. Bloodlord of Vaasgoth's "it gains bloodthirst 3". Additive
 	// within a snapshot version; false is an unconditional mark.
 	IfOpponentDealtDamage bool `json:"ifOpponentDealtDamage,omitempty"`
+	// Choose makes the mark "enters with your choice of a <A>, a <B> or a
+	// <C> counter on it" (Champions of Tyr's boon, S9-15, #6479): a
+	// "|"-joined list of counter kinds, Count of the one chosen, asked of
+	// the spell's controller as the permanent enters
+	// (queueChosenEntryCountersLocked), not as the mark was written. Kind
+	// is empty on such a mark. A string, not a slice, so the mark stays
+	// comparable. Additive within a snapshot version; empty is a fixed
+	// kind.
+	Choose string `json:"choose,omitempty"`
 }
 
 // copyPromisedCounters gives a mark slice its own backing array. Nil

@@ -79,7 +79,7 @@ func validateConstructed(list *List, spec game.FormatSpec, casual bool) error {
 	// 100.2a, 100.4a). Basic lands are exempt, and so is a card whose
 	// own text says how many a deck may hold (CR 100.2a's limit is the
 	// default that text overrides, as in Commander).
-	pool := make([]cards.Card, 0, len(list.Commanders)+len(list.Mainboard)+len(side))
+	pool := make([]cards.Card, 0, len(list.Commanders))
 	pool = append(pool, list.Commanders...)
 	pool = append(pool, list.Mainboard...)
 	pool = append(pool, side...)
@@ -148,6 +148,8 @@ func validateConstructed(list *List, spec game.FormatSpec, casual bool) error {
 	vs = append(vs, unsupportedLayoutViolations(list)...)
 	vs = append(vs, meldBackFaceViolations(list)...)
 	vs = append(vs, companionViolations(list, spec, casual)...)
+	// S82 seam S9-07: the cards' deck-building choices.
+	vs = append(vs, deckChoiceViolations(list)...)
 
 	if len(vs) == 0 {
 		return nil
@@ -159,7 +161,7 @@ func validateConstructed(list *List, spec game.FormatSpec, casual bool) error {
 // counts it: the sideboard rows plus the companion, which is one of the
 // fifteen.
 func constructedSideboard(list *List) []cards.Card {
-	side := make([]cards.Card, 0, len(list.Sideboard)+1)
+	side := make([]cards.Card, 0, len(list.Sideboard))
 	side = append(side, list.Sideboard...)
 	if list.Companion != nil {
 		side = append(side, *list.Companion)

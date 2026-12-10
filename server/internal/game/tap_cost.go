@@ -87,6 +87,17 @@ type TapPermanentsCost struct {
 	// needing a special case.
 	ColorClause bool
 
+	// Untaps is "Untap Convoke" (Shadowmoor Draw Spell, S8-31, #6479):
+	// "Each tapped creature that you untap while casting this spell pays
+	// for {1} or one mana of that creature's color. This counts as
+	// convoke." The named permanents must be TAPPED (the spec says so),
+	// able to become untapped, and without a stun counter (CR 122.1d
+	// would leave one tapped, so it could not pay); paying UNTAPS each
+	// one, as one untap event apiece. Everything else is convoke's: the
+	// colour clause, the budget, and the convoke record. False for every
+	// other tap cost.
+	Untaps bool
+
 	// Extra is the mana the keyword itself demands, on top of the
 	// card's printed cost, in the same brace notation Card.ManaCost
 	// uses. "{X}" for Waterbender's Restoration's "waterbend {X}";
@@ -419,7 +430,14 @@ func (g *Game) validateTapPermanentsCostLocked(playerID uuid.UUID, c *TapPermane
 		// tap-as-a-cost keyword shares; the spec carries the rest
 		// (creature for convoke, artifact-or-creature for
 		// waterbend).
-		if card.Controller != playerID || card.Tapped {
+		if card.Controller != playerID || card.Tapped != c.Untaps {
+			return ErrInvalidParam
+		}
+		// S11-06: a permanent that can't become tapped pays no tap cost.
+		if !c.Untaps && g.CantBecomeTappedLocked(card) {
+			return ErrCantBecomeTapped
+		}
+		if c.Untaps && (g.CantBecomeUntappedLocked(card) || card.Counters[CounterStun] > 0) {
 			return ErrInvalidParam
 		}
 		// specMatchLocked, not targetLegalLocked: tapping a permanent
@@ -455,9 +473,24 @@ func (g *Game) validateTapPermanentsCostLocked(playerID uuid.UUID, c *TapPermane
 //
 // Caller must hold g.mu.
 func (g *Game) payTapPermanentsCostLocked(playerID uuid.UUID, ids []uuid.UUID) {
+	g.payTapPermanentsCostForLocked(playerID, nil, ids)
+}
+
+// payTapPermanentsCostForLocked is payTapPermanentsCostLocked for the cost
+// c: an Untaps cost (untap convoke) untaps the named tapped permanents
+// instead. Caller must hold g.mu.
+func (g *Game) payTapPermanentsCostForLocked(playerID uuid.UUID, c *TapPermanentsCost, ids []uuid.UUID) {
+	if c != nil && c.Untaps {
+		for _, id := range ids {
+			if card := g.findBattlefieldCardLocked(id); card != nil && card.Tapped {
+				g.untapPermanentByLocked(card, playerID)
+			}
+		}
+		return
+	}
 	for _, id := range ids {
 		card := g.findBattlefieldCardLocked(id)
-		if card == nil || card.Tapped {
+		if !g.tappableLocked(card) {
 			continue
 		}
 		card.Tapped = true

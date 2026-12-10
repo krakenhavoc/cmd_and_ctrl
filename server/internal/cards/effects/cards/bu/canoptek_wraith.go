@@ -76,7 +76,7 @@ var canoptekWraithSacrificed = effects.IfItWentTail("canoptek-wraith/sacrificed"
 	you := ctx.Controller()
 	lands := effects.PermanentsControlledByMatching(ctx.Game, you, func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.IsLand() })
 	if len(lands) == 0 {
-		return canoptekWraithSearch(ctx, "")
+		return canoptekWraithSearch(ctx, nil)
 	}
 	return effects.ChoosePermanents{
 		Question: canoptekWraithName + " — choose a land you control",
@@ -95,25 +95,26 @@ var canoptekWraithSacrificed = effects.IfItWentTail("canoptek-wraith/sacrificed"
 // name. An on-disk key.
 var canoptekWraithLandChosen = effects.RegisterPermanentsPick("prompt-run/canoptek-wraith-land", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
-		name := ""
+		var land *game.Card
 		if cards := picked.Cards(); len(cards) > 0 {
 			if c, ok := ctx.Game.LookupCardForEffect(cards[0]); ok {
-				name = c.Name
+				land = &c
 			}
 		}
-		return canoptekWraithSearch(ctx, name)
+		return canoptekWraithSearch(ctx, land)
 	},
 })
 
 // canoptekWraithSearch is "search your library for up to two basic land
 // cards which have the same name as the chosen land, put them onto the
-// battlefield tapped, then shuffle". An empty name finds nothing.
-func canoptekWraithSearch(ctx *effects.Context, name string) error {
+// battlefield tapped, then shuffle". No land, or a nameless one, finds
+// nothing.
+func canoptekWraithSearch(ctx *effects.Context, land *game.Card) error {
 	return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 		Player: ctx.Controller(),
 		Source: ctx.Source(),
 		Pred: func(c game.Card) bool {
-			return name != "" && c.IsLand() && c.HasSupertype("Basic") && c.Name == name
+			return land != nil && c.IsLand() && c.HasSupertype("Basic") && game.NamesShared(*land, c)
 		},
 		Dest:          game.ZoneBattlefield,
 		Limit:         2,

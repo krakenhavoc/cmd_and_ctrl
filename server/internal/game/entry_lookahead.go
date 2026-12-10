@@ -181,6 +181,7 @@ func (g *Game) entryCharacteristicsLocked(ev *ReplacementEvent) (Card, bool) {
 	perm.effective = nil
 	perm.stackGranted = nil
 	perm.stackColors, perm.stackColored = nil, false
+	perm.stackSubtypes, perm.stackSubtyped = nil, false
 	perm.Tapped = ev.EntersTapped
 
 	// CR 400.7a: an effect that changed the SPELL's characteristics
@@ -210,7 +211,7 @@ func (g *Game) entryCharacteristicsLocked(ev *ReplacementEvent) (Card, bool) {
 	}
 
 	orig := g.Battlefield.Cards
-	dry := make([]Card, len(orig), len(orig)+1)
+	dry := make([]Card, len(orig))
 	copy(dry, orig)
 	dry = append(dry, perm)
 	g.Battlefield.Cards = dry

@@ -69,6 +69,27 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// S82 seam S8-36 (#6479, Q18 (a)): the Performer Jalira's Show describes in its
+	// own text (SelfDefinedTokens). No token card was printed.
+	"1/1 red Performer with flying": {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
+	// S82 seam S10-06 (#6479, Q18 (a)): Circus of the Sun's Performer, described in its own text.
+	"1/1 red Performer with flying and haste": {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying", "haste"}},
+	// S82 seam S8-36: Grek the Ogre's Donkey, Ogre Noble and Swamp, described in its own
+	// text (SelfDefinedTokens). No token card was printed for them.
+	"1/1 green Donkey":     {Name: "Donkey", TypeLine: "Token Creature — Donkey", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"3/3 green Ogre Noble": {Name: "Ogre Noble", TypeLine: "Token Creature — Ogre Noble", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	"colorless Swamp land": {Name: "Swamp", TypeLine: "Token Land — Swamp"},
+	// S82 seam S9-01 (#6479, Q18 (a)): Dungeon Master's adventuring party, described in
+	// its own reminder text (SelfDefinedTokens). No token card was printed for them.
+	"3/3 red Fighter with first strike": {Name: "Fighter", TypeLine: "Token Creature — Fighter", Power: 3, Toughness: 3, Colors: []string{"R"}, Keywords: []string{"first strike"}},
+	"1/1 white Cleric with lifelink":    {Name: "Cleric", TypeLine: "Token Creature — Cleric", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"lifelink"}},
+	"2/2 black Rogue with hexproof":     {Name: "Rogue", TypeLine: "Token Creature — Rogue", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"hexproof"}},
+	"1/1 blue Wizard with flying":       {Name: "Wizard", TypeLine: "Token Creature — Wizard", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
+	// S82 seam S9-01: Svega, the Unconventional's Attendee, described in its own text.
+	"1/1 white and blue and black and red and green Attendee": {Name: "Attendee", TypeLine: "Token Creature — Attendee", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
+	// S82 seam S10-07 (#6479, Q27 (a)): Pippa, Duchess of Dice's Die, described in its own
+	// text (SelfDefinedTokens) and sized to the roll's result as it is created.
+	"0/0 green Die": {Name: "Die", TypeLine: "Token Creature — Die", Colors: []string{"G"}, PrintedPTKnown: true},
 	// Sword of Dungeons & Dragons (The List, S82 gap7 batch f021): the printed token is colorless (its "gold" is the frame).
 	"4/4 colorless Dragon with flying": {Name: "Dragon", TypeLine: "Token Creature — Dragon", Power: 4, Toughness: 4, Keywords: []string{"flying"}},
 	// Smelt // Herd // Saw and Start // Fire (S82 gap7 batch f042, #6479). No printed token card is in the dump.
@@ -94,6 +115,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 black and green Elf":                                       {Name: "Elf", TypeLine: "Token Creature — Elf", Power: 2, Toughness: 2, Colors: []string{"B", "G"}},
 	"1/1 green and white Elf Warrior":                               {Name: "Elf Warrior", TypeLine: "Token Creature — Elf Warrior", Power: 1, Toughness: 1, Colors: []string{"G", "W"}},
 	"3/3 blue Serpent named Koma's Coil":                            {Name: "Koma's Coil", TypeLine: "Token Creature — Serpent", Power: 3, Toughness: 3, Colors: []string{"U"}},
+	"1/1 blue Serpent named Cobra Coil":                             {Name: "Cobra Coil", TypeLine: "Token Creature — Serpent", Power: 1, Toughness: 1, Colors: []string{"U"}}, // The Cobra King (Q18 a)
 	"1/1 blue Faerie Dragon with flying":                            {Name: "Faerie Dragon", TypeLine: "Token Creature — Faerie Dragon", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
 	"1/1 blue Camarid":                                              {Name: "Camarid", TypeLine: "Token Creature — Camarid", Power: 1, Toughness: 1, Colors: []string{"U"}},
 	"1/1 blue Faerie with flying":                                   {Name: "Faerie", TypeLine: "Token Creature — Faerie", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
@@ -228,6 +250,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 red Hamster":                                                  {Name: "Hamster", TypeLine: "Token Creature — Hamster", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/2 white Soldier with defender":                                  {Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 2, Colors: []string{"W"}, Keywords: []string{"defender"}},
 	"1/1 red Goblin":                                                   {Name: "Goblin", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1, Colors: []string{"R"}},
+	"1/1 red Brainiac":                                                 {Name: "Brainiac", TypeLine: "Token Creature — Brainiac", Power: 1, Toughness: 1, Colors: []string{"R"}}, // S9-03: The Big Idea
 	"1/1 red Phyrexian Goblin":                                         {Name: "Phyrexian Goblin", TypeLine: "Token Creature — Phyrexian Goblin", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Human":                                                    {Name: "Human", TypeLine: "Token Creature — Human", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Goblin with haste":                                        {Name: "Goblin", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"haste"}},
@@ -328,6 +351,8 @@ var TokenTable = map[string]game.Card{
 	"2/2 green Monkey":                                                 {Name: "Monkey", TypeLine: "Token Creature — Monkey", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	"2/2 green Cat":                                                    {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	"2/2 green Cat with haste":                                         {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"G"}, Keywords: []string{"haste"}},
+	"2/3 green Antelope with forestwalk":                               {Name: "Antelope", TypeLine: "Token Creature — Antelope", Power: 2, Toughness: 3, Colors: []string{"G"}, Keywords: []string{"forestwalk"}}, // Master of the Wild Hunt Avatar (S82 gap7 f229)
+	"3/2 green Cat with shroud":                                        {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 3, Toughness: 2, Colors: []string{"G"}, Keywords: []string{"shroud"}},               // Master of the Wild Hunt Avatar (S82 gap7 f229)
 	"3/1 green Dog with vigilance":                                     {Name: "Dog", TypeLine: "Token Creature — Dog", Power: 3, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"vigilance"}},
 	"2/2 colorless Spawn artifact":                                     {Name: "Spawn", TypeLine: "Token Artifact Creature — Spawn", Power: 2, Toughness: 2},
 	"2/2 white Alien":                                                  {Name: "Alien", TypeLine: "Token Creature — Alien", Power: 2, Toughness: 2, Colors: []string{"W"}},
@@ -961,4 +986,26 @@ var TokenTable = map[string]game.Card{
 	// S82 gap7 f163 (#6479): Symbol Status's Expansion-Symbol. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"1/1 colorless Expansion-Symbol": {Name: "Expansion-Symbol", TypeLine: "Token Creature — Expansion-Symbol", Power: 1, Toughness: 1},
+	// S82 gap7 f219 (#6479): Evil Comes to Fruition's Elemental. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the oracle text.
+	"3/3 green Elemental": {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	// S82 gap7 f221 (#6479): the Archenemy schemes' Horror (Delight in the Hunt, For Each of You,
+	// a Gift, My Forces Are Innumerable, There Is No Refuge) and Golem (The Iron Guardian Stirs).
+	"3/3 black Horror":                      {Name: "Horror", TypeLine: "Token Creature — Horror", Power: 3, Toughness: 3, Colors: []string{"B"}},
+	"4/6 colorless Golem artifact creature": {Name: "Golem", TypeLine: "Token Artifact Creature — Golem", Power: 4, Toughness: 6},
+	// S82 gap8 g014 (#6479): Night Shift of the Living Dead's Zombie Employee.
+	"2/2 black Zombie Employee": {Name: "Zombie Employee", TypeLine: "Token Creature — Zombie Employee", Power: 2, Toughness: 2, Colors: []string{"B"}},
+	// S82 GAP9 h013, seam S9-06 (#6479): defined by their cards' own text
+	// (SelfDefinedTokens). The Merch Booth's "1/1 colorless Toy artifact
+	// creature token named Fblthp", and Your Turn at the Merch Booth's "1/1
+	// Fblthp Toy artifact creature token" (no colour given: colourless).
+	"1/1 colorless Toy artifact creature named Fblthp": {Name: "Fblthp", TypeLine: "Token Artifact Creature — Toy", Power: 1, Toughness: 1},
+	"1/1 colorless Fblthp Toy artifact creature":       {Name: "Fblthp Toy", TypeLine: "Token Artifact Creature — Fblthp Toy", Power: 1, Toughness: 1},
+	// S10-15 (#6479): Boulder Jockey's "a 3/3 colorless Construct artifact
+	// creature token named Boulder", defined by its text (SelfDefinedTokens).
+	"3/3 colorless Construct artifact creature named Boulder": {Name: "Boulder", TypeLine: "Token Artifact Creature — Construct", Power: 3, Toughness: 3},
+	// S11-05 (#6479, Q18 (a)): The Fish Brewer's "a 1/1 Fish creature token
+	// that's all colors", defined by its text (SelfDefinedTokens). The printed
+	// Fish tokens are blue.
+	"1/1 white and blue and black and red and green Fish": {Name: "Fish", TypeLine: "Token Creature — Fish", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
 }

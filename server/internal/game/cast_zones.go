@@ -139,9 +139,20 @@ func (g *Game) cardOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	if zone == ZoneExile && card.FaceDown {
 		return false
 	}
+	// S82 seam S9-16: a card whose abilities a static removed where it
+	// is (Yixlid Jailer's graveyards) has no text to open that zone with
+	// (CR 613.1f). The hand needs no text.
+	if zone != ZoneHand && g.zoneAbilitiesRemovedLocked(&card, zone) {
+		return false
+	}
 	// #6216: "While you're searching your library, you may cast this card
 	// from your library" (Panglacial Wurm, search_cast.go).
 	if zone == ZoneLibrary && g.searchCastOpenLocked(card.Owner, card) {
+		return true
+	}
+	// S9-13: "If you see this card while scrying, you may reveal it and
+	// cast it" (scrycast, scry_cast.go).
+	if zone == ZoneLibrary && g.scryCastOpenLocked(card.Owner, card) {
 		return true
 	}
 	if CardCastableFromZone(key, zone) {
@@ -175,7 +186,7 @@ func CastableZonesFor(oracleID string) []ZoneKind {
 	if len(declared) == 0 {
 		return defaultCastableZones
 	}
-	out := make([]ZoneKind, 0, len(declared)+1)
+	out := make([]ZoneKind, 0, len(declared))
 	out = append(out, ZoneHand)
 	for _, z := range declared {
 		if z == ZoneHand {
@@ -285,6 +296,11 @@ func castZoneFromWire(fromZone string) (ZoneKind, bool) {
 		// permission can name; castSourceZoneLocked resolves it to the
 		// caller's own and only a granted permission opens it.
 		return ZoneOutside, true
+	case string(ZoneBattlefield):
+		// S11-09 (spellmorph, cast_from_battlefield.go): the card under a
+		// face-down permanent the caster controls, and only one whose card
+		// declares the battlefield a place it is cast from.
+		return ZoneBattlefield, true
 	case string(ZoneLibrary):
 		// S42, CR 401.5. The wire says "library"; the TOP-CARD half of
 		// the rule is enforced by the permission (CastPermission.
@@ -859,7 +875,15 @@ func (g *Game) validateCastPathLocked(card Card, srcKind ZoneKind, alt *Alternat
 	// card that also prints a way out. A permission with a price of its
 	// own (Snapcaster's flashback, escape, a flat Cost) is rule 4's and
 	// is not this.
-	if grant != nil && alt == nil && grant.AltCostKey == "" && !grant.NamesPrice() {
+	//
+	// The permission a card's OWN text derives in exile (ADR 0066,
+	// 2026-11-05; Source is the card itself) is not such a permission:
+	// it is the card opening the zone, so the card's own price for that
+	// zone stands (Boltfire's flashforward, ADR 0066 amendment
+	// 2026-12-02). Another effect's permission over the same card still
+	// opens the printed cost.
+	ownText := grant != nil && srcKind == ZoneExile && grant.Zone == ZoneExile && grant.Source == card.InstanceID
+	if grant != nil && !ownText && alt == nil && grant.AltCostKey == "" && !grant.NamesPrice() {
 		return nil
 	}
 	// Rule 3. Reached for a card that opens the zone itself, whether or

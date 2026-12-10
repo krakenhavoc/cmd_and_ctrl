@@ -309,7 +309,7 @@ func (b *blockSet) after(atk *protocol.CardView, adding []*protocol.CardView) bl
 		}
 	}
 	on := b.on[a]
-	b.on[a] = append(append(make([]*protocol.CardView, 0, len(on)+len(adding)), on...), adding...)
+	b.on[a] = append(append(make([]*protocol.CardView, 0, len(on)), on...), adding...)
 	defer func() { b.on[a] = on }()
 
 	b.nodes, b.exhausted = 0, false

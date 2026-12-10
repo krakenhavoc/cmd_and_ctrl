@@ -98,7 +98,7 @@ func GrantedStaticProblem(s StaticAbility) string {
 	case len(s.Zones) > 0 || s.AffectsSpells || s.GrantZone != "" || len(s.AffectsZones) > 0:
 		return "a granted static functions on the battlefield over permanents only"
 	case s.DependsOnLifeTotal || s.DependsOnAttackingStatus ||
-		s.DependsOnSpellsCast || s.DependsOnExile || s.DependsOnManaPool || s.DependsOnLibraryTop || s.DependsOnLibrarySize ||
+		s.DependsOnSpellsCast || s.DependsOnExile || s.DependsOnManaPool || s.DependsOnLibraryTop || s.DependsOnLibrarySize || s.DependsOnCalendarHour ||
 		len(s.DependsOnEvents) > 0:
 		// DependsOnHandSize is the one hint a granted static may declare
 		// (hellbent, an ability sticker, ADR 0208): the hint walk reads the
@@ -380,7 +380,7 @@ func (g *Game) insertGrantedStaticLocked(queue []ContinuousEffect, from int, eff
 	// A fresh slice, so the bucket applyLayerLocked built is never
 	// written through. Only a pass that grants a layer-6 static gets
 	// here, once per static.
-	out := make([]ContinuousEffect, 0, len(queue)+1)
+	out := make([]ContinuousEffect, 0, len(queue))
 	out = append(out, queue[:pos]...)
 	out = append(out, eff)
 	return append(out, queue[pos:]...)

@@ -778,6 +778,7 @@ func Handler(c Config) http.Handler {
 	// prompt (Psychic Paper). Answers only the seat that owes the named
 	// prompt. Read-only.
 	mux.Handle(CreatureNamesRoute, auth.Middleware(c.Auth)(handlerFunc(c, creatureNameSearch)))
+	mux.Handle(WordOptionsRoute, auth.Middleware(c.Auth)(handlerFunc(c, wordOptionSearch)))
 	mux.Handle("POST /games/{id}/decks", deckLimit.Middleware(auth.Middleware(c.Auth)(handlerFunc(c, uploadDeck))))
 	// Seat a deck already in the caller's library (ADR 0051 decision
 	// 7, S34 sub-PR 5) without re-pasting it. Same rate bucket as
@@ -2246,6 +2247,7 @@ func redactMetaFor(p auth.Principal, admin bool, id uuid.UUID, meta GameMeta) Ga
 	meta.IsCreator = p.UserID != uuid.Nil && meta.CreatedBy != uuid.Nil && p.UserID == meta.CreatedBy
 	meta.CreatedBy = uuid.Nil
 	meta = withSeatCommanders(meta, tablesOwnPeople(p, admin, meta.IsCreator, id, meta))
+	meta = withSecretCommanders(meta, p, id)
 	// The game's creator keeps both invites wherever they are (ADR
 	// 0110 §5 item 4): sharing them is what a creator is for, and
 	// rotating them (CanRotateInvites) would hand over fresh ones
@@ -2821,6 +2823,10 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		spend.PowerUp = price.Ability.PowerUp
 		spend.Equip = price.Ability.Equip
 		spend.ClassLevel = price.Ability.ClassLevel
+		// S11-08: "activate abilities that have reminder text", asked of
+		// the row being previewed.
+		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
+		spend.ReminderTextAbility = game.AbilityRowHasReminderText(price.Source, rowOrigins.At(idx), false)
 		spend.CostHasX = price.Ability.Cost.XSlots() > 0
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
 		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)
@@ -2991,6 +2997,11 @@ func castParamsFromPreviewQuery(r *http.Request, xValue int) (game.CastSpellPara
 	// #3402: and the permanents an exile-a-permanent cost takes.
 	if params.ExilePermanentIDs, err = uuidListParam(q.Get("exile_permanent_ids"), "exile_permanent_ids"); err != nil {
 		return params, err
+	}
+	// S9-12: and the colour a chosen-colour reduction takes off (Lona),
+	// which changes the price.
+	if params.ReductionColor = q.Get("reduction_color"); !game.ValidReductionColor(params.ReductionColor) {
+		return params, httpError(http.StatusBadRequest, "reduction_color must be W, U, B, R or G")
 	}
 	// #5247: and the permanents a return-a-permanent cost returns. A land
 	// named there may still tap for mana first (CastAutoTapExclusions).
@@ -5073,6 +5084,8 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, game.ErrPlanarDeckIllegal),
 		// ADR 0232 §2: a Vanguard table with no vanguard to deal.
 		errors.Is(err, game.ErrNoVanguardCards),
+		// S7-21: a Ranks table with no rank to deal.
+		errors.Is(err, game.ErrNoRankCards),
 		errors.Is(err, game.ErrGameAlreadyStarted),
 		errors.Is(err, game.ErrGameNotInLobby):
 		status = http.StatusConflict
@@ -5112,7 +5125,7 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
-		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrArchenemyLocked),
+		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrRanksLocked), errors.Is(err, game.ErrArchenemyLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),

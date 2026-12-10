@@ -64,3 +64,19 @@ func enteredWithThisAbility(ev Event, source *Card, t TriggeredAbility) bool {
 	ref := TriggeredAbilityRef(t)
 	return ref != nil && *ref == *ev.CauseAbility
 }
+
+// EnteredByNinjutsu reports whether an EventETB names a ninjutsu ability
+// (ActivatedAbilityShape.Ninjutsu: ninjutsu, commander ninjutsu, fixed
+// commander ninjutsu, CR 702.49) as the ability that put the permanent
+// onto the battlefield: Monet, Sensei of the Sewers' "If Monet was
+// ninjutsu'd". It reads the stamped catalog row (CauseAbility) through the
+// running catalog, as restore does; an entry no ability made, and a row
+// the catalog has lost, are not ninjutsu. A plain function over the event:
+// it reaches nothing from Game.
+func EnteredByNinjutsu(ev Event) bool {
+	if ev.Kind != EventETB || ev.CauseAbility == nil {
+		return false
+	}
+	shape, _, outcome := resolveActivatedAbilityRef(*ev.CauseAbility)
+	return outcome != abilityRefLost && shape.Ninjutsu
+}

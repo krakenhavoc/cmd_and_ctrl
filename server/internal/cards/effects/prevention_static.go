@@ -297,6 +297,8 @@ func replacementThenProblem(r game.ReplacementEffect) string {
 		return "declares ThenPer without Then"
 	case r.BudgetSpent && (r.BudgetCounters == "" || !r.Prevention):
 		return "declares BudgetSpent without a Prevention BudgetCounters: the counters it spends are the budget"
+	case r.BudgetPerTurn > 0 && (!r.Prevention || r.BudgetCounters != "" || r.Replace != nil || r.Label == ""):
+		return "declares BudgetPerTurn without Prevention, beside BudgetCounters, with a Replace or without a Label: the apply loop prevents within the turn's budget, kept under the Label"
 	}
 	return ""
 }

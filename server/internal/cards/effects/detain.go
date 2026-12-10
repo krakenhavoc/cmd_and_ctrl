@@ -36,8 +36,9 @@ type Detain struct {
 	Label string
 }
 
-// detainRestrictions is everything a detained permanent loses.
-const detainRestrictions = game.CantAttackOrBlock | game.CantActivate | game.CantActivateMana
+// detainRestrictions is everything a detained permanent loses. The
+// view's "Detained" chip recognises the record by this set (#6530).
+const detainRestrictions = game.DetainRestrictions
 
 func (d Detain) Apply(ctx *Context) error {
 	set := EotSnapshot(ctx, uuid.Nil, d.Match)

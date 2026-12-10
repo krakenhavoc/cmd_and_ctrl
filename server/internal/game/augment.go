@@ -107,8 +107,12 @@ func AugmentPartLender(part string) (augment, host string, ok bool) {
 	return augment, host, true
 }
 
-// IsAugmentDef reports whether a definition is an augment card's.
-func IsAugmentDef(d *CardDef) bool { return d != nil && d.AugmentTrigger != nil }
+// IsAugmentDef reports whether a definition is an augment card's: its
+// incomplete ability is a triggered one (AugmentTrigger) or, since S8-24,
+// an activated one (AugmentActivated).
+func IsAugmentDef(d *CardDef) bool {
+	return d != nil && (d.AugmentTrigger != nil || d.AugmentActivated != nil)
+}
 
 // AugmentPartDef is the definition an AugmentPartKey part `key` resolves
 // to: every ability of the augment card (`augment`), and for each of the
@@ -125,8 +129,10 @@ func AugmentPartDef(key string, augment, host *CardDef, augmentName, hostName, t
 	d.GrantText = text
 	d.MergedComponent = true
 	d.AugmentTrigger = nil
+	d.AugmentActivated = nil
 	d.AugmentText = ""
 	rows := append([]TriggeredAbility(nil), augment.Triggered...)
+	activated := append([]ActivatedAbilityShape(nil), augment.Activated...)
 	if host != nil {
 		for _, h := range host.Triggered {
 			if !h.HostEffect {
@@ -134,6 +140,13 @@ func AugmentPartDef(key string, augment, host *CardDef, augmentName, hostName, t
 			}
 			h.HostEffect = false
 			label := augmentName + hostName + " — " + augment.AugmentText + " " + hostEffectText(h.Key, hostName)
+			if augment.AugmentActivated != nil {
+				// S8-24: "{cost}: [the host's effect]".
+				if a, ok := augmentedActivatedRow(*augment.AugmentActivated, h, label); ok {
+					activated = append(activated, a)
+				}
+				continue
+			}
 			row := augment.AugmentTrigger(h, label)
 			row.Key = label
 			row.HostEffect = false
@@ -141,8 +154,33 @@ func AugmentPartDef(key string, augment, host *CardDef, augmentName, hostName, t
 		}
 	}
 	d.Triggered = rows
+	d.Activated = activated
 	IdentifyCatalogRows(key, &d)
 	return &d
+}
+
+// augmentedActivatedRow is S8-24's combined activated ability: the
+// augment's cost and timing (`shape`) with the host row's targets, modes
+// and effect. A "you may" on the host row ("When this creature enters,
+// you may …") becomes the ability's resolution-time question. Not ok when
+// the host row has no effect of its own to lend (its stack item is built
+// some other way).
+func augmentedActivatedRow(shape ActivatedAbilityShape, h TriggeredAbility, label string) (ActivatedAbilityShape, bool) {
+	if h.Effect == nil {
+		return ActivatedAbilityShape{}, false
+	}
+	shape.Label = label
+	shape.Targets = h.Targets
+	shape.Modes = h.Modes
+	shape.Effect = h.Effect
+	shape.Purpose = h.Purpose
+	if h.OptionalPrompt != nil && shape.MayQuestion == "" {
+		shape.MayQuestion = h.OptionalPrompt.Question
+		if shape.MayQuestion == "" {
+			shape.MayQuestion = label
+		}
+	}
+	return shape, true
 }
 
 // hostEffectText is a host row's label without its "<name> — " prefix: the
@@ -244,9 +282,38 @@ func augmentedTypeLine(host, aug string) string {
 //
 // Caller must hold g.mu, inside a resolution.
 func (g *Game) CombineAugmentForEffect(actor, augmentID, hostID uuid.UUID) bool {
+	return g.combineAugmentLocked(actor, augmentID, hostID, false)
+}
+
+// CombineAugmentFromGraveyardForEffect is "Combine this card from your
+// graveyard with target host" (Zombified, S8-24): CombineAugmentForEffect
+// for an augment card in its owner's graveyard, and only there. False,
+// and nothing changes, when the card has left that graveyard.
+//
+// Caller must hold g.mu, inside a resolution.
+func (g *Game) CombineAugmentFromGraveyardForEffect(actor, augmentID, hostID uuid.UUID) bool {
+	return g.combineAugmentLocked(actor, augmentID, hostID, true)
+}
+
+// combineAugmentLocked is the combine itself, from a hand or the exile
+// zone, or (fromGraveyard) from a graveyard.
+func (g *Game) combineAugmentLocked(actor, augmentID, hostID uuid.UUID, fromGraveyard bool) bool {
 	host := findBattlefieldCard(g, hostID)
 	if !IsHostPtr(host) {
 		return false
+	}
+	if fromGraveyard {
+		var yard *Zone
+		for _, p := range g.Seats {
+			if p != nil && p.Graveyard != nil && p.Graveyard.Contains(augmentID) {
+				yard = p.Graveyard
+				break
+			}
+		}
+		if yard == nil {
+			return false
+		}
+		return g.combineAugmentFromZoneLocked(actor, augmentID, hostID, yard)
 	}
 	var hand *Zone
 	for _, p := range g.Seats {
@@ -263,6 +330,12 @@ func (g *Game) CombineAugmentForEffect(actor, augmentID, hostID uuid.UUID) bool 
 	if hand == nil {
 		return false
 	}
+	return g.combineAugmentFromZoneLocked(actor, augmentID, hostID, hand)
+}
+
+// combineAugmentFromZoneLocked combines the augment card `augmentID` in
+// `hand` (the zone it is combined from) with the host `hostID`.
+func (g *Game) combineAugmentFromZoneLocked(actor, augmentID, hostID uuid.UUID, hand *Zone) bool {
 	var augCard *Card
 	for i := range hand.Cards {
 		if hand.Cards[i].InstanceID == augmentID {
@@ -279,7 +352,7 @@ func (g *Game) CombineAugmentForEffect(actor, augmentID, hostID uuid.UUID) bool 
 	comp := scratch.Cards[0]
 	comp.Controller = comp.Owner
 	comp.ManaAbilities, comp.ActivatedAbilities = nil, nil
-	host = findBattlefieldCard(g, hostID)
+	host := findBattlefieldCard(g, hostID)
 	if host == nil {
 		return false
 	}

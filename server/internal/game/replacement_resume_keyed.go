@@ -342,6 +342,15 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 	return isEntryCardChoiceKind(k)
 }
 
+// keyedReplacementFrameKind is keyedReplacementPromptKind plus the kinds
+// that carry an entry's frame only sometimes: a choose_color prompt does
+// when it asks an entering copy's added colours (S9-10,
+// entry_copy_colors.go), and an ordinary colour prompt carries none, so
+// its own keyed "then" keeps its reading.
+func keyedReplacementFrameKind(k PendingChoiceKind) bool {
+	return keyedReplacementPromptKind(k) || k == PendingChoiceColor
+}
+
 // keyedPromptNeedsApplicable reports whether a keyed prompt kind's
 // resolve path reads the frame's first gathered effect. An aura_host
 // prompt is the one that does not: CR 303.4f's question is asked by the
@@ -351,7 +360,7 @@ func keyedPromptNeedsApplicable(k PendingChoiceKind) bool {
 	// entry_counter_kind is asked after its effect has applied (CR
 	// 614.5), so a restored binary could not gather it; its resolver
 	// reads the event and its own options only.
-	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind
+	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind && k != PendingChoiceColor
 }
 
 // entryCardChoiceZone is the zone an entry card choice's prompt kind
@@ -469,6 +478,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"DrawPlayer":  repFieldCarried,
 	"DrawCount":   repFieldCarried,
 	"DrawCycled":  repFieldCarried,
+	"DrawFrom":    repFieldCarried,
 	"drawPending": repFieldCarried,
 	// The synthetic whole-instruction event (draw_instruction.go) is asked
 	// read-only and never pauses, so no frame holds it: if one ever did,
@@ -519,10 +529,12 @@ var replacementEventFields = map[string]replacementEventField{
 	"entryRefused":              repFieldCarried,
 	"EntersUnlocked":            repFieldCarried,
 	"EntersAttacking":           repFieldCarried,
+	"EntersBlocking":            repFieldCarried,
 	"FaceDown":                  repFieldCarried,
 	"FaceDownListed":            repFieldCarried,
 	"EntersAsCopyOf":            repFieldCarried,
 	"copySourceID":              repFieldCarried,
+	"copySourcesChosen":         repFieldCarried,
 	"copyUntilEndOfTurn":        repFieldCarried,
 	"copyUntilTurnedFaceDown":   repFieldCarried,
 	"auraHost":                  repFieldCarried,
@@ -537,6 +549,8 @@ var replacementEventFields = map[string]replacementEventField{
 	"putByEntering":             repFieldCarried,
 	"EntersWithCounters":        repFieldCarried,
 	"entryResumable":            repFieldCarried,
+	"entryRollWaits":            repFieldCarried, // S8-05 (entry_roll.go)
+	"entryRolls":                repFieldGate,    // S8-05: set only inside one offer, never at a capture point
 	"entryTail":                 repFieldCarried, // its data half; see replacementFrameKeyable
 	"landPlay":                  repFieldCarried,
 	"landPlayer":                repFieldCarried,
@@ -564,6 +578,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"CounterFromCombatDamage":    repFieldCarried,
 	"CounterFromCost":            repFieldCarried,
 	"CounterFromTurnBasedAction": repFieldCarried,
+	"CounterAfterFlip":           repFieldCarried,
 	"LifePlayer":                 repFieldCarried,
 	"LifeDelta":                  repFieldCarried,
 	"LifeFromRadiation":          repFieldCarried,
@@ -632,6 +647,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"rollShields":      repFieldGate,
 	"rollIgnoreLowest": repFieldGate,
 	"rollModifier":     repFieldGate,
+	"rollSummed":       repFieldGate,
 	// #5918: a copy instruction's window never pauses (mustSettleNow).
 	"CopySpellID":    repFieldGate,
 	"CopyPlayer":     repFieldGate,
@@ -661,7 +677,7 @@ func replacementEventGatesClear(ev *ReplacementEvent) bool {
 //
 // Caller must hold g.mu (a read lock is enough).
 func (g *Game) replacementFrameKeyable(c *PendingChoice) string {
-	if c == nil || !keyedReplacementPromptKind(c.Kind) || c.costCommanderResume != nil {
+	if c == nil || !keyedReplacementFrameKind(c.Kind) || c.costCommanderResume != nil {
 		return ""
 	}
 	f := c.replacementResume
@@ -831,6 +847,7 @@ type replacementEventSnapshot struct {
 	DrawPlayer     *uuid.UUID            `json:"drawPlayer,omitempty"`
 	DrawCount      int                   `json:"drawCount,omitempty"`
 	DrawCycled     *uuid.UUID            `json:"drawCycled,omitempty"`
+	DrawFrom       *uuid.UUID            `json:"drawFrom,omitempty"`
 	DrawPending    []pendingDrawSnapshot `json:"drawPending,omitempty"`
 	DrawInstead    *insteadRunSnapshot   `json:"drawInstead,omitempty"`
 	DrawAfter      []insteadRunSnapshot  `json:"drawAfter,omitempty"`
@@ -869,6 +886,7 @@ type replacementEventSnapshot struct {
 	EntryRefused              bool                `json:"entryRefused,omitempty"`
 	EntersUnlocked            DoorMask            `json:"entersUnlocked,omitempty"`
 	EntersAttacking           *uuid.UUID          `json:"entersAttacking,omitempty"`
+	EntersBlocking            *uuid.UUID          `json:"entersBlocking,omitempty"`
 	FaceDown                  FaceDownKind        `json:"faceDown,omitempty"`
 	FaceDownListed            *FaceDownListing    `json:"faceDownListed,omitempty"`
 	EntersAsCopyOf            *PrintedValues      `json:"entersAsCopyOf,omitempty"`
@@ -887,6 +905,7 @@ type replacementEventSnapshot struct {
 	PutByEntering             bool                `json:"putByEntering,omitempty"`
 	EntersWithCounters        map[string]int      `json:"entersWithCounters,omitempty"`
 	EntryResumable            bool                `json:"entryResumable,omitempty"`
+	EntryRollWaits            bool                `json:"entryRollWaits,omitempty"`
 	EntryTail                 *entryTailSnapshot  `json:"entryTail,omitempty"`
 	LandPlay                  bool                `json:"landPlay,omitempty"`
 	LandPlayer                *uuid.UUID          `json:"landPlayer,omitempty"`
@@ -912,6 +931,9 @@ type replacementEventSnapshot struct {
 	// Land Equilibrium (ADR 0170 amendment 2026-11-30): sacrifices a
 	// replacement declared on a battlefield entry.
 	SacrificeAfterEntry []moveTurnSnapshot `json:"sacrificeAfterEntry,omitempty"`
+	// S8-18: CopySelector.CopyOfX's picks so far (It Came from Planet
+	// Glurg).
+	CopySourcesChosen []uuid.UUID `json:"copySourcesChosen,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -931,6 +953,10 @@ type replacementEventSnapshot struct {
 	LifeFromDamage             bool                       `json:"lifeFromDamage,omitempty"`
 	LifePayment                bool                       `json:"lifePayment,omitempty"`
 	LifeThenLoses              *uuid.UUID                 `json:"lifeThenLoses,omitempty"`
+
+	// S10-07 (additive): the counter a won Flip Ahead flip puts on.
+	CounterAfterFlip bool `json:"counterAfterFlip,omitempty"`
+
 	// #4253 slice 9: a discard.
 	DiscardPlayer          *uuid.UUID   `json:"discardPlayer,omitempty"`
 	DiscardCause           DiscardCause `json:"discardCause,omitempty"`
@@ -1359,6 +1385,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		DrawPlayer:                uuidPtrOrNil(ev.DrawPlayer),
 		DrawCount:                 ev.DrawCount,
 		DrawCycled:                uuidPtrOrNil(ev.DrawCycled),
+		DrawFrom:                  uuidPtrOrNil(ev.DrawFrom),
 		DrawInstead:               drawInsteadSnapshotOrNil(ev.drawInstead),
 		DrawAfter:                 snapshotDrawAfterRuns(ev.drawAfter),
 		DrawTail:                  ev.drawTail,
@@ -1393,9 +1420,11 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntryRefused:              ev.entryRefused,
 		EntersUnlocked:            ev.EntersUnlocked,
 		EntersAttacking:           uuidPtrOrNil(ev.EntersAttacking),
+		EntersBlocking:            uuidPtrOrNil(ev.EntersBlocking),
 		FaceDown:                  ev.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
+		CopySourcesChosen:         append([]uuid.UUID(nil), ev.copySourcesChosen...),
 		CopyUntilEndOfTurn:        ev.copyUntilEndOfTurn,
 		CopyUntilTurnedFaceDown:   ev.copyUntilTurnedFaceDown,
 		AuraHostFixed:             ev.auraHostFixed,
@@ -1408,6 +1437,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		PutByEntering:             ev.putByEntering,
 		EntersWithCounters:        copyStringIntMap(ev.EntersWithCounters),
 		EntryResumable:            ev.entryResumable,
+		EntryRollWaits:            ev.entryRollWaits,
 		LandPlay:                  ev.landPlay,
 		LandPlayer:                uuidPtrOrNil(ev.landPlayer),
 		LandGainsKeywords:         append([]string(nil), ev.landGains.keywords...),
@@ -1428,6 +1458,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		CounterFromCombatDamage:    ev.CounterFromCombatDamage,
 		CounterFromCost:            ev.CounterFromCost,
 		CounterFromTurnBasedAction: ev.CounterFromTurnBasedAction,
+		CounterAfterFlip:           ev.CounterAfterFlip,
 		LifePlayer:                 uuidPtrOrNil(ev.LifePlayer),
 		LifeDelta:                  ev.LifeDelta,
 		LifeFromRadiation:          ev.LifeFromRadiation,
@@ -1479,9 +1510,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		}
 	}
 	if l := ev.FaceDownListed; l != nil {
-		out.FaceDownListed = &FaceDownListing{
-			Types: copyStrings(l.Types), Subtypes: copyStrings(l.Subtypes), Power: l.Power, Toughness: l.Toughness,
-		}
+		out.FaceDownListed = l.clone()
 	}
 	if ev.auraHost != (TargetRef{}) {
 		h := ev.auraHost
@@ -1560,6 +1589,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		DrawPlayer:                uuidOrNil(s.DrawPlayer),
 		DrawCount:                 s.DrawCount,
 		DrawCycled:                uuidOrNil(s.DrawCycled),
+		DrawFrom:                  uuidOrNil(s.DrawFrom),
 		drawTail:                  s.DrawTail,
 		KeywordAction:             s.KeywordAction,
 		KeywordActionCount:        s.KeywordActionCount,
@@ -1591,9 +1621,11 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		entryRefused:              s.EntryRefused,
 		EntersUnlocked:            s.EntersUnlocked,
 		EntersAttacking:           uuidOrNil(s.EntersAttacking),
+		EntersBlocking:            uuidOrNil(s.EntersBlocking),
 		FaceDown:                  s.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),
+		copySourcesChosen:         append([]uuid.UUID(nil), s.CopySourcesChosen...),
 		copyUntilEndOfTurn:        s.CopyUntilEndOfTurn,
 		copyUntilTurnedFaceDown:   s.CopyUntilTurnedFaceDown,
 		auraHostFixed:             s.AuraHostFixed,
@@ -1606,6 +1638,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		putByEntering:             s.PutByEntering,
 		EntersWithCounters:        copyStringIntMap(s.EntersWithCounters),
 		entryResumable:            s.EntryResumable,
+		entryRollWaits:            s.EntryRollWaits,
 		landPlay:                  s.LandPlay,
 		landPlayer:                uuidOrNil(s.LandPlayer),
 		landGains:                 permissionCastGains{keywords: s.LandGainsKeywords, abilities: s.LandGainsAbilities, label: s.LandGainsLabel, exileInsteadOfLeaving: s.LandGainsExileInsteadOf},
@@ -1623,6 +1656,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		CounterFromCombatDamage:    s.CounterFromCombatDamage,
 		CounterFromCost:            s.CounterFromCost,
 		CounterFromTurnBasedAction: s.CounterFromTurnBasedAction,
+		CounterAfterFlip:           s.CounterAfterFlip,
 		LifePlayer:                 uuidOrNil(s.LifePlayer),
 		LifeDelta:                  s.LifeDelta,
 		LifeFromRadiation:          s.LifeFromRadiation,
@@ -1676,9 +1710,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		ev.drawThen = DrawThen{Ref: DrawThenRef{key: d.Key}, Player: uuidOrNil(d.Player), Source: uuidOrNil(d.Source), N: d.N}
 	}
 	if l := s.FaceDownListed; l != nil {
-		ev.FaceDownListed = &FaceDownListing{
-			Types: copyStrings(l.Types), Subtypes: copyStrings(l.Subtypes), Power: l.Power, Toughness: l.Toughness,
-		}
+		ev.FaceDownListed = l.clone()
 	}
 	if s.AuraHost != nil {
 		ev.auraHost = *s.AuraHost

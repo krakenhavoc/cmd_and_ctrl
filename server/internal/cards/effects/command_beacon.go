@@ -76,7 +76,7 @@ func PutCommanderIntoHand(g *game.Game, item *game.StackItem, name string, comma
 	}
 	candidates := make([]uuid.UUID, 0, len(p.Command.Cards))
 	for _, c := range p.Command.Cards {
-		if commandersOnly && (!c.IsCommander || c.Owner != item.Controller) {
+		if commandersOnly && (!c.IsCommander || c.CommanderPlayer() != item.Controller) {
 			continue
 		}
 		candidates = append(candidates, c.InstanceID)

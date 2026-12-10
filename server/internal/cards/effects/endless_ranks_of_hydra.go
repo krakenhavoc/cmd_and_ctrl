@@ -60,5 +60,5 @@ func Msc10YourCommanderEntersOrAttacks(ev game.Event, source *game.Card, _ game.
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander && c.Owner == source.Owner
+	return ok && c.IsCommander && c.CommanderPlayer() == source.Owner
 }

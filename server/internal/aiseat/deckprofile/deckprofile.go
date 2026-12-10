@@ -56,9 +56,9 @@ func Build(idx *cards.Index, id string) (model.DeckProfile, bool) {
 		Name:      d.Name,
 		Archetype: plan(d),
 		Format:    formatOf(d),
-		Cards:     make([]model.DeckCard, 0, len(d.Mainboard)+1),
+		Cards:     make([]model.DeckCard, 0, len(d.Mainboard)),
 	}
-	seen := make(map[string]bool, len(d.Mainboard)+1)
+	seen := make(map[string]bool, len(d.Mainboard))
 	for _, c := range d.Cards() {
 		if seen[c.Name] {
 			// One entry per distinct card: the profile describes the

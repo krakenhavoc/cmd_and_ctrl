@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCommander && c.Owner == source.Controller
+				return ok && c.IsCommander && c.CommanderPlayer() == source.Controller
 			}, "Nakia, Wakandan Operative — you become the monarch", effects.Do(effects.BecomeTheMonarch{})),
 		},
 		Activated: []effects.ActivatedAbility{{

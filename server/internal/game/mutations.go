@@ -152,12 +152,15 @@ func (g *Game) drawCardLocked(playerID uuid.UUID) error {
 // answer.
 //
 // Caller must hold g.mu.
-func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
+//
+// `from` is the library the cards come from (ReplacementEvent.DrawFrom,
+// seam S8-10): uuid.Nil for the drawer's own.
+func (g *Game) actuallyDrawCardsLocked(playerID, from uuid.UUID, n int) error {
 	if n <= 0 {
 		n = 1
 	}
 	for i := 0; i < n; i++ {
-		if err := g.actuallyDrawCardLocked(playerID); err != nil {
+		if err := g.actuallyDrawCardLocked(playerID, from); err != nil {
 			return err
 		}
 	}
@@ -170,13 +173,40 @@ func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
 // resume path (ResolveReplacementOrder → applyResolvedReplacementEventLocked)
 // runs the same logic as the inline non-paused path. Caller must
 // hold g.mu.
-func (g *Game) actuallyDrawCardLocked(playerID uuid.UUID) error {
+//
+// Seam S8-10: `from` is the library the card comes from
+// (ReplacementEvent.DrawFrom), the drawer's own when uuid.Nil or the drawer.
+// The drawer draws: the card goes to their hand, the draw is theirs in every
+// record and event, and an empty library is their attempted draw (CR 121.4).
+// The card is the top card of that library; a drawer's draw-from-the-bottom
+// static is about their own library and is not read for another's.
+func (g *Game) actuallyDrawCardLocked(playerID, from uuid.UUID) error {
+	return g.actuallyDrawCardFromLocked(playerID, from, 0)
+}
+
+// actuallyDrawCardFromLocked is actuallyDrawCardLocked taking the
+// fromTop-th card of the library (1 is the top) instead of the usual
+// one: Heart of a Duelist's chosen position (draw_from_anywhere.go).
+// Zero is the usual card. A chosen position is only ever asked about the
+// drawer's own library. Caller must hold g.mu.
+func (g *Game) actuallyDrawCardFromLocked(playerID, from uuid.UUID, fromTop int) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	// #6089: River Song draws from the bottom (draw_from_bottom.go).
-	c, err := g.popDrawnCardLocked(p)
+	var c Card
+	var err error
+	if from != uuid.Nil && from != playerID {
+		lib := g.playerByIDLocked(from)
+		if lib == nil || lib.Library == nil {
+			err = ErrZoneEmpty
+		} else {
+			c, err = lib.Library.PopTop()
+		}
+	} else {
+		// #6089: River Song draws from the bottom (draw_from_bottom.go).
+		c, err = g.popDrawnCardLocked(p, fromTop)
+	}
 	if err != nil {
 		if err == ErrZoneEmpty {
 			p.AttemptedEmptyDraw = true
@@ -473,6 +503,14 @@ type CastSpellParams struct {
 	// `chosen_creature_type`.
 	ChosenCreatureType string
 
+	// ReductionColor is the colour the caster chooses for a reduction of
+	// one coloured mana symbol of their choice (S9-12, Lona, Tracker of
+	// the Known's "cost {W}, {U}, {B}, {R}, or {G} less"; CR 601.2f):
+	// "W", "U", "B", "R" or "G". Empty takes the default
+	// (chosenReductionUnit). Any other string is refused. On the wire as
+	// `reduction_color`.
+	ReductionColor string `json:"reductionColor,omitempty"`
+
 	// AlternativeCost names the cost the caster is paying INSTEAD of
 	// the mana cost (CR 118.9) — the Key of one of the card's
 	// declared game.AlternativeCost entries, "overload" / "evoke" /
@@ -753,6 +791,11 @@ func (g *Game) CastSpell(playerID, cardID uuid.UUID, params CastSpellParams) err
 		if g.searchCastChoiceForCardLocked(playerID, cardID) {
 			return g.castWhileSearchingLocked(playerID, cardID, params)
 		}
+		// S9-13: likewise a card cast while its owner scries (scrycast,
+		// scry_cast.go).
+		if g.scryCastChoiceForCardLocked(playerID, cardID) {
+			return g.castWhileScryingLocked(playerID, cardID, params)
+		}
 	}
 	if err := g.castSpellLocked(playerID, cardID, params); err != nil {
 		return err
@@ -783,6 +826,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			"x_value", params.XValue,
 			"x_max", MaxAnnouncedX,
 		)
+		return ErrInvalidParam
+	}
+	// S9-12: a chosen-colour reduction's colour is one of the five, or
+	// none (the default).
+	if !ValidReductionColor(params.ReductionColor) {
 		return ErrInvalidParam
 	}
 	// ADR 0202, CR 702.47d: a spliced text's targets ride the one flat
@@ -818,6 +866,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if err != nil {
 		return err
 	}
+	// S8-25: a card declared as another card (cast_as.go) is cast as
+	// that card only while its permission still allows it.
+	if err := g.checkCastAsDeclarationLocked(playerID, cardID, src); err != nil {
+		return err
+	}
 	// Find the card in the source zone so we can inspect its type
 	// before moving anything. Pre-S13.1 PlayCard moved first then
 	// stamped — for cast we need the type *before* deciding the
@@ -833,6 +886,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	}
 	if !found {
 		return ErrCardNotFound
+	}
+	// S11-09: a card cast from the battlefield is judged as the card it
+	// is, face up (CR 601.2a, CR 708.9), never as the 2/2 it was.
+	if src.Kind == ZoneBattlefield {
+		card = castCardFromBattlefield(card)
 	}
 	// An alternative cost that fixes X (Bringer of Green Zenith's
 	// Twilight, CR 107.3) sets it before anything below reads it.
@@ -893,6 +951,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// gets the first one, as before, so a grant naming one face still
 	// settles it below.
 	grant := g.CastPermissionForFaceLocked(playerID, card, src.Kind, params.AlternativeCost, params.Face)
+	// S9-15, CR 107.3c: a permission that says what X is sets it.
+	params = withPermissionX(card, grant, params)
 	// CR 702.143c, #658. Asked here, of the card as it sits in its
 	// source zone, because the answer stops being readable the moment
 	// the card moves: CR 406.3a turns a foretold card face up as it is
@@ -1030,11 +1090,23 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// a live miracle grant does not make a hard-cast sorcery an
 	// instant. A no-op for every other zone. See CastPermission.ForClaim.
 	grant = grant.ForClaim(alt)
+	// S10-16 (Ring Out): a permission that names the spell's targets
+	// announces them, for the cast it is the reason for.
+	if grant != nil && len(grant.FixedTargets) > 0 && g.castUsesGrantLocked(card, src.Kind, alt) {
+		var ferr error
+		if params, ferr = g.applyFixedCastTargetsLocked(grant, params); ferr != nil {
+			return ferr
+		}
+	}
 	// #5457: a card in ANOTHER player's hand has no ordinary cast. The
 	// permission that reached it (foreignHandForCastLocked) is the whole
 	// reason the cast exists, so a cast that does not claim its offer is
 	// refused as the lookup would have refused a card nothing covers.
 	if src.Kind == ZoneHand && src != p.Hand && grant == nil {
+		return ErrCardNotFound
+	}
+	// S11-09: the same for a card in another player's sideboard.
+	if src.Kind == ZoneOutside && src != p.Sideboard && src != p.Companion && grant == nil {
 		return ErrCardNotFound
 	}
 	// #1729: a permission good for a set number of spells ("you may
@@ -1193,6 +1265,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// An alternative cost that says what X is (XIs, "If you do, X is 5") is
 	// the exception: the text, not the caster, makes X that number.
 	if params.XValue != 0 && (alt == nil || alt.XIs != params.XValue) &&
+		(grant == nil || grant.XIs != params.XValue) &&
 		CastCostFor(card, alt, grant).LocksXAtZero() {
 		slog.Warn("cast_spell rejected: X must be 0 when the mana cost isn't paid",
 			"card_name", card.Name,
@@ -1414,14 +1487,18 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// any number instead" (Inscription of Ruin) reads the kicker the
 	// caster is announcing alongside the modes.
 	modeSpec := ModeSpecFor(CatalogKey(card))
-	modeMin, modeMax := g.modeBoundsLocked(modeSpec, ModeCountQuery{
+	modeQuery := ModeCountQuery{
 		Chooser:       playerID,
 		OracleID:      CatalogKey(card),
 		OptionalCosts: params.OptionalCosts,
 		// #6125: "Choose X" (Doomsday Confluence) reads the X announced
 		// with the modes (CR 601.2b).
 		X: params.XValue,
-	})
+		// S82 #5465: a permission that lets the spell choose more modes
+		// (Your Wish Is My Command).
+		ExtraModes: grant.ExtraModesOrZero(),
+	}
+	modeMin, modeMax := g.modeBoundsLocked(modeSpec, modeQuery)
 	// #5771, CR 700.2e: "An opponent chooses one —". The caster's payload
 	// names no mode; the cast parks below, before anything is paid, until
 	// the opponent has chosen, and the answer rides params.opponentMode.
@@ -1438,7 +1515,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// Nothing to validate yet: the opponent's answer is checked
 		// against the same bounds when it is given (validateModePick),
 		// and again here on the re-run.
-	} else if err := validateModes(modeSpec, modeMin, modeMax, params.Modes); err != nil {
+	} else if err := g.validateModeChoiceLocked(modeSpec, modeQuery, params.Modes); err != nil {
 		slog.Warn("cast_spell rejected: bad mode choice",
 			"card_name", card.Name,
 			"oracle_id", card.OracleID,
@@ -1670,6 +1747,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// first, join the same plan so the one validator and the one payer
 	// see them (#2126).
 	costPlan = append(costPlan, escalatePayments(modeSpec, params.Modes)...)
+	// S9-12: the claimed offer's exile-a-permanent half (Lunar Hatchling's
+	// escape) joins the plan too.
+	costPlan = append(costPlan, altCostPlanPayments(alt)...)
 	// #5688: conspire's creatures have their own list; a cast that names
 	// them on teamwork_ids with nothing else there is read as before.
 	params.TeamworkIDs, params.ConspireIDs = castTapLists(costPlan, params.TeamworkIDs, params.ConspireIDs)
@@ -2070,6 +2150,24 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// departures, not one. After every refusal above, so a refused
 		// play opens nothing. See event_batch.go.
 		g.beginActionEventBatchLocked()
+		// S82 GAP6: a land whose play costs its mana cost (Glade of the
+		// Pump Spells) pays it here, before it moves, exactly as a
+		// spell's cost is paid: the auto-tap plan, then the strict gate
+		// (a refusal leaves the card where it was) or the permissive
+		// paper payment.
+		if landPlayPaysManaCost(card) {
+			if err := g.payLandPlayManaCostLocked(p, card, params, cardID); err != nil {
+				return err
+			}
+		}
+		// S82 GAP9 (Q24 a): a land commander played from the command zone
+		// pays its commander tax as an additional cost of the play, and
+		// the play counts toward the next one's tax (land_commander.go).
+		if src.Kind == ZoneCommand {
+			if err := g.payLandCommanderTaxLocked(p, card, params); err != nil {
+				return err
+			}
+		}
 		// ADR 0034: the chosen face has to exist on the card IN THE
 		// SOURCE ZONE, not just on the local copy, before the
 		// replacement pipeline runs.
@@ -2145,6 +2243,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// #2167: the play is made; only its entry waits on a
 			// prompt, so the type it used is spent now.
 			g.spendPermissionTypeLocked(playerID, grantCard, grant, permType)
+			if card.CastAs != nil {
+				g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+			}
 			if spendsGrant {
 				g.consumeLimitedGrantLocked(playerID, grantCard, grant)
 			}
@@ -2184,6 +2285,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// #2167: Muldrotha's land play spends "land" — beside the turn's
 		// land drop, which the entry above has already counted.
 		g.spendPermissionTypeLocked(playerID, grantCard, grant, permType)
+		// S8-25: so does a land played as another card.
+		if card.CastAs != nil {
+			g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+		}
 		// #3955: a land played under a one-use permission (Wish) spends
 		// it, as a spell cast through it does at the end of this function.
 		if spendsGrant {
@@ -2244,6 +2349,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// (TapIDs), tapped to teamwork or blighted (#1703). See
 	// refusePausedCostCardsLocked.
 	if err := g.refusePausedCostCardsLocked(moving, params.TapIDs, params.TeamworkIDs, params.BlightIDs, params.ConspireIDs); err != nil {
+		return err
+	}
+	// S11-06: a permanent that can't become tapped convokes, improvises,
+	// waterbends and teams up for nothing.
+	if err := g.refuseCantBecomeTappedLocked(params.TapIDs, params.TeamworkIDs); err != nil {
 		return err
 	}
 	// ADR 0115: of those, only a card the payment puts into a hand or
@@ -2369,8 +2479,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	}
 	// Non-land: route through the stack. The card lives in
 	// Game.Stack; the announce-time choices live in StackMeta.
-	if _, err := MoveCard(src, g.Stack, cardID); err != nil {
+	if src.Kind == ZoneBattlefield {
+		// S11-09: a permanent cast from the battlefield leaves it.
+		if err := g.castLeaveBattlefieldLocked(cardID); err != nil {
+			return err
+		}
+	} else if _, err := MoveCard(src, g.Stack, cardID); err != nil {
 		return err
+	}
+	// S8-25: a cast as another card spends its permission's limits.
+	if card.CastAs != nil {
+		g.noteCastAsCastLocked(card.CastAs, card.OracleID)
 	}
 	for i := range g.Stack.Cards {
 		if g.Stack.Cards[i].InstanceID == cardID {
@@ -2405,6 +2524,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				g.Stack.Cards[i].NamedTribe = card.NamedTribe
 			}
 		}
+	}
+	// S11-15: a card cast together with another (B.F.M.) takes the
+	// other in from the hand now that it is on the stack.
+	if faceDown == FaceDownNone {
+		g.castTogetherLocked(playerID, cardID)
 	}
 	if faceDown != FaceDownNone {
 		// CR 708.4: a spell cast face down is a CR 708.2 object on
@@ -2457,6 +2581,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// CR 406.3a turns the card face up as it is cast, and
 		// MoveCard has already done so by here.
 		Foretold: foretold,
+		// S9-15 (#6479): the foretell's turn stamp, from the same value
+		// copy (Lupine Harbingers' "turns you've begun since it was
+		// foretold").
+		ForetoldOnTurnsBegun: foretoldStamp(card, foretold),
 		// #3156: cast with its own flash when a sorcery couldn't have
 		// been (flash_cleanup_sacrifice.go).
 		OwnFlashCast: ownFlashCast,
@@ -2547,7 +2675,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// placed by the runStateChecksLocked at the bottom of the cast,
 	// above the spell.
 	// #4694: with the spell's mana value at its announced X (CR 202.3e).
-	g.applyManaSpendRidersLocked(g.StackMeta[cardID], ManaSpendForCastFrom(card, src.Kind).WithX(params.XValue).PaidBy(playerID), card)
+	g.applyManaSpendRidersLocked(g.StackMeta[cardID], g.WithSpellNumberForEffect(ManaSpendForCastFrom(card, src.Kind).WithX(params.XValue).PaidBy(playerID)), card)
 	// CR 702.62a (#659): the permanent this cast produces has haste.
 	// Registered here rather than at resolution because the grant that
 	// says so has been consumed by now — the card has left exile and
@@ -2713,10 +2841,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// already on the stack, so anything watching the taps triggers
 	// above it. The mana side of the payment was already folded into
 	// the cost gate above; this is the board half.
-	g.payTapPermanentsCostLocked(playerID, params.TapIDs)
+	castTapCost := g.tapCostForCastParamsLocked(playerID, card, params)
+	g.payTapPermanentsCostForLocked(playerID, castTapCost, params.TapIDs)
 	// #3172: convoke records WHO tapped, for "each creature that
 	// convoked this spell" (Lethal Scheme). Waterbend is not convoke.
-	castTapCost := g.tapCostForCastParamsLocked(playerID, card, params)
 	if convoked := g.tapConvokersForCastLocked(p, card, castTapCost, params); len(convoked) > 0 {
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Convoked = convoked
@@ -2795,12 +2923,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// Cycle), so the caster has foraged — recorded for "if you foraged"
 	// and announced for "whenever you forage", with the spell on the
 	// stack below the triggers.
-	if addCost != nil && addCost.Forage {
+	// S9-12: or a kicker paid by foraging (Traverse Valley).
+	if (addCost != nil && addCost.Forage) || planForagedOptional(costPlan) {
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Foraged = true
 		}
 		g.noteForageLocked(playerID, cardID)
 	}
+	// S11-02 (ADR 0238): the paid branch may make the spell another card
+	// for the rest of the game (Banned Eldraine Card), before the cast is
+	// counted and announced, so both read the card it became.
+	g.becomeForRestOfGameLocked(cardID, addCost, &card)
 	// #5223, CR 701.59a: an announced "you may collect evidence N" has
 	// been paid with the exiles above, so the caster has collected
 	// evidence — announced for "whenever you collect evidence", with the
@@ -2843,6 +2976,12 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				break
 			}
 		}
+	}
+	// S7-16 / f191: the spells this player has cast this game that were
+	// not from their starting deck (Echogoyfs).
+	if !g.FromStartingDeckOf(card, playerID) {
+		p.NonDeckSpellsCast++
+		g.layerVersion.Add(1)
 	}
 	// S19 sub-PR 6: per-turn cast tally, bumped BEFORE EventCast so
 	// "first noncreature spell each turn" predicates see this spell
@@ -3049,6 +3188,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		PaperPaid:     paperLogSymbols(params, paper),
 		PaperDeclared: paper.Declared && !paper.Free,
 	}
+	// S9-14: "whenever you pay an additional cost while casting a spell".
+	castEv.AdditionalCostPaid = g.castPaidAdditionalCostLocked(playerID, cardID, card, params, modeSpec)
 	// Amount is the spell's mana value as it was cast (CR 202.3, with the X
 	// chosen: CR 202.3e), for "whenever you cast a spell, ... target permanent
 	// with mana value less than or equal to that spell's mana value" (Hammerhead
@@ -3164,18 +3305,25 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 		})
 		return paid, note, fmt.Errorf("%w for %s: %w", ErrUnparseableCost, card.Name, err)
 	}
+	// S10-15: {D} is paid by giving up land plays, an engine resource
+	// like life, so it is checked in every mode, before anything is
+	// paid, and given up only once the cast is paid (payLandDrops).
+	if !g.CanGiveUpLandDropsLocked(p.ID, cost.LandDrops) {
+		return paid, note, ErrNoLandDropToGiveUp
+	}
+	payLandDrops := func() error { return g.GiveUpLandDropsLocked(p.ID, cost.LandDrops) }
 	// #1600, CR 609.4b: "you may spend mana as though it were mana of
 	// any color" (Chromatic Orrery) widens what may pay the cost — read
 	// here, after convoke and delve have taken their share and before
 	// the Phyrexian strike, exactly as applyAutoTapLocked reads it.
-	cost = g.costAsPaidByLocked(p.ID, ManaSpendForCastParams(card, params).PaidBy(p.ID), cost, params.XValue)
+	cost = g.costAsPaidByLocked(p.ID, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), cost, params.XValue)
 	// CR 107.4 / CR 601.2b: the Phyrexian symbols the caster announced
 	// they are paying with life leave the mana cost here, and the life
 	// is paid below — after the mana half is known to be payable, so a
 	// rejected cast never costs a point. Validated in every mode,
 	// because an over-claim is a malformed announce rather than a
 	// mana-gate failure.
-	cost, phyrexianLife, err := g.strikePhyrexianLifeLocked(p, card.Name, cost, ManaSpendForCastParams(card, params).PaidBy(p.ID), params.PhyrexianLife, &paid)
+	cost, phyrexianLife, err := g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, &paid)
 	if err != nil {
 		return paid, note, err
 	}
@@ -3186,7 +3334,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	// restriction.
 	// #3853: stamped so the pool spend can tell mana whose rider fires on
 	// this spell from mana it would be wasted on (an ORDER, never a test).
-	spendCtx := g.stampRiderVerdictsLocked(ManaSpendForCastParams(card, params).PaidBy(p.ID), p.ID)
+	spendCtx := g.stampRiderVerdictsLocked(g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), p.ID)
 	canPay := p.ManaPool.CanPayFor(cost, params.XValue, spendCtx)
 	if params.ForceCast || (!params.Strict && !canPay) {
 		strategy := spendStrategyForCast(card)
@@ -3238,7 +3386,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 			// records the shortfall's amount as paid on paper.
 			recordPaperPayment(&paid, short, declared, note)
 		}
-		return paid, note, nil
+		return paid, note, payLandDrops()
 	}
 	// S32 (#352): the spend context is what lets restricted mana pay
 	// — and what stops it paying for the wrong thing. Ancient
@@ -3271,7 +3419,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	spent, _ := p.ManaPool.SpendManaForWith(cost, params.XValue, spendCtx, spendStrategyForCast(card))
 	paid.Mana = spent
 	g.EmitEvent(manaSpentEvent(p.ID, cardID, spent))
-	return paid, note, nil
+	return paid, note, payLandDrops()
 }
 
 // spendStrategyForCast asks the catalog whether this spell reads the
@@ -3330,7 +3478,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	if cost.SpendOnly != nil && cost.SpendOnly.Distinct {
 		excluded = g.castAutoTapExclusionsLocked(p.ID, card, params)
 	}
-	cost = g.costAsPaidByExcludingLocked(p.ID, ManaSpendForCastParams(card, params).PaidBy(p.ID), cost, params.XValue, excluded)
+	cost = g.costAsPaidByExcludingLocked(p.ID, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), cost, params.XValue, excluded)
 	// The Phyrexian symbols being paid with life are not the
 	// auto-tapper's business: tapping a land for a pip the caster
 	// announced they would pay with 2 life is exactly the stranding
@@ -3349,7 +3497,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// can reach it today. Once the plan exists the two agree: it funds
 	// every symbol it did not strike, so the payment's own pass ranks
 	// the struck one unpayable and strikes it again.
-	cost, _, err = g.strikePhyrexianLifeLocked(p, card.Name, cost, ManaSpendForCastParams(card, params).PaidBy(p.ID), params.PhyrexianLife, nil)
+	cost, _, err = g.strikePhyrexianLifeLocked(p, card.Name, cost, g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID)), params.PhyrexianLife, nil)
 	if err != nil {
 		return nil
 	}
@@ -3358,7 +3506,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// restricted mana this cast cannot legally spend. The top-up below
 	// takes the same shortcut; this one keeps the exclusion list from
 	// being built for a cast that needs no plan.
-	spendCtx := ManaSpendForCastParams(card, params).PaidBy(p.ID)
+	spendCtx := g.WithSpellNumberForEffect(ManaSpendForCastParams(card, params).PaidBy(p.ID))
 	if p.ManaPool.CanPayFor(cost, params.XValue, spendCtx) {
 		return nil
 	}
@@ -3514,7 +3662,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// before anything else, which was right while every planned
 		// source tapped; a Gold that something else tapped is still a
 		// sacrifice the plan may make.
-		if manaSourceTappedOut(card, ab) {
+		if g.manaSourceTappedOut(card, ab) {
 			continue
 		}
 		// #1445 / #1427: the planner's paused-exit check, re-asked
@@ -3696,6 +3844,9 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// not the source tapped: a cracked Gold still has to be
 		// describable after the sacrifice below has ended it.
 		tappedForMana := *card
+		// S11-08: the life lost before this source's cost, for the
+		// life-loss tag after its rider (tagLifeLossManaLocked).
+		lifeLostBefore := g.lifeLostSoFarLocked(p.ID)
 		if tapped {
 			g.EmitEvent(Event{Kind: EventTapCard, Actor: p.ID, CardID: cardID})
 		}
@@ -3814,6 +3965,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 		// #6210: "mana of a color of your choice instead" makes the
 		// colour this cast still needs (mana_color_of_choice.go).
 		asked, booked = g.steerChosenColorLocked(p.ID, cardID, asked, booked, tapped, pending)
+		poolMark := markManaPool(p)
 		if len(asked) > 0 {
 			// #1222: through the one production body, which opens the
 			// CR 106.12b window on the amount. The plan already priced
@@ -3898,6 +4050,8 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 				})
 			}
 		}
+		// S11-08: mana from an ability that cost its controller life.
+		g.tagLifeLossManaLocked(p, lifeLostBefore, poolMark, "")
 		// #5644: the ability has resolved, rider and all; the triggered
 		// mana abilities below resolve after it and announce their own.
 		g.emitManaAbilityResolvedLocked(p.ID, cardID, ab.Label, len(addedColors))
@@ -4342,6 +4496,8 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 		GrantIncrease: g.grantIncreaseLocked(p.ID, card, fromZone, params),
 		// and its "{R}{R} in addition" (Ogre Battlecaster, #6091).
 		GrantIncreaseMana: g.grantIncreaseManaLocked(p.ID, card, fromZone, params),
+		// S9-12: the colour a chosen-colour reduction takes off (Lona).
+		ReductionColor: params.ReductionColor,
 	})
 	if err != nil {
 		return ParsedCost{}, err
@@ -4474,6 +4630,17 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// (commanderTaxLocked); CastSpell charges the life.
 	taxMana, _ := commanderTaxLocked(p, card, params.FromZone)
 	cost.Generic += taxMana
+	// S11-08, CR 107.3p: the variables after X (The Ultimate Nightmare's
+	// {Y} and {Z}) are the target counts the announcement declares, paid
+	// as generic mana when the cost paid prints them. A cost that does not
+	// (cast without paying its mana cost) fixes them at 0 (CR 107.3b), so
+	// no target may be declared for them.
+	if vars := variableTargetCount(card, params.Targets); vars > 0 {
+		if cost.VarSlots == 0 {
+			return ParsedCost{}, chosen, fmt.Errorf("%w: %s's {Y} and {Z} are 0 when its mana cost is not paid, so it can have no such targets (CR 107.3b)", ErrInvalidParam, card.Name)
+		}
+		cost.Generic += vars
+	}
 	// ADR 0073 §3, CR 601.2f: the mana half of the optional additional
 	// costs the caster announced. Added AFTER the alternative-cost
 	// swap and the commander tax and BEFORE the cost modifiers, which
@@ -4535,6 +4702,9 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// needs red creatures for its {R}{R}, exactly as the player static
 	// (costAsPaidByLocked) is read after the taps.
 	cost = spendAsThoughAny(grant, cost)
+	// S8-34: a prismatic spell's own "mana of any type can be spent to
+	// cast this spell" (prismatic.go), the same widening in the same place.
+	cost = prismaticCost(card, cost)
 	// #2556: the spell's own "Spend only black mana on X" — resolved
 	// against THIS card and stamped last, as the ability pricer stamps
 	// an ability's (cost_modifier.go), so every copy of the cost made
@@ -4542,6 +4712,11 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// of Base) carries it to costAsPaidByLocked, which folds it for the
 	// announced X. String() ignores it: the price shown stays printed.
 	cost.SpendOnly = SpellSpendOnlyFor(CatalogKey(card)).ResolveFor(card)
+	// S11-08: the claimed permission's own "only mana produced by …"
+	// (Yawgmoth's Day Planner), stamped beside it for the same reason.
+	if grant != nil {
+		cost.SourceOnly = grant.SpendOnlySources
+	}
 	return cost, chosen, nil
 }
 
@@ -4648,6 +4823,26 @@ func (g *Game) castSourceZoneLocked(p *Player, cardID uuid.UUID, fromZone string
 		}
 		if p.Sideboard != nil && p.Sideboard.Contains(cardID) {
 			return p.Sideboard, nil
+		}
+		// S10-03: the companion container, which only Old Companion's
+		// derived permission opens (companion_old.go).
+		if p.Companion != nil && p.Companion.Contains(cardID) {
+			return p.Companion, nil
+		}
+		// S11-09 (Command the Chaff): ANOTHER player's sideboard, the
+		// foreign hand's exception (#5457) for the outside container. A
+		// stored permission the caster holds over that card object is
+		// the only key (foreignOutsideForCastLocked).
+		if pile := g.foreignOutsideForCastLocked(p, cardID); pile != nil {
+			return pile, nil
+		}
+		return nil, ErrCardNotFound
+	case ZoneBattlefield:
+		// S11-09 (cast_from_battlefield.go): a face-down permanent the
+		// caster controls whose card is cast from the battlefield
+		// (spellmorph). Nothing else on the battlefield is a cast source.
+		if g.castsFromBattlefieldLocked(p.ID, findBattlefieldCard(g, cardID)) {
+			return g.Battlefield, nil
 		}
 		return nil, ErrCardNotFound
 	default:
@@ -4899,6 +5094,11 @@ func (g *Game) resolveTopOfStackLocked() error {
 		// alike go to the owner's graveyard (CR 608.2b). The
 		// announce-time choices on StackMeta are discarded along
 		// with the item.
+		//
+		// S8-27: the spell as it last existed is recorded first, as a
+		// countered one is, so "whenever this fizzles, copy it" (Trial
+		// and Error) copies it from its last-known information.
+		g.rememberSpellLocked(top, item)
 		g.EmitEvent(Event{
 			Kind:   EventFizzle,
 			Actor:  item.Controller,
@@ -4937,12 +5137,17 @@ func (g *Game) resolveTopOfStackLocked() error {
 	// controller's permanents before any of its other instructions, so
 	// "if you have the city's blessing" below reads the answer.
 	g.ascendSpellLocked(&top, item)
+	// S82 gap8 g003: an epic the spell was given resolves before its text.
+	g.grantedEpicSpellLocked(&top, item)
 	// ADR 0202, CR 608.2b: a spell with spliced text resolves while any of
 	// its texts has a legal target, and a text whose every target is
 	// illegal does nothing. Only a spliced spell can get here with its own
 	// text in that state; for every other spell this is always true.
 	ownText := len(item.Spliced) == 0 || !textTargetsAllIllegalLocked(g, item)
-	if ownText {
+	// S10-10: a spell resolving with more modes than its count, on
+	// bullets its OnResolve performs, runs that OnResolve once per mode
+	// in the walk below instead of once here (far_out.go).
+	if ownText && !modePassesFor(item, ModeSpecFor(CatalogKey(top))) {
 		g.fireEffectResolverLocked(item, CatalogKey(top), top.InstanceID)
 	}
 	// CR 608.2c / 700.2d: each chosen bullet's own body, in printed
@@ -5004,7 +5209,8 @@ func (g *Game) finishSpellResolutionStageLocked(top Card, item *StackItem, ciphe
 	// a creature you control" is the spell's last instruction, asked once
 	// every earlier one is done. Encoded, the card has moved itself and
 	// the parked tail finds nothing to route (cipher.go).
-	if !cipherAsked && g.askCipherLocked(top, item) {
+	// Teach (teach.go) is the same last instruction, not optional.
+	if !cipherAsked && (g.askCipherLocked(top, item) || g.askTeachLocked(top, item)) {
 		return nil
 	}
 	// CR 608.3f / CR 111.13 (also CR 707.10f): a resolving copy of a
@@ -5329,6 +5535,9 @@ func (g *Game) resolveTopAbilityLocked() {
 		return
 	}
 	delete(g.StackMeta, top.ID)
+	// S82 gap11 k016: a visit ability is remembered as it leaves, for a
+	// copy of "the Attraction visit" (roll_cause.go).
+	g.rememberLeavingVisitLocked(top)
 	// #920: the same park the spell path does, without a card — an
 	// ability has none on the stack. Nothing copies an ability yet
 	// (that is the ability-copy seam), but "the item currently
@@ -5508,7 +5717,7 @@ func (g *Game) routeStackCardToGraveyardLocked(c Card, item *StackItem, resolved
 		// resolution, so nothing is left for flashback, rebound,
 		// buyback or the Adventure to replace (paradigm.go).
 		then = paradigmRouteLocked(c, item, &r)
-	} else if altCostExilesFromStack(c, item) {
+	} else if g.altCostExilesFromStackLocked(c, item) {
 		r.Dst, r.DstOwner, r.Actor = ZoneExile, uuid.Nil, c.Owner
 	} else if !resolved && exilesInsteadOfGraveyard(item) {
 		// #3863: "if that spell would be put into your graveyard,
@@ -6363,6 +6572,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.queueLegendRuleChoicesLocked() {
 		fired = true
 	}
+	// S8-15: a player over a maximum commander count (Spice Rack) chooses
+	// which commanders stay in their command zone; the excess go to the
+	// graveyard (commander_followups.go). A choice, so beside the legend
+	// rule.
+	if g.queueCommanderLimitChoicesLocked() {
+		fired = true
+	}
 
 	// 704.5d (#596) — a token in any zone but the battlefield ceases
 	// to exist. Last of all, and deliberately after the destruction
@@ -6455,6 +6671,11 @@ func (g *Game) runStateChecksLocked() (sbaFired bool) {
 	// hold for can be the forced play itself, whose players have gone.
 	g.prunePlayerControlsLocked()
 	if g.holdForOpenResolutionLocked() {
+		return false
+	}
+	// S82 GAP6: proliferatelink's proliferates come before the check for
+	// lethal damage (proliferatelink.go).
+	if g.holdForProliferateLinkLocked() {
 		return false
 	}
 	// Again now the resolution has closed: control over a forced spell
@@ -6657,6 +6878,11 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
 		return LossCommanderDamage, true
 	}
+	// S10-20: "a player who's been dealt 20 psychic damage loses the
+	// game" (psychic_damage.go), a loss the card's own text states.
+	if p.PsychicDamage >= PsychicDamageLethal && g.canLoseLocked(p, LossEffect) {
+		return LossEffect, true
+	}
 	return "", false
 }
 
@@ -6847,6 +7073,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 	for _, frame := range dropped {
 		g.finishDroppedReplacementLocked(playerID, frame)
 	}
+	// S10-20: a starting-player reveal the departed seat was asked
+	// (starting_player_reveal.go) no longer holds turn one.
+	g.releaseHeldFirstStepLocked()
 }
 
 // dropChoicesForPlayerLocked settles every PendingChoice owed by
@@ -7291,7 +7520,8 @@ func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player)
 		// ignored and the token stays. A state-based action is nobody's
 		// trigger.
 		if ev.NewZone == ZoneExile && ev.LeaveCause != LeaveCauseSBA &&
-			g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) {
+			(g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) ||
+				g.barsControllersEffectLocked(cause, findBattlefieldCard(g, ev.CardID))) {
 			return g.runMoveTailLocked(ev)
 		}
 	}
@@ -7724,6 +7954,8 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem, numSeats int) {
+	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
+	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}
@@ -7772,6 +8004,15 @@ func (g *Game) battlefieldWatchesLocked(kind EventKind) bool {
 	}
 	for i := range g.Battlefield.Cards {
 		for _, t := range triggersOf(&g.Battlefield.Cards[i]) {
+			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
+				return true
+			}
+		}
+	}
+	// A face-up scheme's abilities function from the command zone (CR 314.4,
+	// ADR 0231): Nature Shields Its Own watches the unblocked-attacker event.
+	for _, scheme := range g.faceUpSchemesLocked() {
+		for _, t := range triggersOf(scheme) {
 			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
 				return true
 			}
@@ -7940,7 +8181,7 @@ func copiesOfOneSourceBlindAbility(items []*StackItem) bool {
 // Caller must hold g.mu.
 func (g *Game) triggerAnnouncementOpenLocked() bool {
 	for _, c := range g.PendingChoices {
-		if c != nil && (c.triggerResume != nil || c.pickTargetResume != nil || c.modePickResume != nil) {
+		if c != nil && (c.triggerResume != nil || c.pickTargetResume != nil || c.modePickResume != nil || c.triggerExtra != nil) {
 			return true
 		}
 	}
@@ -8678,9 +8919,22 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// hand, not a fork.
 	card, srcZone := g.findCardAndZoneLocked(cardID)
 	if card == nil {
+		// S10-06, CR 311.4 / CR 605.1a: a face-up plane's mana ability
+		// (The Food Court). The planar zones are outside the card index;
+		// the plane is found the way the CR 602 path finds it.
+		card, srcZone = g.planarActivationSourceLocked(cardID)
+	}
+	if card == nil {
 		return ErrCardNotFound
 	}
-	if srcZone == ZoneBattlefield {
+	if IsFaceUpPlanarActivationSource(*card, srcZone) {
+		// CR 901.6: only the planar controller, stamped on the card as
+		// its Controller, may activate a plane's abilities. A plane is
+		// not a permanent (CR 311.2), so Arrest and its kin say nothing.
+		if card.Controller != playerID {
+			return ErrCardCallerMismatch
+		}
+	} else if srcZone == ZoneBattlefield {
 		// ADR 0106 §1 amendment 2026-10-16 (#1864): the cheap refusal
 		// for a non-controller, unless some row says "Any player may
 		// activate this ability" (Mana Cache). The row actually named is
@@ -9034,7 +9288,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// permanent's own characteristics are what a restricted
 		// token is tested against — Eldrazi Temple mana can fund a
 		// colorless Eldrazi's ability, not a Signet's.
-		spendCtx := ManaSpendForAbilityRow(*card, origins.At(abilityIdx))
+		spendCtx := ManaSpendForManaAbilityRow(*card, origins.At(abilityIdx))
 		// #6125: a mana ability's own {X} (Wizard's Rockets) is a cost
 		// that contains {X} (ManaRestrictXCost).
 		spendCtx.CostHasX = spendCtx.CostHasX || priced.XSlots > 0
@@ -9102,6 +9356,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	if err := g.refusePausedCostCardsLocked(moving, tapping, spending); err != nil {
 		return err
 	}
+	// S11-06: nor can one that can't become tapped be tapped for mana.
+	if err := g.refuseCantBecomeTappedLocked(tapping); err != nil {
+		return err
+	}
 	// ADR 0115: nothing a mana ability's cost moves goes to a hand or a
 	// library, so no card is asked CR 903.9b before it begins. A
 	// sacrificed, discarded or exiled commander is paid like any other
@@ -9147,6 +9405,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// the battlefield has layers (CR 613 runs on permanents), so a
 	// Simian Spirit Guide in hand is the creature card it prints.
 	srcKinds := manaSourceKindsOf(*card)
+	// S11-08: the life lost this turn before the cost runs, so the mana
+	// is tagged as an ability's that caused its controller to lose life
+	// exactly when it did (tagLifeLossManaLocked, below the rider).
+	lifeLostBefore := g.lifeLostSoFarLocked(playerID)
 	// #1864: read before the cost runs, for the reason srcKinds is.
 	var acrossController uuid.UUID
 	if srcZone == ZoneBattlefield && card.Controller != playerID {
@@ -9190,7 +9452,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// Same context the validation above used. Spending under a
 		// different context than the check would let a restricted
 		// token pay for something it was never cleared for.
-		spendRow := ManaSpendForAbilityRow(*card, origins.At(abilityIdx))
+		spendRow := ManaSpendForManaAbilityRow(*card, origins.At(abilityIdx))
 		spendRow.CostHasX = spendRow.CostHasX || manaCost.XSlots > 0
 		spent, ok := p.ManaPool.SpendManaFor(manaCost, params.XValue, spendRow)
 		if !ok {
@@ -9226,7 +9488,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// for mana, so tappedForMana stays empty and no CR 605.1b trigger
 	// fires.
 	if ab.UntapCost {
-		g.untapPermanentLocked(card)
+		g.untapPermanentByLocked(card, playerID)
 	}
 	// ADR 0130 §4: "Exert this land" (Arena of Glory), beside the {T}
 	// as the CR 602 path pays it, keyed to the activator's untap step
@@ -9257,7 +9519,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// is computed from the object a moment later (CR 400.7j).
 	if TapOthersUntaps(ab.TapOthers) {
 		paid.UntappedOthers = g.untappedRefsLocked(params.TapIDs)
-		g.payUntapOthersCostLocked(params.TapIDs, uuid.Nil)
+		g.payUntapOthersCostLocked(playerID, params.TapIDs, uuid.Nil)
 	} else {
 		paid.TappedOthers = paidTapsFrom(g.payTapOthersCostLocked(playerID, params.TapIDs))
 	}
@@ -9495,6 +9757,14 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			})
 		}
 	}
+	// S8-06: an output decided by a die or a coin (mana_random.go) takes
+	// the rest of the resolution over: the face adds its mana (or does
+	// what it says) through the one production body.
+	if ab.Random != nil {
+		needStateChecks = true
+		g.startManaRandomLocked(playerID, cardID, ab)
+		return nil
+	}
 	// Materialise the produced mana. An ability with a ProducedFunc
 	// computes its output now, from the board as it stands AFTER the
 	// cost was paid AND after any PreRider has landed — which is what
@@ -9559,6 +9829,10 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// its colour is not known yet, and ResolveManaChoice fires for it.
 	var addedColors []string
 	forChosen := false
+	// S11-08: the pool before this activation's own production, and the
+	// run its colour picks carry, for the life-loss tag below the rider.
+	poolMark := markManaPool(p)
+	var pickRun string
 	if chosen != playerID {
 		if fixed, ok := fixedManaSlots(slots); ok {
 			// #5458 (S82): "That player adds {G}{G}{G}" (Valleymaker),
@@ -9726,7 +10000,8 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			// answered after the Treasure has gone. Without this the
 			// one source every "mana from a Treasure" card is printed
 			// about would be the one source that records nothing.
-			ManaSourceKinds: srcKinds,
+			ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+			ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 			// #1547: and the spend riders, for the reason the
 			// restrictions ride here — a Cavern of Souls pick answered
 			// without them would mint mana whose spell CAN be countered.
@@ -9744,6 +10019,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			// last colour is named; that answer announces it.
 			ManaAbilityRun: uuid.NewString(),
 		}
+		pickRun = choice.ManaAbilityRun
 		// The "becomes that color" rider waits for the colour too.
 		choice.ManaRecolorsSource = ab.SourceBecomesProducedColor
 		if first := picks[0]; first.Different > 0 {
@@ -9785,6 +10061,14 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		if err := g.ChangePlayerLifeForEffect(cardID, playerID, paid.XValue); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: playerID, Source: cardID, ErrorMsg: err.Error()})
 		}
+	}
+	// S11-08: the ability has resolved, rider and all (CR 605.3b). If it
+	// cost its controller life, by its cost or its rider, the mana it made
+	// and the picks it left open are mana "produced by abilities that
+	// caused you to lose life" (Yawgmoth's Day Planner). Mana that went to
+	// another player's pool is not tagged: it is not that player's loss.
+	if !forChosen && chosen == playerID {
+		g.tagLifeLossManaLocked(p, lifeLostBefore, poolMark, pickRun)
 	}
 	// #5644: with no colour left to pick the ability has resolved, and
 	// what it produced is known. One that queued a pick announces this
@@ -10412,7 +10696,7 @@ func commanderIdentityFor(g *Game, p *Player) commanderIdentity {
 	var out commanderIdentity
 	var found, missing bool
 	add := func(c *Card) {
-		if !c.IsCommander || c.Owner != p.ID {
+		if !c.IsCommander || c.CommanderPlayer() != p.ID {
 			return
 		}
 		found = true
@@ -10721,6 +11005,11 @@ func (g *Game) passPriorityAsHolderLocked() error {
 func (g *Game) passPriorityLocked() error {
 	if g.State != StateActive {
 		return ErrGameNotActive
+	}
+	// S8-25: a declaration to cast a card as another card that its
+	// holder passes on without casting is undone (cast_as.go).
+	if h := g.Turn.PriorityHolder; h >= 0 && h < len(g.Seats) && g.Seats[h] != nil {
+		g.revertCastAsDeclarationsLocked(g.Seats[h].ID)
 	}
 	// #730: an unanswered prompt gates the table. Every pass is
 	// refused, not only the one that would wrap into a step advance —
@@ -11564,8 +11853,13 @@ func (g *Game) resolveCombatDamageLocked() {
 	// Untagged unless the first-strike step ran, which is exactly
 	// "the participation record is non-empty": the step exists only
 	// when at least one combatant is in it (stepExistsLocked).
+	// S8-17: with no first-strike step this is the first combat damage
+	// step, so the last-strike record is taken now.
+	if len(g.firstStrikeStepParticipants) == 0 {
+		g.recordLastStrikeStepLocked()
+	}
 	step := ""
-	if len(g.firstStrikeStepParticipants) > 0 {
+	if len(g.firstStrikeStepParticipants) > 0 || len(g.lastStrikeStepParticipants) > 0 {
 		step = CombatStepRegular
 	}
 	g.assignAndDealCombatDamageLocked(step)
@@ -11605,6 +11899,8 @@ func (g *Game) resolveFirstStrikeCombatDamageLocked() {
 	// keywords and power.
 	g.RecomputeLayersIfStaleLocked()
 	g.firstStrikeStepParticipants = g.firstStrikeStepParticipantSetLocked()
+	// S8-17: the last-strike record is taken at the same moment.
+	g.recordLastStrikeStepLocked()
 	g.assignAndDealCombatDamageLocked(CombatStepFirstStrike)
 	// SBA + trigger drain so creatures that died to first-strike
 	// damage exit, and the triggers that damage caused go on the
@@ -11634,7 +11930,7 @@ func (g *Game) firstStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 		if c.AttackingTarget == uuid.Nil && c.BlockingTarget == uuid.Nil {
 			continue
 		}
-		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") && !g.alphaStrikesLocked(c) {
+		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") && !HasKeyword(c, KeywordTripleStrike) && !g.alphaStrikesLocked(c) {
 			continue
 		}
 		if out == nil {
@@ -11667,11 +11963,25 @@ func (g *Game) firstStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 // strike anywhere.
 //
 // Caller must hold g.mu.
-func (g *Game) participatesInStepLocked(c *Card, firstStrike bool) bool {
-	if firstStrike {
+//
+// S8-17 adds the third step. The last-strike step's participants are
+// the creatures in its record (last strike or triple strike as the first
+// combat damage step began) plus any with triple strike now; a creature
+// in that record deals no regular damage unless it has triple strike
+// now. Triple strike also counts as double strike does for the regular
+// step.
+func (g *Game) participatesInStepLocked(c *Card, step string) bool {
+	switch step {
+	case CombatStepFirstStrike:
 		return g.firstStrikeStepParticipants[c.InstanceID]
+	case CombatStepLastStrike:
+		return g.lastStrikeStepParticipants[c.InstanceID] || HasKeyword(c, KeywordTripleStrike)
 	}
-	return !g.firstStrikeStepParticipants[c.InstanceID] || HasKeyword(c, "double strike")
+	triple := HasKeyword(c, KeywordTripleStrike)
+	if g.lastStrikeStepParticipants[c.InstanceID] && !triple {
+		return false
+	}
+	return !g.firstStrikeStepParticipants[c.InstanceID] || HasKeyword(c, "double strike") || triple
 }
 
 // LethalDamageThreshold is the amount of damage that is lethal to this
@@ -11774,7 +12084,6 @@ func (c *Card) combatDamagePower() int {
 //
 // Caller must hold g.mu.
 func (g *Game) assignAndDealCombatDamageLocked(step string) {
-	firstStrike := step == CombatStepFirstStrike
 	// ADR 0107 §1: combat damage is dealt simultaneously (CR 510.2),
 	// and this loop deals it attacker by attacker. A life total that has
 	// taken half of it is not a game state, so the per-event CR 603.8
@@ -11811,7 +12120,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// #6219: a masked combatant that would assign combat damage is
 	// turned face up first, and assigns as the face-up creature
 	// (Illusionary Mask, illusionary_mask.go).
-	g.unmaskCombatantsLocked(firstStrike)
+	g.unmaskCombatantsLocked(step)
 	// Snapshot per-card power BEFORE marking any damage so
 	// simultaneous resolution (CR 510.1c/d) sees consistent inputs.
 	power := make(map[uuid.UUID]int, len(g.Battlefield.Cards))
@@ -11891,7 +12200,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		if atk == nil {
 			continue
 		}
-		atkParticipates := g.participatesInStepLocked(atk, firstStrike)
+		atkParticipates := g.participatesInStepLocked(atk, step)
 		atkPower := power[atkID]
 		// Blocker list for this attacker — taken as the live (not
 		// reverted) set. Per-step participation is checked later
@@ -11944,6 +12253,15 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 						g.queueBandingAssignmentPromptLocked(atk, blockers, p, step, chooser, by)
 					})
 				}
+			} else if frame := g.amongDefenderFrameLocked(atk, liveBlockers, atkPower, step); frame != nil {
+				// S10-19, Butcher Orgg: its controller may divide its
+				// damage among the defending player and their creatures,
+				// blocked or not; the damage it would assign anyway is one
+				// of the answers (divide_among_defender.go).
+				atk, frame := atk, frame
+				prompts = append(prompts, func() {
+					g.queueAmongDefenderPromptLocked(atk, frame)
+				})
 			} else if len(liveBlockers) == 0 {
 				// Nothing is blocking it now — but that is not the
 				// same question as whether it is BLOCKED (CR 509.1h).
@@ -12047,7 +12365,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 				continue // divides its damage below (#1706)
 			}
 			blk := findBattlefieldCard(g, blkID)
-			if blk == nil || !g.participatesInStepLocked(blk, firstStrike) {
+			if blk == nil || !g.participatesInStepLocked(blk, step) {
 				continue
 			}
 			blkPower := power[blkID]
@@ -12071,7 +12389,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// is held with the rest of the step's until it is answered.
 	for _, blkID := range dividing {
 		blk := findBattlefieldCard(g, blkID)
-		if blk == nil || !g.participatesInStepLocked(blk, firstStrike) || power[blkID] <= 0 {
+		if blk == nil || !g.participatesInStepLocked(blk, step) || power[blkID] <= 0 {
 			continue
 		}
 		if live := g.liveBlockedAttackersLocked(blk); len(live) >= 2 {
@@ -12105,7 +12423,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	for i := range g.Battlefield.Cards {
 		blk := &g.Battlefield.Cards[i]
 		if blk.BlockingTarget == uuid.Nil || power[blk.InstanceID] <= 0 || !HasKeyword(blk, KeywordTantrum) ||
-			!g.participatesInStepLocked(blk, firstStrike) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
+			!g.participatesInStepLocked(blk, step) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
 			continue
 		}
 		markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
@@ -12210,6 +12528,7 @@ func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step s
 	// by the same reader the direct combat paths use.
 	res := SourceDamageResultTraits(atk)
 	frame.SourceInfect, frame.SourceWither, frame.SourceToxic = res.Infect, res.Wither, res.ToxicTotal
+	frame.SourceProliferatelink = res.Proliferatelink
 	return frame
 }
 
@@ -12402,6 +12721,7 @@ func (g *Game) clearCombatLocked() {
 	// #716: and so does the combat damage steps' participation
 	// record — it describes these same attackers and blockers.
 	g.firstStrikeStepParticipants = nil
+	g.lastStrikeStepParticipants = nil
 	// #3665: a hold is settled before the cursor can leave its step;
 	// one still here describes a combat that is over.
 	g.heldCombatDamage = nil
@@ -12881,6 +13201,10 @@ func (g *Game) applyCounterByLocked(cardID uuid.UUID, name string, delta int, pl
 				Actor:  placer,
 				Source: source,
 			})
+			// S11-14: a Spacecraft's highest station number reached.
+			if name == CounterCharge && delta > 0 && z.Kind == ZoneBattlefield {
+				g.emitFullyStationedLocked(&z.Cards[i], newAmount-delta, newAmount, placer, source)
+			}
 			if capped {
 				g.emitCountCappedLocked(name+" counters", cardID, placer, MaxCount)
 			}

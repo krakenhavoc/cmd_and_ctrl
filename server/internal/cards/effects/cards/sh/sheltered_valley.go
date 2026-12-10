@@ -26,7 +26,7 @@ func init() {
 		AsEntersOthers: func(self *game.Card, ctx *effects.Context) error {
 			var others []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-				if c.InstanceID != self.InstanceID && c.Controller == self.Controller && c.Effective().Name == "Sheltered Valley" &&
+				if c.InstanceID != self.InstanceID && c.Controller == self.Controller && game.PermanentHasName(c, "Sheltered Valley") &&
 					!ctx.Game.ArrivingForEffect(c.InstanceID) {
 					others = append(others, c.InstanceID)
 				}

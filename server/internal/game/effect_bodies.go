@@ -525,7 +525,7 @@ func KnownEffectCondition(key string) bool { _, ok := lookupCondition(key); retu
 func RegisteredEffectKeys() []string {
 	effectRegistryMu.RLock()
 	defer effectRegistryMu.RUnlock()
-	out := make([]string, 0, len(effectBodies)+len(effectConditions)+len(effectAliases)+len(revealedPickThens)+len(optionPickThens)+len(voteThens)+len(chooseCardsThens)+len(thenStepKeys)+len(payUnlessElses)+len(confirmThens)+len(anyPlayerThens)+len(tapCostBuilders)+len(numberThens))
+	out := make([]string, 0, len(effectBodies))
 	for k := range effectBodies {
 		out = append(out, "body "+k)
 	}

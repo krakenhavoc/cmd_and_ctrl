@@ -43,7 +43,7 @@ func init() {
 			Label: "Commander creatures you own are Clerics, Rogues, Warriors, and Wizards in addition to their other types.",
 			Layer: game.Layer4Type,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCommander && !target.IsToken() && target.IsCreature() && target.Owner == source.Controller
+				return target.IsCommander && !target.IsToken() && target.IsCreature() && target.CommanderPlayer() == source.Controller
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				for _, sub := range []string{"Cleric", "Rogue", "Warrior", "Wizard"} {

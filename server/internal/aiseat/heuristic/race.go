@@ -225,7 +225,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 			}
 			*budget--
 		}
-		swing := make([]*protocol.CardView, 0, len(committed)+k)
+		swing := make([]*protocol.CardView, 0, len(committed))
 		swing = append(swing, committed...)
 		swing = append(swing, joinable[:k]...)
 		e := p.raceNumbers(st, def, swing, blockers)

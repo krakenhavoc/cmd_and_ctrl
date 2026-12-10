@@ -72,13 +72,13 @@ func S82OneB18IsBasicSphereOrLocusLand(c game.Card) bool {
 // nine or more lands with different names among the basic, Sphere, and
 // Locus lands `controller` controls, read as the ability is activated.
 func S82OneB18NineDifferentlyNamedLands(g *game.Game, controller, _ uuid.UUID) bool {
-	names := map[string]bool{}
+	var lands []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == controller && S82OneB18IsBasicSphereOrLocusLand(c) {
-			names[c.Name] = true
+			lands = append(lands, c)
 		}
 	}
-	return len(names) >= 9
+	return game.DifferentNameCount(lands) >= 9
 }
 
 // riaIvorMitesBody is the follow-up of Ria Ivor's shield: "If damage is

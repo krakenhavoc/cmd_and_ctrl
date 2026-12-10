@@ -39,7 +39,17 @@ func ConjurableRecords() []cards.Card {
 	if err := json.Unmarshal([]byte(spellbookRecordsJSON), &book); err != nil {
 		panic("effects: spellbook_cards.go does not parse: " + err.Error())
 	}
-	return append(recs, book...)
+	// S8-34's (spellbook_cards_s8_34.go).
+	var digital []cards.Card
+	if err := json.Unmarshal([]byte(digitalDefinitionRecordsJSON), &digital); err != nil {
+		panic("effects: spellbook_cards_s8_34.go does not parse: " + err.Error())
+	}
+	// Remnants of Beleren's spellbook (spellbook_cards_gap10_j001.go).
+	var beleren []cards.Card
+	if err := json.Unmarshal([]byte(belerenSpellbookRecordsJSON), &beleren); err != nil {
+		panic("effects: spellbook_cards_gap10_j001.go does not parse: " + err.Error())
+	}
+	return append(append(append(recs, book...), digital...), beleren...)
 }
 
 // Conjure is "conjure a card named <name> into your hand / into your
@@ -189,7 +199,7 @@ func PermanentsYouControlNamed(g *game.Game, you uuid.UUID, name string) []uuid.
 		if c.Controller != you {
 			continue
 		}
-		if c.Effective().Name == name {
+		if game.PermanentHasName(c, name) {
 			out = append(out, c.InstanceID)
 		}
 	}

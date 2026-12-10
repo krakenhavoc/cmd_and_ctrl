@@ -33,6 +33,11 @@ import (
 // precomputed. Built once per card; never mutated after boot, so the
 // slices it hands out are shared and read-only.
 type CardDef struct {
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): N, read by
+	// manaCostForValue for a card in a graveyard. Zero for every other
+	// card.
+	GraveyardManaValue int
 	// Resolve runs the card's OnResolve; nil when it has none.
 	Resolve func(g *Game, item *StackItem) error
 	// ResumeResolve runs the card's OnResolve steps from the position
@@ -49,6 +54,11 @@ type CardDef struct {
 	// arriving in the same entry marked (ArrivingForEffect). #3862,
 	// as_enters_others.go. Nil for nearly every card.
 	AsEntersOthers func(g *Game, cardID uuid.UUID) error
+	// AsAnotherEnters runs the card's "As a <kind> enters" clause on
+	// ANOTHER permanent's entry (Naming Screen's "As a creature token you
+	// control enters, name it", S11-14; as_another_enters.go): sourceID is
+	// the permanent with the clause, enteringID the one entering.
+	AsAnotherEnters func(g *Game, sourceID, enteringID uuid.UUID) error
 	// AsTransformsInto runs the face's "As this permanent transforms
 	// into <this face>, …" clause (Sephiroth, One-Winged Angel's Super
 	// Nova), registered on the face being turned TO. The transform
@@ -81,6 +91,16 @@ type CardDef struct {
 	// the deal. Nil for every other card. ADR 0227's 2026-11-30
 	// amendment; see conspiracy_pregame.go.
 	Pregame *ConspiracyPregame
+	// DamageCountsAsYourCommanderDamage is "All damage dealt by this
+	// creature to an opponent counts as commander damage for your commander
+	// (including noncombat damage and even if this isn't your commander)"
+	// (The Good Gamers, S82 seam S10-20): read in the player-damage tail
+	// (commander_damage_counts_as.go). False for every other card.
+	DamageCountsAsYourCommanderDamage bool
+	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
+	// rank.go): a starting life total, "you choose the starting player",
+	// tokens its owner starts the game with. Nil for every other card.
+	Rank *RankPregame
 	// DraftPregameExile is "Before you shuffle your deck to start the
 	// game, you may reveal this card from your deck and exile ... you
 	// drafted that isn't in your deck" (draft_pregame.go, #6102). Nil for
@@ -90,6 +110,12 @@ type CardDef struct {
 	// game with this in your opening hand. If you do, draw one fewer
 	// card." (Rift; S7-06, starting_deck.go). False for every other card.
 	StartInOpeningHand bool
+	// VanguardRequirement is a vanguard's printed "Requirement —" line
+	// as a closed key (ral's Vanguard: only instants, sorceries and
+	// lands in the starting deck). A seat whose deck does not meet it
+	// is not dealt that vanguard (vanguard_requirement.go). Empty for
+	// every other card.
+	VanguardRequirement VanguardRequirement
 	// BeginInGraveyard is "You may begin the game with this card in your
 	// graveyard. If you do, you lose N life." (Buried Ogre;
 	// un_one_offs.go, S7-12). Nil for every other card.
@@ -194,6 +220,12 @@ type CardDef struct {
 	// by basic lands to cast this spell" (Imperiosaur) — read into the
 	// cast's ManaSpendContext (ManaSpendForCast).
 	SpendOnlySources ManaSourceKinds
+	// VariableTargetCounts marks a spell whose cost variables after X
+	// ({Y}, {Z}) are the target counts of its first clauses, in order
+	// (The Ultimate Nightmare; S82 seam S11-08,
+	// cost_variables.go). Read through
+	// CatalogVariableTargetCounts.
+	VariableTargetCounts bool
 	// SpellsYouCastHaveDelve is a permanent's "Spells you cast have
 	// delve" (Teval, Arbiter of Virtue; ADR 0100 sub-PR 2). Read from
 	// the battlefield through DelveForLocked.
@@ -202,6 +234,16 @@ type CardDef struct {
 	// each of your turns has assist" (Yume, Chronicler of Valor). Read from
 	// the battlefield through SpellHasAssistLocked.
 	FirstSpellHasAssist bool
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09).
+	// Read from the battlefield as the spell leaves the stack, through
+	// altCostExilesFromStackLocked.
+	JumpStartSpellsArentExiled bool
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09).
+	// Read off the top card of each library (library_top_self.go).
+	CastableFromLibraryTop bool
 
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
@@ -216,6 +258,22 @@ type CardDef struct {
 	// split second" (Molten Disaster, S82 gap c016): stamped on the stack item at
 	// the cast, once the kicker choice is known (split_second.go).
 	SplitSecondIfKicked bool
+	// ActivatesOpponentsArtifacts are a permanent's "You may activate
+	// abilities of artifacts your opponents control as though you control
+	// them" (The Fearsome Flock, S11-13), read live off the battlefield;
+	// see opponents_artifact_activation.go.
+	ActivatesOpponentsArtifacts []OpponentsArtifactActivation
+	// PlayersCantCommitCrimes is "Players can't commit crimes" (Jace's
+	// Thuuuuunder Junction, S82 S11-06): a static of a face-up command-zone
+	// source that bars every target choice that would be a crime (CR
+	// 700.13) as a spell is cast, an ability is activated or a trigger is
+	// put on the stack. Read live by crimesBannedLocked; see crime_ban.go.
+	PlayersCantCommitCrimes bool
+	// CantAttackWithOddNumber is a face-up conspiracy's "You can't attack
+	// with an odd number of creatures" (Rule with an Even Hand, S82 S11-07):
+	// its owner's declaration is judged at the CR 508.1 checkpoint and in
+	// the CR 508.1d reach. Read by attack_parity.go.
+	CantAttackWithOddNumber bool
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield
@@ -230,6 +288,23 @@ type CardDef struct {
 	// addendum §11), read by SelfCostModifiersFor for the spell being
 	// priced and never from the battlefield.
 	SelfCostModifiers []CostModifier
+
+	// SelfAlternativeCosts and SelfOptionalCosts are a GRANT BUNDLE's
+	// alternative and optional additional costs for the card that has the
+	// bundle perpetually (S8-02, perpetual_self_costs.go): "It perpetually
+	// gains 'You may pay {0} rather than pay this spell's mana cost.'"
+	// Read only for the card being cast, through CatalogSelfAlternativeCosts
+	// and CatalogSelfOptionalCosts under the bundle's own key; never merged
+	// into a permanent's statics.
+	SelfAlternativeCosts []GrantedAlternativeCost
+	SelfOptionalCosts    []AdditionalCost
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (Bow to My Command, S8-31, #6479):
+	// turnSchemeFaceUpLocked asks the archenemy as the scheme turns face
+	// up, and the answer lands on the face-up scheme's Card.ChosenPlayer.
+	// False for every other card.
+	SetInMotionChoosesOpponent bool
 	// ExhaustPermissions are the "you may activate exhaust abilities
 	// as though they haven't been activated" statics this permanent
 	// contributes (#1184) — Elvish Refueler. Read from the
@@ -266,6 +341,12 @@ type CardDef struct {
 	// (CR 118.9, CR 702.29, New Perspectives). Read from the battlefield
 	// through Game.CyclingCostAlternativeLocked.
 	CyclingCostAlternatives []EquipCostAlternative
+	// UnearthCostAlternatives are the "you may pay {0} rather than pay the
+	// unearth cost of the first unearth ability you activate each turn"
+	// clauses this permanent contributes to its controller (CR 118.9,
+	// CR 702.84a, Highway Reaver; S82 GAP11 seam S11-03). Read from the
+	// battlefield through Game.UnearthCostAlternativeLocked.
+	UnearthCostAlternatives []EquipCostAlternative
 	// TargetTaxes are the "spells <whom> cast that target <what> cost an
 	// additional N life" statics this permanent contributes (CR 601.2f,
 	// #3860) -- Terror of the Peaks. Read from the battlefield through
@@ -275,6 +356,10 @@ type CardDef struct {
 	// your library, you may cast this card from your library." (Panglacial
 	// Wurm, CR 608.2g, #6216; search_cast.go).
 	CastWhileSearchingLibrary bool
+	// SearchAdmitsSelf is the card's own "As you search your library for
+	// one or more cards, you may choose this card as one of those cards."
+	// (Omnipresent Impostor, S11-14; all_card_names.go).
+	SearchAdmitsSelf bool
 	// ImposedSacrifices are the "<spells / activated abilities> cost an
 	// additional "Sacrifice a <kind>"" statics this permanent contributes
 	// (CR 601.2f, 602.2b, #6205) — Drought, Brutal Suppression. Read
@@ -343,6 +428,16 @@ type CardDef struct {
 	// but not from anywhere else" (Spec.CastsOnlyFromGraveyard), read by
 	// aftermathZoneRule.
 	CastsOnlyFromGraveyard bool
+	// LandPlayPaysManaCost is "You have to pay [this land's mana cost] to
+	// play this land as your land drop" (Glade of the Pump Spells,
+	// Spec.LandPlayPaysManaCost), read through CatalogLandPlayPaysManaCost
+	// by the land-play branch of CastSpell.
+	LandPlayPaysManaCost bool
+	// LandCommander is "<this land> can be your commander" on a land (The
+	// Magical City, New; S82 GAP9, Q24 a; Spec.LandCommander), read through
+	// CatalogLandCommander: as a commander it may be played from the
+	// command zone, paying its commander tax (land_commander.go).
+	LandCommander bool
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis; Spec.CantSpendManaToCast), read through
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
@@ -354,6 +449,13 @@ type CardDef struct {
 	// change is asked for (becomeDayNightLocked). Read through
 	// CatalogCantBecomeNight.
 	CantBecomeNight bool
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk, Mystery Booster 2 playtest; Spec.BedtimeStory): "Don't put a
+	// lore counter on this Saga as it enters. Put a lore counter on it at
+	// the beginning of your end step rather than your main phase." Read
+	// through the ability key the Saga has now (sagaHasBedtimeStoryLocked),
+	// so a Saga that lost its abilities (CR 613.1f) is an ordinary one.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend
@@ -367,6 +469,12 @@ type CardDef struct {
 	// top of your library). Read through CatalogSpecialActionGrants;
 	// see special_action_grant.go.
 	SpecialActionGrants []SpecialActionGrant
+
+	// ChooseOneOrMoreModes is Far Out's static rule for its controller
+	// (S10-10, far_out.go): "Rather than choose the indicated number of
+	// modes for spells and abilities you control, you may choose one or
+	// more modes. You can't choose any mode more than once."
+	ChooseOneOrMoreModes bool
 
 	UntapStep             []UntapStepPermission
 	UntapStepRestrictions []UntapStepRestriction
@@ -572,6 +680,14 @@ type CardDef struct {
 	// Teferi). Read from the battlefield through CatalogAbilityKey; see
 	// loyalty_limit.go.
 	YourPlaneswalkersLoyaltyTwiceEachTurn bool
+	// YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn is the same
+	// static gated on its source having entered the battlefield this
+	// turn: "As long as <this> entered this turn, you may activate the
+	// loyalty abilities of planeswalkers you control twice this turn
+	// rather than only once" (Quintorius, Fate Splitter, S8-32). Read
+	// from the battlefield through CatalogAbilityKey and the turn tally;
+	// see loyalty_limit.go.
+	YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn bool
 	// YouAssignAttackersDamage is this permanent's printed "Rather than
 	// the attacking player, you assign the combat damage of each creature
 	// attacking you. You can divide that creature's combat damage as you
@@ -584,6 +700,12 @@ type CardDef struct {
 	// a creature defending player controls." (Cunning Giant, #6192). Read
 	// off the attacker through CatalogAbilityKey; see defender_assigns.go.
 	UnblockedAssignsToACreature bool
+	// DividesAmongDefender is this creature's printed "You may assign
+	// this creature's combat damage divided as you choose among defending
+	// player and/or any number of creatures they control." (Butcher
+	// Orgg; S82 seam S10-19). Read off the attacker through
+	// CatalogAbilityKey; see divide_among_defender.go.
+	DividesAmongDefender bool
 	// ActivateAsThoughHaste is this permanent's printed "You may
 	// activate abilities of creatures you control as though those
 	// creatures had haste" (CR 302.6, 609.4; Thousand-Year Elixir).
@@ -603,6 +725,12 @@ type CardDef struct {
 	// Shapeshifter, #6233). nil is none. Read from the battlefield by
 	// the layer-1 materialiser; see full_text.go.
 	FullTextOfTopGraveyardCreature *FullTextStatic
+	// EnchantedIsCopyOf is this Aura's printed "Enchanted permanent is a
+	// <card>. (It's no longer anything else.)" (Ensoul Ring, S9-10): a
+	// static layer-1 copy of a catalog card on the enchanted permanent.
+	// nil is none. Read from the battlefield by the layer-1 materialiser;
+	// see static_aura_copy.go.
+	EnchantedIsCopyOf *EnchantedCopy
 	// ExtraVote is this permanent's printed "While voting, you get an
 	// additional vote" or "you may vote an additional time" (CR
 	// 701.38d, ADR 0146). Read from the battlefield through
@@ -614,6 +742,19 @@ type CardDef struct {
 	// battlefield through CatalogExtraVillainousChoice, keyed by
 	// CatalogAbilityKey; see villainous_choice.go.
 	OpponentsFaceVillainousChoicesAgain bool
+	// ChoosesGuessOutcome is this permanent's printed "If you would
+	// guess a card, instead just choose the outcome you want" (The Fact
+	// Checker, S82 S11-15, Q32 (a)). Read from the battlefield through
+	// CatalogChoosesGuessOutcome, keyed by CatalogAbilityKey; see
+	// guess_outcome.go.
+	ChoosesGuessOutcome bool
+	// CastsTogetherWith is the oracle ID of the card this one is cast
+	// together with as one spell, and CastsTogetherTypeLine the type
+	// line the two print together (B.F.M., S82 S11-15, Q30 (a)). Read
+	// by catalog key through CatalogCastsTogetherWith; see
+	// two_card_spell.go.
+	CastsTogetherWith     string
+	CastsTogetherTypeLine string
 	// ControlsOpponentsSearches is this permanent's printed "You
 	// control your opponents while they're searching their libraries.
 	// While an opponent is searching their library, they exile each
@@ -655,6 +796,11 @@ type CardDef struct {
 	// #6089). Read from the battlefield through CatalogDrawsFromBottom,
 	// keyed by CatalogAbilityKey; see draw_from_bottom.go.
 	DrawsFromBottom bool
+	// DrawsFromAnywhere is this permanent's printed "You may draw cards
+	// from anywhere in your library" (Heart of a Duelist, S82). Read from
+	// the battlefield through CatalogDrawsFromAnywhere, keyed by
+	// CatalogAbilityKey; see draw_from_anywhere.go.
+	DrawsFromAnywhere bool
 	// DamageCantBePrevented are this permanent's printed "damage can't
 	// be prevented" statics (CR 615.12, ADR 0107 §5). Read from the
 	// battlefield through CatalogUnpreventableDamage, keyed by
@@ -664,6 +810,11 @@ type CardDef struct {
 	// statics (CR 119.7, ADR 0107 §5). Read from the battlefield
 	// through CatalogCantGainLife; see cant_gain_life.go.
 	CantGainLife []CantGainLifeStatic
+	// PlayersCantBecomeMonarch is this permanent's printed "Players can't
+	// become the monarch" (Fioran Reformist's democracy, S82 seam S8-13).
+	// Read from the battlefield through CatalogPlayersCantBecomeMonarch;
+	// see affiliations.go.
+	PlayersCantBecomeMonarch bool
 	// DrawLimits are this permanent's printed "can't draw more than one
 	// card each turn" and "can't draw cards" statics (CR 121.2b, #3927).
 	// Read from the battlefield through CatalogDrawLimits; see
@@ -684,6 +835,11 @@ type CardDef struct {
 	// Chromatic Orrery, Mycosynth Lattice, Oath of Nissa. Read from the
 	// battlefield through CatalogAnyColorSpend; see spend_any_color.go.
 	AnyColorSpend []AnyColorSpendStatic
+	// CastAs are this card's printed "you may cast <cards> as though they
+	// were <another card>" permissions (S82 GAP8 seam S8-25, cast_as.go):
+	// Form of the Mulldrifter, Richard Garfield, Ph.D. Read from the
+	// battlefield and the command zone through CatalogCastAs.
+	CastAs []CastAsPermission
 	// LifeForMana are this permanent's printed "for each {B} in a cost,
 	// you may pay 2 life rather than pay that mana" statics (CR 107.4f,
 	// ADR 0131) — K'rrik, Son of Yawgmoth. Read from the battlefield
@@ -733,6 +889,11 @@ type CardDef struct {
 	// controller flips (Edgar, King of Figaro's Two-Headed Coin), read from
 	// the battlefield through CatalogAbilityKey; see coin_flip_rules.go.
 	CoinFlipRules []CoinFlipRule
+	// DiceModifiers are this permanent's printed "you may ... to reroll /
+	// increase / decrease a die" (Monitor Monitor, Wall of Fortune), read
+	// from the battlefield through CatalogAbilityKey in a dice roll's modify
+	// window; see dice_modifiers.go.
+	DiceModifiers []DiceModifier
 	// Emblem is the presentation half of an EMBLEM's catalog entry
 	// (CR 114) — its board label and its printed ability text. Set
 	// only on an emblem's own def, the one effects.Register files
@@ -789,8 +950,19 @@ type CardDef struct {
 
 	// AugmentText is the augment's printed trigger condition, comma and
 	// all ("Whenever you attack with two or more creatures,"): the first
-	// half of the combined ability's label. Set with AugmentTrigger.
+	// half of the combined ability's label. Set with AugmentTrigger, or
+	// with AugmentActivated (its printed cost and colon, "{5}:").
 	AugmentText string
+
+	// AugmentActivated is an augment card whose incomplete ability is an
+	// ACTIVATED one (S8-24, augment.go): a cost and a colon with no
+	// effect ("{5}:", Steam-Powered). Combined with a host, it completes
+	// each of the host's HostEffect rows as an activated ability: this
+	// shape's cost (and timing) with the host row's targets, modes and
+	// effect. Its own Effect is nil. Nil on every other card; an augment
+	// card sets it or AugmentTrigger, never both. A catalog field, never
+	// reachable from Game.
+	AugmentActivated *ActivatedAbilityShape
 
 	// XMatters says everything the card does scales with the
 	// announced X, so X=0 does nothing at all. Read only by the
@@ -816,6 +988,31 @@ type CardDef struct {
 	// you've cast this spell from the command zone this game, pay 2 life
 	// that many times" (#6151), read through CommanderTaxInLifeFor.
 	CommanderTaxInLife bool
+
+	// OpponentCommanderDamageMultiplier is "If an opponent would be dealt
+	// commander damage, they receive triple that amount of commander
+	// damage instead" (Triple Threat, S8-15): 3. Read through
+	// CatalogOpponentCommanderDamageMultiplier off the battlefield
+	// permanent. Zero is no such static.
+	OpponentCommanderDamageMultiplier int
+
+	// SecretCommanders is Command From the Shadows' "Players play with
+	// each of their commanders face down and secret until they cast them
+	// for the first time." (S10-03), read through CatalogSecretCommanders
+	// off a conspiracy that starts the game face up.
+	SecretCommanders bool
+
+	// OldCompanion is "Old Companion — ... (You may cast this from outside
+	// the game if this is companion without paying {3} first.)" (The
+	// Companion of the Wilds, S10-03): its owner may cast it from their
+	// companion container. Read through CatalogOldCompanion.
+	OldCompanion bool
+
+	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
+	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
+	// ChosenPlayer. Read through CatalogChosenPlayerCommanderLimit off the
+	// battlefield permanent. Zero is no such static.
+	ChosenPlayerCommanderLimit int
 
 	// XCeiling is the spell's printed "X can't be greater than
 	// <count>" (#2581), read at announce through XCeilingFor; see
@@ -935,6 +1132,25 @@ type CardDef struct {
 	// mulligan_exile_hand.go (#6126).
 	MulliganExileHand bool
 
+	// MulliganRevealLookTop is No-Regrets Egret's "Any time you could
+	// mulligan and this card is in your hand, you may reveal it. If you
+	// do, look at the top N cards of your library." N, or 0 for every
+	// other card; see mulligan_look_top.go (S9-13, #6479).
+	MulliganRevealLookTop int
+
+	// ReverseMiracleCost is Sunimret's "Reverse miracle {B} (If this card
+	// is on the bottom of your library as you begin searching it, you may
+	// cast it by paying its reverse miracle cost.)": the cost, or "" for
+	// every other card. Read through catalogDef while a library search is
+	// open; see reverse_miracle.go (S9-13, #6479).
+	ReverseMiracleCost string
+
+	// ScrycastCost is Biting Remark's "Scrycast {0} (If you see this card
+	// while scrying, you may reveal it and cast it by paying {0}.)": the
+	// cost, or "" for every other card. Read through catalogDef while a
+	// scry prompt is open; see scry_cast.go (S9-13, #6479).
+	ScrycastCost string
+
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
 	// at the top card of your library any time" is LibraryTopOwner,
@@ -976,6 +1192,12 @@ type CardDef struct {
 	// abilities. Read in the draw path (draw_reveal.go).
 	RevealsChosenPlayersDraws bool
 
+	// RevealsEveryPlayersDraws is "Players reveal each card they draw"
+	// (Sea of Sand, S8-32): every card any player draws is revealed as
+	// it is drawn (CR 701.20a), from a permanent with its abilities or a
+	// face-up plane (CR 901.7). Read in the draw path (draw_reveal.go).
+	RevealsEveryPlayersDraws bool
+
 	// AttackOnlyNearestOpponentInChosenDirection is "each player may
 	// attack only the nearest opponent in the chosen direction and
 	// planeswalkers controlled by that opponent" (Pramikon, Sky
@@ -992,6 +1214,26 @@ type CardDef struct {
 	// written into KnownBy; see face_down_look.go.
 	LooksAtFaceDownCreatures bool
 
+	// InvertsUntilEndOfTurnPumps is "If a creature would get + some amount
+	// of power or toughness until end of turn, instead it gets - that
+	// amount of power or toughness" (Surprise, Nerd!, S9-21): read as an
+	// until-end-of-turn layer-7c record is registered (inverted_pumps.go),
+	// from a permanent with its abilities.
+	InvertsUntilEndOfTurnPumps bool
+
+	// PowerPerShorterCreature is "~ gets +N/+0 for each creature on the
+	// battlefield that it's taller than. (A creature's height is equal to
+	// its toughness plus its mana value.)" (The Judge of Height, S9-21):
+	// N, read once every other layer-7 effect has applied
+	// (height_power.go). Zero for every other card.
+	PowerPerShorterCreature int
+
+	// OpponentsCantRemovePoisonCounters is "Your opponent can't ... remove
+	// poison counters" (Quest Compleated Beast, S9-21): no effect removes a
+	// poison counter from an opponent of the permanent's controller while
+	// it is on the battlefield with its abilities (poison_removal_gate.go).
+	OpponentsCantRemovePoisonCounters bool
+
 	// DiscardByOpponent and DiscardByOpponentForHand are what the card
 	// declares about "if a spell or ability an opponent controls causes
 	// you to discard" (ADR 0153 §5): its own shape while it sits in a
@@ -1006,6 +1248,13 @@ type CardDef struct {
 	// the colour baseline (devoid.go printsColorlessCDA, printed_cache.go).
 	// False for every other card.
 	PrintedColorless bool
+
+	// TeachCost is a printed "Teach {cost}" (Pyromancy 101, a Mystery
+	// Booster 2 playtest Lesson; teach.go): as the spell resolves it is
+	// exiled taught to a creature its controller controls, which then has
+	// "{T}: Copy the exiled card. You may cast the copy for its teach
+	// cost." Empty for every other card.
+	TeachCost string
 }
 
 // CatalogLookup is the one production hook: the catalog's definition
@@ -1180,6 +1429,12 @@ func init() {
 		}
 		return 0
 	}
+	CatalogVariableTargetCounts = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.VariableTargetCounts
+		}
+		return false
+	}
 	CatalogDelve = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.Delve
@@ -1213,6 +1468,18 @@ func init() {
 	CatalogSpellsHaveDelve = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.SpellsYouCastHaveDelve
+		}
+		return false
+	}
+	CatalogCastableFromLibraryTop = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CastableFromLibraryTop
+		}
+		return false
+	}
+	CatalogJumpStartSpellsArentExiled = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.JumpStartSpellsArentExiled
 		}
 		return false
 	}
@@ -1282,9 +1549,19 @@ func init() {
 		}
 		return nil
 	}
+	CatalogUnearthCostAlternatives = func(key string) []EquipCostAlternative {
+		if d := catalogDef(key); d != nil {
+			return d.UnearthCostAlternatives
+		}
+		return nil
+	}
 	CatalogCastWhileSearchingLibrary = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CastWhileSearchingLibrary
+	}
+	CatalogSearchAdmitsSelf = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.SearchAdmitsSelf
 	}
 	CatalogTargetTaxes = func(key string) []TargetTax {
 		if d := catalogDef(key); d != nil {
@@ -1355,6 +1632,18 @@ func init() {
 	CatalogCantBecomeNight = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.CantBecomeNight
+		}
+		return false
+	}
+	CatalogLandPlayPaysManaCost = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LandPlayPaysManaCost
+		}
+		return false
+	}
+	CatalogLandCommander = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LandCommander
 		}
 		return false
 	}
@@ -1583,6 +1872,10 @@ func init() {
 		d := catalogDef(key)
 		return d != nil && d.UnblockedAssignsToACreature
 	}
+	CatalogDividesAmongDefender = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DividesAmongDefender
+	}
 	CatalogActivateAsThoughHaste = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && (d.ActivateAsThoughHaste || d.ActivateAsThoughHasteOthers)
@@ -1600,6 +1893,16 @@ func init() {
 	CatalogExtraVillainousChoice = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.OpponentsFaceVillainousChoicesAgain
+	}
+	CatalogCastsTogetherWith = func(key string) (string, string) {
+		if d := catalogDef(key); d != nil {
+			return d.CastsTogetherWith, d.CastsTogetherTypeLine
+		}
+		return "", ""
+	}
+	CatalogChoosesGuessOutcome = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.ChoosesGuessOutcome
 	}
 	CatalogControlsOpponentsSearches = func(key string) bool {
 		d := catalogDef(key)
@@ -1627,11 +1930,19 @@ func init() {
 		d := catalogDef(key)
 		return d != nil && d.DrawsFromBottom
 	}
+	CatalogDrawsFromAnywhere = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DrawsFromAnywhere
+	}
 	CatalogUnpreventableDamage = func(key string) []UnpreventableDamageStatic {
 		if d := catalogDef(key); d != nil {
 			return d.DamageCantBePrevented
 		}
 		return nil
+	}
+	CatalogPlayersCantBecomeMonarch = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.PlayersCantBecomeMonarch
 	}
 	CatalogCantGainLife = func(key string) []CantGainLifeStatic {
 		if d := catalogDef(key); d != nil {
@@ -1666,6 +1977,12 @@ func init() {
 	CatalogAnyColorSpend = func(key string) []AnyColorSpendStatic {
 		if d := catalogDef(key); d != nil {
 			return d.AnyColorSpend
+		}
+		return nil
+	}
+	CatalogCastAs = func(key string) []CastAsPermission {
+		if d := catalogDef(key); d != nil {
+			return d.CastAs
 		}
 		return nil
 	}
@@ -1708,6 +2025,12 @@ func init() {
 	CatalogCoinFlipRules = func(key string) []CoinFlipRule {
 		if d := catalogDef(key); d != nil {
 			return d.CoinFlipRules
+		}
+		return nil
+	}
+	CatalogDiceModifiers = func(key string) []DiceModifier {
+		if d := catalogDef(key); d != nil {
+			return d.DiceModifiers
 		}
 		return nil
 	}
@@ -1769,6 +2092,26 @@ func init() {
 		d := catalogDef(key)
 		return d != nil && d.CommanderTaxInLife
 	}
+	CatalogChosenPlayerCommanderLimit = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.ChosenPlayerCommanderLimit
+		}
+		return 0
+	}
+	CatalogSecretCommanders = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.SecretCommanders
+	}
+	CatalogOldCompanion = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.OldCompanion
+	}
+	CatalogOpponentCommanderDamageMultiplier = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.OpponentCommanderDamageMultiplier
+		}
+		return 0
+	}
 	CatalogMadnessLife = func(key string) int {
 		if d := catalogDef(key); d != nil {
 			return d.MadnessLife
@@ -1814,6 +2157,18 @@ func init() {
 	CatalogSplitSecondGrants = func(key string) []SplitSecondGrant {
 		if d := catalogDef(key); d != nil {
 			return d.SplitSecondGrants
+		}
+		return nil
+	}
+	CatalogSelfAlternativeCosts = func(key string) []GrantedAlternativeCost {
+		if d := catalogDef(key); d != nil {
+			return d.SelfAlternativeCosts
+		}
+		return nil
+	}
+	CatalogSelfOptionalCosts = func(key string) []AdditionalCost {
+		if d := catalogDef(key); d != nil {
+			return d.SelfOptionalCosts
 		}
 		return nil
 	}

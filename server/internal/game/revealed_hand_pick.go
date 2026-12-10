@@ -335,6 +335,16 @@ func (g *Game) RevealedHandPickForEffect(d RevealedHandDiscard) (uuid.UUID, erro
 			}
 		}
 	} else if !d.Revealed {
+		if d.RevealOnlyMatching && d.Filter != nil && p.Hand != nil {
+			// "Reveals each nonland card in their hand" (Cackling
+			// Observer): only the cards the filter passes are shown.
+			hand = hand[:0:0]
+			for _, c := range p.Hand.Cards {
+				if d.Filter(c) {
+					hand = append(hand, c.InstanceID)
+				}
+			}
+		}
 		g.RevealForEffect(RevealSpec{
 			Player: d.FromPlayer,
 			Source: d.Source,

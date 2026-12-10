@@ -72,6 +72,13 @@ const (
 	// without parsing labels, and so nothing that prices game moves
 	// ever prices one.
 	KindOpeningRoll Kind = "opening_roll"
+	// KindUndeclareAttack takes one staged attacker back out of the
+	// declaration in progress (undeclare_attacker, S82 S11-07). Its own
+	// kind rather than an attack, because it declares nothing: a client
+	// must not read it as "this creature may attack". Offered only while
+	// an odd declaration under "You can't attack with an odd number of
+	// creatures" withholds the pass, and marked AlwaysLegal.
+	KindUndeclareAttack Kind = "undeclare_attack"
 )
 
 // Wire action types this package emits. Kept as strings rather than
@@ -84,6 +91,10 @@ const (
 	TypeActivateAbility     = "activate_ability"
 	TypeActivateManaAbility = "activate_mana_ability"
 	TypeDeclareAttacker     = "declare_attacker"
+	// TypeUndeclareAttacker takes one staged attacker back (S82 S11-07),
+	// offered only while an odd declaration under "You can't attack with
+	// an odd number of creatures" withholds the pass.
+	TypeUndeclareAttacker = "undeclare_attacker"
 	// TypeDeclareAttackers is the set-shaped attack declaration, offered
 	// only as the confirmation of a declaration another player chose
 	// (#4154): the chosen attackers at their targets, the costs paid.
@@ -112,6 +123,9 @@ const (
 	// TypeMulliganExileHand is Serum Powder's third answer in the
 	// mulligan window (#6126): exile the hand, draw that many cards.
 	TypeMulliganExileHand = "mulligan_exile_hand"
+	// TypeMulliganRevealLook is No-Regrets Egret's answer in the
+	// mulligan window (S9-13): reveal it, look at the top of the library.
+	TypeMulliganRevealLook = "mulligan_reveal_look"
 )
 
 // Move is one fully-specified thing a seat may do right now. Type
@@ -274,6 +288,10 @@ const (
 	// of any creature card (#6097, CR 201.4b-d). The server checks a free
 	// one against the card database and refuses any other name.
 	ValueCreatureCardName = "creature_card_name"
+	// ValueWord: the move's params.word may be any answer the choose_word
+	// prompt takes (S82 seam S8-35): an artist the card database credits,
+	// or a letters-only word of the prompt's length.
+	ValueWord = "word"
 	// ValueX: the move's params.x_value may be any whole number from
 	// Min to Max. Every value in the range is payable with the move's
 	// other params unchanged; the enumerator offers Max.
@@ -1195,7 +1213,7 @@ func cardName(g *game.Game, id uuid.UUID) string {
 		if p == nil {
 			continue
 		}
-		for _, z := range []*game.Zone{p.Hand, p.Graveyard, p.Command, p.Library, p.Sideboard} {
+		for _, z := range []*game.Zone{p.Hand, p.Graveyard, p.Command, p.Library, p.Sideboard, p.Companion} {
 			if z == nil {
 				continue
 			}
@@ -1261,7 +1279,7 @@ func findCardAnywhere(g *game.Game, id uuid.UUID) *game.Card {
 		if p == nil {
 			continue
 		}
-		for _, z := range []*game.Zone{p.Hand, p.Graveyard, p.Command, p.Library, p.Sideboard} {
+		for _, z := range []*game.Zone{p.Hand, p.Graveyard, p.Command, p.Library, p.Sideboard, p.Companion} {
 			if z == nil {
 				continue
 			}

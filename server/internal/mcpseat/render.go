@@ -112,7 +112,7 @@ func newViewerNameWrapper(v *protocol.GameView, me string) nameWrapper {
 	}
 	// Longest first, so "Bob Smith" wins over "Bob".
 	sort.Slice(names, func(i, j int) bool { return len(names[i]) > len(names[j]) })
-	pairs := make([]string, 0, 2*len(names))
+	pairs := make([]string, 0, len(names))
 	nw := nameWrapper{}
 	for _, n := range names {
 		if seat, ok := you[n]; ok {
@@ -806,7 +806,7 @@ func windowKind(v *protocol.GameView, me string, moves []legal.Move) string {
 	}
 	for _, m := range moves {
 		switch m.Type {
-		case legal.TypeKeepHand, legal.TypeMulligan, legal.TypeMulliganExileHand:
+		case legal.TypeKeepHand, legal.TypeMulligan, legal.TypeMulliganExileHand, legal.TypeMulliganRevealLook:
 			return "mulligan"
 		case legal.TypeDiscardSelection:
 			return "choice:discard"

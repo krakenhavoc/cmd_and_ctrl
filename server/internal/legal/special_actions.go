@@ -80,6 +80,7 @@ func (e *enumerator) specialActionMoves() {
 	e.outsidePlayMove()
 	e.ignoreEffectMoves()
 	e.payToCancelMoves()
+	e.ransomMoves()
 	e.payToPreventMoves()
 	e.planarDieMove()
 	if p.Hand != nil {
@@ -94,11 +95,34 @@ func (e *enumerator) specialActionMoves() {
 	if p.Library != nil && len(p.Library.Cards) > 0 {
 		e.specialActionMovesForCard(p.Library.Cards[len(p.Library.Cards)-1], game.ZoneLibrary)
 	}
-	// ADR 0172 §7: the seat's companion, outside the game. The same
+	// ADR 0172 §7: the seat's companions, outside the game. The same
 	// walk as the hand, asked about ZoneOutside, so the engine's own
-	// timing table and pricing decide the move (#544).
-	if c, ok := p.CompanionCard(); ok {
+	// timing table and pricing decide the move (#544). S9-05: every one
+	// of them (The Keeper of Kaldra adds three).
+	for _, c := range p.CompanionCards() {
 		e.specialActionMovesForCard(c, game.ZoneOutside)
+	}
+	// S8-15: the seat's own command zone, where a card may declare its
+	// own offer (Commander Suspend). The engine answers for the zone.
+	if p.Command != nil {
+		for i := range p.Command.Cards {
+			e.specialActionMovesForCard(p.Command.Cards[i], game.ZoneCommand)
+		}
+	}
+	// S8-25: a graveyard or exile card a cast permission opens may be
+	// declared as another card (game/cast_as.go). Walked only while a
+	// cast-as permission is in force for the seat.
+	if g.HasCastAsPermissionLocked(e.seat) {
+		if p.Graveyard != nil {
+			for i := range p.Graveyard.Cards {
+				e.specialActionMovesForCard(p.Graveyard.Cards[i], game.ZoneGraveyard)
+			}
+		}
+		if g.Exile != nil {
+			for i := range g.Exile.Cards {
+				e.specialActionMovesForCard(g.Exile.Cards[i], game.ZoneExile)
+			}
+		}
 	}
 	// ADR 0227: the seat's face-down conspiracies, revealed with
 	// reveal_agenda (CR 702.106c), asked about the command zone.
@@ -146,7 +170,7 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 		if !game.SpecialActionKindBuilt(sa.Kind) {
 			continue
 		}
-		if !g.SpecialActionTimingOKLocked(e.seat, card, sa.Kind) {
+		if !g.SpecialActionOfferTimingOKLocked(e.seat, card, sa) {
 			continue
 		}
 		// The cost is mana and nothing else, and it is the only
@@ -446,6 +470,33 @@ func (e *enumerator) payToCancelMoves() {
 			Params: mustJSON(specialActionParams{
 				CardID:  o.ID.String(),
 				Kind:    string(game.SpecialActionPayToCancel),
+				Strict:  true,
+				AutoTap: true,
+			}),
+		})
+	}
+}
+
+// ransomMoves offers each ransom on a card the seat owns in exile (S9-12,
+// game/ransom.go) that it can afford, priced with the zero spend context
+// the engine pays it with. Any time the seat has priority, split second
+// or not.
+func (e *enumerator) ransomMoves() {
+	g := e.g
+	for _, o := range g.RansomOffersLocked(e.seat) {
+		cost, ok := g.RansomCostForEffect(e.seat, o.CardID)
+		if !ok || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+			continue
+		}
+		e.add(Move{
+			Type:   TypeSpecialAction,
+			Player: e.seat,
+			Kind:   KindSpecialAction,
+			Label:  "Pay " + o.Cost + ": return " + o.Name + " to hand (ransom)",
+			Source: o.CardID,
+			Params: mustJSON(specialActionParams{
+				CardID:  o.CardID.String(),
+				Kind:    string(game.SpecialActionRansom),
 				Strict:  true,
 				AutoTap: true,
 			}),

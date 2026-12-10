@@ -591,6 +591,10 @@ const (
 	// crown cue has a moment to play on; GameView.monarch still carries
 	// the holder. Clearing the crown has no line.
 	LogMonarch LogKind = "monarch"
+	// LogHeadChef — a player became the head chef (S82 seam S9-06, Ms.
+	// Bumbleflower's monarch twin). `Actor` is the new head chef;
+	// PlayerView.head_chef carries the holder. Clearing it has no line.
+	LogHeadChef LogKind = "head_chef"
 	// LogInitiative — a player took the initiative (CR 726.2). `Actor`
 	// is the new holder; `CardID` is the object whose effect gave it,
 	// when there is one (#4450). Clearing the marker has no line.
@@ -1977,6 +1981,8 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogGameOver
 		base.Cause = ev.Label
 		base.CardID = uuidStringOrEmpty(ev.CardID)
+		// S8-16: the seats of a game several players won at once.
+		base.Seats = append([]int(nil), ev.Seats...)
 		return base, true
 
 	case game.EventWinPrevented:
@@ -2068,7 +2074,9 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Choice = ev.Label
 		return base, true
 
-	case game.EventOptionChosen:
+	case game.EventOptionChosen, game.EventWordChosen:
+		// S8-35: a chosen artist or word reads as any other named choice
+		// ("chose Rebecca Guay for Drawn Together").
 		base.Kind = LogChooseOption
 		base.CardID = uuidStringOrEmpty(ev.CardID)
 		base.Choice = ev.Label
@@ -2672,6 +2680,13 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogMonarch
 		return base, true
 
+	case game.EventHeadChefChanged:
+		if ev.Actor == uuid.Nil {
+			return LogEvent{}, false
+		}
+		base.Kind = LogHeadChef
+		return base, true
+
 	case game.EventInitiativeTaken:
 		if ev.Actor == uuid.Nil {
 			return LogEvent{}, false
@@ -2886,7 +2901,7 @@ func resolveLogNames(entries []LogEvent, v *GameView) {
 	if v == nil {
 		return
 	}
-	wanted := make(map[string]bool, len(entries)*2)
+	wanted := make(map[string]bool, len(entries))
 	for i := range entries {
 		addLogWanted(wanted, &entries[i])
 	}
@@ -3023,7 +3038,7 @@ func logStillResolves(ring *logRing, finished []LogEvent, v *GameView) bool {
 	if v == nil || ring == nil || len(finished) == 0 || len(finished) != ring.n {
 		return false
 	}
-	wanted := make(map[string]bool, ring.n*2)
+	wanted := make(map[string]bool)
 	for i := 0; i < ring.n; i++ {
 		addLogWanted(wanted, ring.at(i))
 	}
@@ -3507,6 +3522,14 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 			}
 			return "The game is a draw"
 		case game.OutcomeCauseEffect:
+			// S8-16: several players won at once.
+			if len(e.seatNames) > 1 {
+				who := naturalList(e.seatNames)
+				if cardName != "" {
+					return fmt.Sprintf("%s won the game (%s)", who, cardName)
+				}
+				return fmt.Sprintf("%s won the game", who)
+			}
 			if cardName != "" {
 				return fmt.Sprintf("%s won the game (%s)", actor, cardName)
 			}
@@ -3857,6 +3880,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s completes %s", actor, e.Label)
 	case LogMonarch:
 		return fmt.Sprintf("%s becomes the monarch", actor)
+	case LogHeadChef:
+		return fmt.Sprintf("%s becomes the head chef", actor)
 	case LogInitiative:
 		return fmt.Sprintf("%s takes the initiative", actor)
 	case LogSpeed:
@@ -3983,6 +4008,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Vanguard", who)
 		}
 		return fmt.Sprintf("%s turned off Vanguard", who)
+	case game.SettingRanks:
+		// S7-21.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Rank cards", who)
+		}
+		return fmt.Sprintf("%s turned off Rank cards", who)
 	case game.SettingCasual:
 		// Seam S7-32.
 		if e.Choice == "true" {
@@ -4258,6 +4289,9 @@ func combatStepSuffix(step string) string {
 		return " (first strike)"
 	case game.CombatStepRegular:
 		return " (regular damage)"
+	case game.CombatStepLastStrike:
+		// S8-17: the step after regular damage.
+		return " (last strike)"
 	}
 	return ""
 }

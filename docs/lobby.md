@@ -529,8 +529,10 @@ reload), and with no dump loaded it still lists the cards by name.
 ```
 
 - `cards[].completeness` is `full`, `caveats` or `unreviewed`, never absent;
-  `caveats` are the player-facing sentences and are present exactly when it is
-  `caveats`.
+  `caveats` are the player-facing sentences and are present when it is
+  `caveats`. A `full` card built under an owner-adopted reading of Un text
+  ([docs/rulings/un-readings.md](rulings/un-readings.md)) also carries one
+  sentence naming that reading.
 - `cards[].sets` (#4790, additive, omitted when empty) are the codes of the
   sets the card is printed in, newest set first. Each is a `sets[].code`.
 - `sets` (#4790, additive, omitted with no dump loaded) is the set picker's
@@ -1842,6 +1844,39 @@ answered or for a card-name prompt that takes any name. Read-only.
 in this game · 404 game not found, or no open creature card name prompt for
 this seat.
 
+### `GET /games/{id}/word-options`
+
+The search behind a `choose_word` prompt with `word_vocabulary: "artist"` (S82
+seam S8-35, #6479: "choose an artist", [protocol.md](protocol.md)).
+`?choice=<choice_id>&q=<text>` returns at most 20 artists the card database
+credits whose name contains `q`, best match first (exact, then a prefix of the
+name or of one of its words, then contains), leaving out any the prompt rules
+out. A credit naming two artists ("A & B") lists each. Empty when `q` is blank
+or the server has no card index.
+
+A prompt with `word_vocabulary: "set"` (S82 seam S11-04, Greater Morphling's
+"the symbol of your choice") is searched the same way over the Magic sets of the
+card database's printings: at most 20 set labels (`"War of the Spark (WAR)"`)
+whose code matches or whose name contains `q`, exact code or name first.
+
+On a `word_vocabulary: "card_facts"` prompt (The Fact Checker, S82 S11-15,
+#6479) it searches type lines instead: at most 20 type lines the card database
+prints (each face's on its own) containing `q`, best match first, shortest
+first within each group.
+
+It is not a general search. It answers only the player seat that owes the named
+open artist, set or card-facts prompt: no spectator, no admin bypass, and nothing once
+the prompt is answered or for a letters-only word prompt. Read-only.
+
+**Response 200**
+
+```json
+{ "options": ["Rebecca Guay", "Rebekah Lynn"] }
+```
+
+**Errors**: 400 `choice` is not a uuid · 401 unauthenticated · 403 not a seat
+in this game · 404 game not found, or no open artist prompt for this seat.
+
 ### `GET /games/{id}/spawn/tokens`
 
 The token template keys the `token` field of a spawn request accepts, sorted.
@@ -1952,6 +1987,11 @@ when none resolves; `color_identity` is `[]` for a colourless commander
 and `null` for a name the card index does not know. The seat's
 `color_identity` is their union in WUBRG order, absent for a colourless
 deck. Neither is sent with no card index, or before a deck is in.
+
+While any seat's deck lists Command From the Shadows (a conspiracy that
+keeps every commander secret until its first cast, S10-03), each seat's
+`commander_cards` and `color_identity` go to that seat's own player alone:
+not to the other seats, the spectators, the table's creator or the admin.
 
 **Who gets them** (owner decision 3): only the table's own people, its
 seats (a player session of this table, or a signed-in person holding a
@@ -2298,6 +2338,11 @@ Violation codes (stable strings, keyable by the client):
   printed limit the message names it, e.g. `"Nazgûl" appears 10 times;
   a deck can have up to 9 cards named Nazgûl`.
 - `not_legal_in_format` — card is banned or not legal in Commander
+- `deck_choice` — a card's deck-building choice (S82 seam S9-07) is
+  missing, malformed, or written on a card that asks for none (carries
+  `card`). A choice is written after the card on its text row,
+  `1 Cryptic Spires {choice: W, U}`, and the message says what that card
+  wants. Fatal
 - `unknown_card` — decklist name that did not resolve against the
   Scryfall index (carries `card`)
 - `invalid_partner_pair` — two commanders that no partner ability pairs,

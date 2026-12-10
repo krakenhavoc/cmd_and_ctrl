@@ -215,6 +215,10 @@ func (g *Game) startPreparedEntryBatchLocked(cards []BatchEntry, b *entryBatch) 
 		seen[e.CardID] = true
 		switch e.From {
 		case ZoneHand, ZoneLibrary, ZoneGraveyard, ZoneExile, ZoneCommand:
+		case ZoneOutside:
+			// S10-12 (ADR 0235): a card underneath a permanent entering
+			// from outside the game, through Game.outsideEntering's
+			// window (underneath.go); no other card there is found.
 		default:
 			return refuse(ErrInvalidParam)
 		}
@@ -319,6 +323,8 @@ func (g *Game) continueEntryBatchLocked(b *entryBatch) error {
 			// #1227: and the attacking clause, seeded here for the
 			// reason EntersTapped is. See ZoneEntryOptions.Attacking.
 			EntersAttacking: b.opts.Attacking,
+			// S10-08: and the blocking clause, seeded the same way.
+			EntersBlocking: b.opts.Blocking,
 			// ADR 0082 decision 3: the face-down state rides the
 			// EVENT rather than a local, so both battlefield-entry
 			// doors carry the same fact in the same field and a

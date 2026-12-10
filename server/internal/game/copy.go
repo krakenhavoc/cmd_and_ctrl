@@ -1,6 +1,9 @@
 package game
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // copy.go — CR 707 copy effects (Clone, Phyrexian Metamorph, Spark
 // Double, Sakashima the Impostor). The S16.5 half of #159 that a
@@ -135,6 +138,10 @@ type PrintedValues struct {
 	// exception took away (CR 707.9b, #5675).
 	LostKeywords []string `json:",omitempty"`
 
+	// CopyLostAbilities is Card.CopyLostAbilities: own ability rows a copy
+	// exception left out (CR 707.9b, S8-23). Additive.
+	CopyLostAbilities []OwnAbilityRemoval `json:",omitempty"`
+
 	// PrintsTapAbility is Card.PrintsTapAbility (#3860): whether the
 	// printed text has an activated ability with {T} in its cost. A copy
 	// takes the copied card's text (CR 707.2), so a copy of an
@@ -151,6 +158,11 @@ type PrintedValues struct {
 	// text is empty. A copy takes the copied card's text (CR 707.2).
 	NoAbilitiesText PrintedFact
 
+	// KeywordsOnlyText is Card.KeywordsOnlyText (S82 GAP6): whether the
+	// printed text prints only keyword abilities. A copy takes the copied
+	// card's text (CR 707.2).
+	KeywordsOnlyText PrintedFact
+
 	Power           int
 	Toughness       int
 	StartingLoyalty int
@@ -159,6 +171,10 @@ type PrintedValues struct {
 	// the starting loyalty (SetStartingLoyalty), so a 0 is real. Copiable
 	// with the number it describes (CR 707.9b).
 	StartingLoyaltyKnown bool `json:",omitempty"`
+
+	// Combined is Card.Combined: the values are several cards' combined
+	// (S8-18), and Name joins each of their names.
+	Combined bool `json:",omitempty"`
 
 	// VariableToughness travels with Toughness: a Clone of a `*`
 	// creature copies the 0 stand-in, so it copies the bit that says
@@ -304,15 +320,18 @@ func printedValuesOf(src Card) PrintedValues {
 		GrantedAbilities:     copyStringSlice(src.GrantedAbilities),
 		ColorCDADropped:      src.ColorCDADropped,
 		LostKeywords:         copyStringSlice(src.LostKeywords),
+		CopyLostAbilities:    copyLostAbilities(src.CopyLostAbilities),
 		PrintsTapAbility:     src.PrintsTapAbility,
 		ManaAbilityText:      src.ManaAbilityText,
 		NoAbilitiesText:      src.NoAbilitiesText,
+		KeywordsOnlyText:     src.KeywordsOnlyText,
 		Power:                src.Power,
 		Toughness:            src.Toughness,
 		VariableToughness:    src.VariableToughness,
 		PrintedPTKnown:       src.PrintedPTKnown,
 		StartingLoyalty:      src.StartingLoyalty,
 		StartingLoyaltyKnown: src.StartingLoyaltyKnown,
+		Combined:             src.Combined,
 		Layout:               src.Layout,
 		Faces:                copyFaceSlice(src.Faces),
 		ActiveFace:           src.ActiveFace,
@@ -330,8 +349,31 @@ func (v PrintedValues) Clone() PrintedValues {
 	out.ProducedMana = copyStringSlice(v.ProducedMana)
 	out.Keywords = copyStringSlice(v.Keywords)
 	out.GrantedAbilities = copyStringSlice(v.GrantedAbilities)
+	out.CopyLostAbilities = copyLostAbilities(v.CopyLostAbilities)
 	out.Faces = copyFaceSlice(v.Faces)
 	return out
+}
+
+// copyLostAbilities is a fresh copy of a CopyLostAbilities list; nil
+// stays nil.
+func copyLostAbilities(in []OwnAbilityRemoval) []OwnAbilityRemoval {
+	if len(in) == 0 {
+		return nil
+	}
+	return append([]OwnAbilityRemoval(nil), in...)
+}
+
+// LoseOwnAbility is "except it doesn't have this ability" / "except it
+// lacks this ability" (CR 707.9b, S8-23): the copy has no row `row` of
+// the copied definition's `slot` (AbilitySlotTriggered,
+// AbilitySlotReplacement, AbilitySlotActivated or AbilitySlotAsEnters),
+// and neither does a copy of it. Only the object's own row goes: a grant
+// of the same text is a different row.
+func (v *PrintedValues) LoseOwnAbility(slot string, row int) {
+	r := OwnAbilityRemoval{Slot: slot, Row: row}
+	if !slices.Contains(v.CopyLostAbilities, r) {
+		v.CopyLostAbilities = append(v.CopyLostAbilities, r)
+	}
 }
 
 // --- the "except" clause helpers ------------------------------
@@ -640,7 +682,7 @@ func typeLineWithToken(line string, token bool) string {
 		return line
 	}
 	supers, types, subs := ParseTypeLine(line)
-	kept := make([]string, 0, len(supers)+1)
+	kept := make([]string, 0, len(supers))
 	if token {
 		kept = append(kept, "Token")
 	}
@@ -767,15 +809,18 @@ func (c *Card) setPrintedValues(v PrintedValues) {
 	c.GrantedAbilities = v.GrantedAbilities
 	c.ColorCDADropped = v.ColorCDADropped
 	c.LostKeywords = v.LostKeywords
+	c.CopyLostAbilities = v.CopyLostAbilities
 	c.PrintsTapAbility = v.PrintsTapAbility
 	c.ManaAbilityText = v.ManaAbilityText
 	c.NoAbilitiesText = v.NoAbilitiesText
+	c.KeywordsOnlyText = v.KeywordsOnlyText
 	c.Power = v.Power
 	c.Toughness = v.Toughness
 	c.VariableToughness = v.VariableToughness
 	c.PrintedPTKnown = v.PrintedPTKnown
 	c.StartingLoyalty = v.StartingLoyalty
 	c.StartingLoyaltyKnown = v.StartingLoyaltyKnown
+	c.Combined = v.Combined
 	c.Layout = v.Layout
 	c.Faces = v.Faces
 	c.ActiveFace = v.ActiveFace
@@ -830,15 +875,18 @@ func (c *Card) restorePrintedSelf() {
 	c.GrantedAbilities = v.GrantedAbilities
 	c.ColorCDADropped = v.ColorCDADropped
 	c.LostKeywords = v.LostKeywords
+	c.CopyLostAbilities = v.CopyLostAbilities
 	c.PrintsTapAbility = v.PrintsTapAbility
 	c.ManaAbilityText = v.ManaAbilityText
 	c.NoAbilitiesText = v.NoAbilitiesText
+	c.KeywordsOnlyText = v.KeywordsOnlyText
 	c.Power = v.Power
 	c.Toughness = v.Toughness
 	c.VariableToughness = v.VariableToughness
 	c.PrintedPTKnown = v.PrintedPTKnown
 	c.StartingLoyalty = v.StartingLoyalty
 	c.StartingLoyaltyKnown = v.StartingLoyaltyKnown
+	c.Combined = v.Combined
 	c.Layout = v.Layout
 	c.Faces = v.Faces
 	c.ActiveFace = v.ActiveFace

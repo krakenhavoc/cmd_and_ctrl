@@ -74,6 +74,10 @@ type Card struct {
 	// "commander"; everything else is carried through as-is for
 	// future features.
 	Legalities map[string]string `json:"legalities"`
+	// GameChanger is Scryfall's game_changer flag: the card is on the
+	// Commander format's Game Changers list. Read by the catalog card pool
+	// ("a game changer at random", S82 GAP8 seam S8-03, #6479).
+	GameChanger bool `json:"game_changer"`
 	// ImageURIs is Scryfall's multi-size image map. Keys we care
 	// about: "small", "normal", "large", "png", "art_crop",
 	// "border_crop". The server picks based on Cache.DefaultSize.
@@ -224,9 +228,32 @@ type Card struct {
 	// Zero on a card built by hand and on a record the dump holds only once.
 	OriginalSetCode string `json:"-"`
 	PrintingSets    int    `json:"-"`
+	// PrintedInSets is the codes of those different sets, sorted (S82 GAP8
+	// g012, #6479): "a card from the <set> expansion" is a card printed in
+	// it, a reprint included. Shared by every printing of the oracle ID;
+	// never mutated.
+	PrintedInSets []string `json:"-"`
+	// Foil is set by deck.Resolve, never read from the record (Scryfall's
+	// own "foil" key says only that a printing exists in foil): the deck
+	// entry this copy came from carries the foil mark (S8-39, owner answer
+	// Q21 c). False on every index record.
+	Foil bool `json:"-"`
 	// FrameEffects is Scryfall's frame_effects list ("showcase",
 	// "extendedart", "legendary", ...).
 	FrameEffects []string `json:"frame_effects,omitempty"`
+	// Frame is Scryfall's frame edition ("1993", "1997", "2003", "2015",
+	// "future"). Read by Load's decorated pass (S82 Q26): a printing whose
+	// frame is older than its set's usual one has an alternate frame.
+	// Omitted on the wire when empty.
+	Frame string `json:"frame,omitempty"`
+	// AlternateFrame and AlternateArt are derived by Load from every
+	// printing, never read from the record (S82 gap9 Q26, Topdeck the
+	// Halls' "decorated"): the printing has an alternate frame (a showcase,
+	// extended-art or inverted frame effect, a borderless border, full art,
+	// or a frame older than its set's usual frame) or an alternate art (its
+	// illustration is not the card's first printing's). See decorated.go.
+	AlternateFrame bool `json:"-"`
+	AlternateArt   bool `json:"-"`
 	// Rarity, Booster and PromoTypes are Scryfall's rarity ("common",
 	// "uncommon", "rare", "mythic", "special", "bonus"), its booster flag
 	// (this printing is found in the set's boosters) and its promo_types
@@ -266,6 +293,13 @@ type Card struct {
 	// and for the back face's own record. Not part of the dump — the
 	// deck importer reads it to stamp game.Card.Meld. ADR 0145.
 	MeldResult *Card `json:"-"`
+	// TokenParts are the related tokens Scryfall's all_parts lists for the
+	// card (component "token": the tokens its text can create), taken off
+	// all_parts as Load decodes it and joined over every printing of the
+	// oracle ID, since one printing's list can miss a token another's has
+	// (S82 GAP10 seam S10-11, #6479). Shared by every printing of the
+	// oracle ID; never mutated. Never on the wire.
+	TokenParts []RelatedCard `json:"-"`
 }
 
 // RelatedCard is one entry of Scryfall's all_parts list.
@@ -273,6 +307,17 @@ type RelatedCard struct {
 	ID        uuid.UUID `json:"id"`
 	Component string    `json:"component"`
 	Name      string    `json:"name"`
+}
+
+// tokenParts keeps the token entries of an all_parts list, nil for none.
+func tokenParts(parts []RelatedCard) []RelatedCard {
+	var out []RelatedCard
+	for _, p := range parts {
+		if p.Component == "token" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // LayoutMeld is Scryfall's layout for a meld card and for the combined
@@ -585,6 +630,7 @@ func (i *Index) Load(path string) (int, error) {
 				setNames[c.SetName] = c.SetName
 			}
 		}
+		c.TokenParts = tokenParts(c.AllParts)
 		c.AllParts = meldParts(c.AllParts)
 		loaded[c.ID] = c
 		indexAliases(byAlias, c)
@@ -645,6 +691,16 @@ func (i *Index) Load(path string) (int, error) {
 	patchPrintHistory(byName, hist)
 	patchPrintHistory(byAlias, hist)
 	patchPrintHistory(byOracle, hist)
+	toks := oracleTokenParts(loaded)
+	patchTokenParts(loaded, toks)
+	patchTokenParts(byName, toks)
+	patchTokenParts(byAlias, toks)
+	patchTokenParts(byOracle, toks)
+	deco := printDecorations(loaded)
+	patchDecorations(loaded, deco)
+	patchDecorations(byName, deco)
+	patchDecorations(byAlias, deco)
+	patchDecorations(byOracle, deco)
 
 	i.mu.Lock()
 	i.byID = loaded
@@ -1102,6 +1158,9 @@ func (i *Index) LoadedAt() time.Time {
 func (i *Index) Put(c Card) {
 	i.mu.Lock()
 	defer i.mu.Unlock()
+	if c.TokenParts == nil {
+		c.TokenParts = tokenParts(c.AllParts)
+	}
 	c.AllParts = meldParts(c.AllParts)
 	if c.Layout == LayoutMeld {
 		// Either half of the join may arrive first; the sweep is
@@ -1232,6 +1291,8 @@ type printHistory struct {
 	original string
 	released string
 	sets     map[string]struct{}
+	// list is sets, sorted, built once by patchPrintHistory.
+	list []string
 }
 
 // historyExcludedSetTypes are the set types whose printings are not releases of
@@ -1268,7 +1329,58 @@ func printHistories(all map[uuid.UUID]Card) map[uuid.UUID]*printHistory {
 func patchPrintHistory[K comparable](m map[K]Card, hist map[uuid.UUID]*printHistory) {
 	for k, c := range m {
 		if h := hist[c.OracleID]; h != nil {
-			c.OriginalSetCode, c.PrintingSets = h.original, len(h.sets)
+			if h.list == nil {
+				h.list = make([]string, 0, len(h.sets))
+				for code := range h.sets {
+					h.list = append(h.list, code)
+				}
+				sort.Strings(h.list)
+			}
+			c.OriginalSetCode, c.PrintingSets, c.PrintedInSets = h.original, len(h.sets), h.list
+			m[k] = c
+		}
+	}
+}
+
+// oracleTokenParts joins the token parts of every printing of each oracle ID
+// (S82 seam S10-11): one entry per token printing ID, in the order first
+// seen across printings sorted by printing ID, so the list never depends on
+// map order.
+func oracleTokenParts(all map[uuid.UUID]Card) map[uuid.UUID][]RelatedCard {
+	ids := make([]uuid.UUID, 0, len(all))
+	for id, c := range all {
+		if c.OracleID != uuid.Nil && len(c.TokenParts) > 0 {
+			ids = append(ids, id)
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i].String() < ids[j].String() })
+	out := map[uuid.UUID][]RelatedCard{}
+	seen := map[uuid.UUID]map[uuid.UUID]bool{}
+	for _, id := range ids {
+		c := all[id]
+		if seen[c.OracleID] == nil {
+			seen[c.OracleID] = map[uuid.UUID]bool{}
+		}
+		for _, p := range c.TokenParts {
+			if p.ID == c.ID || seen[c.OracleID][p.ID] {
+				continue
+			}
+			seen[c.OracleID][p.ID] = true
+			out[c.OracleID] = append(out[c.OracleID], p)
+		}
+	}
+	return out
+}
+
+// patchTokenParts stamps each card in m with its oracle ID's joined token
+// parts.
+func patchTokenParts[K comparable](m map[K]Card, parts map[uuid.UUID][]RelatedCard) {
+	for k, c := range m {
+		if ps, ok := parts[c.OracleID]; ok {
+			c.TokenParts = ps
+			m[k] = c
+		} else if c.TokenParts != nil {
+			c.TokenParts = nil
 			m[k] = c
 		}
 	}

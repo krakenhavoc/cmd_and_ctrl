@@ -65,6 +65,10 @@ var landwalkTokens = []struct {
 	{"forestwalk", landwalkSpec{subtype: "Forest"}},
 	{"desertwalk", landwalkSpec{subtype: "Desert"}},
 	{"nonbasic landwalk", landwalkSpec{supertype: "basic", negated: true}},
+	// "basic landwalk" joins with Greater Morphling's "landwalk of your
+	// choice" (S82 seam S11-04): with nonbasic landwalk it lets the choice
+	// name a landwalk for every land, Wastes included.
+	{"basic landwalk", landwalkSpec{supertype: "basic"}},
 	{"artifact landwalk", landwalkSpec{artifact: true}},
 	// CR 702.14c: "with the specified type or supertype …, or with both
 	// the specified type or supertype and the specified subtype (as in
@@ -104,7 +108,7 @@ func SnowLandwalkToken(landType string) string {
 // for an effect that removes "all landwalk abilities" (Hammerheim). A
 // fresh slice; the caller may keep it.
 func LandwalkTokens() []string {
-	out := make([]string, 0, len(landwalkTokens)+len(LandTypes))
+	out := make([]string, 0, len(landwalkTokens))
 	seen := map[string]bool{}
 	for _, t := range landwalkTokens {
 		out = append(out, t.token)

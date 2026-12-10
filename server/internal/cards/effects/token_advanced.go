@@ -68,7 +68,7 @@ func (s TokenSpec) WithCounters(kind string, n int) TokenSpec {
 	if kind == "" || n <= 0 {
 		return s
 	}
-	next := make(map[string]int, len(s.Counters)+1)
+	next := make(map[string]int, len(s.Counters))
 	for k, v := range s.Counters {
 		next[k] = v
 	}
@@ -83,7 +83,7 @@ func (s TokenSpec) WithKeywords(kw ...string) TokenSpec {
 	if len(kw) == 0 {
 		return s
 	}
-	next := make([]string, 0, len(s.Keywords)+len(kw))
+	next := make([]string, 0, len(s.Keywords))
 	next = append(next, s.Keywords...)
 	next = append(next, kw...)
 	s.Keywords = next

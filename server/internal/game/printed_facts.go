@@ -16,8 +16,9 @@ import (
 // text, abilities, power, toughness, loyalty, defense, hand modifier,
 // life modifier) and none is a copiable value (CR 707.2), so they live
 // beside the characteristics as plain data on game.Card, stamped once
-// by the deck importer from the printing the deck names (ADR 0192) and
-// never changed by an effect. A token, a copy and a card the importer
+// by the deck importer from the printing the deck names (ADR 0192). An
+// effect changes only the artist credit and the expansion symbol, and
+// only until end of turn (Card.PrintingOverride, printing_override.go). A token, a copy and a card the importer
 // never saw have none (nil), and every predicate below is false for
 // them — the conservative reading, since such an object has no printing
 // to show the fact.
@@ -61,12 +62,36 @@ type PrintedFacts struct {
 	// ArtTags is empty. S82 seam S7-31, additive.
 	ArtTagged bool     `json:"artTagged,omitempty"`
 	ArtTags   []string `json:"artTags,omitempty"`
+	// FaceArt is each printed face's artwork, indexed like Card.Faces,
+	// for a card whose faces carry their own illustrations (a modal or
+	// transforming double-faced card); empty for every other card, whose
+	// one artwork is IllustrationID. PrintedArtShows reads the entry of
+	// the face that is up, so the back face of a modal double-faced card
+	// cast as that face is judged by the back face's art. S82 seam S8-22,
+	// additive.
+	FaceArt []FaceArtFacts `json:"faceArt,omitempty"`
 	// OriginalSet is the set code of the card's earliest printing and
 	// PrintingSets the number of different sets it was printed in (English
 	// printings of paper sets), both read off every printing of the oracle ID
 	// (S82 gap7 f164). Additive.
 	OriginalSet  string `json:"originalSet,omitempty"`
 	PrintingSets int    `json:"printingSets,omitempty"`
+	// Foil is the deck entry's foil mark (foil or etched foil): the copy
+	// the player brought is a premium finish (S82 seam S8-39, owner answer
+	// Q21 c). It comes from the deck list, not from Scryfall, and is read
+	// by "premium" (Super Secret Tech), "shiny" (Secret Lair) and
+	// "decorated" (Topdeck the Halls). Additive.
+	Foil bool `json:"foil,omitempty"`
+	// Decorated is Topdeck the Halls' "decorated" (premiums, promos, and
+	// cards with alternate frames or art; S82 gap9, owner answer Q26 a):
+	// the copy is foil-marked (Foil), the printing is a promo (Promo), or
+	// it has an alternate frame (a showcase, extended-art or inverted frame
+	// effect, a borderless border, full art, or a frame older than its
+	// set's usual frame) or an alternate art (an illustration other than
+	// the card's first printing's). The importer stamps it from
+	// cards.Card.Decorated, which Load derives from every printing at
+	// import and refresh time. Additive.
+	Decorated bool `json:"decorated,omitempty"`
 }
 
 // Clone returns a deep copy; nil stays nil.
@@ -78,6 +103,13 @@ func (p *PrintedFacts) Clone() *PrintedFacts {
 	out.FrameEffects = slices.Clone(p.FrameEffects)
 	out.PromoTypes = slices.Clone(p.PromoTypes)
 	out.ArtTags = slices.Clone(p.ArtTags)
+	if p.FaceArt != nil {
+		out.FaceArt = make([]FaceArtFacts, len(p.FaceArt))
+		for i, f := range p.FaceArt {
+			f.ArtTags = slices.Clone(f.ArtTags)
+			out.FaceArt[i] = f
+		}
+	}
 	return &out
 }
 
@@ -88,14 +120,19 @@ func (p *PrintedFacts) Empty() bool {
 		p.ReleasedAt == "" && p.Rarity == "" && p.Artist == "" && p.BorderColor == "" &&
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
 		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText &&
-		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 &&
-		p.OriginalSet == "" && p.PrintingSets == 0)
+		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 && len(p.FaceArt) == 0 &&
+		p.OriginalSet == "" && p.PrintingSets == 0 && !p.Foil && !p.Decorated)
 }
 
-// Facts returns c's printed facts, or nil when it has none.
+// Facts returns c's printed facts, or nil when it has none. An effect
+// that changed the artist or the expansion symbol until end of turn
+// (Card.PrintingOverride, S11-04) is laid over them, on a fresh copy.
 func (c *Card) Facts() *PrintedFacts {
 	if c == nil {
 		return nil
+	}
+	if !c.PrintingOverride.empty() {
+		return c.PrintingOverride.overlay(c.Printed)
 	}
 	return c.Printed
 }
@@ -127,6 +164,23 @@ func (c *Card) PrintedInSet(code string) bool {
 // "Secret Lair Showdown", "Secret Lair Commander", ...).
 const SecretLairSetPrefix = "Secret Lair"
 
+// PrintedFoil reports whether the copy c is, as its deck entry marked it,
+// a premium (foil or etched foil) finish (S8-39, owner answer Q21 c).
+// Tokens and cards no deck list named carry no mark.
+func (c *Card) PrintedFoil() bool {
+	p := c.Facts()
+	return p != nil && p.Foil
+}
+
+// PrintedDecorated reports whether the copy c is "decorated" (Topdeck the
+// Halls; S82 gap9, owner answer Q26 a): a premium, a promo, or a printing
+// with an alternate frame or art (PrintedFacts.Decorated). A token, a copy
+// and a card no deck list named have no printing, so they never are.
+func (c *Card) PrintedDecorated() bool {
+	p := c.Facts()
+	return p != nil && p.Decorated
+}
+
 // PrintedSecretLair reports whether c's printing is a Secret Lair one.
 func (c *Card) PrintedSecretLair() bool {
 	p := c.Facts()
@@ -138,6 +192,18 @@ func (c *Card) PrintedSecretLair() bool {
 func (c *Card) PrintedPlaytest() bool {
 	p := c.Facts()
 	return p != nil && slices.Contains(p.PromoTypes, "playtest")
+}
+
+// MysteryBoosterSetPrefix starts the name of every Mystery Booster set on
+// Scryfall ("Mystery Booster", "Mystery Booster 2", "Mystery Booster
+// Playtest Cards 2019", "Mystery Booster Commander Edition", ...).
+const MysteryBoosterSetPrefix = "Mystery Booster"
+
+// PrintedMysteryBooster reports whether c's printing is from a Mystery
+// Booster set (S82 seam S9-07, The Mystery Booster).
+func (c *Card) PrintedMysteryBooster() bool {
+	p := c.Facts()
+	return p != nil && strings.HasPrefix(p.SetName, MysteryBoosterSetPrefix)
 }
 
 // PrintedRarity returns c's printing's rarity, "" when it has none.
@@ -202,13 +268,46 @@ func (c *Card) PrintedHasReminderText() bool {
 	return p != nil && p.ReminderText
 }
 
+// FaceArtFacts is one printed face's artwork (PrintedFacts.FaceArt): its
+// Scryfall illustration_id and, as for the card's own, whether the
+// checked-in Tagger file knows it and its vocabulary tags. S82 seam S8-22,
+// additive.
+type FaceArtFacts struct {
+	IllustrationID string   `json:"illustrationId,omitempty"`
+	ArtTagged      bool     `json:"artTagged,omitempty"`
+	ArtTags        []string `json:"artTags,omitempty"`
+}
+
+// printedArt is the artwork c shows: the entry of the face that is up when
+// the printing records each face's art (S8-22), else the card's own. A
+// face-down card shows no art (CR 708.2: it has no characteristics but
+// those its rule gives, and its front is hidden), so it has none.
+func (c *Card) printedArt() (tags []string, tagged bool) {
+	p := c.Facts()
+	if p == nil || c.FaceDown {
+		return nil, false
+	}
+	if len(p.FaceArt) > 0 {
+		if c.ActiveFace < 0 || c.ActiveFace >= len(p.FaceArt) {
+			return nil, false
+		}
+		f := p.FaceArt[c.ActiveFace]
+		return f.ArtTags, f.ArtTagged
+	}
+	return p.ArtTags, p.ArtTagged
+}
+
 // PrintedArtTagged reports whether the contents of c's printed artwork are
 // known (S82 seam S7-31): its illustration is in the checked-in Scryfall
-// Tagger file. A token, a copy, a card the importer gave no printing and a
-// printing whose illustration the file does not list are all untagged.
+// Tagger file. A copy, a card the importer gave no printing, a face-down
+// card and a printing whose illustration the file does not list are all
+// untagged. A token is judged by the printing it is drawn with, and one with
+// no printed art is known to show nothing (S82 GAP9, Q25 b;
+// token_art_tags.go). On a card whose faces carry their own art it is the
+// face that is up (S8-22).
 func (c *Card) PrintedArtTagged() bool {
-	p := c.Facts()
-	return p != nil && p.ArtTagged
+	_, tagged := c.printedArt()
+	return tagged
 }
 
 // PrintedArtShows answers "is there a <tag> in its art" for c's printing
@@ -216,13 +315,14 @@ func (c *Card) PrintedArtTagged() bool {
 // false when the art's tag set is not known (PrintedArtTagged), and shows
 // is then false too: a card that asks must treat an unknown artwork as
 // neither showing nor lacking the thing, never guess. On a tagged printing
-// shows is whether its tags hold tag (exact, case-insensitive).
+// shows is whether its tags hold tag (exact, case-insensitive). A card
+// whose faces carry their own art answers for the face that is up (S8-22).
 func (c *Card) PrintedArtShows(tag string) (shows, known bool) {
-	p := c.Facts()
-	if p == nil || !p.ArtTagged {
+	tags, tagged := c.printedArt()
+	if !tagged {
 		return false, false
 	}
-	for _, t := range p.ArtTags {
+	for _, t := range tags {
 		if strings.EqualFold(t, tag) {
 			return true, true
 		}

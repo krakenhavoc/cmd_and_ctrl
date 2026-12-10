@@ -357,3 +357,14 @@ abilities now ([ADR 0020](0020-activated-abilities.md)'s 2026-10-19 amendment, D
 but those two. A card a future batch writes with a library-moving ability on a `ManaAbilities` row fails the test, and the
 author is sent to that amendment. Nothing in this ADR's payment rules changes: none of the five was ever planned by the
 auto-tapper.
+
+## Amendment 2026-12-08 — the one granted offer that casts face down (S82 GAP10 seam S10-03, #6479)
+
+A granted alternative cost may not declare `FaceDown`, with one exception the catalog validator names by shape:
+`game.GrantedAltCostDisguiseAtManaCost` ("granted-disguise-at-mana-cost", an on-disk key), Disguise Agent's
+"Commanders you own have disguise", built only by `effects.GrantedDisguiseAtManaCostForCommandersYouOwn`. It is {3},
+reaches the commanders the caster owns (`GrantedAlternativeCost.CommandersYouOwn`, the designation being an attribute of
+the card, CR 903.3) from any zone they may be cast from, the command zone with the commander tax included (CR 903.8),
+and casts the card face down as `FaceDownDisguisedGranted` (ADR 0082's amendment of the same date). CastSpell already
+stamps the face-down state from the claimed offer's `FaceDown`, granted or printed, so nothing else in the cast path
+changes.

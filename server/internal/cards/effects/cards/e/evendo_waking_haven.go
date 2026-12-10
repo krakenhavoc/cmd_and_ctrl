@@ -38,6 +38,7 @@ func init() {
 			{
 				Cost:           effects.ManaAbilityCost{Tap: true, Mana: "{G}"},
 				Condition:      evendoAt12,
+				StationNumber:  12,
 				ProducedAmount: effects.ProducedPerPermanent("G", effects.MatchCreature),
 				Label:          "12+ — {G}, {T}: Add {G} for each creature you control",
 			},

@@ -260,13 +260,16 @@ func buildEntry(idx *cards.Index, oracleID string, specs map[int]effects.Spec) E
 // unreviewed, and one caveat makes it a caveat card, because that is
 // what a player would conclude if they read both halves.
 func mergeCompleteness(specs map[int]effects.Spec, faces []Face) (effects.Completeness, []string) {
-	var caveats []string
+	var caveats, readings []string
 	sawFull, sawUnreviewed := false, false
 	for _, face := range sortedFaces(specs) {
 		s := specs[face]
 		switch s.Completeness {
 		case effects.CompletenessFull:
 			sawFull = true
+			if s.CaveatIsReading {
+				readings = append(readings, s.Caveats...)
+			}
 		case effects.CompletenessCaveats:
 			caveats = append(caveats, s.Caveats...)
 		default:
@@ -293,11 +296,16 @@ func mergeCompleteness(specs map[int]effects.Spec, faces []Face) (effects.Comple
 		}
 	}
 
+	// A Full face's reading sentence (Spec.CaveatIsReading, the S82 Q23
+	// rulings) is published with the card but does not demote it: every
+	// clause happens, and the sentence says how the text is read.
 	switch {
 	case len(caveats) > 0:
-		return effects.CompletenessCaveats, dedupe(caveats)
+		return effects.CompletenessCaveats, dedupe(append(caveats, readings...))
 	case sawUnreviewed || !sawFull:
 		return effects.CompletenessUnreviewed, nil
+	case len(readings) > 0:
+		return effects.CompletenessFull, dedupe(readings)
 	default:
 		return effects.CompletenessFull, nil
 	}

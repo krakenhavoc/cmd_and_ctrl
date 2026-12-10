@@ -50,6 +50,16 @@ import (
 // layered result, and a permanent that flickers is a new object the
 // record no longer follows (CR 400.7).
 //
+// # A copy that lacks one of its own rows (S8-23)
+//
+// "A token that's a copy of this, except it doesn't have this ability"
+// (CR 707.9b) is the same row removal made a COPIABLE value:
+// Card.CopyLostAbilities, written by PrintedValues.LoseOwnAbility. It is
+// the layer-0 baseline of Characteristic.RemovedOwnAbilities (so every
+// reader above honours it with no change), the ability key honours it off
+// the battlefield, and a copy of the copy carries it. It may also name
+// AbilitySlotAsEnters, which fireETBHookLocked reads.
+//
 // # What it deliberately does not do
 //
 // Static and mana rows. A static is gathered by the layer pass BEFORE
@@ -65,6 +75,14 @@ import (
 // slot loseOwnAbility can name beside AbilitySlotActivated and
 // AbilitySlotTriggered.
 const AbilitySlotReplacement = "replacement"
+
+// AbilitySlotAsEnters is a card's CR 614.12 "as this enters" hook
+// (CardDef.AsEnters), which a copy exception can leave out (S8-23:
+// Mirrored Lotus's reflect, "a token copy of this except it lacks this
+// ability"). Row is always 0. Only a copy's CopyLostAbilities names it;
+// loseOwnAbility does not (an as-enters clause has done its work by the
+// time an effect could remove it).
+const AbilitySlotAsEnters = "asEnters"
 
 // OwnAbilityRemoval names one row of the object's own definition: a slot
 // and the row's index in the full declared list of that slot.

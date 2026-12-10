@@ -315,13 +315,13 @@ func nextFromSourceModProblem(m Mod) string {
 		if m.Kind == ModRedirectDamage {
 			sourced, queries, filtered = false, false, false
 		}
-		if sourced || queries || m.Half || m.AllBut != 0 || m.AndDealtBy || filtered {
+		if sourced || queries || m.Half || m.AllBut != 0 || m.AndDealtBy || filtered || m.EachRandomUpTo != 0 {
 			return fmt.Sprintf("mod %q carries a damage-source field only preventNextFromSource reads", m.Kind)
 		}
 		return ""
 	}
-	if m.AndDealtBy {
-		return fmt.Sprintf("a %s shield carries andDealtBy, which only preventFromSource reads", m.Kind)
+	if m.AndDealtBy || m.EachRandomUpTo != 0 {
+		return fmt.Sprintf("a %s shield carries andDealtBy or eachRandomUpTo, which only preventFromSource reads", m.Kind)
 	}
 	if len(m.SourceFilter) > 1 {
 		return fmt.Sprintf("a %s shield carries %d source filters; at most one", m.Kind, len(m.SourceFilter))
@@ -596,7 +596,7 @@ func queriesMatchCharacteristic(qs []PermanentQuery, ch *Characteristic) bool {
 // never matches here, and neither does a power bound: a snapshot of a
 // Characteristic has no counters, so it can't say the permanent's power.
 func (q PermanentQuery) matchesCharacteristic(ch *Characteristic) bool {
-	if ch == nil || q.Enchanted || q.boundsPower() {
+	if ch == nil || q.Enchanted || q.Nontoken || q.boundsPower() {
 		return false
 	}
 	fold := func(have []string) func(string) bool {
@@ -625,6 +625,9 @@ func (q PermanentQuery) matchesCharacteristic(ch *Characteristic) bool {
 		return false
 	}
 	if len(q.Names) > 0 && !fold(q.Names)(ch.Name) {
+		return false
+	}
+	if q.Artist != "" && (ch.SourcePrinted == nil || !ArtistCredited(ch.SourcePrinted.Artist, q.Artist)) {
 		return false
 	}
 	return true

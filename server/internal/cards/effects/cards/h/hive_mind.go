@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -36,12 +34,8 @@ func init() {
 
 // hiveMindCastInstantOrSorcery is "a player casts an instant or sorcery
 // spell".
-func hiveMindCastInstantOrSorcery(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventCast || ev.Actor == uuid.Nil {
-		return false
-	}
-	spell, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && (spell.IsInstant() || spell.IsSorcery())
+func hiveMindCastInstantOrSorcery(ev game.Event, src *game.Card, lki game.Characteristic, g *game.Game) bool {
+	return effects.APlayerCastsInstantOrSorcery(ev, src, lki, g)
 }
 
 // hiveMindCopies has every other player copy the spell, in turn order from

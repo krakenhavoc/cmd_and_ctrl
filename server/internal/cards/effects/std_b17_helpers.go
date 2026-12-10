@@ -13,10 +13,10 @@ import (
 // greater than your starting life total" (n = 1) or "is at least n
 // greater than your starting life total" (n = 10): the condition for THIS
 // creature alone (Elenda, Saint of Dusk). The starting total is the
-// table's (ADR 0075), like Righteous Valkyrie's.
+// player's own (StartingLifeFor), like Righteous Valkyrie's.
 func SelfWhileYourLifeAboveStarting(n int) func(target *game.Card, g *game.Game, source *game.Card) bool {
 	return func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return target.InstanceID == source.InstanceID && ControllerLifeAtLeast(g, source, StartingLifeOf(g)+n)
+		return target.InstanceID == source.InstanceID && ControllerLifeAtLeast(g, source, controllerStartingLife(g, source)+n)
 	}
 }
 

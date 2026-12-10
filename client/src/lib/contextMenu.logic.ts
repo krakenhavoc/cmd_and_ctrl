@@ -122,6 +122,7 @@ export const COMBAT_STEPS: ReadonlySet<string> = new Set([
   "declare_blockers",
   "first_strike_damage",
   "combat_damage",
+  "last_strike_damage",
   "end_combat",
 ]);
 
@@ -2082,6 +2083,17 @@ function combatItems(
       label: card.attacking_target ? "Re-declare attacker" : "Declare attacker",
       items: targetItems(false),
     });
+    // S82 S11-07: a staged attacker the server offers to take back, while
+    // an odd declaration under "You can't attack with an odd number of
+    // creatures" holds the pass.
+    if (card.attacking_target && gate.canUndeclareAttack(card.instance_id)) {
+      items.push({
+        id: "combat-undeclare",
+        label: L.takeBackAttack,
+        hint: "you can't attack with an odd number of creatures",
+        action: { type: "undeclare_attacker", params: { attacker: card.instance_id } },
+      });
+    }
     // ADR 0130 §7 (owner decision 1): beside it, the same declaration
     // with the creature exerted, for a creature the server says may be
     // exerted as it attacks. A declared attacker is not listed by the

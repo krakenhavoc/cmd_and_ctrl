@@ -434,6 +434,24 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "06c44fdc-1cd9-4b7d-8f58-8a7b3b61cc35",
+		"oracle_id": "567a71f0-2e7c-4f90-b763-d321d04a088c",
+		"name": "Cantor of the Refrain",
+		"layout": "normal",
+		"type_line": "Creature — Human Pilot",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "This creature can't block.\nWhen you cast a spell for its warp cost, return this card from your graveyard to the battlefield under its owner's control. It perpetually gets +1/+0.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "f0b80608-1455-4899-9d19-1b1d2d068744",
 		"oracle_id": "4a338863-d599-46e7-9c30-e11b898ae1b0",
 		"name": "Chitterspitter",
@@ -729,6 +747,49 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "b8aa428c-5a77-444f-b75e-a113e46fe4e0",
+		"oracle_id": "c552bd73-ce75-40fd-9d80-9e90b6f45274",
+		"name": "Flamebraider",
+		"layout": "normal",
+		"type_line": "Creature — Elemental Bard",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "{T}: Add two mana in any combination of colors. Spend this mana only to cast Elemental spells or activate abilities of Elemental sources.",
+		"power": "2",
+		"toughness": "2",
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		]
+	},
+	{
+		"id": "ec03a66f-2ca0-443a-867f-a4752aa0dd55",
+		"oracle_id": "b215196a-3716-451f-bdbd-d16c05ace5b4",
+		"name": "Flametongue Kavu",
+		"layout": "normal",
+		"type_line": "Creature — Kavu",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "When this creature enters, it deals 4 damage to target creature.",
+		"power": "4",
+		"toughness": "2"
+	},
+	{
 		"id": "431eca69-ba8c-47c8-a325-22a844f83e80",
 		"oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
 		"name": "Flooded Strand",
@@ -798,6 +859,22 @@ const conjurableRecordsJSON = `[
 			"Repartee"
 		],
 		"oracle_text": "Exalted\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, conjure a card named Glorifying Verse into your hand."
+	},
+	{
+		"id": "7d8dbec5-ae71-4f82-898a-b930ec677403",
+		"oracle_id": "060e7187-0c7d-4022-9a1f-36a6f75314ca",
+		"name": "Goatnap",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. If that creature is a Goat, it also gets +3/+0 until end of turn."
 	},
 	{
 		"id": "3f44f3ea-504e-4745-9716-cbe28ed7873d",
@@ -968,6 +1045,33 @@ const conjurableRecordsJSON = `[
 		"toughness": "3"
 	},
 	{
+		"id": "e141f975-945e-4e2c-ac04-6083b5bdaf16",
+		"oracle_id": "8d11aa49-d4cd-48b1-aa0f-8548fa733416",
+		"name": "Kinnan, Bonder Prodigy",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Human Druid",
+		"mana_cost": "{G}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"G",
+			"U"
+		],
+		"color_identity": [
+			"G",
+			"U"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Whenever you tap a nonland permanent for mana, add one mana of any type that permanent produced.\n{5}{G}{U}: Look at the top five cards of your library. You may put a non-Human creature card from among them onto the battlefield. Put the rest on the bottom of your library in a random order.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "cc1f65c8-4941-41ac-9340-f741725ec71c",
 		"oracle_id": "08e6c786-d553-4c23-9137-cfad84146739",
 		"name": "Kraken Hatchling",
@@ -1070,6 +1174,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {G}.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "8cd64ea6-ac09-4b38-bebf-f67fb16b817d",
+		"oracle_id": "5230d0fc-2688-495d-9fd0-0d71ac27c811",
+		"name": "Lumbering Lightshield",
+		"layout": "normal",
+		"type_line": "Creature — Illusion",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "When Lumbering Lightshield enters, target opponent reveals a nonland card at random from their hand. It perpetually gains \"This spell costs {1} more to cast.\"",
+		"power": "1",
+		"toughness": "4"
 	},
 	{
 		"id": "9b1718d4-c5cd-43ae-af09-d28ff1c9803e",
@@ -1344,6 +1466,22 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "{T}: Add {U}."
+	},
+	{
+		"id": "6b7e945f-5f0b-47c9-9a91-9e93ca58b7be",
+		"oracle_id": "e6eff050-f1f6-49ce-a92e-1d1e13e51084",
+		"name": "Muraganda Petroglyphs",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Creatures with no abilities get +2/+2."
 	},
 	{
 		"id": "717a07df-2259-4bbe-8e6a-04de1ca7bcdc",
@@ -1694,6 +1832,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "({T}: Add {R} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
 	},
 	{
+		"id": "48a3356c-738e-4dd9-b25a-3f10f923d0df",
+		"oracle_id": "73089a39-a2f6-4aa2-a058-e6551475153d",
+		"name": "Sanguine Bond",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{3}{B}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever you gain life, target opponent loses that much life."
+	},
+	{
 		"id": "541dc998-abdd-42dc-8dc5-a373e500961c",
 		"oracle_id": "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0",
 		"name": "Savage Stomp",
@@ -1854,6 +2008,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "At the beginning of combat on your turn, target creature you control with power 2 or less gets +1/+0 and gains deathtouch until end of turn.",
 		"power": "2",
 		"toughness": "4"
+	},
+	{
+		"id": "e228fc29-fb05-46a3-83dd-5046f2cf3357",
+		"oracle_id": "84d5269b-6d5d-4d0d-bd12-207f359fe48c",
+		"name": "Soldiers of the Watch",
+		"layout": "normal",
+		"type_line": "Creature — Human Soldier",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Double team",
+			"Conjure"
+		],
+		"oracle_text": "Double team (When this creature attacks, conjure a duplicate into your hand, then both of them perpetually lose double team.)",
+		"power": "2",
+		"toughness": "1"
 	},
 	{
 		"id": "c3b6480a-9b25-42a2-b62c-1f375216b211",

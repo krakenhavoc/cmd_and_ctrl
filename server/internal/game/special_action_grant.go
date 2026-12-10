@@ -2,6 +2,7 @@ package game
 
 import (
 	"slices"
+	"strconv"
 
 	"github.com/google/uuid"
 )
@@ -80,6 +81,20 @@ type SpecialActionGrant struct {
 	// price is the foretell COST the card is cast for later, and the
 	// {2} paid to foretell is the keyword's own.
 	CostReducedBy int
+
+	// SuspendAtManaValue is Talon Gates' grant (S9-02): its controller may
+	// exile a nonland card from their hand with time counters equal to its
+	// mana value, any time they could cast a sorcery and for no cost, and
+	// the card gains suspend if it has none. Kind is SpecialActionSuspend
+	// and Zone ZoneHand. A card that prints suspend keeps its own offer
+	// beside this one.
+	SuspendAtManaValue bool
+
+	// MinSpeed is the speed (CR 702.179) the grant's controller must have
+	// for it to apply: Need for Speed's "speed 4 and higher and super
+	// haste" (S10-08). Read only by the super haste hand grant
+	// (handSuperHasteGrantOffersLocked); zero is no condition.
+	MinSpeed int
 }
 
 // CatalogSpecialActionGrants is the catalog hook for
@@ -93,7 +108,9 @@ var CatalogSpecialActionGrants func(oracleID string) []SpecialActionGrant
 // SpecialActionKindBuilt gives a declared kind.
 func SpecialActionGrantBuilt(kind SpecialActionKind, zone ZoneKind) bool {
 	return kind == SpecialActionPlot && zone == ZoneLibrary ||
-		kind == SpecialActionForetell && zone == ZoneHand
+		kind == SpecialActionForetell && zone == ZoneHand ||
+		kind == SpecialActionSuspend && zone == ZoneHand ||
+		kind == SpecialActionSuperHaste && zone == ZoneHand
 }
 
 // specialActionGrantsLocked is every grant made by a permanent `actor`
@@ -180,7 +197,7 @@ func (g *Game) SpecialActionsOfferedLocked(actor uuid.UUID, card Card, zone Zone
 	var out []SpecialAction
 	own := SpecialActionsOfferedByCard(card)
 	for _, sa := range own {
-		if specialActionZone(sa.Kind) == zone && g.faceUpRevealPayableLocked(actor, sa) && g.faceUpSacrificePayableLocked(actor, card.InstanceID, sa) &&
+		if ownOfferZone(sa) == zone && g.faceUpRevealPayableLocked(actor, sa) && g.faceUpSacrificePayableLocked(actor, card.InstanceID, sa) &&
 			g.faceUpDiscardReturnPayableLocked(actor, card.InstanceID, sa) &&
 			g.faceUpPayLifePayableLocked(actor, sa) {
 			// #5781: only the player a licid's effect names may end it.
@@ -191,6 +208,11 @@ func (g *Game) SpecialActionsOfferedLocked(actor uuid.UUID, card Card, zone Zone
 		}
 	}
 	out = append(out, g.handForetellGrantOffersLocked(actor, card, zone, own)...)
+	// S8-25: the declarations of a cast as another card (cast_as.go).
+	out = append(out, g.castAsOffersLocked(actor, card, zone)...)
+	out = append(out, g.handSuspendGrantOffersLocked(actor, card, zone)...)
+	// S10-08: Need for Speed's super haste on the creature cards in hand.
+	out = append(out, g.handSuperHasteGrantOffersLocked(actor, card, zone, own)...)
 	top, ok := grantedZoneCard(g.playerByIDLocked(actor), zone)
 	if !ok || top.InstanceID != card.InstanceID {
 		return out
@@ -394,5 +416,44 @@ func (g *Game) handForetellGrantOffersLocked(actor uuid.UUID, card Card, zone Zo
 		Cost:     ForetellExileCost,
 		CastCost: cast,
 		Label:    "Foretell " + ForetellExileCost,
+	}}
+}
+
+// GrantedSuspendCost is a GrantedSuspend offer's cost: none, written "{0}"
+// so SpecialActionParams.Cost can tell it from a card's own suspend.
+const GrantedSuspendCost = "{0}"
+
+// handSuspendGrantOffersLocked is the offer Talon Gates (S9-02) gives a
+// nonland card in its controller's hand: exile it with time counters equal
+// to its mana value ({X} counts as 0, CR 202.3e), any time they could cast
+// a sorcery, for no cost; it gains suspend if it has none. Two grants make
+// one offer. A land and a card not in `actor`'s hand are offered nothing.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) handSuspendGrantOffersLocked(actor uuid.UUID, card Card, zone ZoneKind) []SpecialAction {
+	if zone != ZoneHand || card.IsLand() {
+		return nil
+	}
+	p := g.playerByIDLocked(actor)
+	if p == nil || p.Hand == nil || !p.Hand.Contains(card.InstanceID) {
+		return nil
+	}
+	granted := false
+	for _, gr := range g.specialActionGrantsLocked(actor) {
+		if gr.Kind == SpecialActionSuspend && gr.Zone == ZoneHand && gr.SuspendAtManaValue {
+			granted = true
+			break
+		}
+	}
+	if !granted {
+		return nil
+	}
+	n := card.ManaValue()
+	return []SpecialAction{{
+		Kind:           SpecialActionSuspend,
+		Cost:           GrantedSuspendCost,
+		Counters:       n,
+		GrantedSuspend: true,
+		Label:          "Exile with " + strconv.Itoa(n) + " time counters (gains suspend)",
 	}}
 }

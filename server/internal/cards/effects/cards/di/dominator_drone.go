@@ -24,7 +24,7 @@ func init() {
 		OracleID:        "3c98c925-f380-4520-970d-4c1abbebefe3",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest},
 		Triggered: []game.TriggeredAbility{
 			effects.OldB305Ingest(name),
 			effects.OldB305IfYouControlAnotherColorless(

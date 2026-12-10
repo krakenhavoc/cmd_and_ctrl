@@ -43,7 +43,7 @@ func keyedFrameSample() *ReplacementEvent {
 	id := func(s string) uuid.UUID { return uuid.NewSHA1(uuid.Nil, []byte(s)) }
 	return &ReplacementEvent{
 		ID: 41, Kind: RepEventMove, Canceled: true, Actor: id("actor"), Source: id("source"), mustSettleNow: true,
-		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"),
+		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"), DrawFrom: id("from"),
 		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}, after: []drawAfterRun{{ref: DrawAfterRef{key: "pa"}, source: id("pa-src")}}}},
 		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src"), applied: []ReplacementEffectID{4}, epoch: 2},
 		drawAfter:      []drawAfterRun{{ref: DrawAfterRef{key: "da"}, source: id("da-src")}},
@@ -59,6 +59,7 @@ func keyedFrameSample() *ReplacementEvent {
 		CounterTarget: id("ct"), CounterName: CounterPlusOne, CounterDelta: 3, CounterPlayer: id("cp"),
 		StartingLoyalty: true, CounterPlacer: id("placer"), CounterFromCombatDamage: true, CounterFromCost: true,
 		CounterFromTurnBasedAction: true,
+		CounterAfterFlip:           true,
 		LifePlayer:                 id("lifer"), LifeDelta: -4, LifeFromRadiation: true, LifeFromDamage: true, LifePayment: true, LifeThenLoses: id("lifelose"),
 		// #4253 slice 9: a discard.
 		DiscardPlayer: id("discarder"), DiscardCause: DiscardCauseEffect, DiscardCauseController: id("dcc"),
@@ -67,9 +68,9 @@ func keyedFrameSample() *ReplacementEvent {
 		ExileCounter: "egg", ExileCounterCount: 3, Destruction: true, CantBeRegenerated: true, StateBasedDestruction: true, LeaveCause: LeaveCauseSacrifice,
 		EntersTapped: true, EntersPrepared: true, EntersDevoured: 2, EntersDevouredTally: 1, EntersWithHaste: true, EntersWithHasteTillEOT: true, EntersWithBasePT: true, EntersBasePower: 6, EntersBaseToughness: 4,
 		TributeOpponent: id("tribute"), EntersTributePaid: true,
-		entryRefused: true, EntersUnlocked: DoorMask(3), EntersAttacking: id("defender"),
+		entryRefused: true, EntersUnlocked: DoorMask(3), EntersAttacking: id("defender"), EntersBlocking: id("blocked attacker"),
 		FaceDown: FaceDownKind("morph"), FaceDownListed: &FaceDownListing{Types: []string{"Creature"}, Subtypes: []string{"Elf"}, Power: 2, Toughness: 3},
-		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
+		EntersAsCopyOf: &PrintedValues{Name: "Copied"}, copySourceID: id("copy"), copySourcesChosen: []uuid.UUID{id("copy"), id("copy2")}, copyUntilEndOfTurn: true, copyUntilTurnedFaceDown: true,
 		auraHost: TargetRef{Kind: TargetCard, ID: id("host")}, auraHostFixed: true, auraHostSettled: true, auraHostCreaturesOnly: true, auraHostYouControlOnly: true,
 		entersAsAura: true, exchangeTextWith: id("xt"),
 		entersAs: &EntersAs{Types: []string{"Artifact"}, Subtypes: []string{"Food"}, Grants: []string{"test/food"}, Label: "test",
@@ -78,6 +79,7 @@ func keyedFrameSample() *ReplacementEvent {
 		putByEntering:      true,
 		EntersWithCounters: map[string]int{CounterPlusOne: 2},
 		entryResumable:     true,
+		entryRollWaits:     true,
 		entryTail: &entryTail{
 			newObject: true, craftedWith: []ObjectRef{{ID: id("crafted"), Epoch: 1}}, batchIndex: 2,
 			// #4253 slice 6: the caller's "then" of a single permanent's

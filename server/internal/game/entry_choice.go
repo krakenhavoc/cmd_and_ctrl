@@ -538,6 +538,9 @@ func (g *Game) landEntryLocked(ev *ReplacementEvent) (l entryLanding, ok bool, e
 	// card that reaches this door. Before phase 3's EventETB, so an
 	// entering attacker's own ETB trigger finds it attacking.
 	g.stampEntryAttackerLocked(entered, ev.EntersAttacking)
+	// S10-08 (CR 509.4): put onto the battlefield blocking, never
+	// declared, read off the settled event for the same reason.
+	g.stampEntryBlockerLocked(entered, ev.EntersBlocking)
 	if ev.FaceDown != FaceDownNone {
 		// CR 708.5, ADR 0082 decision 3: a FACE-DOWN entry — a
 		// manifest, or a spell cast face down — lands as a CR 708.2
@@ -804,6 +807,9 @@ func (g *Game) runEntryHooksLocked(l entryLanding) {
 	}
 	g.fireETBHookLocked(l.entered, key)
 	if l.ev.stackItem != nil {
+		// S9-15: "enters with your choice of" a counter kind, a spell
+		// mark's choice, asked as it enters (spell_entry_choice_mark.go).
+		g.queueChosenEntryCountersLocked(l.entered, l.ev.stackItem)
 		g.queueAltCostEntryTriggerLocked(l.moved, l.ev.stackItem)
 		// #3156: a spell cast with its own flash when a sorcery
 		// couldn't have been is sacrificed at the next cleanup step.

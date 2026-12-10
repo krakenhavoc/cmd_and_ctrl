@@ -95,6 +95,11 @@ func (g *Game) sweepTurnEndLocked() {
 		g.TurnTally.GraveyardBecomes = nil
 		g.layerVersion.Add(1)
 	}
+	// S10-20: and the turn's edits to players' names (player_name_edit.go).
+	if len(g.TurnTally.PlayerNameEdits) > 0 {
+		g.TurnTally.PlayerNameEdits = nil
+		g.layerVersion.Add(1)
+	}
 	keepAll, keepFor := g.cleanupDamageScopesLocked()
 	for i := range g.Battlefield.Cards {
 		// #2058: Ancient Adamantoise's printed "damage isn't removed
@@ -121,6 +126,9 @@ func (g *Game) sweepTurnEndLocked() {
 	g.clearRegenerationShieldsLocked()
 	// #2695 / CR 702.171: "becomes saddled until end of turn" ends here.
 	g.clearSaddledLocked()
+	// S82 seam S11-04: and the artist credits and expansion symbols an
+	// effect changed until end of turn.
+	g.clearPrintingOverridesLocked()
 	// CR 514.2: "until end of turn" abilities an effect gave cards in
 	// graveyards end here (Cursecloth Wrappings' embalm).
 	g.clearTurnGraveyardGrantsLocked()
@@ -159,6 +167,9 @@ func (g *Game) sweepTurnEndLocked() {
 	// `true` — this moment is a cleanup step, and that is the only
 	// thing the sweep has to tell it.
 	g.sweepCastPermissionsLocked(true)
+	// S10-16: a card that became another card until end of turn
+	// (Standard Procedure) is its own card again.
+	g.sweepCastAsUntilEndOfTurnLocked()
 	// #663: an event-conditioned delayed trigger is "this turn" —
 	// "when you NEXT cast an instant or sorcery spell THIS TURN" —
 	// and CR 514.2 ends it here whether or not the cast it was
@@ -230,6 +241,9 @@ func (g *Game) closeTurnLocked() {
 	// #1997: and whether its player cast a spell or put a nontoken
 	// permanent onto the battlefield (Arboria).
 	g.recordLastTurnCastOrPutLocked()
+	// S8-30: and how many lands entered under them and cards they drew
+	// (Simic, Value Engine).
+	g.recordLastTurnLandsAndDrawsLocked()
 	// And who drew a card during it (Mine Is the Only Truth).
 	g.recordDrewLastTurnLocked()
 	// #5652: and "since your last turn" starts over for its player.

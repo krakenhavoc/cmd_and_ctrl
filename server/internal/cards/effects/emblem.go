@@ -2,6 +2,7 @@ package effects
 
 import (
 	"fmt"
+	"reflect"
 
 	"github.com/google/uuid"
 
@@ -222,6 +223,24 @@ type EmblemSpec struct {
 	// (CR 302.6 does not apply), so TapOthers is how "tap an untapped
 	// artifact you control" is paid.
 	Activated []ActivatedAbility
+
+	// ManaAbilities are the emblem's mana abilities (CR 114.4, CR 605.1a):
+	// You Compleat Me's "Pay 2 life: Add one mana of any color". At most
+	// one, whose cost is life and nothing else, since an emblem has nothing
+	// to tap or sacrifice (CR 114.5). Its owner activates it from the
+	// command zone as a player mana ability (game/player_mana_emblem.go),
+	// so it uses no stack (CR 605.3b).
+	ManaAbilities []ManaAbility
+}
+
+// emblemManaShapes projects an emblem's mana abilities, each functioning
+// from the command zone (CR 114.4).
+func emblemManaShapes(in []ManaAbility) []game.ManaAbilityShape {
+	out := manaShapes(in)
+	for i := range out {
+		out[i].Zones = []game.ZoneKind{game.ZoneCommand}
+	}
+	return out
 }
 
 // emblemActivatedShapes projects an emblem's activated abilities, each
@@ -266,7 +285,10 @@ func buildEmblemDef(e EmblemSpec) *game.CardDef {
 		CostModifiers:           e.CostModifiers,
 		// #5868: activated from the command zone by the emblem's owner.
 		Activated: emblemActivatedShapes(e.Activated),
-		Emblem:    &game.EmblemDef{Label: e.Label, Text: e.Text, Lines: e.Lines, Boon: e.Boon},
+		// You Compleat Me: a life-only mana ability, read by
+		// game.PlayerManaAbilitiesLocked off the owner's emblems.
+		ManaAbilities: emblemManaShapes(e.ManaAbilities),
+		Emblem:        &game.EmblemDef{Label: e.Label, Text: e.Text, Lines: e.Lines, Boon: e.Boon},
 	}
 }
 
@@ -303,7 +325,7 @@ func CheckEmblemSpec(name string, e *EmblemSpec) {
 	if len(e.Static) == 0 && len(e.Triggered) == 0 && len(e.UntapStep) == 0 && len(e.DrawStep) == 0 &&
 		len(e.ActivationTimings) == 0 && len(e.CastRestrictions) == 0 && len(e.LandPlayRestrictions) == 0 &&
 		len(e.GameEndGates) == 0 && len(e.UntapCaps) == 0 && len(e.BlockRules) == 0 && len(e.CastPermissions) == 0 &&
-		len(e.Replacements) == 0 && len(e.GameActionReplacements) == 0 && e.HandsRevealed == game.HandRevealNone && len(e.HandSize) == 0 && len(e.GrantedAlternativeCosts) == 0 && len(e.CostModifiers) == 0 && len(e.Activated) == 0 {
+		len(e.Replacements) == 0 && len(e.GameActionReplacements) == 0 && e.HandsRevealed == game.HandRevealNone && len(e.HandSize) == 0 && len(e.GrantedAlternativeCosts) == 0 && len(e.CostModifiers) == 0 && len(e.Activated) == 0 && len(e.ManaAbilities) == 0 {
 		panic("effects.Register: " + name + " declares an Emblem with no abilities — CR 114.1 says an emblem has nothing else")
 	}
 	if e.BoonTimes != 0 && (!e.Boon || e.BoonTimes < 1) {
@@ -312,7 +334,7 @@ func CheckEmblemSpec(name string, e *EmblemSpec) {
 	if e.Boon {
 		// A boon is one triggered ability and nothing else (Alchemy's
 		// "one-time boon with '<trigger>'").
-		if len(e.Triggered) != 1 || len(e.Static) != 0 || len(e.Activated) != 0 || len(e.Replacements) != 0 ||
+		if len(e.Triggered) != 1 || len(e.Static) != 0 || len(e.Activated) != 0 || len(e.ManaAbilities) != 0 || len(e.Replacements) != 0 ||
 			len(e.CastPermissions) != 0 || len(e.CostModifiers) != 0 || len(e.Lines) != 0 {
 			panic("effects.Register: " + name + " declares a Boon that is not exactly one triggered ability")
 		}
@@ -322,6 +344,7 @@ func CheckEmblemSpec(name string, e *EmblemSpec) {
 	}
 	checkActivationTimings(name+" emblem", e.ActivationTimings)
 	checkEmblemActivated(name, e.Activated)
+	checkEmblemManaAbilities(name, e.ManaAbilities)
 	checkCastRestrictions(name+" emblem", e.CastRestrictions)
 	checkLandPlayRestrictions(name+" emblem", e.LandPlayRestrictions)
 	checkGrantedAlternativeCosts(name+" emblem", e.GrantedAlternativeCosts)
@@ -373,6 +396,30 @@ func checkEmblemActivated(name string, abilities []ActivatedAbility) {
 	}
 }
 
+// checkEmblemManaAbilities holds an emblem's mana abilities to what the
+// engine offers from the command zone: at most one, a Label, an output, and
+// a cost of life alone (CR 114.5: an emblem has nothing else to pay with).
+func checkEmblemManaAbilities(name string, abilities []ManaAbility) {
+	if len(abilities) > 1 {
+		panic(fmt.Sprintf("effects.Register: %s emblem declares %d mana abilities — one is offered per emblem", name, len(abilities)))
+	}
+	for i, ma := range abilities {
+		if ma.Label == "" || ma.Produced == "" {
+			panic(fmt.Sprintf("effects.Register: %s emblem mana ability %d has no Label or no Produced", name, i))
+		}
+		if len(ma.Zones) > 0 {
+			panic(fmt.Sprintf("effects.Register: %s emblem mana ability %d declares Zones — it functions from the command zone, which is filed for it", name, i))
+		}
+		lifeOnly := ManaAbility{Cost: ManaAbilityCost{Life: ma.Cost.Life}, Produced: ma.Produced, Label: ma.Label}
+		if ma.Cost.Life <= 0 || !reflect.DeepEqual(ma, lifeOnly) {
+			panic(fmt.Sprintf("effects.Register: %s emblem mana ability %d costs something other than life, or carries a rider — an emblem has nothing else to pay with (CR 114.5)", name, i))
+		}
+		if slots, err := game.ParseProducedMana(ma.Produced); err != nil || len(slots) != 1 || slots[0].DifferentColors() {
+			panic(fmt.Sprintf("effects.Register: %s emblem mana ability %d produces %q — one slot, fixed or a pick, is what the engine offers", name, i, ma.Produced))
+		}
+	}
+}
+
 // CreateEmblem is CR 114.5's "you get an emblem". The emblem is the
 // one the SOURCE card declares, so there is nothing to pass: the zero
 // value creates the resolving card's emblem for the item's
@@ -393,6 +440,9 @@ func checkEmblemActivated(name string, abilities []ActivatedAbility) {
 type CreateEmblem struct {
 	Player uuid.UUID
 	Source uuid.UUID
+	// Variant is which of the card's emblems: 0 or 1 its Spec.Emblem, n
+	// its Spec.MoreEmblems[n-2] (game.EmblemVariantKey).
+	Variant int
 }
 
 func (c CreateEmblem) Apply(ctx *Context) error {
@@ -406,6 +456,9 @@ func (c CreateEmblem) Apply(ctx *Context) error {
 	}
 	if source == uuid.Nil {
 		source = ctx.Source()
+	}
+	if c.Variant > 1 {
+		return ctx.Game.CreateEmblemVariantForEffect(player, source, c.Variant)
 	}
 	return ctx.Game.CreateEmblemForEffect(player, source)
 }

@@ -6,7 +6,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // GapB214LifeAtMostHalfStarting is "your life total is less than or equal to
 // half your starting life total" (the Baldur's Gate gods): the source's
-// controller's life against the table's starting life, compared as life*2 <=
+// controller's life against the player's own starting life, compared as life*2 <=
 // starting so an odd total has no rounding.
 func GapB214LifeAtMostHalfStarting(g *game.Game, source *game.Card) bool {
 	if g == nil || source == nil {
@@ -14,7 +14,7 @@ func GapB214LifeAtMostHalfStarting(g *game.Game, source *game.Card) bool {
 	}
 	for _, p := range g.Seats {
 		if p != nil && p.ID == source.Controller {
-			return p.Life*2 <= StartingLifeOf(g)
+			return p.Life*2 <= StartingLifeOfPlayer(g, p)
 		}
 	}
 	return false

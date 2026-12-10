@@ -128,6 +128,7 @@ var gameFields = plan(
 	"PlanarDeck", carried, "",
 	"PlanarFaceUp", carried, "",
 	"Monarch", carried, "",
+	"HeadChef", carried, "",
 	"Initiative", carried, "",
 	// ADR 0132: the day/night designation and the previous turn's spell
 	// count. Plain data.
@@ -135,6 +136,8 @@ var gameFields = plan(
 	"Settings", carried, "",
 	"StartingSeat", carried, "",
 	"TurnOrderReversed", carried, "",
+	// S8-16: Team-Up!'s rule, plain data.
+	"NeighboursOutWinSource", carried, "",
 	"StackMeta", carried, "",
 	"PendingTriggers", carried, "",
 	"DelayedTriggers", carried, "",
@@ -184,6 +187,7 @@ var gameFields = plan(
 	// for Activations' reason: it never refreshes, so a restore that
 	// dropped it would let the ability trigger a second time.
 	"OnlyOnceTriggered", carried, "",
+	"AbilityCountsEver", carried, "",
 	// #628 CR 732 loop breaker. Carried for the same reason the
 	// per-turn tallies are: a restore mid-loop that forgot the notice
 	// would come back with automatic passing live again, and the
@@ -321,6 +325,8 @@ var gameFields = plan(
 	// record would let every first-striker deal its damage again in
 	// the regular step.
 	"firstStrikeStepParticipants", carried, "",
+	// S8-17: the last-strike record, the same shape.
+	"lastStrikeStepParticipants", carried, "",
 	"hadToAttack", carried, "#6098: the creatures that carried a CR 508.1d requirement as this combat's attack declaration passed its checkpoint (GameSnapshot.HadToAttack); Clone copies it for undo",
 	"followUpParks", carried, "#2040: the rest of a damage instruction parked behind a prompt its prevention follow-up asked, as data (GameSnapshot.FollowUpParks, #4253; the closure park went in #4361 S8); Clone shares it (copy on write) for undo",
 	"heldCombatDamage", carried, "#3665: a combat damage step's damage held behind its damage_assignment prompts, as data (GameSnapshot.HeldCombatDamage, #4362); Clone shares it (copy on write) for undo",
@@ -339,6 +345,9 @@ var gameFields = plan(
 	// ADR 0041 phase 3 tier 4 (#1497, P9) makes them data, so it is
 	// carried (GameSnapshot.LastKnownStack). Clone copies it for undo.
 	"lastKnownStack", carried, "GameSnapshot.LastKnownStack",
+	// S82 gap11 k016: CR 608.2h LKI for the abilities Goblin Blastronauts
+	// may copy (an ability that made a player roll, a visit ability).
+	"lastKnownAbilities", carried, "GameSnapshot.LastKnownAbilities",
 	// ADR 0054: the key and the per-turn stream counters ARE the
 	// randomness. Clone copies them (undo rewinds) and rngSnapshot
 	// carries them (a restore continues every stream).
@@ -356,6 +365,7 @@ var gameFields = plan(
 	"layerVersion", carried, "advanced by one on restore to force a recompute",
 	"lastResolvedVersion", carried, "",
 	"libraryTopWatch", rebuilt, "the library tops the last layer pass read while a DependsOnLibraryTop static was in play (ADR 0155 §8); a restored game's first recompute re-arms it",
+	"calendarHourWatch", rebuilt, "the hour the last layer pass read while a DependsOnCalendarHour static was in play (calendar_hour_watch.go); a restored game's first recompute re-arms it",
 
 	"Listeners", rebuilt, "process-lifetime singletons installed by NewGame; a new binary's listener set wins",
 	"BuiltinReplacements", rebuilt, "registered by NewGame, not per-game state",
@@ -430,6 +440,8 @@ var cardFields = plan(
 	// would let a copy with starting loyalty 0 enter with the printed
 	// number.
 	"StartingLoyaltyKnown", carried, "",
+	// S8-18: travels with the combined name it says how to read.
+	"Combined", carried, "",
 	"Keywords", carried, "",
 	// Multi-face model (#357). Printed per-face data: which face is
 	// up decides TypeLine, ManaCost and P/T, so a restore that lost
@@ -442,6 +454,7 @@ var cardFields = plan(
 	"PrintsTapAbility", carried, "",
 	"ManaAbilityText", carried, "",
 	"NoAbilitiesText", carried, "",
+	"KeywordsOnlyText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
 	"ArtifactTextRef", carried, "",
@@ -453,6 +466,10 @@ var cardFields = plan(
 	// a copy effect reading the copier's status would pick the wrong
 	// half (CR 707.3).
 	"Flipped", carried, "",
+	// Plant a Sapling: the card stays back face up in every zone, and
+	// only its back face may be cast. Carried: a restore that dropped it
+	// would reset the card to a front face it can no longer show.
+	"SleevedTransformed", carried, "",
 	"NextUntapSkips", carried, "",
 	"BattleX", carried, "",
 	"BattleY", carried, "",
@@ -460,6 +477,8 @@ var cardFields = plan(
 	"CounterStampedAt", carried, "",
 	"IsCommander", carried, "",
 	"CommanderColor", carried, "",
+	"RememberedChoice", carried, "",
+	"CommanderOf", carried, "",
 	// ADR 0172 §4: the companion stamp; the badge reads it.
 	"IsCompanion", carried, "",
 	// ADR 0191 §3: the sideboard stamp; it routes seating only.
@@ -467,7 +486,11 @@ var cardFields = plan(
 	// ADR 0207 §5: printed facts about an Attraction card.
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
+	"DeckChoices", carried, "",
 	"Printed", carried, "",
+	// S82 seam S11-04: the artist credit and expansion symbol an effect
+	// changed until end of turn.
+	"PrintingOverride", carried, "",
 	"HandModifier", carried, "",
 	"LifeModifier", carried, "",
 	"ContraptionBack", carried, "",
@@ -619,6 +642,12 @@ var cardFields = plan(
 	// S7-07 (#6479): the card's own printed values from before it
 	// specialized. Carried for DurationCopyBase's reason.
 	"SpecializedFrom", carried, "",
+	// S8-25 (#6479): a card cast as another card keeps its own values
+	// here, and a cast-as source its memory. Carried for
+	// DurationCopyBase's reason.
+	"CastAs", carried, "",
+	"CastAsChosen", carried, "",
+	"CastAsTurn", carried, "",
 	// #665 / CR 707.9a: the ability bundles a copy effect's "except"
 	// clause granted. Carried, and carriable at all, because it holds
 	// catalog KEYS rather than closures — the abilities themselves
@@ -630,6 +659,8 @@ var cardFields = plan(
 	// copied devoid. Carried: nothing else on the card says so.
 	"ColorCDADropped", carried, "",
 	"LostKeywords", carried, "",
+	// S8-23 / CR 707.9b: own ability rows a copy exception left out.
+	"CopyLostAbilities", carried, "",
 	"PerpetualKeywords", carried, "",
 	// S7-04 (#6479): the card's other perpetual changes (perpetual.go).
 	"Perpetual", carried, "",
@@ -672,6 +703,7 @@ var cardFields = plan(
 	// (Phyrexian Processor's life paid). A player's choice, so nothing
 	// can rebuild it — and it is the size of every token it makes.
 	"ChosenNumber", carried, "",
+	"ForetoldOnTurnsBegun", carried, "",
 	// S82 GAP7 f098: how many times the object has attacked this game
 	// (Rampaging Ursaguana). Nothing can rebuild it.
 	"TimesAttacked", carried, "",
@@ -686,13 +718,19 @@ var cardFields = plan(
 	// creature types, Day of the Moon's names). Player choices nothing
 	// can re-derive.
 	"Notes", carried, "",
+	"Hosted", carried, "",
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",
+	// S9-03: dice results stored on this permanent (Centaur of
+	// Attention, Socketed Sprocketer). Rolled; nothing can re-derive them.
+	"StoredDice", carried, "",
 	"Devoured", carried, "",
 	"DevouredTally", carried, "",
 	// #6251, CR 702.104b: whether the chosen opponent paid the tribute.
 	"TributePaid", carried, "",
+	// S9-14: the unearthed mark, kept from the unearth return to the exile.
+	"Unearthed", carried, "",
 	// ADR 0097: the "hasn't been chosen" memory with no duration —
 	// player choices nothing can re-derive.
 	"ModesChosen", carried, "",
@@ -717,6 +755,7 @@ var cardFields = plan(
 	"Meld", carried, "",
 	"MeldedFrom", carried, "",
 	"MergedFrom", carried, "",
+	"Underneath", carried, "",
 	"MeldSplitFrom", carried, "",
 	// ADR 0071 (#757): the CR 716.2 level and CR 719.3 solved
 	// designations. Carried, and the reason is sharper than for the
@@ -783,7 +822,9 @@ var cardFields = plan(
 	// PrepareCopy's reason: a restore that dropped it would bring back
 	// a real card beside a permission that was meant to expire.
 	"CardCopy", carried, "",
+	"NoExtraTurnsFor", carried, "",
 	"PreparedBy", carried, "",
+	"Ransom", carried, "",
 	// ADR 0091 (#1331): the hideaway link. Carried — the zero value is
 	// a legal state ("not hidden by anything"), so a restore that
 	// dropped it would say nothing and leave the card orphaned.
@@ -821,6 +862,13 @@ var cardFields = plan(
 	"PhaseInBarredWhileTapped", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
+	// S8-07: Unyaro's phase-out until a player planeswalks, and
+	// Fractured Realities' planes whose triggers trigger twice.
+	"PhaseInOnPlaneswalk", carried, "",
+	// S9-03: Ferris Wheel's phase-out until a roll to visit of n or less.
+	"PhaseInOnVisitRollBy", carried, "",
+	"PhaseInOnVisitRollAtMost", carried, "",
+	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp
 	// nothing (the stamp is idempotent and only fires on entry), and
@@ -843,9 +891,12 @@ var cardFields = plan(
 	"ptAnywhere", rebuilt, "#4964: set only on a value copy handed to a cast permission lookup (withPTAnywhereLocked), never on a card in a zone",
 	"printed", rebuilt, "printed-characteristic cache (#1498); self-validating, rebuilt by restoreZone's stamp or on the next zone insertion",
 	"basePower", rebuilt, "the layer pass's power after layer 7b (CR 208.4b, Card.BasePower); derived, rebuilt by the recompute restore forces",
+	"modified", rebuilt, "modified.go's printed P/T and ability verdict (Louvaq, S82 S9-20); derived, rebuilt by the recompute restore forces",
 	"baseToughness", rebuilt, "the layer pass's toughness after layer 7b (CR 208.4b, Card.BaseToughness); derived, rebuilt by the recompute restore forces",
 	"stackColors", rebuilt, "the colour the stack step set on a spell (#6088, spell_colors.go); rebuilt from the ScopedEffect records by the recompute restore forces",
 	"stackColored", rebuilt, "whether stackColors is set (#6088); rebuilt with it",
+	"stackSubtypes", rebuilt, "the creature types the stack step set on a spell (S8-32, spell_creature_types.go); rebuilt from the ScopedEffect records by the recompute restore forces",
+	"stackSubtyped", rebuilt, "whether stackSubtypes is set (S8-32); rebuilt with it",
 	"stackGranted", rebuilt, "the keywords the stack step gave a spell (ADR 0107 §3); rebuilt from the ScopedEffect records and battlefield statics by the recompute restore forces",
 	"zoneGranted", rebuilt, "the ability bundles a battlefield static gave this card in a hand, graveyard or exile (ADR 0093 amendment 2026-10-13); rebuilt from the battlefield statics by the recompute restore forces",
 	"zoneLayered", rebuilt, "the types and colours a battlefield static gave this object off the battlefield (#3862, zone_layers.go); rebuilt from the battlefield statics by the recompute restore forces",
@@ -856,6 +907,9 @@ var playerFields = plan(
 	"Name", carried, "",
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
+	"StartingLife", carried, "",
+	// S10-02: the Convincing General's two equivalent creature types.
+	"TypeEquivalences", carried, "",
 	"Life", carried, "",
 	"Poison", carried, "",
 	"Energy", carried, "",
@@ -888,6 +942,8 @@ var playerFields = plan(
 	// the archenemy; a face-up scheme rides Emblems.
 	"Archenemy", carried, "",
 	"SchemeDeck", carried, "",
+	// S7-23: Plots That Span Centuries' pending replacement.
+	"SchemesInMotionInstead", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
@@ -930,10 +986,18 @@ var playerFields = plan(
 	// combat": the current and the previous combat phase's attacks.
 	"CombatAttacks", carried, "",
 	"LastCombatAttacks", carried, "",
+	// S8-27: "choose one that wasn't chosen during your last combat":
+	// the modes chosen in the current and the previous combat phase.
+	"CombatModes", carried, "",
+	"LastCombatModes", carried, "",
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
 	"DrewLastTurn", carried, "",
+	// S8-30: Simic, Value Engine's lands entered and cards drawn during
+	// each player's own last turn.
+	"LastTurnLandsEntered", carried, "",
+	"LastTurnCardsDrawn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",
@@ -976,8 +1040,10 @@ var playerFields = plan(
 	"Agent", carried, "",
 	"AgentClient", carried, "",
 	"LostToSinceLastWin", carried, "",
+	"GamesWonOn", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
+	"TokensAreCards", carried, "",
 	// ADR 0203: the venture marker and the completed dungeons.
 	"Dungeon", carried, "",
 	"CompletedDungeons", carried, "",
@@ -985,6 +1051,8 @@ var playerFields = plan(
 	"CommanderCasts", carried, "",
 	// #4973: the first spell cast this game (First Contact).
 	"FirstSpellCast", carried, "",
+	// S82 GAP7 f191: spells cast this game not from the starting deck (Echogoyfs).
+	"NonDeckSpellsCast", carried, "",
 	"Counters", carried, "",
 	"MaxHandSize", carried, "",
 	// ADR 0113 §3: the grant's timestamp, for CR 613.11's order.
@@ -995,9 +1063,17 @@ var playerFields = plan(
 	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
 	// fact of the player, not of any permanent.
 	"Coolness", carried, "",
+	// S82 seam S8-13: the player's guild and plane affiliations. Carried:
+	// facts of the player.
+	"Affiliations", carried, "",
+	// You Compleat Me's "for the rest of the game, your maximum life
+	// total is 10". Carried: a fact of the player for the rest of the game.
+	"MaxLife", carried, "",
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",
+	"Favorites", carried, "",
+	"PsychicDamage", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not
@@ -1122,6 +1198,7 @@ var stackItemFields = plan(
 	// stack, and the fact cannot be recomputed — the card turned face
 	// up as it was cast, so the object it was read from is gone.
 	"Foretold", carried, "",
+	"ForetoldOnTurnsBegun", carried, "",
 	// #3156. Carried: whether a spell was cast with its own flash at a
 	// time a sorcery couldn't have been is known only at announce.
 	"OwnFlashCast", carried, "",
@@ -1362,6 +1439,10 @@ var pendingChoiceFields = plan(
 	"ModeMin", carried, "",
 	"ModeMax", carried, "",
 	"ModeRepeatable", carried, "",
+	// S10-10: Far Out's widened prompt and the count without it.
+	"ModeFarOut", carried, "",
+	"ModePrintedMin", carried, "",
+	"ModePrintedMax", carried, "",
 	// ADR 0097: the used half of the offer and which restriction it
 	// is — shown greyed by the picker, so carried with the offer.
 	"ModeUsedIndex", carried, "",
@@ -1406,6 +1487,17 @@ var pendingChoiceFields = plan(
 	"NotBasicLandName", carried, "",
 	// #6097: Psychic Paper's "a creature card name".
 	"CreatureCardName", carried, "",
+	"NonlandCardName", carried, "",
+	"ManaRainbow", carried, "",
+	"ManaLifeLoss", carried, "",
+	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
+	"NameVocabulary", carried, "",
+	"WordVocabulary", carried, "",
+	"WordMin", carried, "",
+	"WordMax", carried, "",
+	"WordExclude", carried, "",
+	"GuessShown", carried, "",
+	"WordCovered", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",
@@ -1428,6 +1520,12 @@ var pendingChoiceFields = plan(
 	"SearchCards", carried, "",
 	"SearchGraveyardCards", carried, "",
 	"SearchHandCards", carried, "",
+	// S9-13: the bottom card as the search began, which a reverse
+	// miracle (Sunimret) reads for as long as the search is open.
+	"SearchLibraryBottom", carried, "",
+	// S10-17: the permanents a card shuffled in mid-search may be, judged
+	// as the search opened; read for as long as it is open.
+	"SearchAdmitsShuffled", carried, "",
 	"SearchMax", carried, "",
 	"SearchMin", carried, "",
 	// S28 cascade: which card the "you may cast it without paying
@@ -1526,6 +1624,7 @@ var pendingChoiceFields = plan(
 	"pickTargetResume", dropped, "continuation frame: written as data with its ability as a catalog row ref and the walk's answers and fixed amounts (#4361 S14b, pendingChoices[].targetWalk, trigger_frame_keyed.go); a trigger with no catalog row, or whose TargetsFrom reads the board, is counted in ContinuationCensus.ChoiceResumeFrames",
 	"copyResume", dropped, "continuation frame: written as data with its item through the stack-item mirror and its steps listed again from the item (#4361 S15, pendingChoices[].copyWalk, copy_walk_keyed.go); an item the mirror cannot write whole is counted in ContinuationCensus.ChoiceResumeFrames",
 	"triggerResume", dropped, "continuation frame: written as data with its ability as a catalog row ref (#4361 S14a, pendingChoices[].triggerFrame, trigger_frame_keyed.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
+	"triggerExtra", dropped, "continuation frame: written as data with its ability as a catalog row ref (S11-05, pendingChoices[].triggerExtra, trigger_tap_ask.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
 	"searchResume", carried, "#4253 slice 5: a library search's frame, as SearchPrompt (its marker rides PickThen); data only since #4361 S4, so never counted",
 	"pickTail", carried, "#4253 slice 8: a keyed choose_cards pick's tail, as PickTail",
 	"scryThen", carried, "#4253 slice 3: a look-at's keyed then, as ScryThen (its key rides PickThen)",

@@ -164,8 +164,21 @@ func (g *Game) EffectiveLandDropsLocked(p *Player) int {
 				}
 			}
 		}
+		// A vanguard's (or a conspiracy's) "you may play an additional
+		// land on each of your turns" works from the command zone (CR 902.7).
+		for _, c := range g.commandZoneRuleSourcesLocked() {
+			if c.Controller != p.ID {
+				continue
+			}
+			if key := catalogAbilityKeyOf(c); key != "" {
+				n += CatalogAdditionalLandPlays(key)
+			}
+		}
 	}
 	n += g.planarChoiceLandPlaysLocked(p.ID)
+	// CR 314.4: a face-up scheme's "you may play an additional land on
+	// each of your turns" (archenemy_sources_f216.go).
+	n += g.schemeLandPlaysLocked(p)
 	n += g.ExtraLandDropsThisTurn[p.ID]
 	if n < 0 {
 		return 0

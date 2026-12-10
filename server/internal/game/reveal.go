@@ -72,6 +72,16 @@ type RevealSpec struct {
 	// "fetched" for a land that went onto the battlefield. Empty for
 	// every other reveal.
 	To ZoneKind
+
+	// Amount is a number the reveal is linked to, carried on each event
+	// (Event.Amount): Priority Boarding's die result, which its "whenever
+	// you reveal a card with mana value less than the result this way"
+	// reads (S9-03, CR 607.2). CauseSource is the object, epoch included,
+	// whose ability revealed, so "this way" and "only once each turn" name
+	// that object and not a new one (CR 400.7). Zero and nil for every
+	// other reveal.
+	Amount      int
+	CauseSource *ObjectRef
 }
 
 // RevealForEffect performs a reveal: it marks every seated player a
@@ -132,6 +142,14 @@ func (g *Game) RevealForEffect(spec RevealSpec) uint64 {
 			OldZone:   zone.Kind,
 			RevealSeq: revealSeq,
 			RevealTo:  spec.To,
+			Amount:    spec.Amount,
+			CauseSource: func() *ObjectRef {
+				if spec.CauseSource == nil {
+					return nil
+				}
+				ref := *spec.CauseSource
+				return &ref
+			}(),
 		})
 	}
 	return revealSeq

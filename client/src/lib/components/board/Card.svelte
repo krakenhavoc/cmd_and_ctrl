@@ -47,6 +47,7 @@
   import { autoTapHighlight } from "../../dragCast";
   import { noUntapAppliesToController } from "../../noUntap";
   import { deathMarkBadge } from "../../deathMarks";
+  import { joinNames, stackTargets } from "../../stackTargetMarks";
   import { noCombatDamageBadge } from "../../combatMarks";
   import { landTypeBadge } from "../../landTypes";
   import { damageBadge } from "../../damageBadge";
@@ -205,6 +206,13 @@
     // popover. It draws no pip and does not light the ready ring.
     // Undefined: no row.
     onCastAnyway?: () => void;
+    // S11-09 (spellmorph): the popover's "Cast <card>" row on a face-down
+    // permanent the viewer controls whose card is cast from the
+    // battlefield. Shown only while the server stamps `castable_here` on
+    // it, which it does for the controller alone. It starts the ordinary
+    // cast chain from the battlefield; counts toward `hasMenu`.
+    // Undefined: no row.
+    onCastFromBattlefield?: () => void;
     // ADR 0131 §4: the popover's "Pay life for {B}…" row, on a hand card
     // whose cost has a symbol K'rrik lets life pay. It starts the cast
     // with the life stepper open. Counts toward `hasMenu`. Undefined: no
@@ -380,6 +388,7 @@
     onActivateManaAbility,
     onRawTap,
     onCastAnyway,
+    onCastFromBattlefield,
     onPayLife,
     castAnywayBlocked = "",
     onMenuAction,
@@ -462,6 +471,12 @@
   const castAnywayRow = $derived(
     onCastAnyway && !$tutorialRunning ? castAnywayItem(castAnywayBlocked) : undefined,
   );
+  // S11-09: the battlefield cast's row, a label contract.
+  const castFromBattlefieldRow = $derived<MenuItem | undefined>(
+    onCastFromBattlefield && card.face_down && card.castable_here
+      ? { id: "cast-from-battlefield", label: L.castFromBattlefield(displayName(card)) }
+      : undefined,
+  );
   // ADR 0131 §4: the Payment group's row, a label contract.
   const payLifeRow = $derived<MenuItem | undefined>(
     onPayLife ? { id: "pay-life", label: PAY_LIFE_LABEL, hint: PAY_LIFE_TITLE } : undefined,
@@ -476,6 +491,7 @@
       loyaltyRows.length > 0 ||
       sandbox ||
       !!castAnywayRow ||
+      !!castFromBattlefieldRow ||
       !!payLifeRow ||
       // #3831: any card the viewer can see has its rulings.
       offersRulings(card),
@@ -592,6 +608,17 @@
   // ADR 0108: "exiled if it dies this turn" / "can't be regenerated
   // this turn" — what killing this permanent does is already decided.
   const deathMark = $derived(deathMarkBadge(card));
+  // #6530: while the viewer chooses a target, what the stack (or a
+  // trigger waiting to go on it) already targets here.
+  const stackTargetedBy = $derived.by(() => {
+    if ($targeting === null) return null;
+    const names = $stackTargets.get(card.instance_id);
+    return names && names.length > 0 ? joinNames(names) : null;
+  });
+  // #6530 (#6529): detained until its detainer's next turn (CR 701.35a).
+  const detainedBy = $derived(
+    card.detained_by && card.detained_by.length > 0 ? joinNames(card.detained_by) : null,
+  );
   // ADR 0187 §4: "assigns no combat damage this turn" (Carrion Rats).
   const noCombatDamage = $derived(noCombatDamageBadge(card));
   // ADR 0109 §1: a resolved effect changed this land's land types
@@ -617,9 +644,15 @@
     !showBack && (card.face_visible === true || card.face_down === true),
   );
   // The kind is public, so a card back can say WHAT it is rather than
-  // just that something is there.
+  // just that something is there. A granted disguise (S10-03, Disguise
+  // Agent) is a disguise to the table.
   const faceDownLabel = $derived(
-    card.face_down_kind ? card.face_down_kind.toUpperCase() : "FACE DOWN",
+    card.face_down_kind
+      ? (card.face_down_kind === "disguised_granted"
+          ? "disguised"
+          : card.face_down_kind
+        ).toUpperCase()
+      : "FACE DOWN",
   );
 
   // Type-aware P/T overlay (S16): every creature card on the table
@@ -682,6 +715,19 @@
   // so it shows on a face-down permanent too.
   const pairedNames = $derived(crewNames(view, card.paired_with ? [card.paired_with] : undefined));
   const isSaddled = $derived(!card.face_down && !!card.saddled);
+  // S82 seam S11-04: an artist credit or expansion symbol an effect
+  // changed until end of turn. The image keeps the printed ones, so the
+  // badge says what every rule now reads.
+  const printingOverride = $derived(
+    card.printing_override?.artist || card.printing_override?.set
+      ? L.printingOverrideBadge(
+          card.printing_override.artist ?? "",
+          card.printing_override.set
+            ? `${card.printing_override.set_name || card.printing_override.set} (${card.printing_override.set.toUpperCase()})`
+            : "",
+        )
+      : "",
+  );
   const designationBadge = $derived(
     card.suspected
       ? "SUSPECTED"
@@ -703,7 +749,9 @@
                       ? "CREWED"
                       : card.paired_with
                         ? "PAIRED"
-                        : "",
+                        : printingOverride
+                          ? "PRINTING"
+                          : "",
   );
   const designationTitle = $derived(
     card.suspected
@@ -724,7 +772,9 @@
                     ? `${L.crewedBadge(crewers)} (CR 702.122)`
                     : card.paired_with
                       ? `${L.pairedBadge(pairedNames)} — soulbond (CR 702.95)`
-                      : `Class level ${card.class_level ?? 1}`,
+                      : (card.class_level ?? 0) > 0 || !printingOverride
+                        ? `Class level ${card.class_level ?? 1}`
+                        : printingOverride,
   );
 
   // Hover delay (settings.display.hoverDelayMs) defers the write to
@@ -988,6 +1038,7 @@
   class:selected
   class:targetable
   class:picked={picked || blockGrouped}
+  class:stack-targeted={!!stackTargetedBy}
   class:choice-dimmed={choiceDimmed}
   class:block-refused={!!blockRefused}
   class:autotap-planned={$autoTapHighlight.has(card.instance_id)}
@@ -1199,6 +1250,7 @@
       commanderColor={card.commander_color}
       intensity={card.intensity}
       notes={card.notes}
+      storedDice={card.stored_dice}
       protection={card.protection}
       riotHaste={card.riot_haste}
       abilityRows={artTile ? card.ability_rows : null}
@@ -1231,6 +1283,20 @@
     {#if deathMark}
       <span class="badge death-mark" title={deathMark.title} aria-label="death mark"
         >{deathMark.text}</span
+      >
+    {/if}
+    {#if detainedBy}
+      <span
+        class="badge detained"
+        title={`Detained by ${detainedBy}: can't attack or block, and its activated abilities can't be activated, until that player's next turn`}
+        aria-label={L.detainedBy(detainedBy)}>{L.detainedChip}</span
+      >
+    {/if}
+    {#if stackTargetedBy}
+      <span
+        class="badge stack-targeted"
+        title={`Already targeted by ${stackTargetedBy}`}
+        aria-label={L.stackTargetedBy(stackTargetedBy)}>{L.stackTargetedChip}</span
       >
     {/if}
     {#if card.cant_have_counters}
@@ -1391,6 +1457,7 @@
       commanderColor={card.commander_color}
       intensity={card.intensity}
       notes={card.notes}
+      storedDice={card.stored_dice}
       protection={card.protection}
       riotHaste={card.riot_haste}
     />
@@ -1422,6 +1489,20 @@
     {#if deathMark}
       <span class="badge death-mark" title={deathMark.title} aria-label="death mark"
         >{deathMark.text}</span
+      >
+    {/if}
+    {#if detainedBy}
+      <span
+        class="badge detained"
+        title={`Detained by ${detainedBy}: can't attack or block, and its activated abilities can't be activated, until that player's next turn`}
+        aria-label={L.detainedBy(detainedBy)}>{L.detainedChip}</span
+      >
+    {/if}
+    {#if stackTargetedBy}
+      <span
+        class="badge stack-targeted"
+        title={`Already targeted by ${stackTargetedBy}`}
+        aria-label={L.stackTargetedBy(stackTargetedBy)}>{L.stackTargetedChip}</span
       >
     {/if}
     {#if card.cant_have_counters}
@@ -1628,6 +1709,8 @@
         {onCastAnyway}
         payLife={payLifeRow}
         {onPayLife}
+        castFromBattlefield={castFromBattlefieldRow}
+        {onCastFromBattlefield}
         onClose={closeAbilityPopover}
       />
     </div>
@@ -2303,6 +2386,43 @@
     border-color: rgba(210, 196, 176, 0.55);
     letter-spacing: 0.01em;
     font-size: 7px;
+  }
+  .badge.detained {
+    /* #6530 (#6529). Top-centre, a row under NO COUNTERS: a rule on the
+       permanent until its detainer's next turn, in the steel blue of a
+       lock like the other "can't" chips. */
+    top: calc(80px + var(--face-top, 0px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100% - 6px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: #b9d4ff;
+    background: rgba(14, 26, 48, 0.92);
+    border-color: rgba(150, 190, 255, 0.55);
+  }
+  .badge.stack-targeted {
+    /* #6530. Straddles the bottom edge, outside every resting chip:
+       it shows only while a target is being chosen, and says "the stack
+       already points here", in the target colour. */
+    top: auto;
+    bottom: -7px;
+    left: 50%;
+    right: auto;
+    z-index: 5;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--target);
+    background: rgba(10, 14, 26, 0.94);
+    border-color: color-mix(in srgb, var(--target) 70%, transparent);
+  }
+  .card.stack-targeted {
+    outline: 2px dashed color-mix(in srgb, var(--target) 80%, transparent);
+    outline-offset: 2px;
   }
   .badge.no-counters {
     /* #4692. Top-centre, a row under the combat-damage and land-type

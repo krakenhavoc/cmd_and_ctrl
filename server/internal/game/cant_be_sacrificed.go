@@ -61,7 +61,7 @@ var ErrCantBeSacrificed = fmt.Errorf("%w: that permanent can't be sacrificed", E
 //
 // Caller must hold g.mu.
 func (g *Game) permanentCantBeSacrificedLocked(c *Card) bool {
-	return g.permanentCantBeSacrificedStaticLocked(c) || g.triggerProtectsTokenLocked(c)
+	return g.permanentCantBeSacrificedStaticLocked(c) || g.triggerProtectsTokenLocked(c) || g.barsResolvingEffectLocked(c)
 }
 
 // permanentCantBeSacrificedStaticLocked is permanentCantBeSacrificedLocked
@@ -109,7 +109,7 @@ func (g *Game) sacrificeableLocked(ids []uuid.UUID) []uuid.UUID {
 		if !g.cantBeSacrificedLocked(id) {
 			continue
 		}
-		out := append(make([]uuid.UUID, 0, len(ids)-1), ids[:i]...)
+		out := append(make([]uuid.UUID, 0, len(ids)), ids[:i]...)
 		for _, rest := range ids[i+1:] {
 			if !g.cantBeSacrificedLocked(rest) {
 				out = append(out, rest)

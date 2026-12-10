@@ -89,7 +89,7 @@ func (g *Game) OptionalCostsForCastLocked(caster uuid.UUID, card Card) []Additio
 // Caller must hold g.mu.
 func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]AdditionalCost, []uuid.UUID) {
 	own := OptionalCostsFor(CatalogKey(card))
-	if CatalogGrantedOptionalCosts == nil || g.Battlefield == nil || caster == uuid.Nil {
+	if CatalogGrantedOptionalCosts == nil || caster == uuid.Nil {
 		return own, nil
 	}
 	var out []AdditionalCost
@@ -98,8 +98,50 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 	for _, oc := range own {
 		seen[oc.Key] = true
 	}
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+	add := func(c AdditionalCost, grantor uuid.UUID) {
+		seen[c.Key] = true
+		if out == nil {
+			out = append([]AdditionalCost(nil), own...)
+			grantors = make([]uuid.UUID, len(own))
+		}
+		c.Optional = true
+		c.Granted = true
+		if c.ManaCostIsSpellCost && c.ManaCost == "" {
+			c.ManaCost = card.ManaCost
+			if c.Label != "" && card.ManaCost != "" {
+				c.Label += " " + card.ManaCost
+			}
+		}
+		out = append(out, c)
+		grantors = append(grantors, grantor)
+	}
+	// S8-02 (perpetual_self_costs.go): the costs the card's own perpetual
+	// grants give it, before any permanent's, one per key.
+	for _, key := range perpetualSelfGrantKeys(&card) {
+		for _, c := range selfOptionalCostsOf(key) {
+			if c.Key == "" || seen[c.Key] {
+				continue
+			}
+			add(c, card.InstanceID)
+		}
+	}
+	// The grantors are the caster's permanents, in battlefield order, then
+	// the face-up planes the caster controls (CR 901.7: a plane's static
+	// functions from the command zone; its controller is the planar
+	// controller, CR 901.6): Jace's Bloomburrow's "As an additional cost to
+	// cast creature spells, you may pay {3}" (S82 seam S8-09).
+	var sources []*Card
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			sources = append(sources, &g.Battlefield.Cards[i])
+		}
+	}
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			sources = append(sources, &g.PlanarFaceUp.Cards[i])
+		}
+	}
+	for _, src := range sources {
 		if src.Controller != caster {
 			continue
 		}
@@ -114,22 +156,7 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 			if gr.Spells != nil && !gr.Spells(g, caster, ThroughTextOf(src, card)) {
 				continue
 			}
-			seen[gr.Cost.Key] = true
-			if out == nil {
-				out = append([]AdditionalCost(nil), own...)
-				grantors = make([]uuid.UUID, len(own))
-			}
-			c := gr.Cost
-			c.Optional = true
-			c.Granted = true
-			if c.ManaCostIsSpellCost && c.ManaCost == "" {
-				c.ManaCost = card.ManaCost
-				if c.Label != "" && card.ManaCost != "" {
-					c.Label += " " + card.ManaCost
-				}
-			}
-			out = append(out, c)
-			grantors = append(grantors, src.InstanceID)
+			add(gr.Cost, src.InstanceID)
 		}
 	}
 	if out == nil {

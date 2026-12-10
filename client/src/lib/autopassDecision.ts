@@ -33,7 +33,9 @@
 //     1's choices and rule 3's pin stop it.
 //  5. passMode "manual" → hold (ADR 0143 §2.1).
 //  6. A non-empty stack: hold-priority armed → hold; entirely the
-//     viewer's own → the #323 carve-out; passMode "careful" → hold;
+//     viewer's own → the #323 carve-out, which passes unless the top
+//     item is the viewer's own trigger and a matched answer holds
+//     (#6523); passMode "careful" → hold;
 //     a response → hold; a bluff if armed (Smart only); else pass
 //     (#1307).
 //  7. Empty stack, a combat or opponent's-end-step key window: a
@@ -143,6 +145,11 @@ export interface AutopassGates {
   autoPassOwnStack: boolean;
   // Every item on the stack belongs to the viewer (#323).
   ownsEveryStackItem: boolean;
+  // #6523: the top item of the stack is a triggered ability the viewer
+  // controls (holdPriority.ts topIsOwnTrigger). With matchedResponse it
+  // holds the #323 carve-out: Strionic Resonator can copy the trigger.
+  // Absent is false.
+  topIsOwnTrigger?: boolean;
   // The active player's column at this step (stepStopFor): stepStops
   // on the viewer's own turn, stepStopsOpponents on anyone else's.
   // Undefined for steps the map omits.
@@ -167,7 +174,9 @@ export interface AutopassGates {
   // move the server marked `answers_now: true` in an enabled category
   // (responseWindow.ts, #4734). Rule 7's new clause reads it: in an
   // empty-stack window that is neither a combat nor an opponent's-end-step
-  // key window, a matched answer holds. Absent is false.
+  // key window, a matched answer holds. Rule 6 reads it too, on a stack
+  // of the viewer's own whose top is their trigger (#6523). Absent is
+  // false.
   matchedResponse?: boolean;
   // #4734: the viewer holds a move that would have counted as a response
   // but the server says answers nothing in this window, and nothing else
@@ -265,7 +274,18 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
     // #323: a stack that is entirely the viewer's own. Casting during
     // this step already answered the "give me the cursor here"
     // question the stops grid asks.
-    if (g.ownsEveryStackItem) return g.autoPassOwnStack ? "pass" : "hold";
+    //
+    // #6523: a trigger is not a cast. Nobody chose to put it on the
+    // stack, so when the top item is the viewer's own trigger and they
+    // hold a move the server says answers now (answers_now: true, which
+    // the server sets on a move aimed at that trigger: Strionic
+    // Resonator or Lithoform Engine copying it, a Stifle of their own),
+    // the carve-out holds instead of passing. The viewer's own spell on
+    // top still passes, Resonator or not.
+    if (g.ownsEveryStackItem) {
+      if (!g.autoPassOwnStack) return "hold";
+      return g.topIsOwnTrigger && g.matchedResponse ? "hold" : "pass";
+    }
     // Something an opponent put up. Careful sees every one; Smart
     // holds only when there is an answer (#1307).
     if (g.passMode === "careful") return "hold";

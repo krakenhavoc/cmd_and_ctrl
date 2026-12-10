@@ -128,6 +128,13 @@ type GrantedAlternativeCost struct {
 	// MaxManaValueFunc. Needs MaxManaValueText (Register panics without it).
 	MaxManaValueOfSource func(g *Game, source *Card) int
 
+	// CommandersYouOwn narrows the offer to commanders the caster owns
+	// (Disguise Agent's "Commanders you own have disguise", S10-03). The
+	// designation is an attribute of the card (CR 903.3), so a commander
+	// is reached in every zone it may be cast from: the command zone,
+	// with the commander tax (CR 903.8), and a hand.
+	CommandersYouOwn bool
+
 	// PricedAtManaCost is Herigast, Erupting Nullkite's "The emerge
 	// cost is equal to its mana cost" (ADR 0135 §4 and PR 6, CR
 	// 702.119a): the offer's ManaCost is the mana cost of the spell
@@ -272,6 +279,9 @@ func (gr GrantedAlternativeCost) covers(g *Game, caster uuid.UUID, card Card) bo
 	if !gr.Spells.Matches(card) {
 		return false
 	}
+	if gr.CommandersYouOwn && (!card.IsCommander || card.Owner != caster) {
+		return false
+	}
 	// "a spell you cast that you don't own" (Grenzo, Crooked Jailer, S7-05):
 	// the pure-data Matches cannot see the caster, so the holder clause is
 	// read here, the caster standing in for the permission's holder.
@@ -351,17 +361,20 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 	type offerSource struct {
 		src *Card
 		key string
+		// self marks the card being cast, for an offer one of its own
+		// perpetual grants makes (S8-02, perpetual_self_costs.go).
+		self bool
 	}
 	var sources []offerSource
 	for i := range g.Battlefield.Cards {
 		src := &g.Battlefield.Cards[i]
 		if key := catalogAbilityKeyOf(src); key != "" {
-			sources = append(sources, offerSource{src, key})
+			sources = append(sources, offerSource{src: src, key: key})
 		}
 	}
 	g.forEachEmblemLocked(func(src *Card) bool {
 		if key := CatalogKey(*src); key != "" {
-			sources = append(sources, offerSource{src, key})
+			sources = append(sources, offerSource{src: src, key: key})
 		}
 		return true
 	})
@@ -373,21 +386,41 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 		for i := range g.PlanarFaceUp.Cards {
 			src := &g.PlanarFaceUp.Cards[i]
 			if key := CatalogKey(*src); key != "" {
-				sources = append(sources, offerSource{src, key})
+				sources = append(sources, offerSource{src: src, key: key})
 			}
 		}
 	}
+	// S8-02: last, the offers the card's own perpetual grants make to
+	// itself ("It perpetually gains 'You may pay {0} rather than pay this
+	// spell's mana cost'"), whoever casts it and from wherever.
+	self := card
+	for _, key := range perpetualSelfGrantKeys(&card) {
+		sources = append(sources, offerSource{src: &self, key: key, self: true})
+	}
 	for _, os := range sources {
 		src, key := os.src, os.key
-		for _, gr := range CatalogGrantedAlternativeCosts(key) {
+		statics := CatalogGrantedAlternativeCosts(key)
+		if os.self {
+			statics = selfAlternativeCostsOf(key)
+		}
+		for _, gr := range statics {
 			// A static offers its controller's casts, unless it says it
 			// offers every player's (Weftwalking).
-			if src.Controller != playerID && !gr.EveryPlayer {
+			if !os.self && src.Controller != playerID && !gr.EveryPlayer {
 				continue
 			}
 			// Rooftop Storm's "Zombie creature spells" is a word of the
 			// source's text (CR 612.2, #4005).
 			gr.Spells = gr.Spells.ThroughTextOf(src)
+			// And each filter of a union (Bobby, Another Dwarf's "Dwarf
+			// creature cards", S82 seam S9-16), on a copy of the slice.
+			if len(gr.SpellsAnyOf) > 0 {
+				anyOf := make([]PermissionFilter, len(gr.SpellsAnyOf))
+				for i, f := range gr.SpellsAnyOf {
+					anyOf[i] = f.ThroughTextOf(src)
+				}
+				gr.SpellsAnyOf = anyOf
+			}
 			if gr.Offer.Key == "" || !gr.reaches(zone) || !gr.covers(g, playerID, card) || seen[gr.Offer.Key] {
 				continue
 			}
@@ -455,7 +488,7 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 			if gr.OnceEachTurn {
 				offer.onceEachTurnKey = gr.claimKey(src)
 			}
-			if src.Name != "" {
+			if src.Name != "" && !os.self {
 				offer.Label += " (" + src.Name + ")"
 			}
 			out = append(out, &offer)
@@ -504,6 +537,25 @@ const GrantedAltCostBlitz = "granted-blitz"
 // row reads as printed. An on-disk identity: never renamed, never
 // reused.
 const GrantedAltCostBlitzFixed = "granted-blitz-fixed"
+
+// GrantedAltCostSpectacle is the key of a granted spectacle: "cards in
+// your hand have spectacle. Their spectacle cost is equal to their mana
+// cost minus {2}" (Falko, Showoff Pilot, S82 seam S8-09, #6479; CR
+// 702.137a). Spectacle adds nothing on resolution, so the key carries no
+// clause; the offer's Condition holds "if an opponent lost life this turn".
+// Its own key so its ability row reads as printed and a "cast for its
+// spectacle cost" trigger can tell it from the printed "spectacle". An
+// on-disk identity: never renamed, never reused.
+const GrantedAltCostSpectacle = "granted-spectacle"
+
+// GrantedAltCostDisguiseAtManaCost is the key of "Commanders you own have
+// disguise. Their disguise cost is equal to their mana cost." (Disguise
+// Agent, S82 GAP10 seam S10-03; CR 702.168a): a granted offer that casts
+// the card face down for {3} as a FaceDownDisguisedGranted 2/2 with ward
+// {2}, which turns face up for the card's mana cost (TurnFaceUpOffers).
+// The one granted offer that casts face down. An on-disk identity: never
+// renamed, never reused.
+const GrantedAltCostDisguiseAtManaCost = "granted-disguise-at-mana-cost"
 
 // GrantedAltCostNextFree is the key of the free offer a live
 // NextSpellPromise.WithoutPayingManaCost makes (#2709). An on-disk
@@ -701,4 +753,26 @@ func requirementSymbols(c ParsedCost) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// SpellCastForWarpForEffect reports whether the spell `cardID` on the stack
+// was cast for its warp cost (CR 702.185): its printed warp, or a warp a
+// static gave it (GrantedAltCostWarp, Tannuk, Steadfast Second). "When you
+// cast a spell for its warp cost" (Cantor of the Refrain, S8-30, #6479)
+// reads it from EventCast.CardID, the stack item's ID for a spell. False for
+// an item not on the stack. Caller must hold g.mu.
+func (g *Game) SpellCastForWarpForEffect(cardID uuid.UUID) bool {
+	item := g.StackMeta[cardID]
+	if item == nil || item.AltCost == "" {
+		return false
+	}
+	if item.AltCost == GrantedAltCostWarp {
+		return true
+	}
+	c, ok := g.stackCardLocked(cardID)
+	if !ok {
+		return false
+	}
+	alt := AlternativeCostByKey(CatalogKey(*c), item.AltCost)
+	return alt != nil && alt.WarpExile
 }

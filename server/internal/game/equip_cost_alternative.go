@@ -66,6 +66,12 @@ var CatalogEquipCostAlternatives func(key string) []EquipCostAlternative
 // without a catalog.
 var CatalogCyclingCostAlternatives func(key string) []EquipCostAlternative
 
+// CatalogUnearthCostAlternatives is CatalogEquipCostAlternatives for "you may
+// pay {0} rather than pay the unearth cost of the first unearth ability you
+// activate each turn" (Highway Reaver; S82 GAP11 seam S11-03). Nil in a game
+// without a catalog.
+var CatalogUnearthCostAlternatives func(key string) []EquipCostAlternative
+
 // AltEquipIndexBase is added to a mirrored row's index to address its
 // twin. Far beyond any real row count.
 const AltEquipIndexBase = 1 << 20
@@ -146,6 +152,41 @@ func (g *Game) CyclingCostAlternativeLocked(activator uuid.UUID) (EquipCostAlter
 	return EquipCostAlternative{}, "", false
 }
 
+// UnearthCostAlternativeLocked is the alternative open to `activator` for an
+// unearth ability right now (CR 118.9, CR 702.84a; S11-03): a clause of a
+// permanent they control whose condition holds and, for a first-each-turn
+// clause, no unearth ability activated by them yet this turn
+// (PlayerTurnTally.UnearthActivations), with the name of that permanent. The
+// first in battlefield order when several are open.
+//
+// Caller must hold g.mu.
+func (g *Game) UnearthCostAlternativeLocked(activator uuid.UUID) (EquipCostAlternative, string, bool) {
+	if g.Battlefield == nil || activator == uuid.Nil || CatalogUnearthCostAlternatives == nil {
+		return EquipCostAlternative{}, "", false
+	}
+	spent := g.TurnTallyFor(activator).UnearthActivations > 0
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != activator {
+			continue
+		}
+		key := catalogAbilityKeyOf(c)
+		if key == "" {
+			continue
+		}
+		for _, alt := range CatalogUnearthCostAlternatives(key) {
+			if alt.FirstEachTurn && spent {
+				continue
+			}
+			if alt.Condition != nil && !alt.Condition(g, activator) {
+				continue
+			}
+			return alt, c.Name, true
+		}
+	}
+	return EquipCostAlternative{}, "", false
+}
+
 // EquipTwin is one derived row: the shape to price, validate and pay, and
 // the wire index and ref that address it.
 type EquipTwin struct {
@@ -164,9 +205,9 @@ type EquipTwin struct {
 // Caller must hold g.mu.
 func (g *Game) EquipTwinsLocked(activator uuid.UUID, source Card, rows []ActivatedAbilityShape, origins AbilityOrigins) []EquipTwin {
 	var out []EquipTwin
-	var equipAlt, cycleAlt EquipCostAlternative
-	var equipFrom, cycleFrom string
-	var equipAsked, cycleAsked, equipOK, cycleOK bool
+	var equipAlt, cycleAlt, unearthAlt EquipCostAlternative
+	var equipFrom, cycleFrom, unearthFrom string
+	var equipAsked, cycleAsked, unearthAsked, equipOK, cycleOK, unearthOK bool
 	for i, ab := range rows {
 		var shape ActivatedAbilityShape
 		switch {
@@ -188,6 +229,17 @@ func (g *Game) EquipTwinsLocked(activator uuid.UUID, source Card, rows []Activat
 				continue
 			}
 			shape = cyclingTwinShape(ab, cycleAlt, cycleFrom)
+		case ab.Unearth:
+			if !unearthAsked {
+				unearthAlt, unearthFrom, unearthOK = g.UnearthCostAlternativeLocked(activator)
+				unearthAsked = true
+			}
+			if !unearthOK {
+				continue
+			}
+			// "Rather than pay the unearth cost": the whole cost, as
+			// equip's (CR 118.9).
+			shape = equipTwinShape(ab, unearthAlt, unearthFrom)
 		default:
 			continue
 		}
@@ -233,6 +285,9 @@ func (g *Game) twinShapeFor(activator uuid.UUID, ab ActivatedAbilityShape) (Acti
 	case ab.Cycling:
 		alt, from, ok := g.CyclingCostAlternativeLocked(activator)
 		return cyclingTwinShape(ab, alt, from), ok
+	case ab.Unearth:
+		alt, from, ok := g.UnearthCostAlternativeLocked(activator)
+		return equipTwinShape(ab, alt, from), ok
 	}
 	return ab, false
 }

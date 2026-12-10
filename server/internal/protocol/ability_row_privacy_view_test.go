@@ -115,6 +115,9 @@ var activatedRowScopes = map[string]rowScope{
 	// #4684: "Blight N" — its number, and the creatures on the
 	// battlefield the activator could blight.
 	"Blight": rowPublic, "BlightOptions": rowPublic,
+	// S9-12: "Blight X" — the printed rule, and its ceiling, the greatest
+	// toughness among the activator's creatures, on the battlefield.
+	"BlightX": rowPublic, "BlightXMax": rowPublic,
 	// Target sets: an activated ability never targets a card in a
 	// hand (game.zonesOfKindLocked's hidden-zone caution).
 	"LegalTargets": rowPublic, "Clauses": rowPublic,

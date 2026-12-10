@@ -13,7 +13,7 @@ import (
 //	 player exiles the top card of their library.)
 //	 This creature can't be blocked."
 //
-// Ingest is OldB305Ingest; "can't be blocked" is Blighted Agent's restriction
+// Ingest is the engine keyword (game/ingest.go); "can't be blocked" is Blighted Agent's restriction
 // bit, read at the block declaration (CR 509.1b).
 //
 // No simplification.
@@ -23,7 +23,7 @@ func init() {
 		OracleID:        "b2977807-5f46-424a-a6e9-14262f8a723a",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest},
 		Triggered:       []game.TriggeredAbility{effects.OldB305Ingest(name)},
 		Static:          []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 	})

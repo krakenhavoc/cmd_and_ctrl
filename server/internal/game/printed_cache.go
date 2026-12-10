@@ -123,6 +123,13 @@ func printedInputsOf(c *Card) printedInputs {
 		lostKeywords:    c.LostKeywords,
 		perpetual:       c.PerpetualKeywords,
 	}
+	// S8-01: a perpetual change to the mana cost is the card's cost in
+	// every zone, and its colours follow the new cost
+	// (perpetual_mana_cost.go).
+	if c.hasPerpetualManaCost() {
+		in.manaCost = perpetualManaCostOf(c, c.ManaCost)
+		in.colors, _ = perpetualCostColors(c)
+	}
 	// CR 903.4b, 604.3: "<This> is the chosen color" defines the colour
 	// in every zone (commander_color.go).
 	if cda := c.commanderColorCDA(); cda != "" {
@@ -330,6 +337,11 @@ func printedShared(c *Card) Characteristic {
 	// The layer-0 baseline for control (CR 613.1b): who controls this
 	// object absent any control-changing continuous effect.
 	ch.Controller = c.baseController()
+	// S8-23, CR 707.9b: the own rows a copy exception left out (a fresh
+	// slice, never the entry's).
+	if len(c.CopyLostAbilities) > 0 {
+		ch.RemovedOwnAbilities = copyLostAbilities(c.CopyLostAbilities)
+	}
 	// #5427, CR 113.6c: the card's own "as long as this card isn't on
 	// the battlefield, it's a ..." (off_battlefield_self.go). Never
 	// written into the entry: a grown list is a new slice.

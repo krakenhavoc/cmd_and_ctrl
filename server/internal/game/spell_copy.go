@@ -218,6 +218,11 @@ func (g *Game) copySpellFromLocked(src Card, item *StackItem, controller uuid.UU
 		// never reach the spell being copied.
 		src.setPrintedValues(v)
 	}
+	// S8-39: "A copy of a spell is itself a spell, even though it has no
+	// spell card associated with it" (CR 707.10), so it has no printing:
+	// no finish, set, border or watermark of a card (PrintedFacts).
+	src.Printed = nil
+	src.PrintingOverride = nil
 	spec := castTargetSpecForItem(CatalogKey(src), item)
 	g.offerCopyTargetsLocked(src, item, controller, spec, mayChooseNewTargets, gains)
 }
@@ -670,6 +675,7 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	// whatever applies to it on its own.
 	copyCard.stackGranted = nil
 	copyCard.stackColors, copyCard.stackColored = nil, false
+	copyCard.stackSubtypes, copyCard.stackSubtyped = nil, false
 	// CR 903.3: the commander designation is an attribute of the
 	// physical card, not a copiable characteristic (CR 707.2), so a
 	// copy is never a commander — issue #1363. Left uncleared, a copy

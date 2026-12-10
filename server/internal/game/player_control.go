@@ -333,7 +333,7 @@ func (g *Game) BeginControlledPlayForEffect(cp ControlledPlay) uuid.UUID {
 	// player while it resolves, and the turn's record applies again
 	// afterwards. A fresh slice, never a write into the old one, which
 	// an undo entry may share (RestoreFrom).
-	kept := make([]PlayerControl, 0, len(g.PlayerControls)+1)
+	kept := make([]PlayerControl, 0, len(g.PlayerControls))
 	for _, r := range g.PlayerControls {
 		if r.Controlled == cp.Controlled && r.UntilKind() == ControlUntilResolution {
 			continue

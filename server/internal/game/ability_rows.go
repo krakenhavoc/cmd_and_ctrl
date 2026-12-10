@@ -253,9 +253,14 @@ var staticRowSlots = []staticRowSlot{
 	{field: "TriggerSuppressors", fallback: "Stops abilities from triggering", ownLabel: true},
 	{field: "SpellsYouCastHaveDelve", label: boolRow("Spells you cast have delve.")},
 	{field: "FirstSpellHasAssist", label: boolRow("The first spell you cast during each of your turns has assist.")},
+	{field: "JumpStartSpellsArentExiled", label: boolRow("Spells you cast with jump-start aren't exiled.")},
+	{field: "CastableFromLibraryTop", label: boolRow("As long as this card is the top card of your library, you may look at it any time and you may cast it.")},
 	{field: "AsYouCascadePutALand", label: boolRow("As you cascade, you may put a land card from among the exiled cards onto the battlefield tapped.")},
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
 	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
+	{field: "ActivatesOpponentsArtifacts", fallback: "You may activate abilities of artifacts your opponents control as though you control them", ownLabel: true},
+	{field: "PlayersCantCommitCrimes", label: boolRow("Players can't commit crimes.")},
+	{field: "CantAttackWithOddNumber", label: boolRow("You can't attack with an odd number of creatures.")},
 	{field: "GrantedOptionalCosts", fallback: "Spells you cast have an additional cost", ownLabel: true},
 	{field: "GrantedTapCosts", fallback: "Spells you cast have convoke", ownLabel: true},
 	{field: "CostModifiers", fallback: "Cost-changing effect", ownLabel: true},
@@ -266,8 +271,10 @@ var staticRowSlots = []staticRowSlot{
 	{field: "BlockTaxes", fallback: "Block tax", ownLabel: true},
 	{field: "EquipCostAlternatives", fallback: "Equip abilities may cost {0}", ownLabel: true},
 	{field: "CyclingCostAlternatives", fallback: "Cycling may cost {0}", ownLabel: true},
+	{field: "UnearthCostAlternatives", fallback: "Unearth may cost {0}", ownLabel: true},
 	{field: "TargetTaxes", fallback: "Targeting tax", ownLabel: true},
 	{field: "CastWhileSearchingLibrary", label: boolRow("While you're searching your library, you may cast this card from your library.")},
+	{field: "SearchAdmitsSelf", label: boolRow("As you search your library for one or more cards, you may choose this card as one of those cards.")},
 	{field: "ImposedSacrifices", fallback: "Costs an additional sacrifice", ownLabel: true},
 	{field: "BlockRules", label: blockRuleRows},
 	{field: "AttackLimits", label: attackLimitRows},
@@ -309,13 +316,17 @@ var staticRowSlots = []staticRowSlot{
 	{field: "DamageStaysThroughCleanup", label: boolRow("Damage isn't removed from this creature during cleanup steps.")},
 	{field: "LoyaltyTwiceEachTurn", label: boolRow("You may activate its loyalty abilities twice each turn rather than only once.")},
 	{field: "YourPlaneswalkersLoyaltyTwiceEachTurn", label: boolRow("You may activate the loyalty abilities of planeswalkers you control twice each turn rather than only once.")},
+	{field: "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn", label: boolRow("As long as it entered this turn, you may activate the loyalty abilities of planeswalkers you control twice this turn rather than only once.")},
 	{field: "YouAssignAttackersDamage", label: boolRow("Rather than the attacking player, you assign the combat damage of each creature attacking you. You can divide that creature's combat damage as you choose among any of the creatures blocking it.")},
 	{field: "UnblockedAssignsToACreature", label: boolRow("If this creature is unblocked, you may have it assign its combat damage to a creature defending player controls.")},
+	{field: "DividesAmongDefender", label: boolRow("You may assign this creature's combat damage divided as you choose among defending player and/or any number of creatures they control.")},
 	{field: "ActivateAsThoughHaste", label: boolRow("You may activate abilities of creatures you control as though those creatures had haste.")},
 	{field: "ActivateAsThoughHasteOthers", label: boolRow("You may activate abilities of other creatures you control as though those creatures had haste.")},
 	{field: "FullTextOfTopGraveyardCreature", label: fullTextRows},
+	{field: "EnchantedIsCopyOf", label: enchantedCopyRows},
 	{field: "ExtraVote", label: extraVoteRows},
 	{field: "OpponentsFaceVillainousChoicesAgain", label: boolRow("If an opponent would face a villainous choice, they face that choice an additional time.")},
+	{field: "ChoosesGuessOutcome", label: boolRow("If you would guess a card, instead just choose the outcome you want.")},
 	{field: "ControlsOpponentsSearches", label: boolRow("You control your opponents while they're searching their libraries, and they exile each card they find. You may play those cards.")},
 	{field: "OpponentsSearchTopN", label: searchTopNRows},
 	{field: "OpponentsCantSearchLibraries", label: boolRow("Your opponents can't search libraries.")},
@@ -323,12 +334,15 @@ var staticRowSlots = []staticRowSlot{
 	{field: "AttackingPlayerChoosesBlocks", label: boolRow("The attacking player chooses how each creature blocks each combat.")},
 	{field: "OpponentsCantCauseSearch", label: boolRow("Spells and abilities your opponents control can't cause their controller to search their library.")},
 	{field: "DrawsFromBottom", label: boolRow("You draw cards from the bottom of your library rather than the top.")},
+	{field: "DrawsFromAnywhere", label: boolRow("You may draw cards from anywhere in your library.")},
 	{field: "DamageCantBePrevented", label: unpreventableDamageRows},
 	{field: "CantGainLife", fallback: "Life can't be gained", ownLabel: true},
+	{field: "PlayersCantBecomeMonarch", label: boolRow("Players can't become the monarch.")},
 	{field: "DrawLimits", fallback: "Limits how many cards players draw", ownLabel: true},
 	{field: "VentureLimits", fallback: "Limits how often opponents venture into the dungeon", ownLabel: true},
 	{field: "DamageAsThough", fallback: "Changes how damage is dealt", ownLabel: true},
 	{field: "AnyColorSpend", label: anyColorSpendRows},
+	{field: "CastAs", label: castAsRows},
 	{field: "LifeForMana", fallback: "Lets you pay life for mana", ownLabel: true},
 	{field: "LegendRuleExemptions", label: legendRuleExemptionRows},
 	{field: "ZeroLoyaltyExemptions", fallback: "Planeswalkers aren't put into graveyards for having 0 loyalty", ownLabel: true},
@@ -338,6 +352,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "GameEndGates", label: gameEndGateRows},
 	{field: "GameActionReplacements", label: gameActionReplacementRows},
 	{field: "CoinFlipRules", fallback: "Coin flips come up heads", ownLabel: true},
+	{field: "DiceModifiers", fallback: "Lets you change dice results", ownLabel: true},
 	{field: "AdditionalLandPlays", label: additionalLandPlayRows},
 	{field: "ConditionalLandPlays", label: conditionalLandPlayRows},
 	{field: "CastPermissions", fallback: "Lets you play cards from another zone", ownLabel: true},
@@ -347,8 +362,17 @@ var staticRowSlots = []staticRowSlot{
 	{field: "LibraryTopVisible", label: libraryTopRows},
 	{field: "HandsRevealed", label: handsRevealedRows},
 	{field: "RevealsChosenPlayersDraws", label: revealsChosenPlayersDrawsRows},
+	// S8-15: Triple Threat's and Spice Rack's statics.
+	{field: "OpponentCommanderDamageMultiplier", label: opponentCommanderDamageMultiplierRows},
+	// S10-03: Command From the Shadows' static, on a face-up conspiracy.
+	{field: "SecretCommanders", label: boolRow("Players play with each of their commanders face down and secret until they cast them for the first time.")},
+	{field: "ChosenPlayerCommanderLimit", label: chosenPlayerCommanderLimitRows},
+	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
+	{field: "PowerPerShorterCreature", label: powerPerShorterCreatureRows},
+	{field: "OpponentsCantRemovePoisonCounters", label: boolRow("Your opponents can't remove poison counters.")},
+	{field: "InvertsUntilEndOfTurnPumps", label: boolRow("If a creature would get + some amount of power or toughness until end of turn, instead it gets - that amount of power or toughness.")},
 }
 
 // staticRowSlotIndex is each staticRowSlots entry's field index in
@@ -430,6 +454,18 @@ func fullTextRows(v reflect.Value) []string {
 		return []string{"As long as the top card of your graveyard is a creature card, this creature has the full text of that card."}
 	}
 	return nil
+}
+
+// enchantedCopyRows labels an Aura's static copy (S9-10, Ensoul Ring).
+func enchantedCopyRows(v reflect.Value) []string {
+	ec, _ := v.Interface().(*EnchantedCopy)
+	if ec == nil {
+		return nil
+	}
+	if ec.Label == "" {
+		return []string{"Enchanted permanent is a copy of another card."}
+	}
+	return []string{ec.Label}
 }
 
 func boolRow(label string) func(reflect.Value) []string {
@@ -556,6 +592,30 @@ func handsRevealedRows(v reflect.Value) []string {
 	return nil
 }
 
+// opponentCommanderDamageMultiplierRows is Triple Threat's static (S8-15).
+func opponentCommanderDamageMultiplierRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 1 {
+		return []string{fmt.Sprintf("Opponents receive %d times the commander damage they would be dealt.", v.Int())}
+	}
+	return nil
+}
+
+// powerPerShorterCreatureRows is The Judge of Height's static (S9-21).
+func powerPerShorterCreatureRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 0 {
+		return []string{fmt.Sprintf("This creature gets +%d/+0 for each creature on the battlefield that it's taller than. (A creature's height is equal to its toughness plus its mana value.)", v.Int())}
+	}
+	return nil
+}
+
+// chosenPlayerCommanderLimitRows is Spice Rack's static (S8-15).
+func chosenPlayerCommanderLimitRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 0 {
+		return []string{fmt.Sprintf("The chosen player's maximum commander size is %d.", v.Int())}
+	}
+	return nil
+}
+
 // revealsChosenPlayersDrawsRows is Booby Trap's static (#6238).
 func revealsChosenPlayersDrawsRows(v reflect.Value) []string {
 	if on, _ := v.Interface().(bool); on {
@@ -564,11 +624,19 @@ func revealsChosenPlayersDrawsRows(v reflect.Value) []string {
 	return nil
 }
 
+// revealsEveryPlayersDrawsRows is Sea of Sand's static (S8-32).
+func revealsEveryPlayersDrawsRows(v reflect.Value) []string {
+	if on, _ := v.Interface().(bool); on {
+		return []string{"Players reveal each card they draw."}
+	}
+	return nil
+}
+
 // abilityRowNames is every name a row's label may begin with: the
 // object's name now (a copy's is the copied card's), its printed name,
 // and each face's.
 func abilityRowNames(c *Card) []string {
-	names := make([]string, 0, 3+len(c.Faces))
+	names := make([]string, 0, len(c.Faces))
 	add := func(n string) {
 		if n == "" {
 			return

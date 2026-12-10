@@ -339,7 +339,7 @@ func (c ParsedCost) unfolded() ParsedCost {
 	// Bound the size arithmetic: a run so long the sum overflows int
 	// (or exceeds any real cost) is clamped, never allocated.
 	n := min(c.folded.n, maxUnfoldedRun)
-	out.Required = make([]ColorRequirement, 0, len(c.Required)+n)
+	out.Required = make([]ColorRequirement, 0, len(c.Required))
 	out.Required = append(out.Required, c.Required...)
 	for range n {
 		out.Required = append(out.Required, c.folded.req)

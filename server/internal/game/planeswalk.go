@@ -212,6 +212,18 @@ func (g *Game) planeswalkAwayFromLocked(player, cardID uuid.UUID) {
 	if err != nil {
 		return
 	}
+	// "When you planeswalk away from ~, it deals damage equal to the
+	// number of pressure counters on it" (Mount Keralia, S8-32) reads the
+	// counters it had as it left (CR 603.10a): written down for the
+	// event's trigger harvest, as a permanent's are (triggers.go), and
+	// dropped once the harvest has read them into the trigger's snapshot.
+	if len(c.Counters) > 0 {
+		if g.lastKnownCounters == nil {
+			g.lastKnownCounters = make(map[uuid.UUID]map[string]int)
+		}
+		g.lastKnownCounters[cardID] = copyStringIntMap(c.Counters)
+		defer delete(g.lastKnownCounters, cardID)
+	}
 	// CR 901.7a: turned face down, it is a new object.
 	c.ClearKnown()
 	c.Counters = nil
@@ -229,6 +241,9 @@ func (g *Game) planeswalkAwayFromLocked(player, cardID uuid.UUID) {
 	// second (Lake Silencio) loses it here (ADR 0216 slice 4).
 	g.refreshSplitSecondForBoardChangeLocked()
 	g.EmitEvent(Event{Kind: EventPlaneswalkFrom, Actor: player, CardID: cardID, PublicNames: map[uuid.UUID]string{cardID: c.Name}})
+	// Fractured Realities' doubling ends with the object it was on (S8-07),
+	// after its "when you planeswalk away" abilities looked back at it.
+	g.clearPlanarTriggersTwiceLocked(cardID)
 }
 
 // planeswalkToTopLocked turns the top card of the planar deck face up

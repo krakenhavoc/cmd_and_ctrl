@@ -11,7 +11,7 @@ import (
 // ID `oracle` is an augment card's.
 func f155HasAugmentCard(oracle string) bool {
 	spec, ok := Lookup(oracle)
-	return ok && spec.AugmentTrigger != nil
+	return ok && (spec.AugmentTrigger != nil || spec.AugmentActivated != nil)
 }
 
 // F155HostOrHasAugment is "it's a host or has augment": a card with the Host

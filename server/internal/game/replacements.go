@@ -361,6 +361,17 @@ type ReplacementEvent struct {
 	// discarded by then (CR 702.29c), so it is read in the graveyard (or
 	// wherever a replacement put it). Unpredictable Cyclone reads it.
 	DrawCycled uuid.UUID
+	// DrawFrom is the player whose library this draw takes its card from
+	// when that is not the drawer's own (seam S8-10): "draw a card from an
+	// opponent's library" (Very Cryptic Command, Spy Eye, Centrifuge). The
+	// draw is still the drawer's draw (CR 121.1): every draw replacement,
+	// limit and payoff reads DrawPlayer as for any draw; only the card that
+	// actuallyDrawCardLocked takes changes, the top card of this library,
+	// which stays its owner's card in the drawer's hand. An empty library
+	// is an attempted draw from an empty library by the drawer (CR 121.4).
+	// uuid.Nil, the zero value, is the drawer's own library. Descendants of
+	// an amount replacement inherit it.
+	DrawFrom uuid.UUID
 	// DrawInstruction marks the synthetic event Quantum Riddler's kind of
 	// effect is asked about: the WHOLE "draw N cards" instruction, before
 	// any single draw opens its window (draw_instruction.go, CR 121.2).
@@ -733,6 +744,17 @@ type ReplacementEvent struct {
 	// entry.
 	EntersAttacking uuid.UUID
 
+	// EntersBlocking is the attacking creature the permanent is put onto
+	// the battlefield BLOCKING (CR 509.4, S10-08) — Reverse Ninja's
+	// Ustujnin, "Put this card onto the battlefield from your hand
+	// blocking the same creature". uuid.Nil, every other entry, enters
+	// blocking nothing. Seeded by the caller (ZoneEntryOptions.Blocking)
+	// and read by the entry, which hands it to stampEntryBlockerLocked
+	// (put_blocking.go) as EntersAttacking is handed to
+	// stampEntryAttackerLocked; it rides the event for EntersAttacking's
+	// reason.
+	EntersBlocking uuid.UUID
+
 	// FaceDown is the CR 708.2 state the permanent ENTERS in —
 	// FaceDownManifested for a manifest (CR 701.40a), FaceDownMorphed
 	// or FaceDownDisguised for a spell that was cast face down
@@ -782,6 +804,10 @@ type ReplacementEvent struct {
 	// and so the copy event names what was copied. The catalog reads it
 	// only through CopySourceForEffect, from an except clause.
 	copySourceID uuid.UUID
+
+	// copySourcesChosen is CopySelector.CopyOfX's picks so far, while
+	// its X questions are open (S8-18). Empty otherwise.
+	copySourcesChosen []uuid.UUID
 
 	// copyUntilEndOfTurn marks EntersAsCopyOf as a copy WITH A
 	// DURATION — "as this enters, you may have it become a copy of …
@@ -907,6 +933,14 @@ type ReplacementEvent struct {
 	// offerEntryLifePaymentLocked). Any entry site that grows a
 	// faithful resume should set this and inherit the prompt.
 	entryResumable bool
+
+	// entryRollWaits marks an entry frozen behind its own "as this
+	// enters, roll" (entry_roll.go, S8-05) whose dice are waiting on a
+	// question: the roll's tail resumes the entry. entryRolls is the
+	// kept results handed back to the offer when the roll asked nothing;
+	// it is only ever set inside that one call.
+	entryRollWaits bool
+	entryRolls     []int
 
 	// entryTail is the entry half's answer to zoneRoute: what the
 	// effect that asked for this battlefield ENTRY still owes once the
@@ -1326,6 +1360,12 @@ type ReplacementEvent struct {
 	// Monstrous Raider) applies (#3942).
 	CounterFromTurnBasedAction bool
 
+	// CounterAfterFlip marks the counter a won coin flip puts on in place
+	// of the one a "flip a coin instead" replacement replaced (S10-07,
+	// Saga of Krark Losing His Thumb's Flip Ahead): CR 614.5, the
+	// replacement that flipped for it does not apply to it again.
+	CounterAfterFlip bool
+
 	// --- RepEventLife fields ---
 
 	// LifePlayer / LifeDelta describe the life change.
@@ -1513,6 +1553,11 @@ type ReplacementEvent struct {
 	// you roll by N" replacements (Squirrel-Powered Scheme) add to every
 	// die of the roll. Set only through RollIncreaseEachResult.
 	rollModifier int
+	// rollSummed counts the applied "instead roll two six-sided dice and
+	// use the total" replacements (The Big Idea, S9-03, dice_summed.go):
+	// that many of the roll's dice are each two dice summed. Set only
+	// through applyRollTwoSummedLocked.
+	rollSummed int
 
 	// mustSettleNow marks an event that CANNOT pause: the pipeline
 	// must reach a settled answer before applyReplacementsLocked
@@ -1576,7 +1621,7 @@ func (ev *ReplacementEvent) MultiplyMana(n int) {
 		ev.ManaColors = nil
 		return
 	}
-	out := make([]string, 0, len(ev.ManaColors)*n)
+	out := make([]string, 0, len(ev.ManaColors))
 	for _, c := range ev.ManaColors {
 		for k := 0; k < n; k++ {
 			out = append(out, c)
@@ -1738,6 +1783,37 @@ type ReplacementEffect struct {
 	// called. Mandatory: an entry that cannot pause takes the default
 	// rather than skipping it. See entry_controller.go and ADR 0102.
 	EntryController *EntryControllerChoice
+
+	// EntryRoll, when non-nil, makes this an "as this permanent enters,
+	// roll <dice>" effect for ANY entry, cast or not (entry_roll.go,
+	// S8-05): Jumbo Imp's counters, Elvish Impersonators' base power and
+	// toughness, Dungeon Master's loyalty. Data only; Replace is not
+	// called.
+	EntryRoll *EntryRoll
+
+	// DamageRoll, when non-nil, makes this an "it deals that much damage
+	// plus the result of a die roll instead" effect (damage_roll.go,
+	// S11-05, ADR 0239): Goblin Bowling Team. The apply-loop rolls through
+	// the dice door, adds the kept result and goes on, or freezes the
+	// damage event behind a roll that asks a question. Data only; Replace
+	// is not called. Mandatory: a window that cannot ask still rolls.
+	DamageRoll *DamageRoll
+
+	// TokenLifeLossInstead, when non-nil, makes this an "if a player would
+	// create a <subtype> token, instead an opponent of your choice loses N
+	// life" effect, per token (token_life_loss_instead.go, S11-05, ADR
+	// 0239): The No Mana Bard. The apply-loop takes the tokens off the
+	// creation and asks for an opponent per token, freezing the creation
+	// while it asks. Data only; Replace is not called. Mandatory: a window
+	// that cannot ask takes the first opponent in turn order.
+	TokenLifeLossInstead *TokenLifeLossInstead
+
+	// EntryCounterKinds, when it has two or more kinds, makes this "you
+	// choose which one counter it enters with" (Red and Black Legac,
+	// S8-05): the entering permanent's controller picks one kind, and one
+	// counter of it is added to the entry. An entry that cannot ask takes
+	// the first kind (entry_counter_kind.go). Replace is not called.
+	EntryCounterKinds []string
 
 	// EntryAttack, when non-nil, makes this an "instead it enters
 	// tapped and attacking" effect (CR 614.1d) with CR 508.4's choice of
@@ -1929,6 +2005,21 @@ type ReplacementEffect struct {
 	// can't be prevented is dealt in full and removes no counter (CR
 	// 615.12: a shield isn't reduced by it). Requires BudgetCounters.
 	BudgetSpent bool
+
+	// BudgetPerTurn is a Prevention static's "Prevent the first N damage
+	// that would be dealt to you each turn" (Navigator, S82 seam S7-21,
+	// budgeted_shields.go shape 5): its budget is N less what it has
+	// prevented this turn, kept on the turn's replacement record for this
+	// object (TurnTally.ReplacementsApplied under the row's Label), so it
+	// is fresh each turn, flushed with the turn and carried by undo and
+	// the snapshot. One budget serves every source of a damage instance,
+	// divided by the static's controller through divide_shield when the
+	// damage is more (CR 615.7), as BudgetSpent's is. The apply loop
+	// prevents and records; the card declares no Replace. Damage that
+	// can't be prevented spends none (CR 615.12). It works from the
+	// command zone too (a rank). Zero for every other static; never with
+	// BudgetCounters.
+	BudgetPerTurn int
 
 	// PromptQuestion is the text rendered in the yes/no Optional
 	// prompt. Short — fits in a modal header. Defaults to Label
@@ -2541,7 +2632,9 @@ func sameModification(applicable []activeReplacement) bool {
 // rather than quietly by deciding.
 func asksItsOwnQuestion(e ReplacementEffect) bool {
 	return e.Optional || e.EntryLifeCost > 0 || e.EntryCardChoice != nil || e.CopySelector != nil ||
-		e.entryKeyword == KeywordRiot || e.entryKeyword == KeywordReadAhead || e.EntryAttack != nil
+		e.entryKeyword == KeywordRiot || e.entryKeyword == KeywordReadAhead || e.EntryAttack != nil ||
+		e.EntryRoll != nil || len(e.EntryCounterKinds) > 0 || e.DamageRoll != nil ||
+		e.TokenLifeLossInstead != nil
 }
 
 // declineIsReplace reports that this effect's Replace IS the "you
@@ -2584,6 +2677,24 @@ func (g *Game) skipOwnQuestionLocked(ev *ReplacementEvent, a activeReplacement) 
 		// Mandatory (entry_attack.go): the default defender, never a
 		// skip.
 		g.settleEntryAttackByDefaultLocked(ev, a)
+		return
+	}
+	if a.effect.DamageRoll != nil {
+		// Mandatory (damage_roll.go): the dice are rolled without a
+		// question, never a skip.
+		g.rollDamageDiceLocked(ev, a, true)
+		return
+	}
+	if a.effect.TokenLifeLossInstead != nil {
+		// Mandatory (token_life_loss_instead.go): the first opponent in
+		// turn order, never a skip.
+		g.tokenLifeLossLocked(ev, a, true)
+		return
+	}
+	if a.effect.EntryRoll != nil || len(a.effect.EntryCounterKinds) > 0 {
+		// Mandatory (entry_roll.go): the dice are rolled without a
+		// question, or the first counter kind is taken, never a skip.
+		g.settleEntryRollOrKindLocked(ev, a)
 		return
 	}
 	if !declineIsReplace(a.effect) || a.effect.Replace == nil || ev.Canceled {
@@ -2640,6 +2751,20 @@ func (g *Game) offerOwnQuestionLocked(ev *ReplacementEvent, chosen activeReplace
 		// "Instead it enters tapped and attacking", and what it
 		// attacks (CR 508.4) — entry_attack.go.
 		return g.offerEntryAttackLocked(ev, chosen), true
+	case chosen.effect.EntryRoll != nil:
+		// "As this enters, roll ..." for any entry — entry_roll.go.
+		return g.offerEntryRollLocked(ev, chosen), true
+	case chosen.effect.DamageRoll != nil:
+		// "Plus the result of a die roll instead" — damage_roll.go.
+		return g.offerDamageRollLocked(ev, chosen), true
+	case chosen.effect.TokenLifeLossInstead != nil:
+		// "Instead an opponent of your choice loses N life", per token —
+		// token_life_loss_instead.go.
+		return g.offerTokenLifeLossLocked(ev, chosen), true
+	case len(chosen.effect.EntryCounterKinds) > 0:
+		// "You choose which one counter it enters with" — entry_roll.go.
+		g.markReplacementAppliedLocked(ev, chosen.id)
+		return g.offerEntryCounterKindLocked(ev, chosen, chosen.effect.EntryCounterKinds, 1), true
 	case chosen.effect.Optional:
 		// A "may" (#847) — the owner decides each time. The two cases
 		// that decline it inline — a chooser who has left, an event
@@ -2930,6 +3055,14 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 			// ability (CR 614.1), so a permanent under a CR 613.1f
 			// ability-removing effect contributes none.
 			gatherFrom(card, catalogAbilityKeyOf(card))
+		}
+		// S11-03 (#6479): a spell's perpetually gained replacement
+		// effects (Conductive Current's "if this spell would deal
+		// noncombat damage …"), read off its perpetual grant bundles
+		// alone (perpetual_spell_replacements.go).
+		spells, spellKeys := g.perpetualSpellReplacementSourcesLocked()
+		for i := range spells {
+			gatherFrom(&spells[i], spellKeys[i])
 		}
 		// #4521, CR 608.2f / 614.4: a leg of a simultaneous exit is also
 		// replaced by the members of its batch that already left, read off

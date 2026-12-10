@@ -66,7 +66,7 @@ func init() {
 // opalPalaceYourCommander is "to cast your commander": the spell is a
 // commander its caster owns.
 func OpalPalaceYourCommander(_ *game.Game, controller uuid.UUID, spell game.Card) bool {
-	return spell.IsCommander && spell.Owner == controller
+	return spell.IsCommander && spell.CommanderPlayer() == controller
 }
 
 // opalPalaceCommandZoneCasts is "the number of times it's been cast

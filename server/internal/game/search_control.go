@@ -139,7 +139,7 @@ func (g *Game) beginSearchControlsLocked(searcher, prompt uuid.UUID) {
 	if len(agents) == 0 {
 		return
 	}
-	next := make([]PlayerControl, len(g.PlayerControls), len(g.PlayerControls)+len(agents))
+	next := make([]PlayerControl, len(g.PlayerControls))
 	copy(next, g.PlayerControls)
 	for _, a := range agents {
 		next = append(next, PlayerControl{

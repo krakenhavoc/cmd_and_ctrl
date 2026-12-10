@@ -99,8 +99,17 @@ var perpetualModKinds = map[ModKind]bool{
 	// rest of the game (commander_variants.go, S7-22).
 	ModAddSupertypes: true, // layer 4
 
-	ModPerpetualCostLess: true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
-	ModPerpetualCostMore: true, // read by the cast pricer: "... costs {N} more to cast"
+	ModPerpetualCostLess:       true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
+	ModPerpetualCostMore:       true, // read by the cast pricer: "... costs {N} more to cast"
+	ModPerpetualLoyaltyCostAdd: true, // read by LoyaltyAdjustedCostForEffect: "loyalty abilities of this planeswalker cost an additional [+N]" (perpetual_loyalty_cost.go)
+
+	// S8-01 (perpetual kinds II): "its mana cost perpetually becomes {5}"
+	// and "perpetually incorporates {1}{G}" (perpetual_mana_cost.go), and
+	// "it perpetually loses this ability" for one of the card's own
+	// printed rows (layer 6, own_ability_removal.go).
+	ModSetManaCost:    true,
+	ModIncorporate:    true,
+	ModLoseOwnAbility: true, // layer 6
 }
 
 // PerpetualModKindAllowed reports whether a perpetual change may be the
@@ -116,6 +125,12 @@ func perpetualModProblem(m Mod) string {
 		return "a perpetual grant names no ability bundle"
 	}
 	if problem := setCreatureTypesModProblem(m); problem != "" {
+		return problem
+	}
+	if problem := perpetualManaCostModProblem(m); problem != "" {
+		return problem
+	}
+	if problem := loseOwnAbilityModProblem(m); problem != "" {
 		return problem
 	}
 	return ""
@@ -148,7 +163,7 @@ func (g *Game) PerpetuallyModifyForEffect(cardID uuid.UUID, sourceName string, m
 	}
 	ts := timeNowUnixNano()
 	// A fresh slice: a clone may share the old one.
-	next := make([]PerpetualMod, 0, len(c.Perpetual)+len(mods))
+	next := make([]PerpetualMod, 0, len(c.Perpetual))
 	next = append(next, c.Perpetual...)
 	for _, m := range mods {
 		next = append(next, PerpetualMod{Mod: cloneMod(m), Timestamp: ts, SourceName: sourceName})
@@ -358,7 +373,20 @@ func removeStrings(a, b []string) []string {
 // to go through the fold (applyPerpetualOffBattlefield) and not the type line.
 func perpetualChangesTypes(c *Card) bool {
 	for i := range c.Perpetual {
-		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModRemoveTypes || k == ModAddSubtypes {
+		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModRemoveTypes || k == ModAddSubtypes || k == ModSetCreatureTypes {
+			return true
+		}
+	}
+	return false
+}
+
+// perpetualSetsCreatureTypes reports whether c carries a perpetual "becomes a
+// <creature type>" that replaces its creature types (S8-02: Veko, Death's
+// Doorkeeper), so a creature type read off the battlefield is the fold's
+// answer alone.
+func perpetualSetsCreatureTypes(c *Card) bool {
+	for i := range c.Perpetual {
+		if c.Perpetual[i].Mod.Kind == ModSetCreatureTypes {
 			return true
 		}
 	}

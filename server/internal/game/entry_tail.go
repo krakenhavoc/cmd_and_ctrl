@@ -360,6 +360,7 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		}
 		c.InstanceID = newID
 		c.Tapped = false
+		c.Unearthed = false
 		c.NextUntapSkips = nil
 		c.Counters = nil
 		c.CounterStampedAt = nil
@@ -399,7 +400,9 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		c.LinkedPermanent = ObjectRef{}
 		c.ChosenCard = ObjectRef{}
 		c.Notes = nil
+		c.Hosted = nil
 		c.PlayerNotes = nil
+		c.StoredDice = nil
 		c.Devoured = 0
 		c.DevouredTally = 0
 		c.TributePaid = false
@@ -421,6 +424,7 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		c.AuraFormEndCost = ""
 		c.Saddled = false
 		c.SaddledBy = nil
+		c.PrintingOverride = nil
 		c.Suspected = false
 		c.SuspectedAt = 0
 		c.PairedWith = uuid.Nil

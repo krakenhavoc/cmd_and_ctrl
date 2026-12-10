@@ -179,6 +179,26 @@ type TargetSource struct {
 	// and by stackItemSourceLocked from StackItem.ModeChooser. uuid.Nil
 	// on every other walk.
 	modeChooser uuid.UUID
+
+	// announced says the walk chooses targets AS a spell is cast, an
+	// ability is activated or a triggered ability is put on the stack:
+	// the three moments CR 700.13 calls committing a crime. Set by
+	// SourceCast, SourceActivating and WithTrigger (and AsAnnouncement for
+	// the view's activation rows); cleared by stackItemSourceLocked, so the
+	// CR 608.2b re-check never reads it. A copy's or a retarget's new
+	// targets are not announced (they are no crime). Read only by
+	// crimeBarredLocked (crime_ban.go, S82 S11-06).
+	announced bool
+}
+
+// AsAnnouncement is this source as the announcement walk of a spell or an
+// ability (TargetSource.announced): for a caller that builds a plain
+// SourceObject for what it offers as a cast or an activation's targets
+// (the view's activated-ability rows), so a "can't commit crimes" bar
+// leaves the same targets out there as at the announcement itself.
+func (s TargetSource) AsAnnouncement() TargetSource {
+	s.announced = true
+	return s
 }
 
 // forClause is this source judging the target clause `spec`: it carries
@@ -211,6 +231,7 @@ func (s TargetSource) IsTriggered() bool { return s.triggered }
 // reflexive trigger's) attaches no event.
 func (s TargetSource) WithTrigger(tc TriggerContext) TargetSource {
 	s.triggered = true
+	s.announced = true
 	if !tc.Fired() {
 		return s
 	}
@@ -237,16 +258,17 @@ func (s TargetSource) PowerToughness() (power, toughness int, ok bool) {
 	return 0, 0, false
 }
 
-// name is the source's name: the live object's, or the last-known
-// snapshot's (CR 608.2h). ok is false when the walk has neither.
-func (s TargetSource) name() (string, bool) {
+// sharesNameWith reports whether the source has the same name as c (CR
+// 201.2a, S11-14: a name set on either side counts): the live object's
+// names, or the snapshot's.
+func (s TargetSource) sharesNameWith(c Card) bool {
 	switch {
 	case s.Object != nil:
-		return s.Object.Name, true
+		return NamesShared(*s.Object, c)
 	case s.Snapshot != nil:
-		return s.Snapshot.Name, true
+		return CharacteristicSharesName(*s.Snapshot, c)
 	}
-	return "", false
+	return false
 }
 
 // loyalty is the number of loyalty counters on the source: the live
@@ -387,7 +409,7 @@ func SourceObject(controller uuid.UUID, obj *Card) TargetSource {
 // announces them (#4869). The cast gate, the view's cast stamps and the
 // bot's enumerator all build their source here, so they agree.
 func SourceCast(controller uuid.UUID, obj *Card) TargetSource {
-	return TargetSource{Controller: controller, Object: obj, casting: true, spell: true}
+	return TargetSource{Controller: controller, Object: obj, casting: true, spell: true, announced: true}
 }
 
 // SourceActivating is SourceObject for the announcement of an activated
@@ -395,7 +417,7 @@ func SourceCast(controller uuid.UUID, obj *Card) TargetSource {
 // "as you activate this ability" reads (as_activated_more_creatures.go,
 // more_life.go).
 func SourceActivating(controller uuid.UUID, obj *Card) TargetSource {
-	return TargetSource{Controller: controller, Object: obj, announcing: true}
+	return TargetSource{Controller: controller, Object: obj, announcing: true, announced: true}
 }
 
 // SourceSnapshot is the value-copy case (spell_copy.go, an LKI read).
@@ -484,6 +506,9 @@ func (g *Game) stackItemSourceLocked(item *StackItem) TargetSource {
 		// carries.
 		src = src.WithTrigger(*item.Trigger)
 	}
+	// S11-06: the item is on the stack; its targets were announced
+	// already, and a re-check is not a new choice (CR 700.13).
+	src.announced = false
 	return src
 }
 
@@ -575,8 +600,13 @@ func lastKnownSourceCharacteristics(rec PermanentInfo) *Characteristic {
 	ch.SourceRingBearer = rec.RingBearer
 	ch.SourceIsPermanent = true
 	ch.SourceCastThisTurn = rec.CastThisTurn
+	ch.SourceModified = rec.Modified
 	ch.SourceCounters = copyCounterMap(rec.Counters)
 	ch.SourcePrinted = rec.Printed
+	stampLastKnownOracleFacts(ch, rec.Copiable)
+	if rec.Printed != nil {
+		ch.SourceArtTags, ch.SourceArtTagged = rec.Printed.ArtTags, rec.Printed.ArtTagged
+	}
 	return ch
 }
 
@@ -647,9 +677,19 @@ type TargetSpec struct {
 	Players bool
 
 	// Zones lists the card zones a card target may live in
-	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile). Empty means no
-	// card targets.
+	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile, and since
+	// S9-04 ZoneCommand and ZoneHand). Empty means no card targets.
 	Zones []ZoneKind
+
+	// FollowsCommander marks an Aura's enchant clause as a Commander
+	// enchantment's (S9-04, attach_commander.go): "This aura enchants a
+	// commander creature, and remains attached to the creature as it
+	// moves between any face-up zones." The Aura stays attached to the
+	// commander card across its zone changes (no CR 400.7 epoch pin) while
+	// that card is on the battlefield, in a command zone, a graveyard,
+	// face-up exile or on the stack, and is judged by this clause only on
+	// the battlefield.
+	FollowsCommander bool
 
 	// CardOK is the candidate predicate for card targets. Receives
 	// the live game, the caster, the candidate, and the zone it was
@@ -715,6 +755,14 @@ type TargetSpec struct {
 	// one with effects.ExiledWithThis.
 	ExiledWithSource bool
 
+	// NotPhasedOutWithSource is "that hasn't been phased out with this
+	// <source>" (Ferris Wheel, S9-03, dice_visit_phase.go): the candidate,
+	// as the object it is now, has never been phased out by the source
+	// object's effect (PhasedOutWithForEffect reads the game's log). DATA,
+	// not a closure, for the reason ExiledWithSource is. With no source
+	// object it admits every candidate: nothing was phased out with it.
+	NotPhasedOutWithSource bool
+
 	// OwnedBySourceOwner is "with the same owner as this spell": the
 	// candidate's owner must be the clause's source's owner — mutate's
 	// target (CR 702.140a, ADR 0223), which is not always the caster's
@@ -730,6 +778,14 @@ type TargetSpec struct {
 	// walk, for the reason OwnedBySourceOwner is. With no source object
 	// the owner is unknown and the clause admits every player.
 	NotSourceOwner bool
+
+	// NotSourceController is "target player who doesn't control this
+	// creature" (Hangman, whose ability any player may activate): a player
+	// target must not be the clause's source's CONTROLLER now, whoever
+	// activated it. DATA judged in the shared player walk beside
+	// NotSourceOwner. With no source object the controller is unknown and
+	// the clause admits every player.
+	NotSourceController bool
 
 	// OfSourcesChosenType is "target card of the chosen type": the
 	// candidate must have the creature type chosen for the clause's own
@@ -1034,6 +1090,21 @@ type TargetSpec struct {
 	// a bullet; effects.Register refuses it there. Build it with
 	// effects.ThatPlayerControls.
 	ControlledByModeChooser bool
+
+	// IsModeChooser is "target opponent" on a bullet of a spell whose mode
+	// that opponent chooses: Truth or Dare's "Target opponent chooses one
+	// —" (seam S8-08). The mode is chosen first (CR 601.2b, CR 700.2e) by
+	// the opponent the caster names, and the target is chosen after (CR
+	// 601.2c): the only player this clause admits is that opponent, judged
+	// for the caster like any target (hexproof and shroud keep an opponent
+	// from being named at all, since then no bullet is choosable with them,
+	// CR 700.2a), and re-checked as the spell resolves (CR 608.2b). Read
+	// off the walk's source (TargetSource.modeChooser) as
+	// ControlledByModeChooser is; a walk with no chooser yet admits any
+	// opponent of the controller, the superset. Meaningless outside such
+	// a bullet; effects.Register refuses it there. Build it with
+	// effects.TheOpponentWhoChoseTheMode.
+	IsModeChooser bool
 
 	// afterOpponentMode marks a per-announcement clause copy that belongs
 	// to a bullet an opponent chose (#5771): the caster's payload could
@@ -1975,7 +2046,7 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 			if spec.PlayerOK != nil && !spec.PlayerOK(g, src.Controller, p) {
 				continue
 			}
-			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) {
+			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
 				continue
 			}
 			out.Players = append(out.Players, p.ID)
@@ -2033,6 +2104,15 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 			}
 			out.Cards = append(out.Cards, item.ID)
 		}
+	}
+	// S10-16: a cast whose permission fixes its targets (Ring Out).
+	if targeting {
+		if pinned, ok := g.pinnedCastTargetsLocked(src); ok {
+			out = keepPinnedTargets(out, pinned)
+		}
+		// S11-06, CR 700.13: "Players can't commit crimes" leaves out
+		// every choice that would be one, on an announcement walk.
+		out = g.dropCrimeTargetsLocked(src, out)
 	}
 	return out
 }
@@ -2211,6 +2291,17 @@ func (g *Game) zonesOfKindLocked(kind ZoneKind) []*Zone {
 			}
 		}
 		return out
+	case ZoneCommand:
+		// S9-04: "You can cast it on a Commander in your command zone"
+		// (the Commander enchantments). Every seat's command zone, a
+		// public zone, narrowed by the spec's own predicate.
+		out := make([]*Zone, 0, len(g.Seats))
+		for _, p := range g.Seats {
+			if p != nil && p.Command != nil {
+				out = append(out, p.Command)
+			}
+		}
+		return out
 	case ZoneAnte:
 		// "Target card in the ante" (Darkpact): no game here plays for
 		// ante (owner decision #5724, CR 407.1), so there is no ante zone
@@ -2243,6 +2334,9 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 	if targeting && spec != nil {
 		src = src.forClause(spec)
 	}
+	if targeting && g.crimeBarredLocked(src, ref) {
+		return false
+	}
 	switch ref.Kind {
 	case TargetSelf, TargetNone:
 		return true
@@ -2263,7 +2357,7 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 		if targeting && !g.canPlayerBeTargetedByLocked(p, src) {
 			return false
 		}
-		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) {
+		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.notSourceControllerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
 			return false
 		}
 		return spec.PlayerOK == nil || spec.PlayerOK(g, src.Controller, p)
@@ -2597,10 +2691,10 @@ func (s *TargetSpec) sameNameAsExiledWithAdmits(g *Game, src TargetSource, c Car
 	if !ok || ref.ID == uuid.Nil || g == nil || g.Exile == nil {
 		return false
 	}
-	name := c.Effective().Name
 	for i := range g.Exile.Cards {
 		e := &g.Exile.Cards[i]
-		if e.ExiledWith == ref && strings.EqualFold(e.Name, name) {
+		// S11-14: CR 201.2a, a name set on either side counts.
+		if e.ExiledWith == ref && NamesShared(*e, c) {
 			return true
 		}
 	}
@@ -2839,6 +2933,23 @@ func (s *TargetSpec) modeChooserAdmits(src TargetSource, c Card) bool {
 	return c.Controller != uuid.Nil && c.Controller != src.Controller
 }
 
+// isModeChooserAdmits is IsModeChooser's gate on one player candidate
+// (seam S8-08): true without the flag; with it, the opponent who chose
+// the spell's mode, or -- before one has -- any player other than the
+// walk's controller.
+func (s *TargetSpec) isModeChooserAdmits(src TargetSource, p *Player) bool {
+	if !s.IsModeChooser {
+		return true
+	}
+	if p == nil {
+		return false
+	}
+	if src.modeChooser != uuid.Nil {
+		return p.ID == src.modeChooser
+	}
+	return p.ID != src.Controller
+}
+
 // otherThanChooserAdmits is ControlledByAnotherThanChooser's gate
 // (#5739): true without the flag; with it, a candidate controlled by a
 // player other than the clause's chooser, read off the walk's own event
@@ -2947,7 +3058,7 @@ func triggerActorOf(src TargetSource) uuid.UUID {
 // of them, false when there is one and the walk has no source to be
 // relative to.
 func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
-	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) {
+	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) || !s.notPhasedOutWithSourceAdmits(g, src, c) {
 		return false
 	}
 	if len(s.RelativeToSource) == 0 {
@@ -2957,8 +3068,7 @@ func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
 	loyalty, loyaltyOK := src.loyalty()
 	for _, sc := range s.RelativeToSource {
 		if sc.Stat == SourceSameName {
-			name, nameOK := src.name()
-			if !nameOK || name == "" || c.Name != name {
+			if !src.sharesNameWith(c) {
 				return false
 			}
 			continue
@@ -3051,6 +3161,15 @@ func (s *TargetSpec) notSourceOwnerAdmits(src TargetSource, p *Player) bool {
 		return true
 	}
 	return p.ID != src.Object.Owner
+}
+
+// notSourceControllerAdmits is NotSourceController's gate: true without
+// the flag; with it, every player but the source object's controller.
+func (s *TargetSpec) notSourceControllerAdmits(src TargetSource, p *Player) bool {
+	if !s.NotSourceController || src.Object == nil || src.Object.Controller == uuid.Nil {
+		return true
+	}
+	return p.ID != src.Object.Controller
 }
 
 // validateTargetsLocked is the announce-time gate (CR 601.2c) for a

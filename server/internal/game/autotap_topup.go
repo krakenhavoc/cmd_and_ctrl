@@ -90,16 +90,18 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	// colour before snow mana, so the snow mana is left for the {S}.
 	//
 	// S82 #6479: legendary mana likewise, for an {L}.
+	//
+	// S8-19: and rainbow mana, for a {Z}.
 	type creditKey struct {
-		color               string
-		ng, snow, legendary bool
+		color                        string
+		ng, snow, legendary, rainbow bool
 	}
 	buckets := map[creditKey]int{}
 	total, ngTotal := 0, 0
 	for _, tok := range pool {
 		if ctx.allowsToken(tok) {
 			n := tok.N()
-			k := creditKey{color: tok.Color, ng: tok.noGeneric(), snow: tok.SourceKinds.Has(ManaSourceSnow), legendary: tok.SourceKinds.Has(ManaSourceLegendary)}
+			k := creditKey{color: tok.Color, ng: tok.noGeneric(), snow: tok.SourceKinds.Has(ManaSourceSnow), legendary: tok.SourceKinds.Has(ManaSourceLegendary), rainbow: tok.Rainbow}
 			buckets[k] += n
 			if k.ng {
 				ngTotal += n
@@ -119,12 +121,14 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	creditOrder := func(c string, only sourceSlot) []creditKey {
 		var out []creditKey
 		for _, ng := range []bool{true, false} {
-			for _, kind := range [][2]bool{{false, false}, {false, true}, {true, false}, {true, true}} {
-				k := creditKey{color: c, ng: ng, snow: kind[0], legendary: kind[1]}
-				if (only == sourceSnow && !k.snow) || (only == sourceLegendary && !k.legendary) {
-					continue
+			for _, rainbow := range []bool{false, true} {
+				for _, kind := range [][2]bool{{false, false}, {false, true}, {true, false}, {true, true}} {
+					k := creditKey{color: c, ng: ng, snow: kind[0], legendary: kind[1], rainbow: rainbow}
+					if (only == sourceSnow && !k.snow) || (only == sourceLegendary && !k.legendary) || (only == sourceRainbow && !k.rainbow) {
+						continue
+					}
+					out = append(out, k)
 				}
-				out = append(out, k)
 			}
 		}
 		return out
@@ -162,7 +166,7 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		}
 	}
 	unpaid := make([]bool, len(cost.Required))
-	var flexible, snow, legendary []int
+	var flexible, snow, legendary, rainbow []int
 	for i, req := range cost.Required {
 		if req.Snow {
 			snow = append(snow, i)
@@ -170,6 +174,10 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		}
 		if req.Legendary {
 			legendary = append(legendary, i)
+			continue
+		}
+		if req.Rainbow {
+			rainbow = append(rainbow, i)
 			continue
 		}
 		if req.AnyMana || req.SnowAny || len(req.Options) != 1 {
@@ -200,6 +208,17 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		for _, c := range genericColorOrder {
 			if has(c, sourceLegendary) {
 				takeCredit(c, sourceLegendary)
+				unpaid[i] = false
+				break
+			}
+		}
+	}
+	// S8-19: and a {Z} any rainbow mana left.
+	for _, i := range rainbow {
+		unpaid[i] = true
+		for _, c := range genericColorOrder {
+			if has(c, sourceRainbow) {
+				takeCredit(c, sourceRainbow)
 				unpaid[i] = false
 				break
 			}
@@ -418,6 +437,15 @@ func (g *Game) autoTapTopUpWithLocked(
 	// spell" — the sources that could not pay are out of every plan
 	// below, the pool top-up and the costed pass alike.
 	excluded = g.excludeNonQualifyingSourcesLocked(controller, excluded, ctx.SourceOnly)
+	// S11-08: and the cost's own (a cast permission's "only mana produced
+	// by abilities that caused you to lose life"). Trigger mana is never
+	// such mana (a triggered mana ability is not the ability that cost the
+	// life), so it is not counted.
+	ctx = ctx.narrowedBy(cost)
+	if ctx.costSourceOnly != 0 {
+		excluded = g.excludeNonQualifyingSourcesLocked(controller, excluded, ctx.costSourceOnly)
+		triggerMana = false
+	}
 	// #3853: the whole wish — #1212's source kinds plus what the spell's
 	// riders and colour readings prefer. Ordering only, read by the
 	// planner's comparators and the pool's spend order; see
@@ -586,4 +614,7 @@ const (
 	anySource sourceSlot = iota
 	sourceSnow
 	sourceLegendary
+	// sourceRainbow is a {Z}'s: mana from a source that could add two or
+	// more colours (S8-19).
+	sourceRainbow
 )

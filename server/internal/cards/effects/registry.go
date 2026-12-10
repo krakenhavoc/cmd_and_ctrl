@@ -34,6 +34,12 @@ func Register(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: duplicate OracleID %s (existing %q, new %q)",
 			spec.OracleID, existing.Name, spec.Name))
 	}
+	// S10-01: a card's own conditional characteristics in every zone; the
+	// battlefield half is its statics on itself (all_zones_self.go).
+	if spec.AllZonesSelf != nil {
+		spec.Static = append(spec.Static, AllZonesSelfStatics(spec.AllZonesSelf)...)
+		game.IndexAllZonesSelf(spec.OracleID, spec.AllZonesSelf)
+	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)
 	// ADR 0208 §5: a sticker sheet's ability stickers.
@@ -247,6 +253,14 @@ func Register(spec Spec) {
 		CheckAltCostXBound(spec, ac)
 		checkAltCostExileX(spec, ac)
 		checkAltCostTapOthers(spec.Name, ac)
+		// S9-12: an offer's exile-a-permanent half rides the mandatory
+		// cost's one list, so the two may not both exile permanents.
+		if !ac.ExilePermanents.Empty() && spec.AdditionalCost != nil && !spec.AdditionalCost.ExilePermanents.Empty() {
+			panic(fmt.Sprintf("effects.Register: %q offer %q exiles a permanent beside a mandatory exile-a-permanent cost — one exile_permanent_ids list cannot pay both", spec.Name, ac.Key))
+		}
+		if ec := ac.ExilePermanents; !ec.Empty() && (ec.Count < 1 || ec.Label == "") {
+			panic(fmt.Sprintf("effects.Register: %q offer %q exiles permanents with no count or label — build it with EscapeExilingAPermanent", spec.Name, ac.Key))
+		}
 		checkAltCostExileAnyNumber(spec.Name, ac)
 		checkAltCostRemoveCounters(spec.Name, ac)
 		checkEmerge(spec.Name, ac)
@@ -668,7 +682,10 @@ func Register(spec Spec) {
 	if spec.Completeness == CompletenessCaveats && len(spec.Caveats) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CompletenessCaveats with no Caveats — say what the caveat is", spec.Name))
 	}
-	if spec.Completeness != CompletenessCaveats && len(spec.Caveats) > 0 {
+	if spec.CaveatIsReading && (spec.Completeness != CompletenessFull || len(spec.Caveats) != 1) {
+		panic(fmt.Sprintf("effects.Register: %q sets CaveatIsReading: it needs CompletenessFull and exactly one Caveats sentence naming the reading", spec.Name))
+	}
+	if spec.Completeness != CompletenessCaveats && len(spec.Caveats) > 0 && !spec.CaveatIsReading {
 		panic(fmt.Sprintf("effects.Register: %q lists Caveats but declares %s — use CompletenessCaveats", spec.Name, spec.Completeness))
 	}
 	for _, cv := range spec.Caveats {
@@ -881,6 +898,11 @@ func Register(spec Spec) {
 		}
 		// #4684: "Blight N" puts at least one counter; a negative N is a
 		// card-file mistake (zero is "no component").
+		// S9-12: "Blight X" is the X form of Blight, never beside it, and
+		// shares one announced X with no other X component.
+		if ab.Cost.BlightX && (ab.Cost.Blight != 0 || ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX) {
+			panic(fmt.Sprintf("effects.Register: %q activated ability %d declares Blight X beside Blight N or another X cost — one announced X cannot pay both", spec.Name, i))
+		}
 		if ab.Cost.Blight < 0 {
 			panic(fmt.Sprintf("effects.Register: %q ability %d blights %d — blight N is at least 1 (CR 701.68a)",
 				spec.Name, i, ab.Cost.Blight))
@@ -1150,6 +1172,9 @@ func Register(spec Spec) {
 	// zone layer step finds a Mycosynth Lattice by one map read per
 	// permanent.
 	game.IndexZoneLayers(spec.OracleID, spec.Static)
+	// S82 seam S11-11 (#6479): and the statics that work in every zone
+	// while the card is its owner's commander (game/commander_statics.go).
+	game.IndexCommanderStatics(spec.OracleID, spec.Static)
 	// #5427: and the card's own "as long as this card isn't on the
 	// battlefield, it's a ..." (game/off_battlefield_self.go).
 	checkOffBattlefieldSelf(spec.Name, spec.OffBattlefield)
@@ -1163,6 +1188,12 @@ func Register(spec Spec) {
 	if spec.Emblem != nil {
 		FileDef(game.EmblemKey(spec.OracleID), buildEmblemDef(*spec.Emblem))
 	}
+	if len(spec.MoreEmblems) > 0 && spec.Emblem == nil {
+		panic("effects: " + spec.Name + " declares MoreEmblems without an Emblem")
+	}
+	for i, e := range spec.MoreEmblems {
+		FileDef(game.EmblemVariantKey(spec.OracleID, i+2), buildEmblemDef(e))
+	}
 	// #665 / CR 707.9a: a card whose copy effect GRANTS an ability
 	// files that ability's own def, under "grant:<key>". Same map,
 	// same reason as the emblem: the copy carries the key in its
@@ -1171,6 +1202,13 @@ func Register(spec Spec) {
 	// a granted ability is not one.
 	for _, gr := range spec.Grants {
 		FileDef(game.GrantKey(gr.Key), BuildGrantDef(gr))
+		// S8-02: a graveyard or exile bundle's triggers watch from that
+		// zone, on a card that has the bundle perpetually or by a resolved
+		// effect (game.zoneGrantedTriggersOf), so the declared-zone harvest
+		// walks it for their events.
+		if gr.Zone != "" && gr.Zone != game.ZoneBattlefield {
+			game.IndexTriggerZones(game.GrantKey(gr.Key), gr.Triggered)
+		}
 	}
 }
 
@@ -1213,6 +1251,13 @@ func checkManaAbilityZones(card string, i int, ma ManaAbility) {
 	if ma.Cost.ExileSelf && !offBattlefield && !slices.Contains(ma.Zones, game.ZoneBattlefield) {
 		panic(fmt.Sprintf("effects.Register: %q mana ability %d declares an exile-this cost but names no zone it functions from — set Zones (the hand for ExileFromHandForMana, the battlefield for \"{T}, Exile this artifact\")",
 			card, i))
+	}
+	// S10-06: a face-up plane's mana ability (The Food Court's
+	// "Sacrifice three Foods") functions from the command zone and pays
+	// with OTHER permanents; it is no free source, and a plane cannot
+	// exile itself as a cost.
+	if offBattlefield && !ma.Cost.ExileSelf && slices.Equal(ma.Zones, []game.ZoneKind{game.ZoneCommand}) && ma.Cost.SacrificeOther != nil {
+		return
 	}
 	if offBattlefield && !ma.Cost.ExileSelf {
 		panic(fmt.Sprintf("effects.Register: %q mana ability %d functions off the battlefield but exiles nothing — a mana ability with no cost is a free repeatable source; build it with ExileFromHandForMana",
@@ -1269,20 +1314,30 @@ func checkStaticZones(card, what string, statics []game.StaticAbility) {
 		// Gang (#5948), a layer-7c power and toughness modifier.
 		if len(s.AffectsZones) > 0 {
 			switch {
-			case s.Layer != game.Layer4Type && s.Layer != game.Layer5Color && !(s.Layer == game.Layer7PT && s.SubLayer == game.SubLayer7C_Modify):
-				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield in layer %d — the zone layer step applies layers 4, 5 and 7c only", card, what, i, s.Layer))
+			case s.Layer != game.Layer4Type && s.Layer != game.Layer5Color && !(s.Layer == game.Layer7PT && s.SubLayer == game.SubLayer7C_Modify) &&
+				!(s.Layer == game.Layer6Ability && s.RemovesAbilities):
+				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield in layer %d — the zone layer step applies layers 4, 5, a layer-6 removal and 7c only", card, what, i, s.Layer))
 			case s.AppliesTo == nil || s.Apply == nil:
 				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield but has no AppliesTo or Apply", card, what, i))
 			case len(s.Zones) > 0 || s.AffectsSpells || s.GrantZone != "":
 				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield beside a declared source zone, a spell clause or a zone grant — declare those as a static of their own", card, what, i))
-			case s.RemovesAbilities || len(s.GrantAbilities) > 0 || s.Borrows != nil || s.ContinuesAfterRemoval:
-				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield with a removal, a grant or a borrow — the zone layer step changes types and colours only", card, what, i))
+			case (s.RemovesAbilities && (s.Layer != game.Layer6Ability || s.KeepsManaAbilities)) || len(s.GrantAbilities) > 0 || s.Borrows != nil || s.ContinuesAfterRemoval:
+				// S82 seam S9-16 (#6479): a whole CR 613.1f removal is the
+				// one layer-6 effect the step applies (Yixlid Jailer).
+				panic(fmt.Sprintf("effects.Register: %q %s %d affects objects off the battlefield with a partial removal, a grant or a borrow — the zone layer step changes types, colours and removes all abilities only", card, what, i))
 			}
 			for _, zone := range s.AffectsZones {
 				if why := game.AffectsZoneUnsupported(zone); why != "" {
 					panic(fmt.Sprintf("effects.Register: %q %s %d affects objects in %s — %s", card, what, i, zone, why))
 				}
 			}
+		}
+		// S82 seam S11-11: a commander's every-zone static is a
+		// battlefield static (or a zone layer one) that the commander walk
+		// also binds off the battlefield; a declared source zone would be
+		// gathered twice.
+		if s.WhileCommander && len(s.Zones) > 0 {
+			panic(fmt.Sprintf("effects.Register: %q %s %d works while it's your commander beside a declared source zone — WhileCommander already covers every zone", card, what, i))
 		}
 		for _, zone := range s.Zones {
 			if why := game.StaticZoneUnsupported(zone); why != "" {
@@ -2226,13 +2281,20 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				panic(fmt.Sprintf("effects.Register: %q target clause %d must relate at most one pick", name, i))
 			}
 			switch r.Kind {
-			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType, game.TargetControlledByDefendingPlayerOfTarget:
+			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType, game.TargetControlledByDefendingPlayerOfTarget, game.TargetControlledByPlayerTargetDamagedThisCombat:
 			case game.TargetInTargetPlayersGraveyard:
 				checkPlayersGraveyardRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByOpponentOfPlayer:
 				checkOpponentsControlRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByTargetPlayer:
 				checkTargetPlayerControlsRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
+			case game.TargetRolledTypeRandomOpponent:
+				// S10-09: the rolls are made in a trigger's walk between two
+				// random draws, so both clauses are random (and a random
+				// clause beside another is a trigger's, checkActivatedAtRandom).
+				if !spec.Clause(i).AtRandom || !spec.Clause(r.Slot).AtRandom {
+					panic(fmt.Sprintf("effects.Register: %q target clause %d rolls a type and an opponent for a target that is not drawn at random", name, i))
+				}
 			default:
 				panic(fmt.Sprintf("effects.Register: %q target clause %d has an unknown target relation", name, i))
 			}
@@ -2359,8 +2421,13 @@ func checkOpponentChoice(name string, i int, c *game.TargetClause) {
 		switch {
 		case c.ChosenByOpponent:
 			panic(fmt.Sprintf("effects.Register: %q target clause %d is chosen both by an opponent and by the triggering player", name, i))
-		case c.AtRandom, c.Divide != nil, c.Relation != nil, c.Different != nil, c.Same != nil, c.Total != nil, len(c.EachOf) > 0:
-			panic(fmt.Sprintf("effects.Register: %q target clause %d is the triggering player's choice and is random, divided or related — no printed card is", name, i))
+		case c.AtRandom, c.Relation != nil, c.Different != nil, c.Same != nil, c.Total != nil, len(c.EachOf) > 0:
+			// Seam S8-08: a divided clause may be the triggering player's
+			// (Grand Ossuary's "its controller distributes … among any
+			// number of target creatures they control"): the walk asks the
+			// chooser for the targets and the division together, the
+			// amount fixed as the walk opens (CR 603.3d, 601.2d).
+			panic(fmt.Sprintf("effects.Register: %q target clause %d is the triggering player's choice and is random or related — no printed card is", name, i))
 		}
 	}
 	if !c.ChosenByOpponent {
@@ -2534,6 +2601,12 @@ func checkTargetAtRandom(name, owner string, spec *game.TargetSpec, allowed bool
 		if !allowed {
 			panic(fmt.Sprintf("effects.Register: %q declares a target chosen at random on %s target clause %d — only a triggered or an activated ability's target is drawn by the engine (#1815, #4051)", name, owner, i))
 		}
+		// S10-09: an X-counted random clause draws X targets, X announced
+		// with the activation (Goblin Polka Band's "any number of random
+		// target creatures" priced per target).
+		if c.CountFromX && c.Divide == nil && c.Relation == nil && owner == "an activated ability's" {
+			continue
+		}
 		if c.Min != 1 || c.Max != 1 || c.Divide != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares a target chosen at random on %s target clause %d that is not exactly one undivided target", name, owner, i))
 		}
@@ -2619,6 +2692,9 @@ func checkPawprints(name, owner string, ms *game.ModeSpec, spell bool) {
 		any = any || o.Pawprints != 0
 	}
 	if !any {
+		if ms.ExactTotal {
+			panic(fmt.Sprintf("effects.Register: %q declares an exact mode total with no weights on %s — build it with ChooseTotalExactly", name, owner))
+		}
 		return
 	}
 	if !spell {
@@ -2705,7 +2781,7 @@ func checkModeCost(name, owner string, i int, cost string, allowed bool) {
 // Refueler's trigger, Boom Scholar's cost modifier, Elvish Refueler's
 // static) say so somewhere other than an ability Label.
 func checkExhaustAbilities(spec Spec) {
-	seen := make(map[string]bool, len(spec.Activated)+len(spec.ManaAbilities))
+	seen := make(map[string]bool, len(spec.Activated))
 	for i, a := range spec.Activated {
 		checkOneExhaustAbility(spec.Name, "activated ability", i, a.Label, a.Exhaust, seen)
 	}
@@ -2745,7 +2821,7 @@ func checkExhaustAbilities(spec Spec) {
 func CheckNinjutsu(spec Spec) {
 	check := func(where string, abilities []ActivatedAbility) {
 		for i, a := range abilities {
-			printed := strings.HasPrefix(a.Label, ninjutsuLabelPrefix) || strings.HasPrefix(a.Label, commanderNinjutsuLabelPrefix)
+			printed := printsNinjutsu(a.Label)
 			if printed && !a.Ninjutsu {
 				panic(fmt.Sprintf("effects.Register: %q %s ability %d prints ninjutsu and does not set Ninjutsu: true — build it with effects.Ninjutsu or effects.CommanderNinjutsu", spec.Name, where, i))
 			}

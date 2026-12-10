@@ -34,6 +34,15 @@ type TriggerDoubler struct {
 	// the permanent this ability is printed on, never against Source
 	// (the permanent whose trigger is being doubled).
 	ActiveWhen Designation
+
+	// PerTappedSubtype, when set, makes this doubler ask instead of
+	// counting: "tap any number of <subtype> you control. That ability
+	// triggers an additional time for each <subtype> tapped this way"
+	// (The Fish Brewer, S11-05, trigger_tap_ask.go). Applies still says
+	// which abilities it modifies; the doubler's controller is asked as
+	// the ability triggers, and each permanent tapped adds one instance.
+	// triggerDoublersLocked never counts such a doubler.
+	PerTappedSubtype string
 }
 
 type TriggerDoublingQuery struct {
@@ -238,23 +247,25 @@ func (g *Game) simultaneousExitCardLocked(id uuid.UUID) (Card, bool) {
 }
 
 func (g *Game) triggerDoublersLocked(p *harvestPass, source Card, lki Characteristic, ability TriggeredAbility, origin triggerOrigin) []doublerRef {
+	// Fractured Realities (S8-07): a planar card whose own triggers
+	// trigger an additional time.
+	out := planarSelfDoubler(source)
 	if CatalogTriggerDoublers == nil {
-		return nil
+		return out
 	}
 	if !p.scanned {
 		g.scanTriggerModifiersLocked(p)
 	}
 	if len(p.modifiers) == 0 {
-		return nil
+		return out
 	}
 	decl := ability
-	var out []doublerRef
 	for _, candidate := range p.modifiers {
 		if candidate.lki.AbilitiesRemoved || len(candidate.doublers) == 0 {
 			continue
 		}
 		for _, doubler := range candidate.doublers {
-			if doubler.Applies == nil {
+			if doubler.Applies == nil || doubler.PerTappedSubtype != "" {
 				continue
 			}
 			if doubler.ActiveWhen.IsGate() && !doubler.ActiveWhen.Active(candidate.card) {

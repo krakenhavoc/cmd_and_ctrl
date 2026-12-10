@@ -120,6 +120,12 @@ func offBattlefieldSelfOf(c *Card) *OffBattlefieldSelf {
 	if c.effective != nil || c.EnteredBattlefieldAt != 0 {
 		return nil
 	}
+	// S82 seam S9-16 (#6479): the sentence is the card's own static
+	// ability, so a removal over the card's zone (Yixlid Jailer's
+	// graveyards, stamped by the zone layer step) takes it (CR 613.1f).
+	if z := c.zoneLayered; z != nil && z.AbilitiesRemoved {
+		return nil
+	}
 	key := catalogKeyOf(c)
 	if key == "" {
 		return nil
@@ -190,7 +196,7 @@ func withAddedTypeWords(have, add []string) []string {
 			continue
 		}
 		if !grown {
-			out = append(make([]string, 0, len(have)+len(add)), have...)
+			out = append(make([]string, 0, len(have)), have...)
 			grown = true
 		}
 		out = append(out, w)

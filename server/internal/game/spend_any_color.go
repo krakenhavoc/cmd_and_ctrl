@@ -263,10 +263,18 @@ func (g *Game) spendGrantLocked(payer uuid.UUID, ctx ManaSpendContext) spendGran
 			continue
 		}
 		for i := range p.Emblems.Cards {
-			// A vanguard's do too (CR 902.7, ADR 0232).
-			if IsConspiracy(p.Emblems.Cards[i]) || IsVanguard(p.Emblems.Cards[i]) {
+			// A vanguard's do too (CR 902.7, ADR 0232), and a rank's (S7-21).
+			if c := p.Emblems.Cards[i]; IsConspiracy(c) || IsVanguard(c) || IsRank(c) {
 				apply(&p.Emblems.Cards[i])
 			}
+		}
+	}
+	// A face-up plane's statics work from the command zone (CR 901.7; S82
+	// gap8 g003: Mycosynthwave's "players may spend mana as though it were
+	// mana of any color").
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			apply(&g.PlanarFaceUp.Cards[i])
 		}
 	}
 	return out

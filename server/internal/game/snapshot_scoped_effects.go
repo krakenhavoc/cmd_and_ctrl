@@ -121,7 +121,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 		// the card.
 		// #2854: on an option_pick it is a keyed option pick's
 		// continuation, from the other registry.
-		if c.ReplacementResume != nil && (c.PickThen == "" || !keyedReplacementPromptKind(c.Kind)) {
+		if c.ReplacementResume != nil && (c.PickThen == "" || !keyedReplacementFrameKind(c.Kind)) {
 			// #4253: a frame on a prompt kind that cannot carry one, or
 			// with no tail key, is a newer binary's shape.
 			unknown = append(unknown, fmt.Sprintf("replacement resume frame on a %s prompt with tail %q", c.Kind, c.PickThen))
@@ -147,6 +147,14 @@ func (s *GameSnapshot) checkEffectKeys() error {
 		}
 		// #4361 S15: a copy walk likewise, and the keys its item names.
 		unknown = append(unknown, unknownCopyWalkKeys(&c)...)
+		if c.TriggerExtra != nil {
+			// S11-05: a pick holding a trigger for its extra instances
+			// names its ability as a trigger frame does.
+			if c.Kind != PendingChoiceChooseCards {
+				unknown = append(unknown, string(c.Kind)+" carries a trigger-extra frame")
+			}
+			unknown = append(unknown, unknownFrameNameKeys(c.TriggerExtra, "trigger extra frame")...)
+		}
 		switch {
 		case c.Parked != nil && c.Kind != PendingChoiceOptionPick:
 			// #4361 S13: the marker is the parked frame's, checked above;
@@ -171,7 +179,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 			// which is written beside it.
 			unknown = append(unknown, unknownHeldCombatDamageKeys(&c, s.HeldCombatDamage)...)
 		case c.PickThen == "":
-		case keyedReplacementPromptKind(c.Kind):
+		case keyedReplacementPromptKind(c.Kind) || (c.ReplacementResume != nil && keyedReplacementFrameKind(c.Kind)):
 			// #4253: a keyed CR 616 frame's tail, and the bodies and stack
 			// item its event names.
 			unknown = append(unknown, unknownReplacementResumeKeys(&c)...)
@@ -181,7 +189,7 @@ func (s *GameSnapshot) checkEffectKeys() error {
 			}
 			if c.DiceRoll != nil {
 				// #4307: a paused dice roll's keyed "then".
-				unknown = append(unknown, unknownKeyedTail(c.DiceRoll.Then)...)
+				unknown = append(unknown, unknownDiceRollPauseKeys(c.DiceRoll)...)
 			}
 			// #4253 slice 10b: and the tail it hands on.
 			unknown = append(unknown, unknownKeyedTail(c.PickTail)...)

@@ -20,6 +20,7 @@
   import { avatarURL } from "../../api";
   import { scryfallImageURL } from "../../cardImage";
   import { targeting, isLegalPlayerTarget, isPicked } from "../../targeting";
+  import { joinNames, stackTargets } from "../../stackTargetMarks";
   import { settings } from "../../settings";
   import {
     LIFE_POPUP_MAX_LINES,
@@ -38,6 +39,7 @@
   import { draftNotesText } from "../../draftNotes";
   import { coolnessTitle, FULLY_COOL } from "../../coolness";
   import { turnSkipChip } from "../../turn";
+  import { formatTimerLeft, timerLeftNow, timerTitle } from "../../wallTimers";
   import { avatarExpand } from "../../boardExpand";
   import EmblemLevelChip from "./EmblemLevelChip.svelte";
   import { emblemAbilityBlocked, emblemAbilityCost, emblemAsCard } from "../../emblemAbilities";
@@ -122,6 +124,13 @@
     if (!isLegalPlayerTarget(t, seat.id)) return false;
     return !seat.eliminated;
   });
+  // #6530: while the viewer chooses a target, the stack items (and the
+  // triggers waiting to go on it) that already target this player.
+  const stackTargetedBy = $derived.by(() => {
+    if ($targeting === null) return null;
+    const names = $stackTargets.get(seat.id);
+    return names && names.length > 0 ? joinNames(names) : null;
+  });
   // S20 sub-PR 5: already in a multi-target pick list.
   const pickedByCast = $derived.by(() => {
     const t = $targeting;
@@ -166,7 +175,11 @@
     if (commanderArt && failedAvatarURL !== commanderArt) return commanderArt;
     return null;
   });
-  const displayLabel = $derived(seat.display_name ?? seat.name);
+  // S10-20: a name an effect changed this turn (game_name) is the one the
+  // game reads, so it is the one shown; the seat's own name stays in the
+  // tooltip.
+  const ownLabel = $derived(seat.display_name ?? seat.name);
+  const displayLabel = $derived(seat.game_name || ownLabel);
 
   // #1201: hexproof / protection-on-a-player badges (CR 702.11d, CR
   // 702.16i), and since #1200 the life-total lock (CR 119.7, CR
@@ -315,6 +328,21 @@
   const standIn = $derived(!isBot && Boolean(seat.stand_in));
   // ADR 0188 Decision 9 (#3559): the "Skips next turn" chip.
   const skipChip = $derived(turnSkipChip(seat.turn_skips));
+  // S8-20: a card's real-time timer counts down between frames from what
+  // the frame said was left, ticking once a second while one runs.
+  let timersAt = $state(Date.now());
+  let timersNow = $state(Date.now());
+  $effect(() => {
+    void seat.timers;
+    const at = Date.now();
+    timersAt = at;
+    timersNow = at;
+  });
+  $effect(() => {
+    if (!seat.timers?.some((t) => t.running)) return;
+    const tick = setInterval(() => (timersNow = Date.now()), 1000);
+    return () => clearInterval(tick);
+  });
   // ADR 0208: the seat's tickets and its three sticker sheets.
   const tickets = $derived(seat.counters?.ticket ?? 0);
   const stickerSheets = $derived(seat.sticker_sheets ?? []);
@@ -340,7 +368,7 @@
   <!-- ADR 0204: the name and its tags. `display: contents` in a rail,
        so each is its own line as before; one wrapping line when seated. -->
   <div class="name-line">
-    <span class="name" data-dice-avoid title={displayLabel}>{displayLabel}</span>
+    <span class="name" data-dice-avoid title={ownLabel}>{displayLabel}</span>
     <!-- ADR 0075 §2.1: the table's host, visible to everyone. It is a
        seat ROLE — who may change the house rules and spawn — and is
        unrelated to the monarch, whose crown sits in the marker column
@@ -388,6 +416,14 @@
     {#if presence}
       <span class="tag presence {presence.kind}" data-dice-avoid title={presence.title}
         >{presence.text}</span
+      >
+    {/if}
+    {#if stackTargetedBy}
+      <span
+        class="tag stack-targeted"
+        data-dice-avoid
+        title={`Already targeted by ${stackTargetedBy}`}
+        aria-label={L.stackTargetedBy(stackTargetedBy)}>{L.stackTargetedChip}</span
       >
     {/if}
   </div>
@@ -555,6 +591,18 @@
           >{skipChip}</span
         >
       {/if}
+      {#each seat.timers ?? [] as timer (timer.id)}
+        {@const left = timerLeftNow(timer, timersAt, timersNow)}
+        <span
+          class="marker wall-timer"
+          class:ended={left <= 0}
+          class:paused={!timer.running && left > 0}
+          data-wall-timer={timer.id}
+          title={timerTitle(timer, left)}
+          aria-label={timerTitle(timer, left)}
+          ><Icon name="clock" size={11} />{formatTimerLeft(left)}</span
+        >
+      {/each}
       {#if seat.citys_blessing}
         <span
           class="marker citys-blessing active"
@@ -676,6 +724,15 @@
             <Icon name="drop" size={11} />{seat.poison}
           </span>
         {/if}
+        {#if (seat.psychic_damage ?? 0) > 0}
+          <span
+            class="marker psychic"
+            title={`${seat.psychic_damage} ${L.psychicDamage}`}
+            aria-label={L.psychicDamage}
+          >
+            <Icon name="spark" size={11} />{seat.psychic_damage}
+          </span>
+        {/if}
         {#if (seat.energy ?? 0) > 0}
           <span class="marker energy" title={`${seat.energy} energy`} aria-label="energy">
             <Icon name="bolt" size={11} />{seat.energy}
@@ -712,6 +769,14 @@
           aria-label="speed"
         >
           <Icon name="gauge" size={11} />{seat.speed}
+        </span>
+      {/if}
+      <!-- S82 seam S9-06: the head chef is public and moved only by the
+           engine, so every seat shows it read-only, beside the crown's
+           column. -->
+      {#if seat.head_chef}
+        <span class="marker head-chef active" title={L.headChef} aria-label={L.headChef}>
+          <Icon name="chef" size={12} />
         </span>
       {/if}
       <!-- S82 #5458: coolness (Rainbow Dash) is public, a percentage
@@ -1256,9 +1321,26 @@
     background: color-mix(in srgb, var(--magenta) 18%, transparent);
     box-shadow: 0 0 10px color-mix(in srgb, var(--magenta) 35%, transparent);
   }
+  /* S9-06: the head chef, the crown's Food-making twin; the warm
+     ink of the crown at half the glow, so the two read as siblings. */
+  .marker.active.head-chef {
+    color: var(--priority);
+    border-color: color-mix(in srgb, var(--priority) 50%, transparent);
+  }
   .marker.turn-skips {
     color: var(--accent);
     white-space: nowrap;
+  }
+  .marker.wall-timer {
+    color: var(--accent);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .marker.wall-timer.paused {
+    opacity: 0.7;
+  }
+  .marker.wall-timer.ended {
+    color: var(--danger);
   }
   .marker.active.citys-blessing {
     color: var(--accent);
@@ -1277,6 +1359,9 @@
   }
   .marker.energy {
     color: var(--accent);
+  }
+  .marker.psychic {
+    color: var(--magenta);
   }
   .marker.speed {
     color: var(--magenta);
@@ -1444,6 +1529,15 @@
   .tag.presence.offline {
     color: color-mix(in srgb, var(--danger, #e66) 70%, var(--fg));
     border-color: color-mix(in srgb, var(--danger, #e66) 40%, transparent);
+  }
+  /* #6530: the stack already targets this player; shown only while the
+     viewer chooses a target, in the target colour. */
+  .tag.stack-targeted {
+    margin-top: 0;
+    margin-bottom: 2px;
+    color: var(--target);
+    border-color: color-mix(in srgb, var(--target) 60%, transparent);
+    background: color-mix(in srgb, var(--target) 12%, transparent);
   }
   .tag.considering {
     margin-top: 0;

@@ -34,8 +34,11 @@ func (g *Game) AddNoteForEffect(id uuid.UUID, note string) bool {
 	}
 	// Always replaced, never appended in place: a clone shares the
 	// backing array.
-	notes := make([]string, 0, len(c.Notes)+1)
+	notes := make([]string, 0, len(c.Notes))
 	c.Notes = append(append(notes, c.Notes...), note)
+	// A static may read the notes (The Sad Creaturez's "creatures that
+	// haven't shared their feelings", S9-21): the next read recomputes.
+	g.layerVersion.Add(1)
 	return true
 }
 

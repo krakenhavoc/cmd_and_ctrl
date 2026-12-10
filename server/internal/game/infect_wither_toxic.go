@@ -226,6 +226,11 @@ func KeywordIsCumulative(kw string) bool {
 	if kw == KeywordFlanking {
 		return true
 	}
+	// Ingest (S10-14, #6479): CR 702.115b, each instance triggers
+	// separately.
+	if kw == KeywordIngest {
+		return true
+	}
 	// Double team (S7-15, #6479): no rule of its own, so CR 113.2c —
 	// each instance functions independently (double_team.go).
 	if kw == KeywordDoubleTeam {
@@ -262,6 +267,12 @@ type DamageResultSource struct {
 	// over every instance. Read by the player branch only, and only
 	// for combat damage.
 	ToxicTotal int
+
+	// Proliferatelink is "Damage dealt by this creature also causes you to
+	// proliferate that many times" (Phyrexian Seedling, S82 GAP6): not a
+	// counter result, so Any ignores it; read by proliferateLinkLocked
+	// after the damage lands. Additive.
+	Proliferatelink bool `json:",omitempty"`
 }
 
 // SourceDamageResultTraits reads the three keywords off a damage
@@ -287,6 +298,8 @@ func SourceDamageResultTraits(c *Card) DamageResultSource {
 		Infect:     HasKeyword(c, KeywordInfect),
 		Wither:     HasKeyword(c, KeywordWither),
 		ToxicTotal: ToxicTotal(c),
+		// S82 GAP6.
+		Proliferatelink: HasKeyword(c, KeywordProliferatelink),
 	}
 }
 
@@ -304,6 +317,8 @@ func DamageResultTraitsOfAbilities(abilities []string) DamageResultSource {
 			s.Infect = true
 		case KeywordWither:
 			s.Wither = true
+		case KeywordProliferatelink:
+			s.Proliferatelink = true
 		default:
 			if n, ok := ToxicValue(a); ok {
 				s.ToxicTotal += n

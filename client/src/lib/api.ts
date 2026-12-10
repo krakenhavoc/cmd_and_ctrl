@@ -1744,6 +1744,8 @@ export async function fetchAutoTapPreview(
     if (cast.exilePermanentIDs && cast.exilePermanentIDs.length > 0) {
       params.set("exile_permanent_ids", cast.exilePermanentIDs.join(","));
     }
+    // S9-12: the colour a chosen-colour reduction takes off (Lona).
+    if (cast.reductionColor) params.set("reduction_color", cast.reductionColor);
     // #5247: a land returned to pay a spell's cost may still tap for mana.
     if (cast.returnIDs && cast.returnIDs.length > 0) {
       params.set("return_ids", cast.returnIDs.join(","));
@@ -1963,6 +1965,28 @@ export async function searchCreatureNames(
     );
     const body = (await res.json()) as { names?: string[] };
     return body.names ?? [];
+  } catch {
+    return [];
+  }
+}
+
+// searchWordOptions is the search behind a "choose an artist" prompt (S82
+// seam S8-35, #6479): the artists the card database credits whose name
+// contains `q`. The server answers only the seat that owes the open prompt
+// `choiceID`. Empty on any failure, like searchCreatureNames.
+export async function searchWordOptions(
+  gameID: string,
+  choiceID: string,
+  q: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  try {
+    const res = await authFetch(
+      `/games/${encodeURIComponent(gameID)}/word-options?choice=${encodeURIComponent(choiceID)}&q=${encodeURIComponent(q)}`,
+      { method: "GET", signal },
+    );
+    const body = (await res.json()) as { options?: string[] };
+    return body.options ?? [];
   } catch {
     return [];
   }

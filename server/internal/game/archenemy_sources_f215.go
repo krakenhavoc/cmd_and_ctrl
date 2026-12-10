@@ -58,7 +58,7 @@ func (g *Game) YourCommandersForEffect(player uuid.UUID) []Card {
 	var out []Card
 	g.eachIndexedZoneLocked(func(_ cardSlot, _ int, z *Zone) bool {
 		for _, c := range z.Cards {
-			if c.IsCommander && c.Owner == player && !c.IsToken() {
+			if c.IsCommander && c.CommanderPlayer() == player && !c.IsToken() {
 				out = append(out, cloneCard(c))
 			}
 		}

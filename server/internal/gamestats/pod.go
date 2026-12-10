@@ -60,7 +60,7 @@ func (s *SQLStore) PodSeats(ctx context.Context, userIDs []string, since int64) 
 		return nil, fmt.Errorf("gamestats: pod seats: %d users", len(userIDs))
 	}
 	marks := strings.TrimSuffix(strings.Repeat("?,", len(userIDs)), ",")
-	args := make([]any, 0, len(userIDs)+1)
+	args := make([]any, 0, len(userIDs))
 	for _, u := range userIDs {
 		args = append(args, u)
 	}

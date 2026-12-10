@@ -108,6 +108,13 @@ export interface LegalActions {
    */
   canExertOnAttack(cardID: string): boolean;
   /**
+   * S82 S11-07: the creature is a staged attacker the server offers to
+   * take back (an `undeclare_attack` move): the declaration is an odd
+   * number of creatures under "You can't attack with an odd number of
+   * creatures".
+   */
+  canUndeclareAttack(cardID: string): boolean;
+  /**
    * #5658: the creatures this creature may enlist as it attacks right
    * now (CR 702.154a) — the server offers its attacks with
    * `enlist: <id>` for each. Read off the digest, never oracle text.
@@ -299,6 +306,7 @@ function lookup(
     canAttack: (id) => get(id)?.kinds.includes("attack") ?? false,
     attackTargets: (id) => get(id)?.attack_targets ?? NONE,
     canExertOnAttack: (id) => get(id)?.exert_on_attack === true,
+    canUndeclareAttack: (id) => get(id)?.kinds.includes("undeclare_attack") ?? false,
     enlistOnAttack: (id) => get(id)?.enlist_on_attack ?? NONE,
     blockableAttackers: (id) => get(id)?.blocks ?? NONE,
     readyCount(zone, seatID) {
@@ -450,6 +458,7 @@ export function acrossActions(
     canAttack: () => false,
     attackTargets: () => NONE,
     canExertOnAttack: () => false,
+    canUndeclareAttack: () => false,
     enlistOnAttack: () => NONE,
     blockableAttackers: () => NONE,
     readyCount: () => 0,

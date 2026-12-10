@@ -48,6 +48,13 @@ import { isBoardPickedCardSetKind } from "./boardAnsweredChoice";
 //   "card_in_exile" — a card in exile (The Darkness Crystal's "target
 //                     creature card exiled with ~"), picked in the zone
 //                     browser's exile tab like a graveyard card — #3259
+//   "commander_creature" — a commander creature on the battlefield, or a
+//                     commander in your command zone, picked in the zone
+//                     browser's command tab (S9-04, the Commander
+//                     enchantments: Taught by Serra)
+//   "card_in_your_hand" — a card in your own hand (S9-04, Don't Worry
+//                     About It's "Enchant card in your hand"), clicked in
+//                     the hand
 //
 // The three stack modes differ only in the sentence the banner
 // writes. They light the same surface (the stack overlay, which draws
@@ -64,7 +71,9 @@ export type TargetingMode =
   | "stack_ability"
   | "stack_item"
   | "card_in_graveyard"
-  | "card_in_exile";
+  | "card_in_exile"
+  | "commander_creature"
+  | "card_in_your_hand";
 
 // CastChoices bundles every announce-time decision collected before
 // targeting opens, so a cast rides one object instead of a growing
@@ -193,6 +202,10 @@ export interface CastChoices {
   // (`cast_creature_types`). Chosen before the targets, which are then
   // that type's cards; rides cast_spell as `chosen_creature_type`.
   chosenCreatureType?: string;
+  // S9-12: the colour a chosen-colour cost reduction takes off (Lona,
+  // Tracker of the Known's "cost {W}, {U}, {B}, {R}, or {G} less"), one of
+  // the card's `reduction_colors`; rides cast_spell as `reduction_color`.
+  reductionColor?: string;
   // CR 107.4f (#916): how many of the cost's Phyrexian symbols are
   // being paid with 2 life each instead of mana. Collected after the
   // X picker — an {X} cost has to be sized before the rest of it can
@@ -275,7 +288,17 @@ export interface SplicePaymentChoice {
 // #3955: "outside" is the owner's own sideboard (ADR 0198's 2026-10-16
 // amendment), castable only under a granted permission (Spawnsire of
 // Ulamog's free cast, Wish's play).
-export type CastSourceZone = "command" | "exile" | "graveyard" | "library" | "outside";
+//
+// S11-09: "battlefield" is the card under a face-down permanent the viewer
+// controls, cast from the battlefield as the card it is (spellmorph). The
+// server stamps `castable_here` on that permanent for its controller alone.
+export type CastSourceZone =
+  | "command"
+  | "exile"
+  | "graveyard"
+  | "library"
+  | "outside"
+  | "battlefield";
 
 // applyCastChoices writes a CastChoices onto a cast_spell payload.
 // Undefined fields are omitted rather than sent as null — the server
@@ -347,6 +370,8 @@ export function applyCastChoices(
     params.behold_type = choices.beholdType;
   if (choices.chosenCreatureType !== undefined && choices.chosenCreatureType !== "")
     params.chosen_creature_type = choices.chosenCreatureType;
+  if (choices.reductionColor !== undefined && choices.reductionColor !== "")
+    params.reduction_color = choices.reductionColor;
   if (choices.exilePermanentIDs !== undefined && choices.exilePermanentIDs.length > 0)
     params.exile_permanent_ids = choices.exilePermanentIDs;
   if (choices.returnIDs !== undefined && choices.returnIDs.length > 0)
@@ -1492,6 +1517,25 @@ export function optionalCostMaxTimes(offer: OptionalCostView): number {
   return n < 1 ? 1 : n;
 }
 
+// withoutGroupMates is `paying` with every other cost of `index`'s
+// exclusive group dropped once `index` is being paid (S9-12): Traverse
+// Valley's "Kicker—Forage" is one kicker paid one of two ways, so ticking
+// "sacrifice a Food" unticks "exile three cards from your graveyard". The
+// server refuses an announcement that pays two of one group.
+export function withoutGroupMates(
+  offers: OptionalCostView[],
+  paying: Map<number, number>,
+  index: number,
+): Map<number, number> {
+  const group = offers.find((o) => o.index === index)?.exclusive_group;
+  if (!group || (paying.get(index) ?? 0) === 0) return paying;
+  const out = new Map(paying);
+  for (const o of offers) {
+    if (o.index !== index && o.exclusive_group === group) out.delete(o.index);
+  }
+  return out;
+}
+
 // optionalCostSelection turns the picker's per-offer counts into the
 // wire's index list: paying an offer N times is naming its index N
 // times, which is how multikicker announces its count without a
@@ -1575,6 +1619,24 @@ function carriesClause(offer: OptionalCostView): boolean {
   );
 }
 
+// paidSetTargetOverride is the clause a per-combination table
+// (S10-15, OptionalCostView.paid_set_targets: Cleaver Blow's
+// multicleave) gives the ticked offers: the set whose bits are the
+// table's costs among them. Undefined when no offer carries a table.
+export function paidSetTargetOverride(
+  card: CardView,
+  choices: CastChoices | undefined,
+): TargetClauseOverride | undefined {
+  const table = optionalCostsOf(card).find((o) => o.paid_set_targets)?.paid_set_targets;
+  if (!table) return undefined;
+  const claimed = choices?.optionalCosts ?? [];
+  let mask = 0;
+  table.costs.forEach((index, bit) => {
+    if (claimed.includes(index)) mask |= 1 << bit;
+  });
+  return table.sets[mask];
+}
+
 // castTargetOverride is the clause that replaces the card's own for
 // THIS cast, or undefined when the card's printed clause stands.
 //
@@ -1590,6 +1652,8 @@ export function castTargetOverride(
 ): TargetClauseOverride | undefined {
   const alt = alternativeCostByKey(card, choices?.altCost);
   if (alt) return alt;
+  const byPaidSet = paidSetTargetOverride(card, choices);
+  if (byPaidSet) return byPaidSet;
   for (const index of choices?.optionalCosts ?? []) {
     const offer = optionalCostsOf(card)[index];
     if (offer && carriesClause(offer)) return offer;
@@ -1821,7 +1885,16 @@ export function castExilePermanentCost(
   choices: CastChoices | undefined,
 ): ClaimedExilePermanentCost | undefined {
   const cost = castAdditionalCost(card, choices);
-  return claimedPermanentCost(cost?.exile_permanent_options, cost?.exile_permanent_label);
+  const mandatory = claimedPermanentCost(
+    cost?.exile_permanent_options,
+    cost?.exile_permanent_label,
+  );
+  if (mandatory) return mandatory;
+  // S9-12: or the claimed alternative cost's battlefield half (Lunar
+  // Hatchling's "Escape—…, Exile a land you control, …"). The server keeps
+  // the two apart, so at most one is ever present.
+  const offer = alternativeCostByKey(card, choices?.altCost);
+  return claimedPermanentCost(offer?.exile_permanent_options, offer?.exile_permanent_label);
 }
 
 // castReturnCost is the return-a-permanent cost a cast pays, if any (#5247,
@@ -2609,6 +2682,12 @@ export function lonePick(t: TargetingState): TargetRef | null {
 //     only ever shared within its source. Never across players and
 //     never across abilities: the key carries both;
 //   - "off": every instance asks.
+//
+// #6530 (ADR 0127's 2026-12-10 amendment): a doubler's extra instance
+// of a clause that can name only permanents is not a sibling. Agent of
+// Treachery under Panharmonicon is played for a second permanent, and
+// the kept target filled the doubled instance in with the first one, so
+// the player was asked once. Such an instance always asks.
 
 export type ShareScope = "source" | "card" | "off";
 
@@ -2650,6 +2729,18 @@ function isRepeatable(t: TargetingState): boolean {
   return t.choiceKind === "pick_target" && t.max === 1 && !!t.choiceID;
 }
 
+/**
+ * asksOwnTarget reports a doubled instance (CR 603.2d) whose clause can
+ * name only permanents: it asks for its own target and never shares one
+ * (#6530). A clause that can name a player still shares: twice "target
+ * opponent loses 1 life" at one opponent is the usual play.
+ */
+export function asksOwnTarget(c: Pick<PendingChoiceView, "doubled_by" | "pick_target">): boolean {
+  if (!c.doubled_by) return false;
+  const pt = c.pick_target;
+  return (pt?.players?.length ?? 0) === 0 && (pt?.cards?.length ?? 0) > 0;
+}
+
 function siblingsOf(
   t: TargetingState,
   view: GameView | null | undefined,
@@ -2658,11 +2749,12 @@ function siblingsOf(
   if (!isRepeatable(t) || !view) return [];
   const choices = view.pending_choices ?? [];
   const mine = choices.find((c) => c.id === t.choiceID);
-  if (!mine) return [];
+  if (!mine || asksOwnTarget(mine)) return [];
   return choices.filter(
     (c) =>
       c.id !== mine.id &&
       c.kind === "pick_target" &&
+      !asksOwnTarget(c) &&
       c.chooser === mine.chooser &&
       c.reason === mine.reason &&
       same(mine, c),
@@ -2745,6 +2837,8 @@ function covers(shared: SharedTarget, source: string, reason: string, key: strin
  */
 export function sharedPick(t: TargetingState, shared: SharedTarget | null): TargetRef | null {
   if (!shared || !isRepeatable(t) || !t.legal || t.picked.length > 0) return null;
+  // #6530: a doubled instance of a permanent-only clause asks.
+  if (t.doubledBy && t.legal.players.size === 0) return null;
   if (!covers(shared, t.card.instance_id, t.label ?? "", t.sharedKey ?? "")) return null;
   const legal = shared.ref.kind === "player" ? t.legal.players : t.legal.cards;
   return legal.has(shared.ref.id) ? { kind: shared.ref.kind, id: shared.ref.id } : null;
@@ -2888,6 +2982,8 @@ export function opensTargetPicker(mode: string | undefined | null): mode is Targ
     case "stack_item":
     case "card_in_graveyard":
     case "card_in_exile":
+    case "commander_creature":
+    case "card_in_your_hand":
       return true;
     default:
       return false;

@@ -12,7 +12,7 @@ import (
 //	 Ingest (Whenever this creature deals combat damage to a player, that
 //	 player exiles the top card of their library.)"
 //
-// Ingest is OldB305Ingest.
+// Ingest is the engine keyword (game/ingest.go); OldB305Ingest is its retired row.
 //
 // No simplification.
 func init() {
@@ -21,7 +21,7 @@ func init() {
 		OracleID:        "bda0ca68-78a6-4b32-842f-0bee9a9c84ef",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest},
 		Triggered:       []game.TriggeredAbility{effects.OldB305Ingest(name)},
 	})
 }

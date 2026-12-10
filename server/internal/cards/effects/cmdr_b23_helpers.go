@@ -27,7 +27,7 @@ func CmdrB23WithCardTypesInAddition(printed string, add ...string) string {
 			types = append(types, a)
 		}
 	}
-	head := make([]string, 0, len(super)+len(types))
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	line := strings.Join(head, " ")

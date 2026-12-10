@@ -204,6 +204,17 @@ type PaidCost struct {
 	// Context.ReturnedAttacking().
 	ReturnedAttacking uuid.UUID
 
+	// ReturnedBlocking is ReturnedAttacking's blocking twin (S10-08):
+	// the attacking creature the permanent a ReturnToHand component
+	// returned was BLOCKING when it was returned (Card.BlockingTarget),
+	// uuid.Nil when it was blocking nothing. Reverse Ninja's Ustujnin:
+	// "Return a blocking creature you control to hand: Put this card
+	// onto the battlefield from your hand blocking the same creature."
+	// Read before the bounce for ninjutsu's reason (the exit clears the
+	// block) and read back through Context.ReturnedBlocking(). Additive
+	// within a snapshot version.
+	ReturnedBlocking uuid.UUID `json:"returnedBlocking,omitempty"`
+
 	// Exiled is the cards an ExileCards component exiled (#1297), in
 	// the order the activator named them — "the card exiled this way"
 	// (Holistic Wisdom: "if it shares a card type with the card exiled
@@ -607,7 +618,7 @@ func (p PaidCost) IsZero() bool {
 	return len(p.Mana) == 0 && !p.OnPaper && p.PaperMana == 0 &&
 		p.CountersRemoved == 0 && p.CountersAdded == 0 && p.LifePaid == 0 &&
 		p.Sacrificed == 0 && len(p.SacrificedObjects) == 0 && len(p.SacrificedMana) == 0 && len(p.AltCostObjects) == 0 &&
-		p.ReturnedAttacking == uuid.Nil && len(p.ReturnedObjects) == 0 && len(p.OptionalCosts) == 0 &&
+		p.ReturnedAttacking == uuid.Nil && p.ReturnedBlocking == uuid.Nil && len(p.ReturnedObjects) == 0 && len(p.OptionalCosts) == 0 &&
 		len(p.TappedOthers) == 0 && len(p.UntappedOthers) == 0 && len(p.Chosen) == 0 && len(p.Exiled) == 0 && len(p.Milled) == 0 && len(p.ExiledObjects) == 0 && len(p.Delved) == 0 &&
 		p.CostBranch == 0 && len(p.Discarded) == 0 && len(p.Beheld) == 0 && len(p.Convoked) == 0 &&
 		p.AssistedBy == uuid.Nil && p.AssistPaid == 0 && len(p.Rolled) == 0

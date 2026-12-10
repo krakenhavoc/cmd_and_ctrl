@@ -173,9 +173,9 @@ func stickerObjectChosen(g *Game, r CardsChosen) error {
 	if len(choices) == 0 {
 		return nil
 	}
-	options := make([]ChoiceOption, 0, len(choices)+1)
+	options := make([]ChoiceOption, 0, len(choices))
 	options = append(options, ChoiceOption{Label: DeclineStickerLabel})
-	carry := make([]uuid.UUID, 0, len(choices)+2)
+	carry := make([]uuid.UUID, 0, len(choices))
 	if lim.Free {
 		carry = append(carry, stickerFreeMarker)
 	}
@@ -222,7 +222,7 @@ func stickerPicked(g *Game, r OptionPicked) error {
 	g.RecomputeLayersIfStaleLocked()
 	name := EffectiveOf(host).Name
 	words := NameWordCount(name)
-	options := make([]ChoiceOption, 0, words+1)
+	options := make([]ChoiceOption, 0)
 	for k := 0; k <= words; k++ {
 		options = append(options, ChoiceOption{Label: InsertNameWord(name, choice.Print.Text, k)})
 	}

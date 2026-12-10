@@ -58,7 +58,7 @@ func OldB154CavalierDeath(g *game.Game, item *game.StackItem) error {
 // `name` other than `except`.
 func oldB154AnotherNamed(g *game.Game, player, except uuid.UUID, name string) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == player && c.InstanceID != except && c.IsCreature() && c.Name == name {
+		if c.Controller == player && c.InstanceID != except && c.IsCreature() && game.PermanentHasName(c, name) {
 			return true
 		}
 	}
@@ -150,21 +150,28 @@ func OldB154AtemsisRevealForSix(g *game.Game, item *game.StackItem) error {
 // as the trigger resolves.
 func OldB154PatternMatcherSearch(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	names := map[string]bool{}
+	var others []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == ctx.Controller() && c.InstanceID != ctx.Source() && c.IsCreature() && c.Name != "" {
-			names[c.Name] = true
+		if c.Controller == ctx.Controller() && c.InstanceID != ctx.Source() && c.IsCreature() {
+			others = append(others, c)
 		}
 	}
 	return SearchLibrary{
-		Player:    ctx.Controller(),
-		Predicate: func(c game.Card) bool { return names[c.Name] },
-		Dest:      game.ZoneHand,
-		Limit:     1,
-		Reveal:    true,
-		Shuffle:   true,
-		Optional:  true,
-		Reason:    "Pattern Matcher — a card with the same name as another creature you control",
+		Player: ctx.Controller(),
+		Predicate: func(c game.Card) bool {
+			for _, o := range others {
+				if game.NamesShared(o, c) {
+					return true
+				}
+			}
+			return false
+		},
+		Dest:     game.ZoneHand,
+		Limit:    1,
+		Reveal:   true,
+		Shuffle:  true,
+		Optional: true,
+		Reason:   "Pattern Matcher — a card with the same name as another creature you control",
 	}.Apply(ctx)
 }
 

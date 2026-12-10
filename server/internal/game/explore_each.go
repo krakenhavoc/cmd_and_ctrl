@@ -66,7 +66,7 @@ func (g *Game) exploreEachLocked(source, controller uuid.UUID, left []ObjectRef)
 	if next >= 0 {
 		return g.exploreOneOfLocked(source, controller, left, next)
 	}
-	carry := make([]uuid.UUID, 0, len(left)+1)
+	carry := make([]uuid.UUID, 0, len(left))
 	carry = append(carry, controller)
 	nums := make([]int, 0, len(left))
 	for _, ref := range left {
@@ -90,7 +90,7 @@ func (g *Game) exploreEachLocked(source, controller uuid.UUID, left []ObjectRef)
 //
 // Caller must hold g.mu.
 func (g *Game) exploreOneOfLocked(source, controller uuid.UUID, left []ObjectRef, i int) error {
-	rest := make([]ObjectRef, 0, len(left)-1)
+	rest := make([]ObjectRef, 0, len(left))
 	rest = append(rest, left[:i]...)
 	rest = append(rest, left[i+1:]...)
 	return g.exploreLocked(source, left[i], controller, exploreRest{Queue: rest})

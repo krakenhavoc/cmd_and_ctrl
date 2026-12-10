@@ -172,6 +172,8 @@ func (g *Game) produceManaTappedByLocked(
 	// "when THAT mana is spent" is one activation's mana, however many
 	// tokens a CR 106.12b doubler turned it into.
 	riders = stampProduction(riders)
+	lifeLoss := kinds.Has(ManaSourceLifeLoss)
+	kinds, rainbow := splitRainbow(kinds)
 	for _, color := range produced {
 		if color == "" {
 			continue
@@ -181,6 +183,8 @@ func (g *Game) produceManaTappedByLocked(
 			Source:       source,
 			Restrictions: copyRestrictions(restrictions),
 			SourceKinds:  kinds,
+			Rainbow:      rainbow,
+			LifeLoss:     lifeLoss,
 			Riders:       copyManaRiders(riders),
 		})
 		g.EmitEvent(Event{Kind: EventManaAdded, Actor: p.ID, Source: source, Colors: []string{color}})
@@ -386,7 +390,20 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 			}
 		}
 	}
-	return false
+	// A replacement of a card in a command zone works from there (a
+	// vanguard's, CR 902.7, ADR 0232), and the window gathers it as it does a
+	// permanent's, so the planner must price it too.
+	found := false
+	g.forEachEmblemLocked(func(src *Card) bool {
+		for _, eff := range CatalogReplacements(CatalogAbilityKey(*src)) {
+			if eff.ActiveWhen.Active(*src) && eventKindMatches(eff.Watches, RepEventProduceMana) {
+				found = true
+				return false
+			}
+		}
+		return true
+	})
+	return found
 }
 
 // priceProducedSlotsLocked rewrites a source's produced-mana slots with
@@ -664,13 +681,23 @@ func oneManaColor(made []string) (string, bool) {
 	return made[0], true
 }
 
+// maxRepeatColor bounds one slot's mana. No real effect comes near it;
+// it keeps a runaway amount from sizing an allocation (CodeQL
+// go/uncontrolled-allocation-size).
+const maxRepeatColor = 1 << 20
+
 func repeatColor(color string, n int) []string {
 	if color == "" || n <= 0 {
 		return nil
 	}
-	out := make([]string, n)
-	for i := range out {
-		out[i] = color
+	if n > maxRepeatColor {
+		n = maxRepeatColor
+	}
+	// No capacity hint: CodeQL does not see the clamp above as a bound,
+	// and append grows the slice just as well.
+	var out []string
+	for i := 0; i < n; i++ {
+		out = append(out, color)
 	}
 	return out
 }

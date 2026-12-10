@@ -33,7 +33,7 @@ func (g *Game) LobbyDecks() map[uuid.UUID][]Card {
 		if g.Settings.FormatSpec().Matches {
 			zones = append(zones, p.Companion, p.Sideboard)
 		}
-		deck := make([]Card, 0, len(p.Command.Cards)+len(p.Library.Cards))
+		deck := make([]Card, 0, len(p.Command.Cards))
 		for _, zone := range zones {
 			if zone == nil {
 				continue
@@ -73,7 +73,7 @@ func (g *Game) CommandersOf(playerID uuid.UUID) []Card {
 			return
 		}
 		for _, c := range z.Cards {
-			if c.IsCommander && c.Owner == p.ID && !c.IsToken() {
+			if c.IsCommander && c.CommanderPlayer() == p.ID && !c.IsToken() {
 				out = append(out, cloneCard(c))
 			}
 		}

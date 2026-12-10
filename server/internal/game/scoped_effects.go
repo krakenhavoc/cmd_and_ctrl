@@ -69,11 +69,15 @@ const (
 	// activated row of the object's definition, named by Slot and Row.
 	// Layer 6, in the record's timestamp slot; a later grant of the
 	// same text is a different row and survives.
-	ModLoseOwnAbility   ModKind = "loseOwnAbility"   // layer 6
-	ModAddRestrictions  ModKind = "addRestrictions"  // layer 6
-	ModSetBasePower     ModKind = "setBasePower"     // layer 7b
-	ModSetBaseToughness ModKind = "setBaseToughness" // layer 7b
-	ModModifyPT         ModKind = "modifyPT"         // layer 7c
+	ModLoseOwnAbility ModKind = "loseOwnAbility" // layer 6
+	// S8-32: "loses all abilities except mana abilities" as a one-shot
+	// effect (Town-Razer Tyrant): ModLoseAllAbilities narrowed as Blood
+	// Sun's static is (lose_abilities_except_mana.go).
+	ModLoseAllAbilitiesExceptMana ModKind = "loseAllAbilitiesExceptMana" // layer 6
+	ModAddRestrictions            ModKind = "addRestrictions"            // layer 6
+	ModSetBasePower               ModKind = "setBasePower"               // layer 7b
+	ModSetBaseToughness           ModKind = "setBaseToughness"           // layer 7b
+	ModModifyPT                   ModKind = "modifyPT"                   // layer 7c
 	// ModSwitchPT is "switch <affected>'s power and toughness" (CR
 	// 613.4d, #3996): layer 7d, after every set, modify and counter.
 	// Reads nothing. See SwitchPowerAndToughness for how the counters
@@ -199,7 +203,9 @@ const ModCantAttackPlayer ModKind = "cantAttackPlayer" // layer 6
 // ModCantAttackOwner is "<affected> gains 'This creature can't attack
 // its owner'" from a resolved effect (Elrond of the White Council, ADR
 // 0180 decision 6): ADR 0106 §2's AttackTargetRestriction{NotOwner},
-// with the owner read live when an attack is declared. Reads nothing.
+// with the owner read live when an attack is declared. Reads Amount:
+// the cantAttackPlayerByEffect bit (CantAttackOwnerByEffectMod) makes it a
+// resolved effect rather than an ability the creature gains.
 //
 // Layer 6, in the record's timestamp slot. The restriction is
 // attributed to the affected creature itself, because what it gains is
@@ -431,6 +437,15 @@ const (
 	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
 	// the file instead of banning nothing. Reads Text.
 	ModCantPlayLandsNamed ModKind = "cantPlayLandsNamed"
+	// ModPlayerCantCreateTokensOfSubtype is "<player> can't create <subtype>
+	// tokens" for a duration (S8-20, Noyd, Keeper of the Void's "You can't
+	// ... create Food tokens for the rest of the game"; CR 101.2, CR
+	// 111.2). Scope ScopeGame with Player set to the one banned player and
+	// Text the subtype. Read by the token creation (token_ban.go): a token
+	// of that subtype the player would create is not created. A
+	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
+	// the file instead of banning nothing. Reads Player and Text.
+	ModPlayerCantCreateTokensOfSubtype ModKind = "playerCantCreateTokensOfSubtype"
 	// ModIgnoreEffect is "<player> ignores <the source's> effect until
 	// end of turn" (ADR 0109 §4 amendment 2026-10-23, #1986; CR 116.2d):
 	// Damping Engine's "That player may sacrifice a permanent of their
@@ -1002,6 +1017,14 @@ type Mod struct {
 	// would prevent nothing (damage N or less) is not applied, and so is
 	// not used up (CR 609.7b). Refused beside Half and on every other kind.
 	AllBut int `json:"allBut,omitempty"`
+	// EachRandomUpTo is ModPreventFromSource's "each time damage is dealt
+	// to <protected>, prevent X of that damage, where X is a number from 1
+	// to N chosen at random each time" (Tornellan Protector, S82 S9-20; CR
+	// 615.10's per-event amount): N, and a fresh X from the keyed pick
+	// stream (rng.go) for every damage event the shield meets. The shield
+	// is never spent. Zero is unset; refused beside a charge (Amount),
+	// with AndDealtBy and on every other kind.
+	EachRandomUpTo int `json:"eachRandomUpTo,omitempty"`
 	// AndDealtBy is ModPreventFromSource's "dealt to and dealt by" (ADR
 	// 0108 Delivery PR 7, #1904): the record's pinned objects are both
 	// what the shield protects and the sources whose damage it prevents.
@@ -1284,6 +1307,8 @@ type modKindSpec struct {
 	layer    Layer
 	subLayer SubLayer
 	removes  bool // CR 613.1f ability removal (ADR 0046)
+	// keepsMana narrows the removal to "except mana abilities" (S8-32).
+	keepsMana bool
 }
 
 // modKinds is the closed vocabulary. A kind missing here is unknown:
@@ -1302,6 +1327,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModRemoveKeywordPrefixes: {layer: Layer6Ability},
 	ModSuppressWard:          {reader: readerRule},
 	ModLoseAllAbilities:      {layer: Layer6Ability, removes: true},
+	// S8-32: Town-Razer Tyrant.
+	ModLoseAllAbilitiesExceptMana: {layer: Layer6Ability, removes: true, keepsMana: true},
 	// #1859: one own row, not every ability, so it is not `removes`.
 	ModLoseOwnAbility:   {layer: Layer6Ability},
 	ModAddRestrictions:  {layer: Layer6Ability},
@@ -1309,6 +1336,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSetBaseToughness: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	ModModifyPT:         {layer: Layer7PT, subLayer: SubLayer7C_Modify},
 	ModSwitchPT:         {layer: Layer7PT, subLayer: SubLayer7E_Switch},
+	// S8-32: "can't be anything other than N/M" (pt_lock.go).
+	ModLockPT: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	// #1571
 	ModAddAttackRequirement: {layer: Layer6Ability},
 	// #3172
@@ -1365,6 +1394,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82: Johan's "attacking doesn't cause creatures you control to tap
 	// this combat" (attacking_doesnt_tap.go).
 	ModAttackingDoesntTap: {reader: readerRule},
+	// S11-06: Ood Sphere's "can't become tapped unless they're being
+	// declared as attackers" (cant_become_tapped.go).
+	ModCantBecomeTapped: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
@@ -1428,6 +1460,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0216 slice 5: Probability Flux's every roll one die more, the
 	// roller ignoring one (phenomena.go).
 	ModEachRollExtraDieIgnoreOne: {reader: readerReplacement},
+	// S9-03: The Big Idea's next d6 rolled as two summed (dice_summed.go).
+	ModRollTwoSummedNext: {reader: readerReplacement},
 	// #5875: the next draw replaced by an impulse exile this turn.
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
 	// #5641: the next draw replaced by a registered body this turn.
@@ -1436,6 +1470,7 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNextDrawFromLinkedPile: {reader: readerReplacement},
 	// #5612: Plagiarize's draws this turn go to its controller.
 	ModDrawsGoToController: {reader: readerReplacement},
+	ModDrawsDoubled:        {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
@@ -1466,6 +1501,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModCantPlayFromOwnGraveyard: {reader: readerRule},
 	// S82 OLD batch 573: Conjurer's Ban's named land-play ban.
 	ModCantPlayLandsNamed: {reader: readerRule},
+	// S8-20: Noyd's Food-token ban, read by the token creation.
+	ModPlayerCantCreateTokensOfSubtype: {reader: readerRule},
 	// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 	// ability, read by both gates.
 	ModIgnoreEffect: {reader: readerRule},
@@ -1481,6 +1518,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// planeswalk as a result of rolling the planar die, chaos ensues
 	// instead" (phenomena.go).
 	ModPlanarDieWalkIsChaos: {reader: readerRule},
+	// GAP7 f218 (ADR 0231): "schemes can't be set in motion this turn"
+	// (archenemy_no_schemes.go).
+	ModSchemesCantBeSetInMotion: {reader: readerRule},
 	// ADR 0146 amendment (#2928): who casts each player's ballot.
 	ModVoteChooser: {reader: readerRule},
 	// ADR 0108 §2 (#1887): the regeneration gate.
@@ -1538,6 +1578,12 @@ var modKinds = map[ModKind]modKindSpec{
 	// #5514: Elspeth Conquers Death's chapter II, the same increase for
 	// noncreature spells only (scoped_cost_tax.go).
 	ModNoncreatureSpellsCostMoreForOpponents: {reader: readerRule},
+	// S82 gap8 g003: The Five Stages of Grief's chapter I, the same increase
+	// for every caster (scoped_cost_tax.go).
+	ModNoncreatureSpellsCostMore: {reader: readerRule},
+	// S82 gap8 g003: one draw from the bottom of the library, read by the draw
+	// (draw_from_bottom.go).
+	ModDrawNextFromBottom: {reader: readerRule},
 	// #6093: Commander Liara Portyr's and Will Kenrith's timed reduction
 	// (scoped_cost_reduction.go).
 	ModSpellsCostLessForPlayer:          {reader: readerRule},
@@ -1547,6 +1593,13 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 GAP7 f118: a card's own perpetual cost change (perpetual_cost.go).
 	ModPerpetualCostLess: {reader: readerRule},
 	ModPerpetualCostMore: {reader: readerRule},
+	// S82 GAP8 S8-01: a card's own perpetual mana cost (perpetual_mana_cost.go),
+	// read through Card.CurrentManaCost, never by the layer pass.
+	ModSetManaCost: {reader: readerRule},
+	ModIncorporate: {reader: readerRule},
+	// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition
+	// (perpetual_loyalty_cost.go).
+	ModPerpetualLoyaltyCostAdd: {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
@@ -1739,6 +1792,15 @@ func LoseAllAbilitiesMod(keep ...string) Mod {
 	return Mod{Kind: ModLoseAllAbilities, Keywords: copyStrings(keep)}
 }
 
+// LoseAllAbilitiesExceptManaMod is "loses all abilities except mana
+// abilities" (layer 6, CR 613.1f; CR 605.1a says which are mana
+// abilities): LoseAllAbilitiesMod narrowed as Blood Sun's static is, so
+// the object's own mana rows, a basic land type's intrinsic mana
+// ability and a mana-only grant survive (S8-32, Town-Razer Tyrant).
+func LoseAllAbilitiesExceptManaMod() Mod {
+	return Mod{Kind: ModLoseAllAbilitiesExceptMana}
+}
+
 // AddRestrictionsMod adds restriction bits (layer 6, ADR 0045). Reads
 // Restrictions, and ExtraRestrictions, the second set, which a caller
 // sets on the returned Mod (RestrictUntilEOT).
@@ -1900,7 +1962,9 @@ func blockRequirementModProblem(m Mod) string {
 			// S82: Soul Echo's record names the permanent whose counters it spends.
 			m.Kind != ModDamageRemovesCounters &&
 			// S82: Johan's record names the permanent that must be untapped.
-			m.Kind != ModAttackingDoesntTap {
+			m.Kind != ModAttackingDoesntTap &&
+			// S11-06: Ood Sphere's record names the creatures it holds.
+			m.Kind != ModCantBecomeTapped {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""
@@ -1987,6 +2051,16 @@ func CantAttackPlayerByEffectMod(player uuid.UUID) Mod {
 // from a resolved effect (ADR 0180 decision 6).
 func CantAttackOwnerMod() Mod {
 	return Mod{Kind: ModCantAttackOwner}
+}
+
+// CantAttackOwnerByEffectMod is "<it> can't attack its owner" as the
+// effect of a resolved ability rather than an ability the creature gains
+// (Captain's "Until end of turn, it gains haste and can't attack its
+// owner", S7-21): CantAttackOwnerMod with the cantAttackPlayerByEffect
+// bit, so a later "loses all abilities" (CR 613.1f) leaves it, as
+// CantAttackPlayerByEffectMod's does.
+func CantAttackOwnerByEffectMod() Mod {
+	return Mod{Kind: ModCantAttackOwner, Amount: cantAttackPlayerByEffect}
 }
 
 // DamageByToughnessMod is "assigns combat damage equal to its toughness
@@ -2109,6 +2183,9 @@ func (g *Game) RegisterScopedRuleEffectForEffect(sourceID uuid.UUID, scope Affec
 //
 // Caller must hold g.mu (write).
 func (g *Game) appendScopedEffectLocked(sourceID uuid.UUID, affected []AffectedObject, scope AffectedScope, controller uuid.UUID, mods []Mod, d Duration, label string, ts int64) bool {
+	// S9-21: Surprise, Nerd! turns an until-end-of-turn pump into a
+	// shrink as it is created (inverted_pumps.go).
+	mods = g.invertedPumpsLocked(mods, d)
 	g.appendBuiltScopedEffectLocked(g.buildScopedEffectLocked(sourceID, affected, scope, controller, mods, d, label, ts))
 	return true
 }
@@ -2174,6 +2251,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := hexproofModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := lockPTModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := loseKeywordFamiliesModProblem(m); problem != "" {
@@ -2553,8 +2633,10 @@ func adaptScopedEffects(records []ScopedEffect) []ContinuousEffect {
 					Layer:            spec.layer,
 					SubLayer:         spec.subLayer,
 					RemovesAbilities: spec.removes,
-					AppliesTo:        applies,
-					Apply:            apply,
+					// S8-32: "except mana abilities".
+					KeepsManaAbilities: spec.keepsMana,
+					AppliesTo:          applies,
+					Apply:              apply,
 					// ModGrantAbilities (ADR 0093 PR 4): the same
 					// declaration a granting static makes, so the
 					// engine writes the grant in this slot with the
@@ -2820,6 +2902,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			ch.Name = ""
 			ch.AllNonlegendaryCreatureNames = false
+			ch.AllCardNames = false
 		}
 	case ModSetName:
 		name := m.Text
@@ -2827,6 +2910,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.Name = name
 			// CR 612.8: "loses any names it had" (#6257).
 			ch.AllNonlegendaryCreatureNames = false
+			ch.AllCardNames = false
 		}
 	case ModSetBasicLandTypes:
 		// The engine has already emptied the abilities (removes: true,
@@ -2853,7 +2937,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 				}
 			}
 		}
-	case ModAddKeywords, ModLoseAllAbilities:
+	case ModAddKeywords, ModLoseAllAbilities, ModLoseAllAbilitiesExceptMana:
 		// loseAllAbilities: the engine empties the list for a
 		// RemovesAbilities effect before Apply runs (ADR 0046), so
 		// Apply only appends what the same effect grants back.
@@ -2984,8 +3068,9 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.DefenderWaivers = append(ch.DefenderWaivers, w)
 		}
 	case ModCantAttackOwner:
+		byEffect := m.Amount&cantAttackPlayerByEffect != 0
 		return func(ch *Characteristic, c *Card, _ *Game, _ *Card) {
-			r := AttackTargetRestriction{NotOwner: true}
+			r := AttackTargetRestriction{NotOwner: true, NotAnAbility: byEffect}
 			if c != nil {
 				// The creature's own (granted) ability: see the kind.
 				r.Source, r.SourceName = c.InstanceID, c.Name
@@ -3025,6 +3110,8 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			SwitchPowerAndToughness(ch)
 		}
+	case ModLockPT:
+		return lockPTApply(m.Power, m.Toughness)
 	}
 	return nil
 }

@@ -233,6 +233,42 @@ func (col *Collection) VanguardCards() []game.Card {
 
 var _ game.VanguardCardSource = (*Collection)(nil)
 
+// RankCards is game.RankCardSource over the card database (S82 seam
+// S7-21): one game card per Rank oracle ID (the Unknown Event's Rank
+// cards), built by toGameCard, in oracle-ID order so a seeded game deals
+// the same ranks on every run. A Rank's layout is "planar", so
+// collectible never serves one; this reader keeps exactly the rows whose
+// type line is "Rank".
+func (col *Collection) RankCards() []game.Card {
+	if col == nil || col.idx == nil {
+		return nil
+	}
+	var rows []cards.Card
+	col.idx.EachOracle(func(c cards.Card, _ int) {
+		if isRankRow(c) {
+			rows = append(rows, c)
+		}
+	})
+	sort.Slice(rows, func(a, b int) bool { return rows[a].OracleID.String() < rows[b].OracleID.String() })
+	out := make([]game.Card, len(rows))
+	for i, c := range rows {
+		out[i] = toGameCard(c, false)
+	}
+	return out
+}
+
+var _ game.RankCardSource = (*Collection)(nil)
+
+// isRankRow reports whether c is a Rank card's record: a named card, not
+// a token or an art card, whose type line is "Rank".
+func isRankRow(c cards.Card) bool {
+	if c.Name == "" || c.Layout == "token" || c.Layout == "art_series" || c.Layout == "double_faced_token" {
+		return false
+	}
+	f := strings.Fields(c.TypeLine)
+	return len(f) > 0 && f[0] == "Rank"
+}
+
 // isVanguardRow reports whether c is a vanguard card's record: a named
 // card, not a token or an art card, whose type line is "Vanguard".
 func isVanguardRow(c cards.Card) bool {
@@ -313,6 +349,15 @@ func planarPrintingPlayable(c cards.Card) bool {
 func (col *Collection) IsNonlegendaryCreatureCardName(name string) bool {
 	_, fields, ok := col.namedFace(name)
 	return ok && slices.Contains(fields, "Creature") && !slices.Contains(fields, "Legendary")
+}
+
+// IsCardName reports whether name is the name of a card in the Oracle card
+// reference, or of a face of one (CR 201.4b-d): game.CardNameInReference,
+// which "has all card names" reads (Omnipresent Impostor, S11-14). The
+// names IsNonlegendaryCreatureCardName reads, without the type check.
+func (col *Collection) IsCardName(name string) bool {
+	_, _, ok := col.namedFace(name)
+	return ok
 }
 
 // CreatureCardName is game.CreatureCardNameSource's check (#6097, Psychic

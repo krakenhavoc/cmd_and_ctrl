@@ -53,3 +53,40 @@ func TestCatalogCardPoolIsTheCatalogsCollectibleCards(t *testing.T) {
 		t.Fatal("an uncatalogued card must have no template")
 	}
 }
+
+// TestCatalogCardPoolFactsCarryTheS803Fields is S82 GAP8 seam S8-03: the
+// pool's facts carry what only the index record holds (the formats a card is
+// legal or restricted in, the set it was first printed in, the game-changer
+// flag) beside the template's name and colours.
+func TestCatalogCardPoolFactsCarryTheS803Fields(t *testing.T) {
+	idx := cards.NewIndex()
+	crypt := collectionIndexCard("Grim Crypt", "Legendary Creature — Zombie", "normal", true)
+	crypt.ManaCost = "{U}{B}{R}"
+	crypt.Colors = []string{"U", "B", "R"}
+	crypt.Legalities = map[string]string{"vintage": "restricted", "legacy": "banned", "commander": "legal", "standard": "not_legal"}
+	crypt.GameChanger = true
+	crypt.PrintedInSets = []string{"aaa", "ecl"}
+	idx.Put(crypt)
+	prev := game.IsCatalogCard
+	game.IsCatalogCard = func(key string) bool { return key == crypt.OracleID.String() }
+	t.Cleanup(func() { game.IsCatalogCard = prev })
+
+	facts := NewCollection(idx).CatalogCardFacts()
+	if len(facts) != 1 {
+		t.Fatalf("pool %+v, want the one card", facts)
+	}
+	f := facts[0]
+	if f.Name != "Grim Crypt" || len(f.Colors) != 3 || !f.GameChanger || f.OriginalSet != crypt.OriginalSetCode {
+		t.Errorf("facts %+v", f)
+	}
+	if len(f.Legal) != 2 || f.Legal[0] != "commander" || f.Legal[1] != "vintage" {
+		t.Errorf("legal in %v, want commander and vintage (legal or restricted)", f.Legal)
+	}
+	grixis := game.CatalogCardFilter{Colors: []string{"U", "B", "R"}, HasColors: true, LegalIn: []string{"vintage"}, GameChanger: true, NameContains: "crypt"}
+	if !grixis.Matches(f) {
+		t.Error("a Vintage-legal Grixis game changer with \"crypt\" in its name does not match")
+	}
+	if !(game.CatalogCardFilter{InSet: "ECL"}).Matches(f) || (game.CatalogCardFilter{InSet: "bbb"}).Matches(f) {
+		t.Errorf("printed in %v: the set filter reads it wrong", f.Sets)
+	}
+}

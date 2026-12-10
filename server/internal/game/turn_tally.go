@@ -41,6 +41,17 @@ import (
 // PlayerTurnTally is what one player has done, or had done to them,
 // this turn.
 type PlayerTurnTally struct {
+	// WayBehind is whether, at any point during this turn, an opponent
+	// had 10 or more life than this player, controlled at least three
+	// more creatures, or had at least three more cards in hand (S82 GAP6,
+	// Knight of Lost Causes). A latch, set by noteWayBehindLocked after
+	// every event and as the turn begins. Additive.
+	WayBehind bool `json:"wayBehind,omitempty"`
+	// OtherRankActivations is how many times this player may still
+	// activate another player's rank ability this turn (First Officer
+	// (Rank)'s "Second in Command", S82 seam S10-04, other_rank_activation.go).
+	// Additive.
+	OtherRankActivations int `json:"otherRankActivations,omitempty"`
 	// TappedLandForMana is whether this player tapped a land for mana
 	// this turn (CR 106.12: activated a mana ability of a land with {T}
 	// in its cost; #6217, Desolation). Additive.
@@ -128,6 +139,12 @@ type PlayerTurnTally struct {
 	// you activate each turn" (#4475, equip_cost_alternative.go).
 	// Additive within schema v9.
 	EquipActivations int `json:"equipActivations,omitempty"`
+	// UnearthActivations counts the unearth abilities (CR 702.84a) this
+	// player activated this turn, written at the announce whether or not
+	// the ability resolves: Highway Reaver's "the first unearth ability you
+	// activate each turn" (S82 GAP11 seam S11-03, equip_cost_alternative.go).
+	// Additive within the snapshot version.
+	UnearthActivations int `json:"unearthActivations,omitempty"`
 	// PowerUpActivations counts the power-up abilities (CR 702.193)
 	// this player activated this turn, written at the announce whether
 	// or not the ability resolves: Advancing the Spirit's "the first
@@ -352,6 +369,11 @@ type TurnTally struct {
 	// graveyard cards (Microscope, S82 #6479, graveyard_becomes.go). They
 	// end at cleanup (CR 514.2). Additive.
 	GraveyardBecomes []GraveyardBecomesRecord `json:"graveyardBecomes,omitempty"`
+	// PlayerNameEdits is one entry per "delete the first letter of target
+	// player's name until end of turn" this turn (Stet, Draconic
+	// Proofreader, S82 seam S10-20, player_name_edit.go), naming the
+	// player. They end at cleanup (CR 514.2). Additive.
+	PlayerNameEdits []uuid.UUID `json:"playerNameEdits,omitempty"`
 	// TappedToPay records each permanent tapped to pay a cost of an
 	// activated ability this turn, with the ability's source (#6217,
 	// Vodalian War Machine's "destroy all Merfolk tapped this turn to pay
@@ -592,6 +614,16 @@ type TurnTally struct {
 	// state-based check, and the list outlives it. Additive: omitted
 	// when empty, so an older snapshot reads back as no records.
 	DamageDealers []DamageDealtRecord `json:"damageDealers,omitempty"`
+	// CombatDamageByPhase records each creature object that dealt combat
+	// damage to a player, with the combat phase it was dealt in
+	// (Turn.PhaseID, unique within the turn): "a creature you control
+	// that dealt combat damage to a player this combat" (Glen Elendra,
+	// seam S8-08). One entry per (object, victim, phase). DamageDealers
+	// keeps one per (object, victim) for the turn, so its readers never
+	// count a creature twice; this list is read only through
+	// PlayersDealtCombatDamageThisCombatForEffect. Additive: omitted when
+	// empty.
+	CombatDamageByPhase []CombatDamagePhaseRecord `json:"combatDamageByPhase,omitempty"`
 	// NoncombatDamage records every amount of noncombat damage dealt
 	// this turn, to any player or permanent, with the source's colours
 	// and controller as they were when it dealt the damage (#2662,
@@ -734,6 +766,19 @@ type TurnTally struct {
 	// snapshots and undoes with the rest of the tally. Read through
 	// Game.WasDealtNoncombatDamageLastTurn.
 	PrevNoncombatVictims []uuid.UUID `json:"prevNoncombatVictims,omitempty"`
+	// PermanentDamagers are the permanents that dealt damage to a player
+	// this turn, by name and victim, and PrevPermanentDamagers the previous
+	// turn's list, stamped in resetTurnTallyLocked (Herald of Vengeance's
+	// "a permanent that dealt damage to you last turn", S8-30,
+	// damaged_by_name_last_turn.go). Additive: a file without them restores
+	// empty lists (weaker, never stronger).
+	PermanentDamagers     []PermanentDamagerRecord `json:"permanentDamagers,omitempty"`
+	PrevPermanentDamagers []PermanentDamagerRecord `json:"prevPermanentDamagers,omitempty"`
+	// StackSourcesHigh is the greatest number of spells and abilities from
+	// different sources on the stack at once this turn (Geometric Weird,
+	// S8-30, stack_sources_tally.go). Additive: a file without it restores
+	// zero, the mark rebuilt by the next put.
+	StackSourcesHigh int `json:"stackSourcesHigh,omitempty"`
 	// PrevLifeLosers are the players who lost life during the PREVIOUS
 	// turn (Feast on the Fallen's "if an opponent lost life last turn").
 	// Stamped in resetTurnTallyLocked from the turn that is ending, like
@@ -1601,6 +1646,47 @@ type DamageDealtRecord struct {
 	// the dealers have died or, for tokens, ceased to exist. Additive:
 	// omitted on a record taken before it existed.
 	Types string `json:"types,omitempty"`
+	// Controller and ManaCost are the dealer's controller and mana cost
+	// as it dealt the damage (CR 608.2h; S9-15, #6479): "for each
+	// creature you controlled at the time it dealt combat damage to a
+	// player this turn, copy a random card with the same mana cost as
+	// that creature" (Maelstrom Archangel Avatar). Additive: omitted on a
+	// record taken before they existed.
+	Controller uuid.UUID `json:"controller,omitempty"`
+	ManaCost   string    `json:"manaCost,omitempty"`
+}
+
+// CombatDamagePhaseRecord is one creature object that dealt combat damage
+// to a player in one combat phase of the turn (Turn.PhaseID), seam S8-08.
+type CombatDamagePhaseRecord struct {
+	Source uuid.UUID `json:"source"`
+	Epoch  int       `json:"epoch,omitempty"`
+	Victim uuid.UUID `json:"victim"`
+	Phase  int       `json:"phase"`
+}
+
+// PlayersDealtCombatDamageThisCombatForEffect is the players the creature
+// `cardID` names right now dealt combat damage to in the combat phase in
+// progress: "that dealt combat damage to a player this combat" and "that
+// player" (Glen Elendra). Nil outside a combat phase, and for a creature
+// that left and came back since (a new object, CR 400.7).
+//
+// Caller must hold g.mu.
+func (g *Game) PlayersDealtCombatDamageThisCombatForEffect(cardID uuid.UUID) []uuid.UUID {
+	if PhaseOf(g.Turn.Step) != PhaseCombat {
+		return nil
+	}
+	c := findBattlefieldCard(g, cardID)
+	if c == nil {
+		return nil
+	}
+	var out []uuid.UUID
+	for _, r := range g.TurnTally.CombatDamageByPhase {
+		if r.Source == cardID && r.Epoch == c.ObjectEpoch && r.Phase == g.Turn.PhaseID && !slices.Contains(out, r.Victim) {
+			out = append(out, r.Victim)
+		}
+	}
+	return out
 }
 
 // NoncombatDamageRecord is one amount of noncombat damage dealt
@@ -1753,14 +1839,49 @@ func (g *Game) recordDamageDealerLocked(dealer *Card, victim uuid.UUID, combat b
 	if dealer == nil || victim == uuid.Nil || !dealer.IsCreature() {
 		return
 	}
+	if combat && g.playerByIDLocked(victim) != nil {
+		ph := CombatDamagePhaseRecord{Source: dealer.InstanceID, Epoch: dealer.ObjectEpoch, Victim: victim, Phase: g.Turn.PhaseID}
+		if !slices.Contains(g.TurnTally.CombatDamageByPhase, ph) {
+			g.TurnTally.CombatDamageByPhase = append(g.TurnTally.CombatDamageByPhase, ph)
+		}
+	}
 	rec := DamageDealtRecord{Source: dealer.InstanceID, Epoch: dealer.ObjectEpoch, Victim: victim, Combat: combat,
-		Types: damageDealerTypesKey(dealer)}
+		Types: damageDealerTypesKey(dealer), Controller: dealer.Controller, ManaCost: damageDealerManaCost(dealer)}
 	for _, r := range g.TurnTally.DamageDealers {
 		if r == rec {
 			return
 		}
 	}
 	g.TurnTally.DamageDealers = append(g.TurnTally.DamageDealers, rec)
+}
+
+// damageDealerManaCost is DamageDealtRecord.ManaCost: the dealer's mana
+// cost now, none for a face-down permanent (CR 708.2a).
+func damageDealerManaCost(dealer *Card) string {
+	if dealer.FaceDown {
+		return ""
+	}
+	return dealer.CurrentManaCost()
+}
+
+// CombatDamageToPlayersByCreaturesYouControlledForEffect lists the
+// creature objects that dealt combat damage to a player this turn while
+// `controller` controlled them, once per object, each with its mana cost as
+// it dealt the damage (Maelstrom Archangel Avatar's "for each creature you
+// controlled at the time it dealt combat damage to a player this turn";
+// S9-15, #6479). Caller must hold g.mu.
+func (g *Game) CombatDamageToPlayersByCreaturesYouControlledForEffect(controller uuid.UUID) []DamageDealtRecord {
+	var out []DamageDealtRecord
+	for _, r := range g.TurnTally.DamageDealers {
+		if !r.Combat || r.Controller != controller || g.playerByIDLocked(r.Victim) == nil {
+			continue
+		}
+		if slices.ContainsFunc(out, func(o DamageDealtRecord) bool { return o.Source == r.Source && o.Epoch == r.Epoch }) {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
 }
 
 // damageDealerTypesKey is DamageDealtRecord.Types for `dealer`: its
@@ -2074,6 +2195,12 @@ func (g *Game) recordDiedNameLocked(ev Event, c *Card) {
 	name := c.Name
 	if lki, ok := g.lastKnownBattlefield[ev.CardID]; ok {
 		name = lki.Name
+		// S11-14: a creature that had all card names as it died is
+		// filed under a key no card name can be, and every name
+		// reader below counts it for each card name.
+		if lki.AllCardNames {
+			name = diedAllCardNamesKey
+		}
 	}
 	if g.TurnTally.DiedNames == nil {
 		g.TurnTally.DiedNames = map[string]int{}
@@ -2086,7 +2213,20 @@ func (g *Game) recordDiedNameLocked(ev Event, c *Card) {
 //
 // Caller must hold g.mu.
 func (g *Game) DiedNamedThisTurn(name string) int {
-	return g.TurnTally.DiedNames[name]
+	return g.TurnTally.DiedNames[name] + g.diedWithAllCardNamesFor(name)
+}
+
+// diedAllCardNamesKey is the DiedNames key of a creature that had all card
+// names as it died (S11-14): no card name starts with a NUL.
+const diedAllCardNamesKey = "\x00all card names"
+
+// diedWithAllCardNamesFor is the creatures that died this turn with all
+// card names, when `name` is a card name (CR 201.2a), else zero.
+func (g *Game) diedWithAllCardNamesFor(name string) int {
+	if n := g.TurnTally.DiedNames[diedAllCardNamesKey]; n > 0 && isCardNameInReference(name) {
+		return n
+	}
+	return 0
 }
 
 // DiedNotNamedThisTurn reports how many creatures died this turn, under
@@ -2094,7 +2234,7 @@ func (g *Game) DiedNamedThisTurn(name string) int {
 //
 // Caller must hold g.mu.
 func (g *Game) DiedNotNamedThisTurn(name string) int {
-	return g.TurnTally.CreaturesDied - g.TurnTally.DiedNames[name]
+	return g.TurnTally.CreaturesDied - g.TurnTally.DiedNames[name] - g.diedWithAllCardNamesFor(name)
 }
 
 // DiedWithSubtypeThisTurn reports how many creatures died under
@@ -2413,7 +2553,10 @@ func (g *Game) resetTurnTallyLocked() {
 		}
 	}
 	g.TurnTally = TurnTally{FirstEvent: len(g.Events), MonarchAtStart: g.Monarch, PrevNoncombatVictims: prevVictims,
-		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures}
+		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures,
+		PrevPermanentDamagers: g.TurnTally.PermanentDamagers}
+	// S82 GAP6: a new turn's "way behind" starts from the table as it is.
+	g.noteWayBehindLocked()
 	// #628: the loop notice is a claim about THIS turn's resolutions,
 	// so it dies with the counts it was derived from. A table that
 	// stepped its way past a loop by hand starts the next turn with
@@ -2423,7 +2566,7 @@ func (g *Game) resetTurnTallyLocked() {
 
 // cloneTurnTally deep-copies the maps; the counters are plain values.
 func cloneTurnTally(t TurnTally) TurnTally {
-	out := TurnTally{LibrarySearchesBarred: t.LibrarySearchesBarred, CreaturesDied: t.CreaturesDied, NontokenCreaturesDied: t.NontokenCreaturesDied, NonlandPermanentsLeft: t.NonlandPermanentsLeft, SpellsWarped: t.SpellsWarped, FirstEvent: t.FirstEvent, MonarchAtStart: t.MonarchAtStart}
+	out := TurnTally{LibrarySearchesBarred: t.LibrarySearchesBarred, CreaturesDied: t.CreaturesDied, NontokenCreaturesDied: t.NontokenCreaturesDied, NonlandPermanentsLeft: t.NonlandPermanentsLeft, SpellsWarped: t.SpellsWarped, FirstEvent: t.FirstEvent, MonarchAtStart: t.MonarchAtStart, StackSourcesHigh: t.StackSourcesHigh}
 	if len(t.Players) > 0 {
 		out.Players = make(map[uuid.UUID]PlayerTurnTally, len(t.Players))
 		for k, v := range t.Players {
@@ -2448,8 +2591,11 @@ func cloneTurnTally(t TurnTally) TurnTally {
 			out.GraveyardBecomes[i] = r
 		}
 	}
+	out.PlayerNameEdits = append([]uuid.UUID(nil), t.PlayerNameEdits...)
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
+	out.PermanentDamagers = append([]PermanentDamagerRecord(nil), t.PermanentDamagers...)
+	out.PrevPermanentDamagers = append([]PermanentDamagerRecord(nil), t.PrevPermanentDamagers...)
 	out.EnteredSubtypes = copyStringIntMap(t.EnteredSubtypes)
 	out.EnteredCardTypes = copyStringIntMap(t.EnteredCardTypes)
 	out.EnteredCreatureColors = copyStringIntMap(t.EnteredCreatureColors)
@@ -2475,6 +2621,9 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	out.CombatDamagedPlayers = copyStringIntMap(t.CombatDamagedPlayers)
 	if len(t.DamageDealers) > 0 {
 		out.DamageDealers = append([]DamageDealtRecord(nil), t.DamageDealers...)
+	}
+	if len(t.CombatDamageByPhase) > 0 {
+		out.CombatDamageByPhase = append([]CombatDamagePhaseRecord(nil), t.CombatDamageByPhase...)
 	}
 	if len(t.DamagedObjects) > 0 {
 		out.DamagedObjects = append([]ObjectDamageRecord(nil), t.DamagedObjects...)
@@ -2554,7 +2703,13 @@ func cloneTurnTally(t TurnTally) TurnTally {
 type turnTallyListener struct{}
 
 func (turnTallyListener) OnEvent(g *Game, ev Event) {
+	// S82 GAP6: "way behind" is a fact about any point of the turn, so it
+	// is looked at after every event, whatever the event was.
+	defer g.noteWayBehindLocked()
 	switch ev.Kind {
+	case EventActivateAbility, EventSpellCopied:
+		// S8-30: something was put onto the stack (Geometric Weird).
+		g.noteStackSourcesLocked()
 	case EventChangeLife:
 		if ev.Target == uuid.Nil {
 			return
@@ -2588,6 +2743,9 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// #5674: how much this source object has dealt to this player,
 		// for "if it has dealt 10 or more damage to that player this turn".
 		g.recordDamagedPlayerLocked(ev)
+		// S8-30: the permanent's name, for "a permanent that dealt
+		// damage to you last turn" (Herald of Vengeance).
+		g.recordPermanentDamagerLocked(ev)
 		// #2105: the life the damage COST, not the damage — infect
 		// damage and damage to a locked life total lose no life.
 		if lost := ev.DamageLifeLoss(); lost > 0 {
@@ -2771,6 +2929,10 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		}
 		g.notePlayerDecisionLocked()
 	case EventCast, EventBlock:
+		if ev.Kind == EventCast {
+			// S8-30: a spell was put onto the stack (Geometric Weird).
+			g.noteStackSourcesLocked()
+		}
 		// #1238 / CR 702.40a: the turn's cast ORDER, table-wide. Taken
 		// here rather than in CastSpell so it is one record off one
 		// event, beside the rest of the tally, and so an engine-driven

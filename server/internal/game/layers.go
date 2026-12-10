@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math"
 	"sort"
 
 	"github.com/google/uuid"
@@ -196,6 +197,16 @@ type StaticAbility struct {
 	// beside RemovesAbilities. See Characteristic.ManaAbilitiesKept.
 	KeepsManaAbilities bool
 
+	// CantGainAbilities is "lose all abilities and can't gain abilities"
+	// (Margle, Cousin of Yargle, S8-32): a RemovesAbilities row whose
+	// "can't" beats every grant whatever its timestamp (CR 101.2). The
+	// row sorts after every other effect in the layer-6 bucket (its
+	// timestamp reads as the latest), so a grant made later is emptied
+	// all the same; the removal-before-victim order (ADR 0093 Decision 3)
+	// still puts it before the effects of the sources it silences, and
+	// a borrow (ADR 0155) is later than no removal of it.
+	CantGainAbilities bool
+
 	// Ignorable marks a restriction static whose effect a player may
 	// ignore until end of turn (CR 116.2d, S82): an Aura's "enchanted
 	// creature can't attack or block" with a price its creature's
@@ -331,6 +342,17 @@ type StaticAbility struct {
 	// borrowed_triggers.go).
 	Borrows *AbilityBorrow
 
+	// SharesEquipmentBonuses is "<recipients> gain all bonuses conferred
+	// by Equipment attached to this creature" (The Kami Knight, S82 seam
+	// S10-14, #6479). The recipients are this static's AppliesTo, read
+	// with this static's source as the source; Apply is not called. Each
+	// Equipment attached to the source lends its equipped-creature
+	// statics to the recipients, at the Equipment's own timestamp, and
+	// only their bonuses: what raises power or toughness and the
+	// abilities they add (shared_equipment_bonuses.go). Plain data: the
+	// lent effects are built in the gather of each layer pass.
+	SharesEquipmentBonuses bool
+
 	// DependsOnHandSize declares that this ability's OUTPUT changes
 	// when somebody's hand does — Psychosis Crawler's "power and
 	// toughness are each equal to the number of cards in your hand".
@@ -459,6 +481,13 @@ type StaticAbility struct {
 	// one differs. Opt-in for the flags' reason.
 	DependsOnLibrarySize bool
 
+	// DependsOnCalendarHour is DependsOnLibraryTop for the clock: Elvish House Party's power and
+	// toughness are "equal to the current hour" (S82 gap7 f267), which changes with no game event.
+	// A pass that finds such a static on the battlefield records the hour it read
+	// (calendarHourWatch), and the staleness check re-runs the pass the moment the hour differs.
+	// Opt-in for the flags' reason.
+	DependsOnCalendarHour bool
+
 	// DependsOnManaPool is DependsOnHandSize for a player's mana pool —
 	// Omnath, Locus of Mana's "gets +1/+1 for each unspent green mana
 	// you have" (#2363). The pool changes with every land tap and every
@@ -584,6 +613,18 @@ type StaticAbility struct {
 	// effects.Register refuses one outside layers 4 and 5.
 	AffectsZones []ZoneKind
 
+	// WhileCommander declares a static that also functions off the
+	// battlefield, in every zone, while its card is the commander of the
+	// player who is its "you" (S82 seam S11-11, #6479, CR 113.6b, 903.3):
+	// The Goblin Mastermind's "As long as you control The Goblin
+	// Mastermind or it's your commander, ...". On the battlefield the
+	// static is gathered as any other; off it, the commander walk
+	// (commander_statics.go) binds it from the card where it sits, its
+	// owner (or a spell's controller) as "you". It combines with
+	// AffectsZones (the half over spells and cards), never with Zones.
+	// Catalog data; not persisted.
+	WhileCommander bool
+
 	// Label is this static's player-facing wording, as a stack label
 	// is for a triggered or activated row: "Attacks each combat if
 	// able." Shown in the art tile's static-ability chip (#2219,
@@ -633,7 +674,13 @@ func (e staticContinuousEffect) Layer() (Layer, SubLayer) {
 	return e.ability.Layer, e.ability.SubLayer
 }
 
-func (e staticContinuousEffect) Timestamp() int64 { return e.timestamp }
+func (e staticContinuousEffect) Timestamp() int64 {
+	if e.ability.CantGainAbilities {
+		// CR 101.2: "can't gain abilities" is later than any grant.
+		return math.MaxInt64
+	}
+	return e.timestamp
+}
 
 func (e staticContinuousEffect) AppliesTo(target *Card, g *Game) bool {
 	if e.ability.SameSetAs != "" {
@@ -733,6 +780,10 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// table with no such card pays one slice read. See
 	// static_zones.go.
 	out = append(out, g.declaredZoneStaticsLocked()...)
+	// S82 seam S11-11 (#6479): and a commander's static that functions in
+	// every zone while it is its owner's commander (The Goblin
+	// Mastermind). See commander_statics.go.
+	out = append(out, g.commanderContinuousEffectsLocked()...)
 	// #1547: Hall of the Bandit Lord's "it gains haste", read off the
 	// permanent's provenance — data, so it needs no catalog hook and
 	// survives the snapshot. See mana_spend_rider.go.
@@ -741,6 +792,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// its own CR 613.7c timestamp. One more source list into the same
 	// gather; see keyword_counters.go.
 	out = append(out, g.keywordCounterEffectsLocked()...)
+	// S82 GAP8b (#6479): a primeval counter's "loses all abilities", one
+	// layer-6 removal per creature carrying one; see primeval_counters.go.
+	out = append(out, g.primevalCounterEffectsLocked()...)
 	// CR 122.1j / 613.4c (#4500): a hone counter on an attached Equipment
 	// is +1/+0 for the creature it is attached to, in layer 7c. One more
 	// source list into the same gather; see hone_counters.go.
@@ -768,6 +822,10 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// CR 702.99a (#3867): a card encoded on a creature gives it cipher's
 	// triggered ability. One more source list; see cipher.go.
 	out = append(out, g.cipherContinuousEffectsLocked()...)
+	// S82 seam S10-14 (#6479): an Equipment's bonuses lent past the
+	// creature it equips (The Kami Knight). One more source list; see
+	// shared_equipment_bonuses.go.
+	out = append(out, g.sharedEquipmentBonusEffectsLocked()...)
 	if g.Battlefield == nil || CatalogStaticAbilities == nil {
 		return out
 	}
@@ -787,6 +845,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 		// because a removal that has not been applied in this pass has
 		// not happened.
 		abilities := staticAbilitiesOf(src)
+		// S10-13 (ADR 0236): the effects its counters carry
+		// (counter_statics.go), which are not its abilities.
+		out = append(out, counterStaticEffectsOf(src)...)
 		if len(abilities) == 0 {
 			continue
 		}
@@ -1065,6 +1126,11 @@ func definesPowerAndToughness(eff ContinuousEffect) bool {
 // or any future effect shape that is not sourced from a permanent.
 // Only a live source can have had its abilities removed.
 func effectSourceLocked(eff ContinuousEffect) *Card {
+	// S10-14: a lent Equipment bonus is the sharing creature's effect,
+	// so a creature that lost its abilities lends nothing.
+	if sb, ok := eff.(sharedBonusEffect); ok {
+		return sb.sharer
+	}
 	sce, ok := eff.(staticContinuousEffect)
 	if !ok || !sce.live {
 		return nil
@@ -1151,7 +1217,7 @@ func DistinctCardTypesInAllGraveyards(g *Game) int {
 // completion, and bumps the recompute counter so the fast-path test
 // can assert it ran exactly once.
 func (g *Game) RecomputeLayersIfStaleLocked() {
-	if g.layerVersion.Load() == g.lastResolvedVersion.Load() && !g.libraryTopMovedLocked() {
+	if g.layerVersion.Load() == g.lastResolvedVersion.Load() && !g.libraryTopMovedLocked() && !g.calendarHourMovedLocked() {
 		return
 	}
 	g.recomputeLayersLocked()
@@ -1279,6 +1345,7 @@ func (g *Game) recomputeLayersLocked() {
 	// ADR 0155 §8: the library tops this pass read, while something
 	// reads them (library_top_watch.go).
 	g.armLibraryTopWatchLocked()
+	g.armCalendarHourWatchLocked()
 	g.lastResolvedVersion.Store(g.layerVersion.Load())
 	// ADR 0109 §3: a duration that compares powers (Old Man of the Sea)
 	// reads this pass's OUTPUT, which the sweep at the top of it could
@@ -1384,10 +1451,19 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 			// base power (Card.BasePower).
 			g.recordBasePowerLocked()
 		}
+		if b.Layer == Layer4Type {
+			// S10-02: two creature types a player treats as the same,
+			// once every type-changing effect has applied
+			// (type_equivalence.go).
+			g.applyTypeEquivalencesLocked()
+		}
 		if b.Layer == Layer6Ability {
 			// #1651: "can't have" beats every grant in the bucket,
 			// whatever its timestamp (CR 101.2). See cant_have.go.
 			g.enforceCantHaveLocked()
+			// S82 GAP8b: a primeval counter's "can't gain abilities"
+			// (primeval_counters.go), after every grant and borrow.
+			g.stripPrimevalLocked()
 			// #2562, #3784 (ADR 0093 Decision 10, amended): the layer-7
 			// statics layer 6 just granted, which the gather above could
 			// not see. The layer-6 ones joined the bucket itself. See
@@ -1397,6 +1473,12 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 			}
 		}
 	}
+	// S8-32: "can't be anything other than N/M" over the whole of layer
+	// 7 (pt_lock.go), before anything below reads a power.
+	g.foldPTLockLocked()
+	// S9-21: The Judge of Height's "+1/+0 for each creature it's taller
+	// than" reads every creature's toughness (height_power.go).
+	g.foldHeightPowerLocked()
 	// #1650: a restriction over a live rule reads the finished
 	// characteristics, so it is applied once every layer has run.
 	g.foldRuleScopedRestrictionsLocked()
@@ -1416,6 +1498,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 	// "Creatures without flying or islandwalk can't attack": read off the
 	// finished ability list, like the folds above.
 	g.foldAttackNeedsKeywordLocked()
+	// S82 S9-20: "modified" (Louvaq, the Aberrant), read off the
+	// finished characteristics (modified.go).
+	g.foldModifiedLocked()
 }
 
 // recordBasePowerLocked stamps every permanent's power as it stands

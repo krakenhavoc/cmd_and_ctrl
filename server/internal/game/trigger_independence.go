@@ -63,6 +63,10 @@ const (
 	FootprintSurveil FootprintKind = "surveil"
 	// FootprintEnergy: the controller gets N energy counters.
 	FootprintEnergy FootprintKind = "energy"
+	// FootprintPlayerCounter: the controller gets N counters of the kind
+	// in Counter, a player counter with no rule of its own (S9-06: acorn
+	// counters, "you get {A}").
+	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
 	// FootprintInvestigate: the controller investigates N times
@@ -71,6 +75,9 @@ const (
 	FootprintInvestigate FootprintKind = "investigate"
 	// FootprintMonarch: the controller becomes the monarch.
 	FootprintMonarch FootprintKind = "monarch"
+	// FootprintHeadChef: the controller becomes the head chef (S9-06).
+	// Ordered against another designation change as the monarch is.
+	FootprintHeadChef FootprintKind = "head_chef"
 	// FootprintPumpSource: the item's source gets +N/+N until end of
 	// turn, a layer-7c record pinned to that object, if it is still the
 	// object that triggered and still on the battlefield. Declared for
@@ -270,6 +277,11 @@ type FootprintStep struct {
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
+	// AmountFromItem marks a FootprintLoseLifeEachOpponent step whose
+	// amount is the item's own Params.Amount, frozen as the trigger was
+	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
+	// that spell's colors, each opponent loses 1 life"). N is unused.
+	AmountFromItem bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1221,12 +1233,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintLoseLifeEachOpponent:
 		// The source is passed on as the loss's attribution and nothing
 		// else reads it, so the step reads no object.
+		n := s.N
+		if s.AmountFromItem {
+			n = t.Params.Amount
+		}
 		for _, p := range g.Seats {
 			if p == nil || p.Eliminated || p.ID == you {
 				continue
 			}
 			a.life[p.ID] |= lifeDown
-			a.lifeLoss[p.ID] += s.N
+			a.lifeLoss[p.ID] += n
 		}
 		a.emit(EventChangeLife)
 	case FootprintCounterOnSource:
@@ -1261,7 +1277,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// no EventMill since #2809; the conformance test (#3013) holds
 		// the declaration to what the step really emits.
 		a.emit(EventSurveil, EventZoneMove)
-	case FootprintEnergy:
+	case FootprintEnergy, FootprintPlayerCounter:
 		a.emit(EventPlayerCounterPlaced)
 	case FootprintCreateToken, FootprintInvestigate:
 		if !tokenTemplateInert(s.TokenKey, s.TokenManual) {
@@ -1277,6 +1293,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintMonarch:
 		a.monarch = true
 		a.emit(EventMonarchChanged)
+	case FootprintHeadChef:
+		a.monarch = true
+		a.emit(EventHeadChefChanged)
 	case FootprintCondition:
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintPumpSource:
@@ -1492,9 +1511,9 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 var characteristicModKinds = map[ModKind]bool{
 	ModSetController: true, ModAddTypes: true, ModRemoveTypes: true,
 	ModAddSubtypes: true, ModAllCreatureTypes: true, ModSetColors: true, ModAddColors: true,
-	ModAddKeywords: true, ModRemoveKeywords: true, ModRemoveKeywordPrefixes: true, ModLoseAllAbilities: true,
+	ModAddKeywords: true, ModRemoveKeywords: true, ModRemoveKeywordPrefixes: true, ModLoseAllAbilities: true, ModLoseAllAbilitiesExceptMana: true,
 	ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
-	ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
+	ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModLockPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
 	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
 	ModGrantAbilities: true, ModBorrowAbilities: true, ModCantAttackUnlessDefenderControls: true, ModCantAttackPlayer: true, ModCantAttackOwner: true, ModWaiveDefender: true, ModDamageByToughness: true,
 	ModSetBasicLandTypes: true, ModLoseLandTypes: true, ModCantHaveKeywords: true,
@@ -1790,17 +1809,22 @@ const (
 // the map counts as defFieldRules, and
 // TestEveryCardDefSlotHasAnIndependenceClass fails until it is added.
 var cardDefFieldClass = map[string]defFieldClass{
-	"Resolve": defFieldInert, "ResumeResolve": defFieldInert, "AsEnters": defFieldInert, "AsEntersOthers": defFieldInert, "AsTransformsInto": defFieldInert, "AsAttached": defFieldInert,
+	"Resolve": defFieldInert, "ResumeResolve": defFieldInert, "AsEnters": defFieldInert, "AsEntersOthers": defFieldInert, "AsAnotherEnters": defFieldInert, "AsTransformsInto": defFieldInert, "AsAttached": defFieldInert,
 	// HiddenAgenda (ADR 0227) is read once, as a conspiracy goes into the command zone.
 	// StartingPlayer (Power Play) is read once, as the deal begins.
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
 	// StartInOpeningHand (S7-06, Rift) is read once, as the deal begins.
 	"StartInOpeningHand": defFieldInert,
+	// VanguardRequirement (S7-20) is read once, as the vanguards are dealt.
+	"VanguardRequirement": defFieldInert,
 	// HasIntensity / StartingIntensity (S7-14) are numbers an effect reads.
 	"HasIntensity": defFieldInert, "StartingIntensity": defFieldInert,
 	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins,
 	// and so is BeginInGraveyard (S7-12, Buried Ogre).
-	"Pregame": defFieldInert, "BeginInGraveyard": defFieldInert,
+	// DamageCountsAsYourCommanderDamage (S10-20) changes what damage the
+	// permanent deals does to a commander tally while it is there.
+	"DamageCountsAsYourCommanderDamage": defFieldOwnRules,
+	"Pregame":                           defFieldInert, "Rank": defFieldInert, "BeginInGraveyard": defFieldInert,
 	// DraftPregameExile (#6102) is read once, as the deal begins.
 	"DraftPregameExile": defFieldInert,
 	"TargetMode":        defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
@@ -1809,12 +1833,14 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"ManaTriggers": defFieldInert, "AdditionalCost": defFieldInert,
 	"OptionalCosts": defFieldInert, "AlternativeCosts": defFieldInert,
 	"TapCost": defFieldInert, "Delve": defFieldInert, "CantSpendMana": defFieldInert, "Splice": defFieldInert, "SpendOnly": defFieldInert,
-	"SpendOnlySources": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "SplitSecondIfKicked": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
-	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert,
+	"SpendOnlySources": defFieldInert, "VariableTargetCounts": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "JumpStartSpellsArentExiled": defFieldInert, "CastableFromLibraryTop": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "SplitSecondIfKicked": defFieldInert, "ActivatesOpponentsArtifacts": defFieldInert, "PlayersCantCommitCrimes": defFieldInert, "CantAttackWithOddNumber": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
+	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert, "SelfAlternativeCosts": defFieldInert, "SelfOptionalCosts": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
-	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
-	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
-	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert,
+	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "UnearthCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
+	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "SearchAdmitsSelf": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "LandCommander": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
+	// BedtimeStory moves a Saga's lore counter to a turn-based action at the end step.
+	"BedtimeStory":   defFieldInert,
+	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert, "ChooseOneOrMoreModes": defFieldInert,
 	"UntapStep": defFieldInert, "UntapStepRestrictions": defFieldInert, "ForetellOnAnyTurn": defFieldInert, "UntapCounterRemovals": defFieldInert,
 	"CounterRemovalLocks": defFieldInert, "UntapCaps": defFieldInert,
 	"UntapOptOuts": defFieldInert, "UntapTypeChoices": defFieldInert, "TurnSkipOffers": defFieldInert, "DrawStep": defFieldInert,
@@ -1827,14 +1853,22 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"FlashWithCleanupSacrifice": defFieldInert, "FlashIf": defFieldInert, "CastTimeValues": defFieldInert, "ChoosesCreatureTypeAsCast": defFieldInert,
 	"SpellDamageCantBePrevented": defFieldInert, "SpellsCantBeCountered": defFieldInert,
 	"HandSize": defFieldInert, "ManaPool": defFieldInert, "PoisonTolerance": defFieldInert, "SpeedUncapped": defFieldInert,
-	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
+	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "CastAs": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "DividesAmongDefender": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
 	// #6233: the permanent's whole text follows its controller's graveyard, which an item can write.
 	"FullTextOfTopGraveyardCreature": defFieldOwnRules,
+	// S9-10: the enchanted permanent's whole copiable values follow the Aura.
+	"EnchantedIsCopyOf": defFieldOwnRules,
 	// ADR 0146: an extra vote changes how a vote resolves while its
 	// permanent is there.
 	"ExtraVote": defFieldOwnRules,
 	// #3140: CR 701.55c, the count a villainous choice is faced.
 	"OpponentsFaceVillainousChoicesAgain": defFieldOwnRules,
+	// S11-15: The Fact Checker turns its controller's guesses into a
+	// choice of outcome while its permanent is there.
+	"ChoosesGuessOutcome": defFieldOwnRules,
+	// S11-15: B.F.M.'s two-card cast is read as the card is cast and as
+	// it would enter, never by an item's resolution.
+	"CastsTogetherWith": defFieldInert, "CastsTogetherTypeLine": defFieldInert,
 	// #3998: Opposition Agent controls an opponent's search and exiles
 	// what it finds while its permanent is there.
 	"ControlsOpponentsSearches": defFieldOwnRules,
@@ -1855,20 +1889,28 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// #6089: River Song changes which card its controller's draws take
 	// while its permanent is there.
 	"DrawsFromBottom": defFieldOwnRules,
+	// S82 (#6479): Heart of a Duelist lets its controller pick which card
+	// of their library each draw takes while its permanent is there.
+	"DrawsFromAnywhere": defFieldOwnRules,
 	// #5846: an Equipment's "can be attached only to …" (Konda's Banner)
 	// decides what another item's attach step does and when CR 704.5n
 	// unattaches it, while its permanent is there.
 	"AttachOnlyTo": defFieldOwnRules,
 	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert,
 	"GrantedReplacements": defFieldInert, // a grant bundle's own slot: merged into the composite's Replacements (copy_grants.go)
-	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "CommanderTaxInLife": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
+	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentActivated": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "SetInMotionChoosesOpponent": defFieldInert, "CommanderTaxInLife": defFieldInert, "OpponentCommanderDamageMultiplier": defFieldInert, "OldCompanion": defFieldInert, "SecretCommanders": defFieldInert, "ChosenPlayerCommanderLimit": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
 	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,
-	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert,
-	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
+	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert, "MulliganRevealLookTop": defFieldInert, "ReverseMiracleCost": defFieldInert, "ScrycastCost": defFieldInert,
+	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "RevealsEveryPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "InvertsUntilEndOfTurnPumps": defFieldInert, "PowerPerShorterCreature": defFieldInert, "OpponentsCantRemovePoisonCounters": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
 	// PrintedColorless (Ghostfire) is a colour CDA read into the printed baseline.
 	"PrintedColorless": defFieldInert,
+	// TeachCost is read as the spell resolves and by the taught creature's grant (teach.go).
+	"TeachCost": defFieldInert,
+	// GraveyardManaValue (Irrefutable Evidence, S82 S9-20) is a mana value
+	// read of a card in a graveyard; it triggers nothing.
+	"GraveyardManaValue": defFieldInert,
 
 	"Triggered": defFieldReactor, "Replacements": defFieldOwnRules,
 
@@ -1879,11 +1921,11 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"TargetingRestrictions": defFieldRules, "PlayerKeywords": defFieldRules,
 	"PlayerKeywordsIf":      defFieldRules,
 	"PlayerLifeTotalLocked": defFieldRules, "DamageCantBePrevented": defFieldRules,
-	"CantGainLife": defFieldRules, "DrawLimits": defFieldRules, "VentureLimits": defFieldRules, "DamageAsThough": defFieldRules,
+	"CantGainLife": defFieldRules, "PlayersCantBecomeMonarch": defFieldRules, "DrawLimits": defFieldRules, "VentureLimits": defFieldRules, "DamageAsThough": defFieldRules,
 	"LegendRuleExemptions": defFieldRules, "ZeroLoyaltyExemptions": defFieldRules, "DamageLastLoyalty": defFieldRules,
 	"OpponentEffectProtections": defFieldRules, "TriggerTokenProtections": defFieldRules, "GameEndGates": defFieldRules, "CoinFlipRules": defFieldRules,
 	"DealtDamageCantBeRegenerated": defFieldRules, "SingleSourceLethalOnly": defFieldRules, "PlayerLifeFloorOne": defFieldRules, "PlayerLifeFloorOneIfCreature": defFieldRules,
-	"GameActionReplacements": defFieldRules,
+	"GameActionReplacements": defFieldRules, "DiceModifiers": defFieldRules,
 }
 
 // defBearsRules reports whether a definition has a rules slot set

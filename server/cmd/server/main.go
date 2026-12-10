@@ -597,6 +597,10 @@ func main() {
 	// Scryfall index at all leaves TokenArtResolver nil, and every
 	// token keeps today's text rendering.
 	game.TokenArtResolver = tokenart.HookFunc(cardIdx, log)
+	// S82 GAP9 (Q25 b): what a token's art shows is its printing's
+	// illustration's Tagger tags (cards/art_tags.json). With no index the
+	// hook stays nil, and only a token with no printed art is known.
+	game.PrintingArtTags = cards.PrintingArtTagsHook(cardIdx)
 	// ADR 0198: a player whose deck seated no sideboard takes "a card
 	// you own from outside the game" from the card database. With no
 	// index the hook stays nil and such a player has nothing outside the
@@ -611,14 +615,33 @@ func main() {
 		game.PlanarCards = col
 		// ADR 0232 §5: and the Vanguard option's vanguards.
 		game.VanguardCards = col
+		// S7-21: and the Ranks option's Rank cards.
+		game.RankCards = col
 		// ADR 0231 §3: and an Archenemy table's scheme deck.
 		game.SchemeCards = col
 		// #6257: Spy Kit's "all names of nonlegendary creature cards"
 		// asks the same database which names those are.
 		game.NonlegendaryCreatureCardName = col.IsNonlegendaryCreatureCardName
+		// S11-14: Omnipresent Impostor's "all card names" asks it too.
+		game.CardNameInReference = col.IsCardName
 		// #6097: Psychic Paper's "choose a creature card name" is checked
 		// against, and searched in, the same database.
 		game.CreatureCardNames = col
+		// S8-35 (#6479): "choose an artist" is checked against, and
+		// searched in, the artists the same database credits, and "the
+		// chosen word in its rules text" reads its Oracle text.
+		game.Artists = col
+		game.OracleRulesText = col.OracleRulesText
+		// S11-04 (#6479): "the symbol of your choice" is checked against,
+		// and searched in, the sets the same database's printings come from.
+		game.Sets = col
+		// S11-15 (#6479, Q32 (a)): The Fact Checker's type-line answer is
+		// checked against, and searched in, the type lines it prints.
+		game.TypeLines = col
+		// S8-12: the facts of a card's oracle text (counter kinds named,
+		// keywords and ability words, tokens, die rolls, capital letters)
+		// and Mise's "choose a nonland card name", from the same database.
+		game.OracleTextFacts = col
 		// Discord, Lord of Disharmony's random nonland card name is chosen
 		// from every nonland card the catalog implements (ADR 0099's
 		// 2026-11-30 amendment).

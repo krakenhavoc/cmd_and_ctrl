@@ -401,12 +401,17 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"StickerSheetPool": true,
 		// S7-30: C2's game history from before the table started.
 		"LostToSinceLastWin": true,
+		// S8-33: the games won today, from before the table started.
+		"GamesWonOn": true,
 	}
 	reset := map[string]bool{
-		"Life": true, "Poison": true, "Energy": true, "Speed": true,
-		"Library": true, "Hand": true, "Graveyard": true, "Command": true, "Emblems": true,
+		// S8-14: StartingLife is recomputed as the new game begins.
+		"Life": true, "StartingLife": true, "Poison": true, "Energy": true, "Speed": true,
+		// S10-02: a commander's start-of-game type choice is asked afresh.
+		"TypeEquivalences": true,
+		"Library":          true, "Hand": true, "Graveyard": true, "Command": true, "Emblems": true,
 		"CommanderDamage": true, "LifeHistory": true, "TurnsBegun": true, "UpkeepsBegun": true, "ExtraTurnsBegun": true, "LifeGainedThisGame": true,
-		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "LastTurnCastOrPut": true, "DrewLastTurn": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
+		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "CombatModes": true, "LastCombatModes": true, "LastTurnCastOrPut": true, "DrewLastTurn": true, "LastTurnLandsEntered": true, "LastTurnCardsDrawn": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
 		"LossCause":          true, // #4879: why they left goes with Eliminated.
 		"FinalBoard":         true, // #4912: what they had when they left, too.
 		"DepartedPermanents": true, // #6123: what they controlled when they left, too.
@@ -414,7 +419,7 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"mulliganBottoming": true, "UndosRemaining": true, "AttemptedEmptyDraw": true,
 		"CommanderCasts": true, "Counters": true, "MaxHandSize": true, "MaxHandSizeAt": true,
 		"LandDropsPerTurn": true, "ManaPool": true, "CastPermissions": true, "Statics": true,
-		"CitysBlessing": true, "EnduringStory": true, "Dungeon": true, "CompletedDungeons": true,
+		"CitysBlessing": true, "EnduringStory": true, "TokensAreCards": true, "Dungeon": true, "CompletedDungeons": true,
 		// ADR 0207: rebuilt by the restart from every Attraction card the
 		// player owns (CR 727.2), so neither pile is carried as it was.
 		"AttractionDeck": true, "Junkyard": true,
@@ -427,6 +432,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// #4973: a restarted game is a new game, so no spell has been
 		// cast in it yet (First Contact).
 		"FirstSpellCast": true,
+		// S82 GAP7 f191: and none of them was outside the starting deck.
+		"NonDeckSpellsCast": true,
 		// #6164: the new game records its own turns' life totals.
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
 		// S82 OLD b900: and the untapped lands each turn began with.
@@ -441,11 +448,21 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"BeginInGraveyardAsked": true,
 		// S82 #5458: a new game starts every player at 0% coolness.
 		"Coolness": true,
+		// S82 seam S8-13: a new game starts every player with no guild,
+		// clan, college or role.
+		"Affiliations": true,
+		// You Compleat Me: a new game starts with no maximum life total.
+		"MaxLife": true,
 		// #5465: a new game starts every buddy list empty.
 		"BuddyList": true,
+		// S10-20: a new game starts with no favorites and no psychic damage.
+		"Favorites": true, "PsychicDamage": true,
 		// ADR 0231: the new game's archenemy is chosen and dealt a scheme
 		// deck afresh (setUpArchenemyLocked).
 		"Archenemy": true, "SchemeDeck": true,
+		// S7-23: a pending "set N schemes in motion instead" is the old
+		// game's; the new one starts with none.
+		"SchemesInMotionInstead": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

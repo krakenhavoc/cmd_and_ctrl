@@ -62,16 +62,17 @@ func B04NontokenCreature(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 }
 
 // b04LandNamesControlled counts the lands `controller` controls
-// with DIFFERENT names — Field of the Dead's seven. Reads the printed
-// name; two copies of the same land count once, as printed.
+// with DIFFERENT names — Field of the Dead's seven: game.DifferentNameCount
+// over them (CR 201.2b; a name set counts, S11-14), so two copies of the
+// same land count once.
 func B04LandNamesControlled(g *game.Game, controller uuid.UUID) int {
-	seen := map[string]bool{}
+	var lands []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == controller && c.IsLand() {
-			seen[c.Name] = true
+			lands = append(lands, c)
 		}
 	}
-	return len(seen)
+	return game.DifferentNameCount(lands)
 }
 
 // b04CreaturesControlled counts the creatures `controller` controls

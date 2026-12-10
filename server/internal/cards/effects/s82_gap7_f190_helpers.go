@@ -61,24 +61,17 @@ func CreatureSpellPerpetuallyGainsKeyword(label, keyword string) game.TriggeredA
 // controls or a creature card in its controller's graveyard (Liara of the
 // Flaming Fist), on effective names (CR 201.2).
 func SharesANameWithAnotherCreatureOrGraveyardCreature(g *game.Game, c game.Card) bool {
-	name := c.Effective().Name
-	if name == "" {
-		name = c.Name
-	}
-	if name == "" {
-		return false
-	}
 	for _, o := range g.Battlefield.Cards {
 		if o.InstanceID == c.InstanceID || o.Controller != c.Controller || !o.IsCreature() {
 			continue
 		}
-		if game.PermanentHasName(o, name) {
+		if game.NamesShared(c, o) {
 			return true
 		}
 	}
 	if p := g.PlayerByIDForEffect(c.Controller); p != nil && p.Graveyard != nil {
 		for _, o := range p.Graveyard.Cards {
-			if o.IsCreature() && o.Effective().Name == name {
+			if o.IsCreature() && game.NamesShared(c, o) {
 				return true
 			}
 		}

@@ -369,6 +369,40 @@ const (
 	// the flag, as for UntilCardCast.
 	UntilTurnedFaceDown
 
+	// UntilAPlayerPlaneswalks is "until a player planeswalks" (S8-07,
+	// CR 901.11: "Continuous effects with durations that last until a
+	// player planeswalks end."): the effect lasts until ANY player
+	// planeswalks, and ends on that EVENT (CR 611.2b). Unlike
+	// UntilPlaneswalkAway it names no plane: a planeswalk that leaves
+	// every face-up plane where it is (Norn's Seedcore's) still ends it.
+	//
+	// The nineteenth kind, appended after UntilTurnedFaceDown so every
+	// persisted int keeps its meaning; a binary from before it refuses a
+	// file carrying it through Known.
+	//
+	// turnPlanarCardFaceUpLocked, the one place a player planeswalks to a
+	// card, calls endPlayerPlaneswalksDurationsLocked, which sets Ended on
+	// every scoped effect and player static of this kind and sweeps them.
+	// durationExpiredLocked reads only the flag, as for UntilCardCast.
+	UntilAPlayerPlaneswalks
+
+	// UntilEndOfTurnOrRollOfOne is "until end of turn, or until any player
+	// rolls a 1, whichever comes first" (#6479 S8-04, Drop Tower): it ends
+	// during the cleanup step as UntilEndOfTurn does (CR 514.2), or on the
+	// EVENT of any player's die roll whose result is 1 (CR 611.2b), the
+	// result after every modifier (CR 706.2). The planar die has no
+	// numerical result (CR 706.7) and never ends it.
+	//
+	// The twentieth kind, appended after UntilAPlayerPlaneswalks so every
+	// persisted int keeps its meaning; a binary from before it refuses a
+	// file carrying it through Known.
+	//
+	// The dice door (finishDiceRollAdjustedLocked), as it announces a
+	// result of 1, calls endRollOfOneDurationsLocked, which sets Ended on
+	// every effect of this kind and sweeps them. durationExpiredLocked
+	// reads the flag and the cleanup step.
+	UntilEndOfTurnOrRollOfOne
+
 	// durationKindEnd is a sentinel, not a kind: every kind this binary
 	// knows is below it. Keep it LAST. DurationKind is persisted as a
 	// bare int (a restore point's `duration.Kind`), so a kind a newer
@@ -511,6 +545,20 @@ const (
 	// inserted: the enum's integer values are written into snapshot
 	// files.
 	WhilePinnedIsEnchanted
+	// WhilePinnedIsHaunted — "for as long as it remains haunted" (Kaya,
+	// Ghost Haunter's emblem, S82 S9-20): a card in exile haunts the pinned
+	// permanent as the object it is (IsHauntedForEffect, CR 702.55b). Once it
+	// is no longer haunted the effect is over for good (CR 611.2b).
+	// Appended, never inserted.
+	WhilePinnedIsHaunted
+
+	// WhilePinnedRemainsFaceDown — "for as long as it remains face down"
+	// (Roalesk, Prime Specimen, S9-21): the pinned permanent is on the
+	// battlefield as the same object and face down. Turning it face up
+	// keeps the object (CR 708.8) but ends the effect for good (CR
+	// 611.2b), even if it is turned face down again. Appended, never
+	// inserted: the enum's integer values are written into snapshot files.
+	WhilePinnedRemainsFaceDown
 
 	// durationConditionEnd is a sentinel, not a condition. Keep it
 	// LAST, for the reason durationKindEnd gives: an unknown condition
@@ -525,7 +573,7 @@ func (c DurationCondition) Known() bool { return c >= 0 && c < durationCondition
 // using it must name one.
 func (c DurationCondition) readsPin() bool {
 	return c == WhilePinnedHasCounter || c == WhilePinnedRemainsTapped || c == WhilePinnedPowerAtMostSource ||
-		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted
+		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted || c == WhilePinnedIsHaunted || c == WhilePinnedRemainsFaceDown
 }
 
 // Known reports whether this binary can interpret the duration: its
@@ -576,6 +624,9 @@ func (d Duration) Problem() string {
 	if d.Kind == UntilPlaneswalkAway && d.SourceEpoch != 0 {
 		return "an until-you-planeswalk-away duration carries an object epoch"
 	}
+	if d.Kind == UntilAPlayerPlaneswalks && d.SourceEpoch != 0 {
+		return "an until-a-player-planeswalks duration carries an object epoch"
+	}
 	if d.Kind == UntilACreatureSpellIsCast && d.SourceEpoch != 0 {
 		return "an until-a-creature-spell-is-cast duration carries an object epoch"
 	}
@@ -583,7 +634,8 @@ func (d Duration) Problem() string {
 		return "an until-it-is-turned-face-down duration names no permanent"
 	}
 	if d.Kind != UntilSourceExilesAnother && d.Kind != UntilCardCast && d.Kind != UntilPlaneswalkAway &&
-		d.Kind != UntilACreatureSpellIsCast && d.Kind != UntilTurnedFaceDown && (d.SourceEpoch != 0 || d.Ended) {
+		d.Kind != UntilACreatureSpellIsCast && d.Kind != UntilTurnedFaceDown && d.Kind != UntilAPlayerPlaneswalks &&
+		d.Kind != UntilEndOfTurnOrRollOfOne && (d.SourceEpoch != 0 || d.Ended) {
 		return fmt.Sprintf("a source-exile stamp on a %s duration", d.Kind)
 	}
 	if d.Kind == UntilPlaneswalkAway && d.Source == uuid.Nil {
@@ -845,6 +897,15 @@ func (g *Game) UntilEndOfTurnDuration() Duration {
 	}
 }
 
+// UntilEndOfTurnOrRollOfOneDuration is "until end of turn, or until any
+// player rolls a 1, whichever comes first" (Drop Tower, S8-04), stamped as
+// UntilEndOfTurnDuration. Caller must hold g.mu.
+func (g *Game) UntilEndOfTurnOrRollOfOneDuration() Duration {
+	d := g.UntilEndOfTurnDuration()
+	d.Kind = UntilEndOfTurnOrRollOfOne
+	return d
+}
+
 // UntilYourNextTurnDuration is "until <player>'s next turn"
 // (CR 611.2b), stamped against that player's seat-turn count. Caller
 // must hold g.mu.
@@ -945,52 +1006,15 @@ func UntilACreatureSpellIsCastDuration() Duration { return Duration{Kind: UntilA
 //
 // Caller must hold g.mu (write).
 func (g *Game) endCreatureSpellCastDurationsLocked() {
-	matches := func(d Duration) bool { return d.Kind == UntilACreatureSpellIsCast && !d.Ended }
-	// A player-level static with this duration ("creatures can't attack you
-	// until a player planeswalks", Agyrem) ends with it. Written to a fresh
-	// slice: the backing array is shared with the undo snapshots.
-	for _, p := range g.Seats {
-		if p == nil {
-			continue
-		}
-		hit := false
-		for _, st := range p.Statics {
-			if matches(st.Duration) {
-				hit = true
-				break
-			}
-		}
-		if !hit {
-			continue
-		}
-		next := make([]PlayerStatic, len(p.Statics))
-		for i, st := range p.Statics {
-			if matches(st.Duration) {
-				st.Duration.Ended = true
-			}
-			next[i] = st
-		}
-		p.Statics = next
-	}
-	found := false
-	for _, e := range g.ScopedEffects {
-		if matches(e.Duration) {
-			found = true
-			break
-		}
-	}
-	if !found {
-		return
-	}
-	next := make([]ScopedEffect, len(g.ScopedEffects))
-	for i, e := range g.ScopedEffects {
-		if matches(e.Duration) {
-			e.Duration.Ended = true
-		}
-		next[i] = e
-	}
-	g.ScopedEffects = next
-	g.sweepScopedStaticsLocked(false)
+	g.endDurationsMatchingLocked(func(d Duration) bool { return d.Kind == UntilACreatureSpellIsCast && !d.Ended })
+}
+
+// endRollOfOneDurationsLocked ends every UntilEndOfTurnOrRollOfOne
+// duration (S8-04): a player has just rolled a 1.
+//
+// Caller must hold g.mu (write).
+func (g *Game) endRollOfOneDurationsLocked() {
+	g.endDurationsMatchingLocked(func(d Duration) bool { return d.Kind == UntilEndOfTurnOrRollOfOne && !d.Ended })
 }
 
 // ThisTurnAndNextTurnDuration is "this turn and next turn" (#5718),
@@ -1277,6 +1301,34 @@ func (g *Game) ForAsLongAsPinnedEnchantedDuration(object uuid.UUID) (Duration, b
 		return Duration{}, false
 	}
 	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsEnchanted}, object), true
+}
+
+// ForAsLongAsPinnedHauntedDuration is "for as long as it remains haunted"
+// (Kaya, Ghost Haunter, S82 S9-20), pinned to `object` as the object it is
+// now. False when `object` is not on the battlefield or is not haunted: the
+// duration never starts (CR 611.2b).
+//
+// Caller must hold g.mu.
+func (g *Game) ForAsLongAsPinnedHauntedDuration(object uuid.UUID) (Duration, bool) {
+	if !g.IsHauntedForEffect(object) {
+		return Duration{}, false
+	}
+	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsHaunted}, object), true
+}
+
+// ForAsLongAsPinnedFaceDownDuration is "for as long as it remains face down"
+// (Roalesk, Prime Specimen, S9-21), pinned to `object` as the object it is
+// now (CR 400.7). Returns false when `object` is not on the battlefield face
+// down: the duration never starts (CR 611.2b), so the caller registers
+// nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) ForAsLongAsPinnedFaceDownDuration(object uuid.UUID) (Duration, bool) {
+	c, ok := g.battlefieldCardLocked(object)
+	if !ok || c.FaceDownKind == FaceDownNone {
+		return Duration{}, false
+	}
+	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedRemainsFaceDown}, object), true
 }
 
 // WhileAttachedToDuration is "for as long as <source> is attached to
@@ -1637,6 +1689,14 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 	case UntilTurnedFaceDown:
 		// Over once TurnFaceDownListedForEffect marked it (S82).
 		return d.Ended
+	case UntilAPlayerPlaneswalks:
+		// Over once a player planeswalked (S8-07, CR 901.11).
+		return d.Ended
+	case UntilEndOfTurnOrRollOfOne:
+		// Over once a roll of 1 marked it (S8-04), or as UntilEndOfTurn
+		// is over: its stamp is UntilEndOfTurnDuration's.
+		turns := g.turnsBegunForLocked(d.Player)
+		return d.Ended || (endOfTurn && turns >= d.ExpiresAfterTurnsBegun) || turns > d.ExpiresAfterTurnsBegun
 	case UntilEndOfYourNextUpkeep:
 		// Over once the player's next upkeep has begun and ended (#6229),
 		// or, once they have left, as the turn holding it would have
@@ -1732,6 +1792,12 @@ func (g *Game) conditionHoldsLocked(d Duration, cond DurationCondition) bool {
 	case WhilePinnedIsEnchanted:
 		c, ok := g.pinnedOnBattlefieldLocked(d)
 		return ok && g.isEnchantedLocked(c.InstanceID)
+	case WhilePinnedIsHaunted:
+		c, ok := g.pinnedOnBattlefieldLocked(d)
+		return ok && g.IsHauntedForEffect(c.InstanceID)
+	case WhilePinnedRemainsFaceDown:
+		c, ok := g.pinnedOnBattlefieldLocked(d)
+		return ok && c.FaceDownKind != FaceDownNone
 	case WhileSourceOnBattlefield, WhileYouControlSource, WhileYouControlSourceOnceItLands, WhileSourceRemainsTapped, WhileSourceOnceItLands:
 		return g.sourceConditionHoldsLocked(d, cond)
 	}
@@ -1909,6 +1975,10 @@ func (k DurationKind) String() string {
 		return "until the end of your next upkeep"
 	case UntilTurnedFaceDown:
 		return "until it is turned face down"
+	case UntilAPlayerPlaneswalks:
+		return "until a player planeswalks"
+	case UntilEndOfTurnOrRollOfOne:
+		return "until end of turn or until a player rolls a 1"
 	}
 	return "unknown duration"
 }

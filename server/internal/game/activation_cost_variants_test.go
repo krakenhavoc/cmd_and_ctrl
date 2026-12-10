@@ -497,7 +497,7 @@ func TestUntapOpponentCannotPayWithAPermanentThatCannotUntap(t *testing.T) {
 	}
 
 	g.mu.Lock()
-	g.payUntapOthersCostLocked([]uuid.UUID{stunned}, uuid.Nil)
+	g.payUntapOthersCostLocked(uuid.Nil, []uuid.UUID{stunned}, uuid.Nil)
 	c := findBattlefieldCard(g, stunned)
 	stillTapped, counters := c != nil && c.Tapped, 0
 	if c != nil {

@@ -314,7 +314,7 @@ func (g *Game) finishDrawTailLocked(ev *ReplacementEvent) error {
 			ID:   ReplacementEventID(g.nextReplacementEventID.Add(1)),
 			Kind: RepEventDraw, Actor: ev.Actor, DrawPlayer: p.player, DrawCount: p.count,
 			drawPending: ev.drawPending[1:], drawTail: ev.drawTail, drawThen: ev.drawThen,
-			DrawCycled: ev.DrawCycled, drawAfter: copyDrawAfterRuns(p.after),
+			DrawCycled: ev.DrawCycled, DrawFrom: ev.DrawFrom, drawAfter: copyDrawAfterRuns(p.after),
 		}
 		if g.replacementsAppliedThisEvent == nil {
 			g.replacementsAppliedThisEvent = make(map[ReplacementEventID]map[ReplacementEffectID]bool)
@@ -347,7 +347,12 @@ func (g *Game) settleResumedDrawLocked(ev *ReplacementEvent, cancelled bool) err
 		}
 		return g.finishDrawTailLocked(ev)
 	}
-	if err := g.actuallyDrawCardsLocked(ev.DrawPlayer, ev.DrawCount); err != nil {
+	// S82: Heart of a Duelist asks which card this draw takes
+	// (draw_from_anywhere.go); the answer draws it and pays the rest.
+	if asked, err := g.askDrawPositionLocked(ev); asked || err != nil {
+		return err
+	}
+	if err := g.actuallyDrawCardsLocked(ev.DrawPlayer, ev.DrawFrom, ev.DrawCount); err != nil {
 		if errors.Is(err, ErrZoneEmpty) {
 			// A failed draw still finishes its instruction. A later
 			// descendant may be replaced by another player drawing or
@@ -457,6 +462,10 @@ func (g *Game) gatherGraveyardReplacementsLocked(ev *ReplacementEvent, applied m
 func (g *Game) gatherOneGraveyardReplacementsLocked(gy *Zone, ev *ReplacementEvent, applied map[ReplacementEffectID]bool, serials *replacementSerialMinter, out []activeReplacement) []activeReplacement {
 	for cardIdx := range gy.Cards {
 		card := &gy.Cards[cardIdx]
+		// S9-16: Yixlid Jailer's graveyards (zone_ability_removal.go).
+		if g.zoneAbilitiesRemovedLocked(card, ZoneGraveyard) {
+			continue
+		}
 		key := catalogAbilityKeyOf(card)
 		reps := CatalogReplacements(key)
 		serial := -1

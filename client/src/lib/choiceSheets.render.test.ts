@@ -231,6 +231,37 @@ describe("a card grid is a sheet", () => {
     ]);
   });
 
+  it("search: a timed prompt shows its countdown from the chooser's seat timer (S9-09)", () => {
+    const view = snap({
+      kind: "search_library",
+      reason: "Scavenger Hunt — you have ten seconds to reveal a card with teeth in its art",
+      search_max: 1,
+      options: [card("f", "Forest")],
+    });
+    (view.seats[0] as { timers?: unknown }).timers = [
+      {
+        id: "t1",
+        source_name: "Scavenger Hunt",
+        length_ms: 10_000,
+        remaining_ms: 7_400,
+        running: false,
+        prompt_id: "choice-1",
+      },
+    ];
+    mount(view);
+    const timer = sheetPanel()!.querySelector("[role=timer]");
+    expect(timer?.textContent).toContain("0:08 left");
+    cleanup();
+
+    // A prompt with no timer of its own shows none, whatever else is ticking.
+    const untimed = snap({ kind: "search_library", search_max: 1, options: [card("f", "Forest")] });
+    (untimed.seats[0] as { timers?: unknown }).timers = [
+      { id: "t2", length_ms: 1_800_000, remaining_ms: 60_000, running: true },
+    ];
+    mount(untimed);
+    expect(sheetPanel()!.querySelector("[role=timer]")).toBeNull();
+  });
+
   it("search: a lone match opens taken; Enter takes it, Find nothing declines (#3053)", () => {
     // The search the engine used to resolve without asking. It asks now
     // (CR 701.23b), and the default is the answer nearly everyone gives.
@@ -290,6 +321,68 @@ describe("a card grid is a sheet", () => {
       {
         type: "cast_spell",
         params: { instance_id: "w", from_zone: "library", search_cast: "choice-1", auto_tap: true },
+      },
+    ]);
+  });
+
+  it("search: library ninjutsu is activated from the sheet, naming the prompt and the attacker (S10-17)", () => {
+    const { sent } = mount(
+      snap(
+        {
+          kind: "search_library",
+          reason: "Misty Rainforest — a Forest or Island card",
+          search_max: 1,
+          options: [card("i", "Island")],
+          search_activatable: [
+            {
+              card: card("s", "Panglacial Shinobi"),
+              ability_index: 0,
+              label: "Library ninjutsu {1}{U}",
+              return_options: ["rat"],
+            },
+          ],
+        },
+        { battlefield: [card("rat", "Sneaky Rat")] },
+      ),
+    );
+    const act = inSheet("button.search-cast-button");
+    expect(act).toHaveLength(1);
+    expect(act[0].textContent?.trim()).toBe(
+      L.activateWhileSearching("Panglacial Shinobi", "Sneaky Rat"),
+    );
+    click(act[0]);
+    expect(sent).toEqual([
+      {
+        type: "activate_ability",
+        params: {
+          source_card_id: "s",
+          ability_index: 0,
+          search_activate: "choice-1",
+          return_ids: ["rat"],
+          auto_tap: true,
+        },
+      },
+    ]);
+  });
+
+  it("scry: a card seen with scrycast is cast from the sheet, naming the prompt (S9-13)", () => {
+    const { sent } = mount(
+      snap({
+        kind: "scry",
+        reason: "Scry 2",
+        options: [card("i", "Island"), card("r", "Biting Remark")],
+        scry_castable: [card("r", "Biting Remark")],
+      }),
+    );
+    expectSheet("Scry 2");
+    const cast = inSheet("button.search-cast-button");
+    expect(cast).toHaveLength(1);
+    expect(cast[0].textContent?.trim()).toBe(L.castWhileScrying("Biting Remark"));
+    click(cast[0]);
+    expect(sent).toEqual([
+      {
+        type: "cast_spell",
+        params: { instance_id: "r", from_zone: "library", scry_cast: "choice-1", auto_tap: true },
       },
     ]);
   });

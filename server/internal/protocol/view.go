@@ -604,6 +604,37 @@ type PendingChoiceView struct {
 	// GET /games/{id}/creature-names. Absent on every other prompt.
 	CreatureCardName bool `json:"creature_card_name,omitempty"`
 
+	// WordVocabulary, WordMin, WordMax and WordExclude populate the S8-35
+	// "choose_word" kind (#6479): "artist" (the answer must be an
+	// illustrator the card database credits; WordOptions suggests the
+	// artists of cards in public zones and the chooser may search the rest
+	// through GET /games/{id}/word-options), "set" (S11-04: a Magic set by
+	// its label, "War of the Spark (WAR)"; WordOptions suggests the
+	// expansion symbols public cards show and the same route searches the
+	// rest) or "word" (letters only,
+	// WordMin to WordMax letters, 0 meaning no bound). WordExclude are the
+	// answers the card rules out. Absent on every other prompt.
+	WordVocabulary string   `json:"word_vocabulary,omitempty"`
+	WordMin        int      `json:"word_min,omitempty"`
+	WordMax        int      `json:"word_max,omitempty"`
+	WordExclude    []string `json:"word_exclude,omitempty"`
+	WordOptions    []string `json:"word_options,omitempty"`
+	// CoveredCard populates a "choose_word" artist prompt that is a guess
+	// about a revealed card whose artist credit is covered (Squirrel Farm,
+	// S82 gap11 k015, owner answer Q32 (a)): the card as text only, with
+	// no image, no artist and no set, so the guesser sees what was
+	// revealed and not the credit. Public, like the reveal: every viewer
+	// gets it. Absent on every other prompt, and once the card has left
+	// the hand.
+	CoveredCard *CoveredCardView `json:"covered_card,omitempty"`
+
+	// GuessShown is what a guess prompt shows a chooser who chooses the
+	// outcome of their guesses (S82 S11-15, The Fact Checker: "If you
+	// would guess a card, instead just choose the outcome you want"): the
+	// answer the guess is about, as one sentence. Sent to the chooser
+	// alone; absent on every other prompt and for every other viewer.
+	GuessShown string `json:"guess_shown,omitempty"`
+
 	// CollectionOptions populates the ADR 0198 "outside_collection" kind:
 	// the cards the prompt suggests from the card database, each with
 	// no instance_id (none exists yet). A SUGGESTION list: the chooser may
@@ -993,6 +1024,22 @@ type PendingChoiceView struct {
 	// Panglacial Wurm). Each is cast with a cast_spell naming this prompt
 	// as `search_cast`; the search then goes on. Chooser-only.
 	SearchCastable []CardView `json:"search_castable,omitempty"`
+	// SearchActivatable (S10-17) are the abilities of cards in the
+	// searcher's library they may activate right now because they are
+	// searching it ("Activate only while searching your library",
+	// Panglacial Shinobi's library ninjutsu). Each is activated with an
+	// activate_ability naming this prompt as `search_activate`, its
+	// `ability_index`, and one of `return_options` as `return_ids` when
+	// the cost shuffles or returns a permanent; the search then goes on.
+	// Chooser-only.
+	SearchActivatable []SearchActivationView `json:"search_activatable,omitempty"`
+	// ScryCastable (S9-13) are the cards a scry prompt's chooser sees in
+	// their own library and may cast right now for their scrycast cost
+	// ("If you see this card while scrying, you may reveal it and cast it
+	// by paying {0}", Biting Remark). Each is cast with a cast_spell
+	// naming this prompt as `scry_cast`; the scry then goes on without
+	// it. Chooser-only.
+	ScryCastable []CardView `json:"scry_castable,omitempty"`
 	// ExchangesText marks a "copy_target" prompt whose pick is the
 	// creature to exchange text boxes with, not the object to copy (ADR
 	// 0160 Decision 6, Deadpool, Trading Card). Same answer, same empty
@@ -1215,6 +1262,18 @@ type CouncilBallotView struct {
 	Voter  string `json:"voter"`
 	Option int    `json:"option"`
 	Number int    `json:"number,omitempty"`
+}
+
+// CoveredCardView is PendingChoiceView.CoveredCard: a card shown with its
+// artist credit covered (game.CoveredCard). It has no image, artist or set
+// field by design, so no client can draw the printing it hides.
+type CoveredCardView struct {
+	Name       string `json:"name"`
+	ManaCost   string `json:"mana_cost,omitempty"`
+	TypeLine   string `json:"type_line,omitempty"`
+	OracleText string `json:"oracle_text,omitempty"`
+	// PT is "2/3" for a creature card with numeric printed stats.
+	PT string `json:"pt,omitempty"`
 }
 
 // PickOptionView is one branch of an "option_pick" prompt (#568):
@@ -1646,6 +1705,12 @@ type ModeSpecView struct {
 	// counted again, may not add up to more. Absent for a modal card
 	// without pawprints. Printed text, so public.
 	Pawprints int `json:"pawprints,omitempty"`
+	// ExactTotal is "Choose any number of modes that total exactly 4"
+	// (Pick Your Poison, S9-12): `pawprints` is then a total the chosen
+	// options' weights must reach exactly, and each option's `pawprints`
+	// is the number printed in brackets before it, not a {P} count.
+	// Printed text, so public.
+	ExactTotal bool `json:"exact_total,omitempty"`
 	// ChosenByOpponent is "An opponent chooses one —" (#5771, CR
 	// 700.2e): the caster does not choose the mode. The client casts
 	// the card with no mode and opens no picker; the server asks the
@@ -2004,6 +2069,12 @@ type OptionalCostView struct {
 	Key string `json:"key"`
 	// Label is the clause as printed ("Kicker {4}").
 	Label string `json:"label,omitempty"`
+	// ExclusiveGroup marks the costs of which one announcement pays at
+	// most one (S9-12, game.AdditionalCost.ExclusiveGroup): Traverse
+	// Valley's "Kicker—Forage" is two offers in the group "forage". The
+	// picker unticks the others; the server refuses two. Printed, so
+	// public. Absent for every other cost.
+	ExclusiveGroup string `json:"exclusive_group,omitempty"`
 	// ManaCost is the mana half, in brace notation. Empty for a
 	// purely non-mana cost (Constant Mists' "Buyback—Sacrifice a
 	// land").
@@ -2177,6 +2248,30 @@ type OptionalCostView struct {
 	TargetMode   string             `json:"target_mode,omitempty"`
 	LegalTargets *LegalTargetsView  `json:"legal_targets,omitempty"`
 	Clauses      []LegalTargetsView `json:"clauses,omitempty"`
+
+	// PaidSetTargets is the target clause for each COMBINATION of
+	// several optional costs paid together (S10-15, Cleaver Blow's
+	// multicleave, game.PaidSetTargets): `costs` are the offer indices
+	// whose payment changes the clause, and `sets[m]` is the clause when
+	// exactly the costs whose bit is set in m are paid (bit k is
+	// costs[k]). Stamped on the first of those offers only; while it is
+	// present no offer carries its own target_mode, and the client picks
+	// the entry the ticked offers name. Absent on every other card.
+	PaidSetTargets *PaidSetTargetsView `json:"paid_set_targets,omitempty"`
+}
+
+// PaidSetTargetsView is OptionalCostView.PaidSetTargets.
+type PaidSetTargetsView struct {
+	Costs []int                 `json:"costs"`
+	Sets  []TargetClauseSetView `json:"sets"`
+}
+
+// TargetClauseSetView is one combination's clause: the target mode,
+// legal set and clause list, in the shape an offer's own clause has.
+type TargetClauseSetView struct {
+	TargetMode   string             `json:"target_mode,omitempty"`
+	LegalTargets *LegalTargetsView  `json:"legal_targets,omitempty"`
+	Clauses      []LegalTargetsView `json:"clauses,omitempty"`
 }
 
 // AlternativeCostView is the wire shape of one game.AlternativeCost
@@ -2291,6 +2386,16 @@ type AlternativeCostView struct {
 	// flashback that cannot be paid is a card that is not castable
 	// from the graveyard. Per viewer, like `pay_options` (#1172).
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// ExilePermanentLabel / ExilePermanentOptions are an offer's second,
+	// battlefield component (S9-12): Lunar Hatchling's "Escape—{4}{G}{U},
+	// Exile a land you control, Exile five other cards from your
+	// graveyard". The additional cost's two fields of the same names, off
+	// the same walk (exilePermanentCostOptions): the client opens the same
+	// picker after the offer's own, and the picks ride cast_spell as
+	// `exile_permanent_ids`. Beside `pay_options`. Absent for every other
+	// offer; the options are per viewer, so the public copy drops them.
+	ExilePermanentLabel   string            `json:"exile_permanent_label,omitempty"`
+	ExilePermanentOptions *LegalTargetsView `json:"exile_permanent_options,omitempty"`
 
 	// Discards marks an offer whose `pay_options` are DISCARDED rather
 	// than exiled or returned (ADR 0135 §2): retrace's land card, Snag's
@@ -2505,6 +2610,10 @@ type TapCostView struct {
 	// than tapping a colorless one. Absent for waterbend, where every
 	// permanent pays exactly {1}.
 	ColorClause bool `json:"color_clause,omitempty"`
+	// Untaps marks untap convoke (Shadowmoor Draw Spell, S8-31): the
+	// options are the viewer's TAPPED creatures, and each one picked is
+	// untapped to pay. Absent for every other tap cost.
+	Untaps bool `json:"untaps,omitempty"`
 	// Max is how many permanents may be tapped: the mana value of
 	// what the cast owes. 0 means "derive it from the announced X" —
 	// a waterbend {X} cost, whose size the caster has not chosen yet
@@ -2567,7 +2676,8 @@ type PayCardsView struct {
 // mana (#6189): what it does, how much of it, and whether the chooser
 // can make it right now.
 type PayStateView struct {
-	// Action is "counters_on_source", "draw" or "exile_library_top".
+	// Action is "counters_on_source", "draw", "exile_library_top" or
+	// "land_drop" (S10-15: give up that many land plays this turn).
 	Action string `json:"action"`
 	// Count is how many counters, cards drawn or cards exiled.
 	Count int `json:"count"`
@@ -2726,6 +2836,19 @@ type DamageAssignmentView struct {
 	// set, and the answer is all of attacker_power on exactly one of them
 	// or all of it as trample_to_player.
 	OneCreature bool `json:"one_creature,omitempty"`
+	// AmongDefender marks an attacker that may divide its combat damage
+	// as its controller chooses among the defending player and any
+	// creatures that player controls, blocked or not (Butcher Orgg; S82
+	// seam S10-19): blocker_card_ids are those creatures, its blockers
+	// first, and trample_to_player is the defending player's share. Any
+	// split that adds up to attacker_power is accepted, with no lethal
+	// damage owed. usual_target_card_id, when set, is the planeswalker or
+	// battle it attacks, listed last in blocker_card_ids: damage on it is
+	// the ordinary assignment (all of it when unblocked; for a trampler,
+	// lethal on each blocker and the rest on it) and nothing may go to the
+	// player or another creature with it.
+	AmongDefender     bool   `json:"among_defender,omitempty"`
+	UsualTargetCardID string `json:"usual_target_card_id,omitempty"`
 	// #2956 (ADR 0147): the canonical split, legal.CanonicalDamageSplit,
 	// which the bots answer with. The client pre-fills the prompt with
 	// it, and sends it unasked when covers_lethal is set and the
@@ -3008,11 +3131,25 @@ type PlayerView struct {
 	Speed int `json:"speed,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
-	Coolness  int      `json:"coolness,omitempty"`
-	Library   ZoneView `json:"library"`
-	Hand      ZoneView `json:"hand"`
-	Graveyard ZoneView `json:"graveyard"`
-	Command   ZoneView `json:"command"`
+	Coolness int `json:"coolness,omitempty"`
+	// HeadChef is set while the player is the head chef (S82 seam S9-06,
+	// Ms. Bumbleflower: "like the monarch but you create a Food token
+	// rather than draw a card"), omitted otherwise. Public. The engine
+	// moves it itself, as it does the monarch.
+	HeadChef bool `json:"head_chef,omitempty"`
+	// Guild is the player's Ravnican guild as its two colour letters in
+	// WUBRG order ("WU"), omitted for none (S82 seam S8-13, The Roaming
+	// Guild Pack). Public.
+	Guild string `json:"guild,omitempty"`
+	// Affiliations are the clans, colleges and roles a face-up plane gave
+	// the player, omitted for none (S82 seam S8-13: Goldengrave,
+	// Strixhaven Rivalry, Showdown of the Supers). Only revealed answers
+	// are ever stored, so every viewer gets the same list. Public.
+	Affiliations []AffiliationView `json:"affiliations,omitempty"`
+	Library      ZoneView          `json:"library"`
+	Hand         ZoneView          `json:"hand"`
+	Graveyard    ZoneView          `json:"graveyard"`
+	Command      ZoneView          `json:"command"`
 	// CommanderDamage maps commander card instance ID → total damage
 	// that commander has dealt to this player (CR 903.10a). Keyed by
 	// COMMANDER, not by opposing player, since S25 (#77) — which is
@@ -3093,6 +3230,16 @@ type PlayerView struct {
 	DiscordID         string `json:"discord_id,omitempty"`
 	DiscordAvatarHash string `json:"discord_avatar_hash,omitempty"`
 	DisplayName       string `json:"display_name,omitempty"`
+	// GameName is the seat's name as the game reads it this turn, set only
+	// while an effect has changed it ("Delete the first letter of target
+	// player's name until end of turn", Stet, Draconic Proofreader, S82
+	// seam S10-20). The client shows it in place of display_name / name
+	// while it is set. Additive.
+	GameName string `json:"game_name,omitempty"`
+	// PsychicDamage is the psychic damage the seat has been dealt this game
+	// (The Countering Runner, S82 seam S10-20): it costs no life, and 20 of
+	// it loses the game. Public; absent at zero. Additive.
+	PsychicDamage int `json:"psychic_damage,omitempty"`
 
 	// Bot seat (S31 sub-PR 4). IsBot marks a seat driven by an
 	// aiseat runner; BotTier is its policy tier and BotDeck the
@@ -3116,6 +3263,12 @@ type PlayerView struct {
 	// and Lethal Vapors' "skip your next turn". Omitted at zero. Public
 	// and identical for every viewer: the effect that wrote it was.
 	TurnSkips int `json:"turn_skips,omitempty"`
+	// Timers are this player's real-time timers a card started (S8-20,
+	// owner answer Q11 (a)): Noyd, Keeper of the Void's 30 minutes. Each
+	// says how much of the table clock is left as the frame was made and
+	// whether it is counting down; the client counts down from it
+	// locally. Public and identical for every viewer. Omitted when none.
+	Timers []WallTimerView `json:"timers,omitempty"`
 	// CitysBlessing is the city's blessing (CR 702.131c): a player
 	// designation ascend gives, kept for the rest of the game. Public
 	// and identical for every viewer, like the monarch. #2696.
@@ -3299,6 +3452,15 @@ type PlayerView struct {
 	// owner's `special_action {kind: "companion"}` names.
 	Companion *CardView `json:"companion,omitempty"`
 
+	// Companions lists EVERY companion this seat has waiting outside the
+	// game, in order, when there is more than one (S9-05, #6479: The
+	// Keeper of Kaldra adds three mid-game). Absent with one or none, so
+	// a seat with a single companion carries only `companion`; when it is
+	// present its first entry is `companion`. Same posture as
+	// `companion`: public, each entry's `special_actions` the owner's
+	// alone.
+	Companions []CardView `json:"companions,omitempty"`
+
 	// Conspiracies are this seat's conspiracy cards in the command zone
 	// (CR 315, #6102, ADR 0227), in the order they were put there. Absent
 	// for a seat with none.
@@ -3317,6 +3479,13 @@ type PlayerView struct {
 	// `zone_abilities` (the abilities it lets its owner activate from the
 	// command zone, CR 902.7) are the owner's alone.
 	Vanguard *VanguardView `json:"vanguard,omitempty"`
+
+	// Rank is this seat's Rank card in the command zone (S82 seam S7-21),
+	// on a table with the Rank cards option only; absent otherwise.
+	// Public: it is face up from the start. Its `zone_abilities` (the
+	// abilities it lets its owner activate from the command zone) are the
+	// owner's alone, as a vanguard's are.
+	Rank *CardView `json:"rank,omitempty"`
 
 	// Sideboard is the cards this seat owns outside the game (ADR 0191
 	// §7): the deck's sideboard, which only an effect that brings a card
@@ -3475,6 +3644,14 @@ type PlayerView struct {
 	// for almost every seat.
 	PayToPrevent []PayToPreventView `json:"pay_to_prevent,omitempty"`
 
+	// Ransoms are the cards this player owns that sit in exile ransomed
+	// (S9-12, Frogkin Kidnapper's "Its owner may pay {3} at any time to
+	// return it to their hand"): each a button on the seat's own panel
+	// that sends `special_action {kind: "ransom", card_id: id, strict:
+	// true, auto_tap: true}` while they have priority. The seat's own (and
+	// its controller's), as pay_to_cancel is. Empty for almost every seat.
+	Ransoms []RansomView `json:"ransoms,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -3581,9 +3758,15 @@ type OutcomeView struct {
 	Kind       string `json:"kind"`
 	Winner     string `json:"winner,omitempty"`
 	WinnerSeat *int   `json:"winner_seat,omitempty"`
-	Cause      string `json:"cause"`
-	Source     string `json:"source,omitempty"`
-	SourceName string `json:"source_name,omitempty"`
+	// Winners and WinnerSeats name every winner of a game several
+	// players won at once (S8-16: Princess Twilight Sparkle, Team-Up!),
+	// in seat order; Winner and WinnerSeat are then absent. Omitted for
+	// a game with one winner and for a draw.
+	Winners     []string `json:"winners,omitempty"`
+	WinnerSeats []int    `json:"winner_seats,omitempty"`
+	Cause       string   `json:"cause"`
+	Source      string   `json:"source,omitempty"`
+	SourceName  string   `json:"source_name,omitempty"`
 }
 
 // EmblemView is one emblem on the wire (CR 114). Label is what the
@@ -3781,6 +3964,13 @@ type CardView struct {
 	// regenerated this turn (ADR 0108 §2 decision 5, CR 701.19c):
 	// Incinerate's or Whippoorwill's mark. Public; battlefield only.
 	CantBeRegenerated bool `json:"cant_be_regenerated,omitempty"`
+	// DetainedBy names the sources detaining this permanent (#6530,
+	// CR 701.35a): until that player's next turn it can't attack or
+	// block and its activated abilities can't be activated. The
+	// restrictions themselves are in Restrictions; this says why, so the
+	// board can show the detain worked. Public; battlefield only;
+	// omitted when nothing detains it.
+	DetainedBy []string `json:"detained_by,omitempty"`
 	// AssignsNoCombatDamage is true for a creature that assigns no combat
 	// damage this turn (ADR 0187 §4, CR 510.1a): Carrion Rats' or Carrion
 	// Wurm's mark. Public; battlefield only.
@@ -4382,6 +4572,14 @@ type CardView struct {
 	// about the hidden card, and the table needs it to know why the
 	// creature cannot block.
 	Suspected bool `json:"suspected,omitempty"`
+	// PrintingOverride is the artist credit and expansion symbol an effect
+	// gave the permanent until end of turn (S82 seam S11-04, Brushstroke
+	// Paintermage, Greater Morphling), which every rule that asks about
+	// its artist or set reads in place of the printed ones. The card image
+	// still shows the printed credit and symbol, so the client draws these
+	// beside it. Public: the change and its choice were made in public.
+	// Absent when nothing changed them.
+	PrintingOverride *PrintingOverrideView `json:"printing_override,omitempty"`
 	// PairedWith is the instance ID of the creature a soulbond ability
 	// paired this one with (CR 702.95b, #5675), on both creatures of the
 	// pair. Public, read off the card, and kept on a face-down
@@ -4462,6 +4660,12 @@ type CardView struct {
 	// crossed out (#5948). Every one is public. Absent when none, and
 	// cleared by the non-knower redaction with the chosen values above.
 	Notes []string `json:"notes,omitempty"`
+	// StoredDice are the dice results stored on this permanent, in order
+	// (game.Card.StoredDice, S9-03): Centaur of Attention's five d6,
+	// Socketed Sprocketer's installed result. Public (the dice sit on the
+	// card). Absent when none, and cleared by the non-knower redaction
+	// with the chosen values above.
+	StoredDice []int `json:"stored_dice,omitempty"`
 	// CommanderColor is the colour this commander's owner chose for it
 	// before the game began (CR 903.4b, #5948): one uppercase letter, on
 	// The Prismatic Piper, Faceless One and Clara Oswald when they are
@@ -4687,6 +4891,21 @@ type CardView struct {
 	// when it leaves. Absent on every other card.
 	MergedFrom []CardFaceView `json:"merged_from,omitempty"`
 
+	// Underneath is the pile of cards underneath this object (S82 seam
+	// S10-12, ADR 0235), bottom first: Mountain Mover's Mountains, the
+	// artifact Weaponized Scrap covers. They are in no zone; the hover
+	// panel lists them, and they go wherever this card goes. Public, as
+	// they were put there. Absent on every other card and on a face-down
+	// object.
+	Underneath []CardFaceView `json:"underneath,omitempty"`
+
+	// Combined marks a COMBINED creature (S8-18): several cards combined
+	// into one (Monster Mash-Up, The Meld Hound), a copy of several
+	// creatures at once (It Came from Planet Glurg), or a host an augment
+	// card was combined with (S7-09). Its merged_from, when present, are
+	// the cards it is made of, each as itself. Absent on every other card.
+	Combined bool `json:"combined,omitempty"`
+
 	// MeldsInto is a meld card's combined back face (CR 712.4): the
 	// permanent this card and its partner become when they meld, for
 	// the hover panel's preview. Absent on every other card and on a
@@ -4790,7 +5009,16 @@ type CastSurfaceView struct {
 	// narrows the picker to that type's cards and sends the type as
 	// `chosen_creature_type`. Absent on every other spell.
 	CastCreatureTypes []BeholdTypeOption `json:"cast_creature_types,omitempty"`
-	LegalTargets      *LegalTargetsView  `json:"legal_targets,omitempty"`
+	// ReductionColors marks a spell a chosen-colour cost reduction applies
+	// to (S9-12, Lona, Tracker of the Known's "cost {W}, {U}, {B}, {R},
+	// or {G} less"): the colours of its mana cost the caster may take the
+	// mana off, in W, U, B, R, G order. The client asks which and sends it
+	// as cast_spell's `reduction_color`. Absent when no such reduction
+	// applies, or when the cost has fewer than two colours (the server
+	// then takes the one colour, which leaves the least to pay). The
+	// holder's own answer, so the public copy drops it.
+	ReductionColors []string          `json:"reduction_colors,omitempty"`
+	LegalTargets    *LegalTargetsView `json:"legal_targets,omitempty"`
 	// Clauses is every clause of a MULTI-clause target statement, in
 	// printed order, each with its own legal set, count and printed
 	// wording — Bite Down's "target creature you control" then
@@ -5282,6 +5510,11 @@ type SpecialActionView struct {
 	// is offered only while there are enough.
 	ReturnOptions []string `json:"return_options,omitempty"`
 	ReturnCount   int      `json:"return_count,omitempty"`
+	// ReturnSacrifices marks a return_options row whose permanents are
+	// sacrificed rather than returned to hand: "Morph—Sacrifice two
+	// Mountains" (S82 #6479, Skirk Volcanist). The payload is the same
+	// `return_ids`.
+	ReturnSacrifices bool `json:"return_sacrifices,omitempty"`
 	// CopyOptions marks a turn_face_up row whose card says "As this
 	// creature ... is turned face up, you may choose another creature on
 	// the battlefield. If you do, ... it becomes a copy of that creature"
@@ -5915,6 +6148,16 @@ type ActivatedAbilityView struct {
 	// control is on it.
 	Blight        int               `json:"blight,omitempty"`
 	BlightOptions *LegalTargetsView `json:"blight_options,omitempty"`
+	// BlightX / BlightXMax are "Blight X", "X can't be greater than the
+	// greatest toughness among creatures you control" (Blighted
+	// Nightmare, S9-12): `demands_x` is set too, so the X prompt opens,
+	// and the announced X is the number of -1/-1 counters, put on the
+	// one creature named in `blight_ids` out of `blight_options`.
+	// BlightXMax is that ceiling for the viewer right now, absent at 0
+	// (X = 0 is then the only announcement, which puts nothing and may
+	// name no creature). The server refuses a larger X.
+	BlightX    bool `json:"blight_x,omitempty"`
+	BlightXMax int  `json:"blight_x_max,omitempty"`
 	// Waterbend is the CR 701.67 clause of a "Waterbend {N}:" cost
 	// (#1310) — Aang, Swift Savior, Katara, Water Tribe's Hope — in
 	// the SAME TapCostView shape a hand card's convoke / waterbend
@@ -6571,7 +6814,9 @@ type TurnView struct {
 	// steps effects have added. Empty at cleanup. Public: the turn's
 	// structure is public information. `first_strike_damage` is listed
 	// in every combat and walked through when no combatant has first or
-	// double strike as it would begin (#717).
+	// double strike as it would begin (#717). `last_strike_damage`
+	// (S8-17) is listed only in a combat that has it: it is added after
+	// the regular step as the first combat damage step begins.
 	Upcoming []PlannedStepView `json:"upcoming,omitempty"`
 	// BlockDecisionSeats lists the seat indices that owe a
 	// declare-blockers decision right now — under attack, with at
@@ -6954,6 +7199,7 @@ func ViewOfGame(g *game.Game) GameView {
 		stampHandRevealed(view.Seats)
 		stampHandCardsRevealed(g, view.Seats)
 		stampFaceDownLooks(g, &view.Battlefield)
+		stampBattlefieldCasts(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
 		stampZoneAbilities(g, view.Seats, &view.Exile)
@@ -7700,6 +7946,7 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.PermissionTypes = nil
 	s.LegalTargets = nil
 	s.CastCreatureTypes = nil
+	s.ReductionColors = nil
 	s.Clauses = nil
 	// #1389: a price is one seat's answer — a cost modifier may be
 	// scoped to one player.
@@ -7810,6 +8057,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.PayCardTypes = nil
 		// #1727: "the creatures YOU control", one seat's answer.
 		o.SacrificeOptions = nil
+		// S9-12: the permanents YOU control that could be exiled.
+		o.ExilePermanentOptions = nil
 		// ADR 0135 §1: "untapped creatures YOU control", likewise.
 		o.TapOptions = nil
 		// #5390: the creatures YOU control holding counters, and the
@@ -8371,7 +8620,7 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// that is up — and a face picker needs the answer for the other.
 	out.TargetMode = game.TargetModeFor(key)
 	if ms := game.ModeSpecFor(key); ms != nil {
-		out.Modes = viewOfCastModeSpec(g, caster, key, src, ms)
+		out.Modes = viewOfCastModeSpec(g, caster, key, src, ms, grant.ExtraModesOrZero())
 		castID, _ := uuid.Parse(c.InstanceID)
 		stampEscalate(g, caster, castID, out.Modes, ms)
 	}
@@ -8677,9 +8926,12 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		}
 	}
 	switch kind {
-	case game.ZoneGraveyard, game.ZoneLibrary, game.ZoneOutside:
+	case game.ZoneGraveyard, game.ZoneLibrary, game.ZoneOutside, game.ZoneBattlefield:
 		// ZoneOutside (#3955): the owner's sideboard card under a cast
 		// permission, the one way it is ever a cast surface.
+		// ZoneBattlefield (S11-09): a face-down permanent's card cast from
+		// the battlefield (spellmorph), stamped for its controller alone
+		// (stampBattlefieldCasts).
 		out.CastableHere = haveLive && typesOK && castableNow(g, caster, gated, kind, grant, out.CantCast, offerGrants)
 		if kind == game.ZoneOutside && haveLive {
 			// The sideboard tab's price tag, as the exile strip's.
@@ -8713,6 +8965,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		if haveLive {
 			out.CastPrices = viewOfCastPrices(g, caster, live, offers, kind)
 		}
+	}
+	// S9-12: a chosen-colour reduction (Lona) on this cast.
+	if haveLive {
+		out.ReductionColors = g.ChosenReductionColorsForEffect(caster, live, kind)
 	}
 	if spec == nil {
 		// #5458: a spell with no target that names a creature type as it
@@ -8961,6 +9217,13 @@ func payableOpeningCosts(g *game.Game, caster uuid.UUID, card game.Card) []game.
 // Caller must hold g.mu.
 func viewOfCastPrices(g *game.Game, caster uuid.UUID, card game.Card, offers []*game.AlternativeCost, kind game.ZoneKind) []CastPriceView {
 	if card.IsLand() {
+		// S82 GAP9 (Q24 a): a land commander's play from the command zone
+		// costs its commander tax and nothing else, so that is its tag.
+		if kind == game.ZoneCommand {
+			if tax := g.LandCommanderTaxForEffect(caster, card); tax > 0 {
+				return []CastPriceView{{Label: "Commander tax", Cost: fmt.Sprintf("{%d}", tax)}}
+			}
+		}
 		return nil
 	}
 	type priced struct {
@@ -9300,6 +9563,7 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		Key:         tc.Key,
 		Label:       tc.ChainLabel(),
 		ColorClause: tc.ColorClause,
+		Untaps:      tc.Untaps,
 		DemandsX:    tc.DemandsX(),
 	}
 	// SpecCandidatesForEffect, not LegalTargetsForEffect: tapping a
@@ -9318,6 +9582,13 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		}
 	}
 	opts.Cards = filterToController(g, opts.Cards, caster)
+	// S11-06: a permanent that can't become tapped pays no tap cost.
+	if !tc.Untaps {
+		opts.Cards = slices.DeleteFunc(opts.Cards, func(id string) bool {
+			u, err := uuid.Parse(id)
+			return err == nil && g.CantBecomeTappedByIDLocked(u)
+		})
+	}
 	opts.Players = nil
 	opts.Min, opts.Max, opts.CountFromX = 0, 0, false
 	v.Options = opts
@@ -9614,6 +9885,17 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			v.CounterCostLabel, v.CounterCostAmong, v.CounterCostVariable = cv.CounterCostLabel, cv.CounterCostAmong, cv.CounterCostVariable
 			v.CounterCostMax, v.CounterCostOptions = cv.CounterCostMax, cv.CounterCostOptions
 		}
+		if ec := ac.ExilePermanents; !ec.Empty() {
+			// S9-12: the offer's battlefield half (Lunar Hatchling's
+			// "Exile a land you control"), the additional cost's own
+			// picker, beside the card component above.
+			castID, _ := uuid.Parse(self)
+			v.ExilePermanentLabel = ec.Label
+			v.ExilePermanentOptions = exilePermanentCostOptions(g, caster, castID, ec)
+			if v.ExilePermanentOptions == nil {
+				v.ExilePermanentOptions = &LegalTargetsView{Min: ec.Count, Max: ec.Count}
+			}
+		}
 		out = append(out, v)
 	}
 	return out
@@ -9809,14 +10091,15 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 	out := make([]OptionalCostView, 0, len(costs))
 	for i, oc := range costs {
 		v := OptionalCostView{
-			Index:        i,
-			Key:          oc.Key,
-			Label:        oc.Label,
-			ManaCost:     oc.ManaCost,
-			MaxTimes:     oc.MaxPayments(),
-			XMin:         oc.MinX,
-			OpensFlash:   oc.AsThoughFlash,
-			DiscardCards: oc.DiscardCount(0),
+			Index:          i,
+			Key:            oc.Key,
+			Label:          oc.Label,
+			ExclusiveGroup: oc.ExclusiveGroup,
+			ManaCost:       oc.ManaCost,
+			MaxTimes:       oc.MaxPayments(),
+			XMin:           oc.MinX,
+			OpensFlash:     oc.AsThoughFlash,
+			DiscardCards:   oc.DiscardCount(0),
 		}
 		// #5626: "Buyback—Pay 3 life, Discard a card at random" — the
 		// server draws the card; nothing is picked.
@@ -9946,7 +10229,13 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 		// one function announce, the CR 608.2b re-check and the
 		// enumerator ask — nil base, so an offer that rewrites nothing
 		// stamps nothing and the client keeps the card's own clause.
-		if spec := game.TargetSpecUnderOptionalCosts(nil, costs, []int{i}); spec != nil {
+		// S10-15: a per-combination table is stamped once, whole, on its
+		// first cost, and replaces every offer's own clause.
+		if table := game.OptionalCostsPaidSetTargets(costs); table != nil {
+			if len(table.Costs) > 0 && table.Costs[0] == i {
+				v.PaidSetTargets = viewOfPaidSetTargets(g, src, table)
+			}
+		} else if spec := game.TargetSpecUnderOptionalCosts(nil, costs, []int{i}); spec != nil {
 			v.TargetMode = spec.Mode
 			v.LegalTargets = viewOfTargetClause(g, src, "", g.LegalTargetsForEffect(src, spec), spec)
 			v.Clauses = viewOfClauses(g, src, spec)
@@ -9954,6 +10243,34 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 		out = append(out, v)
 	}
 	return out
+}
+
+// viewOfPaidSetTargets projects a game.PaidSetTargets table: each
+// combination's clause and legal set, asked of the engine's own walk
+// (LegalTargetsForEffect), so the clause the client offers for the
+// ticked offers is the one announce judges (S10-15).
+func viewOfPaidSetTargets(g *game.Game, src game.TargetSource, t *game.PaidSetTargets) *PaidSetTargetsView {
+	out := &PaidSetTargetsView{Costs: append([]int(nil), t.Costs...)}
+	for _, spec := range t.Specs {
+		var set TargetClauseSetView
+		if spec != nil {
+			set.TargetMode = spec.Mode
+			set.LegalTargets = viewOfTargetClause(g, src, "", g.LegalTargetsForEffect(src, spec), spec)
+			set.Clauses = viewOfClauses(g, src, spec)
+		}
+		out.Sets = append(out.Sets, set)
+	}
+	return out
+}
+
+// SearchActivationView is one PendingChoiceView.SearchActivatable row
+// (S10-17): the library card, the index activate_ability names, the
+// ability's label, and the permanents its cost may shuffle or return.
+type SearchActivationView struct {
+	Card          CardView `json:"card"`
+	AbilityIndex  int      `json:"ability_index"`
+	Label         string   `json:"label"`
+	ReturnOptions []string `json:"return_options,omitempty"`
 }
 
 // BeholdTypeOption is one creature type a behold that chooses its type
@@ -10018,8 +10335,12 @@ func stampEscalate(g *game.Game, caster, castID uuid.UUID, out *ModeSpecView, ms
 // instead") — the bounds with every offered optional cost announced,
 // on `if_optional_paid`, which the picker reads when the caster has
 // ticked one. Caller must hold g.mu.
-func viewOfCastModeSpec(g *game.Game, caster uuid.UUID, key string, src game.TargetSource, ms *game.ModeSpec) *ModeSpecView {
-	out := viewOfModeSpec(g, game.ModeCountQuery{Chooser: caster, OracleID: key}, src, ms, game.ModeAbility{})
+//
+// `extra` is the cast's permission's CastPermission.ExtraModes (Your Wish
+// Is My Command, S82 #5465), so the picker offers the count the cast path
+// accepts.
+func viewOfCastModeSpec(g *game.Game, caster uuid.UUID, key string, src game.TargetSource, ms *game.ModeSpec, extra int) *ModeSpecView {
+	out := viewOfModeSpec(g, game.ModeCountQuery{Chooser: caster, OracleID: key, ExtraModes: extra}, src, ms, game.ModeAbility{})
 	optional := game.OptionalCostsFor(key)
 	if len(optional) == 0 || ms.RaiseMaxIf.IsZero() {
 		return out
@@ -10028,7 +10349,7 @@ func viewOfCastModeSpec(g *game.Game, caster uuid.UUID, key string, src game.Tar
 	for i := range all {
 		all[i] = i
 	}
-	lo, hi := g.ModeBoundsForEffect(ms, game.ModeCountQuery{Chooser: caster, OracleID: key, OptionalCosts: all})
+	lo, hi := g.ModeBoundsForEffect(ms, game.ModeCountQuery{Chooser: caster, OracleID: key, OptionalCosts: all, ExtraModes: extra})
 	if lo != out.Min || hi != out.Max {
 		out.IfOptionalPaid = &ModeBoundsView{Min: lo, Max: hi}
 	}
@@ -10053,6 +10374,7 @@ func viewOfModeSpec(g *game.Game, q game.ModeCountQuery, src game.TargetSource, 
 		CountIsX:   ms.CountIsX,
 		NotChosen:  modeMemoryWire(ms.NotChosen),
 		Pawprints:  ms.Pawprints,
+		ExactTotal: ms.ExactTotal,
 		Options:    make([]ModeOptionView, 0, len(ms.Options)),
 		// #5771: the opponent chooses.
 		ChosenByOpponent: ms.ChosenByOpponent,
@@ -10289,9 +10611,15 @@ func (c *CardView) stampAnyPlayerOffers(g *game.Game, card game.Card, controller
 	piracy := func(seat uuid.UUID) bool {
 		return card.IsLand() && len(c.ManaAbilities) > 0 && g.MayTapForeignLandsLocked(seat)
 	}
+	// S11-13: an artifact is reachable by a seat that may activate
+	// abilities of its opponents' artifacts as though it controlled them
+	// (The Fearsome Flock).
+	asThough := func(seat uuid.UUID) bool {
+		return (len(c.ActivatedAbilities) > 0 || len(c.ManaAbilities) > 0) && g.ReachesOpponentsArtifactForEffect(seat, card)
+	}
 	anyPiracy := false
 	for _, p := range g.Seats {
-		if p != nil && p.ID != controller && piracy(p.ID) {
+		if p != nil && p.ID != controller && (piracy(p.ID) || asThough(p.ID)) {
 			anyPiracy = true
 			break
 		}
@@ -10304,15 +10632,16 @@ func (c *CardView) stampAnyPlayerOffers(g *game.Game, card game.Card, controller
 			continue
 		}
 		seatPiracy := piracy(p.ID)
-		if !anyRow && !anyMana && !seatPiracy {
+		seatAsThough := asThough(p.ID)
+		if !anyRow && !anyMana && !seatPiracy && !seatAsThough {
 			continue
 		}
 		rows := c.ActivatedAbilities
-		if anyRow {
+		if anyRow || seatAsThough {
 			rows = c.anyPlayerActivatedRowsFor(g, card, p.ID, restricted)
 		}
 		mana := c.ManaAbilities
-		if anyMana || seatPiracy {
+		if anyMana || seatPiracy || seatAsThough {
 			mana = c.anyPlayerManaRowsFor(g, card, p.ID, restricted)
 		}
 		if c.abilityOffers == nil {
@@ -10331,15 +10660,25 @@ func (c *CardView) stampAnyPlayerOffers(g *game.Game, card game.Card, controller
 // (public) rows.
 func (c *CardView) anyPlayerActivatedRowsFor(g *game.Game, card game.Card, seat uuid.UUID, restricted bool) []ActivatedAbilityView {
 	mine := viewOfActivatedAbilities(g, card, seat, game.ZoneBattlefield, restricted)
+	// S11-13: under The Fearsome Flock's permission every plain row of an
+	// opponent's artifact is the seat's too, as though it controlled the
+	// artifact (CR 609.4). The seat's copy marks it AnyPlayer, which to the
+	// client means "the viewer may activate this row", as Piracy's mana
+	// rows do.
+	asThough := g.ReachesOpponentsArtifactForEffect(seat, card)
+	seatsOwn := func(a ActivatedAbilityView) bool { return a.reachesAcross() || asThough }
 	byIndex := make(map[int]ActivatedAbilityView, len(mine))
 	for _, a := range mine {
-		if a.reachesAcross() {
+		if seatsOwn(a) {
+			if !a.reachesAcross() {
+				a.AnyPlayer = true
+			}
 			byIndex[a.Index] = a
 		}
 	}
 	rows := make([]ActivatedAbilityView, len(c.ActivatedAbilities))
 	for i, a := range c.ActivatedAbilities {
-		if own, ok := byIndex[a.Index]; ok && a.reachesAcross() {
+		if own, ok := byIndex[a.Index]; ok && seatsOwn(a) {
 			// The grantor's name rides the exported row only
 			// (stampGrantedAbilities); keep it on this copy too.
 			own.GrantedBy = a.GrantedBy
@@ -10373,11 +10712,16 @@ func (c *CardView) anyPlayerManaRowsFor(g *game.Game, card game.Card, seat uuid.
 	// AnyPlayer, which to the client means "the viewer may activate this
 	// row", and shows the "only to cast spells" tag its mana will carry.
 	piracy := card.IsLand() && g.MayTapForeignLandsLocked(seat)
-	seatsOwn := func(m ManaAbilityView) bool { return m.AnyPlayer || (piracy && m.TapCost) }
+	// S11-13: every mana row of an opponent's artifact under The Fearsome
+	// Flock's permission, with no restriction on its mana.
+	asThough := g.ReachesOpponentsArtifactForEffect(seat, card)
+	seatsOwn := func(m ManaAbilityView) bool { return m.AnyPlayer || asThough || (piracy && m.TapCost) }
 	byIndex := make(map[int]ManaAbilityView, len(mine))
 	for _, m := range mine {
 		if seatsOwn(m) {
-			if !m.AnyPlayer {
+			if !m.AnyPlayer && asThough {
+				m.AnyPlayer = true
+			} else if !m.AnyPlayer {
 				m.AnyPlayer = true
 				m.Restrictions = append(append([]string(nil), m.Restrictions...), game.ManaRestrictCast)
 			}
@@ -10462,6 +10806,7 @@ func stampZoneAbilities(g *game.Game, seats []PlayerView, exile *ZoneView) {
 		stampCompanionSpecialActions(g, seat, owner)
 		stampConspiracySpecialActions(g, seat, owner)
 		stampVanguardAbilities(g, seat, owner)
+		stampRankAbilities(g, seat, owner)
 		stampZoneAbilitiesInPile(g, &seat.Graveyard, game.ZoneGraveyard, owner, restricted)
 		stampZoneAbilitiesInPile(g, &seat.Command, game.ZoneCommand, owner, restricted)
 	}
@@ -10502,6 +10847,18 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		// graveyard card can carry one (Jack-o'-Lantern); the zone
 		// predicate answers no for every other pile.
 		c.stampZoneManaAbilitiesFor(you, viewOfManaAbilitiesFromZone(card, kind))
+		// S8-15: a card's own special action declared in the command
+		// zone (Commander Suspend), its owner's to take. Public like the
+		// zone (CR 400.2): the row names nothing the card does not, and
+		// the engine refuses it to anyone but the owner (CR 108.4).
+		if kind == game.ZoneCommand {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
+		// S8-25: a graveyard or exile card a cast permission opens may be
+		// declared as another card (game/cast_as.go), by its owner.
+		if (kind == game.ZoneGraveyard || kind == game.ZoneExile) && g.HasCastAsPermissionLocked(you) {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 
@@ -10626,6 +10983,12 @@ func stampCompanionSpecialActions(g *game.Game, seat *PlayerView, owner uuid.UUI
 		if card, ok := p.CompanionCard(); ok {
 			seat.Companion.SpecialActions = viewOfSpecialActions(g, card, owner, game.ZoneOutside)
 		}
+		cards := p.CompanionCards()
+		for i := range seat.Companions {
+			if i < len(cards) && cards[i].InstanceID.String() == seat.Companions[i].InstanceID {
+				seat.Companions[i].SpecialActions = viewOfSpecialActions(g, cards[i], owner, game.ZoneOutside)
+			}
+		}
 		return
 	}
 }
@@ -10666,6 +11029,31 @@ func stampVanguardAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
 	}
 	if c, ok := g.VanguardOf(owner); ok {
 		seat.Vanguard.Card.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+	}
+}
+
+// stampRankAbilities puts the activated abilities of the seat's rank on
+// its view (S7-21), as stampVanguardAbilities does for a vanguard.
+// FilterViewFor keeps them for the owner alone.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampRankAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
+	if seat.Rank == nil {
+		return
+	}
+	if c, ok := g.RankOf(owner); ok {
+		restricted := g.AnyActivationRestrictionsForEffect()
+		seat.Rank.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, restricted)
+		// S10-04: a seat that may activate another player's rank ability
+		// (First Officer (Rank)) gets this rank's rows as its own copy,
+		// stamped with it as the activator; FilterViewFor hands that copy
+		// to that seat alone.
+		for _, p := range g.Seats {
+			if p == nil || p.ID == owner || g.OtherRankActivationsForEffect(p.ID) <= 0 {
+				continue
+			}
+			seat.Rank.stampZoneAbilitiesFor(p.ID, viewOfActivatedAbilities(g, c, p.ID, game.ZoneCommand, restricted))
+		}
 	}
 }
 
@@ -10710,7 +11098,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 			Kind:      string(sa.Kind),
 			Label:     sa.Label,
 			Cost:      sa.Cost,
-			Available: g.SpecialActionTimingOKLocked(owner, card, sa.Kind),
+			Available: g.SpecialActionOfferTimingOKLocked(owner, card, sa),
 			Door:      game.DoorName(sa.Door),
 			Route:     string(sa.Route),
 		}
@@ -10759,6 +11147,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		}
 		if sa.ReturnCount > 0 {
 			view.ReturnCount = sa.ReturnCount
+			view.ReturnSacrifices = sa.ReturnSacrifices
 			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
 				view.ReturnOptions = append(view.ReturnOptions, id.String())
 			}
@@ -11219,6 +11608,7 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		id := g.Battlefield.Cards[i].InstanceID
 		view.Cards[i].ExiledIfItDies = g.ExileIfItWouldDieLabels(id)
 		view.Cards[i].CantBeRegenerated = g.PermanentCantBeRegeneratedForEffect(id)
+		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
 	}
@@ -11563,7 +11953,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.PayDamage = &n
 			case game.PayActionNothing:
 				v.PayNothing = true
-			case game.PayActionCountersOnSource, game.PayActionDraw, game.PayActionExileLibraryTop:
+			case game.PayActionCountersOnSource, game.PayActionDraw, game.PayActionExileLibraryTop, game.PayActionLandDrop:
 				// #6189: a payment that names nothing and is not mana.
 				v.PayState = &PayStateView{
 					Action:  string(a.Kind),
@@ -11758,6 +12148,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				}
 			}
 		}
+		// S9-13: the cards the scrying player may cast for their
+		// scrycast cost (game/scry_cast.go).
+		if c.Kind == game.PendingChoiceScry {
+			for _, id := range g.ScryCastableLocked(c.Chooser) {
+				if card, ok := g.LookupCardForEffect(id); ok {
+					v.ScryCastable = append(v.ScryCastable, viewOfCard(card))
+				}
+			}
+		}
 		// PendingChoiceSearchLibrary — the matching library cards the
 		// searcher may take. Only the chooser was marked a knower, so
 		// FilterViewFor redacts these for every other seat — and then
@@ -11801,6 +12200,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			for _, id := range g.SearchCastableLocked(c.Chooser) {
 				if card, ok := g.LookupCardForEffect(id); ok {
 					v.SearchCastable = append(v.SearchCastable, viewOfCard(card))
+				}
+			}
+			// S10-17: and the abilities they may activate.
+			for _, a := range g.SearchActivatableLocked(c.Chooser) {
+				if card, ok := g.LookupCardForEffect(a.CardID); ok {
+					v.SearchActivatable = append(v.SearchActivatable, SearchActivationView{
+						Card: viewOfCard(card), AbilityIndex: a.Index, Label: a.Label,
+						ReturnOptions: cardIDStrings(a.ReturnOptions),
+					})
 				}
 			}
 		}
@@ -12123,7 +12531,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			// those, and says so, so the picker can search the card
 			// database for the rest (GET /games/{id}/creature-names).
 			v.CreatureCardName = c.CreatureCardName
-			if c.NotBasicLandName || c.CreatureCardName {
+			if c.NotBasicLandName || c.CreatureCardName || c.NonlandCardName {
 				kept := v.NameOptions[:0]
 				for _, n := range v.NameOptions {
 					if game.CardNameChoiceAccepts(c, n) {
@@ -12131,6 +12539,45 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					}
 				}
 				v.NameOptions = kept
+			}
+			// S82 GAP8 seam S8-03: a closed vocabulary (catalog card
+			// names, Killer Cosplay). Its names are the whole legal set,
+			// and none is hidden information.
+			if len(c.NameVocabulary) > 0 {
+				v.NameOptions = append([]string(nil), c.NameVocabulary...)
+			}
+		}
+		// S8-35: "choose an artist" / "choose a word". An artist prompt
+		// suggests the artists of the cards in public zones (rebuilt here,
+		// as name_options is) that the prompt would take.
+		v.GuessShown = c.GuessShown
+		if c.Kind == game.PendingChoiceWord {
+			v.WordVocabulary = c.WordVocabulary
+			v.WordMin, v.WordMax = c.WordMin, c.WordMax
+			v.WordExclude = append([]string(nil), c.WordExclude...)
+			if c.WordVocabulary == game.WordVocabularyArtist {
+				for _, a := range g.PublicArtistsLocked() {
+					if _, ok := game.WordChoiceAccepts(c, a); ok {
+						v.WordOptions = append(v.WordOptions, a)
+					}
+				}
+			}
+			// S82 gap11 k015: the revealed card whose credit is covered,
+			// as text only.
+			if cc, ok := g.CoveredCardLocked(c); ok {
+				v.CoveredCard = &CoveredCardView{
+					Name: cc.Name, ManaCost: cc.ManaCost, TypeLine: cc.TypeLine,
+					OracleText: cc.OracleText, PT: cc.PT,
+				}
+			}
+			// S11-04: a set prompt suggests the expansion symbols public
+			// cards show, as set labels.
+			if c.WordVocabulary == game.WordVocabularySet {
+				for _, s := range g.PublicSetsLocked() {
+					if a, ok := game.WordChoiceAccepts(c, s); ok {
+						v.WordOptions = append(v.WordOptions, a)
+					}
+				}
 			}
 		}
 		// ADR 0198: a pick from the card database as the chooser's
@@ -12258,6 +12705,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				Banding:           frame.Banding,
 				DefenderAssignsBy: frame.DefenderAssignsBy,
 				OneCreature:       frame.OneCreature,
+				AmongDefender:     frame.AmongDefender,
+			}
+			if frame.UsualTarget != uuid.Nil {
+				v.DamageAssignment.UsualTargetCardID = frame.UsualTarget.String()
 			}
 			if split, ok := legal.CanonicalDamageSplit(g, c); ok {
 				shares := make([]DamageShareView, len(split.Assignments))
@@ -12533,6 +12984,13 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		cv := viewOfCard(c)
 		companion = &cv
 	}
+	// S9-05: every companion waiting, when there is more than one.
+	var companions []CardView
+	if all := p.CompanionCards(); len(all) > 1 {
+		for _, c := range all {
+			companions = append(companions, viewOfCard(c))
+		}
+	}
 	// ADR 0227: the conspiracies in the command zone. FilterViewFor
 	// redacts a face-down one for every viewer but its owner.
 	var conspiracies []CardView
@@ -12543,6 +13001,12 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	var vanguard *VanguardView
 	if c, ok := g.VanguardOf(p.ID); ok {
 		vanguard = &VanguardView{Card: viewOfCard(c), HandModifier: c.HandModifier, LifeModifier: c.LifeModifier}
+	}
+	// S7-21: the rank, public.
+	var rank *CardView
+	if c, ok := g.RankOf(p.ID); ok {
+		v := viewOfCard(c)
+		rank = &v
 	}
 	// ADR 0191 §7: the sideboard. FilterViewFor keeps the cards for the
 	// owner alone; the count is public.
@@ -12569,6 +13033,9 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
 		Coolness:              p.Coolness,
+		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
+		Guild:                 g.GuildForEffect(p.ID),
+		Affiliations:          viewOfAffiliations(g.LivePlaneAffiliationsForEffect(p.ID)),
 		Library:               viewOfZone(p.Library, ids),
 		Hand:                  viewOfZone(p.Hand, ids),
 		Graveyard:             viewOfZone(p.Graveyard, ids),
@@ -12590,6 +13057,8 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		DiscordID:             p.DiscordID,
 		DiscordAvatarHash:     p.DiscordAvatarHash,
 		DisplayName:           p.DisplayName,
+		GameName:              g.EditedPlayerNameLocked(p),
+		PsychicDamage:         p.PsychicDamage,
 		IsBot:                 p.IsBot,
 		BotTier:               p.BotTier,
 		BotDeck:               p.BotDeck,
@@ -12601,6 +13070,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Dungeon:               dungeonView(p.Dungeon),
 		CompletedDungeons:     completedDungeonNames(p.CompletedDungeons),
 		TurnSkips:             g.TurnSkipsForLocked(p.ID),
+		Timers:                viewOfWallTimers(g.WallTimersForLocked(p.ID)),
 		CommanderCasts:        cmdrCasts,
 		Counters:              cloneStringIntMap(p.Counters),
 		MaxHandSize:           g.EffectiveMaxHandSizeLocked(p),
@@ -12613,8 +13083,10 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		ManaAbilities:        viewOfPlayerManaAbilities(g, p.ID),
 		Emblems:              emblems,
 		Companion:            companion,
+		Companions:           companions,
 		Conspiracies:         conspiracies,
 		Vanguard:             vanguard,
+		Rank:                 rank,
 		Sideboard:            sideboard,
 		SideboardCount:       len(sideboard),
 		AttractionDeckCount:  len(p.AttractionDeckCards()),
@@ -12631,6 +13103,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		IgnorableEffects:     viewOfIgnorableEffects(g, p.ID),
 		PayToCancel:          viewOfPayToCancel(g, p.ID),
 		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
+		Ransoms:              viewOfRansoms(g, p.ID),
 		HandRevealed:         g.HandRevealedLocked(p.ID),
 		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:              g.CantWinForEffect(p),
@@ -12710,6 +13183,15 @@ func viewOfOutcome(o *game.GameOutcome, v *GameView) *OutcomeView {
 			if v.Seats[i].ID == out.Winner {
 				seat := v.Seats[i].Seat
 				out.WinnerSeat = &seat
+				break
+			}
+		}
+	}
+	for _, seat := range o.WinnerSeatList() {
+		for i := range v.Seats {
+			if v.Seats[i].Seat == seat {
+				out.Winners = append(out.Winners, v.Seats[i].ID)
+				out.WinnerSeats = append(out.WinnerSeats, seat)
 				break
 			}
 		}
@@ -13056,6 +13538,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			out.IgnorableEffects = nil
 			out.PayToCancel = nil
 			out.PayToPrevent = nil
+			out.Ransoms = nil
 		}
 		// #5868: an emblem's ability rows are its owner's (or the
 		// controller's of the owner's whole turn), for the reason a
@@ -13110,7 +13593,20 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				c.SpecialActions = nil
 			}
 			c.knowers = nil
+			promoteCompanionCastFor(&c, viewerID, playingFor)
 			out.Companion = &c
+		}
+		if len(p.Companions) > 0 {
+			cs := make([]CardView, len(p.Companions))
+			for i, c := range p.Companions {
+				if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+					c.SpecialActions = nil
+				}
+				c.knowers = nil
+				promoteCompanionCastFor(&c, viewerID, playingFor)
+				cs[i] = c
+			}
+			out.Companions = cs
 		}
 		// ADR 0227: a face-down conspiracy is its owner's to look at
 		// (CR 315.7); its reveal row is the owner's (or the controller's
@@ -13135,6 +13631,21 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				v.Card.SpecialActions = nil
 			}
 			out.Vanguard = &v
+		}
+		// S7-21: the rank likewise.
+		if p.Rank != nil {
+			r := *p.Rank
+			if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+				r.ZoneAbilities = nil
+				r.SpecialActions = nil
+				// S10-04: the viewer's own copy of the rows, when the
+				// viewer may activate another player's rank ability.
+				if stamps, ok := offerFor(r.castOffers, viewerID, playingFor); ok {
+					r.ZoneAbilities = stamps.ZoneAbilities
+				}
+			}
+			r.castOffers = nil
+			out.Rank = &r
 		}
 		// ADR 0191 §7: the sideboard is its owner's to read and nobody
 		// else's: not an opponent, not a spectator, not the admin view,
@@ -13204,7 +13715,10 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// they reach the controller's frame alone.
 		// ADR 0155 Decision 10: and a borrowed row's lender in a hidden
 		// zone reaches the seats that may see it there.
-		Battlefield: applyLenderKnowersFor(applyAbilityOffersFor(redactZone(v.Battlefield, isKnower), viewerID, playingFor...), viewerID, seatIDs),
+		// S11-09: and a face-down permanent's cast from the battlefield
+		// (spellmorph) is its controller's, stamped for them alone
+		// (stampBattlefieldCasts).
+		Battlefield: applyLenderKnowersFor(applyAbilityOffersFor(applyCastStampsFor(redactZone(v.Battlefield, isKnower), viewerID, playingFor...), viewerID, playingFor...), viewerID, seatIDs),
 		// #1865: a spell's stack abilities (Lightning Storm) are every
 		// seat's to activate, each with its own rows (stampStackAbilities).
 		Stack: applyCastStampsFor(redactZone(v.Stack, isKnower), viewerID, playingFor...),
@@ -13238,7 +13752,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// ADR 0121 §3: every die is public the moment it lands.
 		OpeningRoll: v.OpeningRoll,
 		// ADR 0216 §9: the face-up planar cards are public.
-		Planechase: filterPlanechaseFor(v.Planechase, isKnower),
+		Planechase: filterPlanechaseFor(v.Planechase, isKnower, viewerID, playingFor...),
 		// ADR 0231 §7: the face-up schemes are public.
 		Archenemy: filterArchenemyFor(v.Archenemy, isKnower),
 		// ADR 0222 §3: a pool is its owner's, and so is the choice of
@@ -13411,6 +13925,9 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			// #4674: and a mode_pick's bullets, whose legal targets are
 			// the chooser's answer (#1172).
 			out[i].ModeBullets = nil
+			// S11-15: a guess's answer, shown to a chooser who chooses
+			// the outcome, is theirs alone (it names a hidden choice).
+			out[i].GuessShown = ""
 		}
 		// ADR 0198: a collection pick is the chooser's. Nothing in it is
 		// hidden information (it is the card database), but what a player
@@ -13422,6 +13939,10 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseDestination = ""
 			out[i].DistinctNames = false
 			continue
+		}
+		// S9-13: what a scrying player may cast is theirs alone.
+		if c.Chooser != viewerID {
+			out[i].ScryCastable = nil
 		}
 		if c.Kind == string(game.PendingChoiceSearchLibrary) && c.Chooser != viewerID {
 			out[i].Options = nil
@@ -13436,6 +13957,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].SearchOptional = false
 			out[i].SearchUndecided = false
 			out[i].SearchCastable = nil
+			out[i].SearchActivatable = nil
 			continue
 		}
 		// ADR 0133: an opening-hand action's question names a card in the
@@ -13773,6 +14295,20 @@ func applyCastStampsFor(z ZoneView, viewerID string, playingFor ...string) ZoneV
 	return z
 }
 
+// promoteCompanionCastFor hands a companion's Old Companion cast stamp
+// (stampCompanionCasts) to the viewer it was filed for, and drops it for
+// everyone else (S10-03).
+func promoteCompanionCastFor(c *CardView, viewerID string, playingFor []string) {
+	if c.castOffers == nil {
+		return
+	}
+	stamps, ok := offerFor(c.castOffers, viewerID, playingFor)
+	c.castOffers = nil
+	if ok && viewerID != "" {
+		stamps.applyTo(c)
+	}
+}
+
 // offerFor picks a per-seat answer out of `offers`: the viewer's own,
 // else the first seat in `playingFor` that has one (ADR 0167 §9).
 func offerFor[T any](offers map[string]T, viewerID string, playingFor []string) (T, bool) {
@@ -13970,6 +14506,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.AdditionalCost = nil
 	out.LegalTargets = nil
 	out.CastCreatureTypes = nil
+	out.ReductionColors = nil
 	out.Clauses = nil
 	out.CantCast = ""
 	out.TapCost = nil
@@ -14030,6 +14567,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.MeldedFrom = nil
 	out.MeldsInto = nil
 	out.MergedFrom = nil
+	out.Underneath = nil
+	out.Combined = false
 	// #95: everything below is read off the card's own text or type
 	// line — the catalog entry, its abilities, its target prompt — and
 	// so names it as surely as the fields above. A face-down Forest
@@ -14085,6 +14624,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// prompt, an additional-cost label, a target clause's bounds.
 	out.LegalTargets = nil
 	out.CastCreatureTypes = nil
+	// S9-12: the colours of the card's cost a reduction may take off.
+	out.ReductionColors = nil
 	// #764: the per-clause legal sets name the card as loudly as the
 	// single one does — "target creature you control, then target
 	// creature or planeswalker you don't control" is the card.
@@ -14138,11 +14679,15 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// no such ability to have asked the question, so there is nothing
 	// true left to say.
 	out.ChosenColor = ""
+	// S82 seam S11-04: the changed credit and symbol are facts of the
+	// hidden printing (CR 708.2).
+	out.PrintingOverride = nil
 	out.NamedTribe = ""
 	out.ChosenName = ""
 	out.ChosenOption = ""
 	out.ChosenNumber = 0
 	out.Notes = nil
+	out.StoredDice = nil
 	out.CommanderColor = ""
 	out.Intensity = nil
 	// ADR 0083: a token's printed text is public on a token the
@@ -14457,7 +15002,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 			TargetMode: game.TargetModeFor(game.CatalogKeyOf(c)),
 		},
 		oracleID:      c.OracleID,
-		ManaCost:      c.ManaCost,
+		ManaCost:      c.CurrentManaCost(),
 		ManaAbilities: viewOfManaAbilities(c),
 		SummoningSick: game.HasSummoningSickness(c),
 		Abilities:     viewOfAbilityBadges(eff),
@@ -14477,6 +15022,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		ChosenOption: c.ChosenOption,
 		ChosenNumber: c.ChosenNumber,
 		Notes:        append([]string(nil), c.Notes...),
+		StoredDice:   append([]int(nil), c.StoredDice...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
 		// S7-14: an attribute of the card, kept in every zone.
@@ -14486,6 +15032,8 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Faces:      viewOfFaces(c),
 		MeldedFrom: viewOfMeldedFrom(c),
 		MergedFrom: viewOfMergedFrom(c),
+		Underneath: viewOfUnderneath(c),
+		Combined:   game.IsCombinedPtr(c),
 		MeldsInto:  viewOfMeldsInto(c),
 		ActiveFace: c.ActiveFace,
 		// ADR 0083. A token has no printing behind it, so there is no
@@ -14538,6 +15086,9 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		view.Renowned = c.Renowned
 		view.Saddled = c.Saddled
 		view.Suspected = c.Suspected
+		if o := c.PrintingOverride; o != nil && (o.Artist != "" || o.SetCode != "") {
+			view.PrintingOverride = &PrintingOverrideView{Artist: o.Artist, Set: o.SetCode, SetName: o.SetName}
+		}
 		if c.PairedWith != uuid.Nil {
 			view.PairedWith = ids.of(c.PairedWith)
 		}
@@ -14740,6 +15291,32 @@ func stampOutsideCasts(g *game.Game, seats []PlayerView) {
 			s.applyTo(c)
 			stampCastableFaces(g, caster, c, game.ZoneOutside, grant, false)
 		}
+		stampCompanionCasts(g, caster, seat)
+	}
+}
+
+// stampCompanionCasts files Old Companion's cast (S10-03,
+// game/companion_old.go) on each companion the seat has waiting: the
+// owner's answer only, under castOffers, since the companion is public
+// and the cast is its owner's to make. FilterViewFor promotes it for the
+// owner (or the controller of the owner's turn).
+func stampCompanionCasts(g *game.Game, caster uuid.UUID, seat *PlayerView) {
+	stamp := func(c *CardView) {
+		live, ok := liveCardForView(g, c)
+		if !ok {
+			return
+		}
+		grant := grantedCast(g, caster, live, game.ZoneOutside)
+		if grant == nil {
+			return
+		}
+		c.stampsFor(caster, castStampsFor(g, caster, c, activeFace(c), game.ZoneOutside, grant))
+	}
+	if seat.Companion != nil {
+		stamp(seat.Companion)
+	}
+	for i := range seat.Companions {
+		stamp(&seat.Companions[i])
 	}
 }
 
@@ -14792,12 +15369,28 @@ func liveCardForView(g *game.Game, c *CardView) (game.Card, bool) {
 		return game.Card{}, false
 	}
 	if live, ok := g.LookupCardForEffect(id); ok {
+		// S11-09 (spellmorph): a face-down permanent whose card its
+		// controller may cast from the battlefield is stamped as that
+		// card, face up (game.CastFromBattlefieldCandidateLocked). Every
+		// caller of this lookup is a cast stamp, and the battlefield's
+		// only one is stampBattlefieldCasts, which files the answer for
+		// the controller alone.
+		if live.FaceDown {
+			if up, ok := g.CastFromBattlefieldCandidateLocked(live.Controller, id); ok {
+				return up, true
+			}
+		}
 		return live, true
 	}
 	// #3955: the owner's sideboard card under a cast permission. The
 	// lookup is read-only and only the view and the enumerator use it
 	// (CR 400.11c is about effects, which cannot reach the container).
-	return g.LookupOutsideCardForEffect(id)
+	if live, ok := g.LookupOutsideCardForEffect(id); ok {
+		return live, true
+	}
+	// S10-03: a companion waiting outside the game, which Old Companion
+	// lets its owner cast.
+	return g.LookupCompanionCardForEffect(id)
 }
 
 // cantCastReason is the printed clause behind a refused cast, for the
@@ -15166,7 +15759,9 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	// #662: every target clause below is chosen BY this object — the
 	// permanent, or since #660 the hand card whose cycling ability
 	// this is — so the protection check has the source it needs.
-	abilitySrc := game.SourceObject(caster, &c)
+	// S11-06: and it is the activation's announcement, so a "can't commit
+	// crimes" bar leaves out what the activation gate would refuse.
+	abilitySrc := game.SourceObject(caster, &c).AsAnnouncement()
 	// #4475: an equip ability's {0} twin (Kíli the Resourceful,
 	// game/equip_cost_alternative.go) is a row of its own after the
 	// permanent's rows, with its own index and ref; everything else is
@@ -15301,7 +15896,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		v.PowerUpUsed = g.PowerUpUsed(&c, a)
 		// #5221, CR 602.5b: a plain "Activate only once" already spent,
 		// the reader ActivateCatalogAbility and internal/legal share.
-		v.OnceUsed = g.OnlyOnceSpent(c.InstanceID, a)
+		v.OnceUsed = g.OnlyOnceSpentFor(caster, c, zone, a)
 		// #4980: the resolutions so far of a row that adds mana on one
 		// of them, from the tally the card's effect reads.
 		if a.Purpose.ResolutionMana != nil {
@@ -15488,6 +16083,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		if n := a.Cost.Blight; n > 0 {
 			v.Blight = n
 			v.BlightOptions = &LegalTargetsView{Min: 1, Max: 1, Cards: cardIDStrings(g.BlightOptionsForEffect(caster))}
+		}
+		// S9-12: "Blight X" — the same picker, and the X ceiling.
+		if a.Cost.BlightX {
+			v.BlightX = true
+			v.BlightXMax = g.BlightXCeilingForEffect(caster)
+			v.BlightOptions = &LegalTargetsView{Min: 0, Max: 1, Cards: cardIDStrings(g.BlightOptionsForEffect(caster))}
 		}
 		// #1310: the waterbend clause, sized against the same priced
 		// cost the activation path charges. X is not announced yet,
@@ -16057,6 +16658,29 @@ func viewOfMeldedFrom(c *game.Card) []CardFaceView {
 	return out
 }
 
+// viewOfUnderneath projects the cards underneath an object, bottom first
+// (S82 seam S10-12, ADR 0235). nil for an object with none.
+func viewOfUnderneath(c *game.Card) []CardFaceView {
+	if len(c.Underneath) == 0 {
+		return nil
+	}
+	out := make([]CardFaceView, 0, len(c.Underneath))
+	for _, part := range c.Underneath {
+		v := CardFaceView{
+			Name:      part.Name,
+			TypeLine:  part.TypeLine,
+			ManaCost:  part.ManaCost,
+			Power:     part.Power,
+			Toughness: part.Toughness,
+		}
+		if part.ScryfallID != "" {
+			v.Image = fmt.Sprintf("/cards/%s/image", part.ScryfallID)
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
 // viewOfMergedFrom projects a mutated permanent's components, topmost
 // first (ADR 0223). nil for every other card.
 func viewOfMergedFrom(c *game.Card) []CardFaceView {
@@ -16065,6 +16689,13 @@ func viewOfMergedFrom(c *game.Card) []CardFaceView {
 	}
 	out := make([]CardFaceView, 0, len(c.MergedFrom))
 	for _, part := range c.MergedFrom {
+		// S8-18: a combined permanent's own entry records the combined
+		// values; the card it is when the cards separate is its own.
+		if part.InstanceID == c.InstanceID && part.Combined && c.PrintedSelf != nil {
+			self := *c.PrintedSelf
+			part.Name, part.TypeLine, part.ManaCost = self.Name, self.TypeLine, self.ManaCost
+			part.Power, part.Toughness, part.ScryfallID = self.Power, self.Toughness, self.ScryfallID
+		}
 		v := CardFaceView{
 			Name:      part.Name,
 			TypeLine:  part.TypeLine,
@@ -16307,6 +16938,9 @@ type TableSettingsView struct {
 	// Vanguard deals each player a vanguard card (ADR 0232). Fixed once
 	// the game is active.
 	Vanguard bool `json:"vanguard,omitempty"`
+	// Ranks deals each player a Rank card (S7-21). Fixed once the game is
+	// active.
+	Ranks bool `json:"ranks,omitempty"`
 	// Archenemy is the Archenemy option (ADR 0231): omitted when off, -1
 	// for an archenemy chosen at random as the game starts, or the
 	// 1-based seat the host chose. Fixed once the game is active.
@@ -16344,6 +16978,11 @@ type PlanechaseView struct {
 	// "{1}" and so on.
 	DieRolls int    `json:"die_rolls"`
 	DieCost  string `json:"die_cost"`
+	// NoPlanarDie is set when the table is not playing Planechase and an
+	// effect put a plane face up anyway (S82 seam S10-05: Seek Bolas's
+	// Counsel's Pools of Becoming): there is no planar deck and no planar
+	// die, so no die button is shown.
+	NoPlanarDie bool `json:"no_planar_die,omitempty"`
 }
 
 // viewOfPlanechase projects the planar state, nil when the table is not
@@ -16356,14 +16995,16 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 	if face == nil {
 		face = []CardView{}
 	}
+	stampPlanarAbilities(g, face)
 	out := &PlanechaseView{
 		PlanarController: uuidStringOrEmpty(g.Planechase.Controller),
 		DeckCount:        len(g.PlanarDeckCards()),
 		FaceUp:           face,
 		DieRolls:         g.PlanarDieRollsThisTurnLocked(),
 		DieCost:          g.PlanarDieCostLocked(),
+		NoPlanarDie:      g.PlanarDieAbsentForEffect(),
 	}
-	if seat := g.Turn.ActiveSeat; seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
+	if seat := g.Turn.ActiveSeat; !out.NoPlanarDie && seat >= 0 && seat < len(g.Seats) && g.Seats[seat] != nil {
 		if cost, ok := g.PlanarDieCostForEffect(g.Seats[seat].ID); ok {
 			out.DieCost = cost.String()
 			if out.DieCost == "" {
@@ -16374,16 +17015,49 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 	return out
 }
 
+// stampPlanarAbilities files each face-up plane's CR 602 activation rows
+// (S9-02, CR 311.4 / CR 901.7) for its planar controller alone, on the
+// per-seat carrier a graveyard card's rows ride (#1055): the target sets
+// are narrowed by who is asking. CR 901.6 makes the planar controller
+// the only player who may activate them. Runs under the read lock
+// ViewOfGame already holds.
+func stampPlanarAbilities(g *game.Game, face []CardView) {
+	if g.Planechase == nil || g.Planechase.Controller == uuid.Nil || len(face) == 0 {
+		return
+	}
+	controller := g.Planechase.Controller
+	sources := g.FaceUpPlanarActivationSourcesForEffect(controller)
+	if len(sources) == 0 {
+		return
+	}
+	restricted := g.AnyActivationRestrictionsForEffect()
+	for i := range face {
+		for _, src := range sources {
+			if face[i].InstanceID != src.InstanceID.String() {
+				continue
+			}
+			face[i].stampZoneAbilitiesFor(controller, viewOfActivatedAbilities(g, src, controller, game.ZoneCommand, restricted))
+			// S10-06: and its mana abilities (CR 605.1a, The Food Court),
+			// on the carrier a graveyard card's mana rows ride (#5896).
+			mana := viewOfManaAbilitiesFromZone(&src, game.ZoneCommand)
+			stampManaSacrificeOptions(g, &src, controller, mana)
+			stampManaConditions(g, &src, controller, mana, restricted)
+			face[i].stampZoneManaAbilitiesFor(controller, mana)
+		}
+	}
+}
+
 // filterPlanechaseFor is the per-viewer copy. The face-up cards are
 // known to every seat (turnUpStartingPlaneLocked), so redaction leaves
 // them as they are; it runs anyway so a card a seat could not know
-// would never be shown to it.
-func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool) *PlanechaseView {
+// would never be shown to it. A plane's activation rows (S9-02) reach
+// only the planar controller, or the seat playing for them (ADR 0167 §9).
+func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewerID string, playingFor ...string) *PlanechaseView {
 	if v == nil {
 		return nil
 	}
 	out := *v
-	out.FaceUp = redactZone(ZoneView{Cards: v.FaceUp}, isKnower).Cards
+	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }
 
@@ -16410,6 +17084,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		AwayAfter:     s.EffectiveAwayAfter(),
 		Planechase:    s.Planechase,
 		Vanguard:      s.Vanguard,
+		Ranks:         s.Ranks,
 		Archenemy:     s.Archenemy,
 		Format:        string(storedFormatOf(s)),
 		BestOf:        storedBestOfOf(s),
@@ -16434,13 +17109,16 @@ func storedFormatOf(s game.TableSettings) game.Format {
 }
 
 // modeMemoryWire is the wire spelling of a "that hasn't been chosen"
-// restriction (ADR 0097): "this_turn", "ever", or "" for none.
+// restriction (ADR 0097): "this_turn", "ever", "last_combat" (S8-27), or
+// "" for none.
 func modeMemoryWire(m game.ModeMemory) string {
 	switch m {
 	case game.ModeMemoryThisTurn:
 		return "this_turn"
 	case game.ModeMemoryEver:
 		return "ever"
+	case game.ModeMemoryLastCombat:
+		return "last_combat"
 	}
 	return ""
 }
@@ -16864,4 +17542,107 @@ func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *Archene
 		out.Schemes = []CardView{}
 	}
 	return &out
+}
+
+// WallTimerView is one real-time timer on the wire (S8-20).
+type WallTimerView struct {
+	ID string `json:"id"`
+	// SourceName is the card that started it, as it was then. Empty when
+	// it was not public.
+	SourceName  string `json:"source_name,omitempty"`
+	LengthMS    int64  `json:"length_ms"`
+	RemainingMS int64  `json:"remaining_ms"`
+	// Running is true while it counts down: false once it has ended and
+	// while the table clock is held (a seat disconnected, the table
+	// paused).
+	Running bool `json:"running,omitempty"`
+	// PromptID is the pending choice this timer bounds (S9-09, a timed
+	// prompt: "you have ten seconds to ..."). Absent for a card's own
+	// timer.
+	PromptID string `json:"prompt_id,omitempty"`
+}
+
+// viewOfWallTimers projects a player's timers (S8-20). nil for none.
+func viewOfWallTimers(in []game.WallTimerStatus) []WallTimerView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]WallTimerView, 0, len(in))
+	for _, t := range in {
+		v := WallTimerView{
+			ID:          t.ID.String(),
+			SourceName:  t.SourceName,
+			LengthMS:    t.LengthMS,
+			RemainingMS: t.RemainingMS,
+			Running:     t.Running,
+		}
+		if t.Prompt != uuid.Nil {
+			v.PromptID = t.Prompt.String()
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+// AffiliationView is one plane affiliation of a player (S82 seam S8-13):
+// its kind ("clan", "college", "super") and value ("Abzan", "Lorehold",
+// "Super Hero").
+type AffiliationView struct {
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+}
+
+// viewOfAffiliations projects a player's live plane affiliations.
+func viewOfAffiliations(in []game.PlaneAffiliation) []AffiliationView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]AffiliationView, 0, len(in))
+	for _, a := range in {
+		out = append(out, AffiliationView{Kind: a.Kind, Value: a.Value})
+	}
+	return out
+}
+
+// PrintingOverrideView is CardView.PrintingOverride (S82 seam S11-04):
+// what the permanent's printing shows until end of turn. Artist is the
+// illustrator its art is now credited to; Set and SetName are the set
+// whose expansion symbol it now shows (Scryfall's lower-case code and the
+// set's name). An empty field is unchanged from the printing.
+type PrintingOverrideView struct {
+	Artist  string `json:"artist,omitempty"`
+	Set     string `json:"set,omitempty"`
+	SetName string `json:"set_name,omitempty"`
+}
+
+// stampBattlefieldCasts files, for its controller alone, the cast of the
+// card under each face-down permanent whose card is cast from the
+// battlefield (S11-09, spellmorph: game/cast_from_battlefield.go): the
+// card's own announce surface (its target clause, its price list with the
+// spellmorph cost, castable_here), judged on the card face up. Nothing is
+// public: the card is face down to everyone else (CR 708.5), and
+// applyCastStampsFor promotes the stamps only for a knower.
+//
+// Caller must hold g.mu.
+func stampBattlefieldCasts(g *game.Game, bf *ZoneView) {
+	for i := range bf.Cards {
+		cv := &bf.Cards[i]
+		if !cv.FaceDown {
+			continue
+		}
+		id, err := uuid.Parse(cv.InstanceID)
+		if err != nil {
+			continue
+		}
+		live, ok := g.LookupCardForEffect(id)
+		if !ok {
+			continue
+		}
+		up, ok := g.CastFromBattlefieldCandidateLocked(live.Controller, id)
+		if !ok {
+			continue
+		}
+		f := castFace{index: 0, key: game.CatalogKey(up), manaCost: up.ManaCost}
+		cv.stampsFor(live.Controller, castStampsFor(g, live.Controller, cv, f, game.ZoneBattlefield, nil))
+	}
 }

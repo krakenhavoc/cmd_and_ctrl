@@ -68,7 +68,7 @@ func (c *Card) BlockedAttackers() []uuid.UUID {
 	if c == nil || c.BlockingTarget == uuid.Nil {
 		return nil
 	}
-	out := make([]uuid.UUID, 0, 1+len(c.AlsoBlocking))
+	out := make([]uuid.UUID, 0, len(c.AlsoBlocking))
 	out = append(out, c.BlockingTarget)
 	return append(out, c.AlsoBlocking...)
 }
@@ -228,6 +228,7 @@ func (g *Game) queueBlockerDamageDivisionLocked(blk *Card, attackerIDs []uuid.UU
 	}
 	res := SourceDamageResultTraits(blk)
 	frame.SourceInfect, frame.SourceWither, frame.SourceToxic = res.Infect, res.Wither, res.ToxicTotal
+	frame.SourceProliferatelink = res.Proliferatelink
 	chooser, reason := blk.Controller, "Divide combat damage among the creatures it blocks"
 	// ADR 0224, CR 702.22k: a blocker blocking a creature with banding
 	// has its damage divided by the ACTIVE player among the creatures it

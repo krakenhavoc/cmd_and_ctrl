@@ -236,6 +236,13 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0229 | [Exchanging ownership of two cards](0229-exchanging-ownership-of-two-cards.md) | Accepted |
 | 0231 | [Archenemy as a table option (CR 904)](0231-archenemy-as-a-table-option.md) | Accepted |
 | 0232 | [Vanguard as a table option (CR 902)](0232-vanguard-as-a-table-option.md) | Accepted |
+| 0233 | [More than one winner](0233-more-than-one-winner.md) | Accepted |
+| 0234 | [A last-strike combat damage step](0234-last-strike-combat-damage-step.md) | Accepted |
+| 0235 | [Cards underneath a permanent](0235-cards-underneath-a-permanent.md) | Accepted |
+| 0236 | [A counter that drives layered effects](0236-a-counter-that-drives-layered-effects.md) | Accepted |
+| 0237 | [Characteristics that hold in every zone](0237-characteristics-that-hold-in-every-zone.md) | Accepted |
+| 0238 | [Spells that become other cards](0238-spells-that-become-other-cards.md) | Proposed |
+| 0239 | [Windows that pause for a choice](0239-windows-that-pause-for-a-choice.md) | Proposed |
 
 ## Picking a number
 

@@ -28,7 +28,7 @@ func init() {
 			if victim == uuid.Nil || p == nil {
 				return nil
 			}
-			ids := make([]uuid.UUID, 0, len(p.Hand.Cards)+len(p.Graveyard.Cards))
+			ids := make([]uuid.UUID, 0, len(p.Hand.Cards))
 			for _, c := range p.Hand.Cards {
 				ids = append(ids, c.InstanceID)
 			}

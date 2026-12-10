@@ -20,7 +20,7 @@ import (
 //
 // No simplification.
 func init() {
-	notConjurer := func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.Name != "Clever Conjurer" }
+	notConjurer := func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return !game.PermanentHasName(c, "Clever Conjurer") }
 	effects.Register(effects.Spec{
 		OracleID:     "628e59e2-3665-40dd-ba4f-11ab5824de22",
 		Name:         "Clever Conjurer",

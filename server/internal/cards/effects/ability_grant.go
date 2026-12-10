@@ -95,6 +95,12 @@ type AbilityGrant struct {
 	// permanents you control" (a copy of Sakashima of a Thousand Faces).
 	LegendRuleExempt []game.LegendRuleExemption
 
+	// SplitSecondGrants is a granted "spells you cast have split second"
+	// (CR 702.61): The Misty Stepper's copy keeps it among "its other
+	// abilities" (S9-10). Read live off the recipient's composite key, so
+	// "you" is the recipient's controller.
+	SplitSecondGrants []game.SplitSecondGrant
+
 	// AttackLimits is a granted CR 508.1c count limit — Tomik, Orzhov
 	// Lawmage's "Planeswalkers you control have 'No more than one
 	// creature can attack this planeswalker each combat.'" (#2821).
@@ -217,6 +223,25 @@ type AbilityGrant struct {
 	// perpetual grant's bundle); on the battlefield they do nothing.
 	SelfCostModifiers []game.CostModifier
 
+	// SelfAlternativeCosts and SelfOptionalCosts are an alternative cost
+	// (CR 118.9) and an optional additional cost given to a CARD
+	// perpetually, for itself (S8-02): "It perpetually gains 'You may pay
+	// {0} rather than pay this spell's mana cost'", "perpetually gains
+	// blitz. The blitz cost is equal to its mana cost", "perpetually gains
+	// offspring {1}", "perpetually gains casualty 2". The cast path offers
+	// them for the card wherever it is cast from (game.perpetual_self_costs.go);
+	// on the battlefield they do nothing, and they are never a permanent's
+	// offer to its controller's other spells.
+	SelfAlternativeCosts []game.GrantedAlternativeCost
+	SelfOptionalCosts    []game.AdditionalCost
+
+	// ManaTriggers are triggered mana abilities (CR 605.1b) the recipient
+	// has while it has the grant: "Whenever this land is tapped for mana,
+	// add an additional {G}" given perpetually (S8-02, Vigorous Farming).
+	// Merged by the composite definition (game.mergeCatalogParts), so the
+	// recipient is each one's source.
+	ManaTriggers []game.ManaTrigger
+
 	// Zone is where the bundle's RECIPIENTS are: empty is the battlefield,
 	// as for every bundle before #3233. A hand, graveyard or exile bundle
 	// ("each creature card in your hand has ninjutsu {2}{U}{B}") is given
@@ -279,6 +304,7 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 		LibraryTopVisible: gr.LibraryTopVisible,
 
 		LegendRuleExemptions:  gr.LegendRuleExempt,
+		SplitSecondGrants:     gr.SplitSecondGrants,
 		AttackLimits:          gr.AttackLimits,
 		BlockRules:            gr.BlockRules,
 		DamageCantBePrevented: gr.DamageCantBePrevented,
@@ -298,7 +324,11 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 		CastPermissions:     standingCastPermissions(gr.CastPermissions),
 		CostModifiers:       gr.CostModifiers,
 		SelfCostModifiers:   gr.SelfCostModifiers,
-		GrantedReplacements: gr.Replacements,
+
+		SelfAlternativeCosts: gr.SelfAlternativeCosts,
+		SelfOptionalCosts:    gr.SelfOptionalCosts,
+		ManaTriggers:         gr.ManaTriggers,
+		GrantedReplacements:  gr.Replacements,
 
 		UntapCounterRemovals:  gr.UntapCounterRemovals,
 		UntapStepRestrictions: gr.UntapStepRestrictions,
@@ -399,10 +429,10 @@ func CheckGrants(name string, grants []AbilityGrant) {
 			panic("effects.Register: " + name + " declares an ability grant with no Key — the recipient has no name to carry")
 		}
 		if len(gr.Triggered) == 0 && len(gr.Static) == 0 && len(gr.Activated) == 0 && len(gr.Mana) == 0 && len(gr.LegendRuleExempt) == 0 && len(gr.AttackLimits) == 0 &&
-			len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
+			len(gr.SplitSecondGrants) == 0 && len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
 			len(gr.AttackTaxes) == 0 && len(gr.BlockTaxes) == 0 &&
 			len(gr.DealtDamageCantBeRegenerated) == 0 && len(gr.GameEndGates) == 0 && len(gr.TriggerDoublers) == 0 &&
-			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
+			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.SelfAlternativeCosts) == 0 && len(gr.SelfOptionalCosts) == 0 && len(gr.ManaTriggers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
 			panic("effects.Register: " + name + " declares the ability grant " + gr.Key + " with no abilities — a grant gives an ability or nothing")
 		}
 		if gr.Text == "" {
@@ -546,11 +576,23 @@ func checkZoneGrantBundle(name string, gr AbilityGrant, where func(kind string, 
 	if why := game.GrantZoneUnsupported(gr.Zone); why != "" {
 		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s — %s", name, gr.Key, gr.Zone, why))
 	}
-	if len(gr.Triggered) > 0 || len(gr.Static) > 0 || len(gr.Mana) > 0 || len(gr.LegendRuleExempt) > 0 || len(gr.AttackLimits) > 0 ||
-		len(gr.BlockRules) > 0 || len(gr.DamageCantBePrevented) > 0 ||
+	// S8-02: a triggered ability works on a card in a graveyard or exile
+	// that has the bundle perpetually (Card.Perpetual) or by a resolved
+	// effect (Card.ExileGrants), and watches from that zone alone.
+	for i, t := range gr.Triggered {
+		if t.ActiveWhen.IsGate() {
+			panic(where("trigger", i) + " declares ActiveWhen — a designation is the host's; gate the grantor's static instead")
+		}
+		if len(t.Zones) != 1 || t.Zones[0] != gr.Zone || t.FromStack {
+			panic(where("trigger", i) + " does not watch from " + string(gr.Zone) + " alone — a zone bundle's trigger must name the zone its recipients are in (TriggeredAbility.Zones)")
+		}
+		checkTriggeredPurpose(name, fmt.Sprintf("ability grant %s trigger %d", gr.Key, i), t)
+	}
+	if len(gr.Static) > 0 || len(gr.Mana) > 0 || len(gr.ManaTriggers) > 0 || len(gr.LegendRuleExempt) > 0 || len(gr.AttackLimits) > 0 ||
+		len(gr.SplitSecondGrants) > 0 || len(gr.BlockRules) > 0 || len(gr.DamageCantBePrevented) > 0 ||
 		len(gr.AttackTaxes) > 0 || len(gr.BlockTaxes) > 0 ||
 		len(gr.DealtDamageCantBeRegenerated) > 0 || len(gr.GameEndGates) > 0 || len(gr.TriggerDoublers) > 0 {
-		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s but declares more than activated abilities — only an activated ability is modelled on a card off the battlefield", name, gr.Key, gr.Zone))
+		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s but declares more than activated and triggered abilities — only those are modelled on a card off the battlefield", name, gr.Key, gr.Zone))
 	}
 	for i, a := range gr.Activated {
 		if a.ActiveWhen.IsGate() {

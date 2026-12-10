@@ -866,7 +866,7 @@ func (g *Game) BeginLoopStep() *LoopStepDraft {
 	if r == nil || r.Status != LoopStatusRecording || g.loopReplaying {
 		return nil
 	}
-	b := &LoopBirths{known: make(map[uuid.UUID]struct{}, len(r.StartObjects)+len(r.Births))}
+	b := &LoopBirths{known: make(map[uuid.UUID]struct{}, len(r.StartObjects))}
 	for _, id := range r.StartObjects {
 		b.known[id] = struct{}{}
 	}

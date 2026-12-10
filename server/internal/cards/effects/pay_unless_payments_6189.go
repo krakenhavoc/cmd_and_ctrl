@@ -130,3 +130,14 @@ func ExileLibraryTopPayment(n int) UpkeepPayment {
 	}
 	return UpkeepPayment{Action: &game.PayAction{Kind: game.PayActionExileLibraryTop, Count: n}, Words: words}
 }
+
+// LandDropPayment is "{D}" as a payment (S10-15, #6479, Boulder Jockey's
+// "you may pay {D}"): give up `n` of the payer's land plays left this turn
+// (game.PayActionLandDrop). Not payable without that many left (CR 118.3).
+func LandDropPayment(n int) UpkeepPayment {
+	words := "Give up a land drop"
+	if n != 1 {
+		words = "Give up " + NumberWord(n) + " land drops"
+	}
+	return UpkeepPayment{Action: &game.PayAction{Kind: game.PayActionLandDrop, Count: n}, Words: words}
+}

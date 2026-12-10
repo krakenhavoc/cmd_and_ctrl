@@ -138,7 +138,7 @@ func AddedSubtypeTypeLine(printed, subtype string) string {
 			return printed
 		}
 	}
-	head := make([]string, 0, len(super)+len(types))
+	head := make([]string, 0, len(super))
 	head = append(head, super...)
 	head = append(head, types...)
 	line := strings.Join(head, " ")

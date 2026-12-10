@@ -230,6 +230,10 @@ type SpecialAction struct {
 	// SpecialActionParams.ReturnIDs.
 	ReturnSubtype string
 	ReturnCount   int
+	// ReturnSacrifices makes the ReturnCount permanents a sacrifice rather
+	// than a return to hand: "Morph—Sacrifice two Mountains" (Skirk
+	// Volcanist, FaceUpReturnCost.Sacrifice).
+	ReturnSacrifices bool
 
 	// CopyOf is the creature named, as the action was taken, for Vesuvan
 	// Shapeshifter's "As this creature ... is turned face up, you may
@@ -241,6 +245,25 @@ type SpecialAction struct {
 	// Cutthroat, FaceDownCast.FaceUpPayLife): N, or zero. Nothing is named on
 	// the payload.
 	PayLife int
+
+	// GrantedSuspend is a suspend offer a plane's SpecialActionGrant makes
+	// on a nonland card in its controller's hand (S9-02, Talon Gates:
+	// "Any time you could cast a sorcery, you may exile a nonland card
+	// from your hand with X time counters on it, where X is its mana
+	// value. If the exiled card doesn't have suspend, it gains suspend."):
+	// taken any time its actor could cast a sorcery, whatever the card's
+	// own casting window (SpecialActionOfferTimingOKLocked), for no cost,
+	// with Counters time counters (zero for a card of mana value 0), and
+	// the card gains suspend in exile if it has none.
+	GrantedSuspend bool
+
+	// CommanderTax is a suspend offer whose "command tax applies to the
+	// suspend" (S8-15, Commander Suspend, commander_followups.go). It is
+	// declared with Zone set to the command zone: taken there on a
+	// commander, it costs {2} more for each previous time its actor has
+	// cast the card from the command zone (CR 903.8), and it counts as
+	// one of those times for the next.
+	CommanderTax bool
 
 	// AttachTo is the creature named, as the action was taken, for "As
 	// this Aura is turned face up, you may attach it to a creature"
@@ -357,7 +380,7 @@ func SpecialActionOffered(c Card, kind SpecialActionKind) *SpecialAction {
 // The empty zone is a kind the engine does not carry out.
 func specialActionZone(kind SpecialActionKind) ZoneKind {
 	switch kind {
-	case SpecialActionForetell, SpecialActionSuspend, SpecialActionPlot, SpecialActionDiscard:
+	case SpecialActionForetell, SpecialActionSuspend, SpecialActionPlot, SpecialActionDiscard, SpecialActionSuperHaste:
 		return ZoneHand
 	case SpecialActionTurnFaceUp, SpecialActionUnlock, SpecialActionEndEffect:
 		return ZoneBattlefield
@@ -462,7 +485,23 @@ type SpecialActionParams struct {
 // casting window.
 //
 // Caller must hold g.mu.
+// SpecialActionOfferTimingOKLocked is SpecialActionTimingOKLocked for one
+// offer: the kind's window, except that a GrantedSuspend offer (Talon
+// Gates) is taken "any time you could cast a sorcery" (S9-02). The engine,
+// the legal-move enumerator and the view all ask through it.
+//
+// Caller must hold g.mu.
+func (g *Game) SpecialActionOfferTimingOKLocked(playerID uuid.UUID, card Card, sa SpecialAction) bool {
+	if sa.GrantedSuspend {
+		return g.SorcerySpeedOpenLocked(playerID)
+	}
+	return g.SpecialActionTimingOKLocked(playerID, card, sa.Kind)
+}
+
 func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind SpecialActionKind) bool {
+	if isCastAsKind(kind) {
+		return g.castAsTimingOKLocked(playerID, card, kind)
+	}
 	switch kind {
 	case SpecialActionForetell:
 		// CR 702.143a: "during your turn". Priority is the caller's
@@ -564,6 +603,13 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		// the trigger waits, on any turn, with anything on the stack.
 		return true
 
+	case SpecialActionRansom:
+		// S9-12: "Its owner may pay {3} at any time" — any time they have
+		// priority, on any turn, with anything on the stack, and under
+		// split second (a special action is neither a cast nor an
+		// activation, CR 702.61b). See ransom.go.
+		return true
+
 	case SpecialActionIgnoreEffect:
 		// CR 116.2d: "any time they have priority". No turn restriction,
 		// no empty-stack requirement, and LEGAL UNDER SPLIT SECOND for
@@ -607,6 +653,11 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		// anything on the stack, and under split second too (CR
 		// 702.61b stops casts and activations only). See licid.go.
 		return g.holdsPriorityLocked(playerID)
+
+	case SpecialActionSuperHaste:
+		// S10-08: "during your declare attackers step", with priority,
+		// on a creature card. See super_haste.go.
+		return card.IsCreature() && g.superHasteWindowOpenLocked(playerID)
 	}
 	return false
 }
@@ -660,6 +711,10 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if kind == SpecialActionPayToCancel {
 		return g.performPayToCancelLocked(p, cardID, params)
 	}
+	// S9-12: a ransom is paid on the owner's exiled card.
+	if kind == SpecialActionRansom {
+		return g.performRansomLocked(p, cardID, params)
+	}
 	// S82 (#5458): Guardian Angel's payment is made on its recipient, a
 	// permanent or a player, named by its ID.
 	if kind == SpecialActionPayToPrevent {
@@ -668,6 +723,14 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// CR 901.9 (ADR 0216 §4): the planar die is taken on no card.
 	if kind == SpecialActionPlanarDie {
 		return g.performPlanarDieLocked(p, cardID, params)
+	}
+	// S8-25: a declaration to cast a card as another card costs nothing
+	// and is no CR 116.2 special action (cast_as.go).
+	if isCastAsKind(kind) {
+		if params.Cost != "" || params.Door != DoorNone || params.Route != "" {
+			return ErrInvalidParam
+		}
+		return g.performCastAsLocked(p, cardID, kind)
 	}
 	// S82: a sacrifice and an attach are named only for turn_face_up
 	// (Gift of Doom); ignore_effect, which also names a sacrifice, has
@@ -772,7 +835,7 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if perform == nil {
 		return ErrSpecialActionNotOffered
 	}
-	if !g.SpecialActionTimingOKLocked(playerID, card, kind) {
+	if !g.SpecialActionOfferTimingOKLocked(playerID, card, taken) {
 		return ErrSpecialActionTiming
 	}
 	// #1341: a special action is its own CR 116.2 event, so it opens
@@ -835,6 +898,11 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if err := g.payFaceUpLifeLocked(p, cardID, taken); err != nil {
 		return err
 	}
+	// S8-15: a commander-taxed suspend from the command zone is counted
+	// with the casts, once it is paid and before the card moves.
+	if taken.CommanderTax && taken.Zone == ZoneCommand {
+		g.noteCommanderTaxPaidLocked(playerID, cardID)
+	}
 	if err := perform(g, p, cardID, taken); err != nil {
 		return err
 	}
@@ -880,6 +948,14 @@ func specialActionPerformer(kind SpecialActionKind) func(*Game, *Player, uuid.UU
 		return (*Game).discardSpecialActionLocked
 	case SpecialActionEndEffect:
 		return (*Game).endEffectLocked
+	case SpecialActionSuperHaste:
+		return (*Game).superHasteLocked
+	case SpecialActionCastAs, SpecialActionCastAsChosen, SpecialActionPlayAsBasicLand:
+		// S8-25: PerformSpecialAction routes these before the generic
+		// path; this entry is what marks them built.
+		return func(g *Game, p *Player, cardID uuid.UUID, sa SpecialAction) error {
+			return g.performCastAsLocked(p, cardID, sa.Kind)
+		}
 	}
 	return nil
 }
@@ -953,6 +1029,11 @@ func (g *Game) specialActionCardLocked(p *Player, cardID uuid.UUID, kind Special
 			}
 		}
 		return Card{}, "", ErrCardNotFound
+	}
+	// S8-15: a card's own offer declared in its owner's command zone
+	// (Commander Suspend).
+	if c, ok := commandZoneOwnOfferCard(p, cardID, kind); ok {
+		return c, ZoneCommand, nil
 	}
 	for _, zone := range g.specialActionGrantZonesLocked(p.ID, kind) {
 		if c, ok := grantedZoneCard(p, zone); ok && c.InstanceID == cardID {

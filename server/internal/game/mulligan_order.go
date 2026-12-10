@@ -261,15 +261,44 @@ func (g *Game) settleMulliganLocked() {
 	// card that lets them begin the game with it on the battlefield are
 	// asked, in turn order from the starting player (ADR 0133). The
 	// prompts hold the table the way any open choice does.
-	g.offerOpeningHandActionsLocked()
+	// S10-20: a "you become the starting player" reveal (Impatient
+	// Iguana) holds the first step until it is answered
+	// (starting_player_reveal.go).
+	holdFirstStep := g.offerOpeningHandActionsLocked()
 	// CR 901.5 (ADR 0216 §3): a Planechase table's starting plane is
 	// turned face up once the hands are kept. See planechase.go for why
 	// this comes as the opening-hand prompts are queued.
 	g.turnUpStartingPlaneLocked()
+	// "At the beginning of the game" (a vanguard's ability): the hands are
+	// final and the opening-hand actions are on their way, before the
+	// first turn begins. Only a Vanguard table has such abilities, so only
+	// it logs the event; every other game's log is as it always was.
+	hasVanguard := false
+	for _, p := range g.Seats {
+		if p != nil && vanguardOf(p) != nil {
+			hasVanguard = true
+		}
+	}
+	if hasVanguard {
+		// "You begin the game with … on the battlefield" (a vanguard's
+		// ability, Elvish Champion Avatar): there before anything at the
+		// beginning of the game triggers.
+		if err := g.createVanguardStartingTokensLocked(); err != nil {
+			g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: "vanguard starting tokens: " + err.Error()})
+		}
+		var starter uuid.UUID
+		if sp := g.Seats[g.StartingSeat%len(g.Seats)]; sp != nil {
+			starter = sp.ID
+		}
+		g.EmitEvent(Event{Kind: EventBeginGame, Actor: starter})
+	}
 	// CR 727.4 (#3856): in a restarted game, the effect that restarted
 	// it finishes resolving now, just before the first turn's untap
 	// step. Its entry begins that step when it is done (restart.go).
 	if g.runRestartTailLocked() {
+		return
+	}
+	if holdFirstStep {
 		return
 	}
 	// First-step entry happens here, not at Start: the cursor has been

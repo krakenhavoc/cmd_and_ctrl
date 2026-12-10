@@ -151,7 +151,7 @@ func (g *Game) OutsidePlayRightLocked(player uuid.UUID) *CastPermission {
 	}
 	for i := range p.CastPermissions {
 		perm := &p.CastPermissions[i]
-		if perm.Zone == ZoneOutside && perm.Scope == ScopeStanding && perm.CastsLeft > 0 &&
+		if perm.Zone == ZoneOutside && perm.Scope == ScopeStanding && perm.CastsLeft > 0 && !perm.Filter.SideboardCardsOnly &&
 			g.CastPermissionActiveForEffect(perm, player) {
 			out := *perm
 			return &out
@@ -164,7 +164,9 @@ func (g *Game) OutsidePlayRightLocked(player uuid.UUID) *CastPermission {
 	// not per zone, so a use spent through the same object's graveyard
 	// permission closes this one too (CastPermission.PerType).
 	for _, perm := range g.standingCastPermissionsLocked(p) {
-		if perm.Zone != ZoneOutside || !perm.derivedUseLeft() {
+		// S10-05: a right over the sideboard's own cards is not a right
+		// to name a card from the database.
+		if perm.Zone != ZoneOutside || perm.Filter.SideboardCardsOnly || !perm.derivedUseLeft() {
 			continue
 		}
 		if perm.Timing == TimingYourTurnOnly && g.activeSeatIDLocked() != player {
@@ -256,6 +258,9 @@ func outsideNamingPick(right *CastPermission) OutsidePick {
 	if isBasicLandOfTypeFilter(right.Filter) {
 		return outsidePickBasicLandOfType
 	}
+	if right.Filter == (PermissionFilter{PlaytestOnly: true}) {
+		return outsidePickPlaytest
+	}
 	return OutsidePick{}
 }
 
@@ -317,4 +322,15 @@ func (g *Game) outsideCardZoneLocked(cardID uuid.UUID) *Zone {
 		}
 	}
 	return nil
+}
+
+// GrantOutsideCastForEffect stamps `perm` (a cast-only permission written
+// by the caller, Zone set to ZoneOutside here) over one card in
+// perm.Player's outside container: Your Wish Is My Command's paid cast with
+// an additional mode (S82 #5465), where FreeCastFromOutsideForEffect's
+// price and modes are not the card's. Reports whether the card was there.
+//
+// Caller must hold g.mu (write).
+func (g *Game) GrantOutsideCastForEffect(cardID uuid.UUID, perm CastPermission) bool {
+	return g.grantOutsideCastLocked(cardID, perm)
 }

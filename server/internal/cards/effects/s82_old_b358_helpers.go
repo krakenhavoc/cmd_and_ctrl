@@ -7,10 +7,10 @@ import (
 )
 
 // S82OldB358LifeBelowStarting is "your life total is less than your starting
-// life total" (Resolute Archangel), the table's starting total (ADR 0075).
+// life total" (Resolute Archangel), the player's own starting total (StartingLifeFor) (ADR 0075).
 func S82OldB358LifeBelowStarting(g *game.Game, you uuid.UUID) bool {
 	p := g.PlayerByIDForEffect(you)
-	return p != nil && p.Life < StartingLifeOf(g)
+	return p != nil && p.Life < StartingLifeOfPlayer(g, p)
 }
 
 // S82OldB358GainThatMuchLife is "you gain that much life" for a trigger that

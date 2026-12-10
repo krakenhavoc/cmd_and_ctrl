@@ -16,18 +16,57 @@
   // A planeswalk (a new card in face_up) slides the old plane out and
   // the new one in. With any reduced-motion signal the swap is instant;
   // the log line and the new name carry the news either way.
+  //
+  // S9-02 (CR 311.4): a face-up plane's activated abilities. The server
+  // sends the rows on the plane's `zone_abilities`, to the planar
+  // controller alone (CR 901.6); each is a button under the plane's name
+  // that hands Board's announce chain the plane, so the activation is the
+  // ordinary `activate_ability` with the plane as source.
+  //
+  // S10-06 (CR 605.1a): a plane's mana abilities (The Food Court's
+  // "Sacrifice three Foods: Add {W}{U}{B}{R}{G}") ride the plane's
+  // `zone_mana_abilities`, to the planar controller alone; each is a
+  // button that hands Board's mana chain the plane, so the sacrifice
+  // picker and the `activate_mana_ability` are the ones a card's rows use.
+  // A mana ability needs no priority (CR 605.3a), so only the server's
+  // own reasons disable it.
 
-  import type { CardView, GameView } from "../../protocol";
+  import type { CardView, GameView, ManaAbilityView } from "../../protocol";
   import Card from "./Card.svelte";
   import { L } from "../../labels";
   import { seatColor } from "../../colors";
   import { settings } from "../../settings";
+  import { emblemAbilityBlocked, emblemAbilityCost } from "../../emblemAbilities";
+  import Icon from "../Icon.svelte";
 
   interface Props {
     view: GameView;
+    // Whether the viewer holds priority, for the ability buttons.
+    hasPriority?: boolean;
+    // S9-02: a plane's activated ability, handed to Board's announce
+    // chain. Undefined where nobody may announce (a spectator).
+    onActivateAbility?: (card: CardView, abilityIndex: number) => void;
+    // S10-06: a plane's mana ability, handed to Board's mana chain.
+    // Undefined where nobody may activate (a spectator).
+    onActivateManaAbility?: (card: CardView, abilityIndex: number) => void;
   }
 
-  const { view }: Props = $props();
+  const { view, hasPriority = false, onActivateAbility, onActivateManaAbility }: Props = $props();
+
+  // Why a mana row can't be activated now, or "" when it can.
+  function manaRowBlocked(row: ManaAbilityView): string {
+    if (row.cant_activate) return row.cant_activate;
+    if (row.exhausted) return "already activated this turn";
+    if (row.condition_unmet) return "not now";
+    return "";
+  }
+
+  // The cost half of a mana row's "cost: effect" label.
+  function manaRowCost(row: ManaAbilityView): string {
+    const label = row.label ?? "";
+    const at = label.indexOf(":");
+    return at > 0 ? label.slice(0, at).trim() : label || "Activate";
+  }
 
   const pc = $derived(view.planechase ?? null);
   const faceUp = $derived<CardView[]>(pc?.face_up ?? []);
@@ -56,6 +95,42 @@
           </div>
         </div>
         <span class="plane-name">{card.name}</span>
+        {#if onActivateAbility}
+          {#each card.zone_abilities ?? [] as row (row.index)}
+            {@const why = emblemAbilityBlocked(row, hasPriority)}
+            <button
+              type="button"
+              class="plane-ability"
+              disabled={why !== ""}
+              aria-label={L.planeAbility(card.name, emblemAbilityCost(row))}
+              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+              onclick={(e) => {
+                e.stopPropagation();
+                onActivateAbility(card, row.index);
+              }}
+            >
+              <Icon name="bolt" size={11} />{emblemAbilityCost(row)}
+            </button>
+          {/each}
+        {/if}
+        {#if onActivateManaAbility}
+          {#each card.zone_mana_abilities ?? [] as row (row.index)}
+            {@const why = manaRowBlocked(row)}
+            <button
+              type="button"
+              class="plane-ability"
+              disabled={why !== ""}
+              aria-label={L.planeAbility(card.name, manaRowCost(row))}
+              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+              onclick={(e) => {
+                e.stopPropagation();
+                onActivateManaAbility(card, row.index);
+              }}
+            >
+              <Icon name="bolt" size={11} />{manaRowCost(row)}
+            </button>
+          {/each}
+        {/if}
       </div>
     {:else}
       <!-- CR 901.5: the first plane turns up once every hand is kept. -->
@@ -153,6 +228,35 @@
     color: var(--fg-muted);
     font-weight: 400;
     white-space: normal;
+  }
+  .plane-ability {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 2px 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .plane-ability:hover:not(:disabled) {
+    border-color: var(--planar-line);
+  }
+  .plane-ability:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .plane-ability:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
   }
   .tag.deck {
     font-family: var(--font-mono);

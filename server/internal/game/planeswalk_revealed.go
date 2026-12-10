@@ -85,6 +85,8 @@ func (g *Game) turnPlanarCardFaceUpLocked(player uuid.UUID, c Card) {
 	c.EnteredBattlefieldAt = timeNowUnixNano()
 	g.planarFaceUpLocked().PushTop(c)
 	g.refreshSplitSecondForBoardChangeLocked()
+	// CR 901.11: effects that last until a player planeswalks end (S8-07).
+	g.endPlayerPlaneswalksDurationsLocked()
 	g.EmitEvent(Event{Kind: EventPlaneswalkTo, Actor: player, CardID: c.InstanceID, PublicNames: map[uuid.UUID]string{c.InstanceID: c.Name}})
 }
 
@@ -114,7 +116,7 @@ func (g *Game) putRevealedPlanarCardsOnBottomLocked(player uuid.UUID, ids []uuid
 		for _, n := range names {
 			options = append(options, ChoiceOption{Label: n + " goes to the bottom next"})
 		}
-		carry := make([]uuid.UUID, 0, len(left)+1)
+		carry := make([]uuid.UUID, 0, len(left))
 		carry = append(carry, player)
 		carry = append(carry, left...)
 		g.QueueOptionPickForEffect(OptionPickPrompt{

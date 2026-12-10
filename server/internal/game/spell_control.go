@@ -446,7 +446,7 @@ func (g *Game) adoptSpellControlLocked(records []ScopedEffect, permanentID, base
 	if base != uuid.Nil {
 		perm.BaseController = base
 	}
-	out := make([]ScopedEffect, 0, len(g.ScopedEffects)+len(records))
+	out := make([]ScopedEffect, 0, len(g.ScopedEffects))
 	out = append(out, g.ScopedEffects...)
 	for _, e := range records {
 		e.Affected = append([]AffectedObject(nil), pins...)
@@ -540,8 +540,14 @@ func stackPinProblem(affected []AffectedObject, mods []Mod) string {
 		// (Andrios, Roaming Explorer's mana), which the stack step does not
 		// apply (a spell's printed values are its own) and the permanent it
 		// becomes carries (CR 400.7a, 613.4b, spell_base_pt.go).
+		// S8-32: and creature types set on a spell (layer 4,
+		// spell_creature_types.go), and a colour or subtype added "in
+		// addition to its other colors and types" (Wickerwing Effigy,
+		// spell_colors.go and spell_creature_types.go; S9-15, Halana and
+		// Alena and Gisa and Geralf's "becomes a Zombie").
 		if m.Kind != ModSetController && m.Kind != ModAddKeywords && m.Kind != ModChangeText && m.Kind != ModSetColors && m.Kind != ModGrantAbilities &&
-			m.Kind != ModSetBasePower && m.Kind != ModSetBaseToughness {
+			m.Kind != ModSetBasePower && m.Kind != ModSetBaseToughness && m.Kind != ModSetCreatureTypes &&
+			m.Kind != ModAddColors && m.Kind != ModAddSubtypes {
 			return "pins a spell on the stack with a " + string(m.Kind) +
 				" mod; the stack step of the layer pass applies layer 2 (setController), layer-5 colour setting (setColors) and layer-6 keyword grants (addKeywords) only, and the text pass changed words (changeText)"
 		}

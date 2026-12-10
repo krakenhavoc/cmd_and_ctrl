@@ -31,6 +31,8 @@ import (
 //   - "Legendary partner (You can have two commanders if this is one of
 //     them. The other one is promoted to legendary.)": the second commander
 //     is any creature card; it need not be legendary.
+//   - "Ready to run (You can have two commanders if both have ready to run.)"
+//     (the Unknown Event Runners): both commanders have the word.
 //   - "Precious (You can have two commanders if the other one is a
 //     legendary noncreature artifact.)".
 //   - "Create a Character (Any nonlegendary creature can choose this as its
@@ -49,6 +51,17 @@ var (
 	// variantAlongside is "You may have <Self> as your commander alongside
 	// <Other>."
 	variantAlongside = regexp.MustCompile(`You may have ([^.]+?) as your commander alongside ([^.]+?)\.`)
+	// variantPartnerWithType is "Partner with Knight (You may select any
+	// legendary Knight to be this creature's partner. ...)" (S8-14, The
+	// Knight of Land Drops): the second commander is any legendary card
+	// with that subtype.
+	variantPartnerWithType = regexp.MustCompile(`Partner with (\w+) \(You may select any legendary (\w+) to be this creature's partner`)
+	// variantAnyLegendOneColor is "You may play <Self> and any other legend
+	// with one color identity or less as your commanders as though they
+	// each had partner." (Barce, Friend Finder, S10-03): the second
+	// commander is any legendary card whose colour identity has one colour
+	// or none.
+	variantAnyLegendOneColor = regexp.MustCompile(`You may play ([^.]+?) and any other legend with one color identity or less as your commanders as though they each had partner`)
 )
 
 // variantKeyword lines, as Scryfall prints them (reminder text dropped).
@@ -56,6 +69,7 @@ const (
 	variantLegendaryPartner = "Legendary partner"
 	variantPrecious         = "Precious"
 	variantCreateCharacter  = "Create a Character"
+	variantReadyToRun       = "Ready to run"
 )
 
 // hasVariantKeyword reports whether one of c's oracle lines is `kw`, with
@@ -152,6 +166,16 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 				return true, true
 			}
 		}
+		for _, m := range variantPartnerWithType.FindAllStringSubmatch(text, -1) {
+			if m[1] == m[2] && isLegendaryCard(y) && cardHasSubtype(y, m[2]) {
+				return true, false
+			}
+		}
+		for _, m := range variantAnyLegendOneColor.FindAllStringSubmatch(text, -1) {
+			if nameHasWord(x, lastWord(firstWords(m[1]))) && isLegendaryCard(y) && len(y.ColorIdentity) <= 1 {
+				return true, true
+			}
+		}
 		for _, m := range variantAlongside.FindAllStringSubmatch(text, -1) {
 			self, other := strings.TrimSpace(m[1]), strings.TrimSpace(m[2])
 			if nameHasWord(x, lastWord(self)) && nameHasWord(y, lastWord(other)) {
@@ -165,10 +189,25 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 	if hasVariantKeyword(x, variantCreateCharacter) && isCreatureCard(y) && !isLegendaryCard(y) {
 		return true, true
 	}
+	// "Ready to run (You can have two commanders if both have ready to run.)":
+	// the pair needs the word on both, and each is a commander on its own
+	// legendary creature type line, so nothing is made eligible.
+	if hasVariantKeyword(x, variantReadyToRun) && hasVariantKeyword(y, variantReadyToRun) {
+		return true, false
+	}
 	if hasVariantKeyword(x, variantPrecious) && isLegendaryNoncreatureArtifact(y) {
 		return true, false
 	}
 	return false, false
+}
+
+// firstWords is a card's short name: its name before the first comma
+// ("Barce" from "Barce, Friend Finder").
+func firstWords(s string) string {
+	if i := strings.Index(s, ","); i >= 0 {
+		return strings.TrimSpace(s[:i])
+	}
+	return strings.TrimSpace(s)
 }
 
 // lastWord is the last word of a short name ("Kynaios", "King Tiro").

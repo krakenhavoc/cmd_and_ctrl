@@ -83,3 +83,13 @@ Slice 5. The bot as archenemy needs no choice beyond the schemes' own prompts, w
 
 - A scheme is a catalog card like any other: one file, one `init()`, keyed by oracle ID, its "When you set this scheme in motion" a `WhenYouSetThisSchemeInMotion` row. It needs no walk of its own; a rule gate that reads only the battlefield and the face-up planes (the untap restrictions, for one) learns face-up schemes when a scheme needs it.
 - `census:IntrinsicAbilityCards` is 79.
+
+## Amendment 2026-12-04: changing how a scheme is set in motion (GAP7 seam S7-23, #6479)
+
+The scheme half of S7-23 ("cross-mode references"), for batch f216: abilities that change a set in motion rather than simply being one. All plain data and plain walks (`game/archenemy_cross_mode.go`); no new route from `Game` to a func, and no census count moves.
+
+- **"The next time you would set a scheme in motion, set N schemes in motion instead"** (Plots That Span Centuries) is a one-shot replacement (CR 614.5) kept as N in `Player.SchemesInMotionInstead`, oldest first (snapshot `schemesInMotionInstead`, additive in v9). `SetSchemeInMotionForEffect`, the one path every set in motion takes, uses the oldest up and sets N in motion one at a time (CR 701.32c); each of those is a set in motion of its own, which a second pending replacement may still replace. An empty scheme deck sets nothing and leaves the replacement waiting.
+- **"Set that scheme in motion again"** (My Laughter Echoes) is `SetThatSchemeInMotionAgainForEffect`, CR 701.32b on a named scheme: face up, it stays where it is and `EventSetInMotion` is emitted again; face down in the deck, it is taken out and turned face up. A pending replacement replaces it too.
+- A face-up scheme's "you may play an additional land on each of your turns" counts for its controller (CR 314.4, 314.5) through the catalog's `AdditionalLandPlays` (`game/archenemy_sources_f216.go`).
+
+The wire does not change: a pending replacement is not shown. The other S7-23 references (the interplanar battlefield, The Archenemy's Charm setting a scheme in motion at a table with no archenemy, conspiracies, the Unknown Event's plane effects) are GAP7 batch f245, which also waits on seam S7-22, and are not built here.

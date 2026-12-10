@@ -91,6 +91,9 @@ type choiceParams struct {
 	// omitempty for CreatureType's reason: the dispatcher routes on
 	// its PRESENCE.
 	CardName string `json:"card_name,omitempty"`
+	// Word answers a choose_word prompt (S82 seam S8-35): an artist or a
+	// letters-only word. omitempty for CardName's reason.
+	Word string `json:"word,omitempty"`
 	// CardNames answers an outside_collection prompt (ADR 0198): the
 	// cards taken from the database, by name. Routed by KIND, so
 	// omitempty is safe: an absent list is the decline it would carry.
@@ -655,7 +658,7 @@ func (e *enumerator) choiceMoves() bool {
 		// per candidate host.
 		case game.PendingChoicePickTarget, game.PendingChoiceChooseProtector, game.PendingChoiceLegendRule,
 			game.PendingChoiceAuraHost:
-			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers)+len(c.PickTargetCards))
+			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers))
 			for _, id := range c.PickTargetPlayers {
 				cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
 			}
@@ -720,7 +723,7 @@ func (e *enumerator) choiceMoves() bool {
 		// it is should have "leave it" in the list at all, and it is
 		// also the answer that always terminates.
 		case game.PendingChoiceRetarget:
-			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers)+len(c.PickTargetCards))
+			cands := make([]game.TargetRef, 0, len(c.PickTargetPlayers))
 			for _, id := range c.PickTargetPlayers {
 				cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
 			}
@@ -1651,6 +1654,9 @@ func (e *enumerator) choiceMoves() bool {
 			if c.CreatureCardName {
 				valueKind = ValueCreatureCardName
 			}
+			// S8-03: a closed vocabulary is not an open set; each
+			// answer is one point of it and carries no `value`.
+			closed := len(c.NameVocabulary) > 0
 			for _, n := range e.cardNameAnswers(c) {
 				p := base()
 				p.CardName = n
@@ -1662,7 +1668,27 @@ func (e *enumerator) choiceMoves() bool {
 					Source:      c.Source,
 					Params:      mustJSON(p),
 					AlwaysLegal: true,
-					Value:       &MoveValue{Kind: valueKind},
+					Value:       cardNameMoveValue(closed, valueKind),
+				})
+			}
+
+		case game.PendingChoiceWord:
+			// S82 seam S8-35: "choose an artist" / "choose a word". The
+			// set is open (every credited artist, every word of the
+			// right length), so the answers are suggestions the prompt
+			// accepts and the move's `value` says the rest may be sent.
+			for _, w := range e.wordAnswers(c) {
+				p := base()
+				p.Word = w
+				e.add(Move{
+					Type:        TypeResolveChoice,
+					Player:      e.seat,
+					Kind:        KindChoice,
+					Label:       reason + ": " + w,
+					Source:      c.Source,
+					Params:      mustJSON(p),
+					AlwaysLegal: true,
+					Value:       &MoveValue{Kind: ValueWord},
 				})
 			}
 
@@ -2400,6 +2426,12 @@ type OfferedDamageSplit struct {
 //
 // Caller must hold g's lock (read or write).
 func DamageSplits(g *game.Game, c *game.PendingChoice) []OfferedDamageSplit {
+	// S10-19, Butcher Orgg: the damage it would assign anyway first, then
+	// all of it to the defending player, then lethal on one creature with
+	// the rest to that player.
+	if pl, ok := planDamage(g, c); ok && pl.f.AmongDefender {
+		return pl.amongDefenderSplits()
+	}
 	// #6192, Cunning Giant: all of it to what it attacks (the canonical
 	// answer, what it would do anyway), or all of it to one creature.
 	if pl, ok := planDamage(g, c); ok && pl.f.OneCreature {
@@ -2569,7 +2601,95 @@ func planDamage(g *game.Game, c *game.PendingChoice) (splitPlan, bool) {
 	if f.OneCreature {
 		pl.covers = false
 	}
+	// S10-19: so is Butcher Orgg's (a creature or the player, blocked or
+	// not).
+	if f.AmongDefender {
+		pl.covers = false
+		pl.trample = false
+	}
 	return pl, true
+}
+
+// amongDefenderUsual is, for Butcher Orgg's prompt (S10-19), the damage
+// the attacker would assign without its ability: all of it to the
+// attacked planeswalker or battle (UsualTarget) or to the player it
+// attacks when unblocked; when blocked, lethal on each live blocker in
+// order and the rest on the attacked permanent when it is listed (a
+// trampler), else on the last blocker.
+func (pl splitPlan) amongDefenderUsual() DamageSplit {
+	f := pl.f
+	out := DamageSplit{Lethal: pl.cost}
+	amount := make([]int, len(f.BlockerIDs))
+	var live []int
+	usual := -1
+	for i, id := range f.BlockerIDs {
+		if f.UsualTarget != uuid.Nil && id == f.UsualTarget {
+			usual = i
+			continue
+		}
+		if b := findBattlefield(pl.g, id); b != nil && b.IsBlockingAttacker(f.AttackerID) {
+			live = append(live, i)
+		}
+	}
+	switch {
+	case len(live) == 0 && usual >= 0:
+		amount[usual] = f.AttackerPower
+	case len(live) == 0:
+		out.TrampleTo = f.AttackerPower
+	default:
+		remaining := f.AttackerPower
+		for _, i := range live {
+			give := min(pl.cost[i], remaining)
+			amount[i] = give
+			remaining -= give
+		}
+		if remaining > 0 {
+			sink := live[len(live)-1]
+			if usual >= 0 {
+				sink = usual
+			}
+			amount[sink] += remaining
+		}
+	}
+	out.Assignments = make([]DamageShare, 0, len(f.BlockerIDs))
+	for i, id := range f.BlockerIDs {
+		out.Assignments = append(out.Assignments, DamageShare{BlockerID: id, Amount: amount[i]})
+	}
+	return out
+}
+
+// amongDefenderSplits is every answer offered for Butcher Orgg's prompt
+// (S10-19): the usual one, all of it to the defending player, and lethal
+// on one creature with the rest to the defending player, each once.
+func (pl splitPlan) amongDefenderSplits() []OfferedDamageSplit {
+	f := pl.f
+	var out []OfferedDamageSplit
+	seen := map[string]bool{}
+	add := func(s DamageSplit) {
+		if k := splitKey(s); !seen[k] && len(out) < maxDamageSplits {
+			seen[k] = true
+			out = append(out, OfferedDamageSplit{Split: s, Label: pl.label(s)})
+		}
+	}
+	add(pl.amongDefenderUsual())
+	add(pl.unblocked())
+	for i, id := range f.BlockerIDs {
+		if f.UsualTarget != uuid.Nil && id == f.UsualTarget {
+			continue
+		}
+		s := DamageSplit{Lethal: pl.cost}
+		give := min(pl.cost[i], f.AttackerPower)
+		for j, other := range f.BlockerIDs {
+			share := DamageShare{BlockerID: other}
+			if j == i {
+				share.Amount = give
+			}
+			s.Assignments = append(s.Assignments, share)
+		}
+		s.TrampleTo = f.AttackerPower - give
+		add(s)
+	}
+	return out
 }
 
 // canonical is the split that kills the most the power can buy, or,
@@ -2583,6 +2703,10 @@ func (pl splitPlan) canonical() (DamageSplit, bool) {
 	// anyway unless its controller says otherwise.
 	if pl.f.OneCreature {
 		return pl.unblocked(), true
+	}
+	// S10-19: so does Butcher Orgg's.
+	if pl.f.AmongDefender {
+		return pl.amongDefenderUsual(), true
 	}
 	n := len(pl.f.BlockerIDs)
 	if n == 0 && pl.f.AsThoughUnblocked && pl.f.AttackerPower > 0 {
@@ -2748,7 +2872,9 @@ func (pl splitPlan) label(s DamageSplit) string {
 		}
 		parts = append(parts, part)
 	}
-	if s.TrampleTo > 0 {
+	if s.TrampleTo > 0 && pl.f.AmongDefender {
+		parts = append(parts, fmt.Sprintf("%d to the defending player", s.TrampleTo))
+	} else if s.TrampleTo > 0 {
 		parts = append(parts, fmt.Sprintf("%d trample over", s.TrampleTo))
 	}
 	if len(parts) == 0 {
@@ -3002,6 +3128,16 @@ const cardNameFallback = "Pithing Needle"
 // — a name in a hand is hidden, and a name in a graveyard has no
 // ability anybody can activate.
 func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
+	if c != nil && len(c.NameVocabulary) > 0 {
+		// S8-03: a closed vocabulary. Every name in it is legal and no
+		// other is; the cap keeps the move list short.
+		names := append([]string(nil), c.NameVocabulary...)
+		if limit := e.capOr(cardNameAnswersCap); len(names) > limit {
+			e.noteCut(CapCardNames, len(names)-limit, false)
+			names = names[:limit]
+		}
+		return names
+	}
 	if c != nil && c.CreatureCardName {
 		return e.creatureCardNameAnswers(c)
 	}
@@ -3019,6 +3155,11 @@ func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
 		// Chamber, CR 201.4a) is never offered one. A basic has a mana
 		// ability, so it would otherwise rank here.
 		if c != nil && c.NotBasicLandName && game.IsBasicLandCardName(card.Name) {
+			continue
+		}
+		// S8-12: a prompt that asks for a nonland card name (Mise) is never
+		// offered a land's.
+		if c != nil && c.NonlandCardName && !game.CardNameChoiceAccepts(c, card.Name) {
 			continue
 		}
 		if len(game.ActivatedAbilitiesForCard(*card)) == 0 &&
@@ -3290,7 +3431,7 @@ func proliferatePool(c *game.PendingChoice) []uuid.UUID {
 	for _, id := range c.ChooseSuggested {
 		suggested[id] = true
 	}
-	out := make([]uuid.UUID, 0, len(c.ChooseCards)+len(c.ChoosePlayers))
+	out := make([]uuid.UUID, 0, len(c.ChooseCards))
 	for _, want := range []bool{true, false} {
 		for _, group := range [][]uuid.UUID{c.ChooseCards, c.ChoosePlayers} {
 			for _, id := range group {
@@ -3333,7 +3474,7 @@ func withSuggestedFirst(g *game.Game, c *game.PendingChoice, sets [][]uuid.UUID)
 		}
 		return true
 	}
-	out := make([][]uuid.UUID, 0, len(sets)+1)
+	out := make([][]uuid.UUID, 0, len(sets))
 	out = append(out, append([]uuid.UUID(nil), c.ChooseSuggested...))
 	for _, set := range sets {
 		if !same(set, c.ChooseSuggested) {
@@ -3504,4 +3645,14 @@ func sameIDSet(a, b []uuid.UUID) bool {
 		}
 	}
 	return true
+}
+
+// cardNameMoveValue is a card-name answer's `value`: the open set it is one
+// point of, or none for a closed vocabulary (S8-03), whose answers are only
+// the names the move list offers.
+func cardNameMoveValue(closed bool, kind string) *MoveValue {
+	if closed {
+		return nil
+	}
+	return &MoveValue{Kind: kind}
 }

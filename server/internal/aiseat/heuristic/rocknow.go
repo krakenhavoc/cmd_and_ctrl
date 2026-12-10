@@ -81,7 +81,7 @@ func (p *Policy) decideRockNow(ctx context.Context, st *state, moves []legal.Mov
 	base := st.manaAvailable(p.manaModel(st))
 	want := st.rampWants()
 	sources := st.manaSourcesTotal()
-	units := make([]manaUnit, 0, 2*len(base)+8)
+	units := make([]manaUnit, 0, len(base))
 
 	var lineB *twoTurnLine
 	var best *twoTurnLine

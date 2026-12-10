@@ -33,6 +33,7 @@ const NEXT_STEP: Partial<Record<StepID, StepID | "next_turn">> = {
   declare_blockers: "combat_damage",
   first_strike_damage: "combat_damage",
   combat_damage: "end_combat",
+  last_strike_damage: "end_combat",
   end_combat: "postcombat_main",
   postcombat_main: "end",
   end: "next_turn",

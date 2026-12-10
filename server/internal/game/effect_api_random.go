@@ -51,8 +51,9 @@ func (g *Game) RollDiceIgnoringLowestForEffect(d RandomDraw, sides, n, ignore in
 		results = keepAllButLowest(rolled, ignore)
 	}
 	batch := g.eventSeq + 1
+	cause := g.rollCauseLocked(DiceRoll{})
 	for _, result := range results {
-		g.EmitEvent(Event{Kind: EventRollDie, Actor: d.Player, Source: d.Source, Amount: result, Sides: sides, BatchSeq: batch})
+		g.EmitEvent(Event{Kind: EventRollDie, Actor: d.Player, Source: d.Source, Amount: result, Sides: sides, BatchSeq: batch, RollCause: copyRollCause(cause)})
 	}
 	return results, nil
 }
@@ -71,7 +72,7 @@ func keepAllButLowest(rolled []int, drop int) []int {
 		}
 		ignored[low] = true
 	}
-	kept := make([]int, 0, len(rolled)-drop)
+	kept := make([]int, 0, len(rolled))
 	for i, v := range rolled {
 		if !ignored[i] {
 			kept = append(kept, v)
@@ -251,34 +252,14 @@ func (g *Game) ResolveCoinCall(choiceID, chooserID uuid.UUID, call string) error
 		result.Call = ""
 	}
 	if !result.Stopped {
-		r := g.randForLocked(rngStream{kind: rngStreamFlip, player: spec.Flipper, source: spec.Source})
-		result.Faces = make([]bool, spec.Coins)
-		result.Won = make([]bool, spec.Coins)
-		forced := g.coinsComeUpHeadsLocked(spec.Flipper)
-		batch := g.eventSeq + 1
-		// Krark's Thumb (#6152): each coin is several, and the player
-		// keeps a won one when any is won (CR 705.2). All are drawn, in
-		// order, so the stream advances the same way whatever is kept.
-		per := g.coinsPerFlipLocked(spec.Flipper)
-		for i := range result.Faces {
-			won := false
-			for j := 0; j < per; j++ {
-				if r.IntN(2) == 0 {
-					won = true
-				}
-			}
-			head := (call == "heads") == won
-			if forced {
-				won, head = true, true
-			}
-			result.Won[i] = won
-			result.Faces[i] = head
-			label := "tails"
-			if head {
-				label = "heads"
-			}
-			g.EmitEvent(Event{Kind: EventFlipCoin, Actor: spec.Flipper, Source: spec.Source, Label: label, Call: call, Won: won, BatchSeq: batch})
+		// S10-07: the coins go through the coin door (coin_flip_door.go),
+		// which may pause for Pokey's d20 or a Goblin Bookie's reflip
+		// before the continuation runs.
+		if err := g.continueCoinFlipLocked(calledCoinFlipPause(spec, call)); err != nil {
+			g.EmitEvent(Event{Kind: EventEffectError, Actor: chooserID, Source: spec.Source, ErrorMsg: err.Error()})
 		}
+		g.runStateChecksLocked()
+		return nil
 	}
 	if err := g.runCoinFlipThen(spec, result); err != nil {
 		g.EmitEvent(Event{Kind: EventEffectError, Actor: chooserID, Source: spec.Source, ErrorMsg: err.Error()})

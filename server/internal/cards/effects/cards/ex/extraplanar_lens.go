@@ -56,7 +56,7 @@ func extraplanarLensMana() game.ManaTrigger {
 			return false
 		}
 		for _, c := range g.ExiledWithForEffect(game.ObjectRefOf(*source)) {
-			if c.Name == prod.Source.Name {
+			if game.NamesShared(*c, prod.Source) {
 				return true
 			}
 		}

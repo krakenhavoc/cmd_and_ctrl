@@ -141,7 +141,7 @@ func (g *Game) commanderNamesLocked(p *Player) []string {
 		}
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if !c.IsCommander || c.Owner != p.ID || c.Name == "" || slices.Contains(names, c.Name) {
+			if !c.IsCommander || c.CommanderPlayer() != p.ID || c.Name == "" || slices.Contains(names, c.Name) {
 				continue
 			}
 			names = append(names, c.Name)

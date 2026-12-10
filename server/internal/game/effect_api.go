@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -1424,6 +1425,13 @@ func (g *Game) UntapTargetForEffect(cardID uuid.UUID) error {
 	return g.setTapStateLocked(cardID, false)
 }
 
+// UntapTargetForEffectBy is UntapTargetForEffect naming the player who
+// untaps it (EventUntapCard's UntappedBy, S11-05). A zero by is
+// UntapTargetForEffect, which names the resolving effect's controller.
+func (g *Game) UntapTargetForEffectBy(cardID, by uuid.UUID) error {
+	return g.setTapStateByLocked(cardID, false, by)
+}
+
 // setTapStateLocked is the internal helper behind TapCard and the
 // TapTarget / UntapTarget effect primitives. Caller must hold g.mu.
 //
@@ -1452,10 +1460,12 @@ func (g *Game) setTapStateByLocked(cardID uuid.UUID, tapped bool, by uuid.UUID) 
 			continue
 		}
 		if !tapped {
-			g.untapPermanentLocked(c)
+			g.untapPermanentByLocked(c, by)
 			return nil
 		}
-		if c.Tapped {
+		// S11-06: an effect can't tap a permanent that can't become
+		// tapped (Ood Sphere); it simply stays untapped.
+		if c.Tapped || g.CantBecomeTappedLocked(c) {
 			return nil
 		}
 		c.Tapped = true
@@ -1792,7 +1802,7 @@ func (g *Game) spellExitRouteLocked(spellID uuid.UUID, dst *ZoneRef, fallback Zo
 	// resolution, and the only place in the engine where it is
 	// observable.
 	for _, c := range g.Stack.Cards {
-		if c.InstanceID == spellID && altCostExilesFromStack(c, item) {
+		if c.InstanceID == spellID && g.altCostExilesFromStackLocked(c, item) {
 			destKind, destOwner = ZoneExile, uuid.Nil
 			break
 		}
@@ -1848,6 +1858,7 @@ func (g *Game) counterAbilityLocked(abilityID uuid.UUID) error {
 		return ErrCardNotOnStack
 	}
 	source, controller, label := item.SourceCardID, item.Controller, item.Label
+	g.rememberLeavingVisitLocked(item)
 	delete(g.StackMeta, abilityID)
 	g.recomputeSplitSecondLocked()
 	// #1211: the event shape events.go documents — Source is THE
@@ -2401,6 +2412,14 @@ type SearchLibrarySpec struct {
 	// "Search your library".
 	Reason string
 
+	// TimeLimit is "you have ten seconds to search your library" (S9-09,
+	// owner answer Q11 (a)): the prompt is timed on the table clock
+	// (timed_prompt.go). When it runs out the search ends having found
+	// nothing (CR 701.23b), and the library is still shuffled. Zero is
+	// untimed. Read only as the prompt opens; a search that needs no
+	// prompt is not timed.
+	TimeLimit time.Duration
+
 	// Rule is an extra legality check on the picked SET, for clauses
 	// the per-card predicate cannot express: a registered set rule
 	// (RegisterSearchRule, #4253 slice 5) and the number it reads.
@@ -2878,8 +2897,11 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 	if barred {
 		libraryCards = nil // only the graveyard or hand half of an and/or search remains
 	}
+	ownLibrary := spec.libraryOwnerID() == spec.Player
 	for _, c := range libraryCards {
-		if spec.Pred == nil || spec.Pred(c) {
+		// S11-14: "As you search your library for one or more cards,
+		// you may choose Omnipresent Impostor as one of those cards."
+		if spec.Pred == nil || spec.Pred(c) || (ownLibrary && searchAdmitsSelf(c)) {
 			matches = append(matches, c.InstanceID)
 			matched = append(matched, c)
 		}
@@ -3057,11 +3079,20 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 		// searcher already looks at the whole hand
 		// (SearchLibraryThenForEffect marks it).
 		SearchHandCards: append([]uuid.UUID(nil), handMatches...),
+		// S9-13: reverse miracle reads the bottom card as the search began.
+		SearchLibraryBottom: searchLibraryBottomLocked(spec, p),
+		// S10-17: what a card shuffled in mid-search may be.
+		SearchAdmitsShuffled: g.searchAdmitsShuffledLocked(spec, p),
 		// #4253 slice 5: the prompt holds the spec without its predicate,
 		// which listed the candidates above and is not read again.
 		// #4361 S4: as data, the same frame a restore point rebuilds.
 		searchResume: newSearchResumeFrame(spec, undecided),
 	})
+	// S9-09: a timed search ("you have ten seconds to search") bounds
+	// the prompt with a timer on the table clock.
+	if spec.TimeLimit > 0 && id != uuid.Nil {
+		g.startPromptTimerLocked(spec.Player, spec.Source, id, spec.TimeLimit)
+	}
 	// #3998: "You control your opponents while they're searching their
 	// libraries" — for as long as this prompt is open. Only a search of
 	// the searcher's own library is "searching their library". An
@@ -3873,7 +3904,7 @@ func (g *Game) lookAtTopOfLibraryLocked(kind PendingChoiceKind, playerID, owner,
 	}
 	// Library top is the LAST element, so the top n cards are the tail
 	// — collected top-first so the chooser sees them in draw order.
-	ids := make([]uuid.UUID, 0, n)
+	var ids []uuid.UUID
 	for i := 0; i < n; i++ {
 		idx := size - 1 - i
 		p.Library.Cards[idx].AddKnower(playerID)
@@ -4452,7 +4483,8 @@ func (g *Game) addManaEntriesLocked(
 				Chooser:         p.ID,
 				FromPlayer:      p.ID,
 				Source:          source,
-				ManaSourceKinds: srcKinds,
+				ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+				ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 				ManaRiders:      copyManaRiders(riders),
 			}, colorOptions, n, reason(slot))
 			continue
@@ -4508,7 +4540,8 @@ func (g *Game) addManaEntriesLocked(
 			Reason:          reason(slot),
 			ColorOptions:    colorOptions,
 			ManaAmounts:     copyManaAmounts(slot.Amounts),
-			ManaSourceKinds: srcKinds,
+			ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+			ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 			ManaRiders:      copyManaRiders(riders),
 			// "Add four mana in any combination of colors. Spend this
 			// mana only to cast Dragon spells" (Desolation of Smaug): the

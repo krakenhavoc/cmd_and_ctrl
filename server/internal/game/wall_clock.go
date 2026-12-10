@@ -86,6 +86,19 @@ type WallTimer struct {
 	Source     uuid.UUID
 	LengthMS   int64
 	StartMS    int64
+	// Fired says the timer has ended and its EventWallTimerEnded was
+	// emitted (S8-20), so it is announced once.
+	Fired bool
+	// SourceName is the source card's name as the timer started, which
+	// the table is shown beside the countdown (S8-20). Read once, while
+	// the card was public, so a later move to a hidden zone leaks
+	// nothing.
+	SourceName string
+	// Prompt is the pending choice this timer bounds (S9-09, a timed
+	// prompt: "you have ten seconds to ..."), uuid.Nil for a card's own
+	// timer. When it runs out the prompt is answered as time running out
+	// (timed_prompt.go), and it goes when the prompt does.
+	Prompt uuid.UUID
 }
 
 // wallTimerSnapshot is a WallTimer on disk: its running time so far in
@@ -97,6 +110,14 @@ type wallTimerSnapshot struct {
 	Source     uuid.UUID `json:"source,omitempty"`
 	LengthMS   int64     `json:"lengthMs"`
 	RanMS      int64     `json:"ranMs,omitempty"`
+	// Fired is WallTimer.Fired (S8-20). Absent from every earlier file.
+	Fired bool `json:"fired,omitempty"`
+	// SourceName is WallTimer.SourceName (S8-20). Absent from every
+	// earlier file, which shows the timer unnamed.
+	SourceName string `json:"sourceName,omitempty"`
+	// Prompt is WallTimer.Prompt (S9-09). Absent from every earlier file
+	// and from a card's own timer.
+	Prompt uuid.UUID `json:"prompt,omitempty"`
 }
 
 // SetWallClockHeld holds (true) or releases (false) the table clock. The
@@ -152,6 +173,12 @@ func (g *Game) StartWallTimerForEffect(controller, source uuid.UUID, length time
 		Source:     source,
 		LengthMS:   length.Milliseconds(),
 		StartMS:    g.wallClock.elapsedMS(wallNow()),
+	}
+	// S8-20: the name the table is shown, read while the card is public.
+	if z := g.findCardZoneLocked(source); z != nil && (z.Kind == ZoneBattlefield || z.Kind == ZoneStack || z.Kind == ZoneGraveyard) {
+		if c, ok := g.LookupCardForEffect(source); ok && !c.FaceDown {
+			t.SourceName = c.Name
+		}
 	}
 	g.WallTimers = append(g.WallTimers, t)
 	return t.ID, nil
@@ -224,7 +251,7 @@ func snapshotWallTimers(c wallClock, in []WallTimer, now time.Time) []wallTimerS
 		if ran < 0 {
 			ran = 0
 		}
-		out[i] = wallTimerSnapshot{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, RanMS: ran}
+		out[i] = wallTimerSnapshot{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, RanMS: ran, Fired: t.Fired, SourceName: t.SourceName, Prompt: t.Prompt}
 	}
 	return out
 }
@@ -238,7 +265,7 @@ func restoreWallTimers(c wallClock, in []wallTimerSnapshot, now time.Time) []Wal
 	at := c.elapsedMS(now)
 	out := make([]WallTimer, len(in))
 	for i, t := range in {
-		out[i] = WallTimer{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, StartMS: at - t.RanMS}
+		out[i] = WallTimer{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, StartMS: at - t.RanMS, Fired: t.Fired, SourceName: t.SourceName, Prompt: t.Prompt}
 	}
 	return out
 }

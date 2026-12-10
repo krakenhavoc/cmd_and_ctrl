@@ -139,6 +139,11 @@ type DamageShield struct {
 	// damage this turn.
 	Amount int
 
+	// EachRandomUpTo is "prevent X of that damage, where X is a number
+	// from 1 to N chosen at random each time" (Tornellan Protector,
+	// Mod.EachRandomUpTo): N. Zero is unset. Refused with a charge.
+	EachRandomUpTo int
+
 	// Then is the CR 615.5 follow-up, run with the amount prevented.
 	Then BodyRef
 	// To is the player or permanent the follow-up deals its damage to,
@@ -185,6 +190,9 @@ func (g *Game) PreventDamageFromSourceThisTurnForEffect(s DamageShield) bool {
 	// player AND their permanents (Divine Deflection, budgeted_shields.go);
 	// one protected player or object alone is ModPreventDamage.
 	yours := s.ProtectPlayer != uuid.Nil && len(s.ProtectTypes) != 0
+	if s.EachRandomUpTo < 0 || (s.EachRandomUpTo > 0 && (s.Amount != 0 || s.AndDealtBy)) {
+		return false
+	}
 	if s.Amount < 0 || (s.Amount > 0 && s.Source.ID == uuid.Nil && len(s.Queries) == 0 && !filtered && !yours) {
 		return false
 	}
@@ -214,6 +222,8 @@ func (g *Game) PreventDamageFromSourceThisTurnForEffect(s DamageShield) bool {
 		Amount:     s.Amount,
 		Then:       s.Then.key,
 		AndDealtBy: s.AndDealtBy,
+
+		EachRandomUpTo: s.EachRandomUpTo,
 	}
 	if filtered {
 		m.SourceFilter = []DamageSourceFilter{s.Filter.clone()}
@@ -305,6 +315,9 @@ func fromSourceModProblem(m Mod) string {
 	if m.AndDealtBy && (len(m.Objects) != 0 || len(m.Queries) != 0 || len(m.SourceFilter) != 0 || m.Player != uuid.Nil || len(m.Types) != 0 || m.Amount != 0) {
 		return "a to-and-by preventFromSource shield names a source, a property, a player or a charge; its pinned objects are both"
 	}
+	if m.EachRandomUpTo < 0 || (m.EachRandomUpTo > 0 && (m.Amount != 0 || m.AndDealtBy)) {
+		return "a preventFromSource shield's random amount is negative, or sits beside a charge or a to-and-by pin"
+	}
 	if m.Then != "" && !KnownEffectBody(m.Then) {
 		return fmt.Sprintf("preventFromSource names follow-up body %q, which is not registered", m.Then)
 	}
@@ -361,7 +374,17 @@ func (g *Game) fromSourceMeetsLocked(e ScopedEffect, m Mod, ev *ReplacementEvent
 func (g *Game) applyFromSourceLocked(e ScopedEffect, mod int, m Mod, ev *ReplacementEvent) {
 	damage := ev.DamageAmount
 	var prevented int
-	if m.Amount > 0 {
+	if m.EachRandomUpTo > 0 {
+		// CR 615.10: an amount per damage event, drawn afresh for each
+		// one ("chosen at random each time") and never spent.
+		r := g.randForLocked(rngStream{kind: rngStreamPick, player: e.Controller, source: e.Source.ID})
+		prevented = min(r.IntN(m.EachRandomUpTo)+1, ev.DamageAmount)
+		if prevented == ev.DamageAmount {
+			ev.Cancel()
+		} else {
+			ev.DamageAmount -= prevented
+		}
+	} else if m.Amount > 0 {
 		prevented = g.applyChargedShieldLocked(e, mod, m, ev)
 	} else {
 		prevented = ev.DamageAmount

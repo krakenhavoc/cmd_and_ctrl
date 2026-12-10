@@ -34,6 +34,23 @@ export function winnerOf(view: GameView | null | undefined): PlayerView | null {
 }
 
 /**
+ * S8-16: every winner of a game several players won at once, in seat
+ * order; empty for any other view (one winner, a draw, an active game).
+ */
+export function winnersOf(view: GameView | null | undefined): PlayerView[] {
+  if (!view || view.state !== "ended" || matchOf(view)?.over) return [];
+  const ids = view.outcome?.kind === "win" ? (view.outcome.winners ?? []) : [];
+  const seats = view.seats ?? [];
+  return ids.flatMap((id) => seats.filter((s) => s.id === id));
+}
+
+/** "A", "A and B", "A, B and C". */
+function andList(names: string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/**
  * The game-over banner's sentence (decided on 2026-09-17, option (b)):
  * the winner and, for an effect win, what won it.
  *
@@ -45,6 +62,7 @@ export function winnerOf(view: GameView | null | undefined): PlayerView | null {
  *   "The game is a draw — Divine Intervention."  an effect's draw (CR 104.4c)
  *   "Game ended — no survivors."                 an ended view with nobody to name
  *   "Alice wins the match 2–1."                  a finished best-of-three (match.ts)
+ *   "Alice and Carol win the game — Team-Up!"    several winners at once (S8-16)
  *
  * The winner's name is left to the caller, which renders it in bold
  * beside the seat colour; this returns the text AFTER the name, or the
@@ -61,6 +79,12 @@ export function gameOverText(view: GameView | null | undefined): {
   const match = matchOf(view);
   if (view && match?.over) {
     return { winner, text: matchOverText(match, view.seats ?? []) };
+  }
+  const several = winnersOf(view);
+  if (several.length > 1) {
+    const names = andList(several.map((s) => s.name));
+    const how = outcome?.source_name ? ` — ${outcome.source_name}` : ".";
+    return { winner: null, text: `${names} win the game${how}` };
   }
   if (winner) {
     if (outcome?.cause === "effect" && outcome.source_name) {
@@ -89,5 +113,6 @@ export function endCueFor(
   viewerID: string | null,
 ): "win" | "loss" | null {
   if (!viewerID) return null;
+  if (winnersOf(view).some((s) => s.id === viewerID)) return "win";
   return winnerOf(view)?.id === viewerID ? "win" : "loss";
 }

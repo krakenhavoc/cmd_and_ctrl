@@ -67,7 +67,7 @@ func B36SacrificeAnotherArtifact() game.AbilityCost {
 // and an opponent's commander you control is not.
 func B36CommanderYouOwn() CardPredicate {
 	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
-		return c.IsCommander && c.Owner == caster
+		return c.IsCommander && c.CommanderPlayer() == caster
 	}
 }
 

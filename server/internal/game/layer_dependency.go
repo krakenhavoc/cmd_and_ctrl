@@ -273,6 +273,9 @@ func (g *Game) applyBucketLocked(bucket []ContinuousEffect, l Layer, bucketIndex
 		}
 	}
 	if len(borrows) > 0 && g.Battlefield != nil {
+		// S82 GAP8b: a creature with a primeval counter lends no ability
+		// it was granted in this bucket (primeval_counters.go).
+		g.stripPrimevalLocked()
 		g.applyBorrowsLocked(borrows, st)
 	}
 }
@@ -588,6 +591,7 @@ func sameCharacteristic(a, b Characteristic) bool {
 		a.Name == b.Name &&
 		a.AllCreatureTypes == b.AllCreatureTypes &&
 		a.AllNonlegendaryCreatureNames == b.AllNonlegendaryCreatureNames &&
+		a.AllCardNames == b.AllCardNames &&
 		a.AbilitiesRemoved == b.AbilitiesRemoved &&
 		a.IntrinsicLandManaRemoved == b.IntrinsicLandManaRemoved &&
 		slices.Equal(a.RemovedOwnAbilities, b.RemovedOwnAbilities) &&

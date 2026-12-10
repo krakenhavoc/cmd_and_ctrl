@@ -417,7 +417,7 @@ function copyFor(c: PendingChoiceView, ctx: ChoiceDockContext): Copy {
         hint:
           left > 1
             ? `It hasn't entered yet: choose the counter one exiled card buys (${left} left to choose).`
-            : "It hasn't entered yet: choose the counter the last exiled card buys.",
+            : "It hasn't entered yet: choose the counter it enters with.",
       };
     }
     case "entry_attack_target":
@@ -984,6 +984,9 @@ export function payPhrase(
 export function payStateWords(s: PayStateView): string {
   const n = s.count;
   if (s.action === "draw") return n === 1 ? "draw a card" : `draw ${n} cards`;
+  if (s.action === "land_drop") {
+    return n === 1 ? "give up a land drop this turn" : `give up ${n} land drops this turn`;
+  }
   if (s.action === "exile_library_top") {
     return n === 1
       ? "exile the top card of your library"

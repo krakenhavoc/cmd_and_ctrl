@@ -38,5 +38,10 @@ func (g *Game) LastKnownSpellManaValueForEffect(spellID uuid.UUID) (int, bool) {
 	if item != nil && item.XValue > 0 {
 		x = item.XValue
 	}
-	return cost.ManaValueWithX(x), true
+	// S11-08: the variables after X it announced (CR 107.3p).
+	vars := 0
+	if item != nil {
+		vars = variableTargetCount(card, item.Targets)
+	}
+	return cost.ManaValueWithX(x) + vars, true
 }

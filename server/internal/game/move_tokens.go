@@ -182,7 +182,7 @@ func (g *Game) parkMoveForTokensLocked(tokens []tokenMoveInstruction, seq moveLi
 		route := seq.route
 		carrier.zoneRoute = cloneZoneRoute(&route)
 	}
-	next := make([]*ReplacementEvent, 0, len(g.movesAwaitingTokens)+1)
+	next := make([]*ReplacementEvent, 0, len(g.movesAwaitingTokens))
 	next = append(next, g.movesAwaitingTokens...)
 	g.movesAwaitingTokens = append(next, carrier)
 	return id

@@ -84,6 +84,14 @@ type Characteristic struct {
 	// later name SET clears it (CR 612.8: "loses any names it had").
 	AllNonlegendaryCreatureNames bool
 
+	// AllCardNames records that this object "has all card names"
+	// (Omnipresent Impostor, S82 GAP11 S11-14): every name in the Oracle
+	// card reference (CR 201.2a, 612.7's shape), a LAYER 3 flag for the
+	// reason AllNonlegendaryCreatureNames is one. Name stays its own name.
+	// Read through HasAllCardNames, NamesShared and the readers in
+	// all_card_names.go; a later name SET clears it (CR 612.8).
+	AllCardNames bool
+
 	// SourceManaValue, SourceManaValueKnown and SourceRingBearer are
 	// facts about a protection SOURCE (CR 702.16a), not characteristics
 	// a layer computes: the source's mana value (CR 202.3) and whether
@@ -109,6 +117,10 @@ type Characteristic struct {
 	// were cast this turn" reads it (Emrakul, the World Anew, #6098).
 	// Written only by the source-snapshot builders, like the facts above.
 	SourceCastThisTurn bool `json:"-"`
+	// SourceModified says the source is a permanent that is "modified"
+	// (modified.go, Louvaq, the Aberrant): "protection from modified
+	// creatures" reads it. Written only by the source-snapshot builders.
+	SourceModified bool `json:"-"`
 	// SourceCounters are the counters on a permanent source (#6149):
 	// "protection from permanents with corruption counters on them" reads
 	// it. Written only by the source-snapshot builders, like the facts
@@ -124,6 +136,23 @@ type Characteristic struct {
 	// printing (a token, a copy of a card, an ability of one), which matches
 	// none of those qualities. Never serialized and never mutated.
 	SourcePrinted *PrintedFacts `json:"-"`
+	// SourceRollsDie says the source's rules text lets a player roll a die
+	// (OracleFacts.RollsDie, S8-12): "protection from die rolls" (Proper
+	// Laboratory Attire) reads it. SourceHybridCost says its mana cost has
+	// a hybrid symbol (CR 107.4e): "protection from hybrid mana" (Tinfoil
+	// Helm). Written only by the source-snapshot builders, like the facts
+	// above; never serialized.
+	SourceRollsDie   bool `json:"-"`
+	SourceHybridCost bool `json:"-"`
+	// SourceArtTagged and SourceArtTags are what the source's artwork shows
+	// (Card.PrintedArtShows' answer, for the face that is up, or as a
+	// departed permanent last had it): "protection from loose lips" (Knight
+	// of the Kitchen Sink, "nothing with an open mouth in its artwork", S82
+	// GAP9 Q25 b) reads them. A token is judged by its own art
+	// (token_art_tags.go). Written only by the source-snapshot builders, like
+	// the facts above; never serialized and never mutated.
+	SourceArtTagged bool     `json:"-"`
+	SourceArtTags   []string `json:"-"`
 
 	// AbilitiesRemoved records that a CR 613.1f ability-removing
 	// continuous effect ("loses all abilities", "is a colorless
@@ -407,6 +436,14 @@ type Characteristic struct {
 	// leaves it where it is (CR 101.2).
 	CantBeSacrificed bool `json:",omitempty"`
 
+	// BarsControllersEffects is "Spells and abilities you control can't
+	// destroy, exile, ... or cause you to sacrifice <this>" (A Good Thing,
+	// S82 S9-20, self_effects_bar.go): a resolving spell or ability whose
+	// controller is this permanent's controller can't destroy it, exile it
+	// or make its controller sacrifice it. Set by a layer-6 static, so a
+	// permanent that loses its abilities loses it.
+	BarsControllersEffects bool `json:",omitempty"`
+
 	// NoDeathAtZeroToughness is the last clause of "can't die" (Everlasting
 	// Lich: "doesn't go to the graveyard for having 0 toughness"): the
 	// toughness state-based action, CR 704.5f, does not apply to this
@@ -684,6 +721,14 @@ type Characteristic struct {
 	// before the switch: it crosses their deltas. Written only through
 	// SwitchPowerAndToughness.
 	PTSwitched bool `json:",omitempty"`
+
+	// PTLocked records that a ModLockPT record applies (pt_lock.go): the
+	// object can't have any power and toughness but PTLockPower and
+	// PTLockToughness, whatever else layer 7 and its counters say (CR
+	// 101.2). Written only by the record's Apply.
+	PTLocked        bool `json:",omitempty"`
+	PTLockPower     int  `json:",omitempty"`
+	PTLockToughness int  `json:",omitempty"`
 }
 
 // SwitchPowerAndToughness is CR 613.4d's switch on a characteristic in
@@ -783,6 +828,9 @@ func printedFresh(c *Card) Characteristic {
 	// The layer-0 baseline for control (CR 613.1b): who controls
 	// this object absent any control-changing continuous effect.
 	ch.Controller = c.baseController()
+	// S8-23, CR 707.9b: the own rows a copy exception left out are part
+	// of the copiable values, so they are missing from the start.
+	ch.RemovedOwnAbilities = copyLostAbilities(c.CopyLostAbilities)
 	return ch
 }
 
@@ -1075,6 +1123,10 @@ func effectiveOf(c *Card) Characteristic {
 	if c.stackColored {
 		ch.Colors = append([]string(nil), c.stackColors...)
 	}
+	// S8-32: and the creature types the stack step set on a spell.
+	if c.stackSubtyped {
+		ch.Subtypes = append([]string(nil), c.stackSubtypes...)
+	}
 	// ADR 0107 §3: and a keyword the stack step gave a spell, the same
 	// list forEachAbilityToken reads, so the stack view shows the
 	// rebound a Cast Through Time gives.
@@ -1084,6 +1136,9 @@ func effectiveOf(c *Card) Characteristic {
 	// ADR 0208, CR 123.6-123.8: and the stickers on a card in a public
 	// zone no layer pass reaches.
 	applyStickersOffBattlefield(c, &ch)
+	// S10-01: the card's own conditional characteristics in every zone
+	// (all_zones_self.go), before its perpetual changes, which are later.
+	applyAllZonesSelfOffBattlefield(c, &ch)
 	// S7-04: and the card's perpetual changes, which no layer pass
 	// reaches here either (perpetual.go).
 	applyPerpetualOffBattlefield(c, &ch)

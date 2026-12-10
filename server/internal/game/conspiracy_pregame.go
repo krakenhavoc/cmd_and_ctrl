@@ -51,6 +51,66 @@ type ConspiracyPregame struct {
 	// ChooseNumber is the numbers its owner chooses among before the
 	// opening hand is drawn. Empty asks nothing.
 	ChooseNumber []int
+	// SecretMission is a Secret Mission's conditions (Marchesa's Surprise
+	// Party, Mystery Booster 2 playtest): "Before the game, secretly choose
+	// one of the following." Its owner picks one before the opening hand
+	// is drawn; the answer is stored as the conspiracy's Card.SecretChoice,
+	// which no view projects and no event names (secret_choice.go), until
+	// CompleteSecretMissionForEffect reveals it. Empty asks nothing.
+	SecretMission []string
+	// ChooseCreatureType is a vanguard's "at the beginning of the game,
+	// choose a creature type" (Seshiro the Anointed Avatar, vanguard_pregame.go):
+	// its owner names one before the opening hand is drawn, and the answer is the
+	// vanguard's Card.NamedTribe. Read for a vanguard only.
+	ChooseCreatureType bool
+	// CommanderMonoColor makes this a COMMANDER's start-of-game rule rather
+	// than a conspiracy's (S7-22, #6479, the Mono Eminence commanders): "As the
+	// game begins, if Lorthos is your commander and your deck's color identity
+	// is mono-blue, your starting hand size becomes 8. (You draw 8 cards and
+	// your maximum hand size is 8.)" It applies when a card of this entry is a
+	// commander its owner has in the command zone as the game begins and the
+	// combined colour identity of that owner's commanders is this one colour
+	// (CR 903.4). StartingHandSize is then also the owner's maximum hand size
+	// from then on, a player-level grant that outlives the commander.
+	CommanderMonoColor string
+	// StartingLifeAdd is a commander's "your starting life total is
+	// increased by N" (S8-14, #6479: Theopholos, Order Acolyte's Mono
+	// Eminence), read only with CommanderMonoColor: it is added to the
+	// owner's starting life total as the game begins (CR 103.4), on top of
+	// the table's total and any rank or vanguard change.
+	StartingLifeAdd int
+	// MinDeckSizeReduction is a face-up conspiracy's "Your minimum deck
+	// size is reduced by N" (Advantageous Proclamation). The deck checker
+	// reads the same clause off the oracle text (internal/deck); the game
+	// reads this for "cards over the minimum" (MinimumDeckSizeOf, S8-14).
+	MinDeckSizeReduction int
+	// CommanderStartingLife and CommanderMinDeckSize are a commander's
+	// "If <this> is your commander, your minimum deck size is N and your
+	// starting life total is M" (The Zonian Brawler, S82 seam S10-20, owner
+	// answer Q27 (a)): M in place of the table's starting life total (CR
+	// 103.4; a rank or vanguard change still applies on top), and N in
+	// place of the format's minimum deck size for MinimumDeckSizeOf. The
+	// deck checker reads the deck half off the oracle text
+	// (deck/commander_deck_rules.go). Read for a card that is a commander
+	// of the player's (commander_rule_numbers.go); zero changes nothing.
+	CommanderStartingLife int
+	CommanderMinDeckSize  int
+	// BeginWithTokens is a vanguard's "You begin the game with <a token> on
+	// the battlefield" (Elvish Champion Avatar, S82 seam S9-01, #6479): each
+	// template is created under the vanguard's owner's control as the game
+	// begins, once the hands are kept and before the first turn, with no
+	// stack, the way a CR 103.6 opening-hand action puts a card there. A
+	// template's abilities are under its TokenKey (data, not a func). Read
+	// for a vanguard only (vanguard_pregame.go).
+	BeginWithTokens []Card
+	// CommanderTypeEquivalence is a commander's "As the game begins, if
+	// this creature is your commander, choose two creature types. For the
+	// rest of the game, treat those two types like they're the same among
+	// your creatures and creature cards everywhere." (The Convincing
+	// General, S82 seam S10-02): its owner chooses the two before the
+	// opening hand is drawn, and the record is the player's
+	// (type_equivalence.go).
+	CommanderTypeEquivalence bool
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
@@ -77,6 +137,14 @@ func pregameOf(c Card) *ConspiracyPregame {
 // Caller must hold g.mu.
 func (g *Game) startingHandSizeLocked(p *Player) int {
 	size := vanguardHandSize(p)
+	// S10-04: a rank's "Your starting hand size is eight" sets the seven
+	// the vanguard's modifier is applied to.
+	if rp := rankPregameOf(p); rp != nil && rp.StartingHandSize > 0 {
+		size += rp.StartingHandSize - OpeningHandSize
+	}
+	if n, ok := g.commanderPregameHandSizeLocked(p); ok {
+		size = n
+	}
 	if p == nil || p.Emblems == nil {
 		return size
 	}
@@ -163,7 +231,8 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 // Ploy number.
 func (g *Game) dealWaitsLocked() bool {
 	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key) ||
-		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.beginInGraveyardPromptsOpenLocked()
+		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.openPromptKeyedLocked(secretMissionChosen.key) || g.beginInGraveyardPromptsOpenLocked() ||
+		g.vanguardTypePromptsOpenLocked() || g.typeEquivalencePromptOpenLocked(uuid.Nil)
 }
 
 // handKept is a Backup Plan owner's answer: the chosen hand stays, and
@@ -328,4 +397,86 @@ func (g *Game) GrantOutsideBasicLandPlaysForEffect(player, source uuid.UUID, sou
 	}
 	g.GrantCastPermissionForEffect(g.OutsideBasicLandPlaysPermission(player, source, sourceName))
 	return true
+}
+
+// commanderPregamesLocked is the start-of-game rules (Pregame) of the
+// commanders p owns in the command zone whose condition holds: a rule with a
+// CommanderMonoColor applies only when the combined colour identity of p's
+// commanders (CR 903.4) is that one colour. A card with no such rule, or one
+// that is not p's commander, gives nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderPregamesLocked(p *Player) []*ConspiracyPregame {
+	if p == nil || p.Command == nil {
+		return nil
+	}
+	var out []*ConspiracyPregame
+	for i := range p.Command.Cards {
+		c := &p.Command.Cards[i]
+		if !c.IsCommander || c.CommanderPlayer() != p.ID {
+			continue
+		}
+		d := catalogDef(CatalogKey(*c))
+		if d == nil || d.Pregame == nil || d.Pregame.CommanderMonoColor == "" {
+			continue
+		}
+		id := commanderIdentityFor(g, p)
+		if id.State != identityKnown || len(id.Colors) != 1 || id.Colors[0] != d.Pregame.CommanderMonoColor {
+			continue
+		}
+		out = append(out, d.Pregame)
+	}
+	return out
+}
+
+// commanderPregameHandSizeLocked is the starting hand size a commander of p's
+// sets as the game begins (Pregame.CommanderMonoColor), and whether any does:
+// the smallest such size among the commanders p owns in the command zone
+// whose deck-identity condition holds.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderPregameHandSizeLocked(p *Player) (int, bool) {
+	size, found := 0, false
+	for _, pg := range g.commanderPregamesLocked(p) {
+		if pg.StartingHandSize <= 0 {
+			continue
+		}
+		if !found || pg.StartingHandSize < size {
+			size, found = pg.StartingHandSize, true
+		}
+	}
+	return size, found
+}
+
+// commanderPregameLifeLocked is what p's commanders add to p's starting life
+// total as the game begins (Pregame.StartingLifeAdd, S8-14): "As the game
+// begins, if Theopholos is your commander and your deck's color identity is
+// mono-white, your starting life total is increased by 10." Zero for none.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderPregameLifeLocked(p *Player) int {
+	n := 0
+	for _, pg := range g.commanderPregamesLocked(p) {
+		n += pg.StartingLifeAdd
+	}
+	return n
+}
+
+// applyCommanderPregameLocked writes the maximum-hand-size half of a commander's
+// start-of-game rule as the opening hand is dealt: the hand size the card sets is
+// also p's maximum hand size, for the rest of the game.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) applyCommanderPregameLocked(p *Player) {
+	if n, ok := g.commanderPregameHandSizeLocked(p); ok {
+		_ = g.SetMaxHandSizeForEffect(p.ID, n)
+	}
+}
+
+// ApplyCommanderPregameForTest runs the start-of-game half of a commander's
+// rule for `playerID`, as the opening hand's deal would. Tests only.
+func (g *Game) ApplyCommanderPregameForTest(playerID uuid.UUID) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.applyCommanderPregameLocked(g.playerByIDLocked(playerID))
 }

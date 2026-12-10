@@ -377,6 +377,10 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 			sources = append(sources, &g.PlanarFaceUp.Cards[i])
 		}
 	}
+	// A face-up vanguard's statics function from the command zone too
+	// (CR 902.7): Tawnos's "artifact, creature, and enchantment spells as
+	// though they had flash".
+	sources = append(sources, g.commandZoneRuleSourcesLocked()...)
 	for _, src := range sources {
 		// CatalogAbilityKey, not CatalogKey, for the reason
 		// standingCastPermissionsLocked gives: "you may cast spells
@@ -596,6 +600,11 @@ func (g *Game) castTimingOpenLocked(playerID uuid.UUID, card Card, zone ZoneKind
 	// #6216, CR 608.2g: and so is a card cast while its owner searches
 	// their library (Panglacial Wurm, search_cast.go).
 	if zone == ZoneLibrary && g.searchCastOpenLocked(playerID, card) {
+		return true
+	}
+	// S9-13: and a card cast while its owner scries and sees it
+	// (scrycast, scry_cast.go).
+	if zone == ZoneLibrary && g.scryCastOpenLocked(playerID, card) {
 		return true
 	}
 	// 0. A plotted card (CR 702.170d, #1318) is cast in its owner's

@@ -31,14 +31,32 @@ func gapB186ReturnToBattlefield(g *game.Game, item *game.StackItem, p game.Effec
 // GapB186ThreeLandsSharingAName is "activate only if you control three or
 // more lands with the same name".
 func GapB186ThreeLandsSharingAName(g *game.Game, controller, _ uuid.UUID) bool {
-	byName := map[string]int{}
+	var lands []game.Card
+	allNames := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller != controller || !c.IsLand() {
 			continue
 		}
-		byName[c.Name]++
-		if byName[c.Name] >= 3 {
-			return true
+		lands = append(lands, c)
+		if game.HasAllCardNames(c) {
+			allNames++
+		}
+	}
+	// CR 201.2a: three lands with all card names share every name.
+	if allNames >= 3 {
+		return true
+	}
+	for _, l := range lands {
+		for _, name := range game.ObjectNames(l) {
+			n := 0
+			for _, c := range lands {
+				if game.PermanentHasName(c, name) {
+					n++
+				}
+			}
+			if n >= 3 {
+				return true
+			}
 		}
 	}
 	return false

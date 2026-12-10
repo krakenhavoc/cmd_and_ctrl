@@ -268,6 +268,7 @@ func (g *Game) setUpArchenemyLocked(templates []Card) error {
 		if p != nil {
 			p.Archenemy = false
 			p.SchemeDeck = nil
+			p.SchemesInMotionInstead = nil
 		}
 	}
 	if seat < 0 {
@@ -378,19 +379,36 @@ func (g *Game) FaceUpSchemeForEffect(id uuid.UUID) (Card, bool) {
 // their scheme deck is moved off it and turned face up in their command
 // zone, and EventSetInMotion announces it, which "When you set this scheme
 // in motion" watches. Only an archenemy may (CR 701.32a); anyone else, or
-// an empty scheme deck, does nothing. Reports whether a scheme was set in
-// motion.
+// an empty scheme deck, does nothing. A pending "set N schemes in motion
+// instead" replacement (archenemy_cross_mode.go) replaces it. Reports
+// whether a scheme was set in motion.
 //
 // Caller must hold g.mu (write).
 func (g *Game) SetSchemeInMotionForEffect(player uuid.UUID) bool {
 	p := g.playerByIDLocked(player)
-	if p == nil || !p.Archenemy || p.Eliminated || p.SchemeDeck == nil {
+	if p == nil || !p.Archenemy || p.Eliminated || p.SchemeDeck == nil || len(p.SchemeDeck.Cards) == 0 {
 		return false
+	}
+	// "Schemes can't be set in motion this turn" (All in Good Time).
+	if g.schemesCantBeSetInMotionLocked() {
+		return false
+	}
+	if replaced, set := g.replaceSetInMotionLocked(p); replaced {
+		return set
 	}
 	c, err := p.SchemeDeck.PopTop()
 	if err != nil {
 		return false
 	}
+	g.turnSchemeFaceUpLocked(p, c)
+	return true
+}
+
+// turnSchemeFaceUpLocked puts c, just taken out of p's scheme deck, face
+// up in p's command zone and announces it set in motion (CR 701.32b).
+//
+// Caller must hold g.mu (write).
+func (g *Game) turnSchemeFaceUpLocked(p *Player, c Card) {
 	viewers := make([]uuid.UUID, 0, len(g.Seats))
 	for _, s := range g.Seats {
 		if s != nil {
@@ -413,8 +431,8 @@ func (g *Game) SetSchemeInMotionForEffect(player uuid.UUID) bool {
 	p.Emblems.PushTop(c)
 	g.layerVersion.Add(1)
 	g.recomputeLayersLocked()
+	g.queueSetInMotionOpponentChoiceLocked(p, c)
 	g.EmitEvent(Event{Kind: EventSetInMotion, Actor: p.ID, CardID: c.InstanceID, PublicNames: map[uuid.UUID]string{c.InstanceID: c.Name}})
-	return true
 }
 
 // setSchemeInMotionForActiveSeatLocked is CR 904.9's turn-based action,
@@ -439,6 +457,14 @@ func (g *Game) schemeToBottomLocked(p *Player, id uuid.UUID) (Card, bool) {
 	c, err := p.Emblems.Remove(id)
 	if err != nil {
 		return Card{}, false
+	}
+	// A scheme set in motion from outside the game (The Archenemy's
+	// Charm, archenemy_outside_scheme.go) has no scheme deck to return
+	// to: it leaves the game.
+	if c.NotFromStartingDeck {
+		g.layerVersion.Add(1)
+		g.recomputeLayersLocked()
+		return c, true
 	}
 	c.ClearKnown()
 	c.Counters = nil
@@ -504,9 +530,13 @@ func (g *Game) schemeAbilityOutstandingLocked() bool {
 //
 // Caller must hold g.mu (write).
 func (g *Game) nonOngoingSchemeSBALocked() bool {
-	if g.Settings.Archenemy == 0 || len(g.PendingChoices) > 0 {
+	if len(g.PendingChoices) > 0 {
 		return false
 	}
+	// At a table that is not playing Archenemy the only scheme there can
+	// be is one set in motion from outside the game (The Archenemy's
+	// Charm, archenemy_outside_scheme.go), and it is swept the same way.
+	archenemy := g.Settings.Archenemy != 0
 	var moves []struct {
 		p  *Player
 		id uuid.UUID
@@ -516,7 +546,7 @@ func (g *Game) nonOngoingSchemeSBALocked() bool {
 			continue
 		}
 		for _, c := range p.Emblems.Cards {
-			if IsScheme(c) && !IsOngoingScheme(c) {
+			if IsScheme(c) && !IsOngoingScheme(c) && (archenemy || c.NotFromStartingDeck) {
 				moves = append(moves, struct {
 					p  *Player
 					id uuid.UUID

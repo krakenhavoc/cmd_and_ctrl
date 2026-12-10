@@ -252,6 +252,12 @@ type SeatInfo struct {
 	// no commander. Replaced, never mutated, so copies of a SeatInfo
 	// may share it.
 	commanders *seatCommanders
+	// secretCommanders is set when the seat's deck starts the game with a
+	// conspiracy that keeps every player's commanders secret until first
+	// cast (Command From the Shadows, S82 GAP10 seam S10-03): while any
+	// seat has it, each seat's commanders reach its own player alone
+	// (withSeatCommanders). Set with commanders, from the same cards.
+	secretCommanders bool
 
 	// DiscordID + DiscordAvatarHash are populated for seats claimed
 	// via the OAuth flow (S12.5). The client uses DiscordID to build
@@ -1420,6 +1426,7 @@ func (l *Lobby) SetDeck(gameID, playerID uuid.UUID, deckName string, cards []gam
 	// ADR 0212 phase B2: the new deck's commanders replace the old
 	// deck's, or clear them when this one has none the index knows.
 	seat.commanders = l.commandersOf(cards)
+	seat.secretCommanders = game.CardsMakeCommandersSecret(cards)
 	l.persistSeatsLocked(entry)
 	l.touchLocked(entry) // ADR 0211 §1
 	return copyMeta(entry.meta), nil
@@ -1540,6 +1547,8 @@ func (l *Lobby) StartWithoutHeld(id uuid.UUID) (GameMeta, error) {
 func (l *Lobby) start(id uuid.UUID, dropHolds bool) (GameMeta, error) {
 	// S7-30: the people's game history, read before l.mu is taken.
 	history := l.priorGamesFor(id)
+	// S8-33: and the games each person has won today.
+	won := l.gamesWonTodayFor(id)
 	// Registered before the lock defer so it runs after l.mu is
 	// released — see applyLocked.
 	var broadcast func()
@@ -1587,6 +1596,7 @@ func (l *Lobby) start(id uuid.UUID, dropHolds bool) (GameMeta, error) {
 	// practice.go).
 	if broadcast, err = l.applyLocked(id, entry, func() error {
 		stampPriorGames(entry.room.Game, history)
+		stampGamesWon(entry.room.Game, won)
 		return entry.room.Game.StartWithOpeningRoll(nil)
 	}); err != nil {
 		// Most likely ErrNotEnoughPlayers — surface as-is; the HTTP

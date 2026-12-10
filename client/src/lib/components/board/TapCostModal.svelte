@@ -60,9 +60,11 @@
 
   const label = $derived(cost?.label ?? "Tap permanents to help pay");
   const hint = $derived(
-    cost?.color_clause
-      ? "Each creature you tap pays for {1} or one mana of that creature's colour."
-      : "Each permanent you tap pays for {1}.",
+    cost?.untaps
+      ? "Each tapped creature you untap pays for {1} or one mana of that creature's colour."
+      : cost?.color_clause
+        ? "Each creature you tap pays for {1} or one mana of that creature's colour."
+        : "Each permanent you tap pays for {1}.",
   );
   const full = $derived(chosen.length >= limit);
 

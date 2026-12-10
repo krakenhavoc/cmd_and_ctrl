@@ -215,6 +215,7 @@ func (g *Game) EncodedOnForEffect(cardID uuid.UUID) (PermissionCardRef, bool) {
 // cipherGrantEffect is one encoded card's static ability (CR 702.99a's
 // second), as a layer-6 continuous effect on the object it is encoded on.
 type cipherGrantEffect struct {
+	key         string
 	card, owner uuid.UUID
 	host        PermissionCardRef
 	timestamp   int64
@@ -226,7 +227,7 @@ func (e cipherGrantEffect) AppliesTo(target *Card, _ *Game) bool {
 	return target != nil && target.InstanceID == e.host.ID && target.ObjectEpoch == e.host.Epoch
 }
 func (e cipherGrantEffect) Apply(c *Characteristic, _ *Card, _ *Game) {
-	c.GrantAbility(CipherGrantKey, e.card, e.owner)
+	c.GrantAbility(e.key, e.card, e.owner)
 }
 func (e cipherGrantEffect) RemovesAbilities() bool      { return false }
 func (e cipherGrantEffect) ContinuesAfterRemoval() bool { return false }
@@ -246,7 +247,12 @@ func (g *Game) cipherContinuousEffectsLocked() []ContinuousEffect {
 		if c.EncodedOn.ID == uuid.Nil {
 			continue
 		}
-		out = append(out, cipherGrantEffect{card: c.InstanceID, owner: c.Owner, host: c.EncodedOn, timestamp: c.EncodedAt})
+		// A taught card (teach.go) grants its activated bundle instead.
+		key := CipherGrantKey
+		if TeachCostOf(*c) != "" {
+			key = TeachGrantKey
+		}
+		out = append(out, cipherGrantEffect{key: key, card: c.InstanceID, owner: c.Owner, host: c.EncodedOn, timestamp: c.EncodedAt})
 	}
 	return out
 }

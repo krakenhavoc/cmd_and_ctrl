@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // TargetRelation binds a clause to the single pick of an earlier clause
 // in the same mode occurrence. It is catalog data, re-derived on restore.
@@ -10,6 +14,12 @@ import "github.com/google/uuid"
 type TargetRelation struct {
 	Slot int
 	Kind TargetRelationKind
+	// RolledType and RolledOpponent are what a TargetRolledTypeRandomOpponent
+	// relation rolled for its anchor (S10-09, rolled_target.go). Never set
+	// on the catalog's relation: bound onto a copy by bindStepRolls, in the
+	// walk and at the re-check.
+	RolledType     string
+	RolledOpponent uuid.UUID
 }
 
 type TargetRelationKind string
@@ -140,6 +150,16 @@ const (
 	// Judged as the ability is put on the stack (CR 601.2c) and again as it
 	// resolves (CR 608.2b).
 	TargetControlledByDefendingPlayerOfTarget TargetRelationKind = "controlled_by_defending_player_of_target"
+	// TargetControlledByPlayerTargetDamagedThisCombat is "target creature
+	// that player controls", where the earlier target is a creature that
+	// dealt combat damage to a player this combat and that player is the
+	// one it dealt it to (Glen Elendra, seam S8-08): the candidate is a
+	// battlefield permanent controlled by a player the anchor, as the
+	// object it is now (CR 400.7), dealt combat damage to in the combat
+	// phase in progress (PlayersDealtCombatDamageThisCombatForEffect).
+	// Judged as the ability is put on the stack (CR 603.3d) and again as
+	// it resolves (CR 608.2b).
+	TargetControlledByPlayerTargetDamagedThisCombat TargetRelationKind = "controlled_by_player_target_damaged_this_combat"
 )
 
 // sharePermanentType reports whether a and b have one of the six
@@ -192,6 +212,9 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		return false
 	}
 	switch r.Kind {
+	case TargetRolledTypeRandomOpponent:
+		// S10-09: Power Struggle's rolled type and opponent.
+		return g.rolledRelationAdmitsLocked(r, anchor, z, c)
 	case TargetInControllersGraveyard:
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneGraveyard && z.Owner == a.Controller
@@ -261,6 +284,11 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		}
 		defender := g.DefendingPlayerForAttackerForEffect(a.InstanceID)
 		return defender != uuid.Nil && c.Controller == defender
+	case TargetControlledByPlayerTargetDamagedThisCombat:
+		if anchor.Kind != TargetCard || z.Kind != ZoneBattlefield {
+			return false
+		}
+		return slices.Contains(g.PlayersDealtCombatDamageThisCombatForEffect(anchor.ID), c.Controller)
 	case TargetSharesPermanentType:
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield && sharePermanentType(a, c)

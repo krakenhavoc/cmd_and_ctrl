@@ -79,6 +79,10 @@ type ChooseNumber struct {
 	Min, Max int
 	NoMax    bool
 	Question string
+	// GuessShown is what a GUESS shows a chooser who chooses the outcome
+	// of their guesses (The Fact Checker, S82 S11-15): build it with
+	// GuessShownFor. Empty for every other prompt.
+	GuessShown string
 	// Unit is what each point buys (game.PayAmountDamage, …).
 	Unit string
 	// SelfDamage marks a number that is also dealt to the chooser
@@ -116,6 +120,7 @@ func (c ChooseNumber) Apply(ctx *Context) error {
 		Unit:       c.Unit,
 		SelfDamage: c.SelfDamage,
 		Question:   c.Question,
+		GuessShown: c.GuessShown,
 		Branch:     branch,
 	})
 }

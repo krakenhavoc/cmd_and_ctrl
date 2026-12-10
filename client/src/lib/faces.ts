@@ -262,6 +262,7 @@ export function castSurfaceOf(s: CastSurfaceView) {
     cast_prices: s.cast_prices,
     x_max: s.x_max,
     x_values: s.x_values,
+    reduction_colors: s.reduction_colors,
   } satisfies Record<keyof CastSurfaceView, unknown>;
 }
 

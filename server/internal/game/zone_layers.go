@@ -120,6 +120,7 @@ func IndexZoneLayers(key string, statics []StaticAbility) {
 	if key == "" {
 		return
 	}
+	indexZoneRemoval(key, statics)
 	for _, s := range statics {
 		if len(s.AffectsZones) > 0 {
 			zoneLayerIndex.Lock()
@@ -155,8 +156,8 @@ func (s zoneLayerSource) covers(zone ZoneKind) bool {
 	return false
 }
 
-// zoneLayerSourcesLocked gathers the battlefield statics over objects
-// off the battlefield, in layer and then timestamp order. Nil on a board
+// zoneLayerSourcesLocked gathers the battlefield statics (and those of a
+// command zone's cards, CR 902.7) over objects off the battlefield, in layer and then timestamp order. Nil on a board
 // with none, which is nearly every board. A source whose abilities the
 // battlefield pass just removed contributes nothing.
 //
@@ -167,10 +168,9 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 		return nil
 	}
 	var out []zoneLayerSource
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+	gather := func(src *Card) {
 		if !declaresZoneLayers(catalogKeyOf(src)) || src.HasLostAllAbilities() {
-			continue
+			return
 		}
 		for _, ab := range staticAbilitiesOf(src) {
 			if len(ab.AffectsZones) == 0 || ab.AppliesTo == nil || ab.Apply == nil {
@@ -184,6 +184,21 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 			})
 		}
 	}
+	for i := range g.Battlefield.Cards {
+		gather(&g.Battlefield.Cards[i])
+	}
+	// A card in a command zone works from there too (a vanguard's statics,
+	// CR 902.7, ADR 0232: Seshiro the Anointed Avatar's chosen type for
+	// creature spells and creature cards), and so does a face-up plane
+	// (CR 901.7; S82 gap8 g003: Mycosynthwave's colourless cards in every
+	// zone).
+	g.forEachCommandSourceLocked(func(src *Card) bool {
+		gather(src)
+		return true
+	})
+	// S82 seam S11-11 (#6479): and a commander's, from whatever zone it is
+	// in, while it is its owner's commander (commander_statics.go).
+	out = append(out, g.commanderZoneLayerSourcesLocked()...)
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].layer != out[j].layer {
 			return out[i].layer < out[j].layer
@@ -203,7 +218,11 @@ func (g *Game) zoneLayerPassLocked() {
 	// S82 #6479: a one-shot effect on a graveyard card (Microscope) is
 	// applied by this step too, in layer, sublayer and timestamp order
 	// with the statics (graveyard_becomes.go).
-	if extra := g.graveyardBecomesSourcesLocked(); len(extra) > 0 {
+	extra := g.graveyardBecomesSourcesLocked()
+	// S10-02: and a player's two equivalent creature types, the last
+	// layer-4 source for each creature card they own (type_equivalence.go).
+	extra = append(extra, g.typeEquivalenceSourcesLocked()...)
+	if len(extra) > 0 {
 		sources = append(sources, extra...)
 		sort.SliceStable(sources, func(i, j int) bool {
 			if sources[i].layer != sources[j].layer {
@@ -232,16 +251,37 @@ func (g *Game) zoneLayerPassLocked() {
 func (g *Game) stampZoneLayersLocked(c *Card, zone ZoneKind, sources []zoneLayerSource) {
 	c.zoneLayered = nil
 	var ch *Characteristic
+	removed := g.zoneAbilitiesRemovedLocked(c, zone)
 	for _, s := range sources {
 		if !s.covers(zone) || !s.eff.ability.AppliesTo(c, g, s.eff.source) {
 			continue
 		}
 		if ch == nil {
+			if removed {
+				// The removal is in the stamp before the baseline is
+				// built, so the card's own off-battlefield sentence
+				// (offBattlefieldSelfOf, Grist) is not in it, whatever
+				// layer-4 effect is applied before the removal's layer.
+				c.zoneLayered = &Characteristic{AbilitiesRemoved: true}
+			}
 			base := zoneLayerBaseline(c)
 			ch = &base
 			// The characteristic in progress is what a later static's
 			// AppliesTo reads (see the file comment).
 			c.zoneLayered = ch
+		}
+		if s.eff.ability.RemovesAbilities {
+			// S82 seam S9-16 (#6479): a CR 613.1f removal over cards
+			// off the battlefield (Yixlid Jailer's "Cards in graveyards
+			// lose all abilities"). The card's own abilities and every
+			// keyword it has so far go; lostAllAbilities reads the
+			// stamp, so each door that asks a card's ability key (its
+			// graveyard triggers, statics, activations and own casts)
+			// finds none. A grant another static makes to the card here
+			// (zone_grants.go) is that static's own, and stays.
+			ch.Abilities = nil
+			ch.BorrowedAbilities = nil
+			ch.AbilitiesRemoved = true
 		}
 		if s.layer == Layer4Type {
 			applyTypeChange(s.eff, ch, c, g)
@@ -303,13 +343,14 @@ func (g *Game) forEachObjectOffBattlefieldLocked(fn func(c *Card, zone ZoneKind)
 }
 
 // zoneLayerStaticIsLiveLocked reports whether any permanent on the
-// battlefield has a static over objects off the battlefield: the gate
+// battlefield (or card in a command zone) has a static over objects off the
+// battlefield: the gate
 // on the layer-version bumps for a card changing zones off the
 // battlefield and for a cast (layerVersionBump).
 //
 // Caller must hold g.mu.
 func zoneLayerStaticIsLiveLocked(g *Game) bool {
-	if g.graveyardBecomesLive() {
+	if g.graveyardBecomesLive() || g.typeEquivalencesLive() || g.commanderStaticLiveLocked() {
 		return true
 	}
 	if g.Battlefield == nil {
@@ -320,5 +361,11 @@ func zoneLayerStaticIsLiveLocked(g *Game) bool {
 			return true
 		}
 	}
-	return false
+	// A card in a command zone has such statics too (a vanguard's, CR 902.7).
+	live := false
+	g.forEachEmblemLocked(func(src *Card) bool {
+		live = declaresZoneLayers(catalogKeyOf(src))
+		return !live
+	})
+	return live
 }

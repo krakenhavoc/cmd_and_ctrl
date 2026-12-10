@@ -399,6 +399,36 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{mor: {verdict(false), "nothing threatens the seat or its permanents, and no combat involves it"}},
 			false, "nothing the seat holds matches; before slice 7 Mother of Runes' has_targets stopped at this key window"))
 	}
+	// #6523: a stack that is entirely the seat's own passes (#323), except
+	// when its top item is a triggered ability of the seat's that a move it
+	// holds answers: Strionic Resonator copying it.
+	for _, spellOnTop := range []bool{false, true} {
+		s := newSmall("krakenhavoc")
+		res := battlefieldCard(s.g, s.seat, game.Card{Name: "Strionic Resonator", TypeLine: "Artifact", OracleID: oracleStrionicResonatorOT})
+		lands(s.g, s.seat, "Island", "Island", 2)
+		src := battlefieldCard(s.g, s.seat, game.Card{Name: "Trigger Source", TypeLine: "Artifact"})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		// A fixed ID: the Resonator move's label names its target by a
+		// short ID, which the fixture's canonicalisation does not reach.
+		trig := pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
+		s.g.WithWriteLock(func() {
+			item := s.g.StackMeta[trig]
+			delete(s.g.StackMeta, trig)
+			item.ID = uuid.MustParse("00000000-0000-4000-8000-000000006523")
+			s.g.StackMeta[item.ID] = item
+		})
+		name, note := "own_trigger_on_top_strionic_resonator", "the seat's own trigger alone on the stack; the seat holds Strionic Resonator and {2}"
+		d := declared{res: {verdict(true), "the Resonator targets the seat's own trigger on top of the stack, which it answers (#6523)"}}
+		stop, why := true, "an own-stack window whose top is the seat's trigger holds for a matched answer to it (rule 6, #6523)"
+		if spellOnTop {
+			pushSpellAW(s.g, s.seat, game.Card{Name: "Your Spell", TypeLine: "Instant", ManaCost: "{U}"})
+			name, note = "own_spell_on_own_trigger_strionic_resonator", "the seat's own spell on top of its own trigger; the seat holds Strionic Resonator and {2}"
+			d = declared{res: {nil, "the top of the stack is the seat's spell, not its trigger: classed as before"}}
+			stop, why = false, "a stack that is entirely the seat's own, its spell on top, passes (rule 6, #323)"
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name, note, d, stop, why))
+	}
 	return out
 }
 

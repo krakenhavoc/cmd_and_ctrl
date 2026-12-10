@@ -62,7 +62,7 @@ func (g *Game) announceRandomTargetsLocked(src TargetSource, d RandomDraw, steps
 			return nil, nil, ErrInvalidParam
 		}
 	}
-	all = make([]TargetRef, 0, len(targets)+1)
+	all = make([]TargetRef, 0, len(targets))
 	for i, s := range steps {
 		if !s.Clause.AtRandom {
 			for _, t := range targets {
@@ -72,25 +72,46 @@ func (g *Game) announceRandomTargetsLocked(src TargetSource, d RandomDraw, steps
 			}
 			continue
 		}
-		ref, ok := presetRandomTarget(preset, s.Mode, s.Slot)
-		if !ok {
-			lt := g.randomStepLegalLocked(src, steps, i, all)
-			if len(lt.Players) == 0 && len(lt.Cards) == 0 {
-				return nil, nil, ErrIllegalTarget
+		// S10-09: an X-counted random clause (CountFromX, its Min and Max
+		// already rewritten to the announced X by resolveStepCountsFromX)
+		// draws X targets, one after another, each from the legal set the
+		// earlier draws left: "Tap any number of random target creatures"
+		// with "Pay {R} for each target" (Goblin Polka Band). The same
+		// object is never drawn twice for one clause (CR 115.3). Every
+		// other random clause is exactly one target (effects.Register).
+		var own []TargetRef
+		for k := 0; k < randomStepCount(s); k++ {
+			ref, ok := presetRandomTarget(preset, s.Mode, s.Slot, k)
+			if !ok {
+				lt := withoutPicked(g.randomStepLegalLocked(src, steps, i, all), own, true)
+				if len(lt.Players) == 0 && len(lt.Cards) == 0 {
+					return nil, nil, ErrIllegalTarget
+				}
+				ref = g.drawStepTargetLocked(d, s, lt)
 			}
-			ref = g.drawStepTargetLocked(d, s, lt)
+			own = append(own, ref)
+			all = append(all, ref)
+			drawn = append(drawn, ref)
 		}
-		all = append(all, ref)
-		drawn = append(drawn, ref)
 	}
 	return append(all, unslotted...), drawn, nil
 }
 
-// presetRandomTarget is the earlier run's draw for (mode, slot).
-func presetRandomTarget(preset []TargetRef, mode, slot int) (TargetRef, bool) {
+// randomStepCount is how many targets a random step draws: its Max, which
+// is 1 for every printed random clause and the announced X for an
+// X-counted one (0 when X is 0).
+func randomStepCount(s AnnouncedClause) int {
+	return max(s.Clause.Max, 0)
+}
+
+// presetRandomTarget is the earlier run's k-th draw for (mode, slot).
+func presetRandomTarget(preset []TargetRef, mode, slot, k int) (TargetRef, bool) {
 	for _, r := range preset {
 		if r.Mode == mode && r.Slot == slot {
-			return r, true
+			if k == 0 {
+				return r, true
+			}
+			k--
 		}
 	}
 	return TargetRef{}, false
@@ -109,12 +130,15 @@ func (g *Game) randomStepLegalLocked(src TargetSource, steps []AnnouncedClause, 
 // RandomStepFillableForEffect reports whether step idx, a random
 // clause, has anything to draw given the picks made so far: the
 // question the bot's enumerator asks of a clause nobody picks (#4051),
-// the same gate the announcement refuses on.
+// the same gate the announcement refuses on. An X-counted clause (S10-09)
+// is fillable when it has at least X candidates; at X = 0 it always is.
 //
 // Caller must hold g.mu.
 func (g *Game) RandomStepFillableForEffect(src TargetSource, steps []AnnouncedClause, idx int, picked []TargetRef) bool {
 	lt := g.randomStepLegalLocked(src, steps, idx, picked)
-	return len(lt.Players) > 0 || len(lt.Cards) > 0
+	// S10-09: an X-counted random clause needs X distinct candidates
+	// (the announcement refuses fewer); every other random clause one.
+	return len(lt.Players)+len(lt.Cards) >= randomStepCount(steps[idx])
 }
 
 // emitAnnouncedRandomTargetsLocked logs each target an activation's

@@ -69,7 +69,7 @@ var imposingGrandeurWheel = effects.NewMayWheelDrawing("confirm/imposing-grandeu
 func imposingGrandeurCommanderValue(g *game.Game, player uuid.UUID) int {
 	best := 0
 	consider := func(c game.Card) {
-		if c.IsCommander && c.Owner == player && !c.IsToken() {
+		if c.IsCommander && c.CommanderPlayer() == player && !c.IsToken() {
 			if mv := c.ManaValue(); mv > best {
 				best = mv
 			}

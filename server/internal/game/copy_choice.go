@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -127,6 +128,27 @@ type CopySelector struct {
 	// exiled (PowerAnywhereForEffect), and the counters are part of the
 	// entry (AddCounterAtETB).
 	ExileWithAnother bool
+
+	// AddChosenColors is "and it's the colors of your choice in addition
+	// to its other colors" (Higher Level Zone Monster, S9-10): once the
+	// copy is picked, the chooser names one or more colours over the
+	// same paused entry (a ColorMulti choose_color prompt carrying the
+	// entry's frame), and they join the copied colours in the copiable
+	// values (CR 707.9b) before the permanent enters. See
+	// entry_copy_colors.go.
+	AddChosenColors bool
+
+	// CopyOfX makes the copy a choice of X DIFFERENT candidates, X being
+	// the entering spell's announced X (S8-18): "You may have It Came from
+	// Planet Glurg enter as a copy of X different creatures on the
+	// battlefield. (It has their total power, total toughness, combined
+	// mana costs, all text boxes, names, art, and so on.)" The prompt is
+	// asked X times over the same paused entry, each time among the
+	// candidates not yet chosen; the copiable values are every chosen
+	// creature's combined (combinedValues, game/combined.go). X of 0,
+	// fewer than X candidates, an empty answer or a pick that has left in
+	// the meantime is the "may" declined: the permanent enters as itself.
+	CopyOfX bool
 }
 
 // offerCopyChoiceLocked handles an applicable copy-selector
@@ -161,6 +183,12 @@ func (g *Game) offerCopyChoiceLocked(ev *ReplacementEvent, chosen activeReplacem
 	if sel.ExileWithAnother && len(candidates) < 2 {
 		// "Exile two": one card is not enough to do it.
 		candidates = nil
+	}
+	if sel.CopyOfX {
+		if x := g.EntryCastCountsForEffect(ev).X; x <= 0 || len(candidates) < x {
+			// "X different creatures": too few to copy, or none asked.
+			candidates = nil
+		}
 	}
 	if len(candidates) == 0 || !resumable || g.chooserGoneLocked(chooser) || chooser == uuid.Nil {
 		g.markReplacementAppliedLocked(ev, chosen.id)
@@ -276,7 +304,12 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 	}
 
 	exchange := chosen.effect.CopySelector != nil && chosen.effect.CopySelector.ExchangeText
-	if sel := chosen.effect.CopySelector; sel != nil && sel.ExileWithAnother {
+	if sel := chosen.effect.CopySelector; sel != nil && sel.CopyOfX {
+		if g.copyOfSeveralStepLocked(ev, chosen, chooserID, cardID) {
+			// The next question is open over the same paused entry.
+			return nil
+		}
+	} else if sel := chosen.effect.CopySelector; sel != nil && sel.ExileWithAnother {
 		if g.copyOfTwoStepLocked(ev, chosen, chooserID, cardID) {
 			// The second question is open over the same paused entry.
 			return nil
@@ -296,6 +329,11 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 			ev.EntersAsCopyOf = &values
 			ev.copyUntilEndOfTurn = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilEndOfTurn
 			ev.copyUntilTurnedFaceDown = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilTurnedFaceDown
+			if sel := chosen.effect.CopySelector; sel != nil && sel.AddChosenColors {
+				// S9-10: the colours are asked over the same paused entry.
+				g.queueEntryCopyColorsLocked(ev, chosen, chooserID)
+				return nil
+			}
 		}
 	}
 
@@ -409,6 +447,64 @@ func (g *Game) copyOfTwoStepLocked(ev *ReplacementEvent, chosen activeReplacemen
 			g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})
 		}
 	}
+	return false
+}
+
+// copyOfSeveralStepLocked answers one of CopySelector.CopyOfX's X
+// questions. Each legal answer is added to the event's chosen list
+// (copySourcesChosen, which a restore point carries); while fewer than X
+// are chosen it asks again among the candidates not yet chosen and reports
+// true, the entry staying paused. Once X are chosen it stamps the entry
+// with their combined copiable values (and the except clause) and reports
+// false. Any decline or stale pick clears the list and reports false, so
+// the permanent enters as itself.
+//
+// Caller must hold g.mu, with the effect already marked applied.
+func (g *Game) copyOfSeveralStepLocked(ev *ReplacementEvent, chosen activeReplacement, chooser, cardID uuid.UUID) bool {
+	sel := chosen.effect.CopySelector
+	want := g.EntryCastCountsForEffect(ev).X
+	if cardID == uuid.Nil || want <= 0 || slices.Contains(ev.copySourcesChosen, cardID) ||
+		!g.copyCandidateStillLegalLocked(ev, chosen, cardID) {
+		ev.copySourcesChosen = nil
+		return false
+	}
+	ev.copySourcesChosen = append(ev.copySourcesChosen, cardID)
+	if len(ev.copySourcesChosen) < want {
+		var rest []uuid.UUID
+		for _, id := range sel.Candidates(ev, g, chosen.source) {
+			if !slices.Contains(ev.copySourcesChosen, id) {
+				rest = append(rest, id)
+			}
+		}
+		if len(rest) == 0 {
+			ev.copySourcesChosen = nil
+			return false
+		}
+		// Not yet applied: a restore point taken on the next question
+		// gathers it again by its ID, as copyOfTwoStepLocked's does.
+		delete(g.replacementsAppliedThisEvent[ev.ID], chosen.id)
+		g.queueCopyTargetPromptLocked(ev, chosen, chooser, rest)
+		return true
+	}
+	ids := ev.copySourcesChosen
+	ev.copySourcesChosen = nil
+	vals := make([]PrintedValues, 0, len(ids))
+	for _, id := range ids {
+		if !g.copyCandidateStillLegalLocked(ev, chosen, id) {
+			return false
+		}
+		src, ok := g.copySourceCardLocked(id)
+		if !ok {
+			return false
+		}
+		vals = append(vals, SingleFacedCopiableValuesOf(src))
+	}
+	values := combinedValues(vals)
+	ev.copySourceID = ids[0]
+	if sel.Except != nil {
+		sel.Except(ev, &values, g, chosen.source)
+	}
+	ev.EntersAsCopyOf = &values
 	return false
 }
 

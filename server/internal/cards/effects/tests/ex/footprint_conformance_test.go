@@ -53,6 +53,9 @@ type conformanceCase struct {
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
 	// x is the item's XValue, as XFromCast stamps it (CreateXByXToken).
 	x int
+	// amount is the item's Params.Amount, as a row's Build freezes it
+	// (Gap8DrainItemAmount).
+	amount int
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -76,6 +79,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// with the same events.
 	"FoodOrTreasureStep": {step: cardsa.FoodOrTreasureStep{Question: "Food or Treasure?"}},
 	"BecomeTheMonarch":   {step: effects.BecomeTheMonarch{}},
+	// S9-06: the head chef and a player counter with no rule of its own.
+	"BecomeHeadChef":     {step: effects.BecomeHeadChef{}},
+	"GetPlayerCounters":  {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":      {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
 	"DamageEachOpponent:departed": {
@@ -88,6 +94,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageController:departed": {step: effects.DamageController{N: 2}, departed: true},
 	"TargetPlayerLosesLife":     {step: effects.TargetPlayerLosesLife{N: 2}, targetPlayer: true},
 	"EachOpponentLosesLife":     {step: effects.EachOpponentLosesLife{N: 2}},
+	"Gap8DrainItemAmount":       {step: effects.Gap8DrainItemAmount{}, amount: 2},
 	"ExileChosenTarget":         {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
@@ -144,6 +151,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CreateXByXToken": {step: effects.CreateXByXToken{Template: game.Card{Name: "Treefolk", TypeLine: "Token Creature — Treefolk"}}, x: 3},
 	// ADR 0208: Goblin Airbrusher's count reads the triggering placement.
 	"CreateTokensForPlacedSticker": {step: effects.CreateTokensForPlacedSticker{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1, ArtN: 2}},
+	// S8-36: Grek the Ogre's "one of the following at random you don't
+	// already control".
+	"CreateOneTokenAtRandomYouDontControl": {step: effects.CreateOneTokenAtRandomYouDontControl{Options: []game.Card{
+		effects.TokenCard("1/1 green Donkey"), effects.TokenCard("2/2 white Cat"), effects.FoodToken(),
+	}}},
 	"CreateTokensForEach": {step: effects.CreateTokensForEach{
 		Template: effects.TokenCard("1/1 white Rabbit"), Name: "creature",
 		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
@@ -383,6 +395,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				item.Targets = []game.TargetRef{{Kind: game.TargetCard, ID: victim}}
 			}
 			item.XValue = c.x
+			item.Params.Amount = c.amount
 			if c.targetPlayer {
 				item.Targets = []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}}
 			}

@@ -56,6 +56,14 @@ type ParsedCost struct {
 	// {N} tokens). {X} is tracked separately in XSlots.
 	Generic int
 
+	// LandDrops is the number of {D} symbols (S10-15, #6479, Boulder
+	// Jockey's "{D} is a land drop. You may give up one potential land
+	// drop this turn to pay for {D}."): paid by giving up land plays left
+	// this turn (land_drop_cost.go), never by mana, so no solver reads it
+	// and it adds nothing to the mana value (Scryfall prints {2}{R}{D} as
+	// 3). Zero for every other cost.
+	LandDrops int
+
 	// Required is one ColorRequirement per colored-mana slot in the
 	// cost, in the order they appear in the string. A {1}{R}{R} cost
 	// produces two entries in Required, both with Options = {"R"}.
@@ -79,6 +87,17 @@ type ParsedCost struct {
 	// caller's job). The cost solver multiplies this by the announced
 	// XValue to produce the total generic-mana demand.
 	XSlots int
+
+	// VarSlots counts the cost's other announced variables, {Y} and the
+	// {Z} that follows it (The Ultimate Nightmare of Wizards of the Coast®
+	// Customer Service's {X}{Y}{Z}{R}{R}; S82 seam S11-08). CR 107.3p: "Y
+	// follows the same rules as X", and the card prints {Z} as the next
+	// variable of the same series, so a cost that prints {Y} reads its {Z}
+	// as one too; a cost without {Y} reads {Z} as rainbow mana (S8-19).
+	// Like X they are 0 everywhere but the stack (CR 107.3g), so the parse
+	// adds nothing for them; what a cast announces for them is priced as
+	// generic mana by the card's own rule (cost_variables.go).
+	VarSlots int
 
 	// XReduced is generic mana a cost reduction will take off the mana
 	// announced for {X} (#2701). CR 601.2f totals the cost with X at its
@@ -136,6 +155,18 @@ type ParsedCost struct {
 	// spend_only.go), which folds the restricted part into coloured
 	// requirements the solvers already understand.
 	SpendOnly *ManaSpendOnly
+
+	// SourceOnly is the source half of a cast permission's own payment
+	// rule (S82 seam S11-08, cost_source_only.go): "Only mana produced by
+	// abilities that caused you to lose life may be spent to cast spells
+	// this way" (Yawgmoth's Day Planner). When set, only mana whose
+	// recorded source kinds (ManaToken.Kinds) include one of these may pay
+	// any part of this cost. Stamped by the cast pricer from the
+	// permission the cast claims (CastPermission.SpendOnlySources), so it
+	// rides the cost into every payment and probe; the pool solver and the
+	// auto-tapper read it beside the spend context's own SourceOnly
+	// (ManaSpendContext.narrowedBy). String() and ManaValue() ignore it.
+	SourceOnly ManaSourceKinds
 }
 
 // ColorRequirement is one colored-mana slot — ONE symbol, whatever
@@ -184,6 +215,12 @@ type ColorRequirement struct {
 	// and nothing else, as Snow is paid by a snow source. Options read
 	// {"C"} like a snow slot's; every reader asks SourceOnly first.
 	Legendary bool `json:",omitempty"`
+	// Rainbow marks a requirement parsed from {Z}, rainbow mana (S82 seam
+	// S8-19, the Unknown Event playtest cards): "one mana from any source
+	// that could add two or more colors of mana" pays it, and nothing
+	// else, as a legendary source pays {L}. Options read {"C"} like a
+	// snow slot's; every reader asks SourceOnly first.
+	Rainbow bool `json:",omitempty"`
 	// AnyMana marks a slot whose MANA half a "spend mana as though it
 	// were mana of any color / any type" grant has widened to any mana:
 	// a cast permission's (spendAsThoughAny, #1928), or a player static
@@ -245,6 +282,11 @@ func (r ColorRequirement) PaidBy(color string, kinds ManaSourceKinds) bool {
 		// S82 #6479: {L}, one mana from a legendary source.
 		return kinds.Has(ManaSourceLegendary)
 	}
+	if r.Rainbow {
+		// S8-19: {Z}, one mana from a source that could add two or more
+		// colours.
+		return kinds.Has(ManaSourceRainbow)
+	}
 	// #6161: a slot widened to snow mana of any colour.
 	return matchColor(color, r.Options) || (r.SnowAny && kinds.Has(ManaSourceSnow))
 }
@@ -253,13 +295,13 @@ func (r ColorRequirement) PaidBy(color string, kinds ManaSourceKinds) bool {
 // rather than its colour: {S} (a snow source) or {L} (a legendary
 // source). Such a slot is never reduced, widened or paid by a creature
 // (convoke) — every reader that skips an {S} skips an {L} too.
-func (r ColorRequirement) SourceOnly() bool { return r.Snow || r.Legendary }
+func (r ColorRequirement) SourceOnly() bool { return r.Snow || r.Legendary || r.Rainbow }
 
 // sameAdmitted reports whether two slots are paid by exactly the same
 // mana (PaidBy): the same printed colours and the same snow bit. A {C}
 // and an {S} share their Options and are not the same slot.
 func sameAdmitted(a, b ColorRequirement) bool {
-	return a.Snow == b.Snow && a.Legendary == b.Legendary && a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
+	return a.Snow == b.Snow && a.Legendary == b.Legendary && a.Rainbow == b.Rainbow && a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
 }
 
 // width is how many kinds of mana can pay the slot — the "fewest
@@ -304,6 +346,9 @@ func (r ColorRequirement) String() string {
 	}
 	if r.Legendary {
 		return "L"
+	}
+	if r.Rainbow {
+		return "Z"
 	}
 	if r.HasNumericAlt {
 		return strconv.Itoa(r.NumericAlt) + "/" + firstOption(r.Options)
@@ -363,6 +408,9 @@ func (c ParsedCost) String() string {
 		b.WriteByte('{')
 		b.WriteString(c.folded.req.String())
 		b.WriteByte('}')
+	}
+	for range c.LandDrops {
+		b.WriteString("{D}")
 	}
 	return b.String()
 }
@@ -437,6 +485,11 @@ func ParseCost(s string) (ParsedCost, error) {
 			return ParsedCost{}, fmt.Errorf("cost: unterminated '{' at position %d in %q", i, s)
 		}
 		token := s[i+1 : end]
+		if isCostVariableToken(token, s) {
+			out.VarSlots++
+			i = end + 1
+			continue
+		}
 		if err := absorbToken(token, &out); err != nil {
 			return ParsedCost{}, fmt.Errorf("cost: %w (token %q in %q)", err, token, s)
 		}
@@ -477,6 +530,15 @@ func absorbToken(token string, out *ParsedCost) error {
 		case 'L':
 			// S82 #6479: {L}, one mana from a legendary source.
 			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Legendary: true})
+			return nil
+		case 'Z':
+			// S8-19: {Z}, rainbow mana: one mana from a source that could
+			// add two or more colours.
+			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Rainbow: true})
+			return nil
+		case 'D':
+			// S10-15: {D}, a land drop given up (land_drop_cost.go).
+			out.LandDrops++
 			return nil
 		}
 	}

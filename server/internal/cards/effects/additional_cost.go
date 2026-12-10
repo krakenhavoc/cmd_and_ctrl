@@ -214,6 +214,15 @@ func EitherCost(branches ...*game.AdditionalCost) *game.AdditionalCost {
 	return out
 }
 
+// ChoiceBranch is one option of an additional cost that is a named
+// choice and pays nothing (S9-12): Main Event Horizon's "choose A through
+// M or N through Z" is EitherCost(ChoiceBranch("a-m", "A through M"),
+// ChoiceBranch("n-z", "N through Z")). The spell reads the choice back
+// with ctx.PaidCostBranch(key).
+func ChoiceBranch(key, label string) *game.AdditionalCost {
+	return &game.AdditionalCost{Choice: true, Key: key, Label: label}
+}
+
 // joinBranchLabels reads "Sacrifice a creature", "Discard a card" as
 // "Sacrifice a creature or discard a card", and three branches as
 // "A, b, or c" — the way the card prints the clause.
@@ -474,6 +483,36 @@ func ForageOrPay(mana string) *game.AdditionalCost {
 	return out
 }
 
+// KickerForage is "Kicker—Forage" (Traverse Valley, S9-12; CR 702.33a,
+// 701.61a): one kicker paid by foraging, declared as two kicker costs in
+// the exclusive group "forage" — exile three cards from your graveyard,
+// or sacrifice a Food — so an announcement pays at most one. Either makes
+// the spell kicked (ctx.Kicked) and records the forage (ctx.Foraged,
+// game.EventForage). Each half is the plain clause's, so its candidates
+// and payment are theirs, and a half the caster can't pay is not offered.
+func KickerForage() []game.AdditionalCost {
+	exile := *ExileFromGraveyardCost(game.ForageExileCount, "three cards", nil)
+	exile.Optional, exile.Key, exile.Forage, exile.ExclusiveGroup = true, game.KickerKey, true, kickerForageGroup
+	exile.Label = "Kicker—Forage: exile three cards from your graveyard"
+	food := *SacrificeCost("a Food", HasSubtype("Food"))
+	food.Optional, food.Key, food.Forage, food.ExclusiveGroup = true, game.KickerKey, true, kickerForageGroup
+	food.Label = "Kicker—Forage: sacrifice a Food"
+	return []game.AdditionalCost{exile, food}
+}
+
+const kickerForageGroup = "forage"
+
+// isKickerForage reports whether oc is one half of KickerForage: a kicker
+// marked Forage in its group, paying only forage's exile or its Food.
+func isKickerForage(oc game.AdditionalCost) bool {
+	if !oc.Forage || oc.Key != game.KickerKey || oc.ExclusiveGroup != kickerForageGroup || oc.ManaCost != "" {
+		return false
+	}
+	exile := oc.ExileCards != nil && oc.ExileCards.N == game.ForageExileCount && oc.ExileCards.Match == nil && oc.Sacrifice == nil
+	food := oc.Sacrifice != nil && oc.Sacrifice.Label == "a Food" && oc.ExileCards == nil
+	return exile || food
+}
+
 // ForageExileKey and ForageFoodKey are the branch keys of ForageOrPay's
 // two ways to forage, read back through ctx.PaidCostBranch.
 const (
@@ -667,6 +706,16 @@ func checkTapListAlone(spec Spec) {
 // PayLife is a branch's or an optional cost's (KickerPayLife,
 // BuybackPayLife; ADR 0100's 2026-11-20 amendment).
 func CheckEitherCost(spec Spec) {
+	// S11-02 (ADR 0238): "it becomes a copy of <card>" rides a branch of
+	// the mandatory either/or cost, the one the caster picks.
+	if ac := spec.AdditionalCost; ac != nil && ac.BecomesForRestOfGame != "" {
+		panic(fmt.Sprintf("effects.Register: %q names a card to become outside a branch of its EitherCost (ADR 0238)", spec.Name))
+	}
+	for _, oc := range spec.OptionalCosts {
+		if oc.BecomesForRestOfGame != "" {
+			panic(fmt.Sprintf("effects.Register: %q optional cost %q names a card to become — only a branch of the mandatory EitherCost may (ADR 0238)", spec.Name, oc.Key))
+		}
+	}
 	if ac := spec.AdditionalCost; ac != nil && ac.DiscardFiltered() && ac.DiscardCards <= 0 && !ac.DiscardX {
 		panic(fmt.Sprintf("effects.Register: %q narrows a discard to land or creature cards but discards nothing (DiscardLandCost)", spec.Name))
 	}
@@ -699,10 +748,10 @@ func CheckEitherCost(spec Spec) {
 		// #6092: or "you may exile a creature card from your graveyard",
 		// linked to the permanent (checkOptionalGraveyardExile holds its
 		// shape).
-		if oc.ExileCards != nil && oc.Key != game.CollectEvidenceKey && oc.Key != SquadKey && oc.Key != OptionalGraveyardExileKey {
+		if oc.ExileCards != nil && oc.Key != game.CollectEvidenceKey && oc.Key != SquadKey && oc.Key != OptionalGraveyardExileKey && !isKickerForage(oc) {
 			panic(fmt.Sprintf("effects.Register: %q optional cost %q exiles cards from a graveyard — only the mandatory slot may (#3536), an optional collect evidence (OptionalCollectEvidence), a squad cost (SquadExileFromGraveyard) or a linked optional exile (OptionalExileFromGraveyardLinked)", spec.Name, oc.Key))
 		}
-		if len(oc.Either) > 0 || oc.Forage {
+		if len(oc.Either) > 0 || (oc.Forage && !isKickerForage(oc)) {
 			panic(fmt.Sprintf("effects.Register: %q optional cost %q has branches — they exist only on the mandatory EitherCost (ADR 0100)", spec.Name, oc.Key))
 		}
 		// ADR 0100's 2026-11-20 amendment (#5782): a kicker or buyback may
@@ -795,6 +844,20 @@ func CheckEitherCost(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: %q declares an either/or cost with %d branch(es) — build it with EitherCost over two or more", spec.Name, len(ac.Either)))
 	}
 	seen := make(map[string]bool, len(ac.Either))
+	choices := 0
+	for _, b := range ac.Either {
+		if b.Choice {
+			choices++
+			rest := b
+			rest.Choice, rest.Key, rest.Label = false, "", ""
+			if !rest.Empty() {
+				panic(fmt.Sprintf("effects.Register: %q choice branch %q also pays something — a named choice pays nothing (ChoiceBranch)", spec.Name, b.Key))
+			}
+		}
+	}
+	if choices != 0 && choices != len(ac.Either) {
+		panic(fmt.Sprintf("effects.Register: %q mixes named-choice branches with paid ones — build every branch with ChoiceBranch (S9-12)", spec.Name))
+	}
 	for i, b := range ac.Either {
 		where := fmt.Sprintf("either/or branch %d (%q)", i, b.Key)
 		switch {
@@ -1074,6 +1137,11 @@ func checkKickers(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: %q declares %d kicker costs — CR 702.33b prints at most two (\"Kicker [A] and/or [B]\")", spec.Name, len(kickers)))
 	}
 	a, b := spec.OptionalCosts[kickers[0]], spec.OptionalCosts[kickers[1]]
+	// S9-12: "Kicker—Forage" is one kicker paid one of two ways, its two
+	// halves in one exclusive group (KickerForage).
+	if isKickerForage(a) && isKickerForage(b) {
+		return
+	}
 	if a.ManaCost == "" || b.ManaCost == "" || a.ManaCost == b.ManaCost {
 		panic(fmt.Sprintf("effects.Register: %q declares two kicker costs %q and %q — each must be a different mana cost, which is how \"kicked with its [cost] kicker\" names it (CR 702.33f)", spec.Name, a.Label, b.Label))
 	}

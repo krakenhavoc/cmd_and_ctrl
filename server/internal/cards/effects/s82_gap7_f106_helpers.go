@@ -41,6 +41,7 @@ func (s SeekDiscardLater) Apply(ctx *Context) error {
 		}
 		ids = append(ids, ctx.Game.ChooseAtRandomForEffect(RandomDraw(ctx), cands, 1)...)
 	}
+	NoteSeekCards(ctx, player, ids)
 	if len(ids) == 0 {
 		return nil
 	}

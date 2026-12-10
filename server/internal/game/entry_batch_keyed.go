@@ -140,6 +140,7 @@ type zoneEntryOptionsSnapshot struct {
 	PutByEnteringPlayer      bool                  `json:"putByEnteringPlayer,omitempty"`
 	Tapped                   bool                  `json:"tapped,omitempty"`
 	Attacking                *uuid.UUID            `json:"attacking,omitempty"`
+	Blocking                 *uuid.UUID            `json:"blocking,omitempty"`
 	FaceDown                 FaceDownKind          `json:"faceDown,omitempty"`
 	FaceDownListed           *FaceDownListing      `json:"faceDownListed,omitempty"`
 	EntersWithCounters       map[string]int        `json:"entersWithCounters,omitempty"`
@@ -153,13 +154,13 @@ func copyFaceDownListing(l *FaceDownListing) *FaceDownListing {
 	if l == nil {
 		return nil
 	}
-	return &FaceDownListing{Types: copyStrings(l.Types), Subtypes: copyStrings(l.Subtypes), Power: l.Power, Toughness: l.Toughness}
+	return l.clone()
 }
 
 func snapshotZoneEntryOptions(o ZoneEntryOptions) zoneEntryOptionsSnapshot {
 	out := zoneEntryOptionsSnapshot{
 		Controller: uuidPtrOrNil(o.Controller), PutByEnteringPlayer: o.PutByEnteringPlayer, Tapped: o.Tapped,
-		Attacking: uuidPtrOrNil(o.Attacking), FaceDown: o.FaceDown, FaceDownListed: copyFaceDownListing(o.FaceDownListed),
+		Attacking: uuidPtrOrNil(o.Attacking), Blocking: uuidPtrOrNil(o.Blocking), FaceDown: o.FaceDown, FaceDownListed: copyFaceDownListing(o.FaceDownListed),
 		EntersWithCounters:       copyCounterMap(o.EntersWithCounters),
 		EntersWithCountersIfType: append([]EntryCountersIfType(nil), o.EntersWithCountersIfType...),
 		EntersTappedIfType:       copyStrings(o.EntersTappedIfType),
@@ -175,7 +176,7 @@ func snapshotZoneEntryOptions(o ZoneEntryOptions) zoneEntryOptionsSnapshot {
 func restoreZoneEntryOptions(s zoneEntryOptionsSnapshot) ZoneEntryOptions {
 	out := ZoneEntryOptions{
 		Controller: uuidOrNil(s.Controller), PutByEnteringPlayer: s.PutByEnteringPlayer, Tapped: s.Tapped,
-		Attacking: uuidOrNil(s.Attacking), FaceDown: s.FaceDown, FaceDownListed: copyFaceDownListing(s.FaceDownListed),
+		Attacking: uuidOrNil(s.Attacking), Blocking: uuidOrNil(s.Blocking), FaceDown: s.FaceDown, FaceDownListed: copyFaceDownListing(s.FaceDownListed),
 		EntersWithCounters:       copyCounterMap(s.EntersWithCounters),
 		EntersWithCountersIfType: append([]EntryCountersIfType(nil), s.EntersWithCountersIfType...),
 		EntersTappedIfType:       copyStrings(s.EntersTappedIfType),

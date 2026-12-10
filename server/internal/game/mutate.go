@@ -63,6 +63,32 @@ const MutateKey = "mutate"
 // creature spell (CR 702.140a).
 const MutateGraveyardKey = "mutate-graveyard"
 
+// GrantedMutateKey is the wire key of a mutate offer a card GAINED (S82 GAP11
+// seam S11-03, #6479): "It perpetually gains mutate {4}"
+// (Ikori-All-You-Can-Eat). It is a perpetual grant bundle's
+// SelfAlternativeCosts offer (perpetual_self_costs.go), so its key is
+// namespaced and a card that also prints mutate keeps both offers (CR
+// 113.2c). A cast claiming it is a mutating creature spell like one claiming
+// the printed offer (CR 702.140a). An on-disk identity: never renamed, never
+// reused.
+const GrantedMutateKey = "granted-mutate"
+
+// CatalogMutateTargets is mutate's target clause, "target non-Human creature
+// with the same owner as this spell" (CR 702.140a), wired by the effects
+// package. A granted offer is not the card's printed offer, so a stack item
+// rebuilt from a snapshot finds its clause here (castTargetSpecForItem). Nil
+// in a game without a catalog.
+var CatalogMutateTargets func() *TargetSpec
+
+// grantedMutateOffer is the offer a GrantedMutateKey claim was cast under,
+// for the clause it rewrites; nil for any other key.
+func grantedMutateOffer(key string) *AlternativeCost {
+	if key != GrantedMutateKey || CatalogMutateTargets == nil {
+		return nil
+	}
+	return &AlternativeCost{Key: GrantedMutateKey, Targets: CatalogMutateTargets()}
+}
+
 // MergedPartPrefix marks a granted-ability part as "every ability of
 // the component whose catalog key follows" — a card or token under a
 // mutated permanent (CR 702.140e). It carries GrantKeyPrefix, so
@@ -160,6 +186,12 @@ func splitMergedForMove(m Card, dst ZoneKind) []Card {
 		if part.InstanceID == m.InstanceID {
 			carrier := m
 			carrier.MergedFrom = nil
+			// S8-18: a combined spell countered off the stack is its own
+			// card again where it lands (a permanent's own values come
+			// back on the battlefield-leave path, which this repeats).
+			if carrier.Combined {
+				carrier.restorePrintedSelf()
+			}
 			carrier.IsCommander = part.IsCommander
 			carrier.NeedsEffect = part.NeedsEffect
 			carrier.CommanderReturnDue = commanderReturnDueOn(carrier, dst)
@@ -193,7 +225,7 @@ func mergedPassengers(moved Card) []uuid.UUID {
 // spell: cast for its mutate cost and still targeting (CR 702.140a,
 // 702.140b).
 func mutatingSpell(item *StackItem) bool {
-	return item != nil && item.Kind == StackItemSpell && (item.AltCost == MutateKey || item.AltCost == MutateGraveyardKey) && len(item.Targets) > 0
+	return item != nil && item.Kind == StackItemSpell && (item.AltCost == MutateKey || item.AltCost == MutateGraveyardKey || item.AltCost == GrantedMutateKey) && len(item.Targets) > 0
 }
 
 // mutateTargetIllegalLocked is CR 702.140b's question as the spell
@@ -390,6 +422,11 @@ func (c *Card) applyMergedValues() {
 		// the host it was combined with (its AugmentPartKey part, on
 		// that host's own entry), so it lends nothing of its own here.
 		if IsAugmentDef(CatalogLookup(BaseCatalogKey(catalogKeyOf(part)))) {
+			continue
+		}
+		// S8-18: a card combined into the permanent already lends its
+		// abilities through the permanent's own entry.
+		if combinedPassenger(c, part) {
 			continue
 		}
 		if p := MergedPartKey(catalogKeyOf(part)); p != "" {

@@ -348,6 +348,36 @@ describe("one usable ability activates on click (#2201)", () => {
     });
   });
 
+  // #6530: Agent of Treachery under Panharmonicon. The doubled
+  // instance names only permanents, so it asks for its own target and
+  // the first pick does not answer it.
+  it("a doubled instance of a permanent-only trigger asks for its own target", () => {
+    const elf = permanent("elf", "Llanowar Elves", "Creature — Elf", { power: 1, toughness: 1 });
+    const prompt = (id: string, doubled: boolean) => ({
+      id,
+      kind: "pick_target",
+      chooser: ME,
+      source: "bear",
+      reason: "Choose target permanent",
+      pick_target: { cards: ["bear", "elf"], min: 1, max: 1 },
+      pick_target_cards: ["bear", "elf"],
+      options: [],
+      ...(doubled ? { doubled_by: "pan", doubled_by_name: "Panharmonicon" } : {}),
+    });
+    const b = mountBoard([bear(), elf], [prompt("p1", false), prompt("p2", true)]);
+    const answers = () => b.sent.filter((s) => s.type === "resolve_choice");
+    click(b.tile("elf"));
+    expect(answers()).toHaveLength(1);
+    b.setProps({ view: gameView([bear(), elf], [prompt("p2", true)]) } as never);
+    expect(answers()).toHaveLength(1);
+    click(b.tile("bear"));
+    expect(answers()).toHaveLength(2);
+    expect(answers()[1]!.params).toMatchObject({
+      choice_id: "p2",
+      targets: [{ kind: "card", id: "bear" }],
+    });
+  });
+
   it("a planeswalker with exactly one usable loyalty ability activates it", () => {
     const b = mountBoard([walker(2)]);
     click(b.tile("walker"));

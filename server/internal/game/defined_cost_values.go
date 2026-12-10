@@ -200,5 +200,16 @@ func (g *Game) MayActivateForEffect(player uuid.UUID, source Card, zone ZoneKind
 		who := g.EnchantedControllerOf(source)
 		return who != uuid.Nil && who == player
 	}
+	// S10-04: another player's rank ability, through First Officer
+	// (Rank)'s permission (other_rank_activation.go).
+	if g.otherRankActivationLocked(player, source, zone) {
+		return true
+	}
+	// S11-13: an opponent's artifact, as though `player` controlled it
+	// (opponents_artifact_activation.go, CR 609.4).
+	if g.reachesOpponentsArtifactLocked(player, source, zone) &&
+		MayActivate(player, asThoughControlled(source, player), zone, ab, origin) {
+		return true
+	}
 	return MayActivate(player, source, zone, ab, origin)
 }

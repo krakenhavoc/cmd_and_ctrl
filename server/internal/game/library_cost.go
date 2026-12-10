@@ -101,7 +101,7 @@ func (g *Game) RandomDiscardPoolForEffect(playerID, sourceID uuid.UUID, taken []
 	if p == nil || p.Hand == nil {
 		return nil
 	}
-	skip := make(map[uuid.UUID]bool, len(taken)+1)
+	skip := make(map[uuid.UUID]bool, len(taken))
 	skip[sourceID] = true
 	for _, id := range taken {
 		skip[id] = true

@@ -238,7 +238,7 @@ func Harness(label string, cost game.AbilityCost) ActivatedAbility {
 // that TestEveryAnchorWordGateIsOffered could not tell switches
 // anything on.
 func SpecDesignations(spec Spec) []game.Designation {
-	out := make([]game.Designation, 0, len(spec.Static)+len(spec.Triggered)+len(spec.Activated)+len(spec.CostModifiers)+len(spec.GatedCastPermissions)+len(spec.TriggerDoublers)+len(spec.TriggerSuppressors))
+	out := make([]game.Designation, 0, len(spec.Static))
 	for _, a := range spec.Static {
 		out = append(out, a.ActiveWhen)
 	}

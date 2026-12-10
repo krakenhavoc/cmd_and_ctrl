@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -114,6 +115,27 @@ type DiceRoll struct {
 	// (TailOutcome.Rolls, .RollModifier). A planar die has no numerical
 	// result (CR 901.9d) and carries none.
 	Modifier int
+	// Settle is a roll that must not pause (S8-05, S8-06): an entry
+	// that cannot be resumed, a mana ability (CR 605.3a). Replacements
+	// of the roll still apply, but nobody is asked: the order is the
+	// order they applied in, and each "choose one of those rolls to
+	// ignore" ignores the die it added, as for a chooser who has left.
+	// Never written: a settled roll is never a paused one.
+	Settle bool
+	// Summed is how many of the dice are each "two six-sided dice and
+	// the total of those results" (The Big Idea, S9-03, dice_summed.go):
+	// the first Summed dice rolled. Set by the window, never by a card.
+	Summed int
+	// ResumeCoin is the paused coin flip this d20 stands in for (S10-07,
+	// Pokey: "If you would flip a coin, you may instead roll a d20",
+	// coin_flip_door.go): once the die is final its result decides the
+	// coin's face, and the flip goes on in place of a tail. Set by the
+	// coin door, never by a card.
+	ResumeCoin *coinFlipPause
+	// Cause is what made the player roll (roll_cause.go, S82 gap11 k016):
+	// stamped as the roll enters the door, carried on each EventRollDie
+	// as Event.RollCause. Nil when nothing caused it.
+	Cause *RollCause
 }
 
 // diceShield is one applied "then you choose one of those rolls to
@@ -133,7 +155,36 @@ type diceRollPause struct {
 	Rolls   []int
 	Pending []diceShield
 	Ordered []diceShield
+	// The modify window (dice_modifiers.go, CR 706.2b): Stage is where it
+	// stands (0 not yet open), Adjust the per-die increases and decreases
+	// so far (nil for none), Passed the players who passed since the last
+	// change, and Several a paid "reroll one or more dice" still choosing.
+	Stage   int
+	Adjust  []int
+	Passed  []uuid.UUID
+	Several *diceSeveral
+	// Pairs marks, per die of Rolls, a die that is two dice summed
+	// (DiceRoll.Summed): a reroll of it rolls both again. Nil when none.
+	Pairs []bool
+	// Exchanged lists the permanents whose "you may exchange one result
+	// with this creature's base power or base toughness" has been
+	// answered for this roll (Vedalken Squirrel-Whacker, S9-03,
+	// dice_exchange.go).
+	Exchanged []uuid.UUID
+	// S10-07 (coin_flip_door.go). Flipped marks, per die of Rolls, a d20
+	// a coin flip stood in for (Pokey: "If you would roll a d20, you may
+	// instead flip a coin"): it counts as flipping a coin, not rolling a
+	// die, so no modifier reaches it and it is not announced as a die.
+	// PokeyAsked is that question answered for this roll. Coin is a
+	// paused coin flip, the whole state of a coin door prompt, which
+	// rides the dice pause's prompt and snapshot.
+	Flipped    []bool
+	PokeyAsked bool
+	Coin       *coinFlipPause
 }
+
+// flipped reports whether die i is a coin flip that stood in for it.
+func (p *diceRollPause) flipped(i int) bool { return i < len(p.Flipped) && p.Flipped[i] }
 
 // RollDiceThenForEffect rolls the dice of r and runs r.Then with the kept
 // rolls, now or after the questions a replacement asks (see the file
@@ -143,6 +194,9 @@ type diceRollPause struct {
 func (g *Game) RollDiceThenForEffect(r DiceRoll) error {
 	if r.Sides <= 0 || r.N <= 0 || r.IgnoreLowest < 0 || r.IgnoreLowest >= r.N {
 		return ErrInvalidParam
+	}
+	if r.Cause == nil {
+		r.Cause = g.rollCauseLocked(r)
 	}
 	ev := &ReplacementEvent{
 		Kind: RepEventRollDice, Actor: r.Player, Source: r.Source,
@@ -170,6 +224,8 @@ func (g *Game) RollDiceThenForEffect(r DiceRoll) error {
 	// increase.
 	if !r.Planar {
 		r.Modifier += out.rollModifier
+		// The Big Idea (S9-03): that many d6 are each two d6 summed.
+		r.Summed = min(out.rollSummed, r.N)
 	}
 	return g.continueDiceRollLocked(diceRollPause{Roll: r, Pending: append([]diceShield(nil), out.rollShields...)})
 }
@@ -186,7 +242,7 @@ func rollExtraDieAppliesLocked(m Mod, ev *ReplacementEvent) bool {
 // Caller must hold g.mu (write).
 func (g *Game) applyRollExtraDieLocked(e ScopedEffect, ev *ReplacementEvent) {
 	ev.RollCount++
-	shields := make([]diceShield, 0, len(ev.rollShields)+1)
+	shields := make([]diceShield, 0, len(ev.rollShields))
 	shields = append(shields, ev.rollShields...)
 	label := e.Label
 	if label == "" {
@@ -210,7 +266,7 @@ func (ev *ReplacementEvent) RollOneMoreAndIgnoreOne(chooser, source uuid.UUID, l
 		return
 	}
 	ev.RollCount++
-	shields := make([]diceShield, 0, len(ev.rollShields)+1)
+	shields := make([]diceShield, 0, len(ev.rollShields))
 	shields = append(shields, ev.rollShields...)
 	ev.rollShields = append(shields, diceShield{Chooser: chooser, Source: source, Label: label})
 }
@@ -270,11 +326,18 @@ func (g *Game) RollExtraDieNextTimeForEffect(source, controller, player uuid.UUI
 // Caller must hold g.mu (write).
 func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 	if len(p.Rolls) == 0 {
-		if players := distinctChoosers(p.Pending); len(players) >= 2 && g.playerInGameLocked(p.Roll.Player) {
+		if players := distinctChoosers(p.Pending); len(players) >= 2 && !p.Roll.Settle && g.playerInGameLocked(p.Roll.Player) {
 			return g.askDiceOrderLocked(p, players)
 		}
 		p.Ordered = append(append([]diceShield(nil), p.Ordered...), p.Pending...)
 		p.Pending = nil
+		if !p.PokeyAsked && p.Roll.Sides == 20 && !p.Roll.Planar && !p.Roll.Settle && p.Roll.ResumeCoin == nil &&
+			g.playerInGameLocked(p.Roll.Player) && g.d20ToCoinLocked(p.Roll.Player) {
+			// S10-07: Pokey's "if you would roll a d20, you may instead
+			// flip a coin" is asked before any die is drawn. A d20 that
+			// stood in for a coin is never asked again (CR 614.5).
+			return g.askDicePokeyFlipLocked(p)
+		}
 		kind := rngStreamRoll
 		if p.Roll.Planar {
 			// ADR 0216 §4: a stream of its own, so a planar roll never
@@ -283,21 +346,48 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 		}
 		r := g.randForLocked(rngStream{kind: kind, player: p.Roll.Player, source: p.Roll.Source})
 		p.Rolls = make([]int, p.Roll.N)
+		if p.Roll.Summed > 0 {
+			p.Pairs = make([]bool, p.Roll.N)
+		}
+		flips := 0
 		for i := range p.Rolls {
+			if p.flipped(i) {
+				// A coin stands in for this die; the coin door fills it.
+				flips++
+				continue
+			}
 			p.Rolls[i] = r.IntN(p.Roll.Sides) + 1
+			if i < p.Roll.Summed {
+				// S9-03: two dice, and the total is the result.
+				p.Rolls[i] += r.IntN(p.Roll.Sides) + 1
+				p.Pairs[i] = true
+			}
+		}
+		if flips > 0 {
+			// Each flip is an uncalled coin, heads (20) wanted.
+			prefer := make([]bool, flips)
+			for i := range prefer {
+				prefer[i] = true
+			}
+			return g.continueCoinFlipLocked(coinFlipPause{
+				Flipper: p.Roll.Player, Source: p.Roll.Source, N: flips, Prefer: prefer,
+				ForDie: snapshotDiceRollPause(&p),
+			})
 		}
 	}
 	for len(p.Ordered) > 0 && len(p.Rolls) > 1 {
 		s := p.Ordered[0]
-		if g.playerInGameLocked(s.Chooser) {
+		if !p.Roll.Settle && g.playerInGameLocked(s.Chooser) {
 			return g.askDiceIgnoreLocked(p)
 		}
 		// A chooser who has left the game chooses nothing: the die the
 		// replacement added, the last one rolled, is the one ignored.
-		p.Rolls = p.Rolls[: len(p.Rolls)-1 : len(p.Rolls)-1]
+		p.dropDie(len(p.Rolls) - 1)
 		p.Ordered = p.Ordered[1:]
 	}
-	return g.finishDiceRollLocked(p.Roll, p.Rolls)
+	// CR 706.2b: the rolls that are not ignored may be modified before
+	// their results are final.
+	return g.modifyDiceLocked(p)
 }
 
 // finishDiceRollLocked applies the card's own "ignore the lowest", announces
@@ -306,24 +396,154 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 //
 // Caller must hold g.mu (write).
 func (g *Game) finishDiceRollLocked(r DiceRoll, rolls []int) error {
+	return g.finishDiceRollAdjustedLocked(r, rolls, nil)
+}
+
+// finishDiceRollAdjustedLocked is finishDiceRollLocked with the modify
+// window's per-die changes (dice_modifiers.go): `adjust[i]` is added to die
+// i's modifier, and the lowest rolls the card ignores are the lowest
+// results.
+//
+// Caller must hold g.mu (write).
+func (g *Game) finishDiceRollAdjustedLocked(r DiceRoll, rolls, adjust []int) error {
+	return g.finishDiceRollFlippedLocked(r, rolls, adjust, nil)
+}
+
+// finishDiceRollFlippedLocked is finishDiceRollAdjustedLocked with the
+// dice a coin stood in for (diceRollPause.Flipped, S10-07): they are kept
+// or ignored like any other, and told to the tail, but not announced as
+// dice. A roll that stood in for a coin (DiceRoll.ResumeCoin) hands its
+// result back to the coin door instead of running a tail.
+//
+// Caller must hold g.mu (write).
+func (g *Game) finishDiceRollFlippedLocked(r DiceRoll, rolls, adjust []int, flipped []bool) error {
 	kept := rolls
-	if r.IgnoreLowest > 0 && r.IgnoreLowest < len(rolls) {
+	var keptAdjust []int
+	var keptFlipped []bool
+	if slices.Contains(flipped, true) {
+		idx := keptDiceIndices(rolls, adjust, r.IgnoreLowest)
+		kept = make([]int, 0, len(idx))
+		for _, i := range idx {
+			kept = append(kept, rolls[i])
+			if i < len(adjust) {
+				keptAdjust = append(keptAdjust, adjust[i])
+			} else {
+				keptAdjust = append(keptAdjust, 0)
+			}
+			keptFlipped = append(keptFlipped, i < len(flipped) && flipped[i])
+		}
+		if !anyNonZero(keptAdjust) {
+			keptAdjust = nil
+		}
+	} else if anyNonZero(adjust) && len(adjust) == len(rolls) {
+		kept, keptAdjust = keepAllButLowestAdjusted(rolls, adjust, r.IgnoreLowest)
+	} else if r.IgnoreLowest > 0 && r.IgnoreLowest < len(rolls) {
 		kept = keepAllButLowest(rolls, r.IgnoreLowest)
 	}
 	batch := g.eventSeq + 1
-	for _, result := range kept {
-		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: r.Modifier, Sides: r.Sides, BatchSeq: batch}
+	rolledOne := false
+	for i, result := range kept {
+		if i < len(keptFlipped) && keptFlipped[i] {
+			// S10-07: a coin flip, announced by the coin door.
+			continue
+		}
+		mod := r.Modifier
+		if i < len(keptAdjust) {
+			mod += keptAdjust[i]
+		}
+		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: mod, Sides: r.Sides, BatchSeq: batch, RollCause: copyRollCause(r.Cause)}
 		if r.Planar {
 			// CR 901.9d: the planar die has no numerical result.
 			ev.Amount, ev.Modifier, ev.PlanarFace = 0, 0, g.planarFaceShownLocked(result)
+		} else if result+mod == 1 {
+			// CR 706.2: a final result of 1 ends "until any player rolls
+			// a 1" (Drop Tower, S8-04).
+			rolledOne = true
 		}
 		g.EmitEvent(ev)
 	}
+	if rolledOne {
+		g.endRollOfOneDurationsLocked()
+	}
 	modifier := r.Modifier
 	if r.Planar {
-		modifier = 0
+		modifier, keptAdjust = 0, nil
 	}
-	return g.runKeyedRollTailLocked(r.Then, kept, modifier)
+	if r.ResumeCoin != nil && len(kept) > 0 {
+		result := kept[0] + modifier
+		if len(keptAdjust) > 0 {
+			result += keptAdjust[0]
+		}
+		return g.coinFromDieLocked(*copyCoinFlipPause(r.ResumeCoin), result)
+	}
+	return g.runKeyedRollTailAdjustedLocked(r.Then, kept, modifier, keptAdjust)
+}
+
+// keptDiceIndices is the indices of the dice kept once the `drop` lowest
+// results (natural plus adjust) are ignored, in the order rolled; on a tie
+// the earlier die goes, as keepAllButLowest drops it.
+func keptDiceIndices(rolls, adjust []int, drop int) []int {
+	if drop < 0 || drop >= len(rolls) {
+		drop = 0
+	}
+	value := func(i int) int {
+		if i < len(adjust) {
+			return rolls[i] + adjust[i]
+		}
+		return rolls[i]
+	}
+	ignored := make([]bool, len(rolls))
+	for k := 0; k < drop; k++ {
+		low := -1
+		for i := range rolls {
+			if !ignored[i] && (low < 0 || value(i) < value(low)) {
+				low = i
+			}
+		}
+		ignored[low] = true
+	}
+	out := make([]int, 0, len(rolls))
+	for i := range rolls {
+		if !ignored[i] {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// anyNonZero reports whether any of xs is not zero.
+func anyNonZero(xs []int) bool {
+	for _, x := range xs {
+		if x != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// keepAllButLowestAdjusted is keepAllButLowest over the results natural plus
+// adjust, keeping each kept die's natural result and adjustment together.
+func keepAllButLowestAdjusted(rolls, adjust []int, drop int) (kept, keptAdjust []int) {
+	if drop < 0 || drop >= len(rolls) {
+		drop = 0
+	}
+	ignored := make([]bool, len(rolls))
+	for k := 0; k < drop; k++ {
+		low := -1
+		for i := range rolls {
+			if !ignored[i] && (low < 0 || rolls[i]+adjust[i] < rolls[low]+adjust[low]) {
+				low = i
+			}
+		}
+		ignored[low] = true
+	}
+	for i := range rolls {
+		if !ignored[i] {
+			kept = append(kept, rolls[i])
+			keptAdjust = append(keptAdjust, adjust[i])
+		}
+	}
+	return kept, keptAdjust
 }
 
 // RollResult is an EventRollDie's result: the natural result the die shows
@@ -460,10 +680,7 @@ func diceIgnoreAnswered(g *Game, r OptionPicked) error {
 	if drop < 0 || drop >= len(p.Rolls) {
 		drop = len(p.Rolls) - 1
 	}
-	rolls := make([]int, 0, len(p.Rolls)-1)
-	rolls = append(rolls, p.Rolls[:drop]...)
-	rolls = append(rolls, p.Rolls[drop+1:]...)
-	p.Rolls = rolls
+	p.dropDie(drop)
 	p.Ordered = p.Ordered[1:]
 	return g.continueDiceRollLocked(p)
 }
@@ -475,6 +692,9 @@ func rollToVisitSettled(g *Game, o TailOutcome) error {
 		return nil
 	}
 	player, source, result := o.Tail.Player, o.Tail.Source, o.Rolls[0]
+	// S9-03: "until you roll a 3 or less while rolling to visit your
+	// Attractions" ends with the roll, before its visits (Ferris Wheel).
+	g.endVisitRollPhaseOutsLocked(player, result)
 	// Collected before anything is announced: the harvester runs inside
 	// EmitEvent, so the board read is the one the roll was made on.
 	var visited []uuid.UUID
@@ -483,9 +703,11 @@ func rollToVisitSettled(g *Game, o TailOutcome) error {
 			visited = append(visited, c.InstanceID)
 		}
 	}
-	g.EmitEvent(Event{Kind: EventRollToVisit, Actor: player, Source: source, Amount: result})
+	// S82 gap11 k016: both name the roll they came from (Event.RollSeq).
+	rollSeq := g.lastRollSeqLocked(player)
+	g.EmitEvent(Event{Kind: EventRollToVisit, Actor: player, Source: source, Amount: result, RollSeq: rollSeq})
 	for _, id := range visited {
-		g.EmitEvent(Event{Kind: EventVisitAttraction, Actor: player, CardID: id, Source: source, Amount: result})
+		g.EmitEvent(Event{Kind: EventVisitAttraction, Actor: player, CardID: id, Source: source, Amount: result, RollSeq: rollSeq})
 	}
 	return nil
 }
@@ -506,6 +728,21 @@ type diceRollPauseSnapshot struct {
 	Rolls        []int              `json:"rolls,omitempty"`
 	Pending      []diceShield       `json:"pending,omitempty"`
 	Ordered      []diceShield       `json:"ordered,omitempty"`
+	Stage        int                `json:"stage,omitempty"`
+	Adjust       []int              `json:"adjust,omitempty"`
+	Passed       []uuid.UUID        `json:"passed,omitempty"`
+	Several      *diceSeveral       `json:"several,omitempty"`
+	// S9-03 (additive): summed dice, and the exchanges answered.
+	Summed    int         `json:"summed,omitempty"`
+	Pairs     []bool      `json:"pairs,omitempty"`
+	Exchanged []uuid.UUID `json:"exchanged,omitempty"`
+	// S10-07 (additive): the coin door (coin_flip_door.go).
+	ResumeCoin *coinFlipPause `json:"resumeCoin,omitempty"`
+	Flipped    []bool         `json:"flipped,omitempty"`
+	PokeyAsked bool           `json:"pokeyAsked,omitempty"`
+	Coin       *coinFlipPause `json:"coin,omitempty"`
+	// S82 gap11 k016 (additive): what made the player roll.
+	Cause *RollCause `json:"cause,omitempty"`
 }
 
 func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
@@ -514,7 +751,22 @@ func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
 		IgnoreLowest: p.Roll.IgnoreLowest, Then: snapshotKeyedTail(p.Roll.Then), Planar: p.Roll.Planar, Modifier: p.Roll.Modifier,
 		Rolls: append([]int(nil), p.Rolls...), Pending: append([]diceShield(nil), p.Pending...),
 		Ordered: append([]diceShield(nil), p.Ordered...),
+		Stage:   p.Stage, Adjust: append([]int(nil), p.Adjust...), Passed: append([]uuid.UUID(nil), p.Passed...),
+		Several: copyDiceSeveral(p.Several),
+		Summed:  p.Roll.Summed, Pairs: append([]bool(nil), p.Pairs...), Exchanged: append([]uuid.UUID(nil), p.Exchanged...),
+		ResumeCoin: copyCoinFlipPause(p.Roll.ResumeCoin), Flipped: append([]bool(nil), p.Flipped...),
+		PokeyAsked: p.PokeyAsked, Coin: copyCoinFlipPause(p.Coin),
+		Cause: copyRollCause(p.Roll.Cause),
 	}
+}
+
+func copyDiceSeveral(s *diceSeveral) *diceSeveral {
+	if s == nil {
+		return nil
+	}
+	out := *s
+	out.Dice = append([]int(nil), s.Dice...)
+	return &out
 }
 
 func restoreDiceRollPause(s *diceRollPauseSnapshot) *diceRollPause {
@@ -522,8 +774,14 @@ func restoreDiceRollPause(s *diceRollPauseSnapshot) *diceRollPause {
 		Roll: DiceRoll{
 			Player: s.Player, Source: uuidOrNil(s.Source), Sides: s.Sides, N: s.N,
 			IgnoreLowest: s.IgnoreLowest, Then: restoreKeyedTail(s.Then), Planar: s.Planar, Modifier: s.Modifier,
+			Summed: s.Summed, ResumeCoin: copyCoinFlipPause(s.ResumeCoin),
+			Cause: copyRollCause(s.Cause),
 		},
 		Rolls: append([]int(nil), s.Rolls...), Pending: append([]diceShield(nil), s.Pending...),
 		Ordered: append([]diceShield(nil), s.Ordered...),
+		Stage:   s.Stage, Adjust: append([]int(nil), s.Adjust...), Passed: append([]uuid.UUID(nil), s.Passed...),
+		Several: copyDiceSeveral(s.Several),
+		Pairs:   append([]bool(nil), s.Pairs...), Exchanged: append([]uuid.UUID(nil), s.Exchanged...),
+		Flipped: append([]bool(nil), s.Flipped...), PokeyAsked: s.PokeyAsked, Coin: copyCoinFlipPause(s.Coin),
 	}
 }

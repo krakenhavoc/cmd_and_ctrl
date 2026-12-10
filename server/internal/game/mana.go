@@ -58,6 +58,18 @@ type ManaToken struct {
 	// from something that is not a permanent.
 	SourceKinds ManaSourceKinds
 
+	// Rainbow is S8-19's ManaSourceRainbow for this mana: its source could
+	// add two or more colours, so it pays a {Z}. Kept out of SourceKinds,
+	// whose recorded value every existing snapshot fixes, and read with it
+	// through Kinds. Additive.
+	Rainbow bool `json:",omitempty"`
+
+	// LifeLoss is ManaSourceLifeLoss for this mana (S82 seam S11-08): the
+	// mana ability that made it caused its controller to lose life
+	// (Yawgmoth's Day Planner). Kept out of SourceKinds like Rainbow, and
+	// read with it through Kinds. Additive.
+	LifeLoss bool `json:",omitempty"`
+
 	// Riders are what this mana does WHEN IT IS SPENT (#1547,
 	// mana_spend_rider.go): Cavern of Souls' "that spell can't be
 	// countered", Pyromancer's Goggles' copy, Hall of the Bandit Lord's
@@ -116,7 +128,7 @@ func (t ManaToken) withN(n int) ManaToken {
 // respect a reader can tell apart. A token with spend riders never
 // joins a run (see Count).
 func (t ManaToken) sameRun(u ManaToken) bool {
-	if t.Color != u.Color || t.Source != u.Source || t.SourceKinds != u.SourceKinds || t.ForX != u.ForX ||
+	if t.Color != u.Color || t.Source != u.Source || t.SourceKinds != u.SourceKinds || t.Rainbow != u.Rainbow || t.LifeLoss != u.LifeLoss || t.ForX != u.ForX ||
 		len(t.Riders) > 0 || len(u.Riders) > 0 || len(t.Restrictions) != len(u.Restrictions) {
 		return false
 	}
@@ -365,7 +377,7 @@ func (p ManaPool) allocateRest(cost ParsedCost, xValue int, ctx ManaSpendContext
 	// applies to colored requirements and to generic alike, and pool
 	// insertion order still breaks ties — the auto-tapper preview
 	// rendered alongside stays stable.
-	order := spendOrder(p, ctx)
+	order := spendOrder(p, ctx.narrowedBy(cost))
 
 	// Step 1 — colored requirements first (colouredPass). UNTOUCHED
 	// by the spend strategy (#761), deliberately: this is the pass
@@ -713,7 +725,7 @@ func (p ManaPool) MissingFor(cost ParsedCost, xValue int, ctx ManaSpendContext) 
 		return nil
 	}
 	used := make([]int, len(p))
-	order := spendOrder(p, ctx)
+	order := spendOrder(p, ctx.narrowedBy(cost))
 	var missing []string
 
 	// attemptSpend's two passes, mirrored: a widened slot no printed
@@ -812,6 +824,9 @@ func formatRequirement(req ColorRequirement) string {
 	if req.Legendary {
 		return "L"
 	}
+	if req.Rainbow {
+		return "Z"
+	}
 	if len(req.Options) == 0 {
 		return "?"
 	}
@@ -823,4 +838,34 @@ func formatRequirement(req ColorRequirement) string {
 		out += "/P"
 	}
 	return out
+}
+
+// Kinds is the token's source kinds, rainbow included (S8-19): SourceKinds
+// with ManaSourceRainbow when Rainbow is set.
+func (t ManaToken) Kinds() ManaSourceKinds {
+	return withLifeLoss(withRainbow(t.SourceKinds, t.Rainbow), t.LifeLoss)
+}
+
+// withLifeLoss puts ManaSourceLifeLoss back into k when lifeLoss is set
+// (S11-08), as withRainbow does for rainbow.
+func withLifeLoss(k ManaSourceKinds, lifeLoss bool) ManaSourceKinds {
+	if lifeLoss {
+		return k | ManaSourceLifeLoss
+	}
+	return k
+}
+
+// splitRainbow takes ManaSourceRainbow out of k, for a record that keeps it
+// in its own field (ManaToken.Rainbow, PendingChoice.ManaRainbow), and says
+// whether it was there.
+func splitRainbow(k ManaSourceKinds) (ManaSourceKinds, bool) {
+	return k &^ (ManaSourceRainbow | ManaSourceLifeLoss), k.Has(ManaSourceRainbow)
+}
+
+// withRainbow puts ManaSourceRainbow back into k when rainbow is set.
+func withRainbow(k ManaSourceKinds, rainbow bool) ManaSourceKinds {
+	if rainbow {
+		return k | ManaSourceRainbow
+	}
+	return k
 }

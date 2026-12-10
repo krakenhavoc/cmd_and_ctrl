@@ -171,6 +171,13 @@ func (gr GrantedAlternativeCost) rowLabel() string {
 		}
 		return upperFirst(subject) + " you cast" + from + " have blitz " + o.ManaCost + "."
 	}
+	if o.Key == GrantedAltCostSpectacle {
+		// Falko, Showoff Pilot: the granted keyword with the price read
+		// off each card. SpellsText is the printed subject, any "as long
+		// as" clause included.
+		return fmt.Sprintf("%s have spectacle. Their spectacle cost is equal to their mana cost minus {%d}.",
+			gr.SpellsText, gr.ManaCostReducedBy)
+	}
 	if o.Key == GrantedAltCostBlitz {
 		// #5667, Henzie "Toolbox" Torre: the granted keyword, in the
 		// printed words.

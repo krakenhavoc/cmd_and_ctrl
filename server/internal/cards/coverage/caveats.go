@@ -918,6 +918,17 @@ var mechanics = []Mechanic{
 		Adopt:      `PrintedKeywords: []string{game.KeywordFlanking} — the engine does the rest`,
 	},
 	{
+		// S82 GAP6 (#5465): proliferatelink is a canonicalKeywords token
+		// the damage tail reads off the source (game/proliferatelink.go),
+		// lifelink's shape. Same probe as flanking.
+		Name:       "proliferatelink",
+		Phrases:    []string{"proliferatelink"},
+		Implements: printedKeywordProbe(game.KeywordProliferatelink),
+		Evidence:   `game.CatalogPrintedKeywords(oracleID) contains "proliferatelink"`,
+		Confidence: Exact,
+		Adopt:      `PrintedKeywords: []string{game.KeywordProliferatelink} — the engine does the rest`,
+	},
+	{
 		// #5723 (ADR 0224): banding is a canonicalKeywords token the
 		// engine runs itself (game/banding.go): the attack declaration's
 		// bands, the block lock-in and the damage division. "Bands with
@@ -1137,6 +1148,9 @@ type Finding struct {
 func Contradictions() []Finding {
 	var out []Finding
 	for _, s := range effects.All() {
+		if s.CaveatIsReading {
+			continue // a reading, not a claim that a clause is missing
+		}
 		for _, cv := range s.Caveats {
 			for _, m := range mechanics {
 				if m.names(cv) && m.Implements(s) {
@@ -1190,6 +1204,9 @@ func EngineImplements(m Mechanic) (string, bool) {
 func AdoptableGaps() []Finding {
 	var out []Finding
 	for _, s := range effects.All() {
+		if s.CaveatIsReading {
+			continue // a reading, not a claim that a clause is missing
+		}
 		for _, cv := range s.Caveats {
 			for _, m := range mechanics {
 				if !m.names(cv) || m.Implements(s) {

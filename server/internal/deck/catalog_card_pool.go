@@ -49,12 +49,25 @@ func (col *Collection) CatalogCardFacts() []game.CatalogCardFacts {
 		return cache.facts
 	}
 	facts := []game.CatalogCardFacts{}
+	var makers []cards.Card // read after EachOracle: it holds the index lock
 	col.idx.EachOracle(func(c cards.Card, _ int) {
 		if !collectible(c) || !game.IsCatalogCard(c.OracleID.String()) {
 			return
 		}
-		facts = append(facts, game.FactsOfCatalogCard(toGameCard(c, false)))
+		facts = append(facts, catalogCardFactsOf(c))
+		if len(c.TokenParts) > 0 {
+			makers = append(makers, c)
+		}
 	})
+	// S10-11: the printed tokens each card can create (The Traveling
+	// Postman's "one that creates a token other than a copy").
+	tokens := make(map[string][]game.PrintedToken, len(makers))
+	for _, c := range makers {
+		tokens[c.OracleID.String()] = col.tokensOf(c)
+	}
+	for i := range facts {
+		facts[i].Tokens = tokens[facts[i].OracleID]
+	}
 	sort.Slice(facts, func(i, j int) bool { return facts[i].OracleID < facts[j].OracleID })
 	cache.facts, cache.builtAt = facts, loaded
 	return facts
@@ -75,4 +88,22 @@ func (col *Collection) CatalogCardTemplate(oracleID string) (game.Card, bool) {
 		return game.Card{}, false
 	}
 	return toGameCard(c, false), true
+}
+
+// catalogCardFactsOf is the facts of one catalog card: the template's, plus
+// what only the index record holds (S82 GAP8 seam S8-03, #6479): the formats
+// it is legal or restricted in, the set it was first printed in and the
+// game-changer flag.
+func catalogCardFactsOf(c cards.Card) game.CatalogCardFacts {
+	f := game.FactsOfCatalogCard(toGameCard(c, false))
+	for format, status := range c.Legalities {
+		if status == "legal" || status == "restricted" {
+			f.Legal = append(f.Legal, format)
+		}
+	}
+	sort.Strings(f.Legal)
+	f.OriginalSet = c.OriginalSetCode
+	f.Sets = c.PrintedInSets
+	f.GameChanger = c.GameChanger
+	return f
 }

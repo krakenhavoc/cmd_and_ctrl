@@ -187,6 +187,18 @@ type Card struct {
 	// printing decides them (ADR 0207 §3). Nil on every other card.
 	AttractionLights []int
 
+	// DeckChoices are the choices the card's owner made for this card
+	// while building the deck (S82 seam S9-07, owner answer Q7 (a)): the
+	// colours Cryptic Spires circles, the year The Generational
+	// Historian names, the college and creature type The
+	// Strixhaven-Lorwyn Rover picks. The deck list records them on the
+	// card's row (deck/deck_choices.go) and the importer stamps them
+	// here, in the order the card asks for them, normalised (a colour is
+	// its WUBRG letter). They are the card's in every zone, like
+	// CommanderColor (CR 903.4b), and never copiable values: a copy, a
+	// token or a card no deck named has none. Immutable once stamped.
+	DeckChoices []string
+
 	// Printed is what the deck's chosen printing shows beyond its rules
 	// text (S82 seam S7-10): its set, collector number, rarity, artist,
 	// border, security stamp, watermark, frame and flavor text, from
@@ -197,6 +209,13 @@ type Card struct {
 	// or a card the importer never saw has nil. Immutable once stamped:
 	// share it, never write through it.
 	Printed *PrintedFacts
+
+	// PrintingOverride is what an effect has made this permanent's
+	// printing show until end of turn: another artist's credit, another
+	// set's expansion symbol (S82 seam S11-04, printing_override.go).
+	// Laid over Printed by Facts. Battlefield state: cleared at the turn's
+	// end and on any zone change (CR 400.7), never copiable (CR 707.2).
+	PrintingOverride *PrintingOverride
 
 	// HandModifier and LifeModifier are a vanguard card's printed hand
 	// and life modifiers (CR 313.6, 313.7; S82 seam S7-20, ADR 0232),
@@ -246,6 +265,16 @@ type Card struct {
 	// still grant it. Carried by the snapshot; cleared when the object
 	// becomes a new object.
 	LostKeywords []string
+
+	// CopyLostAbilities are rows of the object's own definition a copy
+	// exception left out: "a token that's a copy of this, except it
+	// doesn't have this ability" (Inchblade Companion, Mirrored Lotus's
+	// reflect; S8-23, CR 707.9b). Copiable, so a copy of the copy lacks
+	// them too; seeded into Characteristic.RemovedOwnAbilities as the
+	// layer-0 baseline and honoured off the battlefield by the ability
+	// key (catalogAbilityKeyOf). Carried by the snapshot; cleared when
+	// the object becomes a new object.
+	CopyLostAbilities []OwnAbilityRemoval
 
 	// PerpetualKeywords are keyword abilities an effect gave this CARD
 	// "perpetually" (ADR 0099 amendment 2026-11-24, #5948: Pearl
@@ -493,6 +522,15 @@ type Card struct {
 	// ordinary clock (CR 502.1). uuid.Nil is "no such effect". Additive.
 	PhaseInBarredThroughPlayer uuid.UUID
 	PhaseInBarredThroughTurn   int
+
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost are "phases out
+	// until you roll <n> or less while rolling to visit your Attractions"
+	// (Ferris Wheel, S9-03, dice_visit_phase.go): off the untap step's
+	// clock (CR 502.1), the permanent phases in when that player's roll to
+	// visit has a result of at most n. uuid.Nil is no such effect.
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnVisitRollBy     uuid.UUID
+	PhaseInOnVisitRollAtMost int
 	// PhaseInBarredWhileTapped lives in the bool block at the end of
 	// Card, for alignment.
 
@@ -758,6 +796,18 @@ type Card struct {
 	// it leaves the battlefield (CR 730.3).
 	MergedFrom []Card
 
+	// Underneath is the pile of cards underneath this object (S82 GAP10
+	// seam S10-12, ADR 0235): Mountain Mover's "put a Mountain card from
+	// outside the game underneath it", the artifact Weaponized Scrap's
+	// upgrade covers. The cards are in no zone (CR 400.1 names none for
+	// them): nothing reads them as cards in a zone, no rule sees them, and
+	// nothing targets or counts them. The pile goes wherever this card goes
+	// ("Anywhere this card goes, cards underneath it also go"): MoveCard
+	// leaves it on the card. Only an effect that says so takes it off
+	// (TakeUnderneathForEffect, PutUnderneathOntoBattlefieldForEffect).
+	// Bottom of the pile first. Empty on every other object.
+	Underneath []Card
+
 	// MeldSplitFrom is, on the card that carried a melded permanent's
 	// identity as it left the battlefield, the OTHER card that permanent
 	// became (CR 712.21c): "if an effect can find the new object that a
@@ -941,6 +991,28 @@ type Card struct {
 	// copy of the card is not that colour.
 	CommanderColor string
 
+	// RememberedChoice is a choice the card's own text remembers across
+	// its faces and zones (S82 GAP11 seam S11-10, #6479): The Battle of
+	// Dragon Brothers' "When this enters, choose Bolas or Ugin" read by
+	// its back face's "I — (Bolas)" and "I — (Ugin)" chapters after the
+	// battle was exiled and cast transformed (CR 310.11b). It is written
+	// as the modal ability that makes the choice is put on the stack
+	// (ModeSpec.RememberAs, CR 700.2b), so a later choice replaces it.
+	// Like CommanderColor it is an attribute of the card: it survives
+	// every zone change and is never copied (CR 707.2). Empty is no
+	// choice made.
+	RememberedChoice string
+
+	// CommanderOf is the player whose commander this card is when that
+	// player does not own it (S82 GAP10 seam S10-03, owner answer Q27:
+	// Barce, Friend Finder's "you may put it into your command zone. It
+	// replaces one of your commanders" makes a creature another player
+	// owns that player's commander; ownership does not change). Nil is
+	// its owner's, which is every commander but those. An attribute of
+	// the card like IsCommander (CR 903.3): it survives every zone change
+	// and is never copied. Read through CommanderPlayer.
+	CommanderOf uuid.UUID
+
 	// ChosenPlayer is the player chosen for this permanent by an "as
 	// this enters, choose a player" instruction (CR 614.12) —
 	// True-Name Nemesis. uuid.Nil when none has been chosen, which is
@@ -1089,6 +1161,17 @@ type Card struct {
 	// PermanentInfo.ChosenNumber once the permanent has gone.
 	ChosenNumber int
 
+	// ForetoldOnTurnsBegun is S9-15's stamp on a foretold card (#6479):
+	// its owner's Player.TurnsBegun as the foretell exile landed, so
+	// "the number of turns you've begun since it was foretold" (Lupine
+	// Harbingers) can be counted when the card is cast. Foretelling is
+	// done during its owner's turn (CR 702.143a), so a stamp is at least
+	// 1 and zero is "never foretold". Written by the foretell exile's
+	// tail and nothing else; read only through StackItem.Foretold, so a
+	// stamp left on a card that later left exile some other way is
+	// never read. Additive within a snapshot version.
+	ForetoldOnTurnsBegun int
+
 	// TimesAttacked is how many times this OBJECT has been declared as an
 	// attacker this game (Rampaging Ursaguana's "+2/+2 for each time this
 	// creature attacked this game", S82 GAP7 f098). Counted once per attack
@@ -1160,6 +1243,17 @@ type Card struct {
 	// read with Game.NotesForEffect (notes.go).
 	Notes []string
 
+	// Hosted are the creatures this Realm hosts (S82 GAP6, Immersturm
+	// Battlefield's "Host target creature at this Realm. A Realm can host
+	// any number of creatures."), in the order hosted. OBJECTS, not cards:
+	// a hosted creature that leaves the battlefield and returns is a new
+	// object nobody hosted (CR 400.7). Notes' lifecycle: per INSTANCE,
+	// carried by the snapshot and by clone, cleared when this permanent
+	// leaves the battlefield, and NOT a copiable value (CR 707.2). Always
+	// replaced, never appended in place. Written by HostForEffect and read
+	// with Hosts (hosted.go).
+	Hosted []ObjectRef
+
 	// PlayerNotes are words this object's abilities have recorded for a
 	// PLAYER (#6097): Archangel of Strife's "each player chooses war or
 	// peace" (a choice per player, read by its statics), Diseased Vermin's
@@ -1172,6 +1266,15 @@ type Card struct {
 	// Card.PlayerNoted, Card.PlayersNoted or Game.PlayerNotesForEffect
 	// (player_notes.go).
 	PlayerNotes []PlayerNote
+
+	// StoredDice are the dice results stored ("installed") on this
+	// permanent, in order (S9-03, dice_stored.go): Centaur of Attention's
+	// five d6, Socketed Sprocketer's installed result. Notes' lifecycle:
+	// per INSTANCE, carried by the snapshot and by clone, cleared when this
+	// permanent leaves the battlefield (CR 400.7), NOT a copiable value
+	// (CR 707.2), always replaced and never changed in place. Written by
+	// Game.SetStoredDiceForEffect and read with Game.StoredDiceForEffect.
+	StoredDice []int
 
 	// Devoured is how many creatures this permanent devoured as it
 	// entered (CR 702.82a), the number CR 702.82b's "each creature it
@@ -1263,6 +1366,8 @@ type Card struct {
 	//
 	// Added in S42 (#653, #664).
 	Provenance CastProvenance
+
+	// Unearthed (S9-14) is in the bool block at the end of Card.
 
 	// CraftedWith is CR 702.167c's link (ADR 0137): the objects the
 	// craft ability that put this permanent onto the battlefield exiled
@@ -1370,6 +1475,22 @@ type Card struct {
 	// for PrintedSelf's reason: nothing else remembers what the card
 	// was.
 	SpecializedFrom *PrintedValues
+
+	// CastAs is set while this card is cast as though it were another
+	// card (S82 GAP8 seam S8-25, cast_as.go): its own printed values, put
+	// back when the object ends (CR 400.7), the permission's source and
+	// whether it is still only declared in hand. nil on every other card.
+	// Carried by the snapshot and deep-copied by clone.go for
+	// PrintedSelf's reason: nothing else remembers what the card was.
+	CastAs *CastAsRecord
+
+	// CastAsChosen and CastAsTurn are a cast-as permission's memory on
+	// its SOURCE object (S8-25): the oracle IDs of the cards chosen so far
+	// ("you can't choose the same card twice") and the turn (Turn.Seq) of
+	// the last cast this way ("once per turn"). Both belong to the object
+	// and end with it (CR 400.7, MoveCard). Zero on every other card.
+	CastAsChosen []string
+	CastAsTurn   int
 
 	// FaceDownListed is the CR 708.2 body an effect LISTED for this
 	// face-down object — Cyber Conversion's "It's a 2/2 Cyberman
@@ -1481,6 +1602,15 @@ type Card struct {
 	// by the CR 704.5e sweep that removes a copy whose permanent is
 	// gone or unprepared. Carried by the snapshot.
 	PreparedBy PermissionCardRef
+
+	// Ransom is the cost (brace notation, "{3}") its owner may pay at any
+	// time to return this card from exile to their hand (S9-12, Frogkin
+	// Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at
+	// any time to return it to their hand.)"). Set as the card is exiled
+	// by RansomExiledCardForEffect; MoveCard clears it on every move, so
+	// it names the card only as it sits in that exile. Carried by the
+	// snapshot. Empty on every other card. See ransom.go.
+	Ransom string `json:"ransom,omitempty"`
 
 	// HiddenBy is set on a card exiled face down by HIDEAWAY (CR
 	// 702.75a, ADR 0091): the permanent OBJECT — instance and CR 400.7
@@ -1659,6 +1789,15 @@ type Card struct {
 	// snapshotted, rebuilt by the recompute a restore forces.
 	basePower int
 
+	// modified is what the last layer pass found about whether this
+	// permanent is "modified" as Louvaq, the Aberrant's reminder text
+	// defines it (modified.go): its printed power and toughness, and
+	// whether its abilities differ from its printed ones. Written at the
+	// end of a layer pass only while some permanent has protection from
+	// modified creatures, and zero otherwise; IsModified reads it with the
+	// live counters. A derived cache like basePower: never snapshotted.
+	modified modifiedFacts
+
 	// baseToughness is basePower's twin for toughness: the toughness after
 	// layer 7b (CR 208.4b), read through BaseToughness. A derived cache like
 	// basePower: never snapshotted.
@@ -1691,6 +1830,12 @@ type Card struct {
 	// 400.7); a permanent spell's pinned record is handed to the
 	// permanent it becomes (CR 400.7a) and applies there in layer 5.
 	stackColors []string
+	// stackSubtypes is stackColors' layer-4 sibling (S8-32,
+	// spell_creature_types.go): the subtypes a setCreatureTypes record
+	// pinned to this SPELL gives it, read by HasSubtype and Effective()
+	// while stackSubtyped is set. A derived cache: never snapshotted,
+	// cleared with stackColors.
+	stackSubtypes []string
 	// stackColored lives in the bool block at the end of Card, for
 	// alignment.
 
@@ -1849,6 +1994,8 @@ type Card struct {
 	FlashbackText PrintedFact
 
 	// ArtifactTextRef lives in the one-byte block at the end of Card, for alignment.
+	// KeywordsOnlyText is with the bools at the end of Card, for
+	// alignment (S82 GAP6).
 
 	// ColorCDADropped records that a CR 707.9d copy exception gave
 	// this object a colour, so the copy did not take the copied
@@ -1880,6 +2027,9 @@ type Card struct {
 	// that is not a flip card keeps it once set, irrelevant (CR
 	// 110.5c). Written only by flip.go and MoveCard.
 	Flipped bool
+
+	// SleevedTransformed lives in the bool block at the end of Card, for
+	// alignment.
 
 	// IsCommander marks a card as a commander for the Commander format.
 	// Commanders live in the command zone at game start.
@@ -2035,6 +2185,9 @@ type Card struct {
 	// every card and every copy made without such an exception.
 	StartingLoyaltyKnown bool
 
+	// Combined (S8-18) is in the bool block at the end of Card, for
+	// alignment.
+
 	// Solved is the CR 719.3 designation on a Case permanent — the
 	// marker that switches its printed "Solved — [ability]" clauses
 	// on (ADR 0071).
@@ -2164,6 +2317,14 @@ type Card struct {
 	// card's copiable values, so its oracle ID — and with it every catalog
 	// hook — is the original's. Carried by the snapshot.
 	CardCopy bool
+
+	// NoExtraTurnsFor is "It can't cause you to take extra turns" (Niv-
+	// Mizzet's Diary, S82 GAP10 seam S10-16, #6479), stamped on the copy the
+	// Diary offers: while this object resolves as a spell, an extra turn its
+	// effect would give this player is not taken (extraTurnBarredLocked).
+	// Another player's extra turn is not barred. uuid.Nil bars nothing.
+	// Carried by the snapshot; additive.
+	NoExtraTurnsFor uuid.UUID
 
 	// PutInGraveyardThisTurn says the arrival PutInGraveyardFrom records
 	// happened during the current turn. MoveCard sets it with
@@ -2451,6 +2612,26 @@ type Card struct {
 	// cleared for good once it stops holding (CR 611.2b).
 	PhaseInBarredWhileTapped bool
 
+	// PhaseInOnPlaneswalk is "phase out until a player planeswalks"
+	// (Unyaro, S8-07, CR 901.11): the permanent is not on the untap
+	// step's clock (CR 502.1); it phases in as the next player
+	// planeswalks, whenever that is (endPlayerPlaneswalksDurationsLocked).
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnPlaneswalk bool
+
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost sit beside
+	// PhaseInBarredThroughTurn, for alignment (S9-03).
+
+	// PlanarTriggersTwice is Fractured Realities' "if a triggered ability
+	// of that plane triggers, that ability triggers an additional time"
+	// (S8-07), on a planar card it planeswalks to: each of the card's own
+	// triggered abilities triggers once more (CR 603.2d), the "when you
+	// planeswalk to" ones included. Set while the card is still in the
+	// planar deck, so the planeswalk to it sees it; cleared as the card is
+	// planeswalked away from (CR 901.7a: a new object), once its "when you
+	// planeswalk away" abilities have looked back at it.
+	PlanarTriggersTwice bool
+
 	// TributePaid records that the opponent chosen for this permanent's
 	// tribute put the +1/+1 counters on it as it entered (CR 702.104a);
 	// "if tribute wasn't paid" (CR 702.104b) is its negation. Stamped at
@@ -2459,10 +2640,40 @@ type Card struct {
 	// battlefield (CR 400.7). Not a copiable value (CR 707.2).
 	TributePaid bool
 
+	// Combined says this object's printed values are several cards'
+	// combined into one (S8-18, combined.go): it has each of their names,
+	// which Name joins with CombinedNameSeparator, and their total power
+	// and toughness, combined mana costs, types and text boxes. A
+	// copiable value (PrintedValues.Combined): a copy of a combined
+	// creature has every one of its names too. False for every other
+	// object.
+	Combined bool
+
+	// KeywordsOnlyText records whether every ability the card's printed
+	// oracle text prints is a keyword ability (CR 702), per
+	// KeywordsOnlyInText (S82 GAP6, TL;DR's "if it has any abilities other
+	// than keywords"). Stamped by the deck importer beside NoAbilitiesText,
+	// for the same reason: game.Card carries no oracle text, and the
+	// catalog runs some keywords as triggers or replacements, so its rows
+	// cannot tell a keyword from any other ability. PrintedUnknown (the
+	// zero value) on a card that was never imported. Re-derived from the
+	// face that is up by SetFace, and a copiable value (PrintedValues).
+	// Read through HasNonKeywordAbility.
+	KeywordsOnlyText PrintedFact
+	// Unearthed is "it was unearthed" (S9-14, #6479, Malfegor Avatar): set
+	// on the graveyard card by unearth just before it returns
+	// (MarkUnearthedForEffect), kept by that return and by the unearthed
+	// permanent's move to exile, and cleared by every other move (MoveCard,
+	// unearthedMoveKeepsMark). Carried by the snapshot; not a copiable
+	// value. Additive within the snapshot version (#522).
+	Unearthed bool
+
 	// stackColored says stackColors is the spell's colour (#6088,
 	// spell_colors.go; documented beside stackColors, kept here for
 	// alignment). A derived cache: never snapshotted.
 	stackColored bool
+	// stackSubtyped says stackSubtypes is the spell's subtype list.
+	stackSubtyped bool
 
 	// ContraptionBack marks a Contraption card (the Unstable Contraption
 	// back; contraptions.go). Like AstrotoriumBack it is a fact about the
@@ -2471,6 +2682,18 @@ type Card struct {
 	// it (HasContraptionBack). It seats the card in its owner's
 	// Contraption deck and drives the scrapheap replacement.
 	ContraptionBack bool
+
+	// SleevedTransformed marks a transform card its own front face put
+	// into a library "transformed" (Plant a Sapling, a Mystery Booster 2
+	// playtest card: "shuffle this spell into its owner's library
+	// transformed. (For playtesting purposes, put it into its sleeve upside
+	// down.)"). The card is back face up from then on in every zone, an
+	// exception to CR 712.8a that the card itself prints, and it may be
+	// cast as its back face only (CastableFaces): "You can't cast this face
+	// unless it's been transformed by the front face." Written only by
+	// SleeveTransformedInLibraryForEffect; never cleared, since the card
+	// stays upside down in its sleeve. See sleeved_transformed.go.
+	SleevedTransformed bool
 
 	// ArtifactTextRef records whether the card's printed rules text
 	// uses the word artifact or Contraption, per ArtifactTextRefInText
@@ -2643,6 +2866,11 @@ func (c Card) CountedPower(use CostPowerUse) int {
 // definition PowerForComparison, CurrentToughness and PowerToughness
 // share, so the three cannot drift.
 func ptWithCounters(eff Characteristic, counters map[string]int) (power, toughness int) {
+	if eff.PTLocked {
+		// pt_lock.go: "can't be anything other than N/M" beats the
+		// counters too (CR 101.2).
+		return eff.PTLockPower, eff.PTLockToughness
+	}
 	power, toughness = eff.Power, eff.Toughness
 	if counters != nil {
 		dp, dt := PTCounterDelta(counters)
@@ -2978,6 +3206,16 @@ func hasSubtype(c *Card, subtype string) bool {
 		if typeListHas(effectiveOf(c).Subtypes, subtype) {
 			return true
 		}
+		// S8-02: "perpetually becomes a Spirit" REPLACES its creature
+		// types, so a printed one it lost is not read below.
+		if IsCreatureType(subtype) && perpetualSetsCreatureTypes(c) {
+			return HasAllCreatureTypes(c)
+		}
+	}
+	if c.effective == nil && c.stackSubtyped {
+		// S8-32: creature types an effect set on a SPELL
+		// (spell_creature_types.go).
+		return typeListHas(c.stackSubtypes, subtype)
 	}
 	if c.effective == nil {
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura and has no
@@ -3156,6 +3394,18 @@ func NewCard(name string, owner uuid.UUID) Card {
 	}
 }
 
+// CommanderPlayer is the player whose commander this card is: CommanderOf
+// when an effect made it a commander of a player who does not own it
+// (Barce, Friend Finder, S10-03), and otherwise its owner (CR 903.3).
+// Meaningful only while IsCommander. Every "your commander" read asks
+// this rather than Owner.
+func (c *Card) CommanderPlayer() uuid.UUID {
+	if c.CommanderOf != uuid.Nil {
+		return c.CommanderOf
+	}
+	return c.Owner
+}
+
 // NewCommander is like NewCard but flags the card as a commander.
 func NewCommander(name string, owner uuid.UUID) Card {
 	c := NewCard(name, owner)
@@ -3187,6 +3437,12 @@ func (c Card) EffectiveColors() []string {
 	// projection through printedCharacteristic.
 	if c.FaceDownIsPermanent() {
 		return nil
+	}
+	// S7-04, S8-01: a card's perpetual colour or mana-cost change is
+	// its colour in every zone; the baseline folds it (perpetual.go,
+	// perpetual_mana_cost.go).
+	if perpetualChangesColors(&c) {
+		return effectiveOf(&c).Colors
 	}
 	// CR 903.4b: the chosen colour of a commander that prints it
 	// (commander_color.go), the baseline printedInputsOf builds too.

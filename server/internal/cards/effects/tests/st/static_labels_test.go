@@ -281,6 +281,7 @@ var familyLabelExemptions = map[string]string{
 	"MaxSpeedStatic":                                     "wraps a static that carries its own label",
 	"MaxSpeedReplacement":                                "wraps a replacement that carries its own label",
 	"StaticWhenChosen":                                   "wraps a static that carries its own label",
+	"StaticWhenNoted":                                    "wraps a static that carries its own label",
 	"ThresholdKeywords":                                  "a keyword row: the keyword chips show it, not the ◆ chip",
 	"RestrictSelf":                                       "labelled through selfRestrictionLabel",
 	// The wording is the card's own text.

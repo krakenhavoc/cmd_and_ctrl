@@ -105,7 +105,7 @@ func (g *Game) IntensifyForEffect(sourceName string, n int, cardIDs ...uuid.UUID
 		if c == nil || c.CardCopy || c.PrepareCopy || IsTokenPtr(c) {
 			continue
 		}
-		next := make([]PerpetualMod, 0, len(c.Perpetual)+1)
+		next := make([]PerpetualMod, 0, len(c.Perpetual))
 		next = append(next, c.Perpetual...)
 		next = append(next, PerpetualMod{Mod: Mod{Kind: ModIntensify, Amount: n}, Timestamp: ts, SourceName: sourceName})
 		c.Perpetual = next

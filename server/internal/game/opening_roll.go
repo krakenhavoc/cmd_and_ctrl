@@ -419,6 +419,22 @@ func (g *Game) leaveOpeningRollLocked(p *Player) {
 		or.Chooser = -1
 	}
 	g.settleOpeningRollLocked()
+	// S7-21: a window a rank opened ("You choose the starting player")
+	// has one round of one seat. With that seat gone and the game going
+	// on, the others determine the chooser the ordinary way (CR 103.1).
+	if len(or.Rounds) == 0 {
+		var seats []int
+		for _, q := range g.Seats {
+			if q != nil && !q.Eliminated {
+				seats = append(seats, q.Seat)
+			}
+		}
+		if len(seats) > 0 {
+			or.Rounds = []OpeningRollRound{{Seats: seats}}
+			or.Chooser = -1
+			g.settleOpeningRollLocked()
+		}
+	}
 }
 
 func removeSeat(seats []int, seat int) []int {
@@ -467,6 +483,16 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	if g.placeBeginInGraveyardLocked() {
 		asked = true
 	}
+	// ADR 0232: and a vanguard's "at the beginning of the game, choose a
+	// creature type" (Seshiro the Anointed Avatar), before any hand is drawn.
+	if g.askVanguardStartChoicesLocked() {
+		asked = true
+	}
+	// S10-02: and a commander's "as the game begins, choose two creature
+	// types" (The Convincing General, type_equivalence.go).
+	if g.askCommanderTypeEquivalencesLocked() {
+		asked = true
+	}
 	if placed || asked || opening || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
@@ -503,6 +529,7 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		// S7-06: a card its owner chose to start the game with (Rift)
 		// is in the hand first, and the draw is that many fewer.
 		started := g.openingHandStartsLocked(p)
+		g.applyCommanderPregameLocked(p)
 		for i := started + g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
 			c, err := p.Library.PopTop()
 			if err != nil {
@@ -531,6 +558,8 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		g.noteMatchChooserLocked(p.ID)
 	}
 	g.Turn = newStartingTurn(startingSeat)
+	// S7-21: "You start the game with a Treasure token" (Captain).
+	g.createRankStartingTokensLocked()
 	// CR 901.6, ADR 0216 §3: the starting player is the first planar
 	// controller, and so owns the communal planar deck (CR 901.15b).
 	g.followActivePlayerAsPlanarControllerLocked()

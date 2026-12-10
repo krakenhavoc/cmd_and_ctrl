@@ -421,6 +421,10 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.RevealSecretChoice {
 			out.RevealSecretChoice = true
 		}
+		// S9-03: "Uninstall a 6 from this creature" likewise.
+		if c.UninstallResult != 0 {
+			out.UninstallResult = c.UninstallResult
+		}
 		// #1213: the same reasoning again — a composed "{1}, Return a
 		// land you control to its owner's hand" that dropped the
 		// return would be a free token every turn, which is Meloku
@@ -488,6 +492,12 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.EnergyX {
 			out.EnergyX = true
 		}
+		// S9-06: and the player-counter component ("Pay X {A}"); dropped,
+		// the pump would be free.
+		if c.PlayerCounter != nil {
+			pc := *c.PlayerCounter
+			out.PlayerCounter = &pc
+		}
 		// #2028: and the return-this component. A composed "{1}{G},
 		// {T}, Return Shigeki to its owner's hand" that dropped it would
 		// dig for a land every turn and keep the creature — stronger
@@ -514,6 +524,11 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		// dropped, the granted embalm would be free.
 		if c.ManaFromSource {
 			out.ManaFromSource = true
+		}
+		// Sue, Everlasting Dinosaur: and "minus {2}" off that mana cost;
+		// dropped, the granted fossilize would cost the full mana cost.
+		if c.ManaFromSourceReducedBy != 0 {
+			out.ManaFromSourceReducedBy = c.ManaFromSourceReducedBy
 		}
 		// Graywater's Fixer: and "its mana value" as the mana component.
 		if c.ManaValueFromSource {
@@ -579,6 +594,10 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		// #4684: and the blight component; dropped, Gristle Glutton
 		// would loot for a tap alone — stronger than printed, the #259
 		// direction.
+		// S9-12: "Blight X".
+		if c.BlightX {
+			out.BlightX = true
+		}
 		if c.Blight != 0 {
 			out.Blight = c.Blight
 		}
@@ -865,6 +884,15 @@ func ExileYourPermanentsNamed(cardType string, names ...string) game.AbilityCost
 // Compose it with Plus like any other component.
 func ReturnThis() game.AbilityCost { return game.AbilityCost{ReturnSelf: true} }
 
+// AbilityBlightXCost is "Blight X" as part of an activated ability's cost, "X
+// can't be greater than the greatest toughness among creatures you
+// control" (Blighted Nightmare, S9-12; CR 701.68a): X -1/-1 counters on
+// one creature the activator controls, X announced with the activation.
+// The ceiling is part of the component, as on the cast path's BlightX.
+// Pair it with a clause bounded by X (WithManaValueAtMostX) and read X
+// with ctx.X().
+func AbilityBlightXCost() game.AbilityCost { return game.AbilityCost{BlightX: true} }
+
 // ExileTheGrantor is "Exile <the permanent that grants this ability>"
 // as a cost (#4000): The Dominion Bracelet's equipped creature has
 // "{15}, Exile The Dominion Bracelet: …". The ability is the creature's,
@@ -881,6 +909,14 @@ func ExileTheGrantor() game.AbilityCost { return game.AbilityCost{ExileGrantor: 
 // Wrappings' embalm. The bundle row names no mana of its own; the card that
 // has the row supplies its mana cost as the row is built.
 func ItsManaCost() game.AbilityCost { return game.AbilityCost{ManaFromSource: true} }
+
+// ItsManaCostMinus is "its mana cost minus {N}" as a granted row's cost
+// (Sue, Everlasting Dinosaur's fossilize, S82 seam S8-09): ItsManaCost
+// with N generic mana taken off as the row is built, never below {0} and
+// never touching a coloured symbol (game.AbilityCost.ManaFromSourceReducedBy).
+func ItsManaCostMinus(n int) game.AbilityCost {
+	return game.AbilityCost{ManaFromSource: true, ManaFromSourceReducedBy: n}
+}
 
 // TapTheGrantor is "Tap <the permanent that grants this ability>" as a
 // cost: Fishing Pole's equipped creature has "{1}, {T}, Tap Fishing Pole:

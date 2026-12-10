@@ -123,8 +123,30 @@ func CardNameChoiceAccepts(c *PendingChoice, name string) bool {
 		return false
 	}
 	if c.CreatureCardName {
-		_, ok := CanonicalCreatureCardName(chosen)
+		if _, ok := CanonicalCreatureCardName(chosen); !ok {
+			return false
+		}
+	}
+	if c.NonlandCardName {
+		_, ok := NonlandCardNameOK(chosen)
+		return ok
+	}
+	if len(c.NameVocabulary) > 0 {
+		_, ok := vocabularyName(c.NameVocabulary, chosen)
 		return ok
 	}
 	return true
+}
+
+// vocabularyName is the vocabulary's spelling of `name` (CardNameMatches'
+// comparison: case-insensitive on trimmed strings), or false when the
+// closed vocabulary has no such name (S8-03).
+func vocabularyName(vocabulary []string, name string) (string, bool) {
+	want := strings.ToLower(strings.TrimSpace(name))
+	for _, v := range vocabulary {
+		if strings.ToLower(strings.TrimSpace(v)) == want {
+			return v, true
+		}
+	}
+	return "", false
 }

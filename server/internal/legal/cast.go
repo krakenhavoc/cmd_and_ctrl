@@ -163,6 +163,9 @@ func (e *enumerator) castZones(anyGrant bool) []castZone {
 	// under a permission (a card's own text opens nothing there). Its
 	// OWN container only: another seat's is not reachable.
 	out = append(out, castZone{p.Sideboard, game.ZoneOutside, "outside", true})
+	// S10-03: the companion container, which only Old Companion's
+	// derived permission opens (game/companion_old.go).
+	out = append(out, castZone{p.Companion, game.ZoneOutside, "outside", true})
 	for _, other := range g.Seats {
 		if other == nil || other.ID == e.seat {
 			continue
@@ -172,7 +175,10 @@ func (e *enumerator) castZones(anyGrant bool) []castZone {
 			castZone{other.Library, game.ZoneLibrary, "library", false},
 			// #5922: another seat's hand, open only under a stored
 			// permission over it (Sen Triplets).
-			castZone{other.Hand, game.ZoneHand, "hand", false})
+			castZone{other.Hand, game.ZoneHand, "hand", false},
+			// S11-09: another seat's sideboard, open only under a stored
+			// permission over a card in it (Command the Chaff).
+			castZone{other.Sideboard, game.ZoneOutside, "outside", false})
 	}
 	return out
 }
@@ -241,6 +247,18 @@ func (e *enumerator) castMoves() {
 		}
 		for _, c := range cards {
 			e.castMovesFromZone(c, zone.kind, zone.from, speed, landOwed, anyGrant, zone.mine)
+		}
+	}
+	// S11-09 (spellmorph): the card under a face-down permanent this seat
+	// controls, cast from the battlefield as the card it is.
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if !g.Battlefield.Cards[i].FaceDown {
+				continue
+			}
+			if c, ok := g.CastFromBattlefieldCandidateLocked(e.seat, g.Battlefield.Cards[i].InstanceID); ok {
+				e.castMovesFromZone(c, game.ZoneBattlefield, "battlefield", speed, landOwed, anyGrant, true)
+			}
 		}
 	}
 }
@@ -389,10 +407,18 @@ func (e *enumerator) landPlayMove(card game.Card, kind game.ZoneKind, from strin
 	if !landOwed || !(speed || e.g.LandPlayWindowOpenLocked(e.seat, card.InstanceID)) {
 		return
 	}
-	// CR 903.4 is a permission to CAST a commander, not to play a land
-	// out of the command zone, and no other rule opens that door.
+	// CR 903.8 is a permission to CAST a commander, and a land is never
+	// cast. The one door is a land commander's own (S82 GAP9, Q24 a): the
+	// engine's land-play gate below refuses every other land in the
+	// command zone, and the play's commander tax must be payable.
+	tax := 0
 	if kind == game.ZoneCommand {
-		return
+		tax = e.g.LandCommanderTaxForEffect(e.seat, card)
+		if tax > 0 {
+			if _, ok := e.affordableXFrom(game.ParsedCost{Generic: tax}, game.LandCommanderSpendContext(), 0); !ok {
+				return
+			}
+		}
 	}
 	// CR 305.1: playing a land is not casting, so a cast-only
 	// permission strands it.
@@ -416,6 +442,11 @@ func (e *enumerator) landPlayMove(card game.Card, kind game.ZoneKind, from strin
 	case game.ZoneHand:
 	case game.ZoneOutside:
 		label += " from outside the game"
+	case game.ZoneCommand:
+		label += " from the command zone"
+		if tax > 0 {
+			label += fmt.Sprintf(" for {%d}", tax)
+		}
 	default:
 		label += " from " + from
 	}
@@ -429,6 +460,10 @@ func (e *enumerator) landPlayMove(card game.Card, kind game.ZoneKind, from strin
 			InstanceID: card.InstanceID.String(),
 			FromZone:   from,
 			Face:       card.ActiveFace,
+			// A taxed play from the command zone pays strictly and lets
+			// the engine tap for the tax, as a priced cast does.
+			Strict:  tax > 0,
+			AutoTap: tax > 0,
 		}),
 	})
 }
@@ -712,7 +747,7 @@ func (e *enumerator) optionalCostSets(costs []game.AdditionalCost) [][]int {
 			out = append(out, set)
 		}
 	}
-	if kickers := game.KickerIndices(costs); len(kickers) == 2 {
+	if kickers := game.KickerIndices(costs); len(kickers) == 2 && !game.SameExclusiveGroup(costs, kickers[0], kickers[1]) {
 		if budget > 0 && len(out) >= budget {
 			e.budgetSpent()
 			return out
@@ -982,7 +1017,7 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// #2575: off the announcement, which names the offer, so an
 	// alternative cost's own "spend only mana produced by …" (Security
 	// Rhox) is read as CastSpell reads it.
-	spend := game.ManaSpendForCastParams(card, announce).PaidBy(e.seat)
+	spend := e.g.WithSpellNumberForEffect(game.ManaSpendForCastParams(card, announce).PaidBy(e.seat))
 	// #3860: and a permanent that adds life to the cost of a spell that
 	// targets it (Terror of the Peaks) makes the price a function of the
 	// targets too, so each set is solved against the life it leaves the
@@ -1427,6 +1462,13 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	exileIDs, ok := e.exileCastPayment(card.InstanceID, addCost)
 	if !ok {
 		return
+	}
+	// S9-12: or the claimed offer's exile-a-permanent half (Lunar
+	// Hatchling's escape); effects.Register keeps the two apart.
+	if offer != nil && !offer.ExilePermanents.Empty() {
+		if exileIDs, ok = e.exileCastPayment(card.InstanceID, &game.AdditionalCost{ExilePermanents: offer.ExilePermanents}); !ok {
+			return
+		}
 	}
 	// #5247: and a return-a-permanent cost names its permanent the same
 	// way. A seat with nothing to return is not offered the cast (CR 118.3).
@@ -2196,9 +2238,12 @@ func (e *enumerator) castMoveEmitter(
 			ValueOnly: castValueOnly(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
 			// #4734: whether the announcement's declared answers match
 			// the window.
-			AnswersNow: e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
-			IdleHint:   idle,
-			Value:      xv,
+			// #6523: and a cast aimed at the seat's own trigger on top
+			// of the stack answers it.
+			AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+				e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid)),
+			IdleHint: idle,
+			Value:    xv,
 			Params: mustJSON(castParams{
 				InstanceID:         card.InstanceID.String(),
 				FromZone:           from,
@@ -2509,6 +2554,12 @@ func (e *enumerator) canPayExcluding(
 	// 202.3e), so mana spendable only on a spell with mana value N or
 	// greater pays for an X spell whose X is large enough. A no-op for
 	// anything but a cast.
+	// S10-15: a {D} is paid with a land play left this turn, never with
+	// mana (game.GiveUpLandDropsLocked), and the engine refuses a cast
+	// that can't give one up.
+	if !e.g.CanGiveUpLandDropsLocked(e.seat, cost.LandDrops) {
+		return false
+	}
 	spend = spend.WithX(x)
 	cost = e.g.CostAsPaidByExcludingForEffect(e.seat, spend, cost, x, excluded)
 	if e.p.ManaPool.CanPayFor(cost, x, spend) {
@@ -2669,6 +2720,14 @@ func (e *enumerator) legalModeSets(src game.TargetSource, ms *game.ModeSpec, q g
 	}
 	limit := e.opts.MaxExpansionPerSource
 	out := modeSelections(options, lo, hi, ms.Repeatable, limit+1, ms.WithinPawprints)
+	if ms.ExactTotal {
+		// S9-12: "that total exactly 4" — the walk prunes by the ceiling,
+		// and only a selection that reaches the total is a move.
+		out = slices.DeleteFunc(out, func(sel []int) bool { return !ms.TotalReached(sel) })
+	}
+	// S10-10: Far Out's widened count also reaches repeated selections
+	// it does not allow; only what the gate accepts is a move (#544).
+	out = slices.DeleteFunc(out, func(sel []int) bool { return e.g.ValidateModeChoiceForEffect(ms, q, sel) != nil })
 	if len(out) > limit {
 		// ADR 0122 §6.2: the walk was asked for one selection past the
 		// budget, which leaves the first ones as they were; a spare one
@@ -2952,7 +3011,7 @@ func announcedXCount(steps []game.AnnouncedClause, xSteps []int, targets []game.
 // creature as a target for its red spell and the server would then
 // refuse the move — the #347 / #544 failure mode.
 func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt game.LegalTargets) (out [][]game.TargetRef) {
-	cands := make([]game.TargetRef, 0, len(lt.Players)+len(lt.Cards))
+	cands := make([]game.TargetRef, 0, len(lt.Players))
 	for _, id := range lt.Players {
 		cands = append(cands, game.TargetRef{Kind: game.TargetPlayer, ID: id})
 	}

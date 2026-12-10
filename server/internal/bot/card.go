@@ -200,6 +200,9 @@ func (l *cardLookup) Find(ctx context.Context, query string) (*CatalogCard, []st
 func supportLine(c CatalogCard) string {
 	switch c.Completeness {
 	case "full":
+		if len(c.Caveats) > 0 {
+			return "Supported in CMD & CTRL. " + strings.Join(c.Caveats, " ")
+		}
 		return "Supported in CMD & CTRL."
 	case "caveats":
 		s := "Supported in CMD & CTRL, with gaps"

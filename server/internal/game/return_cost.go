@@ -82,6 +82,14 @@ type ReturnToHandCost struct {
 	// "choose 1".
 	Label string
 
+	// ShuffleIntoLibrary makes the move "shuffle <it> into its owner's
+	// library" instead of a return to hand (S10-17, #6479: library
+	// ninjutsu's "Shuffle an unblocked attacker you control into its
+	// owner's library"). Same picks, same validator; the payer is
+	// payShuffleIntoLibraryCostLocked (search_activate.go). An activated
+	// ability's cost only. False for every other clause, additive.
+	ShuffleIntoLibrary bool `json:",omitempty"`
+
 	// CountFromX is "return X <permanents> you control to their owner's
 	// hand" (#6122, Infernal Harvest's additional cost "return X Swamps
 	// you control to their owner's hand"). The count is the X the cast
@@ -272,7 +280,16 @@ func (g *Game) validateReturnToHandCostLocked(playerID, sourceID uuid.UUID, rc *
 //
 // Caller must hold g.mu.
 func (g *Game) payReturnToHandCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID, answers map[uuid.UUID]bool) (uuid.UUID, error) {
-	var attacking uuid.UUID
+	attacking, _, err := g.payReturnToHandCostCombatLocked(playerID, sourceID, ids, answers)
+	return attacking, err
+}
+
+// payReturnToHandCostCombatLocked is payReturnToHandCostLocked that also
+// returns what the first returned permanent that was BLOCKING was
+// blocking (S10-08, PaidCost.ReturnedBlocking), read before the bounce
+// for the same reason. Caller must hold g.mu.
+func (g *Game) payReturnToHandCostCombatLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID, answers map[uuid.UUID]bool) (uuid.UUID, uuid.UUID, error) {
+	var attacking, blocking uuid.UUID
 	for _, id := range ids {
 		c := findBattlefieldCard(g, id)
 		if c == nil {
@@ -280,6 +297,9 @@ func (g *Game) payReturnToHandCostLocked(playerID, sourceID uuid.UUID, ids []uui
 		}
 		if attacking == uuid.Nil {
 			attacking = c.AttackingTarget
+		}
+		if blocking == uuid.Nil {
+			blocking = c.BlockingTarget
 		}
 		if _, err := g.routeCardToZoneLocked(zoneRoute{
 			CardID:        id,
@@ -292,8 +312,8 @@ func (g *Game) payReturnToHandCostLocked(playerID, sourceID uuid.UUID, ids []uui
 			// payment by askCostCommanderLocked.
 			commanderAnswer: commanderAnswerFor(answers, id),
 		}); err != nil {
-			return attacking, err
+			return attacking, blocking, err
 		}
 	}
-	return attacking, nil
+	return attacking, blocking, nil
 }

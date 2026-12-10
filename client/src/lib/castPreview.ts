@@ -55,6 +55,9 @@ export interface AutoTapCastParams {
   // #5688: the two creatures tapped for conspire, for the same reason.
   conspireIDs?: string[];
   exilePermanentIDs?: string[];
+  // S9-12: the colour a chosen-colour reduction (Lona) takes off, which
+  // changes the price.
+  reductionColor?: string;
   // #5247: the permanent a return-a-permanent cost returns. A land named
   // there may still tap for mana first; a Treasure may not be sacrificed.
   returnIDs?: string[];
@@ -106,6 +109,7 @@ export function castPreviewParams(choices: CastChoices | null | undefined): Auto
   if (choices.exilePermanentIDs && choices.exilePermanentIDs.length > 0) {
     out.exilePermanentIDs = [...choices.exilePermanentIDs];
   }
+  if (choices.reductionColor) out.reductionColor = choices.reductionColor;
   if (choices.returnIDs && choices.returnIDs.length > 0) out.returnIDs = [...choices.returnIDs];
   if (choices.exileFromHandIDs && choices.exileFromHandIDs.length > 0) {
     out.exileFromHandIDs = [...choices.exileFromHandIDs];
@@ -191,6 +195,9 @@ export function castPreviewParamsFromPayload(
   if (conspire.length > 0) out.conspireIDs = conspire;
   const exiled = stringIDs(payload.exile_permanent_ids);
   if (exiled.length > 0) out.exilePermanentIDs = exiled;
+  if (typeof payload.reduction_color === "string" && payload.reduction_color !== "") {
+    out.reductionColor = payload.reduction_color;
+  }
   const returned = stringIDs(payload.return_ids);
   if (returned.length > 0) out.returnIDs = returned;
   const fromHand = stringIDs(payload.exile_from_hand_ids);

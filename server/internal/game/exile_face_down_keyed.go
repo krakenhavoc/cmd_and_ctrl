@@ -91,7 +91,7 @@ func (g *Game) exileFaceDownLegsKeyedLocked(r *faceDownExileRun) error {
 func (g *Game) runFaceDownExileStepLocked(r *faceDownExileRun) error {
 	landed := r.Landed
 	if g.landedInZoneLocked(r.Leg, ZoneExile, uuid.Nil) {
-		landed = append(append(make([]uuid.UUID, 0, len(r.Landed)+1), r.Landed...), r.Leg)
+		landed = append(append(make([]uuid.UUID, 0, len(r.Landed)), r.Landed...), r.Leg)
 	}
 	return g.exileFaceDownLegsKeyedLocked(&faceDownExileRun{
 		Player: r.Player, Rest: r.Rest, Landed: landed, Then: r.Then, report: r.report,

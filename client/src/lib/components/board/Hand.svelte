@@ -43,6 +43,7 @@
   import { fetchAutoTapPreview, type AutoTapPreview } from "../../api";
   import { cardImageURL } from "../../cardImage";
   import { L } from "../../labels";
+  import { isLegalCardTarget, targeting } from "../../targeting";
   import { slotDips, type HandNotch } from "../../seatNotch";
   import { untrack } from "svelte";
   import { get } from "svelte/store";
@@ -98,6 +99,11 @@
     // why this is a second callback rather than a second index on the
     // first.
     onActivateManaAbility?: (card: CardView, abilityIndex: number) => void;
+    // S9-04: a card in your own hand as a TARGET ("Enchant card in your
+    // hand", Don't Worry About It). While a targeting prompt whose legal
+    // set holds the card is live, a click picks it instead of casting it.
+    // Self hands only; the server offers no other seat's hand card.
+    onTargetCard?: (card: CardView) => boolean;
     // Why the CR 307.1 sorcery-speed window is shut, or "" when it is
     // open. Passed through to the popover exactly as the battlefield
     // rows pass it; no cycling ability is sorcery-speed today, but a
@@ -139,6 +145,7 @@
     onDragCast,
     onActivateAbility,
     onActivateManaAbility,
+    onTargetCard,
     sorcerySpeedBlocked = "",
     snap = null,
     viewerID = null,
@@ -319,6 +326,12 @@
       if (isSelf && hand.cards.length > 1) setOrder(sortHand(cards, req.key));
     });
   });
+
+  // S9-04: whether a live targeting prompt may pick this hand card.
+  function handTargetable(card: CardView): boolean {
+    const t = $targeting;
+    return isSelf && !!onTargetCard && t !== null && isLegalCardTarget(t, card.instance_id);
+  }
 
   function handleCardClick(card: CardView): void {
     if (!isSelf) return;
@@ -794,13 +807,15 @@
               ? legal.castableFrom(c.instance_id, "hand") || hasPips(cPips)
               : foreignCastable(c)}
             idleHint={isSelf ? idleReadyHint(legal, c.instance_id, "hand") : undefined}
-            onClick={isSelf && leg.legal
-              ? () => handleCardClick(c)
-              : foreignCastable(c)
-                ? () => onPlayCard?.(c)
-                : handCanOpenMenu(c)
-                  ? () => openHandMenu(c)
-                  : undefined}
+            onClick={handTargetable(c)
+              ? () => void onTargetCard?.(c)
+              : isSelf && leg.legal
+                ? () => handleCardClick(c)
+                : foreignCastable(c)
+                  ? () => onPlayCard?.(c)
+                  : handCanOpenMenu(c)
+                    ? () => openHandMenu(c)
+                    : undefined}
           />
         </div>
         {#if isSelf && !ownHandRevealed && (c.known_by_seats?.length ?? 0) > 0}

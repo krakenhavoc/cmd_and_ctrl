@@ -121,7 +121,10 @@ func (e *enumerator) activatedMoves() {
 		// game.MayActivate the engine refuses on. The fast negative
 		// keeps the walk off every permanent that has none, which is
 		// nearly all of them.
-		if source.Controller != e.seat && !game.HasAnyPlayerAbility(*source) {
+		// S11-13: or an opponent's artifact under a permission to
+		// activate it as though the seat controlled it.
+		if source.Controller != e.seat && !game.HasAnyPlayerAbility(*source) &&
+			!g.ReachesOpponentsArtifactForEffect(e.seat, *source) {
 			continue
 		}
 		// CR 602.5: an Arrested or Fettered permanent's activated
@@ -169,6 +172,22 @@ func (e *enumerator) activatedMoves() {
 	// activation verb finds it the way it finds an emblem (#5868).
 	if v, ok := g.VanguardOf(e.seat); ok {
 		e.abilityMovesForSource(&v, game.ZoneCommand, restricted)
+	}
+	// S7-21: and the seat's rank, in the same container.
+	if r, ok := g.RankOf(e.seat); ok {
+		e.abilityMovesForSource(&r, game.ZoneCommand, restricted)
+	}
+	// S10-04: another seat's rank, while the seat may activate another
+	// player's rank ability (First Officer (Rank)).
+	for _, r := range g.OtherRanksForEffect(e.seat) {
+		e.abilityMovesForSource(&r, game.ZoneCommand, restricted)
+	}
+	// S9-02, CR 901.7: a face-up plane the seat controls as planar
+	// controller, whose activated abilities function from the command
+	// zone. The planar zones are outside the card index; the activation
+	// verb finds the plane the way it finds an emblem.
+	for _, pl := range g.FaceUpPlanarActivationSourcesForEffect(e.seat) {
+		e.abilityMovesForSource(&pl, game.ZoneCommand, restricted)
 	}
 	// CR 113.6 / ADR 0106 §1 amendment 2026-10-16 (#1865): an ability of
 	// a SPELL that functions while it is on the stack (Lightning Storm).
@@ -368,7 +387,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		}
 		// #5221, CR 602.5b: a plain "Activate only once" this object
 		// has already spent, the reader ActivateCatalogAbility refuses on.
-		if g.OnlyOnceSpent(source.InstanceID, ab) {
+		if g.OnlyOnceSpentFor(e.seat, *source, zone, ab) {
 			continue
 		}
 		// ADR 0155 Decision 7: a once-each-turn lent row this borrower
@@ -395,7 +414,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			if g.LoyaltySpentLocked(source.InstanceID) {
 				continue
 			}
-			if n := *ab.Cost.Loyalty; n < 0 && source.Counters[game.CounterLoyalty] < -n {
+			if n := *ab.Cost.Loyalty; n < 0 && source.Counters[ab.Cost.LoyaltyCounter()] < -n {
 				continue
 			}
 			// #4692: a +N cost can't be paid on a permanent that can't
@@ -406,19 +425,24 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		}
 		// #1944: a −X loyalty cost bounds X by the loyalty there
 		// (CR 606.6). -1 for every other ability.
-		loyaltyCeiling := loyaltyXCeiling(ab.Cost, source.Counters[game.CounterLoyalty], e.opts.MaxX)
+		loyaltyCeiling := loyaltyXCeiling(ab.Cost, source.Counters[ab.Cost.LoyaltyCounter()], e.opts.MaxX)
 		loyaltyFloor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
 		if ab.Cost.LoyaltyX && loyaltyCeiling < loyaltyFloor {
 			continue
 		}
 		if ab.Cost.Tap {
-			if source.Tapped {
+			// S11-06: one that can't become tapped can't pay {T}.
+			if source.Tapped || e.g.CantBecomeTappedLocked(source) {
 				continue
 			}
 			// CR 302.6, through the gate ActivateCatalogAbility
 			// refuses with, so an "as though those creatures had
 			// haste" static (#3928) opens the same rows here.
 			if g.ActivationSummoningSickLocked(source, e.seat) {
+				continue
+			}
+			// S8-31: the "{Q}, {T}" pairs after the {T} (Snow Mercy).
+			if !g.TapUntapPairsPayableLocked(source, ab.Cost) {
 				continue
 			}
 		}
@@ -458,9 +482,21 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			continue
 		}
 		energyCeiling := energyXCeiling(ab.Cost, game.PlayerEnergy(p), e.opts.MaxX)
+		// S9-06: "Pay X {A}" (Acornelia) bounds X by the seat's counters of
+		// the kind the way the energy does.
+		counterCeiling := game.PlayerCounterXCeiling(p, ab.Cost.PlayerCounter)
+		if counterCeiling > e.opts.MaxX {
+			counterCeiling = e.opts.MaxX
+		}
 		// "Pay X life" (Krumar Initiate): the life left after the printed
 		// part bounds X the way the energy does (CR 119.4).
 		lifeCeiling := g.LifeXCeilingLocked(p, ab.Cost, life, e.opts.MaxX)
+		// S9-12: "Blight X" — X no greater than the greatest toughness
+		// among the seat's creatures (BlightXCeilingForEffect).
+		blightCeiling := -1
+		if ab.Cost.BlightX {
+			blightCeiling = min(g.BlightXCeilingForEffect(e.seat), max(e.opts.MaxX, 0))
+		}
 		// CR 602.2b: X is announced with the activation, so the
 		// enumerator has to pick one. It picks the LARGEST
 		// affordable value at or above the cost's printed floor,
@@ -546,6 +582,16 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			}
 			var ok bool
 			if basePay, ok = capEnergyX(basePay, ab.Cost, lifeCeiling,
+				enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())); !ok {
+				continue
+			}
+		}
+		if playerCounterX(ab.Cost) {
+			if perTarget {
+				continue
+			}
+			var ok bool
+			if basePay, ok = capEnergyX(basePay, ab.Cost, counterCeiling,
 				enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())); !ok {
 				continue
 			}
@@ -909,11 +955,17 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				// for, floor up, as the mana ladder below does.
 				// #1944: and a −X loyalty cost (Liliana, Defiant
 				// Necromancer's "mana value X") every X the loyalty pays.
-				if (ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX) && ab.Cost.XSlots() == 0 && !game.StepsBoundByCountersRemoved(steps) {
+				if (ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX || playerCounterX(ab.Cost) || ab.Cost.BlightX) && ab.Cost.XSlots() == 0 && !game.StepsBoundByCountersRemoved(steps) {
 					floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
 					ceiling := energyCeiling
 					if ab.Cost.LifeX {
 						ceiling = lifeCeiling
+					}
+					if playerCounterX(ab.Cost) {
+						ceiling = counterCeiling
+					}
+					if ab.Cost.BlightX {
+						ceiling = blightCeiling
 					}
 					if ab.Cost.LoyaltyX {
 						ceiling = loyaltyCeiling
@@ -1264,7 +1316,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								// tapped permanents, no waterbend taps, no
 								// division.
 								var xv *MoveValue
-								if (ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX) && ann.xValue < 0 && !ann.bounded && dist == nil &&
+								if (ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX || playerCounterX(ab.Cost)) && ann.xValue < 0 && !ann.bounded && dist == nil &&
 									len(waterbendIDs) == 0 && !game.SacrificeCountFromX(ab.Cost.SacrificeOther) &&
 									!game.TapOthersCountFromX(ab.Cost.TapOthers) && !game.DiscardCountFromX(ab.Cost.DiscardCards) &&
 									!game.CounterCountIsX(ab.Cost.RemoveCounters) {
@@ -1293,8 +1345,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									CombatDefenderOnly: combat.defenderOnly,
 									// #4734: whether the row's declared answers
 									// match the window, a targeted row's included.
-									AnswersNow: e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
-										selfSacrificed(source, zone, ab.Cost.SacrificeSelf)),
+									// #6523: and a move aimed at the seat's own
+									// trigger on top of the stack answers it.
+									AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+										e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
+											selfSacrificed(source, zone, ab.Cost.SacrificeSelf))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
@@ -2470,7 +2525,7 @@ func (e *enumerator) crewPayment(crew int, except uuid.UUID, use game.CostPowerU
 	var pool []candidate
 	for i := range e.g.Battlefield.Cards {
 		c := &e.g.Battlefield.Cards[i]
-		if c.Controller != e.seat || !c.IsCreature() || c.Tapped || c.InstanceID == except {
+		if c.Controller != e.seat || !c.IsCreature() || c.Tapped || e.g.CantBecomeTappedLocked(c) || c.InstanceID == except {
 			continue
 		}
 		// CR 702.122d: a creature that can't crew Vehicles pays no crew
@@ -2619,6 +2674,12 @@ func (e *enumerator) manaMoves() {
 			e.manaMovesForSource(src, zone.kind, restricted)
 		}
 	}
+	// S10-06, CR 311.4 / CR 605.1a: a face-up plane the seat controls as
+	// planar controller, whose mana abilities function from the command
+	// zone (The Food Court), walked as its CR 602 rows are.
+	for _, pl := range g.FaceUpPlanarActivationSourcesForEffect(e.seat) {
+		e.manaMovesForSource(&pl, game.ZoneCommand, restricted)
+	}
 	// #4885: the mana abilities the seat has as a PLAYER (Channel).
 	e.playerManaMoves()
 }
@@ -2711,7 +2772,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 			continue
 		}
 		if ab.TapCost {
-			if source.Tapped {
+			if source.Tapped || g.CantBecomeTappedLocked(source) {
 				continue
 			}
 			// CR 302.6, the gate ActivateManaAbility asks (#3928).
@@ -2774,7 +2835,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 				continue
 			}
 			// #1600: widened as ActivateManaAbility widens it.
-			manaSpend = game.ManaSpendForAbilityRow(*source, origins.At(idx))
+			manaSpend = game.ManaSpendForManaAbilityRow(*source, origins.At(idx))
 			manaSpend.CostHasX = manaSpend.CostHasX || cost.XSlots > 0
 			manaCostAsPaid = g.CostAsPaidByForEffect(e.seat, manaSpend, cost, manaX)
 			sourceOnly := game.ManaActivationAutoTapExclusions(source.InstanceID, game.ManaAbilityParams{})

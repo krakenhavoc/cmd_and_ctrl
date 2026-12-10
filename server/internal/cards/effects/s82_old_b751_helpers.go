@@ -14,6 +14,20 @@ import (
 // (Mask of the Mimic): one card of exactly that name goes onto the battlefield
 // under the searcher's control. Only a permanent card can go there, so the
 // search offers just those.
+// OldB751SearchForTheNameOfObject is OldB751SearchForTheNameOf for "the same
+// name as" an object (Mask of the Mimic's target creature): a card that
+// shares a name with it (CR 201.2a; a name set included, S11-14).
+func OldB751SearchForTheNameOfObject(ctx *Context, card string, obj game.Card) error {
+	return SearchLibrary{
+		Player:    ctx.Controller(),
+		Predicate: func(l game.Card) bool { return game.NamesShared(obj, l) && l.IsPermanent() },
+		Dest:      game.ZoneBattlefield,
+		Limit:     1,
+		Shuffle:   true,
+		Reason:    card + " — a card with the same name as " + obj.Effective().Name,
+	}.Apply(ctx)
+}
+
 func OldB751SearchForTheNameOf(ctx *Context, card, name string) error {
 	return SearchLibrary{
 		Player:    ctx.Controller(),

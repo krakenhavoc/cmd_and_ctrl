@@ -58,6 +58,7 @@ const PHASES: Array<[string, string, StepID[]]> = [
       "declare_blockers",
       "first_strike_damage",
       "combat_damage",
+      "last_strike_damage",
       "end_combat",
     ],
   ],

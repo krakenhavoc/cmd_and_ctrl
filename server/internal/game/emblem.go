@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -73,6 +74,19 @@ func EmblemKey(sourceKey string) string {
 		return ""
 	}
 	return EmblemKeyPrefix + sourceKey
+}
+
+// EmblemVariantKey is the catalog key of the n-th emblem a card creates,
+// for the rare card whose abilities create different emblems (Kaya, Ghost
+// Haunter's −1 and −2, S82 S9-20): n 1 is EmblemKey's, and n 2 or more is
+// that key with "+<n>". Like EmblemKey it can never collide with a card's
+// key, and the emblem object carries it as its OracleID, so the catalog
+// finds the right abilities through the ordinary lookup.
+func EmblemVariantKey(sourceKey string, n int) string {
+	if sourceKey == "" || n <= 1 {
+		return EmblemKey(sourceKey)
+	}
+	return EmblemKey(sourceKey) + "+" + strconv.Itoa(n)
 }
 
 // IsEmblem reports whether this object is an emblem (CR 114) rather
@@ -161,6 +175,15 @@ func (g *Game) CreateEmblemForEffect(owner uuid.UUID, sourceCardID uuid.UUID) er
 	return g.createEmblemLocked(owner, sourceCardID, 0)
 }
 
+// CreateEmblemVariantForEffect is CreateEmblemForEffect for the n-th
+// emblem the source card declares (EmblemVariantKey): Kaya, Ghost Haunter's
+// −2 makes its second.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) CreateEmblemVariantForEffect(owner uuid.UUID, sourceCardID uuid.UUID, n int) error {
+	return g.createEmblemVariantLocked(owner, sourceCardID, 0, n)
+}
+
 // CreateEmblemWithNumberForEffect is CreateEmblemForEffect for an emblem
 // or boon whose text reads a number the creating effect noted (S7-04,
 // #6479: Mephit's Enthusiasm's "where X is the noted number"). The number
@@ -174,6 +197,10 @@ func (g *Game) CreateEmblemWithNumberForEffect(owner uuid.UUID, sourceCardID uui
 }
 
 func (g *Game) createEmblemLocked(owner uuid.UUID, sourceCardID uuid.UUID, number int) error {
+	return g.createEmblemVariantLocked(owner, sourceCardID, number, 1)
+}
+
+func (g *Game) createEmblemVariantLocked(owner uuid.UUID, sourceCardID uuid.UUID, number, variant int) error {
 	p := g.playerByIDLocked(owner)
 	if p == nil {
 		return ErrPlayerNotFound
@@ -185,7 +212,7 @@ func (g *Game) createEmblemLocked(owner uuid.UUID, sourceCardID uuid.UUID, numbe
 	// BaseCatalogKey: the emblem is filed under the CARD's key, so a
 	// source carrying CR 707.9a granted abilities must not derive a
 	// key nothing registered (copy_grants.go).
-	key := EmblemKey(BaseCatalogKey(catalogKeyOf(src)))
+	key := EmblemVariantKey(BaseCatalogKey(catalogKeyOf(src)), variant)
 	def := catalogDef(key)
 	if def == nil || def.Emblem == nil {
 		return ErrNoEmblemRegistered
@@ -237,7 +264,8 @@ func (g *Game) EmblemsForPlayer(playerID uuid.UUID) []EmblemView {
 		// emblem; ConspiraciesOf reads it.
 		// ADR 0231 / 0232: nor is a scheme (SchemesOf) or a vanguard
 		// (VanguardOf).
-		if IsConspiracy(c) || IsScheme(c) || IsVanguard(c) {
+		// S7-21: nor is a rank (RankOf).
+		if IsConspiracy(c) || IsScheme(c) || IsVanguard(c) || IsRank(c) {
 			continue
 		}
 		v := EmblemView{InstanceID: c.InstanceID, Label: c.Name, Level: c.RingTemptations}

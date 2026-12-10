@@ -227,6 +227,13 @@ type Game struct {
 	// S10.
 	Monarch uuid.UUID
 
+	// HeadChef is the player who is the head chef (S82 seam S9-06, Ms.
+	// Bumbleflower, No Longer Kind: "It's like the monarch but you create
+	// a Food token rather than draw a card."). uuid.Nil means nobody is.
+	// The designation's inherent triggers and its leave-the-game rule
+	// mirror the monarch's (head_chef.go).
+	HeadChef uuid.UUID
+
 	// Initiative is the player ID who has the initiative (CR 726).
 	// uuid.Nil means nobody has taken it yet. Added in S10 as a
 	// sandbox marker; since ADR 0203 (#4096) the engine runs the
@@ -267,6 +274,12 @@ type Game struct {
 	// zero value is the default order (CR 103.1). Read it through
 	// SeatInTurnOrderForEffect; see turn_direction.go.
 	TurnOrderReversed bool
+
+	// NeighboursOutWinSource is Team-Up!'s "for the rest of the game,
+	// each player wins the game if the players to their left and right
+	// are eliminated" (S8-16, multi_winner.go): the encountered card's
+	// ID, uuid.Nil while the rule is not in force. Plain data.
+	NeighboursOutWinSource uuid.UUID
 
 	// StackMeta is the per-stack-item metadata map (S13.1). Keyed by
 	// the item's ID — for spells this equals the underlying Card's
@@ -508,6 +521,15 @@ type Game struct {
 	// after a zone change (CR 400.7) reads a key nothing has written.
 	// Nil until the first such trigger. See trigger_only_once.go (#5245).
 	OnlyOnceTriggered map[string]int
+
+	// AbilityCountsEver is a count an ability keeps for the rest of the
+	// game, keyed by AbilityCountKey(card, key): the CARD's instance and
+	// the ability's key, with no epoch, so it survives the card leaving
+	// and returning (The Keeper of Dark Pacts' "double the amount ... for
+	// the rest of the game from this ability (This is true even if this
+	// leaves the battlefield and returns.)", S8-32). Never reset. Nil
+	// until the first count. See ability_counts_ever.go.
+	AbilityCountsEver map[string]int
 
 	// LoopNotice is the CR 732 loop breaker's flag: set when the
 	// same triggered ability has resolved LoopThreshold times this
@@ -900,6 +922,14 @@ type Game struct {
 	// first-striker hit twice.
 	firstStrikeStepParticipants map[uuid.UUID]bool
 
+	// lastStrikeStepParticipants is THIS combat's last-strike record
+	// (S8-17, last_strike.go): the attacking and blocking creatures that
+	// had last strike or triple strike as the first combat damage step
+	// began. Non-empty is what makes StepLastStrikeDamage exist. Cleared
+	// with the rest of combat; carried by Clone / RestoreFrom and the
+	// persisted snapshot, like firstStrikeStepParticipants.
+	lastStrikeStepParticipants map[uuid.UUID]bool
+
 	// hadToAttack is THIS combat's CR 508.1d record (#6098,
 	// had_to_attack.go): the active player's creatures that carried an
 	// attack requirement as the attack declaration passed its
@@ -961,6 +991,15 @@ type Game struct {
 	// effects that name a spell without targeting it (storm). Cleared
 	// at the turn boundary. See stack_lki.go (#1255).
 	lastKnownStack map[uuid.UUID]lastKnownSpell
+
+	// lastKnownAbilities is CR 608.2h last-known information for the
+	// activated and triggered abilities a copy may name after they have
+	// left the stack (S82 gap11 k016, roll_cause.go): an ability that made
+	// a player roll, and a visit ability. Held as each item's on-disk
+	// mirror, so it is data and a restore rebuilds it from its catalog
+	// row. Keyed by stack item ID; cleared at the turn boundary with
+	// lastKnownStack.
+	lastKnownAbilities map[uuid.UUID]stackItemSnapshot
 
 	// lastKnownPermanents is CR 608.2h last-known information for
 	// permanents that left the battlefield this turn, one entry per
@@ -1264,6 +1303,11 @@ type Game struct {
 	// is on the battlefield (library_top_watch.go). A cache, never
 	// persisted: a restore runs a fresh pass, which re-arms it.
 	libraryTopWatch []libraryTopMark
+
+	// calendarHourWatch is the hour (1..12, twelve-hour system) the last layer pass read, recorded
+	// only while a static declaring DependsOnCalendarHour is on the battlefield
+	// (calendar_hour_watch.go); 0 is no watch. A cache, never persisted.
+	calendarHourWatch int
 
 	// recomputeCount instruments the layer engine for the fast-path
 	// regression test (exit criterion #10): two consecutive snapshot
@@ -1755,6 +1799,14 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// S7-21: and a Ranks table its ranks.
+	var ranks []Card
+	if g.Settings.Ranks {
+		var err error
+		if ranks, err = rankTemplates(); err != nil {
+			return err
+		}
+	}
 	// ADR 0231 §3: and an Archenemy table its schemes, and the seat.
 	var schemes []Card
 	if g.Settings.Archenemy != 0 {
@@ -1784,6 +1836,9 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if g.Settings.Vanguard {
 		g.dealVanguardsLocked(vanguards, nil)
 	}
+	if g.Settings.Ranks {
+		g.dealRanksLocked(ranks, nil)
+	}
 	if g.Settings.Archenemy != 0 {
 		if err := g.setUpArchenemyLocked(schemes); err != nil {
 			return err
@@ -1798,6 +1853,11 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	// mulligan window closes (KeepHand triggers them when MulligansOpen
 	// flips false). This keeps the lobby/keep-hand UX from auto-drawing
 	// before players have committed to their opening hand.
+	// S7-21: "You choose the starting player" (Captain): the rank's owner
+	// is the chooser, and nobody rolls.
+	if g.openRankChooserLocked(mode == startAutomaticRoll) {
+		return nil
+	}
 	// CR 904.6: the archenemy takes the first turn, so an Archenemy
 	// table rolls for nothing (dealAndBeginLocked seats the archenemy).
 	if mode == startSeatZero || g.Settings.Archenemy != 0 {
@@ -1831,6 +1891,9 @@ func (g *Game) beginPregameLocked() {
 			allSeatedIDs = append(allSeatedIDs, p.ID)
 		}
 	}
+	// S10-03: Command From the Shadows keeps each commander its owner's
+	// secret until its first cast (secret_commanders.go).
+	secret := g.secretCommandersLocked()
 	for _, p := range g.Seats {
 		if p == nil || p.Eliminated {
 			continue
@@ -1843,11 +1906,26 @@ func (g *Game) beginPregameLocked() {
 		if p.Archenemy {
 			base = ArchenemyStartingLife
 		}
-		p.Life = vanguardStartingLife(p, base)
+		// S10-20: a commander's "your starting life total is N" (The
+		// Zonian Brawler) replaces the table's total.
+		if n, _ := g.commanderRuleNumbersLocked(p); n > 0 && !p.Archenemy {
+			base = n
+		}
+		// S7-21: a rank that sets the starting life ("You start at 50
+		// life") replaces the base, and a vanguard's modifier still
+		// applies on top of it.
+		// S8-14: a commander's "your starting life total is increased by
+		// N" (Theopholos) adds to it too, and the result is the player's
+		// own starting life total for the rest of the game.
+		p.Life = vanguardStartingLife(p, rankStartingLife(p, base)) + g.commanderPregameLifeLocked(p)
+		p.StartingLife = p.Life
+		// S10-02: a new game asks its start-of-game choices afresh.
+		p.TypeEquivalences = nil
 		// Command-zone cards are public — every seated player sees
-		// them per CR 400.2.
+		// them per CR 400.2 — but for a secret commander, its owner's.
 		for i := range p.Command.Cards {
-			p.Command.Cards[i].AddKnowersAll(allSeatedIDs)
+			c := &p.Command.Cards[i]
+			c.AddKnowersAll(g.commandZoneKnowersLocked(p, c, allSeatedIDs, secret))
 		}
 	}
 	g.State = StateActive
@@ -2682,6 +2760,9 @@ func (g *Game) stepExistsLocked(s Step) bool {
 		return g.combatHasAttackersLocked()
 	case StepFirstStrikeDamage:
 		return g.combatHasAttackersLocked() && len(g.firstStrikeStepParticipantSetLocked()) > 0
+	case StepLastStrikeDamage:
+		// S8-17: recorded as the first combat damage step began.
+		return g.combatHasAttackersLocked() && len(g.lastStrikeStepParticipants) > 0
 	}
 	return true
 }
@@ -3008,6 +3089,12 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// the stack.
 		g.ClearExpiredScopedStaticsLocked()
 		g.sweepCastPermissionsLocked(false)
+		// Bedtime story (Night of the Flying Merfolk): "Put a lore
+		// counter on it at the beginning of your end step rather than
+		// your main phase." The precombat main phase's turn-based
+		// action, moved here, ahead of the step's triggers as CR 714.3c
+		// is ahead of the phase's.
+		g.advanceBedtimeStorySagasForActiveSeatLocked()
 		if g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) {
 			g.EmitEvent(Event{
 				Kind:  EventBeginEndStep,
@@ -3118,6 +3205,10 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		g.resolveFirstStrikeCombatDamageLocked()
 	case StepCombatDamage:
 		g.resolveCombatDamageLocked()
+	case StepLastStrikeDamage:
+		// S8-17: the last-strike step's turn-based action; it grants
+		// priority like the other combat damage steps.
+		g.resolveLastStrikeCombatDamageLocked()
 	case StepCleanup:
 		// CR 402.2: build the discard-pending map for any player
 		// over their per-player MaxHandSize. The cursor pauses at
@@ -3389,7 +3480,7 @@ func (g *Game) WithWriteLock(fn func()) {
 // built from game types).
 func (g *Game) ReadSnapshot(fn func()) {
 	g.mu.RLock()
-	for g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() {
+	for g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() || g.calendarHourMovedLocked() {
 		g.mu.RUnlock()
 		g.mu.Lock()
 		g.RecomputeLayersIfStaleLocked()

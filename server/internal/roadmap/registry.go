@@ -67,6 +67,22 @@ var items = []Item{
 		Printed:  printedKeyword("double strike"),
 	},
 	{
+		Slug: "last-strike", Name: "Last strike", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with last strike deals its combat damage after creatures without it, in a combat damage step of its own after regular damage (an Unstable keyword).",
+		Keywords: []string{"last strike"},
+		Probe:    hasKeyword("last strike"),
+		Printed:  printedKeyword("last strike"),
+		Examples: []string{"Extremely Slow Zombie"},
+	},
+	{
+		Slug: "triple-strike", Name: "Triple strike", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with triple strike deals combat damage three times: alongside first strike, as normal, and alongside last strike (an Unfinity keyword).",
+		Keywords: []string{"triple strike"},
+		Probe:    hasKeyword("triple strike"),
+		Printed:  printedKeyword("triple strike"),
+		Examples: []string{"Three-Headed Goblin"},
+	},
+	{
 		Slug: "deathtouch", Name: "Deathtouch", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "Any amount of damage a source with deathtouch deals to a creature is enough to destroy it.",
 		Rules:    []string{"702.2"},
@@ -204,9 +220,11 @@ var items = []Item{
 		Keywords: []string{
 			"plainswalk", "islandwalk", "swampwalk", "mountainwalk", "forestwalk", "desertwalk", "nonbasic landwalk", "artifact landwalk",
 			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk",
+			"basic landwalk",
 		},
 		Probe: hasKeyword("plainswalk", "islandwalk", "swampwalk", "mountainwalk", "forestwalk", "desertwalk", "nonbasic landwalk", "artifact landwalk",
-			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk"),
+			"snow landwalk", "legendary landwalk", "snow plainswalk", "snow islandwalk", "snow swampwalk", "snow mountainwalk", "snow forestwalk",
+			"basic landwalk"),
 		Printed: `(?im)^(?:[a-z' -]+[,;] )*(?:(?:snow )?(?:plains|island|swamp|mountain|forest|land)|desert|nonbasic land|legendary land)walk\b`,
 		Phrases: []string{"landwalk", "snow swampwalk"},
 	},
@@ -242,6 +260,24 @@ var items = []Item{
 		Keywords: []string{"horsemanship"},
 		Probe:    hasKeyword("horsemanship"),
 		Printed:  printedKeyword("horsemanship"),
+	},
+	{
+		// No CR entry: Mister Cheddar, Cheese Sliver's reminder text is the
+		// rule (S82 S9-20).
+		Slug: "ratmanship", Name: "Ratmanship", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with ratmanship can be blocked only by Cats, Rats, or other creatures with ratmanship.",
+		Keywords: []string{"ratmanship"},
+		// No card prints it; Mister Cheddar grants it.
+		Examples: []string{"Mister Cheddar, Cheese Sliver"},
+	},
+	{
+		// No CR entry: Brigid, Who's Seen Some Stuff's reminder text is the
+		// rule (S82 S11-12). The engine enforces the keyword; Brigid herself
+		// waits on thoughtweft's keyword-row marks.
+		Slug: "nimble", Name: "Nimble", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:          "A creature with nimble can't be blocked by creatures with power 3 or greater.",
+		Keywords:         []string{"nimble"},
+		NoCatalogExample: "Its one card, Brigid, Who's Seen Some Stuff, is not catalogued yet: her thoughtweft waits on catalog rows marked as keyword abilities (S11-12).",
 	},
 	{
 		Slug: "skulk", Name: "Skulk", Kind: KindKeyword, Status: StatusImplemented,
@@ -1669,6 +1705,19 @@ var items = []Item{
 		Examples: []string{"Zhalfirin Crusader", "Knight of the Holy Nimbus", "Outrider en-Kor"},
 	},
 	{
+		// S82 seam S10-14, #6479: a keyword trigger the engine derives
+		// from the ability list (game/ingest.go), one per instance, as
+		// flanking's. A granted ingest (Oddric, Lunar Marquis) triggers,
+		// and a lost one does not.
+		Slug: "ingest", Name: "Ingest", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "Whenever a creature with ingest deals combat damage to a player, that player exiles the top card of their library. Each instance triggers separately.",
+		Rules:    []string{"702.115"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordIngest},
+		Printed:  printedKeyword("ingest"),
+		Examples: []string{"Culling Drone", "Benthic Infiltrator", "Salvage Drone"},
+	},
+	{
 		// S82 gap7 f158, #6479: Unfinity's alpha strike (game/alpha_strike.go),
 		// first strike for one combat pairing, read as the first combat
 		// damage step's participants are taken. In no Comprehensive Rules
@@ -1679,6 +1728,31 @@ var items = []Item{
 		Issue:    6479,
 		Keywords: []string{game.KeywordAlphaStrike},
 		Examples: []string{"Aardwolf's Advantage"},
+	},
+	{
+		// S82 GAP6 (#5465): a Mystery Booster 2 playtest keyword, lifelink's
+		// shape with a proliferate (game/proliferatelink.go): read off the
+		// damage source with the other result traits, and its prompts are
+		// answered before the next state-based action check.
+		Slug: "proliferatelink", Name: "Proliferatelink", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "Damage dealt by a creature with proliferatelink also causes its controller to proliferate that many times, before lethal damage is checked.",
+		Rules:    []string{"701.34", "510.2"},
+		Issue:    5465,
+		Keywords: []string{game.KeywordProliferatelink},
+		Mechanic: "proliferatelink",
+		Printed:  printedKeyword("proliferatelink"),
+		Examples: []string{"Phyrexian Seedling"},
+	},
+	{
+		// S82 GAP8b, #6479: Mystery Booster 2's deworded (game/deworded.go),
+		// read by Card.HasNoAbilities. In no Comprehensive Rules edition C2
+		// pins; the card's reminder text is the rule.
+		Slug: "deworded", Name: "Deworded", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with deworded counts as having no abilities, so cards like Muraganda Petroglyphs treat it as a creature with no abilities. Its abilities still work.",
+		Rules:    []string{"113.1"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordDeworded},
+		Examples: []string{"Muraganda Eldrazi"},
 	},
 	{
 		// #5723 (ADR 0224): banding is the engine's (game/banding.go). The
@@ -2434,6 +2508,17 @@ var items = []Item{
 		ADR:         "0170-choosing-other-permanents-as-a-permanent-enters.md",
 		Examples:    []string{"Phylactery Lich", "Sin, Unending Cataclysm"},
 		EngineNotes: "**Shipped** (#1893, ADR 0170): `EntryCardChoice` gains a fourth action, `EntryCardChoose`, asked through the `entry_choose_permanents` prompt while the entry is paused (CR 614.1c / 614.12). The engine does nothing to what is named; the declaration's `Then`, now handed the entering event, does (`ev.AddCounterAtETB` for \"enters with X counters\"), settling inline with the `MustSettleNow` counter forms. `AnyController` widens the candidates to anyone's permanents, `AnyNumber` makes the floor zero, and `SuggestKey` (a registered suggestion, not a closure) rides the prompt as `ChooseSuggested` for the client's pre-selection and the bot. Built with `effects.AsEntersChoosePermanents`. Phylactery Lich's sacrifice is an ADR 0107 §1 state trigger; Sin's dies trigger reads its last-known counters.",
+	},
+	{
+		// S82 GAP8b, #6479: Mystery Booster 2's primeval counter
+		// (game/primeval_counters.go). In no Comprehensive Rules edition C2
+		// pins; the card's reminder text is the rule.
+		Slug: "primeval-counters", Name: "Primeval counters", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A creature with a primeval counter loses all abilities and can't gain abilities.",
+		Rules:       []string{"613.1f"},
+		Issue:       6479,
+		Examples:    []string{"Muraganda Eldrazi"},
+		EngineNotes: "**Shipped** (S82 GAP8b, #6479). One layer-6 ability-removing effect per creature carrying the counter, with no source permanent (keyword counters' shape), so it goes before every effect whose source it silences; after the layer-6 bucket (and before its borrow step) the engine empties the creature's keyword, grant and borrow lists, so no grant of any timestamp and no keyword counter gives one back. Only while the permanent is a creature. No snapshot or wire change: `game.CounterPrimeval` is a counter like any other.",
 	},
 	{
 		Slug: "shield-counters", Name: "Shield counters", Kind: KindSeam, Status: StatusImplemented,
@@ -3315,16 +3400,15 @@ var items = []Item{
 		EngineNotes: "**Shipped.** **The ability side and the token side shipped** (#1600, [ADR 0040](decisions/0040-mana-pipeline.md)'s 2026-10-03 amendment): `game.AbilityCost.SpendOnly` (`game.ManaSpendOnly{Colors, ChosenColor, XOnly}`, built with `effects.SpendOnlyManaOfTheChosenColor()` / `effects.SpendOnlyOnX(colors...)`), resolved against the source and stamped on the `ParsedCost` by the one ability pricer (`AbilityManaCostForTargetsForEffect`), then FOLDED into coloured requirements by `costAsPaidByLocked` — which now takes the announced X — before the any-colour widening, so the activation, its auto-tap, `internal/legal`'s probe and the auto-tap preview pay it identically and the shown price stays printed. Under Chromatic Orrery any mana pays it (CR 609.4b; the Celestial Dawn rulings). The tag vocabulary gained `monocolored` and `multicolored` (CR 105.2a–b). **The cast side shipped** (#2556, the 2026-10-07 amendment): `Spec.SpendOnly` (`effects.SpellSpendOnlyOnX(colors...)`) is stamped on the `ParsedCost` by the cast pricer (`printedCostLocked`) and folded by `costAsPaidByLocked` like an ability's, so the cast, its auto-tap, `internal/legal` and the preview pay it identically (Drain Life, Consume Spirit, Soul Burn); `Spec.SpendOnlySources` (`game.ManaSourceKinds`, new `ManaSourceBasicLand`) rides `ManaSpendContext.SourceOnly`, refused by the pool (`allowsToken`) and excluded from the auto-tap plan (Imperiosaur, Myr Superion). **The last two shapes shipped** (#2575, the 2026-10-22 amendment): Emblazoned Golem's \"No more than one mana of each color may be spent this way\" is `ManaSpendOnly.Distinct` (`effects.SpellSpendOnlyColoredOnXOneOfEach()`), folded into one single-colour requirement per colour of a subset that `costAsPaidByLocked` chooses by what the payer can pay (the pool alone, then the pool and an auto-tap plan under the payer's exclusions), so no solver changed; Security Rhox's \"Spend only mana produced by Treasures to cast it this way\" is `AlternativeCost.SpendOnlySources`, read into `ManaSpendContext.SourceOnly` by `ManaSpendForCastParams` when the cast claims that offer. Atalya, Samite Master's modal \"{X}, {T}\" ability is now writable with `SpendOnlyOnX(\"W\")` and is not catalogued.",
 	},
 	{
-		Slug: "exile-a-permanent-you-control-cost", Name: "Exiling a permanent you control as a cost", Kind: KindSeam, Status: StatusPartial,
+		Slug: "exile-a-permanent-you-control-cost", Name: "Exiling a permanent you control as a cost", Kind: KindSeam, Status: StatusImplemented,
 		Summary:     "Costs that exile a creature or another permanent you control, such as The Soul Stone's \"Exile a creature you control\" and Food Chain's.",
-		Missing:     "Exiling a permanent you control as an additional cost to cast a spell works, as for Soul Exchange, and so does exiling artifacts whose total mana value is the X you choose, as for Fabrication Foundry. Exiling one as part of an alternative cost, such as Lunar Hatchling's escape cost, doesn't work yet.",
+		Missing:     "",
 		Rules:       []string{"118.3", "602.2b", "605.3a"},
 		Issue:       1600,
 		ADR:         "0020-activated-abilities.md",
 		Probe:       declaresExilePermanentCost,
 		Examples:    []string{"The Soul Stone", "Food Chain", "City of Shadows"},
-		Waiting:     []string{"Lunar Hatchling"},
-		EngineNotes: "**The ability side shipped** (#1600, [ADR 0020](decisions/0020-activated-abilities.md)'s 2026-10-03 amendment): `game.ExilePermanentsCost` (`Count`, `CardType`, `ExcludeSource`, `Label` — data, not a `TargetSpec`, so the ADR 0041 closure ratchet gains no route) on both owners, `AbilityCost.ExilePermanents` and `ManaAbilityShape.ExilePermanents`, built with `effects.ExileACreatureYouControl()` / `effects.ExileAPermanentYouControl(label, cardType)`. One candidate walk (`ExilePermanentsOptionsForEffect`) feeds the view's `exile_permanent_options`, the enumerator and the validator; the picks ride `exile_permanent_ids` on both actions; the payment is the one exit primitive with `MustSettleNow` (leaves-the-battlefield triggers fire, dies and sacrifice triggers do not; a commander is asked CR 903.9 first) and lands on `PaidCost.Exiled`. `PermanentInfo.ManaValue` answers \"the exiled creature's mana value\" as it last existed (Food Chain). The auto-tapper refuses a mana ability with the component. **The additional-cost form shipped** (#3402): `AdditionalCost.ExilePermanents` on a cast's mandatory slot, Soul Exchange (see the `exile-permanent-additional-cost` row). **Still open:** the alternative-cost form — Lunar Hatchling's escape cost \"Exile a land you control, Exile five other cards from your graveyard\" is two card-shaped payments, and an alternative cost carries at most one. Curie, Emergent Intelligence's \"another nontoken artifact creature\" shipped `full` on `ExilePermanentsCost.ArtifactCreature` and `Nontoken`. Craft's two-zone clause shipped as `FromGraveyard` (#2124, ADR 0137). **A total announced as X shipped** (#5401): `ExilePermanentsCost.TotalManaValueX`, built with `effects.ExileArtifactsWithTotalManaValueX`, is Fabrication Foundry's \"Exile one or more other artifacts you control with total mana value X\" — X announced with the activation (CR 601.2b via 602.2b), the target bounded by it, and the exile at CR 601.2h refused unless it adds up to exactly X (see Closed seams).",
+		EngineNotes: "**The ability side shipped** (#1600, [ADR 0020](decisions/0020-activated-abilities.md)'s 2026-10-03 amendment): `game.ExilePermanentsCost` (`Count`, `CardType`, `ExcludeSource`, `Label` — data, not a `TargetSpec`, so the ADR 0041 closure ratchet gains no route) on both owners, `AbilityCost.ExilePermanents` and `ManaAbilityShape.ExilePermanents`, built with `effects.ExileACreatureYouControl()` / `effects.ExileAPermanentYouControl(label, cardType)`. One candidate walk (`ExilePermanentsOptionsForEffect`) feeds the view's `exile_permanent_options`, the enumerator and the validator; the picks ride `exile_permanent_ids` on both actions; the payment is the one exit primitive with `MustSettleNow` (leaves-the-battlefield triggers fire, dies and sacrifice triggers do not; a commander is asked CR 903.9 first) and lands on `PaidCost.Exiled`. `PermanentInfo.ManaValue` answers \"the exiled creature's mana value\" as it last existed (Food Chain). The auto-tapper refuses a mana ability with the component. **The additional-cost form shipped** (#3402): `AdditionalCost.ExilePermanents` on a cast's mandatory slot, Soul Exchange (see the `exile-permanent-additional-cost` row). **The alternative-cost form shipped** (S9-12, #6479): `AlternativeCost.ExilePermanents`, an offer's second, battlefield component, joins the cast's payment plan, so Lunar Hatchling's escape cost \"Exile a land you control, Exile five other cards from your graveyard\" pays the land on `exile_permanent_ids` beside the graveyard cards on `alt_cost_ids` (`effects.EscapeExilingAPermanent`). Curie, Emergent Intelligence's \"another nontoken artifact creature\" shipped `full` on `ExilePermanentsCost.ArtifactCreature` and `Nontoken`. Craft's two-zone clause shipped as `FromGraveyard` (#2124, ADR 0137). **A total announced as X shipped** (#5401): `ExilePermanentsCost.TotalManaValueX`, built with `effects.ExileArtifactsWithTotalManaValueX`, is Fabrication Foundry's \"Exile one or more other artifacts you control with total mana value X\" — X announced with the activation (CR 601.2b via 602.2b), the target bounded by it, and the exile at CR 601.2h refused unless it adds up to exactly X (see Closed seams).",
 	},
 	{
 		Slug: "library-top-type-filters", Name: "Playing artifacts or historic cards from the top of your library", Kind: KindSeam, Status: StatusImplemented,
@@ -4331,6 +4415,18 @@ var items = []Item{
 		Keywords: []string{game.KeywordDoubleTeam},
 		Printed:  printedKeyword("double team"),
 		Examples: []string{"Soldiers of the Watch", "Ranger Squadron", "Syr Joshua and Syr Saxon"},
+	},
+	{
+		// S82 GAP8 seam S8-34 (#6479): an Alchemy keyword the CR does not
+		// define (game/prismatic.go); its definition is the checked-in
+		// s82/data/q16_digital_definitions.json (owner answer Q16).
+		Slug: "prismatic", Name: "Prismatic", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "Mana of any type can be spent to cast a prismatic spell. No card prints it: a card gains it perpetually, so it keeps it in every zone.",
+		Rules:    []string{"609.4b"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordPrismatic},
+		Printed:  printedWords("perpetually gains prismatic"),
+		Examples: []string{"Clone Crafter", "Grave Choice", "Agent of Raffine"},
 	},
 }
 

@@ -316,6 +316,13 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		// the cleanup step, so it ends with the grant.
 		merged.DamageStaysThroughCleanup = merged.DamageStaysThroughCleanup || g.DamageStaysThroughCleanup
 		merged.CreaturesKeepDamageThroughCleanup = merged.CreaturesKeepDamageThroughCleanup || g.CreaturesKeepDamageThroughCleanup
+		// S9-10 (#6479): a copy grant may carry "spells you cast have
+		// split second" (The Misty Stepper's "it has its other
+		// abilities"). Read live off the composite key by
+		// spellGrantedSplitSecondLocked, so the recipient is the source.
+		if len(g.SplitSecondGrants) > 0 {
+			merged.SplitSecondGrants = append(append([]SplitSecondGrant(nil), merged.SplitSecondGrants...), g.SplitSecondGrants...)
+		}
 		if len(g.TriggerDoublers) > 0 {
 			merged.TriggerDoublers = append(append([]TriggerDoubler(nil), merged.TriggerDoublers...), g.TriggerDoublers...)
 		}
@@ -436,7 +443,7 @@ func concatTriggered(base, extra []TriggeredAbility) []TriggeredAbility {
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]TriggeredAbility, 0, len(base)+len(extra))
+	out := make([]TriggeredAbility, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }
@@ -445,7 +452,7 @@ func concatStatic(base, extra []StaticAbility) []StaticAbility {
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]StaticAbility, 0, len(base)+len(extra))
+	out := make([]StaticAbility, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }
@@ -454,7 +461,7 @@ func concatMana(base, extra []ManaAbilityShape) []ManaAbilityShape {
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]ManaAbilityShape, 0, len(base)+len(extra))
+	out := make([]ManaAbilityShape, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }
@@ -463,7 +470,7 @@ func concatActivated(base, extra []ActivatedAbilityShape) []ActivatedAbilityShap
 	if len(extra) == 0 {
 		return base
 	}
-	out := make([]ActivatedAbilityShape, 0, len(base)+len(extra))
+	out := make([]ActivatedAbilityShape, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
 }

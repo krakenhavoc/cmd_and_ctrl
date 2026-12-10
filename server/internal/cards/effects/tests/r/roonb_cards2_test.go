@@ -230,3 +230,31 @@ func TestRoonbReflectorMageWithAnIllegalTargetBansNothing(t *testing.T) {
 		t.Fatalf("the ability fizzled; nothing should be banned: %v", err)
 	}
 }
+
+// #6529/#6530: the board's "Detained" chip reads DetainedByForEffect,
+// which names Lavinia for each permanent she detained, nothing for one
+// she did not, and nothing once the detain has ended.
+func TestRoonbLaviniaNamesHerselfOnTheDetainedPermanents(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	bear := roonbMV(g, opp.ID, "Bear", "Creature — Bear", "{1}")
+	five := roonbMV(g, opp.ID, "Five", "Creature — Bear", "{3}{2}")
+	mine := roonbMV(g, me.ID, "Mine", "Creature — Bear", "{1}")
+	roonbCastLavinia(t, g)
+	detainedBy := func(id uuid.UUID) (out []string) {
+		g.WithWriteLock(func() { out = g.DetainedByForEffect(id) })
+		return out
+	}
+	if got := detainedBy(bear); len(got) != 1 || got[0] != "Lavinia of the Tenth" {
+		t.Fatalf("detained bear: DetainedBy = %v, want [Lavinia of the Tenth]", got)
+	}
+	for _, id := range []uuid.UUID{five, mine} {
+		if got := detainedBy(id); len(got) != 0 {
+			t.Fatalf("undetained permanent: DetainedBy = %v", got)
+		}
+	}
+	effectstest.AdvanceToUpkeepOf(t, g, 0)
+	if got := detainedBy(bear); len(got) != 0 {
+		t.Fatalf("after Lavinia's controller's next turn began: DetainedBy = %v", got)
+	}
+}

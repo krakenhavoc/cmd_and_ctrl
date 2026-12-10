@@ -35,6 +35,18 @@ func NoncreatureSpellsCostMoreForOpponentsMod(n int) Mod {
 	return Mod{Kind: ModNoncreatureSpellsCostMoreForOpponents, Amount: n}
 }
 
+// ModNoncreatureSpellsCostMore is the increase for every caster, "you" included:
+// "until your next turn, noncreature spells cost {Amount} more to cast" (The Five
+// Stages of Grief's chapter I, S82 gap8 g003, #6479). A spell is noncreature by
+// its types as cast (CR 205.2a). Reads Amount (at least 1); the record's
+// Controller is only who made it.
+const ModNoncreatureSpellsCostMore ModKind = "noncreatureSpellsCostMore"
+
+// NoncreatureSpellsCostMoreMod is that mod for a generic increase of n.
+func NoncreatureSpellsCostMoreMod(n int) Mod {
+	return Mod{Kind: ModNoncreatureSpellsCostMore, Amount: n}
+}
+
 // SpellsCostMoreForOpponentsMod is the record's mod for a generic increase of n.
 func SpellsCostMoreForOpponentsMod(n int) Mod {
 	return Mod{Kind: ModSpellsCostMoreForOpponents, Amount: n}
@@ -48,6 +60,9 @@ func scopedCostTaxModProblem(m Mod) string {
 	if m.Kind == ModNoncreatureSpellsCostMoreForOpponents && m.Amount < 1 {
 		return "a noncreatureSpellsCostMoreForOpponents mod needs an Amount of at least 1"
 	}
+	if m.Kind == ModNoncreatureSpellsCostMore && m.Amount < 1 {
+		return "a noncreatureSpellsCostMore mod needs an Amount of at least 1"
+	}
 	return ""
 }
 
@@ -58,17 +73,21 @@ func (g *Game) appendScopedCostTaxLocked(out []boundCostModifier, q CostQuery) [
 	for i := range g.ScopedEffects {
 		e := g.ScopedEffects[i]
 		for _, m := range e.Mods {
-			if m.Kind != ModSpellsCostMoreForOpponents && m.Kind != ModNoncreatureSpellsCostMoreForOpponents {
+			if m.Kind != ModSpellsCostMoreForOpponents && m.Kind != ModNoncreatureSpellsCostMoreForOpponents && m.Kind != ModNoncreatureSpellsCostMore {
 				continue
 			}
 			you, n := e.Controller, m.Amount
-			noncreatureOnly := m.Kind == ModNoncreatureSpellsCostMoreForOpponents
+			noncreatureOnly := m.Kind == ModNoncreatureSpellsCostMoreForOpponents || m.Kind == ModNoncreatureSpellsCostMore
+			everyCaster := m.Kind == ModNoncreatureSpellsCostMore
 			cm := CostModifier{
 				Kind:  CostIncrease,
 				Label: e.Label,
 				AppliesTo: func(q CostQuery) bool {
 					if noncreatureOnly && q.Card.HasCardType("creature") {
 						return false
+					}
+					if everyCaster {
+						return q.Controller != uuid.Nil
 					}
 					return you != uuid.Nil && q.Controller != uuid.Nil && q.Controller != you
 				},

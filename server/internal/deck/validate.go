@@ -275,21 +275,27 @@ func validateCommander(list *List, casual bool) error {
 	total := len(list.Commanders) + len(list.Mainboard)
 	cr := conspiracyRules(list)
 	minCards := 100 - cr.minReduction
-	if rb := commanderRulebreaker(list.Commanders); rb.noMaxDeckSize {
-		// "No maximum deck size" (rulebreaker.go): a deck still holds at
-		// least 100 cards.
+	// S10-20: a commander's "your minimum deck size is N" (The Zonian
+	// Brawler) sets the minimum in place of the 100; the maximum stays.
+	ranged := cr.minReduction > 0
+	if n := commanderDeckRulesOf(list.Commanders).minDeckSize; n > 0 && n < 100 {
+		minCards, ranged = max(n-cr.minReduction, 0), true
+	}
+	if rb := commanderRulebreaker(list.Commanders); rb.noMaxDeckSize || commanderDeckRulesOf(list.Commanders).noMaxDeckSize {
+		// "No maximum deck size" (rulebreaker.go; The Covert Blue Mage,
+		// commander_deck_rules.go): a deck still holds at least 100 cards.
 		if total < minCards {
 			vs = append(vs, Violation{
 				Code:    CodeWrongCardCount,
 				Message: fmt.Sprintf("deck has %d cards; expected at least %d", total, minCards),
 			})
 		}
-	} else if cr.minReduction > 0 && (total < minCards || total > 100) {
+	} else if ranged && (total < minCards || total > 100) {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
 			Message: fmt.Sprintf("deck has %d cards; expected %d to 100", total, minCards),
 		})
-	} else if cr.minReduction == 0 && total != 100 {
+	} else if !ranged && total != 100 {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
 			Message: fmt.Sprintf("deck has %d cards; expected 100", total),
@@ -302,8 +308,11 @@ func validateCommander(list *List, casual bool) error {
 	// own text says otherwise (CR 113.6n, CR 903.5b's exception).
 	seen := make(map[string]int, len(list.Mainboard))
 	limits := make(map[string]copyLimit, len(list.Mainboard))
+	deckRules := commanderDeckRulesOf(list.Commanders)
 	for _, c := range list.Mainboard {
-		if isBasicLand(c) {
+		// S8-14: a commander's "<Type> cards in your deck have 'Your deck
+		// may contain any number of this card.'" (Mister Cheddar).
+		if isBasicLand(c) || deckRules.anyNumber(c) {
 			continue
 		}
 		seen[c.Name]++
@@ -422,6 +431,11 @@ func validateCommander(list *List, casual bool) error {
 	// the 100, so none of the checks above saw it.
 	vs = append(vs, companionViolations(list, game.FormatCommander.Spec(), casual)...)
 
+	// S82 seam S9-07: the cards' deck-building choices, and what the
+	// commanders' choices allow the deck to hold.
+	vs = append(vs, deckChoiceViolations(list)...)
+	vs = append(vs, choiceRestrictionViolations(list)...)
+
 	if len(vs) == 0 {
 		return nil
 	}
@@ -499,7 +513,7 @@ func isBasicLand(c cards.Card) bool {
 // cards-global checks. Sideboard is excluded — we ignore it for
 // gameplay purposes.
 func allCards(list *List) []cards.Card {
-	out := make([]cards.Card, 0, len(list.Commanders)+len(list.Mainboard))
+	out := make([]cards.Card, 0, len(list.Commanders))
 	out = append(out, list.Commanders...)
 	out = append(out, list.Mainboard...)
 	return out

@@ -133,6 +133,18 @@ func OutsidePickNamesDiffer(key string) bool {
 // surrounding space trimmed, as every name comparison in the catalog is,
 // and a card with no name (a fixture) matches nothing.
 func CardNamesDiffer(picked []Card) bool {
+	// S11-14: an object with a name set shares a name with others (CR
+	// 201.2a); a nameless card still conflicts with nothing.
+	for i := range picked {
+		if !nameSetsOf(picked[i]).any() {
+			continue
+		}
+		for j := range picked {
+			if i != j && NamesShared(picked[i], picked[j]) {
+				return false
+			}
+		}
+	}
 	seen := make(map[string]bool, len(picked))
 	for _, c := range picked {
 		key := strings.ToLower(strings.TrimSpace(c.Name))

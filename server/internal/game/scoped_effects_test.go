@@ -130,6 +130,14 @@ func TestEveryModKindAppliesInItsLayer(t *testing.T) {
 				t.Error("AbilitiesRemoved is not stamped")
 			}
 		}},
+		{"loseAllAbilitiesExceptMana", []Mod{AddKeywordsMod("trample"), LoseAllAbilitiesExceptManaMod()}, func(t *testing.T, _, c Characteristic, _ *Game) {
+			if len(c.Abilities) != 0 {
+				t.Errorf("abilities = %v, want none", c.Abilities)
+			}
+			if !c.AbilitiesRemoved || !c.ManaAbilitiesKept {
+				t.Errorf("AbilitiesRemoved %v, ManaAbilitiesKept %v; want both", c.AbilitiesRemoved, c.ManaAbilitiesKept)
+			}
+		}},
 		{"addRestrictions", []Mod{AddRestrictionsMod(CantBlock)}, func(t *testing.T, _, c Characteristic, _ *Game) {
 			if c.Restrictions&CantBlock == 0 {
 				t.Errorf("restrictions = %v, want CantBlock", c.Restrictions)
@@ -149,6 +157,12 @@ func TestEveryModKindAppliesInItsLayer(t *testing.T) {
 		{"switchPT", []Mod{ModifyPTMod(3, 0), SwitchPTMod()}, func(t *testing.T, b, c Characteristic, _ *Game) {
 			if c.Power != b.Toughness || c.Toughness != b.Power+3 || !c.PTSwitched {
 				t.Errorf("P/T = %d/%d switched %v, want %d/%d switched", c.Power, c.Toughness, c.PTSwitched, b.Toughness, b.Power+3)
+			}
+		}},
+		// S8-32: a 1/1 lock over a pump and a switch (pt_lock.go).
+		{"lockPT", []Mod{LockPTMod(1, 1), ModifyPTMod(3, 0), SwitchPTMod()}, func(t *testing.T, _, c Characteristic, _ *Game) {
+			if c.Power != 1 || c.Toughness != 1 || !c.PTLocked || c.PTSwitched {
+				t.Errorf("P/T = %d/%d locked %v switched %v, want 1/1 locked and not switched", c.Power, c.Toughness, c.PTLocked, c.PTSwitched)
 			}
 		}},
 		// #1571: one requirement per mod, attributed to the source.
@@ -285,8 +299,8 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 	covered := map[ModKind]bool{
 		ModSetController: true, ModAddTypes: true, ModRemoveTypes: true, ModAddSubtypes: true,
 		ModAllCreatureTypes: true, ModSetColors: true, ModAddColors: true, ModAddKeywords: true, ModRemoveKeywords: true,
-		ModLoseAllAbilities: true, ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
-		ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
+		ModLoseAllAbilities: true, ModLoseAllAbilitiesExceptMana: true, ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
+		ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModLockPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
 		ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
 		ModCantAttackUnlessDefenderControls: true,
 		ModCantAttackPlayer:                 true, // #3400: cases in cards/effects/promise_of_loyalty_test.go
@@ -318,6 +332,7 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModCantBeBlockedByTokens:       true, // Legion Loyalist, cases in scoped_block_rules_tokens_test.go
 		ModCantBeBlockedByObject:       true, // #4307, cases in scoped_block_rules_object_test.go
 		ModCantBeBlockedByMoreThan:     true, // cases in scoped_block_rules_max_test.go
+		ModSchemesCantBeSetInMotion:    true, // GAP7 f218 (All in Good Time), cases in cards/effects/tests/s82v/schemes_gap7_f218_test.go
 		// #1651: cantHaveKeywords has a case above; waiveHexproof is read
 		// by targeting, not a layer, and its cases are in
 		// cant_have_1651_test.go here and in cards/effects.
@@ -333,6 +348,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModSpellsCostMoreForOpponents: true,
 		// #5514: noncreature-only twin; cases in scoped_cost_tax_test.go.
 		ModNoncreatureSpellsCostMoreForOpponents: true,
+		// S82 gap8 g003: the every-caster twin; cases in cards/effects.
+		ModNoncreatureSpellsCostMore: true,
+		// S82 gap8 g003: one draw from the bottom; cases in draw_from_bottom_once_test.go.
+		ModDrawNextFromBottom: true,
 		// #6093: the timed reduction, read by the cast pricer too. Its
 		// cases are in scoped_cost_reduction_test.go here and in
 		// cards/effects.
@@ -346,6 +365,12 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 GAP7 f118: a card's own perpetual cost change, read by the cast pricer;
 		// its cases are in perpetual_cost_test.go.
 		ModPerpetualCostLess: true, ModPerpetualCostMore: true,
+		// S82 GAP8 S8-01: a card's own perpetual mana cost, read through
+		// Card.CurrentManaCost; its cases are in perpetual_mana_cost_test.go.
+		ModSetManaCost: true, ModIncorporate: true,
+		// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition, read by
+		// LoyaltyAdjustedCostForEffect; cases in perpetual_loyalty_cost_test.go.
+		ModPerpetualLoyaltyCostAdd: true,
 		// S82 #5473: The Dining Car's activation reduction; cases in
 		// cards/effects (planes_seam5_d_dining_car_test.go).
 		ModArtifactTokenAbilitiesCostLess: true,
@@ -395,6 +420,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #5612: Plagiarize's draws-go-to-its-controller replacement, read
 		// by no layer. Its cases are in scoped_draws_to_controller_test.go.
 		ModDrawsGoToController: true,
+		// S10-18: Syr Acha's turn-long draw doubling, read by no layer. Its
+		// cases are in scoped_draws_doubled_test.go and cards/effects.
+		ModDrawsDoubled: true,
 		// S82: Mangara's Tome's next-draw replacement from its linked
 		// pile, read by no layer. Its cases are in draw_modified_test.go
 		// and cards/effects.
@@ -507,6 +535,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// the land-play gate. Its cases are in the card's test
 		// (tests/s82m/s82_old_b573_cards_test.go).
 		ModCantPlayLandsNamed: true,
+		// S8-20: Noyd's Food-token ban, read by the token creation. Its
+		// cases are in wall_timer_end_test.go
+		// (TestATokenSubtypeBanStopsOnlyThatPlayersTokens).
+		ModPlayerCantCreateTokensOfSubtype: true,
 		// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 		// ability, read by both gates. Its cases are in
 		// ignore_effect_test.go.
@@ -613,6 +645,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Johan's "attacking doesn't cause creatures you control to
 		// tap"; cases in attacking_doesnt_tap_test.go.
 		ModAttackingDoesntTap: true,
+		// S11-06: Ood Sphere's "can't become tapped"; cases in
+		// cant_become_tapped_test.go.
+		ModCantBecomeTapped: true,
 		// S82 ATQ (Titania's Song): a departed source's static rows; cases
 		// in static_outlives_source_test.go.
 		ModContinueStatic: true,
@@ -620,6 +655,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// Probability Flux's stored rules; cases in phenomena_test.go.
 		ModPlanarDieWalkIsChaos:      true,
 		ModEachRollExtraDieIgnoreOne: true,
+		// S9-03: The Big Idea's summed d6, read by no layer; cases in
+		// dice_three_test.go and cards/effects.
+		ModRollTwoSummedNext: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {
@@ -887,7 +925,7 @@ func TestEveryDurationKindAndConditionIsKnown(t *testing.T) {
 	for _, c := range []DurationCondition{WhileSourceOnBattlefield, WhileYouControlSource,
 		WhileYouControlSourceOnceItLands, WhileSourceRemainsTapped, WhilePinnedHasCounter,
 		WhilePinnedRemainsTapped, WhilePinnedPowerAtMostSource, WhileSourceAttachedToPinned,
-		WhileSourceOnceItLands, WhilePlayerIsMonarch, WhilePinnedIsEnchanted} {
+		WhileSourceOnceItLands, WhilePlayerIsMonarch, WhilePinnedIsEnchanted, WhilePinnedIsHaunted, WhilePinnedRemainsFaceDown} {
 		if !c.Known() {
 			t.Errorf("duration condition %d is not Known — is it after durationConditionEnd?", c)
 		}

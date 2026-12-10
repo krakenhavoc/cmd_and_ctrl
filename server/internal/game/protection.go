@@ -36,8 +36,10 @@ package game
 // See docs/decisions/0072-protection.md.
 
 import (
+	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/google/uuid"
 )
@@ -310,7 +312,122 @@ const (
 	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
 	// keeps its value.
 	ProtectionQualityNamelessCreatures
+	// ProtectionQualityDieRolls is "protection from die rolls" (Proper
+	// Laboratory Attire, S82 seam S8-12): "Nothing that lets a player roll a
+	// die can block, target, deal damage to, or attach to" the holder. The
+	// source's rules text instructs a player to roll a die (CR 706.1;
+	// OracleFacts.RollsDie, read through its oracle ID, so a copy is judged
+	// by the text it copied). A source whose text is not known matches
+	// nothing. Appended last so every earlier kind keeps its value.
+	ProtectionQualityDieRolls
+	// ProtectionQualityHybridMana is "protection from hybrid mana" (Tinfoil
+	// Helm, S8-12): the source's mana cost has a hybrid mana symbol (CR
+	// 107.4e, ManaCostHasHybrid). Appended last so every earlier kind keeps
+	// its value.
+	ProtectionQualityHybridMana
+	// ProtectionQualityArtist is "protection from the artist <name>"
+	// (Fascist Art Director's "protection from the artist of your choice",
+	// S82 seam S8-35): the source card's printing credits that artist
+	// (ArtBy). A token, a copy and an ability of a source with no printing
+	// have art by no one. Value is the artist's name. Appended last so
+	// every earlier kind keeps its value.
+	ProtectionQualityArtist
+	// ProtectionQualityNonShinyCards is "protection from non-shiny cards"
+	// (Secret Lair, the plane; S82 seam S8-39, owner answer Q21 c): the
+	// source is a CARD that is not shiny. "Foil cards and Secret Lair cards
+	// are shiny": a copy whose deck entry was marked foil
+	// (PrintedFacts.Foil) or whose printing is a Secret Lair one. Only a
+	// card has a printing (a token, a copy of a card or spell and an
+	// ability of either have none, CR 707.10), so a source with no printing
+	// is not a card and is not stopped. Appended last so every earlier kind
+	// keeps its value.
+	ProtectionQualityNonShinyCards
+	// ProtectionQualityNameStickerLetter is "protection from names that
+	// start with the same letter as a name sticker on it" (Knight in _____
+	// Armor, S82 S9-20): the source's name as the layers give it starts
+	// with the first letter of a name sticker on the protected object (CR
+	// 123.6). The letters live on the protected card, not in the token, so
+	// the reader binds them into Value (bindProtectionQuality), and no
+	// sticker binds nothing, which matches no source. Appended last so every
+	// earlier kind keeps its value.
+	ProtectionQualityNameStickerLetter
+	// ProtectionQualityModifiedCreatures is "protection from modified
+	// creatures" (Louvaq, the Aberrant, S82 S9-20): a creature source
+	// whose power, toughness or abilities differ from its printed ones
+	// (modified.go, Characteristic.SourceModified). Appended last.
+	ProtectionQualityModifiedCreatures
+	// ProtectionQualityArtTag is a quality of the source's artwork: Value is
+	// a Scryfall Tagger slug (cards/art_tags.json) the art is known to show.
+	// "Protection from loose lips" (Knight of the Kitchen Sink, Unstable:
+	// "Nothing with an open mouth in its artwork can block, target, deal
+	// damage to, or attach to this creature.") is the slug "open-mouth". An
+	// artwork whose tags are unknown is not stopped. S82 GAP9, owner answer
+	// Q25 (b). Appended last.
+	ProtectionQualityArtTag
 )
+
+// protectionArtist heads the token of ProtectionQualityArtist, lowercase.
+const protectionArtist = "the artist "
+
+// ProtectionFromArtist is the token for "protection from the artist
+// <name>". Empty for an empty name.
+func ProtectionFromArtist(name string) string {
+	if strings.TrimSpace(name) == "" {
+		return ""
+	}
+	return protectionPrefix + protectionArtist + strings.TrimSpace(name)
+}
+
+// ProtectionFromNonShinyCards is the token for "protection from non-shiny
+// cards" (Secret Lair, the plane).
+const ProtectionFromNonShinyCards = protectionPrefix + "non-shiny cards"
+
+// ProtectionFromLooseLips is the token for "protection from loose lips"
+// (Knight of the Kitchen Sink): nothing with an open mouth in its artwork.
+const ProtectionFromLooseLips = protectionPrefix + "loose lips"
+
+// protectionArtQualities maps an art quality's printed words to the Tagger
+// slug it reads.
+var protectionArtQualities = map[string]string{
+	"loose lips": "open-mouth",
+}
+
+// ProtectionFromModifiedCreatures is the token for "protection from
+// modified creatures" (Louvaq, the Aberrant).
+const ProtectionFromModifiedCreatures = protectionPrefix + "modified creatures"
+
+// ProtectionFromNameStickerLetters is the token for "protection from names
+// that start with the same letter as a name sticker on it" (Knight in _____
+// Armor).
+const ProtectionFromNameStickerLetters = protectionPrefix + protectionNameStickerLetters
+
+// protectionNameStickerLetters is the quality of ProtectionFromNameStickerLetters,
+// lowercase.
+const protectionNameStickerLetters = "names that start with the same letter as a name sticker on it"
+
+// nameStickerInitials are the first letters, lowercased, of the name
+// stickers on c, without repeats, in the order they went on.
+func nameStickerInitials(c *Card) string {
+	var out []rune
+	for _, w := range nameStickerWords(c.Stickers) {
+		if r, ok := firstLetter(w); ok && !strings.ContainsRune(string(out), r) {
+			out = append(out, r)
+		}
+	}
+	return string(out)
+}
+
+// firstLetter is the first letter of s, lowercased, skipping anything that
+// is not a letter (CR 123.6d's reading of a sticker's letters, as
+// StickerBeginsWith).
+func firstLetter(s string) (rune, bool) {
+	for _, r := range s {
+		if unicode.IsLetter(r) {
+			return unicode.ToLower(r), true
+		}
+	}
+	return 0, false
+}
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
 // with no names" (Fear of Forgetting Names).
@@ -448,6 +565,20 @@ func (k ProtectionQualityKind) String() string {
 		return "two_word_names"
 	case ProtectionQualityNamelessCreatures:
 		return "nameless_creatures"
+	case ProtectionQualityArtist:
+		return "artist"
+	case ProtectionQualityNonShinyCards:
+		return "non_shiny_cards"
+	case ProtectionQualityDieRolls:
+		return "die_rolls"
+	case ProtectionQualityHybridMana:
+		return "hybrid_mana"
+	case ProtectionQualityNameStickerLetter:
+		return "name_sticker_letter"
+	case ProtectionQualityModifiedCreatures:
+		return "modified_creatures"
+	case ProtectionQualityArtTag:
+		return "art_tag"
 	}
 	return ""
 }
@@ -762,6 +893,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityLegendaryCreatures, Printed: printed}, true
 	case "creatures with no names":
 		return ProtectionQuality{Kind: ProtectionQualityNamelessCreatures, Printed: printed}, true
+	case "non-shiny cards":
+		return ProtectionQuality{Kind: ProtectionQualityNonShinyCards, Printed: printed}, true
 	case "snow":
 		return ProtectionQuality{Kind: ProtectionQualitySnow, Printed: printed}, true
 	case "black borders":
@@ -774,6 +907,19 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityCollectorEven, Printed: printed}, true
 	case "two-word names":
 		return ProtectionQuality{Kind: ProtectionQualityTwoWordNames, Printed: printed}, true
+	case "die rolls":
+		return ProtectionQuality{Kind: ProtectionQualityDieRolls, Printed: printed}, true
+	case "hybrid mana":
+		return ProtectionQuality{Kind: ProtectionQualityHybridMana, Printed: printed}, true
+	case protectionNameStickerLetters:
+		return ProtectionQuality{Kind: ProtectionQualityNameStickerLetter, Printed: printed}, true
+	case "modified creatures":
+		return ProtectionQuality{Kind: ProtectionQualityModifiedCreatures, Printed: printed}, true
+	}
+	if slug, ok := protectionArtQualities[lower]; ok {
+		return ProtectionQuality{Kind: ProtectionQualityArtTag, Value: slug, Printed: printed}, true
+	}
+	switch lower {
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -786,6 +932,13 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 	}
 	if ct, ok := protectionCardTypes[lower]; ok {
 		return ProtectionQuality{Kind: ProtectionQualityCardType, Value: ct, Printed: printed}, true
+	}
+	if strings.HasPrefix(lower, protectionArtist) {
+		// The name keeps its printed case; matching ignores it.
+		if name := strings.TrimSpace(printed[len(protectionArtist):]); name != "" {
+			return ProtectionQuality{Kind: ProtectionQualityArtist, Value: name, Printed: printed}, true
+		}
+		return ProtectionQuality{}, false
 	}
 	if strings.HasPrefix(lower, protectionCardNamed) {
 		// The name keeps its printed case; matching ignores it.
@@ -940,6 +1093,9 @@ func singulars(word string) []string {
 	case strings.HasSuffix(word, "s"):
 		// Demons, Dragons, Faeries ("Faerie" + "s"), Zombies.
 		out = append(out, word[:len(word)-1])
+	case strings.HasSuffix(word, "en"):
+		// Oxen (S9-04, Taught by Bruce Tarl's "protection from Oxen").
+		out = append(out, word[:len(word)-2])
 	}
 	return out
 }
@@ -1160,6 +1316,8 @@ func bindProtectionQuality(c *Card, q ProtectionQuality) ProtectionQuality {
 		if q.Holder == uuid.Nil {
 			q.Holder = c.Controller
 		}
+	case ProtectionQualityNameStickerLetter:
+		q.Value = nameStickerInitials(c)
 	}
 	return q
 }
@@ -1269,6 +1427,9 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return typeListHas(src.Types, "creature") && typeListHas(src.Supertypes, "legendary")
 	case ProtectionQualityNamelessCreatures:
 		return typeListHas(src.Types, "creature") && strings.TrimSpace(src.Name) == ""
+	case ProtectionQualityNonShinyCards:
+		p := src.SourcePrinted
+		return p != nil && !p.Foil && !strings.HasPrefix(p.SetName, SecretLairSetPrefix)
 	case ProtectionQualitySnow:
 		return typeListHas(src.Supertypes, "snow")
 	case ProtectionQualityOpponentsCreatures:
@@ -1290,6 +1451,23 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityArtist:
+		return src.SourcePrinted != nil && ArtistCredited(src.SourcePrinted.Artist, q.Value)
+	case ProtectionQualityDieRolls:
+		return src.SourceRollsDie
+	case ProtectionQualityHybridMana:
+		return src.SourceHybridCost
+	case ProtectionQualityModifiedCreatures:
+		return typeListHas(src.Types, "creature") && src.SourceModified
+	case ProtectionQualityNameStickerLetter:
+		// The name's first character: a name that starts with no letter
+		// ("_____ Goblin") starts with none of the stickers' letters.
+		for _, r := range strings.TrimSpace(src.Name) {
+			return unicode.IsLetter(r) && strings.ContainsRune(q.Value, unicode.ToLower(r))
+		}
+		return false
+	case ProtectionQualityArtTag:
+		return src.SourceArtTagged && slices.ContainsFunc(src.SourceArtTags, func(t string) bool { return strings.EqualFold(t, q.Value) })
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
@@ -1300,7 +1478,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 	case ProtectionQualityCardType:
 		return typeListHas(src.Types, q.Value)
 	case ProtectionQualityCardName:
-		return strings.EqualFold(strings.TrimSpace(src.Name), strings.TrimSpace(q.Value))
+		// S11-14: a name set counts (CR 201.2a).
+		return CharacteristicHasName(*src, q.Value)
 	case ProtectionQualityCreatureSubtype:
 		return typeListHas(src.Types, "creature") &&
 			(typeListHas(src.Subtypes, q.Value) || (src.AllCreatureTypes && IsCreatureType(q.Value)))
@@ -1453,10 +1632,35 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	ch.SourceIsPermanent = c.effective != nil
 	// #6098: a permanent whose spell was cast this turn.
 	ch.SourceCastThisTurn = c.effective != nil && c.Provenance.CastThisTurn
+	// S82 S9-20: a permanent the last layer pass found modified.
+	ch.SourceModified = c.effective != nil && c.IsModified()
 	// The counters on the source (#6149). Only a permanent's are read
 	// (ProtectionQualityPermanentsWithCounter asks SourceIsPermanent too).
 	ch.SourceCounters = copyCounterMap(c.Counters)
 	// The printing's facts (S7-10): the border, watermark and collector
 	// number qualities of S82 gap7 f168.
-	ch.SourcePrinted = c.Printed
+	// S11-04: as the permanent shows them now, an until-end-of-turn
+	// artist or symbol change included.
+	ch.SourcePrinted = c.Facts()
+	// S8-12: the die-roll and hybrid-mana qualities. A face-down object
+	// has neither text nor mana cost (CR 708.2a).
+	f, _ := CardOracleFacts(*c)
+	ch.SourceRollsDie = f.RollsDie
+	ch.SourceHybridCost = !c.FaceDown && ManaCostHasHybrid(manaCostForValue(*c))
+	// What its artwork shows, for the face that is up (S82 GAP9, Q25 b).
+	ch.SourceArtTags, ch.SourceArtTagged = c.printedArt()
+}
+
+// stampLastKnownOracleFacts writes the S8-12 source facts of a departed
+// permanent from its last copiable values (CR 707.2): what its text and its
+// mana cost were as it left.
+func stampLastKnownOracleFacts(ch *Characteristic, copiable *PrintedValues) {
+	if copiable == nil {
+		return
+	}
+	if copiable.OracleID != "" && OracleTextFacts != nil {
+		f, _ := OracleTextFacts.OracleFacts(copiable.OracleID, -1)
+		ch.SourceRollsDie = f.RollsDie
+	}
+	ch.SourceHybridCost = ManaCostHasHybrid(copiable.ManaCost)
 }

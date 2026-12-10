@@ -76,7 +76,7 @@ func (g *Game) BeginTurnControlForEffect(tc TurnControl) bool {
 		rec.ExtraTurn = &AnchoredExtraTurn{Ref: g.NextExtraRef}
 	}
 	// A fresh slice: an undo entry may share the old backing array.
-	next := make([]PlayerControl, len(g.PlayerControls), len(g.PlayerControls)+1)
+	next := make([]PlayerControl, len(g.PlayerControls))
 	copy(next, g.PlayerControls)
 	g.PlayerControls = append(next, rec)
 	g.EmitEvent(Event{

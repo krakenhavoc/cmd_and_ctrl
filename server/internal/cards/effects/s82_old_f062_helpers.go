@@ -16,7 +16,7 @@ func EquippedPermanentIsACreatureStatic() game.StaticAbility {
 		Layer:     game.Layer4Type,
 		AppliesTo: AttachedToSource,
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-			kept := make([]string, 0, len(c.Types)+1)
+			kept := make([]string, 0, len(c.Types))
 			creature := false
 			for _, t := range c.Types {
 				switch t {

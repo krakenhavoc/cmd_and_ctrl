@@ -49,6 +49,7 @@ func Unearth(cost string) ActivatedAbility {
 		Cost:         ManaCost(cost),
 		Zones:        []game.ZoneKind{game.ZoneGraveyard},
 		SorcerySpeed: true,
+		Unearth:      true,
 		Effect:       unearthReturn,
 	}
 }
@@ -86,6 +87,9 @@ func unearthReturn(g *game.Game, item *game.StackItem) error {
 	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 		return nil
 	}
+	// S9-14: the permanent this return makes "was unearthed" (Malfegor
+	// Avatar), marked before the entry so its enters triggers see it.
+	g.MarkUnearthedForEffect(id)
 	if err := (ReturnFromGraveyard{
 		Target: id,
 		Dest:   game.ZoneBattlefield,

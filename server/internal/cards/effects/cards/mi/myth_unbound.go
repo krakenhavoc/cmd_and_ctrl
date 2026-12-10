@@ -33,7 +33,7 @@ func init() {
 		return p.CommanderCasts[q.Card.InstanceID]
 	}, "Your commander costs {1} less to cast for each time it's been cast from the command zone this game.",
 		func(q game.CostQuery) bool {
-			return q.Card.IsCommander && q.Card.Owner == q.Source.Controller && q.Controller == q.Source.Controller
+			return q.Card.IsCommander && q.Card.CommanderPlayer() == q.Source.Controller && q.Controller == q.Source.Controller
 		})
 	effects.Register(effects.Spec{
 		OracleID:      "83e047ac-aaa9-4bd8-9ea0-49761d39139c",
@@ -46,7 +46,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.IsCommander && c.Owner == source.Controller
+				return ok && c.IsCommander && c.CommanderPlayer() == source.Controller
 			}, "Myth Unbound — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

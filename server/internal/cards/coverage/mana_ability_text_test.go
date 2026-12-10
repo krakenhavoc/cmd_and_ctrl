@@ -23,6 +23,10 @@ var knownManaAbilityDisagreements = map[string]string{
 	// line, which the fixture does not carry, and its reminder text is
 	// not the bare "({T}: Add {G}.)" intrinsicTypeLine recognises.
 	"Dryad Arbor": "a basic land type's intrinsic ability; the fixture has no type line",
+	// Built Bear's "2 points → {T}: Add one mana of any color." is a Legacy
+	// option: the seated card has it, as a granted bundle, only when its deck
+	// circled it (deck/deck_choices_seat.go, S82 GAP10 seam S10-01).
+	"Built Bear": "a deck-building option, granted as a bundle when circled; the card itself declares none",
 	// Ice Cauldron's "{T}, Remove a charge counter from this artifact: Add
 	// this artifact's last noted type and amount of mana." adds mana and has
 	// no target, so it is a mana ability (CR 605.1a); the classifier does not

@@ -83,3 +83,33 @@ export function mulliganExileHandMove(
 ): LegalMoveView | null {
   return moves?.find((m) => m.type === MULLIGAN_EXILE_HAND && m.kind === "mulligan") ?? null;
 }
+
+// No-Regrets Egret (S9-13): "any time you could mulligan … you may reveal
+// [it]. If you do, look at the top two cards of your library". Offered,
+// like Serum Powder's, as a mulligan-window move in the deciding seat's
+// own legal_moves, only while the look would show something new.
+export const MULLIGAN_REVEAL_LOOK = "mulligan_reveal_look";
+
+/** The viewer's No-Regrets Egret move, or null when none is legal now. */
+export function mulliganRevealLookMove(
+  moves: readonly LegalMoveView[] | undefined,
+): LegalMoveView | null {
+  return moves?.find((m) => m.type === MULLIGAN_REVEAL_LOOK && m.kind === "mulligan") ?? null;
+}
+
+/**
+ * The names of the cards on top of the viewer's own library that the
+ * viewer knows, top first, stopping at the first card it does not know.
+ * A library zone lists its top card last; a card the viewer has not seen
+ * arrives without a name.
+ */
+export function knownLibraryTopNames(cards: readonly { name?: string }[] | undefined): string[] {
+  const out: string[] = [];
+  if (!cards) return out;
+  for (let i = cards.length - 1; i >= 0; i--) {
+    const name = cards[i]?.name;
+    if (!name) break;
+    out.push(name);
+  }
+  return out;
+}

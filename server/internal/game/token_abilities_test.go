@@ -417,6 +417,11 @@ var oracleIDEmptinessIsTheRightQuestion = map[string]string{
 	"mutations.go:fromScryfallPrinting": "same question, and this is the function that names it",
 	"snapshot.go:spellSpecRederivable":  "a stack item's oracle ID, gated on StackItemSpell — a token is not a spell",
 	"snapshot.go:restoreStackItem":      "the mode-spec twin of spellSpecRederivable, same gate and same reason",
+	"oracle_facts.go:CardOracleFacts": "S8-12 reads the object's ORACLE TEXT from the card database by oracle ID; a token that is no copy has " +
+		"no oracle text there, and its keywords are read off its layered characteristics instead",
+	"oracle_facts.go:RulesTextCapitalLetters": "S10-11 asks whether a token is a COPY (a copy has the copied card's oracle text); a token that is no " +
+		"copy is then read through its printed token card or its template's text, so no token is skipped",
+	"protection.go:stampLastKnownOracleFacts": "the departed source's oracle text, by the oracle ID in its last copiable values, for the same reason",
 }
 
 func TestNoBattlefieldWalkGatesOnAnEmptyOracleID(t *testing.T) {

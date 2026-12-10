@@ -145,6 +145,9 @@ row from mechanics in coverage/caveats.go.`, m.Name, m.Evidence)
 // importantly, means one of the two attributions is wrong.
 func TestMechanicPhrasesAreDistinct(t *testing.T) {
 	for _, s := range effects.All() {
+		if s.CaveatIsReading {
+			continue // a reading names mechanics without denying them
+		}
 		for _, cv := range s.Caveats {
 			var hit []string
 			for _, m := range Mechanics() {

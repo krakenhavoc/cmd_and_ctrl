@@ -58,7 +58,7 @@ func thisOrYourCommanderAttacked(ev game.Event, source *game.Card, _ game.Charac
 		return true
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander && c.Owner == source.Controller
+	return ok && c.IsCommander && c.CommanderPlayer() == source.Controller
 }
 
 func ainokGoblins(g *game.Game, item *game.StackItem) error {

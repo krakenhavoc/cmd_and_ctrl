@@ -119,6 +119,17 @@ func (p *Player) CompanionCard() (Card, bool) {
 	return p.Companion.Cards[0], true
 }
 
+// CompanionCards are every companion waiting outside the game for this
+// player, in the container's order: the revealed one, and any an effect
+// added later (The Keeper of Kaldra, companions_added.go). Nil when there
+// is none. Caller must hold the game's lock (read or write).
+func (p *Player) CompanionCards() []Card {
+	if p == nil || p.Companion == nil || len(p.Companion.Cards) == 0 {
+		return nil
+	}
+	return append([]Card(nil), p.Companion.Cards...)
+}
+
 // revealCompanionsLocked announces every seat's companion as the game
 // begins (CR 103.2b): one EventCompanionRevealed per seat that has one,
 // in turn order from the starting player, as the Scryfall ruling orders

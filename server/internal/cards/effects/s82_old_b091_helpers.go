@@ -47,11 +47,11 @@ func S82OldB091DamageEachOpponent(ctx *Context, source uuid.UUID, n int) error {
 }
 
 // S82OldB091FifteenAboveStartingLife is "you have at least 15 life more than
-// your starting life total" (Angel of Destiny), the table's starting total
+// your starting life total" (Angel of Destiny), the player's own starting total (StartingLifeFor)
 // being its configured one.
 func S82OldB091FifteenAboveStartingLife(g *game.Game, you uuid.UUID) bool {
 	p := g.PlayerByIDForEffect(you)
-	return p != nil && p.Life >= StartingLifeOf(g)+15
+	return p != nil && p.Life >= StartingLifeOfPlayer(g, p)+15
 }
 
 // S82OldB091DestroyTheDamagedPermanent is "destroy that permanent" for the

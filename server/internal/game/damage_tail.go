@@ -502,7 +502,15 @@ func (g *Game) damageSourceLKILocked(sourceID uuid.UUID) *Characteristic {
 	}
 	c, ok := g.LookupCardForEffect(sourceID)
 	if !ok {
-		return nil
+		// A planar card is outside the card index (planar_counters.go): a
+		// face-up plane dealing damage (CR 901.7), or one just planeswalked
+		// away from whose "when you planeswalk away" ability deals it, is
+		// read off the planar zones (S8-32, Mount Keralia).
+		pc := g.planarCardLocked(sourceID)
+		if pc == nil {
+			return nil
+		}
+		c = *pc
 	}
 	// CR 202.3e: a spell on the stack counts its announced X.
 	ch := SourceCharacteristicsX(&c, g.announcedXOnStackLocked(c.InstanceID))
@@ -564,6 +572,8 @@ func damageTailFromFrame(kind damageTailKind, frame *DamageAssignmentFrame) *dam
 		Infect:     frame.SourceInfect,
 		Wither:     frame.SourceWither,
 		ToxicTotal: frame.SourceToxic,
+		// S82 GAP6.
+		Proliferatelink: frame.SourceProliferatelink,
 	}
 	t.controller = frame.SourceController
 	return t
@@ -870,6 +880,12 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 	// though its source had infect (Phyrexian Unlife), read as it lands
 	// (damage_as_though.go).
 	poison, lifeLoss := g.damageResultAsThoughLocked(ev, t).DamageToPlayer(ev.DamageAmount, t.combat)
+	// S10-20: psychic damage costs no life and gives no poison; it is
+	// tallied instead (psychic_damage.go).
+	if t.marks.Psychic {
+		poison, lifeLoss = 0, 0
+		p.PsychicDamage += ev.DamageAmount
+	}
 	// ADR 0169: the life the damage costs is a life LOSS (CR 120.3a),
 	// so a "would lose life" replacement (Bloodletter of Aclazotz)
 	// sees it through the CR 614 life window. The damage itself is
@@ -895,11 +911,13 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 		// CR 903.10a: combat damage from a commander accrues toward
 		// the 21-damage loss SBA.
 		if t.commanderSource != uuid.Nil {
-			p.RecordCommanderDamage(t.commanderSource, ev.DamageAmount)
+			p.RecordCommanderDamage(t.commanderSource, g.commanderDamageTallyLocked(p.ID, ev.DamageAmount))
 		}
-		g.emitDealDamageLocked(ev, t, notLost, 0)
+		g.damageCountsAsCommanderDamageLocked(ev, t, p)
+		g.emitDealDamageLocked(ev, t, notLost, 0, false)
 	} else {
-		g.emitDealDamageLocked(ev, t, notLost, 0)
+		g.damageCountsAsCommanderDamageLocked(ev, t, p)
+		g.emitDealDamageLocked(ev, t, notLost, 0, false)
 		if loseLife {
 			p.ChangeLife(-lifeLoss)
 			g.noteLifeLostLocked(p.ID, lifeLoss)
@@ -911,6 +929,7 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 	// step, so a halving replacement rounds the sum once.
 	g.placeDamageResultCountersLocked(ev, t, CounterPoison, poison)
 	g.creditLifelinkLocked(t, ev.DamageSource, ev.DamageAmount)
+	g.proliferateLinkLocked(t, ev.DamageSource, ev.DamageAmount)
 	// #5678: a loss the window rewrote into a gain, and a "Then ... you
 	// lose the game" it carries, land once the damage has (Enduring
 	// Angel, life_instead.go).
@@ -992,11 +1011,11 @@ func (g *Game) applyResolvedDamageToPermanentLocked(ev *ReplacementEvent, t *dam
 	// ADR 0108 §10: a battlefield static can make the damage dealt as
 	// though its source had wither (Everlasting Torment), read as it
 	// lands (damage_as_though.go).
-	ok, minusOne, excess := g.applyDamageToPermanentLocked(ev.DamageTarget, ev.DamageSource, ev.DamageAmount, t, g.damageResultAsThoughLocked(ev, t), ev.DamageInstance)
+	ok, minusOne, excess, lethal := g.applyDamageToPermanentLocked(ev.DamageTarget, ev.DamageSource, ev.DamageAmount, t, g.damageResultAsThoughLocked(ev, t), ev.DamageInstance)
 	if !ok {
 		return 0, ErrCardNotFound
 	}
-	g.emitDealDamageLocked(ev, t, 0, excess)
+	g.emitDealDamageLocked(ev, t, 0, excess, lethal)
 	// ADR 0056 Decision 3, CR 120.3d: damage to a creature from a
 	// source with infect or wither is -1/-1 counters rather than marked
 	// damage. They are a RESULT, not a write, so they go through the
@@ -1006,6 +1025,7 @@ func (g *Game) applyResolvedDamageToPermanentLocked(ev *ReplacementEvent, t *dam
 	// ruling says was dealt however many counters land.
 	g.placeDamageResultCountersLocked(ev, t, CounterMinusOne, minusOne)
 	g.creditLifelinkLocked(t, ev.DamageSource, ev.DamageAmount)
+	g.proliferateLinkLocked(t, ev.DamageSource, ev.DamageAmount)
 	return ev.DamageAmount, nil
 }
 
@@ -1094,7 +1114,7 @@ func (g *Game) placeDamageResultCountersLocked(ev *ReplacementEvent, t *damageTa
 // planeswalker, 0 for any other.
 //
 // Caller must hold g.mu.
-func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLifeLoss, excess int) {
+func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLifeLoss, excess int, lethal bool) {
 	// #2662: the noncombat amount, recorded here rather than by the
 	// tally listener because the event's source snapshot is in hand
 	// here and gone from the emitted Event.
@@ -1114,6 +1134,8 @@ func (g *Game) emitDealDamageLocked(ev *ReplacementEvent, t *damageTail, notLife
 		Amount:            ev.DamageAmount,
 		DamageNotLifeLoss: notLifeLoss,
 		ExcessDamage:      excess,
+		Lethal:            lethal,
+		DamageCause:       g.damageCauseLocked(ev, t),
 		DamageInstance:    ev.DamageInstance,
 		Combat:            t.combat,
 		CombatStep:        t.combatStep,

@@ -47,12 +47,15 @@ func (g *Game) cloneLocked() *Game {
 		PlanarDeck:        cloneZone(g.PlanarDeck),
 		PlanarFaceUp:      cloneZone(g.PlanarFaceUp),
 		Monarch:           g.Monarch,
+		HeadChef:          g.HeadChef,
 		Initiative:        g.Initiative,
 		DayNight:          g.DayNight,
 		Settings:          g.Settings,
 		StartingSeat:      g.StartingSeat,
 		SplitSecondActive: g.SplitSecondActive,
 		TurnOrderReversed: g.TurnOrderReversed,
+		// S8-16: Team-Up!'s rule.
+		NeighboursOutWinSource: g.NeighboursOutWinSource,
 		// ADR 0057: the result of an ended game (its own pointer, so an
 		// undo snapshot never shares it) and the deferred departure of
 		// an active player who lost mid-resolution.
@@ -187,6 +190,7 @@ func (g *Game) cloneLocked() *Game {
 	out.TurnTally = cloneTurnTally(g.TurnTally)
 	out.Activations = cloneActivationTally(g.Activations)
 	out.OnlyOnceTriggered = copyStringIntMap(g.OnlyOnceTriggered)
+	out.AbilityCountsEver = copyStringIntMap(g.AbilityCountsEver)
 	if g.DrawnThisStep != nil {
 		out.DrawnThisStep = make(map[uuid.UUID]int, len(g.DrawnThisStep))
 		for player, n := range g.DrawnThisStep {
@@ -313,6 +317,10 @@ func (g *Game) cloneLocked() *Game {
 			if len(c.SearchHandCards) > 0 {
 				cloned.SearchHandCards = append([]uuid.UUID(nil), c.SearchHandCards...)
 			}
+			// S10-17: and what a card shuffled in mid-search may be.
+			if len(c.SearchAdmitsShuffled) > 0 {
+				cloned.SearchAdmitsShuffled = append([]uuid.UUID(nil), c.SearchAdmitsShuffled...)
+			}
 			// S16.5 copy chooser: same reason again — the candidate
 			// list a Clone is choosing from is a slice.
 			if len(c.CopyOptions) > 0 {
@@ -351,6 +359,7 @@ func (g *Game) cloneLocked() *Game {
 			cloned.nameThen = copyKeyedTail(c.nameThen)
 			cloned.sourceShield = cloneSourceShield(c.sourceShield)
 			cloned.PickWords = copyStrings(c.PickWords)
+			cloned.NameVocabulary = copyStrings(c.NameVocabulary)
 			cloned.PickNums = copyInts(c.PickNums)
 			cloned.OptionObjects = cloneObjectRefs(c.OptionObjects)
 			// ADR 0146: a ballot's vote is mutated as it is cast.
@@ -487,6 +496,8 @@ func (g *Game) cloneLocked() *Game {
 	// window between the two steps that dropped it would let every
 	// first-striker deal its damage a second time in the regular step.
 	out.firstStrikeStepParticipants = copyBoolMap(g.firstStrikeStepParticipants)
+	// S8-17: and the last-strike record.
+	out.lastStrikeStepParticipants = copyBoolMap(g.lastStrikeStepParticipants)
 	// #6098: and the record of what had to attack.
 	out.hadToAttack = copyBoolMap(g.hadToAttack)
 	// #3665: the step's damage held behind its prompts rewinds with
@@ -553,6 +564,7 @@ func (g *Game) cloneLocked() *Game {
 	// #1255: an undo across a counterspell rewinds the record with the
 	// spell, so a replay that counters it again records it again.
 	out.lastKnownStack = cloneLastKnownStack(g.lastKnownStack)
+	out.lastKnownAbilities = cloneLastKnownAbilities(g.lastKnownAbilities)
 	// #1379: an undo across a removal spell rewinds the record with
 	// the permanent it describes.
 	out.lastKnownPermanents = cloneLastKnownPermanents(g.lastKnownPermanents)
@@ -636,6 +648,7 @@ func (g *Game) cloneLocked() *Game {
 	// the flag that says to clear them goes with them.
 	out.zoneLayersStamped = g.zoneLayersStamped
 	out.libraryTopWatch = append([]libraryTopMark(nil), g.libraryTopWatch...)
+	out.calendarHourWatch = g.calendarHourWatch
 	return out
 }
 
@@ -675,6 +688,7 @@ func deepenCard(out *Card) {
 	if len(out.LostKeywords) > 0 {
 		out.LostKeywords = append([]string(nil), out.LostKeywords...)
 	}
+	out.CopyLostAbilities = copyLostAbilities(out.CopyLostAbilities)
 	if len(out.PerpetualKeywords) > 0 {
 		out.PerpetualKeywords = append([]string(nil), out.PerpetualKeywords...)
 	}
@@ -700,8 +714,14 @@ func deepenCard(out *Card) {
 	if len(out.AttractionLights) > 0 {
 		out.AttractionLights = append([]int(nil), out.AttractionLights...)
 	}
+	// S82 seam S9-07: the deck-building choices.
+	if len(out.DeckChoices) > 0 {
+		out.DeckChoices = append([]string(nil), out.DeckChoices...)
+	}
 	// S82 seam S7-10: the printing's facts, plain values.
 	out.Printed = out.Printed.Clone()
+	// S82 seam S11-04: the until-end-of-turn printing change.
+	out.PrintingOverride = out.PrintingOverride.Clone()
 	// ADR 0208: the stickers on the object, plain values.
 	if len(out.Stickers) > 0 {
 		out.Stickers = append([]PlacedSticker(nil), out.Stickers...)
@@ -749,6 +769,10 @@ func deepenCard(out *Card) {
 	// S7-07: the card's printed values from before it specialized, for
 	// the same reason.
 	out.SpecializedFrom = copyPrintedValues(out.SpecializedFrom)
+	// S8-25: the cast-as record holds the card's own values, for the
+	// same reason; the source's chosen list is a slice.
+	out.CastAs = out.CastAs.clone()
+	out.CastAsChosen = append([]string(nil), out.CastAsChosen...)
 	// #1270: the listed face-down body is a pointer too. Never
 	// mutated through, but copied for PrintedSelf's reason — an undo
 	// snapshot must not share anything with the live card.
@@ -803,6 +827,14 @@ func deepenCard(out *Card) {
 			deepenCard(&out.MergedFrom[i])
 		}
 	}
+	// S10-12 (ADR 0235): the cards underneath, the same shape.
+	if from := out.Underneath; len(from) > 0 {
+		out.Underneath = make([]Card, len(from))
+		copy(out.Underneath, from)
+		for i := range out.Underneath {
+			deepenCard(&out.Underneath[i])
+		}
+	}
 	// S13.5 knowledge set: a value copy would alias the live map, so
 	// reveals after the snapshot would leak into it and undo couldn't
 	// roll knowledge back.
@@ -821,6 +853,8 @@ func clonePlayer(p *Player) *Player {
 		ID:                          p.ID,
 		Name:                        p.Name,
 		Seat:                        p.Seat,
+		StartingLife:                p.StartingLife,
+		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -836,8 +870,12 @@ func clonePlayer(p *Player) *Player {
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		CombatModes:                 copyModesChosen(p.CombatModes),
+		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
+		LastTurnLandsEntered:        p.LastTurnLandsEntered,
+		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   p.LossCause,
@@ -861,8 +899,10 @@ func clonePlayer(p *Player) *Player {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
@@ -872,6 +912,7 @@ func clonePlayer(p *Player) *Player {
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,
+		NonDeckSpellsCast:           p.NonDeckSpellsCast,
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
 	}
@@ -889,6 +930,7 @@ func clonePlayer(p *Player) *Player {
 	out.Junkyard = cloneZone(p.Junkyard)
 	out.ContraptionDeck = cloneZone(p.ContraptionDeck)
 	out.SchemeDeck = cloneZone(p.SchemeDeck)
+	out.SchemesInMotionInstead = append([]int(nil), p.SchemesInMotionInstead...)
 	out.Scrapheap = cloneZone(p.Scrapheap)
 	// ADR 0018's eighth amendment: game state, cloned with the seat.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)
@@ -918,7 +960,11 @@ func clonePlayer(p *Player) *Player {
 	out.MaxHandSizeAt = p.MaxHandSizeAt
 	out.Speed = p.Speed
 	out.Coolness = p.Coolness
+	out.Affiliations = p.Affiliations.Clone()
+	out.MaxLife = p.MaxLife
 	out.BuddyList = append([]string(nil), p.BuddyList...)
+	out.Favorites = append([]string(nil), p.Favorites...)
+	out.PsychicDamage = p.PsychicDamage
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))
@@ -969,6 +1015,9 @@ func cloneCastPermissions(in []CastPermission) []CastPermission {
 		if len(in[i].Faces) > 0 {
 			out[i].Faces = append([]int(nil), in[i].Faces...)
 		}
+		if len(in[i].FixedTargets) > 0 {
+			out[i].FixedTargets = append([]uuid.UUID(nil), in[i].FixedTargets...)
+		}
 		if in[i].Condition != nil {
 			cond := *in[i].Condition
 			out[i].Condition = &cond
@@ -1006,44 +1055,45 @@ func cloneStackItem(s *StackItem) *StackItem {
 		return nil
 	}
 	out := &StackItem{
-		ID:               s.ID,
-		Kind:             s.Kind,
-		Controller:       s.Controller,
-		BaseController:   s.BaseController,
-		Owner:            s.Owner,
-		SourceCardID:     s.SourceCardID,
-		SourceEpoch:      s.SourceEpoch,
-		SourceObject:     s.SourceObject,
-		SourceTurnOvers:  s.SourceTurnOvers,
-		SourceUntapped:   s.SourceUntapped,
-		GrantedBy:        s.GrantedBy,
-		Label:            s.Label,
-		DoubledBy:        s.DoubledBy,
-		DoubledByName:    s.DoubledByName,
-		TargetChoosers:   copyTargetChoosers(s.TargetChoosers),
-		ModeChooser:      s.ModeChooser,
-		XValue:           s.XValue,
-		HoldPriority:     s.HoldPriority,
-		SplitSecond:      s.SplitSecond,
-		AltCost:          s.AltCost,
-		Foretold:         s.Foretold,
-		OwnFlashCast:     s.OwnFlashCast,
-		CastValues:       copyStringIntMap(s.CastValues),
-		EntersTapped:     s.EntersTapped,
-		EntryRolls:       copyInts(s.EntryRolls),
-		FaceDown:         s.FaceDown,
-		AltCostExiles:    s.AltCostExiles,
-		CastFromZone:     s.CastFromZone,
-		CastOrdinal:      s.CastOrdinal,
-		IsCopy:           s.IsCopy,
-		Uncopyable:       s.Uncopyable,
-		Cycling:          s.Cycling,
-		ExileWithCounter: s.ExileWithCounter,
-		ExileAndPlot:     s.ExileAndPlot,
-		ExileAndReturn:   s.ExileAndReturn,
-		ExileAndSuspend:  s.ExileAndSuspend,
-		ExileLinkedTo:    clonePermissionCardRefPtr(s.ExileLinkedTo),
-		Seq:              s.Seq,
+		ID:                   s.ID,
+		Kind:                 s.Kind,
+		Controller:           s.Controller,
+		BaseController:       s.BaseController,
+		Owner:                s.Owner,
+		SourceCardID:         s.SourceCardID,
+		SourceEpoch:          s.SourceEpoch,
+		SourceObject:         s.SourceObject,
+		SourceTurnOvers:      s.SourceTurnOvers,
+		SourceUntapped:       s.SourceUntapped,
+		GrantedBy:            s.GrantedBy,
+		Label:                s.Label,
+		DoubledBy:            s.DoubledBy,
+		DoubledByName:        s.DoubledByName,
+		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
+		ModeChooser:          s.ModeChooser,
+		XValue:               s.XValue,
+		HoldPriority:         s.HoldPriority,
+		SplitSecond:          s.SplitSecond,
+		AltCost:              s.AltCost,
+		Foretold:             s.Foretold,
+		ForetoldOnTurnsBegun: s.ForetoldOnTurnsBegun,
+		OwnFlashCast:         s.OwnFlashCast,
+		CastValues:           copyStringIntMap(s.CastValues),
+		EntersTapped:         s.EntersTapped,
+		EntryRolls:           copyInts(s.EntryRolls),
+		FaceDown:             s.FaceDown,
+		AltCostExiles:        s.AltCostExiles,
+		CastFromZone:         s.CastFromZone,
+		CastOrdinal:          s.CastOrdinal,
+		IsCopy:               s.IsCopy,
+		Uncopyable:           s.Uncopyable,
+		Cycling:              s.Cycling,
+		ExileWithCounter:     s.ExileWithCounter,
+		ExileAndPlot:         s.ExileAndPlot,
+		ExileAndReturn:       s.ExileAndReturn,
+		ExileAndSuspend:      s.ExileAndSuspend,
+		ExileLinkedTo:        clonePermissionCardRefPtr(s.ExileLinkedTo),
+		Seq:                  s.Seq,
 		// #3863
 		ExileInsteadOfGraveyard:  s.ExileInsteadOfGraveyard,
 		BottomInsteadOfGraveyard: s.BottomInsteadOfGraveyard,
@@ -1124,6 +1174,7 @@ func clonePickTargetFrame(f *pickTargetFrame) *pickTargetFrame {
 	out.modes = append([]int(nil), f.modes...)
 	out.dist = cloneDistributionLocked(f.dist)
 	out.choosers = copyTargetChoosers(f.choosers)
+	out.rolls = copyStringIntMap(f.rolls)
 	return &out
 }
 
@@ -1401,6 +1452,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.PlanarDeck = src.PlanarDeck
 	g.PlanarFaceUp = src.PlanarFaceUp
 	g.Monarch = src.Monarch
+	g.HeadChef = src.HeadChef
 	g.Initiative = src.Initiative
 	g.DayNight = src.DayNight
 	// Settings are NOT restored (ADR 0075 §2.3): the live value is
@@ -1410,6 +1462,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.StartingSeat = src.StartingSeat
 	g.SplitSecondActive = src.SplitSecondActive
 	g.TurnOrderReversed = src.TurnOrderReversed
+	g.NeighboursOutWinSource = src.NeighboursOutWinSource
 	g.Outcome = src.Outcome
 	g.ActiveSeatLeftPending = src.ActiveSeatLeftPending
 	g.TurnChangePending = src.TurnChangePending
@@ -1456,6 +1509,8 @@ func (g *Game) RestoreFrom(src *Game) {
 	// #5245: and so does the "triggers only once" record, for the same
 	// reason: an undo past the trigger must give the ability back.
 	g.OnlyOnceTriggered = src.OnlyOnceTriggered
+	// S8-32: and the game-long ability counts, for the same reason.
+	g.AbilityCountsEver = src.AbilityCountsEver
 	// #628's loop breaker, missed by this list when it landed: the
 	// clone carries the notice (cloneLocked, above) and the persisted
 	// snapshot carries it, but the undo path did not put it back, so
@@ -1519,6 +1574,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.attacksDeclared = src.attacksDeclared
 	g.combatHadAttackers = src.combatHadAttackers
 	g.firstStrikeStepParticipants = src.firstStrikeStepParticipants
+	g.lastStrikeStepParticipants = src.lastStrikeStepParticipants
 	g.hadToAttack = src.hadToAttack
 	g.heldCombatDamage = src.heldCombatDamage
 	g.Listeners = src.Listeners
@@ -1534,6 +1590,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	// Copied, not shared: rememberLeavingSpellLocked inserts into the
 	// live map, and an undo snapshot may be restored more than once.
 	g.lastKnownStack = cloneLastKnownStack(src.lastKnownStack)
+	g.lastKnownAbilities = cloneLastKnownAbilities(src.lastKnownAbilities)
 	g.lastKnownPermanents = cloneLastKnownPermanents(src.lastKnownPermanents)
 	// #808: the paused events' once-per-event marks rewind with the
 	// prompts that own them — see cloneLocked.

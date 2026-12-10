@@ -93,9 +93,28 @@
     return [];
   });
   const meldedFromNames = $derived(card?.melded_from?.map((p) => p.name).join(" + ") ?? "");
+  // S10-12 (ADR 0235): the cards underneath, top card first as a player
+  // reads a pile.
+  const underneathNames = $derived(
+    card?.underneath
+      ?.map((p) => p.name)
+      .reverse()
+      .join(", ") ?? "",
+  );
   // ADR 0223 — mutate. A mutated permanent lists its cards top to
   // bottom: the first is the one whose characteristics it has.
-  const mergedFromNames = $derived(card?.merged_from?.map((p) => p.name).join(" over ") ?? "");
+  const mergedFromNames = $derived(
+    card?.combined ? "" : (card?.merged_from?.map((p) => p.name).join(" over ") ?? ""),
+  );
+  // S8-18 — a combined creature: every card it is made of, or, for a copy
+  // of several creatures, every name it has.
+  const combinedNames = $derived(
+    !card?.combined
+      ? ""
+      : card.merged_from?.length
+        ? card.merged_from.map((p) => p.name).join(" + ")
+        : (card.name ?? "").split(" // ").join(" + "),
+  );
 
   // Subscribe to the card's metadata store. Re-subscribed per hovered
   // PRINTING, not per hovered card: two copies of one card share a
@@ -496,7 +515,7 @@
           {/if}
         </section>
       {/if}
-      {#if isToken(card) || card.tapped || card.attacking_target || card.blocking_target || card.goaded_by || card.is_commander || counterChips.length > 0 || (card.stickers?.length ?? 0) > 0 || noUntapLines.length > 0 || chosen.length > 0 || damage || meldedFromNames || mergedFromNames}
+      {#if isToken(card) || card.tapped || card.attacking_target || card.blocking_target || card.goaded_by || card.is_commander || counterChips.length > 0 || (card.stickers?.length ?? 0) > 0 || noUntapLines.length > 0 || chosen.length > 0 || damage || meldedFromNames || mergedFromNames || combinedNames || underneathNames}
         <footer class="info-foot">
           {#if isToken(card)}
             <!-- #3043: a token copy shows the original's art and oracle
@@ -511,6 +530,18 @@
           {#if meldedFromNames}
             <span class="state" title="one permanent, two cards (CR 712.4a)"
               >melded from {meldedFromNames}</span
+            >
+          {/if}
+          {#if underneathNames}
+            <span
+              class="state"
+              title="cards underneath this card, in no zone; they go wherever it goes"
+              >underneath: {underneathNames}</span
+            >
+          {/if}
+          {#if combinedNames}
+            <span class="state" title="one creature made of several cards"
+              >combined: {combinedNames}</span
             >
           {/if}
           {#if mergedFromNames}

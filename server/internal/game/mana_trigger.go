@@ -259,7 +259,7 @@ func manaTriggersOf(c *Card) []ManaTrigger {
 	if len(lent) == 0 {
 		return own
 	}
-	return append(append(make([]ManaTrigger, 0, len(own)+len(lent)), own...), lent...)
+	return append(append(make([]ManaTrigger, 0, len(own)), own...), lent...)
 }
 
 // ownManaTriggersOf is manaTriggersOf without the lent half.
@@ -345,6 +345,17 @@ func (g *Game) manaTriggersExistLocked() bool {
 			return true
 		}
 	}
+	for _, c := range g.commandZoneRuleSourcesLocked() {
+		if len(manaTriggersOf(c)) > 0 {
+			return true
+		}
+	}
+	// A face-up plane's triggered mana abilities (CR 901.7, S8-07).
+	for _, c := range g.planarManaTriggerSourcesLocked() {
+		if len(manaTriggersOf(c)) > 0 {
+			return true
+		}
+	}
 	return false
 }
 
@@ -400,8 +411,18 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 		}
 		fired = append(fired, manaTriggerFiring{source: dt.SourceCardID, label: dt.Label, produced: produced})
 	}
-	for i := 0; g.Battlefield != nil && CatalogManaTriggers != nil && i < len(g.Battlefield.Cards); i++ {
-		source := &g.Battlefield.Cards[i]
+	var sources []*Card
+	if g.Battlefield != nil && CatalogManaTriggers != nil {
+		for i := range g.Battlefield.Cards {
+			sources = append(sources, &g.Battlefield.Cards[i])
+		}
+		// A face-up vanguard's triggered mana abilities work from the
+		// command zone (CR 902.7).
+		sources = append(sources, g.commandZoneRuleSourcesLocked()...)
+		// So do a face-up plane's (CR 901.7, S8-07).
+		sources = append(sources, g.planarManaTriggerSourcesLocked()...)
+	}
+	for _, source := range sources {
 		triggers := manaTriggersOf(source)
 		if len(triggers) == 0 {
 			continue

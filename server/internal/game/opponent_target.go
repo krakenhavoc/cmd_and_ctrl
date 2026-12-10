@@ -141,7 +141,7 @@ type opponentPick struct {
 // withOpponentPick is `picks` with the entry for (mode, slot) replaced
 // by `p`, in a fresh slice: a parked frame's params are never written.
 func withOpponentPick(picks []opponentPick, p opponentPick) []opponentPick {
-	out := make([]opponentPick, 0, len(picks)+1)
+	out := make([]opponentPick, 0, len(picks))
 	for _, q := range picks {
 		if q.mode == p.mode && q.slot == p.slot {
 			continue
@@ -473,7 +473,7 @@ func clauseLabel(c *TargetClause) string {
 //
 // Caller must hold g.mu.
 func (g *Game) resolveOpponentTargetsLocked(idx int, choice *PendingChoice, f *opponentTargetFrame, chooserID uuid.UUID, targets []TargetRef) error {
-	legal := make(map[uuid.UUID]TargetRefKind, len(choice.PickTargetPlayers)+len(choice.PickTargetCards))
+	legal := make(map[uuid.UUID]TargetRefKind, len(choice.PickTargetPlayers))
 	for _, id := range choice.PickTargetPlayers {
 		legal[id] = TargetPlayer
 	}
@@ -544,7 +544,7 @@ func (g *Game) rerunParkedAnnouncementLocked(a parkedAnnouncement) bool {
 // withStepChooser is `choosers` with step s's chooser set to `who`, in
 // a fresh slice.
 func withStepChooser(choosers []TargetChooser, s AnnouncedClause, who uuid.UUID) []TargetChooser {
-	out := make([]TargetChooser, 0, len(choosers)+1)
+	out := make([]TargetChooser, 0, len(choosers))
 	for _, ch := range choosers {
 		if ch.Mode == s.Mode && ch.Slot == s.Slot {
 			continue

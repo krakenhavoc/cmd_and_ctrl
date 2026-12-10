@@ -320,6 +320,34 @@ type boundUntapRestriction struct {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) untapPermanentLocked(c *Card) {
+	g.untapPermanentByLocked(c, uuid.Nil)
+}
+
+// untapCauseLocked is the player who untaps `c` when its caller names
+// nobody (S11-05, Event.UntappedBy on EventUntapCard): in the untap step's
+// turn-based action (CR 502.3) the permanent's controller, who untaps it
+// whether it is the active player's or another player's untapping during
+// it (Seedborn Muse); otherwise the controller of the spell or ability
+// whose effect is resolving, or nobody (a sandbox untap, a rule).
+//
+// Caller must hold g.mu.
+func (g *Game) untapCauseLocked(c *Card) uuid.UUID {
+	if cause := g.resolutionCauseLocked(); cause.Kind == MoveCauseEffect && cause.Controller != uuid.Nil {
+		return cause.Controller
+	}
+	if g.Turn.Step == StepUntap {
+		return c.Controller
+	}
+	return uuid.Nil
+}
+
+// untapPermanentByLocked is untapPermanentLocked naming the player who
+// untaps it: a cost's payer, an effect's controller. uuid.Nil asks
+// untapCauseLocked. The player rides EventUntapCard as UntappedBy, which is
+// what "whenever you untap a permanent" reads (Ham Sandwich).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) untapPermanentByLocked(c *Card, by uuid.UUID) {
 	if c == nil || !c.Tapped {
 		return
 	}
@@ -346,12 +374,16 @@ func (g *Game) untapPermanentLocked(c *Card) {
 			return
 		}
 	}
+	if by == uuid.Nil {
+		by = g.untapCauseLocked(c)
+	}
 	c.Tapped = false
 	g.markAbilitiesOfUntappedSourceLocked(c)
 	g.EmitEvent(Event{
-		Kind:   EventUntapCard,
-		Actor:  c.Controller,
-		CardID: c.InstanceID,
+		Kind:       EventUntapCard,
+		Actor:      c.Controller,
+		CardID:     c.InstanceID,
+		UntappedBy: by,
 	})
 }
 
@@ -585,7 +617,7 @@ func (g *Game) sweepUntapHoldsLocked() {
 		}
 		var kept []UntapSkip
 		if len(c.NextUntapSkips) > expired {
-			kept = make([]UntapSkip, 0, len(c.NextUntapSkips)-expired)
+			kept = make([]UntapSkip, 0, len(c.NextUntapSkips))
 		}
 		for _, skip := range c.NextUntapSkips {
 			if skip.While == nil || g.untapHoldLiveLocked(skip) {

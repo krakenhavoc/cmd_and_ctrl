@@ -51,6 +51,8 @@ func BackupAlso(name string, n int, grantKey string, mods []game.Mod, keywords .
 		return nil
 	}), TargetCreature("target creature"))
 	t.Keyword = game.KeywordBackup
+	// S11-01: what it shares, as data on the row (game/backup_shares.go).
+	t.BackupShares = &game.BackupShare{GrantKey: grantKey, Keywords: kws, Mods: append([]game.Mod(nil), mods...)}
 	return t
 }
 

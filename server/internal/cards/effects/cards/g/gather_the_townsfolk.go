@@ -20,12 +20,6 @@ func init() {
 		Name:         "Gather the Townsfolk",
 		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2},
 		Completeness: effects.CompletenessFull,
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			n := 2
-			if p := ctx.Game.PlayerByIDForEffect(item.Controller); p != nil && p.Life <= 5 {
-				n = 5
-			}
-			return effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: n}.Apply(ctx)
-		},
+		OnResolve:    effects.TwoHumansOrFiveAtFatefulHour,
 	})
 }

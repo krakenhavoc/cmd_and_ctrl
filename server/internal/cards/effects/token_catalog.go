@@ -280,6 +280,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// ADR 0114 PR 5: There and Back Again's Smaug.
 	printedSmaugToken,
 
+	// S82 GAP6: Map to Lorthos's Temple's Lorthos, the Tidemaker.
+	printedLorthosToken,
+
 	// S82: Wildfire Awakener's Elemental.
 	printedWildfireElementalToken,
 
@@ -342,6 +345,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Reality Fracture: Skrelv's Hive and White Sun's Twilight's Mite.
 	printedPhyrexianMiteToken,
 
+	// Mzed, Mercenary Leader's Mercenary (S7-22, #6479).
+	printedMercenaryCantBlockToken,
+
 	// ADR 0139 (#2796): the Jace planeswalker token Empower Jace makes,
 	// the first token whose abilities are loyalty abilities.
 	printedJaceToken,
@@ -372,6 +378,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// #3767: the first Vehicle tokens, with crew.
 	printedBlackjackToken,
 	printedVehicleCrew1Token,
+	printedBearForceVehicleToken,  // GAP7 f241
+	printedDesertVehicleHourToken, // GAP8 g003: The Bus Runner's Desert Vehicle
 
 	// #2090: Awaken the Blood Avatar's Avatar, with an attack trigger.
 	printedBloodAvatarToken,
@@ -390,6 +398,10 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedBlingEquipmentToken,
 	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
 	printedScytheEquipmentToken,
+	// The Bringer of the Red Beard's Red Beard: a red Equipment token, equip {1} (S82 gap7 f262).
+	printedRedBeardEquipmentToken,
+	// The Keeper of the Yellow Hat's Yellow Hat: a legendary Equipment token, +4/+4 and lifelink, equip {2} (S82 gap7 f263).
+	printedYellowHatEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
@@ -598,6 +610,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedGapB05LordOfThePitToken,
 	// S82 gap7 seam S7-02: That's Enough Slices' Pizza.
 	printedS702PizzaToken,
+	// S82 gap7 batch f195: Grachtengordel's Rondvaartboot Vehicle.
+	printedRondvaartbootToken,
 	// S82 GAP batch 3: Selenia, the Cursed Heart's Selenia's Curse.
 	printedSeleniasCurseToken,
 	// S82 GAP batch 3: Zagorka, Mother of Sanctum's Sanctum.
@@ -678,6 +692,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB818Splinter,
 	// Faerie Aerie's Faerie Spy (S82 GAP7 f146, #6479).
 	PrintedGap7F146FaerieSpy,
+	// Critter, Behind the Camera's Camera (S82 GAP7 f280, #6479).
+	printedGap7F280CameraToken,
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
@@ -698,6 +714,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// or planeswalks (s82_gap7_f102_helpers.go).
 	printedEntropyToken,
 	printedOmenpathToken,
+	// GAP9 seam S9-17 (#6479): Clash Me Outside's Omenpath, whose
+	// sacrifice planeswalks or makes chaos ensue (s82_seam9_17_helpers.go).
+	printedClashMeOutsideOmenpathToken,
 	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
 	printedF037CurseToken,
 	// S82 gap7 batch f171: Incubob's Incubator that transforms into Dark

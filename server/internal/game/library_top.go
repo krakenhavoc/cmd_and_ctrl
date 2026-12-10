@@ -114,10 +114,16 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 	if g.libraryTopRevealedByPermissionLocked(playerID) {
 		return LibraryTopRevealed
 	}
-	if g.Battlefield == nil || CatalogLibraryTopVisible == nil {
-		return LibraryTopHidden
+	// Chittering Illuminator: the top card's own "you may look at it any
+	// time" (library_top_self.go), its owner's look and no one else's.
+	self := LibraryTopHidden
+	if g.libraryTopCastsItselfLocked(playerID) != nil {
+		self = LibraryTopOwner
 	}
-	out := LibraryTopHidden
+	if g.Battlefield == nil || CatalogLibraryTopVisible == nil {
+		return self
+	}
+	out := self
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		// The gate is "has no catalog entry", not "has no oracle ID"
@@ -159,6 +165,65 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 		}
 		if v > out {
 			out = v
+		}
+	}
+	// A face-up plane says it too (CR 901.7: its abilities function from
+	// the command zone; its controller is the planar controller, CR
+	// 901.6): Windriddle Palaces' "Players play with the top card of their
+	// libraries revealed" (S82 seam S8-09).
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			src := &g.PlanarFaceUp.Cards[i]
+			key := CatalogKey(*src)
+			if key == "" {
+				continue
+			}
+			v := CatalogLibraryTopVisible(key)
+			if v == LibraryTopRevealedEachPlayer {
+				return LibraryTopRevealed
+			}
+			if src.Controller == playerID && v > out {
+				out = v
+			}
+		}
+	}
+	// A card in the player's command zone says it too: a vanguard's "play with
+	// the top card of your library revealed" (Vampire Nocturnus Avatar, ADR
+	// 0232, CR 902.7) works from there, as the permanents' clauses above work
+	// from the battlefield.
+	g.forEachEmblemLocked(func(src *Card) bool {
+		if src.Controller != playerID {
+			return true
+		}
+		key := catalogAbilityKeyOf(src)
+		if key == "" {
+			return true
+		}
+		v := CatalogLibraryTopVisible(key)
+		if v == LibraryTopHidden {
+			return true
+		}
+		if CatalogLibraryTopVisibleIf != nil {
+			if gate := CatalogLibraryTopVisibleIf(key); gate != nil && !g.topOfLibraryPassesLocked(playerID, gate) {
+				return true
+			}
+		}
+		if v == LibraryTopRevealedEachPlayer {
+			v = LibraryTopRevealed
+		}
+		if v > out {
+			out = v
+		}
+		return true
+	})
+	// A face-up plane says it of every library: "Players play with the
+	// top card of their libraries revealed" (Skybreen, S8-32) works from
+	// the command zone (CR 901.7), whoever the planar controller is.
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			if key := catalogAbilityKeyOf(&g.PlanarFaceUp.Cards[i]); key != "" && CatalogLibraryTopVisible(key) == LibraryTopRevealedEachPlayer {
+				return LibraryTopRevealed
+			}
 		}
 	}
 	return out

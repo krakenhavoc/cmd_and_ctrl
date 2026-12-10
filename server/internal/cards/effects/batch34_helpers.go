@@ -409,10 +409,9 @@ func B34DestroyChosenAndAllOthersWithItsName(ctx *Context) error {
 	if !found {
 		return nil
 	}
-	name := chosen.Effective().Name
 	ids := []uuid.UUID{id}
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.InstanceID != id && c.Effective().Name == name {
+		if c.InstanceID != id && game.NamesShared(chosen, c) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

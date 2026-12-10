@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // legend_rule.go is the CR 704.5j state-based action: if a player
 // controls two or more legendary permanents with the same NAME, that
@@ -81,10 +85,17 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 	// name is a nonlegendary creature card's. They are one group, under
 	// a key no card name can be.
 	const allNames = "\x00all nonlegendary creature names"
+	// S11-14: likewise a legendary permanent with all card names
+	// (Omnipresent Impostor's copy made legendary) and every legendary
+	// permanent whose name is a card name.
 	hasAll := map[uuid.UUID]bool{}
+	hasAllCards := map[uuid.UUID]bool{}
 	for _, c := range g.Battlefield.Cards {
 		if c.IsLegendary() && !exempt.coversPermanent(&c) && HasAllNonlegendaryCreatureNames(c) {
 			hasAll[c.Controller] = true
+		}
+		if c.IsLegendary() && !exempt.coversPermanent(&c) && HasAllCardNames(c) {
+			hasAllCards[c.Controller] = true
 		}
 	}
 	for _, c := range g.Battlefield.Cards {
@@ -108,6 +119,18 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 			(NonlegendaryCreatureCardName != nil && NonlegendaryCreatureCardName(name))) {
 			name = allNames
 		}
+		if hasAllCards[c.Controller] && (HasAllCardNames(c) || nameSetsOf(c).any() || isCardNameInReference(name)) {
+			name = allNames
+		}
+		if name != allNames && c.Combined && !c.FaceDown {
+			// S8-18: a combined permanent has each of its cards' names,
+			// and shares a name with a legend that has any one of them.
+			for _, n := range combinedNames(&c) {
+				k := key{controller: c.Controller, name: n}
+				groups[k] = append(groups[k], c.InstanceID)
+			}
+			continue
+		}
 		k := key{controller: c.Controller, name: name}
 		groups[k] = append(groups[k], c.InstanceID)
 	}
@@ -119,7 +142,12 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 		if g.legendRulePromptOpenLocked(k.controller, ids) {
 			continue
 		}
-		out[k.controller] = append(out[k.controller], ids...)
+		for _, id := range ids {
+			// S8-18: a combined permanent can be in two groups.
+			if !slices.Contains(out[k.controller], id) {
+				out[k.controller] = append(out[k.controller], id)
+			}
+		}
 	}
 	return out
 }

@@ -98,7 +98,7 @@ func (p PunisherRepeat) Start(ctx *Context, times int) error {
 	if len(opponents) == 0 {
 		return nil
 	}
-	queue := make([]uuid.UUID, 0, times*len(opponents))
+	queue := make([]uuid.UUID, 0, len(opponents))
 	for i := 0; i < times; i++ {
 		queue = append(queue, opponents...)
 	}

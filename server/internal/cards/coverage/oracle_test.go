@@ -50,6 +50,13 @@ var knownOracleMismatches = map[string]string{
 	"Tidal Control | cost not printed | {2}":                             "one choice of cost written as two rows; this is the mana row",
 	"Tidal Control | printed ability not registered | pay 2 life or {2}": "registered as two rows, one per cost",
 
+	// Jack-in-the-Mox's "{T}: Roll a six-sided die. This ability has the
+	// indicated effect." is a mana ability (CR 605.1a: its faces add mana),
+	// registered as a ManaAbilities row with a die table (S8-06,
+	// game.ManaRandom). Its line never says "Add", so the audit reads it as
+	// an activated ability with nothing registered.
+	"Jack-in-the-Mox | printed ability not registered | {t}": "a mana ability registered as a ManaAbilities row (S8-06)",
+
 	// Crystal Shard prints one ability with a choice of cost, "{3}, {T}
 	// or {U}, {T}", written as two rows for Tidal Control's reason. Each
 	// row's label names the cost it charges, so neither is the printed
@@ -69,6 +76,18 @@ var knownOracleMismatches = map[string]string{
 	// c022, #5606).
 	"Skeleton Shard | cost not printed | {3}, {t}": "one choice of cost written as two rows; this is the {3} row",
 	"Skeleton Shard | cost not printed | {b}, {t}": "one choice of cost written as two rows; this is the {B} row",
+
+	// Buzzing Whack-a-Doodle prints its three abilities as "•" lines, and the line parser folds a
+	// bullet into the cost line above it, so only the first ({T}) reads as a cost line; Buzz's
+	// "{2}, {T}: Draw a card." is printed (the third bullet) and the card has it.
+	"Buzzing Whack-a-Doodle | cost not printed | {2}, {t}": "a bullet after a cost line is folded into it",
+
+	// Goblin Bookie's and Pippa, Duchess of Dice's "Reflip any coin or reroll any die" and "Reroll
+	// any die" ("Activate only any time it makes sense") are used in the dice modify window and the
+	// coin door's reflip window, so they are registered as DiceModifiers rows with the printed cost
+	// (S82 seam S10-07, game/dice_modifiers.go, game/coin_flip_door.go), not as Activated rows.
+	"Goblin Bookie | printed ability not registered | {r}, {t}":             "a DiceModifiers row used in the dice and coin windows (S10-07)",
+	"Pippa, Duchess of Dice | printed ability not registered | {2}{u}, {t}": "a DiceModifiers row used in the dice modify window (S10-07)",
 }
 
 func loadOracleFixture(t *testing.T) map[string]OracleCard {

@@ -209,10 +209,17 @@ func parseLine(line string, sec section) (Entry, bool, error) {
 		return Entry{}, false, nil
 	}
 
+	// S82 seam S9-07: a "{choice: ...}" marker is the card's
+	// deck-building choice (deck_choices.go).
+	rest, choices, hasChoice := cutDeckChoice(rest)
+
 	// Strip "*CMDR*" / "*COMMANDER*" suffix — TappedOut / Archidekt
 	// style commander marker.
 	name := strings.TrimSpace(rest)
 	isCommander := sec == sectionCommander
+	// S8-39: a foil mark ("*F*", or "*E*" for etched foil) anywhere
+	// after the name, as Moxfield and Archidekt exports write it.
+	name, foil := stripFinishMarkers(name)
 	if strippedName, hit := stripCommanderMarker(name); hit {
 		name = strippedName
 		isCommander = true
@@ -237,7 +244,38 @@ func parseLine(line string, sec section) (Entry, bool, error) {
 		IsCompanion: sec == sectionCompanion && !isCommander && !isSideboard,
 		SetCode:     setCode,
 		CollectorNo: collectorNo,
+		Choice:      choices,
+		HasChoice:   hasChoice,
+		Foil:        foil,
 	}, true, nil
+}
+
+// finishMarkers are the foil marks a deck export writes after a row:
+// "*F*" foil and "*E*" etched foil, both premium finishes (S8-39).
+var finishMarkers = []string{"*F*", "*E*", "*f*", "*e*"}
+
+// stripFinishMarkers removes every whitespace-separated foil mark from a
+// row's tail and reports whether there was one. Other text is kept as it
+// was written.
+func stripFinishMarkers(s string) (string, bool) {
+	foil := false
+	for {
+		hit := false
+		for _, m := range finishMarkers {
+			for _, sp := range []string{" ", "\t"} {
+				if i := strings.Index(s, sp+m); i >= 0 {
+					end := i + len(sp) + len(m)
+					if end == len(s) || s[end] == ' ' || s[end] == '\t' {
+						s = s[:i] + s[end:]
+						hit, foil = true, true
+					}
+				}
+			}
+		}
+		if !hit {
+			return strings.TrimSpace(s), foil
+		}
+	}
 }
 
 // parsePrintingSuffix reads "(SNC) 213" or "(SNC) 213 *F*" off the end
@@ -309,7 +347,8 @@ func (l *List) Text() string {
 		var order []string
 		rows := map[string]*row{}
 		for _, c := range cs {
-			k := c.Name + "\x00" + c.SetCode + "\x00" + c.CollectorNo
+			// S8-39: a foil copy is its own row, written with "*F*".
+			k := c.Name + "\x00" + c.SetCode + "\x00" + c.CollectorNo + "\x00" + strconv.FormatBool(c.Foil)
 			if rows[k] == nil {
 				rows[k] = &row{c: c}
 				order = append(order, k)
@@ -319,11 +358,18 @@ func (l *List) Text() string {
 		b.WriteString(header + "\n")
 		for _, k := range order {
 			r := rows[k]
+			// S8-39's foil mark, then S9-07's deck-building choice;
+			// ParseText reads both back in either order.
+			foil := ""
+			if r.c.Foil {
+				foil = " *F*"
+			}
+			choice := formatDeckChoice(l.DeckChoiceOf(r.c))
 			if r.c.SetCode != "" && r.c.CollectorNo != "" {
-				fmt.Fprintf(&b, "%d %s (%s) %s\n", r.n, r.c.Name, strings.ToUpper(r.c.SetCode), r.c.CollectorNo)
+				fmt.Fprintf(&b, "%d %s (%s) %s%s%s\n", r.n, r.c.Name, strings.ToUpper(r.c.SetCode), r.c.CollectorNo, foil, choice)
 				continue
 			}
-			fmt.Fprintf(&b, "%d %s\n", r.n, r.c.Name)
+			fmt.Fprintf(&b, "%d %s%s%s\n", r.n, r.c.Name, foil, choice)
 		}
 	}
 	section("Commander:", l.Commanders)

@@ -58,6 +58,7 @@
     type SeatDecision,
     type SeatSignals,
   } from "../../expansion";
+  import { stackTargetMarks, stackTargets } from "../../stackTargetMarks";
   import { createSettleGate } from "../../settleGate";
   import { settings } from "../../settings";
   import { opponentsInARow } from "../../tableLayout";
@@ -226,6 +227,7 @@
   import {
     abilityCostBranches,
     costBranchModeSpec,
+    reductionColorModeSpec,
     payableCostBranches,
     withCostBranch,
   } from "../../costBranch";
@@ -1255,6 +1257,27 @@
       return;
     }
     afterSacrificeCost(p.card, { ...p.choices, exileIDs: ids });
+  }
+
+  // S9-12: the colour a chosen-colour reduction takes off, asked through
+  // the mode picker (one option per colour of the cost).
+  let reductionColorPrompt = $state<{ card: CardView; choices: CastChoices } | null>(null);
+  const reductionColorCard = $derived(
+    reductionColorPrompt
+      ? {
+          ...reductionColorPrompt.card,
+          modes: reductionColorModeSpec(reductionColorPrompt.card.reduction_colors ?? []),
+        }
+      : null,
+  );
+
+  function confirmReductionColor(picked: number[]): void {
+    const p = reductionColorPrompt;
+    reductionColorPrompt = null;
+    if (!p) return;
+    const color = (p.card.reduction_colors ?? [])[picked[0] ?? -1];
+    if (color === undefined) return;
+    continueCast(p.card, { ...p.choices, reductionColor: color });
   }
 
   function confirmCastType(type: string): void {
@@ -2296,6 +2319,13 @@
   // so this falls through to the immediate cast without the client
   // needing to know what "overload" does.
   function continueCast(card: CardView, choices: CastChoices): void {
+    // S9-12, CR 601.2f: a chosen-colour cost reduction (Lona) asks which
+    // colour of a two-colour cost comes off, before anything else.
+    const reductionColors = card.reduction_colors ?? [];
+    if (reductionColors.length > 1 && choices.reductionColor === undefined) {
+      reductionColorPrompt = { card, choices };
+      return;
+    }
     // #6245, CR 601.2c: a spell that names a creature type as it is cast
     // asks for the type first, and its targets are that type's cards.
     // With one type on offer it is taken without asking.
@@ -3305,7 +3335,9 @@
   // the unattach pick: which creature you control takes the -1/-1
   // counters. Skipped when you control exactly one that could.
   function askAbilityBlightCost(card: CardView, ability: ActivatedAbilityView): void {
-    const options = ability.blight ? (ability.blight_options?.cards ?? []) : [];
+    // S9-12: "Blight X" asks for its creature here too, before X; at
+    // X = 0 the server accepts the pick and puts nothing on it.
+    const options = ability.blight || ability.blight_x ? (ability.blight_options?.cards ?? []) : [];
     if (options.length > 1) {
       abilityBlightPrompt = { card, ability };
       return;
@@ -4323,6 +4355,11 @@
   // is a full board beside the active one, so the target can be seen.
   // It is a table event, so it goes through the settle gate: the row
   // changes only once no pointer button is down and the pointer is still.
+  // #6530: what the stack and the waiting triggers already target, for
+  // the Targeted chip a card or an avatar wears while a target is chosen.
+  $effect(() => {
+    stackTargets.set(stackTargetMarks(view));
+  });
   const stackTargetKey = $derived([...stackTargetSeatIDs(view)].sort().join(" "));
   let shownTargetKey = $state("");
   const targetGate = createSettleGate<string>((k) => (shownTargetKey = k));
@@ -4962,7 +4999,14 @@
          opponents' row and your board (z 35: under the stack pile, 38,
          and the strip, 40; the dock, 55, is never under it). -->
     <div class="planar-anchor">
-      <PlanarZone {view} />
+      <PlanarZone
+        {view}
+        hasPriority={viewerID === prioritySeatID}
+        onActivateAbility={isSpectator ? undefined : handleActivateAbility}
+        onActivateManaAbility={isSpectator
+          ? undefined
+          : (card, index) => handleMenuActivate(card, { kind: "mana", index })}
+      />
     </div>
   {/if}
   <!-- ADR 0119 §4: what the stack targets is ringed in every style,
@@ -5706,11 +5750,17 @@
     source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
     label={morphCostPrompt?.stage === "copy"
       ? "a creature to become a copy of"
-      : "Islands you control"}
+      : morphCostPrompt?.row.return_sacrifices
+        ? "permanents you control to sacrifice"
+        : "Islands you control"}
     options={morphCostOptions}
     count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}
     min={morphCostPrompt?.stage === "copy" ? 0 : undefined}
-    verb={morphCostPrompt?.stage === "copy" ? "Copy" : "Return"}
+    verb={morphCostPrompt?.stage === "copy"
+      ? "Copy"
+      : morphCostPrompt?.row.return_sacrifices
+        ? "Sacrifice"
+        : "Return"}
     onConfirm={confirmMorphCost}
     onCancel={() => (morphCostPrompt = null)}
   />
@@ -5809,6 +5859,14 @@
     onCancel={() => {
       abilityWaterbendPrompt = null;
       abilityWaterbendIDs = undefined;
+    }}
+  />
+  <!-- S9-12: which colour a chosen-colour cost reduction (Lona) takes off. -->
+  <ModePickerModal
+    card={reductionColorCard}
+    onConfirm={confirmReductionColor}
+    onCancel={() => {
+      reductionColorPrompt = null;
     }}
   />
   <ModePickerModal

@@ -43,11 +43,11 @@ func init() {
 // demonsWithDifferentNames counts the distinct names among the Demon creatures
 // `controller` controls.
 func demonsWithDifferentNames(g *game.Game, controller uuid.UUID) int {
-	names := map[string]bool{}
+	var demons []game.Card
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == controller && c.IsCreature() && c.HasSubtypeWord("Demon") {
-			names[c.Name] = true
+			demons = append(demons, c)
 		}
 	}
-	return len(names)
+	return game.DifferentNameCount(demons)
 }

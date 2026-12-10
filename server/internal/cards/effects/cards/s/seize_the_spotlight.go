@@ -136,22 +136,11 @@ func seizeTheSpotlightResolve(ctx *effects.Context, fame []uuid.UUID, fortune in
 		return seizeTheSpotlightFortune(ctx, fortune)
 	}
 	return effects.ChoosePermanents{
-		Question: "Seize the Spotlight — gain control of a creature that player controls",
-		Of:       fame,
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			var out []uuid.UUID
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == of && c.IsCreature() {
-					out = append(out, c.InstanceID)
-				}
-			}
-			if len(out) == 0 {
-				return nil, 0, 0
-			}
-			return out, 1, 1
-		},
-		Keyed: seizeTheSpotlightChosen,
-		Nums:  []int{fortune},
+		Question:   "Seize the Spotlight — gain control of a creature that player controls",
+		Of:         fame,
+		Candidates: effects.OneCreatureControlledBy,
+		Keyed:      seizeTheSpotlightChosen,
+		Nums:       []int{fortune},
 	}.Apply(ctx)
 }
 

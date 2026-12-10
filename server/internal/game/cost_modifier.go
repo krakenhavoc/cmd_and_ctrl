@@ -354,6 +354,11 @@ type CostQuery struct {
 	// Nil adds nothing.
 	GrantIncreaseMana *ParsedCost
 
+	// ReductionColor is the colour the caster chose for a reduction
+	// marked UnitChosenColor (S9-12, Lona): "W", "U", "B", "R" or "G",
+	// or "" for the default (chosenReductionUnit).
+	ReductionColor string
+
 	// Cost is the cost as it stands at the moment this modifier is
 	// consulted: after the alternative-cost swap and the commander
 	// tax, after every increase for a reduction, after everything
@@ -600,6 +605,19 @@ type CostModifier struct {
 	// reduction with a Unit of coloured symbols.
 	UnitColorsOnly bool
 
+	// UnitChosenColor is a CostReduction whose Unit is ONE coloured mana
+	// symbol of the caster's choice: Lona, Tracker of the Known's "cost
+	// {W}, {U}, {B}, {R}, or {G} less to cast" (S9-12). The caster chooses
+	// as the total cost is determined (CR 601.2f), announced on
+	// CastSpellParams.ReductionColor; each point of Amount takes one mana
+	// of that colour off the cost, or one generic mana when the cost
+	// requires none of it (CR 118.7b). With no colour announced the first
+	// of W, U, B, R, G the cost requires is taken (with none required,
+	// generic), the choice that leaves the least to pay when the cost has
+	// one colour; a cost with two or more coloured kinds is one the
+	// client asks about (ChosenReductionColorsForEffect). Unit stays nil.
+	UnitChosenColor bool
+
 	// ActiveWhen is the CR 716 / 719 / 721 / 709.5 designation gate:
 	// this modifier applies only while its source permanent has the
 	// designation named. Fortune Teller's Talent's "Spells you cast
@@ -775,6 +793,10 @@ func (m CostModifier) UnitProblem() string {
 	u := m.Unit
 	if m.UnitColorsOnly && (m.Kind != CostReduction || u == nil || u.Generic > 0 || len(u.Required) == 0) {
 		return "a colours-only reduction that is not a reduction by coloured symbols alone"
+	}
+	// S9-12: a chosen-colour reduction picks its own one-symbol Unit.
+	if m.UnitChosenColor && (m.Kind != CostReduction || u != nil || m.UnitColorsOnly || m.KeepsOneMana) {
+		return "a chosen-colour reduction that is not a plain reduction with no Unit of its own"
 	}
 	if u == nil {
 		return ""
@@ -1238,7 +1260,12 @@ func (g *Game) applyCostModifiersLocked(base ParsedCost, q CostQuery) (ParsedCos
 			return ParsedCost{}, err
 		}
 		if ok {
-			cost = reduceBy(cost, n, bm.modifier.Unit)
+			unit := bm.modifier.Unit
+			if bm.modifier.UnitChosenColor {
+				// S9-12: the colour the caster chose (Lona).
+				unit = chosenReductionUnit(cost, q.ReductionColor)
+			}
+			cost = reduceBy(cost, n, unit)
 		}
 	}
 	// CR 702.193a/b: the power-up reduction, with the others and in
@@ -1405,6 +1432,9 @@ func (g *Game) AbilityManaCostAtXForEffect(activator uuid.UUID, source Card, zon
 	if err != nil {
 		return ParsedCost{}, err
 	}
+	// S8-15: "the commander tax applies" (CR 903.8), added before the
+	// modifiers as a cast's tax is (commander_followups.go).
+	base.Generic += g.abilityCommanderTaxLocked(activator, source, zone, ab)
 	q := g.abilityCostQueryLocked(activator, source, zone, ab, targets)
 	if x > 0 {
 		q.XValue = x
@@ -1586,6 +1616,9 @@ func (g *Game) SpecialActionManaCostForEffect(actor uuid.UUID, card Card, kind S
 	if err != nil {
 		return ParsedCost{}, err
 	}
+	// S8-15: "command tax applies to the suspend" (CR 903.8), added
+	// before the modifiers as a cast's tax is.
+	base.Generic += g.specialActionCommanderTaxLocked(actor, card, sa)
 	q := g.specialActionCostQueryLocked(actor, card, kind, sa)
 	if sa.Cost == "" {
 		// Nothing to discount: a cost with no mana component has no
@@ -2088,6 +2121,15 @@ func manaCostForValue(c Card) string {
 	if c.faceDownPermanent() {
 		return ""
 	}
+	// S82 S9-20: "Treat this card's mana value as N while it's in your
+	// graveyard" (Irrefutable Evidence, CardDef.GraveyardManaValue). A card
+	// in a graveyard is the one whose arrival stampGraveyardArrival
+	// recorded; every other destination clears it.
+	if c.PutInGraveyardFrom != "" {
+		if d := catalogDef(catalogKeyOf(&c)); d != nil && d.GraveyardManaValue > 0 {
+			return "{" + strconv.Itoa(d.GraveyardManaValue) + "}"
+		}
+	}
 	// CR 712.8g, 202.3c (ADR 0145): a melded permanent's mana value is
 	// the sum of its cards' front-face mana values. A copy of one has
 	// no cards behind it, and its printed cost is the back face's
@@ -2096,9 +2138,11 @@ func manaCostForValue(c Card) string {
 		return meldedManaCost(c)
 	}
 	if c.Layout == LayoutTransform && c.ActiveFace != 0 && len(c.Faces) > 0 {
-		return c.Faces[0].ManaCost
+		return perpetualManaCostOf(&c, c.Faces[0].ManaCost)
 	}
-	return c.ManaCost
+	// S8-01: a perpetual change to the card's mana cost is its mana cost
+	// (perpetual_mana_cost.go).
+	return perpetualManaCostOf(&c, c.ManaCost)
 }
 
 // ManaValueWithX is the card's mana value as a spell on the stack,
@@ -2140,7 +2184,8 @@ func (g *Game) ManaValueForEffect(c Card) (mv int, ok bool) {
 	if err != nil {
 		return 0, false
 	}
-	return cost.ManaValueWithX(g.announcedXOnStackLocked(c.InstanceID)), true
+	// S11-08: and the variables after X a spell announced (CR 107.3p).
+	return cost.ManaValueWithX(g.announcedXOnStackLocked(c.InstanceID)) + g.announcedVarsOnStackLocked(c.InstanceID), true
 }
 
 // castManaValueLocked is the mana value of the spell `sc` on the stack,

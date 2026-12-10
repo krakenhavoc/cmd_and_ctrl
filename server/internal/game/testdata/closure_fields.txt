@@ -91,6 +91,7 @@ Card.ActivatedAbilities                      census:IntrinsicAbilityCards       
 Card.ManaAbilities                           census:IntrinsicAbilityCards       # Game.simultaneousExit.ManaAbilities
 Card.MeldedFrom                              rebuilt                            # Game.simultaneousExit.MeldedFrom
 Card.MergedFrom                              rebuilt                            # Game.simultaneousExit.MergedFrom
+Card.Underneath                              rebuilt                            # S10-12 (ADR 0235): whole cards, written through the card snapshot and restored by restoreCard, as Card.MeldedFrom
 CopySelector.Candidates                      rebuilt                            # Game.BuiltinReplacements.CopySelector.Candidates
 CopySelector.Except                          rebuilt                            # Game.BuiltinReplacements.CopySelector.Except
 CostModifier.Amount                          census:IntrinsicAbilityCards       # Game.simultaneousExit.ActivatedAbilities.CostModifiers.Amount
@@ -146,6 +147,7 @@ PendingChoice.modePickResume                 keyed                              
 PendingChoice.pickTargetResume               keyed                              # Game.PendingChoices.pickTargetResume
 PendingChoice.replacementResume              keyed                              # Game.PendingChoices.replacementResume
 PendingChoice.triggerResume                  keyed                              # Game.PendingChoices.triggerResume
+PendingChoice.triggerExtra                   keyed                              # Game.PendingChoices.triggerExtra
 Player.AttractionDeck                        census:IntrinsicAbilityCards       # Game.Seats.AttractionDeck
 Player.Command                               census:IntrinsicAbilityCards       # Game.Seats.Command
 Player.Companion                             census:IntrinsicAbilityCards       # Game.Seats.Companion

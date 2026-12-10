@@ -196,6 +196,21 @@ var pgReviewed = map[string]string{
 	// #6102: the guess is made during the draft (internal/draft), not in a
 	// game, so there is nothing for the game's tally to count.
 	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",
+
+	"9b7d76c6-82a1-4c4a-96ed-ee47f0859c10": "Identify the Culprit — notes the opponent's guess (S8-21)",
+	"b40202ff-8c51-4ca5-a641-61bc5c21ba79": "Six-y Beast — notes the opponent's guess (S8-21)",
+	"e33aaabf-5720-4326-bafd-1220c37c51cf": "The Trivia Mastermind — notes the opponent's guess (S8-21)",
+	// S82 seam S8-11: "I guess" in the reminder text's joke is no guess
+	// anyone makes.
+	"416151f2-8913-4b6e-bc66-134f07da92ac": "The Charitable Kids — \"Unless they regift it, I guess\" is flavour in the reminder text",
+	// S82 GAP10 (#6479).
+	"8e8479e2-c073-46bd-ad58-f19f7cfa1f49": "Hangman — notes each guess its ability asks for",
+	// S82 GAP11 seam S11-10 (#6479).
+	"3ee92331-5c48-4941-997b-11229298fca7": "The Good Time Sleuth — notes its face-down pile",
+	// S82 S11-15 (#6479, Q32 (a)).
+	"2a5d55a4-94fa-4e50-be86-b44b7e4e1d53": "The Fact Checker — notes the opponent's card-facts answer; its guess replacement is read by every guess prompt (effects.GuessShownFor, VoteAsk.GuessAbout)",
+	// S82 GAP11 k015 (#6479).
+	"8673cc01-7d5d-41ee-aede-f21efc74216c": "Squirrel Farm — notes the opponent's guess of the artist",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

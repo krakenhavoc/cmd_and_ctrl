@@ -341,6 +341,7 @@
     holdPriority,
     noteStackForHold,
     ownsEveryStackItem,
+    topIsOwnTrigger,
     stackIsLive,
     toggleHoldPriority,
   } from "../lib/holdPriority";
@@ -360,7 +361,9 @@
     freeMulliganCount,
     keepCostText,
     mulliganCostText,
+    knownLibraryTopNames,
     mulliganExileHandMove,
+    mulliganRevealLookMove,
     mulliganWaitingText,
   } from "../lib/mulliganTurn";
   import DevDock from "../lib/components/dev/DevDock.svelte";
@@ -805,6 +808,9 @@
       holdPriority: $holdPriority,
       autoPassOwnStack: $settings.gameplay.autoPassOwnStack,
       ownsEveryStackItem: ownsEveryStackItem(view, viewerID),
+      // #6523: the viewer's own trigger on top holds #323's carve-out
+      // when matchedResponse says they can answer it.
+      topIsOwnTrigger: topIsOwnTrigger(view, viewerID),
       // The two combat damage steps share one stop (turn.ts
       // `stopKeyFor`): a stop on combat damage stops on the
       // first-strike step too, which is the window a player who asked
@@ -1450,6 +1456,10 @@
   const viewerMulliganTurn = $derived(viewerSeat?.mulligan_turn === true);
   // #6126: Serum Powder's move, when the server offers it to this seat.
   const exileHandMove = $derived(mulliganExileHandMove(view?.legal_moves));
+  // S9-13: No-Regrets Egret's look, and what the viewer has seen of the
+  // top of its own library (top first).
+  const revealLookMove = $derived(mulliganRevealLookMove(view?.legal_moves));
+  const seenLibraryTop = $derived(knownLibraryTopNames(viewerSeat?.library?.cards));
   const mulliganWaiting = $derived(mulliganWaitingText(seats, viewerMulliganTurn));
   const viewerNeedsToDecide = $derived(
     mulligansOpen &&
@@ -1511,7 +1521,11 @@
         const begin = turnBeginCue(prevStep, step, viewerIsActive);
         if (begin) play(begin);
         play("untap_all");
-      } else if (step === "first_strike_damage" || step === "combat_damage") {
+      } else if (
+        step === "first_strike_damage" ||
+        step === "combat_damage" ||
+        step === "last_strike_damage"
+      ) {
         // Both combat damage steps get the cue (CR 510.4): a combat
         // with first strike in it is heard twice, which is what it is.
         // With combat motion on, the strike layer plays it at the first
@@ -2760,6 +2774,13 @@
   function mulliganExileHand(): void {
     if (!viewerID || !exileHandMove) return;
     client.sendAction("mulligan_exile_hand", viewerID, exileHandMove.params ?? {});
+  }
+
+  // S9-13: No-Regrets Egret. The server reveals the card and shows this
+  // seat the top of its library; it then decides again.
+  function mulliganRevealLook(): void {
+    if (!viewerID || !revealLookMove) return;
+    client.sendAction("mulligan_reveal_look", viewerID, revealLookMove.params ?? {});
   }
 
   // Concede is irreversible: the ⋯ menu asks first, in a confirm that
@@ -4075,11 +4096,27 @@
                   },
                 ]
               : []),
+            ...(revealLookMove
+              ? [
+                  {
+                    id: "reveal-look",
+                    label: L.mulliganRevealLook,
+                    title: revealLookMove.label,
+                    onPress: mulliganRevealLook,
+                    disabled: !viewerMulliganTurn,
+                  },
+                ]
+              : []),
           ]}
         >
           <div class="mulligan-copy">
             {#if mulliganWaiting}
               <p class="mulligan-waiting" role="status">{mulliganWaiting}</p>
+            {/if}
+            {#if seenLibraryTop.length > 0}
+              <p class="mulligan-seen-top" role="status">
+                {L.libraryTopSeen}: {seenLibraryTop.join(", ")}
+              </p>
             {/if}
             {#if openingRoll}
               <p class="first-turn">{firstTurnHeadline(openingRoll, viewerSeat?.seat)}</p>
@@ -4900,6 +4937,14 @@
   .mulligan-copy .mulligan-waiting {
     font-size: 18px;
     font-weight: 700;
+    color: var(--fg);
+  }
+  /* S9-13: what the seat saw of its library's top, on the same frosted
+     panel as the cost lines, so it reads over the board's art. */
+  .mulligan-copy .mulligan-seen-top {
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
     color: var(--fg);
   }
   .mulligan-cost {

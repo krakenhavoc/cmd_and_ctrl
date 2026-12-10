@@ -100,3 +100,9 @@ func payAmountMove(reason string, pa *game.PayAmountPrompt, amount int) (string,
 	}
 	return fmt.Sprintf("%s: pay %d {E}", reason, amount), withEnergy(nil, amount)
 }
+
+// playerCounterX reports whether cost spends an announced X of a player
+// counter ("Pay X {A}", S9-06).
+func playerCounterX(cost game.AbilityCost) bool {
+	return cost.PlayerCounter != nil && cost.PlayerCounter.X
+}

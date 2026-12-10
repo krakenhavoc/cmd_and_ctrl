@@ -63,13 +63,15 @@ const (
 // place instead of being invisible in the default arm of a switch. The
 // rows that remain are the ones whose silence survived being read.
 var silentEventKinds = map[string]string{
-	"EventFight": "fight participation is consumed by triggers; the resolving ability and resulting damage already have log entries",
+	"EventBeginGame": "the game begins as the mulligan window closes (S82 GAP7 f228, ADR 0232); the table is told by the start and the opening-hand lines, and the event exists for \"at the beginning of the game\" (a vanguard's), whose own LogTrigger line follows",
+	"EventFight":     "fight participation is consumed by triggers; the resolving ability and resulting damage already have log entries",
 	// --- already told, by another line -------------------------------
 	"EventForage":          "the payment itself is the line: the three cards' exile or the Food's sacrifice (#5184, CR 701.61a); the event exists for \"whenever you forage\" (Corpseberry Cultivator), whose own LogTrigger line follows",
 	"EventWaterbend":       "the payment itself is the line: the mana and the taps (#5276, CR 701.67c); the event exists for \"whenever you waterbend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventEarthbend":       "the animation and the counters are the lines (#5276, CR 701.66b); the event exists for \"whenever you earthbend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventFirebend":        "the firebending trigger's resolution and its mana are the lines (#5276, CR 702.189b); the event exists for \"whenever you firebend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventAirbend":         "the exiles themselves are the lines (#5276, CR 701.65b); the event exists for \"whenever you airbend\" (Avatar Aang), whose own LogTrigger line follows",
+	"EventWallTimerEnded":  "the timer's marker on PlayerView.timers shows it has run out (S8-20, #6479); the event exists for \"when it runs out\" (Noyd, Keeper of the Void), whose own LogTrigger line follows",
 	"EventAugment":         "the augment ability's own activation and resolution are the lines, and the combined creature's new name shows what it became (S7-09, #6479); the event exists for \"whenever you augment\" (Surgeon General Commander), whose own LogTrigger line follows",
 	"EventProliferate":     "the counters themselves are the lines (#5653, CR 701.34a); the event exists for \"whenever you proliferate\" (Ezuri, Stalker of Spheres; Scheming Aspirant), whose own LogTrigger line follows",
 	"EventCollectEvidence": "the exiles themselves are the lines (#5223, CR 701.59a); the event exists for \"whenever you collect evidence\" (Evidence Examiner, Surveillance Monitor), whose own LogTrigger line follows",
@@ -93,8 +95,10 @@ var silentEventKinds = map[string]string{
 	// ability it triggers.
 	"EventAttractionOpened": silentAlreadyToldAsAZoneMove,
 	"EventRollToVisit":      "the LogRoll line of the d6 it rolled is the same fact, written one event earlier",
-	"EventClaimPrize":       "the visit ability's own LogTrigger line names the Attraction and its prize's actions are the lines; the event is what \"whenever you claim the prize\" watches",
-	"EventVisitAttraction":  "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
+	// S8-04 (#6479): a reroll or an increase in a dice roll's modify window.
+	"EventDieModified":     "the LogRoll line written once the window closes shows the die's final result; the event is what \"once each turn\" reads",
+	"EventClaimPrize":      "the visit ability's own LogTrigger line names the Attraction and its prize's actions are the lines; the event is what \"whenever you claim the prize\" watches",
+	"EventVisitAttraction": "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
 	// Contraptions (#6479 S7-08): assembling is the LogZone line of the
 	// card entering from the command zone; a crank is the LogTrigger line
 	// of the crank ability it triggers.
@@ -120,6 +124,8 @@ var silentEventKinds = map[string]string{
 	"EventKeywordAction": silentImpliedByAnotherLine,
 	"EventExplored":      "every step of an explore is already a line: the reveal, the land's move to hand, the +1/+1 counter and the card's move to the graveyard (CR 701.44a); the event exists for \"whenever a creature you control explores\" triggers (#2720)",
 	"EventInvestigate":   "the Clue token's creation is already a line (CR 701.16a); the event exists for \"whenever you investigate\" triggers (Erdwal Illuminator, #5425), whose own LogTrigger line follows",
+	"EventSeek":          "the sought cards' moves out of the library are already lines, and the cards stay hidden as a draw's do; the event exists for \"whenever you seek one or more cards\" triggers (Vexyr, Ich-Tekik's Heir, S8-30), whose own LogTrigger line follows",
+	"EventDevoured":      "the devour's sacrifice is already a line (CR 702.82a); the event exists for \"whenever a creature you control is devoured\" triggers (Kresh the Bloodbraided Avatar, S8-30), whose own LogTrigger line follows",
 	"EventGiftGiven":     "the gift's own effect (the card drawn, the token created) is already a line; the event exists for \"whenever you give a gift\" triggers (Jolly Gerbils, #4467)",
 	"EventExploited":     "the sacrifice is already a line (CR 702.110b); the event exists for \"whenever a creature you control exploits\" triggers (Skull Skaab, #5676), whose own LogTrigger line follows",
 	"EventMentored":      "the +1/+1 counter is already a line (CR 702.134a); the event exists for \"whenever equipped creature mentors a creature\" triggers (Aegis of the Legion, #5932), whose own LogTrigger line follows",
@@ -191,9 +197,12 @@ var silentEventKinds = map[string]string{
 	// the client's attach cue reads its LogAttach line (ADR 0209 §3).
 	// Breaking the link stays silent: the board shows it, and an Aura
 	// that falls off is its graveyard LogZone line.
-	"EventUnattach":        silentBoardStateIsVisible,
-	"EventCopyApplied":     silentBoardStateIsVisible,
-	"EventCaseSolved":      silentBoardStateIsVisible,
+	"EventUnattach":    silentBoardStateIsVisible,
+	"EventCopyApplied": silentBoardStateIsVisible,
+	"EventCaseSolved":  silentBoardStateIsVisible,
+	// S11-14: the charge counters that reached the number are their own
+	// LogCounters line.
+	"EventFullyStationed":  silentBoardStateIsVisible,
 	"EventHarnessed":       silentBoardStateIsVisible,
 	"EventBecameMonstrous": silentBoardStateIsVisible,
 	"EventBecameSaddled":   silentBoardStateIsVisible,

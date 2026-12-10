@@ -399,6 +399,17 @@ type TriggeredAbility struct {
 	// Added in S28.
 	FromStack bool
 
+	// FromStackOnOtherCasts marks a trigger that fires while its source
+	// is a spell on the stack, for EventCast of ANOTHER spell (S82 GAP9
+	// seam S9-22, #6479): Summitfest Closing Ceremony's covercast,
+	// "Whenever you cast another instant or sorcery spell, if five or
+	// more mana was spent to cast it, this card intensifies." An instant's
+	// triggered ability functions only while it is on the stack (CR
+	// 113.6), so the harvest walks the other spells on the stack for
+	// rows with this flag (harvestOtherCastsFromStackLocked); the spell
+	// just cast never answers its own cast here. Plain catalog data.
+	FromStackOnOtherCasts bool
+
 	// Keyword is the machine-readable name of the KEYWORD ability this
 	// trigger is — "cascade" (CR 702.85), "storm" (CR 702.40),
 	// "prowess" (CR 702.108) — and empty for every hand-written
@@ -415,6 +426,14 @@ type TriggeredAbility struct {
 	// Catalog data, not persisted, and not a behaviour switch —
 	// nothing in the harvest path branches on it.
 	Keyword string
+
+	// BackupShares is what a backup ability (Keyword "backup", CR
+	// 702.165a) shares with another creature it targets: "it also gains
+	// the [non-backup abilities printed below this one] until end of
+	// turn", as data, so a watcher can read it off the row (Huge Truck's
+	// "gains all of the backup abilities shared this way", S82 seam S11-01,
+	// backup_shares.go). Nil on every other row.
+	BackupShares *BackupShare
 
 	// Zones is WHERE this ability watches from (CR 113.6, #925). Nil
 	// — the answer for all but a handful of cards — means the
@@ -488,6 +507,16 @@ type TriggeredAbility struct {
 	// agrees with the one as it triggered. The row must be nameable
 	// (a declared Effect); effects.Register holds that.
 	NotPutByThisAbility bool
+
+	// LeavesGraveyardLookBack marks a row "When this card leaves your
+	// graveyard" (S82 GAP10, #6479: Oglor, Devoted Assistant's perpetual
+	// grant). It is a leaves-a-graveyard ability that looks back in time
+	// (CR 603.10a): the card has left, so no zone walk finds it where the
+	// ability functions. The row declares the graveyard (Zones) so no walk
+	// fires it from where the card went, and harvestLeftGraveyardSelfLocked
+	// asks it of the card wherever it went. Read only on a card's perpetual
+	// grants. Plain data.
+	LeavesGraveyardLookBack bool
 
 	// SubjectIsEventSource makes the trigger's subject
 	// (TriggerContext.Object) the event's SOURCE rather than its
@@ -768,6 +797,18 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	// abilities that declared FromStack.
 	if ev.Kind == EventCast && ev.CardID != uuid.Nil {
 		g.harvestCastFromStack(&pass)
+		g.harvestOtherCastsFromStackLocked(&pass)
+	}
+	// S8-27: "Whenever this spell is countered or fizzles" (Trial and
+	// Error): the spell's own FromStack triggers watching the event that
+	// names it. A fizzle (CR 608.2b) is emitted while the card is still on
+	// the stack; a counter is emitted once it has left, so the spell is
+	// read from its last-known information (CR 608.2h).
+	if ev.Kind == EventFizzle && ev.CardID != uuid.Nil {
+		g.harvestCastFromStack(&pass)
+	}
+	if ev.Kind == EventCounterSpell && ev.CardID != uuid.Nil {
+		g.harvestCounteredSpellLocked(&pass)
 	}
 	// LTB-style events: the source has already moved off the
 	// battlefield, so harvestFromZone(BF) won't find it. The card
@@ -787,6 +828,9 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	// #6201, CR 603.10b: a permanent's own "whenever this phases out",
 	// which the battlefield walk cannot find once it has phased out.
 	g.harvestPhasedOutSelfLocked(&pass)
+	// S82 GAP10, CR 603.10a: a card's own "when this card leaves your
+	// graveyard", asked of the card where it went.
+	g.harvestLeftGraveyardSelfLocked(&pass)
 	// #663: event-conditioned delayed triggers — "when you next cast
 	// an instant or sorcery spell this turn, copy that spell" (CR
 	// 603.7b). Checked LAST, after every zone walk, so the delayed
@@ -893,7 +937,8 @@ func harvestWalkMutated(z *Zone, walked, at int) {
 }
 
 // harvestCastFromStack fires the FromStack triggers of the spell
-// named by an EventCast — cascade's "when you cast this spell".
+// named by an EventCast — cascade's "when you cast this spell" — or by
+// its own EventFizzle (S8-27).
 //
 // Finds the one card the event names in the stack zone rather than
 // walking it, because "this spell" means exactly that object: a
@@ -923,11 +968,79 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 			}
 			g.harvestMatchLocked(pass, *card, lki, t, triggerOfSpell)
 		}
+		if ev.Kind != EventCast {
+			return
+		}
 		// #3245: casualty's copy is the engine's, read off the record.
 		g.harvestCasualtyLocked(pass, card, lki)
 		// #4690: and conspire's, the same way.
 		g.harvestConspireLocked(pass, card, lki)
 		return
+	}
+}
+
+// harvestOtherCastsFromStackLocked fires the FromStackOnOtherCasts
+// triggers of every spell on the stack other than the one the cast event
+// names (S9-22, Summitfest Closing Ceremony's covercast). A spell's
+// triggers are read off the spell as it is (its rows and its layered
+// view); an ability on the stack is not a spell and has none.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) harvestOtherCastsFromStackLocked(pass *harvestPass) {
+	ev := pass.ev
+	if g.Stack == nil || CatalogTriggers == nil {
+		return
+	}
+	for i := range g.Stack.Cards {
+		card := &g.Stack.Cards[i]
+		if card.InstanceID == ev.CardID {
+			continue
+		}
+		if item := g.StackMeta[card.InstanceID]; item == nil || item.Kind != StackItemSpell {
+			continue
+		}
+		var lki Characteristic
+		read := false
+		for _, t := range triggersOf(card) {
+			if !t.FromStackOnOtherCasts || !triggerWatches(t.Watches, ev.Kind) {
+				continue
+			}
+			if !read {
+				lki, read = card.Effective(), true
+			}
+			if t.AppliesTo != nil && !t.AppliesTo(ev, card, lki, g) {
+				continue
+			}
+			g.harvestMatchLocked(pass, *card, lki, t, triggerOfSpell)
+		}
+	}
+}
+
+// harvestCounteredSpellLocked fires the FromStack triggers that watch
+// EventCounterSpell of the spell the event names, read from the spell as it
+// last existed on the stack (S8-27, Trial and Error's "whenever this is
+// countered"). The counter has already moved the card, so the stack scan
+// cannot find it; a spell with no record is not answered.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) harvestCounteredSpellLocked(pass *harvestPass) {
+	ev := pass.ev
+	if CatalogTriggers == nil {
+		return
+	}
+	card, _, ok := g.lastKnownSpellLocked(ev.CardID)
+	if !ok {
+		return
+	}
+	lki := card.Effective()
+	for _, t := range triggersOf(&card) {
+		if !t.FromStack || !triggerWatches(t.Watches, ev.Kind) {
+			continue
+		}
+		if t.AppliesTo != nil && !t.AppliesTo(ev, &card, lki, g) {
+			continue
+		}
+		g.harvestMatchLocked(pass, card, lki, t, triggerOfSpell)
 	}
 }
 
@@ -1008,21 +1121,36 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 		return
 	}
 	extra := g.triggerDoublersLocked(pass, source, lki, t, origin)
+	asks := g.triggerTapAsksLocked(pass, source, lki, t, origin)
 	for n := 0; n < occurrences; n++ {
 		g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, doublerRef{})
 		for _, d := range extra {
 			g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, d)
 		}
+		// S11-05: a doubler that asks first (trigger_tap_ask.go). The
+		// context is read here, while the event's last-known information
+		// is still there, and travels with the question.
+		for _, a := range asks {
+			g.askTriggerTapLocked(g.instanceTriggerContextLocked(pass.ev, source, t), source, lki, t, a)
+		}
 	}
 }
 
 func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characteristic, t TriggeredAbility, doubledBy doublerRef) {
-	// #1223: the triggering event, read into a value HERE and
-	// carried from here on. This is the last moment the CR 603.10
-	// last-known-information snapshot of the object the event was
-	// about is still in lastKnownBattlefield — harvestLTB deletes it
-	// as its walk ends — so a context built any later would be
-	// missing exactly the half a dies-trigger needs.
+	g.dispatchTriggerFromContextLocked(g.instanceTriggerContextLocked(ev, source, t), source, lki, t, doubledBy)
+}
+
+// instanceTriggerContextLocked is the context one instance of t carries.
+//
+// #1223: the triggering event, read into a value HERE and carried from
+// here on. This is the last moment the CR 603.10 last-known-information
+// snapshot of the object the event was about is still in
+// lastKnownBattlefield — harvestLTB deletes it as its walk ends — so a
+// context built any later would be missing exactly the half a
+// dies-trigger needs.
+//
+// Caller must hold g.mu.
+func (g *Game) instanceTriggerContextLocked(ev Event, source Card, t TriggeredAbility) TriggerContext {
 	tc := g.triggerContextLocked(ev)
 	if t.StampColorsAmongYours {
 		tc.ColorsAmongYours = g.colorsAmongPermanentsLocked(source.Controller)
@@ -1033,6 +1161,15 @@ func (g *Game) dispatchTriggerInstanceLocked(ev Event, source Card, lki Characte
 		// same reason the event's own object is.
 		tc.Object = g.objectSnapshotLocked(ev.Source)
 	}
+	return tc
+}
+
+// dispatchTriggerFromContextLocked is the rest of an instance's dispatch,
+// from its context: also where an instance a doubler asked for joins
+// (trigger_tap_ask.go).
+//
+// Caller must hold g.mu.
+func (g *Game) dispatchTriggerFromContextLocked(tc TriggerContext, source Card, lki Characteristic, t TriggeredAbility, doubledBy doublerRef) {
 	// CR 603.3d, checked before any prompt: an ability whose target
 	// clause cannot be filled is never put on the stack, so nobody is
 	// asked a question whose only answer is "nothing happens".
@@ -1298,6 +1435,7 @@ func (g *Game) queueHarvestedTriggerLocked(item *StackItem) {
 	// source object (a game-built item, or a Build that pointed it at
 	// another card) names the object its source is now.
 	g.stampSourceObjectLocked(item)
+	g.rememberChosenModeLocked(item)
 	g.PendingTriggers = append(g.PendingTriggers, item)
 	g.EmitEvent(Event{
 		Kind:   EventTrigger,

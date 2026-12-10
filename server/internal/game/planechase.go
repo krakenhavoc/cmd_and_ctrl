@@ -194,6 +194,10 @@ type PlanechaseState struct {
 	// RolledTurnSeq is not Turn.Seq is 0.
 	RolledTurnSeq int
 	Rolled        []PlanarRollCount
+	// NoPlanarDie marks planar state an effect made outside a Planechase
+	// game (S82 seam S10-05, planeswalk_named.go): a face-up plane with no
+	// planar die to roll.
+	NoPlanarDie bool
 }
 
 // PlanarRollCount is one player's planar die rolls this turn.
@@ -248,6 +252,21 @@ func (g *Game) PlanarDieRolledThisTurnByForEffect(player uuid.UUID) int {
 		}
 	}
 	return 0
+}
+
+// PlanarDieRolledThisTurnForEffect is how many times the planar die has
+// been rolled this turn, by anyone, by the special action or an effect
+// (Jace's Capenna, seam S8-08). 0 at a table not playing Planechase.
+func (g *Game) PlanarDieRolledThisTurnForEffect() int {
+	ps := g.Planechase
+	if ps == nil || ps.RolledTurnSeq != g.Turn.Seq {
+		return 0
+	}
+	n := 0
+	for _, r := range ps.Rolled {
+		n += r.N
+	}
+	return n
 }
 
 // PlanarDeckCards is the communal planar deck, bottom first, top last,

@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"strings"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -55,11 +53,11 @@ func PlayersCantCastSpellsNamedLikeTheExiledCard() game.CastRestriction {
 // is now, case-folded (CR 201.2).
 func OpponentLandNamedLikeTheExiledCardEntered(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	land, ok := B34LandAnOpponentControlsEntered(ev, source, g)
-	if !ok || land.Name == "" {
+	if !ok {
 		return false
 	}
 	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef{ID: source.InstanceID, Epoch: source.ObjectEpoch}) {
-		if strings.EqualFold(c.Name, land.Name) {
+		if game.NamesShared(*c, land) {
 			return true
 		}
 	}

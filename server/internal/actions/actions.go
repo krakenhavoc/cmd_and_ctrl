@@ -46,6 +46,10 @@ const (
 	// answer: exile the whole hand and draw that many cards, not a
 	// mulligan. Params `{card_id}`, the card in hand that offers it.
 	TypeMulliganExileHand Type = "mulligan_exile_hand"
+	// S9-13 — No-Regrets Egret's clause, a further answer in the
+	// mulligan window: reveal the card, look at the top of the library,
+	// not a mulligan. Params `{card_id}`, the card in hand that offers it.
+	TypeMulliganRevealLook Type = "mulligan_reveal_look"
 
 	TypeDeclareAttacker Type = "declare_attacker"
 	// TypeDeclareAttackers (plural) declares a whole attacking set in
@@ -82,7 +86,12 @@ const (
 	// CR 506.4). Params carry `{instance_id}`. Controller-gated like
 	// the declarations, unlike its table-wide sibling clear_combat.
 	TypeRemoveFromCombat Type = "remove_from_combat"
-	TypeAdvanceStep      Type = "advance_step"
+	// TypeUndeclareAttacker takes one STAGED attacker back out of the
+	// declaration in progress (S82 S11-07): params `{attacker}`.
+	// Controller-gated like declare_attacker. Refused once the
+	// declaration is locked in.
+	TypeUndeclareAttacker Type = "undeclare_attacker"
+	TypeAdvanceStep       Type = "advance_step"
 	// TypeRevealCard reveals a HAND card to the table, or shows it to
 	// one player (#671, ADR 0028's 2026-10-13 amendment). Params carry
 	// `{card_id, to?}`; omit `to` for the whole table. Controller-gated;
@@ -617,6 +626,8 @@ var playerScopedActions = map[Type]struct{}{
 	TypeKeepHand:       {},
 	// #6126: a seat exiles only its own hand.
 	TypeMulliganExileHand: {},
+	// S9-13: a seat reveals only its own card and looks at its own library.
+	TypeMulliganRevealLook: {},
 	// ADR 0121 §3: a seat rolls its own opening die, and only the
 	// winner chooses who goes first. The admin acts for any seat.
 	TypeRollOpening:          {},
@@ -775,7 +786,11 @@ func dispatch(g *game.Game, a Action) error {
 			// #6216, CR 608.2g: the search_library prompt this cast is
 			// made during (Panglacial Wurm's "while you're searching your
 			// library"). Nobody holds priority for it either.
-			SearchCast   string           `json:"search_cast,omitempty"`
+			SearchCast string `json:"search_cast,omitempty"`
+			// S9-13, CR 608.2g: the scry prompt this cast is made during
+			// (scrycast: "If you see this card while scrying, you may
+			// reveal it and cast it"). Nobody holds priority for it either.
+			ScryCast     string           `json:"scry_cast,omitempty"`
 			InstanceID   string           `json:"instance_id"`
 			FromZone     string           `json:"from_zone,omitempty"`
 			Targets      []castTargetWire `json:"targets,omitempty"`
@@ -865,6 +880,9 @@ func dispatch(g *game.Game, a Action) error {
 			// #6245 — the creature type a spell that chooses one as it
 			// is cast names (Selective Snare, CR 601.2c).
 			ChosenCreatureType string `json:"chosen_creature_type,omitempty"`
+			// S9-12 — the colour a chosen-colour cost reduction takes off
+			// (Lona, Tracker of the Known; CR 601.2f).
+			ReductionColor string `json:"reduction_color,omitempty"`
 			// #3402 — the permanents a mandatory exile-a-permanent
 			// additional cost exiles ("exile a creature you control").
 			// The name an activate_ability already uses.
@@ -940,7 +958,7 @@ func dispatch(g *game.Game, a Action) error {
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
 		}
-		if p.ControlledPlay == "" && p.ResolutionCast == "" && p.SearchCast == "" {
+		if p.ControlledPlay == "" && p.ResolutionCast == "" && p.SearchCast == "" && p.ScryCast == "" {
 			// A controller casts as the player they control only to
 			// make the play the effect demands (ADR 0166), or while
 			// they play that player's whole turn (ADR 0167 §4) or one
@@ -1088,6 +1106,7 @@ func dispatch(g *game.Game, a Action) error {
 		params.CounterKinds = p.CounterKinds
 		params.BeholdType = p.BeholdType
 		params.ChosenCreatureType = p.ChosenCreatureType
+		params.ReductionColor = p.ReductionColor
 		if len(p.LockedSources) > 0 {
 			params.LockedSources = make([]uuid.UUID, 0, len(p.LockedSources))
 			for i, raw := range p.LockedSources {
@@ -1146,6 +1165,18 @@ func dispatch(g *game.Game, a Action) error {
 				return game.ErrPlayerControlled
 			}
 			return g.CastWhileSearching(a.Player, choiceID, instanceID, params)
+		}
+		if p.ScryCast != "" {
+			choiceID, err := uuid.Parse(p.ScryCast)
+			if err != nil {
+				return fmt.Errorf("cast_spell scry_cast: %w", err)
+			}
+			// The scrying player casts, as themselves (the search_cast
+			// rule above).
+			if a.Actor != a.Caller && !g.ControlUntilOfPlayer(a.Caller).PlaysForThem() {
+				return game.ErrPlayerControlled
+			}
+			return g.CastWhileScrying(a.Player, choiceID, instanceID, params)
 		}
 		return g.CastSpell(a.Player, instanceID, params)
 
@@ -1322,6 +1353,18 @@ func dispatch(g *game.Game, a Action) error {
 			return err
 		}
 		return g.MulliganExileHand(a.Player, p.CardID)
+
+	case TypeMulliganRevealLook:
+		if a.Player == uuid.Nil {
+			return ErrInvalidPlayer
+		}
+		var p struct {
+			CardID uuid.UUID `json:"card_id"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		return g.MulliganRevealLook(a.Player, p.CardID)
 
 	case TypeRollOpening:
 		if a.Player == uuid.Nil {
@@ -1708,6 +1751,22 @@ func dispatch(g *game.Game, a Action) error {
 		}
 		return g.ClearCombat()
 
+	case TypeUndeclareAttacker:
+		var p struct {
+			Attacker string `json:"attacker"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		attackerID, err := uuid.Parse(p.Attacker)
+		if err != nil {
+			return fmt.Errorf("undeclare_attacker attacker: %w", err)
+		}
+		if err := requireCardController(g, a.Caller, attackerID); err != nil {
+			return err
+		}
+		return g.UndeclareAttacker(a.Caller, attackerID)
+
 	case TypeRemoveFromCombat:
 		var p struct {
 			InstanceID string `json:"instance_id"`
@@ -1970,16 +2029,19 @@ func dispatch(g *game.Game, a Action) error {
 		if a.Player == uuid.Nil {
 			return ErrInvalidPlayer
 		}
-		if err := requirePriorityHolder(g, a.Caller); err != nil {
-			return err
-		}
 		var p struct {
-			SourceCardID string           `json:"source_card_id"`
-			Label        string           `json:"label,omitempty"`
-			Targets      []castTargetWire `json:"targets,omitempty"`
-			Modes        []int            `json:"modes,omitempty"`
-			XValue       int              `json:"x_value,omitempty"`
-			Distribution map[string]int   `json:"distribution,omitempty"`
+			// S10-17: the open search_library prompt this activation is
+			// made during ("Activate only while searching your library",
+			// library ninjutsu). Set, it needs no priority, as
+			// cast_spell's search_cast; the searcher activates as
+			// themselves.
+			SearchActivate string           `json:"search_activate,omitempty"`
+			SourceCardID   string           `json:"source_card_id"`
+			Label          string           `json:"label,omitempty"`
+			Targets        []castTargetWire `json:"targets,omitempty"`
+			Modes          []int            `json:"modes,omitempty"`
+			XValue         int              `json:"x_value,omitempty"`
+			Distribution   map[string]int   `json:"distribution,omitempty"`
 			// S21 sub-PR 2 — catalog activated abilities. AbilityIndex
 			// selects the entry in Spec.Activated; sacrifice_ids names
 			// the permanents paid to a "Sacrifice a creature" cost.
@@ -2082,6 +2144,22 @@ func dispatch(g *game.Game, a Action) error {
 			CostBranch *int `json:"cost_branch,omitempty"`
 		}
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		var searchChoice uuid.UUID
+		if p.SearchActivate != "" {
+			id, err := uuid.Parse(p.SearchActivate)
+			if err != nil {
+				return fmt.Errorf("activate_ability search_activate: %w", err)
+			}
+			if a.Actor != a.Caller && !g.ControlUntilOfPlayer(a.Caller).PlaysForThem() {
+				return game.ErrPlayerControlled
+			}
+			if p.AbilityIndex == nil {
+				return fmt.Errorf("activate_ability search_activate: %w", game.ErrInvalidParam)
+			}
+			searchChoice = id
+		} else if err := requirePriorityHolder(g, a.Caller); err != nil {
 			return err
 		}
 		srcID, err := uuid.Parse(p.SourceCardID)
@@ -2211,7 +2289,14 @@ func dispatch(g *game.Game, a Action) error {
 			if err != nil {
 				return fmt.Errorf("activate_ability: %w", err)
 			}
-			return g.ActivateCatalogAbility(a.Player, srcID, *p.AbilityIndex, game.ActivateAbilityParams{
+			activate := g.ActivateCatalogAbility
+			if searchChoice != uuid.Nil {
+				// S10-17: during the open search (search_activate.go).
+				activate = func(player, card uuid.UUID, index int, params game.ActivateAbilityParams) error {
+					return g.ActivateWhileSearching(player, searchChoice, card, index, params)
+				}
+			}
+			return activate(a.Player, srcID, *p.AbilityIndex, game.ActivateAbilityParams{
 				Ref:               p.Ref,
 				SacrificeIDs:      sacIDs,
 				TapIDs:            tapIDs,
@@ -2419,6 +2504,11 @@ func dispatch(g *game.Game, a Action) error {
 			// engine validates only its shape. Routed by presence,
 			// like CreatureType and Color above.
 			CardName string `json:"card_name"`
+			// Word answers a PendingChoiceWord (S82 seam S8-35): an
+			// artist from the card database, or a letters-only word.
+			// The engine checks it against the prompt's vocabulary.
+			// Routed by presence, like CardName.
+			Word string `json:"word"`
 			// CardNames answers a PendingChoiceOutsideCollection (ADR
 			// 0198): the cards taken from the database as a player's
 			// collection, by name. Routed by the choice's KIND, because
@@ -2564,6 +2654,10 @@ func dispatch(g *game.Game, a Action) error {
 		// refuses it against any other kind.
 		if p.CardName != "" {
 			return g.ResolveCardNameChoice(choiceID, a.Player, p.CardName)
+		}
+		// S8-35: "choose an artist" / "choose a word".
+		if p.Word != "" {
+			return g.ResolveWordChoice(choiceID, a.Player, p.Word)
 		}
 		// The scry family — scry, surveil, "look at the top N and put
 		// them back in any order" — routes on the CHOICE'S KIND, not

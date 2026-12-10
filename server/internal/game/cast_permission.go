@@ -202,6 +202,14 @@ type PermissionFilter struct {
 	// NonLandOnly is Underworld Breach's "each NONLAND card in your
 	// graveyard has escape".
 	NonLandOnly bool `json:"nonLandOnly,omitempty"`
+	// SideboardCardsOnly narrows a permission over the outside-the-game
+	// container to the cards of the deck's own sideboard (Card.IsSideboard),
+	// not a card an earlier effect named from the card database into it:
+	// "You can cast nonland cards from your sideboard" (Seek Bolas's
+	// Counsel's emblem, S82 seam S10-05). Such a right never opens the
+	// database naming pick (OutsidePlayRightLocked), so a deck with no
+	// sideboard has nothing to cast through it.
+	SideboardCardsOnly bool `json:"sideboardCardsOnly,omitempty"`
 
 	// NonLandPermanentOnly is Six's "NONLAND PERMANENT cards in your
 	// graveyard have retrace" (#2528): an artifact, creature,
@@ -303,6 +311,24 @@ type PermissionFilter struct {
 	// (Card.PrintedSecretLair). A card with no printing never qualifies.
 	SecretLairOnly bool `json:"secretLairOnly,omitempty"`
 
+	// PlaytestOnly is Playtest Wish's "a PLAYTEST card you own from outside
+	// the game" (S82 seam S8-11): the card's printing is a playtest card
+	// (Card.PrintedPlaytest). A card with no printing never qualifies.
+	// Additive within the snapshot version (#522).
+	PlaytestOnly bool `json:"playtestOnly,omitempty"`
+	// MysteryBoosterOrPlaytestOnly is The Mystery Booster's "a Mystery
+	// Booster or playtest spell" (S82 seam S9-07): the card's printing is
+	// from a Mystery Booster set or is a playtest card. A card with no
+	// printing never qualifies. Additive.
+	MysteryBoosterOrPlaytestOnly bool `json:"mysteryBoosterOrPlaytestOnly,omitempty"`
+
+	// DecoratedOnly is Topdeck the Halls' "DECORATED cards in your hand"
+	// (S82 gap9, owner answer Q26 a): the card is a premium, a promo, or a
+	// printing with an alternate frame or art (Card.PrintedDecorated). A
+	// card with no printing never qualifies. Additive within the snapshot
+	// version (#522).
+	DecoratedOnly bool `json:"decoratedOnly,omitempty"`
+
 	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
 	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
 	// ("common"). A card with no printing never qualifies. Additive.
@@ -332,6 +358,14 @@ type PermissionFilter struct {
 	// that). It composes with every other clause as a further AND.
 	// Additive.
 	ColorCountExactly int `json:"colorCountExactly,omitempty"`
+
+	// ColorsExactly is The King of Grixis's "a Grixis spell" ("exactly
+	// blue, black, and red"): a card qualifies when its effective colours
+	// (as ColorsAny reads them) are exactly the named ones, no more and no
+	// fewer (CR 105.1, 105.2). Colour letters upper case ("UBR"), in any
+	// order. Empty constrains nothing. It composes with every other clause
+	// as a further AND. Additive (S82 GAP9 batch h002, #6479).
+	ColorsExactly string `json:"colorsExactly,omitempty"`
 
 	// KeywordsAny is Errant and Giada's "spells with flash or flying": the
 	// card has AT LEAST ONE of these keywords, lowercase and joined by
@@ -579,11 +613,23 @@ type PermissionFilter struct {
 	// Friend to Maybe Too Many's "Familiar spells you cast have flash"
 	// (S82 #5465).
 	FamiliarOnly bool `json:"familiarOnly,omitempty"`
+
+	// ReminderTextOnly narrows the filter to cards that have reminder text
+	// (Card.PrintedHasReminderText): The Gaming Explainer's "Cast any
+	// number of spells from among them with reminder text" (S82 seam
+	// S11-08). Additive.
+	ReminderTextOnly bool `json:"reminderTextOnly,omitempty"`
 }
 
 // Matches reports whether a card in the zone qualifies under this
 // filter. The zero filter matches everything.
 func (f PermissionFilter) Matches(c Card) bool {
+	if f.SideboardCardsOnly && !c.IsSideboard {
+		return false
+	}
+	if f.ReminderTextOnly && !c.PrintedHasReminderText() {
+		return false
+	}
 	if f.LandsOnly && !c.IsLand() {
 		return false
 	}
@@ -644,7 +690,16 @@ func (f PermissionFilter) Matches(c Card) bool {
 	if f.AuraOrEquipmentOnly && !c.HasSubtype("Aura") && !c.HasSubtype("Equipment") {
 		return false
 	}
+	if f.MysteryBoosterOrPlaytestOnly && !c.PrintedMysteryBooster() && !c.PrintedPlaytest() {
+		return false
+	}
 	if f.SecretLairOnly && !c.PrintedSecretLair() {
+		return false
+	}
+	if f.PlaytestOnly && !c.PrintedPlaytest() {
+		return false
+	}
+	if f.DecoratedOnly && !c.PrintedDecorated() {
 		return false
 	}
 	if f.PrintedRarity != "" && !strings.EqualFold(c.PrintedRarity(), f.PrintedRarity) {
@@ -669,6 +724,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.ColorCountExactly != 0 && len(c.EffectiveColors()) != f.ColorCountExactly {
+		return false
+	}
+	if f.ColorsExactly != "" && !sameColorLetters(c.EffectiveColors(), strings.Split(f.ColorsExactly, "")) {
 		return false
 	}
 	if f.KeywordsAny != "" && !cardHasAnyKeyword(c, f.KeywordsAny) {
@@ -1034,6 +1092,15 @@ type CastPermission struct {
 	// which cards. Meaningless on any other zone. A derived permission
 	// stores nothing, so the key is never written for it; additive.
 	AllGraveyards bool `json:"allGraveyards,omitempty"`
+	// AllLibraries is AllGraveyards' library twin: a STANDING permission
+	// over the top of every library, not only its holder's: Windriddle
+	// Palaces' "You may play lands and cast spells from the top of any
+	// player's library" (S82 seam S8-09, #6479). permissionReachesPileLocked
+	// lets it reach a card in any player's library; TopOfLibraryOnly and
+	// the visibility rule (permissionPositionOKLocked, CR 401.5) still hold
+	// it to a top card its holder can see. Meaningless on any other zone.
+	// Additive.
+	AllLibraries bool `json:"allLibraries,omitempty"`
 
 	// DiscardLandCard is retrace's "discarding a land card in addition
 	// to paying its other costs" (CR 702.81a), Six's grant. It makes
@@ -1191,6 +1258,16 @@ type CastPermission struct {
 	// an {S} is left alone. Ignored when AnyColor or AnyType is set.
 	// Additive.
 	AnyColorFromSnow bool `json:"anyColorFromSnow,omitempty"`
+
+	// SpendOnlySources is "Only mana produced by <sources> may be spent to
+	// cast spells this way" (Yawgmoth's Day Planner's abilities that
+	// caused you to lose life, ManaSourceLifeLoss; S82 seam S11-08): a
+	// cast through this permission may be paid only with mana whose source
+	// kinds include one of these. The pricer stamps it on the cost
+	// (ParsedCost.SourceOnly, cost_source_only.go), so the pool, the
+	// auto-tapper, the probe and the preview hold the payment to it.
+	// Additive.
+	SpendOnlySources ManaSourceKinds `json:"spendOnlySources,omitempty"`
 
 	// --- the window ------------------------------------------------
 
@@ -1360,6 +1437,17 @@ type CastPermission struct {
 	// Additive within a snapshot version; false is the creature-only
 	// rider every earlier permission has.
 	EntersWithCountersPermanent bool `json:"entersWithCountersPermanent,omitempty"`
+
+	// OnAdventure marks the permission that makes a card in exile "on an
+	// adventure" (S82 GAP9 seam S9-22, #6479): CR 715.3d's grant to the
+	// Adventure spell's controller (grantAdventureCastFromExileLocked),
+	// and a card an effect sends on an adventure (I'm Going On An
+	// Adventure!). The status is the permission: a card is on an
+	// adventure for the holder of a live one (OnAnAdventureLocked), and
+	// Adventurer Beguiler's "That card is now on an adventure for you"
+	// hands the permission to another player (MoveAdventureToPlayerForEffect).
+	// Additive within a snapshot version (omitted when false).
+	OnAdventure bool `json:"onAdventure,omitempty"`
 
 	// MaxSpellManaValue caps the mana value of the SPELL this
 	// permission lets a player cast (ADR 0099 §3). Discover's "if the
@@ -1624,6 +1712,36 @@ type CastPermission struct {
 	// is every permission written before the field existed.
 	Condition *PermissionCondition `json:"condition,omitempty"`
 
+	// XIs is "If that spell has X in its mana cost, X is N" (Twenty
+	// Lessons, S9-15, #6479): the effect, not the caster, defines X
+	// (CR 107.3c), so a cast this permission is the reason for has X
+	// set to N whatever was announced, and CR 107.3b's lock at 0 does
+	// not apply to it. Zero leaves X to the caster (or to 107.3b's lock).
+	// Additive within a snapshot version.
+	XIs int `json:"xIs,omitempty"`
+
+	// ExtraModes is "If you cast a modal spell this way, you may choose an
+	// additional mode" (Your Wish Is My Command, a Mystery Booster 2
+	// playtest card; S82 #5465): a spell cast through this permission may
+	// choose up to this many more modes than its count allows, never more
+	// than it has bullets unless they may repeat (CR 700.2d). Read through
+	// ModeCountQuery.ExtraModes by the cast path and the view alike. Zero
+	// for every other permission.
+	ExtraModes int `json:"extraModes,omitempty"`
+
+	// FixedTargets is "cast it ... targeting that Sol Ring" (Ring Out, S82
+	// GAP10 seam S10-16, #6479): the effect, not the caster, chooses the
+	// spell's targets (CR 601.2c is followed with the choice already made),
+	// one object per target clause in clause order. A cast this permission
+	// is the reason for announces exactly these targets: an empty
+	// announcement is given them, any other is refused, and while the
+	// permission names the card its legal targets as a spell being cast are
+	// these objects only (pinnedCastTargetsLocked), so the view, the
+	// enumerator and the cast cannot disagree. A target that is no longer
+	// legal leaves the cast with none, so it cannot be made. Nil leaves the
+	// targets to the caster. Additive within a snapshot version.
+	FixedTargets []uuid.UUID `json:"fixedTargets,omitempty"`
+
 	// --- provenance ------------------------------------------------
 
 	// Source is the card instance whose effect granted this, and
@@ -1748,7 +1866,7 @@ func asCardInZone(c Card) Card {
 	if len(c.Faces) < 2 {
 		return c
 	}
-	c.SetFace(0)
+	c.SetFace(c.restingFace())
 	if isSplitCard(&c) {
 		c.materialiseSplitWhole()
 	}
@@ -2805,6 +2923,12 @@ func (g *Game) castPermissionLocked(playerID uuid.UUID, card Card, zone ZoneKind
 			return perm
 		}
 	}
+	// S10-03: Old Companion's cast from the companion container.
+	if zone == ZoneOutside {
+		if perm := g.oldCompanionPermissionLocked(playerID, card); acceptsPermission(accept, perm) {
+			return perm
+		}
+	}
 	return nil
 }
 
@@ -2862,13 +2986,27 @@ func (g *Game) storedHandPermissionForLocked(p *Player, card Card, key string) *
 // CastSpell narrows once the claim is resolved and before the timing
 // gate; the enumerator narrows per offer, so the two agree.
 func (p *CastPermission) ForClaim(alt *AlternativeCost) *CastPermission {
-	if p == nil || p.Zone != ZoneHand || p.ForeignHandRule() {
+	if p == nil || p.Zone != ZoneHand || p.ForeignHandRule() || p.HandSpendRule() {
 		return p
 	}
 	if alt == nil || AltCostKeyword(alt.Key) != p.AltCostKey {
 		return nil
 	}
 	return p
+}
+
+// HandSpendRule reports a stored permission over one card in its HOLDER's
+// own hand that only changes how mana may be spent on it: "You may spend
+// mana as though it were mana of any color the next time you cast that
+// card" (Five-Finger Discount, S82 seam S8-09, #6479). It names no price
+// and no claim, so it applies to every claim the card offers, at the
+// card's own timing and price (CR 609.4b: it changes how a cost may be
+// paid, not the cost). The cast is legal without it (CR 601.2); it opens
+// nothing. It names the object, so it ends as the card leaves the hand
+// (CR 400.7), which is the next time it is cast. Nil-safe.
+func (p *CastPermission) HandSpendRule() bool {
+	return p != nil && p.Zone == ZoneHand && p.Scope == ScopeCards && p.AltCostKey == "" && p.Cost == "" &&
+		(p.ZoneOwner == uuid.Nil || p.ZoneOwner == p.Player) && (p.AnyColor || p.AnyType)
 }
 
 // ForeignHandRule reports a stored standing permission over ANOTHER
@@ -2962,6 +3100,14 @@ func (g *Game) permissionReachesPileLocked(holder uuid.UUID, perm *CastPermissio
 		owner := g.playerByIDLocked(perm.PileOwnerFor(holder))
 		return owner != nil && owner.Hand != nil && owner.Hand.Contains(card.InstanceID)
 	}
+	// S11-09: a standing right over the outside container (Wish, The
+	// Holodeck) is over the holder's OWN cards outside the game (CR
+	// 400.11a puts each card there with its owner); another player's
+	// sideboard is reached only by a stored permission naming a card in it
+	// (Command the Chaff, cast_outside_foreign.go).
+	if zone == ZoneOutside {
+		return card.Owner == holder
+	}
 	if zone != ZoneGraveyard && zone != ZoneLibrary {
 		return true
 	}
@@ -2978,6 +3124,10 @@ func (g *Game) permissionReachesPileLocked(holder uuid.UUID, perm *CastPermissio
 	}
 	// #6092: "cards in graveyards" (Coram, the Undertaker).
 	if zone == ZoneGraveyard && perm.AllGraveyards {
+		return true
+	}
+	// S8-09: "the top of any player's library" (Windriddle Palaces).
+	if zone == ZoneLibrary && perm.AllLibraries {
 		return true
 	}
 	// Shaman's Trance (#4177): "as though those cards were in your
@@ -3168,6 +3318,11 @@ func (g *Game) standingCastPermissionsLocked(p *Player) []CastPermission {
 				out = append(out, stamped)
 			}
 		}
+	}
+	// S8-09: the top card of the holder's own library may say it of
+	// itself (library_top_self.go).
+	if perm, ok := g.libraryTopSelfPermissionLocked(p); ok {
+		out = append(out, perm)
 	}
 	// #2528, CR 114.3: an emblem's abilities function in the command
 	// zone, so the derived home has a second address — this seat's own
@@ -3484,6 +3639,27 @@ func (g *Game) AnyCastPermissionsForEffect() bool {
 	// lets its owner cast it from there.
 	if g.anyOwnTextExileCastLocked() {
 		return true
+	}
+	// S10-03: and a companion waiting outside the game with Old
+	// Companion.
+	if g.anyOldCompanionLocked() {
+		return true
+	}
+	// S10-05: and an emblem's or a face-up plane's standing permission
+	// (standingCastPermissionsLocked derives them from the command zone
+	// too): Seek Bolas's Counsel's "You can cast nonland cards from your
+	// sideboard".
+	if CatalogCastPermissions != nil {
+		found := false
+		g.forEachCommandSourceLocked(func(src *Card) bool {
+			if key := CatalogKey(*src); key != "" && len(CatalogCastPermissions(key)) > 0 {
+				found = true
+			}
+			return !found
+		})
+		if found {
+			return true
+		}
 	}
 	if g.Battlefield == nil {
 		return false
@@ -3950,4 +4126,13 @@ func (c Card) auraEnchantsCreature() bool {
 	}
 	spec := CatalogTargetSpec(key)
 	return spec != nil && spec.Mode == "creature" && spec.Label == "enchant creature"
+}
+
+// ExtraModesOrZero is p.ExtraModes, nil-safe: the cast path's grant is
+// nil for a card cast with no permission.
+func (p *CastPermission) ExtraModesOrZero() int {
+	if p == nil {
+		return 0
+	}
+	return p.ExtraModes
 }

@@ -95,6 +95,19 @@ type Player struct {
 	// and ReplaceDeck; it never changes once the game starts.
 	StartingDeckSize int
 
+	// StartingLife is the player's own starting life total (CR 103.4), set
+	// as the game begins (beginPregameLocked): the table's (or the
+	// archenemy's) total as a rank, a commander's start-of-game rule and a
+	// vanguard modify it (S8-14, #6479). Zero for a player that has not
+	// begun a game; StartingLifeOf reads the table's total then.
+	StartingLife int
+
+	// TypeEquivalences are the player's "treat those two types like
+	// they're the same among your creatures and creature cards
+	// everywhere" records (S82 seam S10-02, type_equivalence.go), made as
+	// the game begins and kept for the rest of it.
+	TypeEquivalences []TypeEquivalence
+
 	// Life, starting at StartingLife. Can go negative — death-by-life
 	// is a state-based action evaluated in S13+ rules work.
 	Life int
@@ -120,12 +133,36 @@ type Player struct {
 	// coolness.go.
 	Coolness int
 
+	// Affiliations is the player's guild and the clans, colleges and
+	// roles a face-up plane gave them (S82 seam S8-13, affiliations.go).
+	// Nil until the first one. Written only by affiliations.go.
+	Affiliations *Affiliations
+	// MaxLife is the player's maximum life total, 0 for none (You
+	// Compleat Me, a Mystery Booster 2 playtest card: "For the rest of
+	// the game, your maximum life total is 10"). A life gain raises the
+	// total only up to it, and a gain at or above it gains nothing
+	// (max_life.go). Written only by LimitMaxLifeTotalForEffect, which
+	// keeps the lowest cap; it lasts for the rest of the game.
+	MaxLife int
+
 	// BuddyList is the creature types written on the player's buddy list
 	// (Champion of the Hareish, a Mystery Booster 2 playtest card, #5465),
 	// in the order written, each once. Written only by
 	// WriteOnBuddyListForEffect (buddy_list.go); a list belongs to the
 	// player for the rest of the game.
 	BuddyList []string
+
+	// Favorites is the card names on the player's favorites list (The
+	// Keeper of Favorite Cards, S82 seam S10-20, #6479), in the order
+	// added, each once. Written only by AddFavoriteForEffect
+	// (favorites.go); it belongs to the player for the rest of the game.
+	Favorites []string
+
+	// PsychicDamage is the psychic damage the player has been dealt this
+	// game (The Countering Runner, S82 seam S10-20, psychic_damage.go):
+	// "Psychic damage doesn't cause loss of life, but a player who's been
+	// dealt 20 psychic damage loses the game."
+	PsychicDamage int
 
 	// Private zones.
 	Library   *Zone
@@ -210,6 +247,13 @@ type Player struct {
 	// moves a scheme (CR 314.2). A face-up scheme is in Emblems
 	// (IsScheme). Nil for every other player.
 	SchemeDeck *Zone
+
+	// SchemesInMotionInstead is the archenemy's pending "the next time
+	// you would set a scheme in motion, set N schemes in motion instead"
+	// replacements (Plots That Span Centuries; GAP7 seam S7-23,
+	// archenemy_cross_mode.go), N each, oldest first. Each is used up
+	// by the first set in motion it replaces (CR 614.5). Plain data.
+	SchemesInMotionInstead []int
 
 	// ContraptionDeck is this player's supplementary Contraption deck
 	// (contraptions.go): face down, shuffled before the game begins, in
@@ -392,6 +436,14 @@ type Player struct {
 	CombatAttacks     []AttackRecord
 	LastCombatAttacks []AttackRecord
 
+	// CombatModes and LastCombatModes are the options each ability with
+	// "choose one that wasn't chosen during your last combat" chose in
+	// this player's combat phase in progress and in the one before it
+	// (ModeMemoryLastCombat, S8-27), keyed by ObjectTallyKey. They rotate
+	// with CombatAttacks as each of the player's combat phases begins.
+	CombatModes     map[string][]int
+	LastCombatModes map[string][]int
+
 	// LastTurnCastOrPut is whether this player cast a spell or put a
 	// nontoken permanent onto the battlefield during the last turn they
 	// took (#1997, last_turn_actions.go): Arboria's "unless that player
@@ -408,6 +460,17 @@ type Player struct {
 	// every seat as each turn ends, from that turn's DrawnThisTurn. Read
 	// through DrewACardLastTurnForEffect.
 	DrewLastTurn bool
+
+	// LastTurnLandsEntered and LastTurnCardsDrawn are how many lands entered
+	// the battlefield under this player's control and how many cards they
+	// drew during the last turn THEY took (Simic, Value Engine's "than an
+	// opponent had enter during their last turn" and "than an opponent drew
+	// on their last turn", S8-30, last_turn_lands_draws.go). Written as each
+	// of their turns ends, from that turn's PlayerTurnTally, and kept until
+	// their next turn ends. Zero before their first turn; TurnsBegun tells
+	// that apart.
+	LastTurnLandsEntered int
+	LastTurnCardsDrawn   int
 
 	// CombatDamagedSinceLastTurn is whether this player has been dealt
 	// combat damage since the last turn they took ended (#5652,
@@ -611,6 +674,17 @@ type Player struct {
 	// cast yet". Additive within the snapshot version (#4973).
 	FirstSpellCast ObjectRef
 
+	// NonDeckSpellsCast is how many spells this player has
+	// cast this game that were not from their starting deck (S82 GAP7
+	// batch f191, #6479; Echogoyfs' actualize: "the number of spells
+	// you've cast this game that weren't from your starting deck").
+	// Counted once as each cast completes (CR 601.2i), by the
+	// provenance of S7-06 (FromStartingDeckOf): a conjured card, a card
+	// brought in from outside the game and another player's card
+	// count; a copy is not cast (CR 707.10). It only climbs.
+	// Additive within the snapshot version.
+	NonDeckSpellsCast int
+
 	// Counters is the per-player named counter map (S13.2 — poison,
 	// energy, experience, rad, plus any homebrew). Distinct from the
 	// per-card Card.Counters map. The legacy single-int Player.Poison
@@ -717,6 +791,13 @@ type Player struct {
 	// public on the wire.
 	EnduringStory bool
 
+	// TokensAreCards is Claire D'Loon's "for the rest of the game, tokens you
+	// own become cards that are still tokens" (token_card_owner.go, S82 GAP7
+	// f177, #6479). A token this player owns that is in a zone other than the
+	// battlefield is then made a token card instead of ceasing to exist
+	// (CR 704.5d). Carried by Clone, the snapshot and undo.
+	TokensAreCards bool
+
 	// Dungeon is the dungeon card this player owns in the command zone
 	// and the room their venture marker is in (CR 309.4), nil when they
 	// own none. Written only by dungeon.go (enterDungeonLocked,
@@ -738,6 +819,13 @@ type Player struct {
 	// against them. Written only by SetPriorGames, before Start; nil for a
 	// guest, a bot or a table with no history. Plain data.
 	LostToSinceLastWin map[uuid.UUID]int
+
+	// GamesWonOn is the rest of that history (S8-33, Q14 (a),
+	// prior_games.go): by UTC calendar day ("2006-01-02"), how many
+	// games this seat's person had won that day when the table started.
+	// Written only by SetGamesWonOn, before Start; nil for a guest, a
+	// bot or a table with no history. Plain data.
+	GamesWonOn map[string]int
 }
 
 // newPlayer constructs a player with empty zones and their starting
