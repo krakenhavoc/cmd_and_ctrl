@@ -1488,6 +1488,7 @@ var pendingChoiceFields = plan(
 	// #6097: Psychic Paper's "a creature card name".
 	"CreatureCardName", carried, "",
 	"NonlandCardName", carried, "",
+	"OracleCardName", carried, "",
 	"ManaRainbow", carried, "",
 	"ManaLifeLoss", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
