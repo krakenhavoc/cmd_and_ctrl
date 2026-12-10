@@ -3178,6 +3178,12 @@ func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 	if ec == nil {
 		return
 	}
+	if (ec.FromOutside() || ec.HasSetRule()) && (where != "additional cost" || !ec.FromOutside()) {
+		// S82 GAP12: the outside-the-game pile and the "same artist,
+		// different names" set rule are a cast's mandatory slot only
+		// (checkCastExileCardsClause), and the set rule reads that pile.
+		panic(fmt.Sprintf("effects.Register: %q %s exiles from outside the game or names a set rule — a cast's mandatory outside clause only (S82 GAP12)", name, where))
+	}
 	if ec.CardTypesAtLeast != 0 {
 		// #6084: "with N or more card types among them" is an alternative
 		// cost's graveyard exile only (EscapeWithCardTypes); no other

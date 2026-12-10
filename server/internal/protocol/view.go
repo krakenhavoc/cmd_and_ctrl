@@ -1920,6 +1920,19 @@ type AdditionalCostView struct {
 	// is then the only announcement). The server refuses a larger X.
 	ExileCostX    bool `json:"exile_cost_x,omitempty"`
 	ExileCostXMax int  `json:"exile_cost_x_max,omitempty"`
+	// S82 GAP12 (#6479): ExileCostZone "outside" is "exile five ... cards
+	// you own ... from outside the game" (Greatest Show in the Multiverse):
+	// the options are cards in the caster's own outside-the-game container
+	// (PlayerView.sideboard, owner only), so they reach the owner alone.
+	// ExileCostSameArtist and ExileCostDistinctNames are the clause's set
+	// rule ("with the same artist and different names"): the server refuses
+	// a set that breaks it, and a container with no such set leaves the
+	// spell uncastable (`payable` false). ExileCostCanName is true when the
+	// seat's pool is the card database (ADR 0198), so the cards are named
+	// with the outside_cost_name action before the cast.
+	ExileCostSameArtist    bool `json:"exile_cost_same_artist,omitempty"`
+	ExileCostDistinctNames bool `json:"exile_cost_distinct_names,omitempty"`
+	ExileCostCanName       bool `json:"exile_cost_can_name,omitempty"`
 	// ExileCostFromTargets marks "collect evidence X, where X is the total
 	// mana value of the permanents this spell targets" (#5240, Urgent
 	// Necropsy, CR 701.59a): any number of ExileCostOptions (none included)
@@ -8115,11 +8128,17 @@ func handPublicCastSurface(s CastSurfaceView) CastSurfaceView {
 // (#3175) would tell the viewer which of the owner's hidden cards are
 // blue. A copy, so the owner's own stamp keeps its list.
 func handPublicAdditionalCost(ac *AdditionalCostView) *AdditionalCostView {
-	if ac == nil || ac.ExileFromHandOptions == nil {
+	outside := ac != nil && ac.ExileCostZone == string(game.ZoneOutside)
+	if ac == nil || (ac.ExileFromHandOptions == nil && !outside) {
 		return ac
 	}
 	out := *ac
 	out.ExileFromHandOptions = nil
+	if outside {
+		// S82 GAP12: the outside-the-game container is the owner's alone.
+		out.ExileCostOptions = nil
+		out.ExileCostCanName = false
+	}
 	return &out
 }
 
@@ -10019,6 +10038,13 @@ func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.Addit
 		out.ExileCostLabel = ec.Label
 		out.ExileCostOptions = cardIDStrings(g.ExileCostOptionsForEffect(caster, castID, ec))
 		out.ExileCostZone = string(ec.Zone())
+		// S82 GAP12: the outside clause's set rule, and whether the
+		// caster names its cards from the card database first.
+		out.ExileCostSameArtist = ec.SameArtist
+		out.ExileCostDistinctNames = ec.DistinctNames
+		if ec.FromOutside() {
+			out.ExileCostCanName = g.CanNameOutsideCostCardsLocked(caster, castID)
+		}
 		// #1948: the X form's count is the announced X, capped by the
 		// same walk the validator reads (ExileCardsXCeilingForEffect).
 		if ec.CountFromX {

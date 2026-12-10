@@ -2556,6 +2556,7 @@ choose contraption/crank
 choose contraption/crank-move
 choose discard-then/old-d066-pulse-of-the-grid
 choose engine/commander-limit-keep
+choose engine/outside-cost-artist-pick
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -5985,6 +5986,7 @@ tail engine/next-draw-from-linked-pile-done
 tail engine/omen-shuffled
 tail engine/opening-hand-entered
 tail engine/ordered-picks-sacrificed
+tail engine/outside-cost-artist-chosen
 tail engine/paid-cast-or-else-exiled
 tail engine/paradigm-exiled
 tail engine/plot-exiled

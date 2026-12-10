@@ -961,6 +961,16 @@ func checkCastExileCardsClause(name, where string, ec *game.ExileCost) {
 	// #5457: a processing clause ("put a card an opponent owns from exile into
 	// that player's graveyard", Processor Assault) is a cast's cost too: the
 	// zone it reads is exile, and what it moves is not exiled at all.
+	// S82 GAP12: "exile N cards you own from outside the game" (Greatest
+	// Show in the Multiverse) is a cast's mandatory slot with a printed
+	// count; checkExileCardsClause refuses it everywhere else.
+	if ec.FromOutside() {
+		if where != "additional cost" || ec.N <= 0 || ec.CountFromX || ec.TopOnly {
+			panic(fmt.Sprintf("effects.Register: %q %s exiles cards from outside the game — a cast's mandatory slot with a printed count only (S82 GAP12)", name, where))
+		}
+		checkExileCardsClause(name, where, ec)
+		return
+	}
 	if ec.Zone() != game.ZoneGraveyard && !ec.Processes() {
 		panic(fmt.Sprintf("effects.Register: %q %s exiles cards from the %s — a cast exiles from the graveyard (#3536)", name, where, ec.Zone()))
 	}
