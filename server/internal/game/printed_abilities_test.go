@@ -26,7 +26,6 @@ func TestPrintedAbilitiesDerivesOneParagraphOfEachClass(t *testing.T) {
 		Activated:     []ActivatedAbilityShape{paAct()},
 		ManaAbilities: []ManaAbilityShape{paMana()},
 		Static:        []StaticAbility{paStatic(), paStatic()},
-		Replacements:  []ReplacementEffect{paRepl()},
 	}
 	text := "Flying, protection from red and from blue\n" +
 		"This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1. (Reminder: it's big.)\n" +
@@ -41,7 +40,7 @@ func TestPrintedAbilitiesDerivesOneParagraphOfEachClass(t *testing.T) {
 		{Text: "Flying", Keyword: "flying"},
 		{Text: "protection from red", Keyword: "protection from red"},
 		{Text: "protection from blue", Keyword: "protection from blue"},
-		{Text: "This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1.", Rows: PrintedAbilityRows{Static: []int{0, 1}, Replacements: []int{0}}},
+		{Text: "This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1.", Rows: PrintedAbilityRows{Static: []int{0, 1}}},
 		{Text: "Landfall — Whenever a land you control enters, draw a card.", Rows: PrintedAbilityRows{Triggered: []int{0}}},
 		{Text: "{2}, {T}: Tap target creature.", Rows: PrintedAbilityRows{Activated: []int{0}}},
 		{Text: "{T}: Add {G}.", Rows: PrintedAbilityRows{Mana: []int{0}}},
@@ -75,10 +74,24 @@ func TestPrintedAbilitiesRefusesAGroupingTheTextDoesNotForce(t *testing.T) {
 		{"a slot outside the five", &CardDef{Triggered: []TriggeredAbility{paTrig()}, CantBeCountered: true},
 			"This spell can't be countered.\nWhen this creature enters, draw a card."},
 		{"no definition", nil, "When this creature enters, draw a card."},
+		{"a replacement beside a keyword line (it may be the keyword's)", &CardDef{Replacements: []ReplacementEffect{paRepl()}},
+			"Flying\nThis creature enters with a +1/+1 counter on it."},
+		{"a keyword static row", &CardDef{Static: []StaticAbility{paStatic(), {Keywords: []string{"flying"}}}},
+			"Flying\nOther creatures you control get +1/+1."},
+		{"a keyword's activated row", &CardDef{Activated: []ActivatedAbilityShape{{Cycling: true}}},
+			"{2}: Draw a card."},
 	} {
 		if got, ok := PrintedAbilitiesOf(tc.d, tc.text); ok {
 			t.Errorf("%s: derived %+v, want no grouping", tc.name, got)
 		}
+	}
+}
+
+func TestPrintedAbilitiesGroupsAStaticParagraphsReplacementWithItsStatics(t *testing.T) {
+	d := &CardDef{Static: []StaticAbility{paStatic()}, Replacements: []ReplacementEffect{paRepl()}}
+	got, ok := PrintedAbilitiesOf(d, "This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1.")
+	if !ok || len(got) != 1 || !paRowsEqual(got[0].Rows, PrintedAbilityRows{Static: []int{0}, Replacements: []int{0}}) {
+		t.Errorf("got %+v %v, want one ability with the static and the replacement", got, ok)
 	}
 }
 
