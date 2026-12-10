@@ -305,4 +305,3 @@ func swcRollChaos(g *game.Game, roller uuid.UUID) {
 	})
 	g.RunStateChecksForTest()
 }
-
