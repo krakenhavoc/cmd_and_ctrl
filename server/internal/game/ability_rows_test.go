@@ -120,6 +120,9 @@ var abilityRowFieldsNotRows = map[string]string{
 	// S10-20: The Good Gamers' commander-damage clause, read as its damage to a
 	// player settles (commander_damage_counts_as.go).
 	"DamageCountsAsYourCommanderDamage": "its row is the printed static text",
+
+	// S82 GAP12: which rows make up each printed ability (printed_abilities.go).
+	"PrintedAbilityRows": "a grouping of the other slots' rows, not a row",
 }
 
 func TestEveryCardDefSlotIsClassifiedForAbilityRows(t *testing.T) {

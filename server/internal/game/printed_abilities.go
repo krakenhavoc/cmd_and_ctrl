@@ -207,10 +207,11 @@ func derivedPrintedRows(d *CardDef, rules []printedParagraph, keywordLine bool) 
 		count[paragraphStatic] > 1 || (count[paragraphStatic] == 1) != (statics > 0) {
 		return nil, false
 	}
-	// A replacement row beside a keyword line may be that keyword's
-	// (bloodthirst, amplify), which the static paragraph must not
-	// absorb.
-	if keywordLine && len(d.Replacements) > 0 {
+	// Beside a keyword line, a second static row or a replacement may
+	// be that keyword's own (many keywords are unmarked catalog rows:
+	// ADR 0155's 2026-12-09 (2) amendment), which the static paragraph
+	// must not absorb. One static row is the paragraph's.
+	if keywordLine && (len(d.Static) > 1 || len(d.Replacements) > 0) {
 		return nil, false
 	}
 	out := make([]PrintedAbilityRows, len(rules))

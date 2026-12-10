@@ -627,3 +627,28 @@ mark. A borrow limited to printed keywords built on a partial mark would silentl
 others, which is weaker than printed with no signal. The mark needs that audit first, with a dump-driven guard that
 every catalogued card's printed keyword is a token or a marked row; Some Disassembly Required also needs a prompt
 that divides a set of abilities among targets (protocol and client).
+
+## Amendment 2026-12-10: one printed ability, grouped and lent (S82 GAP12, #6479)
+
+The Whiteboarder notes "one of its abilities" off a creature spell and makes a token that "has ... up to two noted
+abilities". B1's merged part lends every ability of a card; this lends one.
+
+**C1. A printed ability is a group of rows, as data.** CR 113.2c: each paragraph is an ability, and each keyword of
+a keyword line is one. `game.PrintedAbilitiesOf(def, text)` groups a definition's Triggered, Activated,
+ManaAbilities, Static and Replacements rows into the printed abilities of its Oracle text (`game.PrintedAbility`,
+`game.PrintedAbilityRows`). A keyword is lent as its token on the ability list. A card may declare its grouping
+(`CardDef.PrintedAbilityRows`, `effects.Spec.PrintedAbilityRows`); otherwise it is derived only where the text forces
+it: at most one paragraph per class (triggered, activated, mana, static), each with exactly the rows of its kind,
+no slot outside the five filled, no row the catalog marks as a keyword's, and beside a keyword line a static
+paragraph claims one Static row and no replacement (a keyword's own rows are often unmarked, amendment 2026-12-09
+(2)). Nothing is read from row order or labels. Anything else is "not known" (ok = false), never a guess.
+
+**C2. Lent as a part.** `game.PrintedAbilityPart` (`grant:printed-ability:<rows>:<key>`) names the lender and the
+rows in the key; the catalog answers it with `game.PrintedAbilityPartDef`, those rows only (replacements as
+`GrantedReplacements`), triggered rows keeping the lender's catalog stamp (#1497). On `Card.GrantedAbilities` it is
+part of a token's own text (CR 111.3); as a layer-6 grant it is a granted ability. Nothing is stored on the Game and
+no func is reachable from it; no snapshot, wire or effect-key change.
+
+**Consequence.** On the 2026-11-23 dump the derivation groups 12,431 of the 18,755 single-faced catalogued creature
+cards. The Whiteboarder stays out until every creature it could note has a grouping (derived or declared): offering
+"one of its abilities" for only some creature spells is weaker than printed.

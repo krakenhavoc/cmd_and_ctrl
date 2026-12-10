@@ -25,7 +25,7 @@ func TestPrintedAbilitiesDerivesOneParagraphOfEachClass(t *testing.T) {
 		Triggered:     []TriggeredAbility{paTrig()},
 		Activated:     []ActivatedAbilityShape{paAct()},
 		ManaAbilities: []ManaAbilityShape{paMana()},
-		Static:        []StaticAbility{paStatic(), paStatic()},
+		Static:        []StaticAbility{paStatic()},
 	}
 	text := "Flying, protection from red and from blue\n" +
 		"This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1. (Reminder: it's big.)\n" +
@@ -40,7 +40,7 @@ func TestPrintedAbilitiesDerivesOneParagraphOfEachClass(t *testing.T) {
 		{Text: "Flying", Keyword: "flying"},
 		{Text: "protection from red", Keyword: "protection from red"},
 		{Text: "protection from blue", Keyword: "protection from blue"},
-		{Text: "This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1.", Rows: PrintedAbilityRows{Static: []int{0, 1}}},
+		{Text: "This creature enters with a +1/+1 counter on it and other creatures you control get +1/+1.", Rows: PrintedAbilityRows{Static: []int{0}}},
 		{Text: "Landfall — Whenever a land you control enters, draw a card.", Rows: PrintedAbilityRows{Triggered: []int{0}}},
 		{Text: "{2}, {T}: Tap target creature.", Rows: PrintedAbilityRows{Activated: []int{0}}},
 		{Text: "{T}: Add {G}.", Rows: PrintedAbilityRows{Mana: []int{0}}},
@@ -78,6 +78,8 @@ func TestPrintedAbilitiesRefusesAGroupingTheTextDoesNotForce(t *testing.T) {
 			"Flying\nThis creature enters with a +1/+1 counter on it."},
 		{"a keyword static row", &CardDef{Static: []StaticAbility{paStatic(), {Keywords: []string{"flying"}}}},
 			"Flying\nOther creatures you control get +1/+1."},
+		{"two static rows beside a keyword line (one may be the keyword's)", &CardDef{Static: []StaticAbility{paStatic(), paStatic()}},
+			"Ward {2}\nOther creatures you control get +1/+1."},
 		{"a keyword's activated row", &CardDef{Activated: []ActivatedAbilityShape{{Cycling: true}}},
 			"{2}: Draw a card."},
 	} {
