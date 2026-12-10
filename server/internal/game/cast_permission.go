@@ -3814,8 +3814,8 @@ func foodSacrificeSpec() *TargetSpec {
 		Mode:  "permanent",
 		Label: "a Food",
 		Zones: []ZoneKind{ZoneBattlefield},
-		CardOK: func(g *Game, _ uuid.UUID, c Card, _ ZoneKind) bool {
-			return food.matchesLocked(g, &c)
+		CardOK: func(g *Game, payer uuid.UUID, c Card, _ ZoneKind) bool {
+			return food.matchesForLocked(g, payer, &c)
 		},
 		Min: 1, Max: 1,
 	}

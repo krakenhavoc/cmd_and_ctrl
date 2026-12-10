@@ -935,16 +935,16 @@ func Except(base CardPredicate, exceptions ...CardPredicate) CardPredicate {
 // A basic land type or a creature type is a word of the clause's text
 // and reads through the judging object's changed words (CR 612.2).
 func Subtype(name string) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.HasSubtypeWord(name) }
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool { return subtypeWordFor(g, caster, c, name) }
 }
 
 // AnySubtype passes when the card has ANY of the named subtypes —
 // Whelming Wave's four-creature-type exclusion list, written once
 // instead of Or'd four times at the call site.
 func AnySubtype(names ...string) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool {
 		for _, n := range names {
-			if c.HasSubtypeWord(n) {
+			if subtypeWordFor(g, caster, c, n) {
 				return true
 			}
 		}
@@ -986,8 +986,8 @@ func Multicolored() CardPredicate {
 // reads the post-layer view on the battlefield and falls back to the
 // printed type line everywhere else.
 func OfSubtype(subtype string) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-		return c.HasSubtypeWord(subtype)
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool {
+		return subtypeWordFor(g, caster, c, subtype)
 	}
 }
 
@@ -1125,7 +1125,7 @@ func PermanentYouControl(label string, preds ...CardPredicate) *game.TargetSpec 
 // subtypes, so a land something else turned into an Island counts,
 // which is what the printed clause means.
 func HasSubtype(sub string) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.HasSubtypeWord(sub) }
+	return func(g *game.Game, caster uuid.UUID, c game.Card) bool { return subtypeWordFor(g, caster, c, sub) }
 }
 
 // Legendary passes for a permanent with the Legendary supertype —

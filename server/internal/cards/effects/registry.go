@@ -40,6 +40,10 @@ func Register(spec Spec) {
 		spec.Static = append(spec.Static, AllZonesSelfStatics(spec.AllZonesSelf)...)
 		game.IndexAllZonesSelf(spec.OracleID, spec.AllZonesSelf)
 	}
+	// S82 GAP12: a token treatment's pair, for the engine's tallies.
+	for _, t := range spec.TokenTreatments {
+		game.RegisterTokenTreatment(t)
+	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)
 	// ADR 0208 §5: a sticker sheet's ability stickers.

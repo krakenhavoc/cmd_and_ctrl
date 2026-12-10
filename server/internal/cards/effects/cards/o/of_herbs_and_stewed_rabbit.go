@@ -48,7 +48,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					n := 0
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller == item.Controller && c.HasSubtype("Food") {
+						if c.Controller == item.Controller && effects.FoodFor(g, item.Controller, c) {
 							n++
 						}
 					}

@@ -152,8 +152,8 @@ func (b AbilityCostBranch) sacrificeClause() *TargetSpec {
 		Mode:  "permanent",
 		Label: b.Label,
 		Zones: []ZoneKind{ZoneBattlefield},
-		CardOK: func(g *Game, _ uuid.UUID, c Card, _ ZoneKind) bool {
-			return q.matchesLocked(g, &c)
+		CardOK: func(g *Game, payer uuid.UUID, c Card, _ ZoneKind) bool {
+			return q.matchesForLocked(g, payer, &c)
 		},
 		Min: n, Max: n,
 	}

@@ -108,6 +108,13 @@ type Player struct {
 	// the game begins and kept for the rest of it.
 	TypeEquivalences []TypeEquivalence
 
+	// DeclinedTokenTreatments are the token treatments the player has
+	// switched off (S82 GAP12, token_treatment.go): Bin Chicken's "you
+	// may treat Food tokens as though they were Junk tokens and vice
+	// versa", one "food|junk" entry per pair, sorted. Empty is every
+	// treatment on, its default.
+	DeclinedTokenTreatments []string
+
 	// Life, starting at StartingLife. Can go negative — death-by-life
 	// is a state-based action evaluated in S13+ rules work.
 	Life int

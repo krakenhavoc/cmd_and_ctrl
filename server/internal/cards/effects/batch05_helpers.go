@@ -36,7 +36,8 @@ func B05Legendary() CardPredicate {
 // you control no Snakes".
 func B05ControlsSubtype(g *game.Game, controller uuid.UUID, subtype string) bool {
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.HasSubtype(subtype) {
+		// S82 GAP12: "you control a Food" as `controller` reads it.
+		if c.Controller == controller && SubtypeFor(g, controller, c, subtype) {
 			return true
 		}
 	}

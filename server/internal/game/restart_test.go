@@ -409,7 +409,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"Life": true, "StartingLife": true, "Poison": true, "Energy": true, "Speed": true,
 		// S10-02: a commander's start-of-game type choice is asked afresh.
 		"TypeEquivalences": true,
-		"Library":          true, "Hand": true, "Graveyard": true, "Command": true, "Emblems": true,
+		// S82 GAP12: a token treatment's standing answer starts on again.
+		"DeclinedTokenTreatments": true,
+		"Library":                 true, "Hand": true, "Graveyard": true, "Command": true, "Emblems": true,
 		"CommanderDamage": true, "LifeHistory": true, "TurnsBegun": true, "UpkeepsBegun": true, "ExtraTurnsBegun": true, "LifeGainedThisGame": true,
 		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "CombatModes": true, "LastCombatModes": true, "LastTurnCastOrPut": true, "DrewLastTurn": true, "LastTurnLandsEntered": true, "LastTurnCardsDrawn": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
 		"LossCause":          true, // #4879: why they left goes with Eliminated.

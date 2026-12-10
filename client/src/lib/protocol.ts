@@ -4468,6 +4468,10 @@ export interface SpecialActionView {
   // S8-25 (#6479): also "cast_as", "cast_as_chosen" and
   // "play_as_basic_land", the free declarations of a cast as another card
   // (game/cast_as.go): sent like any other row, with no cost, door or route.
+  // S82 GAP12 (#6479): also "treat_tokens", Bin Chicken's standing
+  // "treat Food tokens as Junk tokens and vice versa" switch on the
+  // permanent (game/token_treatment.go): sent like any other row; its label
+  // says whether taking it stops or starts the treatment.
   kind: string;
   label: string;
   cost?: string;

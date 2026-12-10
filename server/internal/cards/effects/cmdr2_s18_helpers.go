@@ -148,8 +148,8 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 }
 
 // cmdr2S18IsFood matches a Food permanent.
-func Cmdr2S18IsFood(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-	return CardHasSubtype(c, "Food")
+func Cmdr2S18IsFood(g *game.Game, asker uuid.UUID, c game.Card) bool {
+	return FoodFor(g, asker, c)
 }
 
 // cmdr2S18ArtifactsYouControlOnYourTurn is Gourmand's Talent's set:

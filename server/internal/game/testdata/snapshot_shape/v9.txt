@@ -126420,6 +126420,8 @@ seats[].counters	map:string
 seats[].counters{}	number:int
 seats[].crankSprocket	number:int
 seats[].deckImported	bool
+seats[].declinedTokenTreatments	array
+seats[].declinedTokenTreatments[]	string
 seats[].departedPermanents	array
 seats[].departedPermanents[]	object
 seats[].departedPermanents[].source	object
