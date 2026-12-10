@@ -1411,6 +1411,9 @@
   const outsideDockProps = $derived(
     outsideDock(view, viewerID, {
       name: () => sendAction("outside_play", undefined, viewerID ?? undefined),
+      // S82 GAP12: name the cards an outside-the-game cost exiles.
+      cost: (cardID: string) =>
+        sendAction("outside_cost_name", { card_id: cardID }, viewerID ?? undefined),
       open: () => {
         if (!viewerSeat) return;
         openZoneBrowser({

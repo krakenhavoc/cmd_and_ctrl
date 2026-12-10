@@ -325,6 +325,12 @@ export type ActionType =
   // so the holder of a "play a card you own from outside the game" right
   // names the card to play now.
   | "outside_play"
+  // S82 GAP12 (#6479): `{card_id}`, a spell in hand whose additional cost
+  // exiles cards you own from outside the game (Greatest Show in the
+  // Multiverse). For a seat whose pool is the card database it opens the
+  // artist prompt, then the collection pick; the cards named are minted
+  // into the seat's `sideboard`, from where `cast_spell`'s `exile_ids` pays.
+  | "outside_cost_name"
   // ADR 0193 (CR 732.2): demonstrate a loop. `loop_record_start`,
   // `loop_record_stop` and `loop_record_cancel` take no params;
   // `loop_propose` takes `{count}` (1–1000); `resolve_loop_proposal`
@@ -3845,6 +3851,17 @@ export interface AdditionalCostView {
   // graveyard pays, absent at 0.
   exile_cost_x?: boolean;
   exile_cost_x_max?: number;
+  // S82 GAP12 (#6479): `exile_cost_zone` "outside" is "exile five ... cards
+  // you own ... from outside the game" (Greatest Show in the Multiverse);
+  // the options are cards in the caster's own `sideboard`, sent to the
+  // owner alone. `exile_cost_same_artist` / `exile_cost_distinct_names` are
+  // the clause's set rule ("with the same artist and different names"),
+  // which the server enforces. `exile_cost_can_name` is true when the seat's
+  // pool is the card database (ADR 0198): its cards are named first with
+  // the `outside_cost_name` action.
+  exile_cost_same_artist?: boolean;
+  exile_cost_distinct_names?: boolean;
+  exile_cost_can_name?: boolean;
   // #5240: "collect evidence X, where X is the total mana value of the
   // permanents this spell targets" (Urgent Necropsy). Any number of
   // `exile_cost_options`, none included, whose mana values total X or
@@ -4618,7 +4635,9 @@ export type ExilePlayUntil =
 // "Exile a spell you control" (Synthesis Pod): the options are spells on
 // the shared `stack` that the viewer controls, and the pick is exiled
 // without resolving.
-export type ExileCostZone = "hand" | "graveyard" | "exile" | "stack";
+// S82 GAP12: "outside" is the caster's own outside-the-game container
+// (`PlayerView.sideboard`), Greatest Show in the Multiverse's cost.
+export type ExileCostZone = "hand" | "graveyard" | "exile" | "stack" | "outside";
 
 // ActivatedAbilityView is one CR 602 activated ability on a
 // battlefield permanent (S21 sub-PR 2). Public information, so it

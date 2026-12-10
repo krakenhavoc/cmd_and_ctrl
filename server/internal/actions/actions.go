@@ -235,6 +235,15 @@ const (
 	// pick over the card database, and the named card is minted where the
 	// right already covers it. Player-scoped; priority holder only.
 	TypeOutsidePlay Type = "outside_play"
+	// S82 GAP12 (#6479) — name the cards an outside-the-game additional
+	// cost will exile, params `{card_id}`: the spell in the seat's hand
+	// whose cost reads "cards you own ... from outside the game" (Greatest
+	// Show in the Multiverse). For a seat whose pool is the card database
+	// (ADR 0198) it opens the artist prompt and then the collection pick,
+	// and the cards named are minted into the seat's container, from
+	// where cast_spell's exile_ids pays with them. Player-scoped; priority
+	// holder only.
+	TypeOutsideCostName Type = "outside_cost_name"
 	// ADR 0018's eighth amendment (#3016) — forget a remembered trigger
 	// order, params `{key?: string}`: the prompt's auto_answer_key, or
 	// absent (or empty) to forget every one the seat has. The
@@ -676,6 +685,8 @@ var playerScopedActions = map[Type]struct{}{
 	TypeCancelAssist: {},
 	// #3955: a seat names a card for its own Wish right, never another's.
 	TypeOutsidePlay: {},
+	// S82 GAP12: a seat names cards for its own spell's cost only.
+	TypeOutsideCostName: {},
 	// ADR 0193: a seat records, proposes and answers loops only as itself.
 	TypeLoopRecordStart:     {},
 	TypeLoopRecordStop:      {},
@@ -1509,6 +1520,24 @@ func dispatch(g *game.Game, a Action) error {
 			return err
 		}
 		return g.NameOutsideCardToPlay(a.Player)
+
+	case TypeOutsideCostName:
+		if a.Player == uuid.Nil {
+			return ErrInvalidPlayer
+		}
+		if err := requirePriorityHolder(g, a.Caller); err != nil {
+			return err
+		}
+		var p struct {
+			CardID uuid.UUID `json:"card_id"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		if p.CardID == uuid.Nil {
+			return fmt.Errorf("%w: %s card_id", ErrMissingParams, a.Type)
+		}
+		return g.NameOutsideCostCards(a.Player, p.CardID)
 
 	case TypeForgetTriggerOrder:
 		if a.Player == uuid.Nil {

@@ -244,3 +244,148 @@ func TestGreatestShowPayableOnlyWithASharedArtistFive(t *testing.T) {
 		t.Fatalf("the engine's own pick was refused: %v", err)
 	}
 }
+
+// --- the card database as the pool (ADR 0198) ---------------------------
+
+// showCollection is a card database whose cards know their printings: a
+// card may have a printing by another artist than its default one.
+type showCollection struct {
+	effectstest.TestCollection
+	alt map[string]game.Card // name → its printing by the other artist
+}
+
+func (c showCollection) PrintingByArtist(name, artist string) (game.Card, bool) {
+	if base, ok := c.Named(name); ok && game.ArtBy(&base, artist) {
+		return base, true
+	}
+	if p, ok := c.alt[name]; ok && game.ArtBy(&p, artist) {
+		return p, true
+	}
+	return game.Card{}, false
+}
+
+func dbShowCard(name, typeLine, artist string) game.Card {
+	c := effectstest.DbCard(name, typeLine, "")
+	c.ManaCost = "{1}"
+	c.Printed = &game.PrintedFacts{Artist: artist}
+	return c
+}
+
+// installShowCollection: five Ana instants and sorceries, one of them
+// ("Spark Two") printed by default with Bo's art and with an Ana printing
+// too, plus a Bo instant and an Ana creature.
+func installShowCollection(t *testing.T) {
+	t.Helper()
+	prev := game.OutsideCollection
+	altTwo := dbShowCard("Spark Two", "Sorcery", "Ana")
+	game.OutsideCollection = showCollection{
+		TestCollection: effectstest.TestCollection{Cards: []game.Card{
+			dbShowCard("Spark One", "Instant", "Ana"),
+			dbShowCard("Spark Two", "Sorcery", "Bo"),
+			dbShowCard("Spark Three", "Instant", "Ana & Bo"),
+			dbShowCard("Spark Four", "Sorcery", "Ana"),
+			dbShowCard("Spark Five", "Instant", "Ana"),
+			dbShowCard("Bo's Bolt", "Instant", "Bo"),
+			dbShowCard("Ana's Bear", "Creature — Bear", "Ana"),
+		}},
+		alt: map[string]game.Card{"Spark Two": altTwo},
+	}
+	t.Cleanup(func() { game.OutsideCollection = prev })
+}
+
+// showInHand puts Greatest Show in the active player's hand at their main
+// phase, in a game whose decks have no sideboard.
+func showInHand(t *testing.T) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewSideboardCatalogGame(t, 2)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.ToMain(t, g)
+	c := game.NewCard("Greatest Show in the Multiverse", me.ID)
+	c.TypeLine, c.ManaCost, c.OracleID = "Artifact Enchantment — Saga", "{7}", greatestShowOracle
+	c.Controller = me.ID
+	me.Hand.PushTop(c)
+	return g, me, c.InstanceID
+}
+
+// A deck with no sideboard names its cards: the artist first, then the
+// cards by that artist. The pick offers only instants and sorceries with a
+// printing by the artist, mints each as that printing, and the five then
+// pay the cost from the container.
+func TestGreatestShowNamesItsCardsFromTheDatabaseByArtist(t *testing.T) {
+	installShowCollection(t)
+	g, me, show := showInHand(t)
+	if err := g.CastSpell(me.ID, show, game.CastSpellParams{}); err == nil {
+		t.Fatal("cast with nothing outside the game was accepted")
+	}
+	var can bool
+	g.WithWriteLock(func() { can = g.CanNameOutsideCostCardsLocked(me.ID, show) })
+	if !can {
+		t.Fatal("a seat with no sideboard may not name the cost's cards")
+	}
+	if err := g.NameOutsideCostCards(me.ID, show); err != nil {
+		t.Fatalf("outside_cost_name: %v", err)
+	}
+	if err := g.NameOutsideCostCards(me.ID, show); err == nil {
+		t.Error("a second naming was opened while the first is open")
+	}
+	effectstest.AnswerWord(t, g, me.ID, "Ana")
+	pick := effectstest.LatestCollectionPickFor(g, me.ID)
+	if pick == nil {
+		t.Fatal("no collection pick followed the artist")
+	}
+	if pick.ChooseMax != 5 || !game.OutsidePickNamesDiffer(pick.PickThen) {
+		t.Fatalf("pick max %d, distinct names %v", pick.ChooseMax, game.OutsidePickNamesDiffer(pick.PickThen))
+	}
+	for _, n := range pick.CollectionSuggestions {
+		if n == "Bo's Bolt" || n == "Ana's Bear" {
+			t.Errorf("the pick suggests %q", n)
+		}
+	}
+	if !slices.Contains(pick.CollectionSuggestions, "Spark Two") {
+		t.Errorf("suggestions %v miss Spark Two, which has an Ana printing", pick.CollectionSuggestions)
+	}
+	for _, bad := range [][]string{{"Bo's Bolt"}, {"Ana's Bear"}, {"Spark One", "Spark One"}} {
+		if err := g.ResolveOutsideCollection(pick.ID, me.ID, bad); err == nil {
+			t.Errorf("the pick accepted %v", bad)
+		}
+	}
+	if err := g.ResolveOutsideCollection(pick.ID, me.ID, showFive); err != nil {
+		t.Fatalf("naming the five: %v", err)
+	}
+	if got := len(me.SideboardCards()); got != 5 {
+		t.Fatalf("%d cards minted outside the game, want 5", got)
+	}
+	two := effectstest.SideCardID(me, "Spark Two")
+	for _, c := range me.SideboardCards() {
+		if c.InstanceID == two && c.PrintedArtist() != "Ana" {
+			t.Errorf("Spark Two was minted as the printing by %q, want Ana's", c.PrintedArtist())
+		}
+	}
+	five := sideIDs(t, me, showFive...)
+	if err := g.CastSpell(me.ID, show, game.CastSpellParams{ExileIDs: five}); err != nil {
+		t.Fatalf("cast with the five named: %v", err)
+	}
+	for _, id := range five {
+		if !g.Exile.Contains(id) {
+			t.Errorf("card %s was not exiled by the cost", id)
+		}
+	}
+}
+
+// A seated sideboard is the pool: nothing is named from the database, and
+// a card not in the hand names nothing either.
+func TestGreatestShowNamingIsForTheDatabasePoolOnly(t *testing.T) {
+	installShowCollection(t)
+	g, me := showGame(t)
+	effectstest.ToMain(t, g)
+	c := game.NewCard("Greatest Show in the Multiverse", me.ID)
+	c.TypeLine, c.ManaCost, c.OracleID = "Artifact Enchantment — Saga", "{7}", greatestShowOracle
+	me.Hand.PushTop(c)
+	if err := g.NameOutsideCostCards(me.ID, c.InstanceID); !errors.Is(err, game.ErrNoPlayPermission) {
+		t.Errorf("naming with a seated sideboard = %v, want ErrNoPlayPermission", err)
+	}
+	g2, me2, _ := showInHand(t)
+	if err := g2.NameOutsideCostCards(me2.ID, uuid.New()); !errors.Is(err, game.ErrNoPlayPermission) {
+		t.Errorf("naming for a card not in hand = %v, want ErrNoPlayPermission", err)
+	}
+}

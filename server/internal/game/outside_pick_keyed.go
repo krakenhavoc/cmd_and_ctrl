@@ -71,6 +71,10 @@ func (p OutsidePick) Key() string { return p.then.key }
 type outsidePickEntry struct {
 	match         OutsideMatchFunc
 	distinctNames bool
+	// artistPrinting marks a pick whose database answer is minted as the
+	// named card's printing by the artist its word names
+	// (outsideCostArtistPick, S82 GAP12): collectionPrintingLocked.
+	artistPrinting bool
 }
 
 // outsidePicks is guarded by effectRegistryMu. The keys are the
