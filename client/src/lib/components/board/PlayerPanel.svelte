@@ -87,6 +87,7 @@
   import PileBar from "./PileBar.svelte";
   import Hand from "./Hand.svelte";
   import ExileStrip from "./ExileStrip.svelte";
+  import LibraryAbilitySlot from "./LibraryAbilitySlot.svelte";
   import CommandStrip from "./CommandStrip.svelte";
   import CompanionSlot from "./CompanionSlot.svelte";
   import ConspiracySlot from "./ConspiracySlot.svelte";
@@ -1361,6 +1362,10 @@
         {onActivateAbility}
         {hasPriority}
       />
+      <!-- S82 GAP12: your library cards with an ability that works from the
+           library (_____, Stroopwafel Cafe's top-card Food). Renders nothing
+           without one. -->
+      <LibraryAbilitySlot {seat} {onActivateAbility} {hasPriority} />
       <!-- #1986 (CR 116.2d): "ignore this effect until end of turn" for
            the price of a permanent of your choice (Damping Engine).
            Renders nothing unless an effect bears on you. -->

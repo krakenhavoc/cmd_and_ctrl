@@ -80925,6 +80925,7 @@ pendingChoices[].optionObjects[].id	custom(uuid.UUID)
 pendingChoices[].optionalItem	custom(uuid.UUID)
 pendingChoices[].optionalSubject	custom(uuid.UUID)
 pendingChoices[].optionalTradeFor	custom(uuid.UUID)
+pendingChoices[].oracleCardName	bool
 pendingChoices[].ordered	object
 pendingChoices[].ordered.asked	object
 pendingChoices[].ordered.asked.controller	custom(uuid.UUID)

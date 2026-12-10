@@ -159,3 +159,16 @@ In C2 the spell is cast from the right half, the one with the mana cost ({B} fif
 ### Goblin Blastronauts
 
 "Copy the ... Attraction visit that caused you to roll that die": rolling to visit is a turn-based action that does not use the stack (CR 505.5, 701.52a), so you copy each visit ability that triggered from that roll (CR 702.159a), prize included, and may choose new targets. For a spell or ability, it is copied from last-known information if it has already left the stack.
+
+## Q34
+
+The owner answered Q34 on 2026-12-10 for #6479 (S82 GAP12, the
+library-activation seam). Recorded here by the branch that builds the card,
+`feat/s82-gap12-library-activation`. Stroopwafel Cafe is built Full under it
+with no caveat.
+
+### Stroopwafel Cafe
+
+The Food ability of the top card of each player's library ("{2}, {T}, Sacrifice this artifact: You gain 3 life." Activate this ability from the top of the library.) is read as: pay {2}, ignore {T}, and treat "sacrifice" as putting that top card into its owner's graveyard; you gain 3 life. It is usable once per top card, any time you could activate a mana ability. The top card is a Food artifact in layer 4 while it is in the library.
+
+In C2: the top card's owner activates it (CR 108.4). "Sacrifice" is a cost that puts the card into its owner's graveyard (not a sacrifice and not a mill), paid as the ability is activated, so the card is gone before anyone can respond and the next card becomes the Food. "Any time you could activate a mana ability" is any time the game is active, the window a mana ability has in this engine; the ability still uses the stack. "Is a Food artifact" has no "in addition to its other types", so its card types and their subtypes become Artifact and Food (CR 205.1a): a land on top is not a land there, and having no mana cost it cannot be cast from there either (CR 202.1b, 118.6).

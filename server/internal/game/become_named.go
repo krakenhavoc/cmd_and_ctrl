@@ -164,6 +164,14 @@ func becomeNamedModProblem(m Mod) string {
 	return ""
 }
 
+// SetTypes is ModSetTypes' Apply on one characteristic, exported for a
+// printed static that sets types in layer 4 (Stroopwafel Cafe's "The top
+// card of each player's library is a Food artifact", S82 GAP12): CR
+// 205.1a's set, with an instant or sorcery keeping that type.
+func (c *Characteristic) SetTypes(types, subtypes []string, supertypes ...string) {
+	c.setTypes(types, subtypes, supertypes)
+}
+
 // setTypes is ModSetTypes' Apply on one characteristic. Every slice it
 // writes is a new one, so a cached baseline is never written through.
 func (c *Characteristic) setTypes(types, subtypes, supertypes []string) {

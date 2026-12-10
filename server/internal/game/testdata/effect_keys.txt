@@ -5128,6 +5128,7 @@ run prompt-run/springbloom-druid-search
 run prompt-run/ss-botany-bay-opponents-exile
 run prompt-run/stick-together-keep
 run prompt-run/strefan-maurer-progenitor-put
+run prompt-run/stroopwafel-cafe-sacrifice
 run prompt-run/strutting-turkey-host
 run prompt-run/summon-valefor-sonic-wings
 run prompt-run/sunder-the-gateway-transform
@@ -5497,6 +5498,7 @@ tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
 tail card-name/memory-test-name
 tail card-name/old-d094-dementia-sliver
+tail card-name/s82-gap12-blank
 tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
 tail card-name/s82-old-b426-slaughter-games
@@ -6928,6 +6930,7 @@ tail sacrificed-one/prompt-run/sorin-imperious-bloodlord-sacrifice
 tail sacrificed-one/prompt-run/spiked-ripsaw-trample
 tail sacrificed-one/prompt-run/spirit-sisters-call-return
 tail sacrificed-one/prompt-run/strefan-maurer-progenitor-put
+tail sacrificed-one/prompt-run/stroopwafel-cafe-sacrifice
 tail sacrificed-one/prompt-run/swarm-culler-draw
 tail sacrificed-one/prompt-run/terror-ballista-sacrifice
 tail sacrificed-one/prompt-run/tevesh-szat-draw

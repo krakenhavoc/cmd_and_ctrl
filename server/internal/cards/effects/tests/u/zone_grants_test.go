@@ -423,12 +423,14 @@ func TestZoneGrantRegistrationRefusals(t *testing.T) {
 			Activated: []effects.ActivatedAbility{{Label: "x", Zones: hand, Cost: effects.TapCost()}}}})
 	})
 	effectstest.ExpectRegisterPanic(t, "walks only", func() {
-		effects.CheckGrants("Fixture", []effects.AbilityGrant{{Key: "fixture/z4", Zone: game.ZoneLibrary, Text: "x", Activated: []effects.ActivatedAbility{ok}}})
+		effects.CheckGrants("Fixture", []effects.AbilityGrant{{Key: "fixture/z4", Zone: game.ZoneCommand, Text: "x", Activated: []effects.ActivatedAbility{ok}}})
 	})
 	// The static half.
 	s := effects.GrantAbilitiesInZone(game.ZoneHand, nil, "fixture/z1")
 	effectstest.ExpectRegisterPanic(t, "no AppliesTo", func() { effects.CheckStaticGrants("Fixture", "static", []game.StaticAbility{s}) })
-	s = effects.GrantAbilitiesInZone(game.ZoneLibrary, effects.CardsYouOwn(effects.CreatureCard), "fixture/z1")
+	// The library is a grant zone since S82 GAP12 (Stroopwafel Cafe); the
+	// command zone is still not one.
+	s = effects.GrantAbilitiesInZone(game.ZoneCommand, effects.CardsYouOwn(effects.CreatureCard), "fixture/z1")
 	effectstest.ExpectRegisterPanic(t, "walks only", func() { effects.CheckStaticGrants("Fixture", "static", []game.StaticAbility{s}) })
 	s = effects.GrantAbilitiesInZone(game.ZoneHand, effects.CardsYouOwn(effects.CreatureCard), "fixture/z1")
 	effectstest.ExpectRegisterPanic(t, "only a battlefield permanent", func() { effects.CheckStaticGrants("Fixture", "emblem static", []game.StaticAbility{s}) })

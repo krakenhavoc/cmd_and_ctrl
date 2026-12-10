@@ -69,6 +69,7 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			ClassLevel:            a.ClassLevel,
 			Ninjutsu:              a.Ninjutsu,
 			WhileSearchingLibrary: a.WhileSearchingLibrary,
+			AnyTime:               a.AnyTime,
 			CommanderTax:          a.CommanderTax,
 			OnlyOnce:              a.OnlyOnce,
 			CostModifiers:         a.CostModifiers,

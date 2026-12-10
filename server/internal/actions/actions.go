@@ -2188,12 +2188,24 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("activate_ability search_activate: %w", game.ErrInvalidParam)
 			}
 			searchChoice = id
-		} else if err := requirePriorityHolder(g, a.Caller); err != nil {
-			return err
 		}
 		srcID, err := uuid.Parse(p.SourceCardID)
 		if err != nil {
 			return fmt.Errorf("activate_ability source_card_id: %w", err)
+		}
+		// S82 GAP12: "Activate anywhere, anytime" (game.ActivatedAbility.
+		// AnyTime) needs no priority. Every AnyTime row takes the engine's
+		// own entry, held priority or not, so CR 117.3c and CR 602.2a are
+		// applied in one place (game/any_time_activation.go).
+		anyTime := searchChoice == uuid.Nil && p.AbilityIndex != nil && g.AnyTimeRowForEffect(srcID, *p.AbilityIndex, p.Ref)
+		if anyTime {
+			if a.Actor != a.Caller && !g.ControlUntilOfPlayer(a.Caller).PlaysForThem() {
+				return game.ErrPlayerControlled
+			}
+		} else if searchChoice == uuid.Nil {
+			if err := requirePriorityHolder(g, a.Caller); err != nil {
+				return err
+			}
 		}
 		// S21 sub-PR 2: when the payload names a catalog ability
 		// index, route to the real activation path — cost validated
@@ -2319,6 +2331,9 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("activate_ability: %w", err)
 			}
 			activate := g.ActivateCatalogAbility
+			if anyTime {
+				activate = g.ActivateAnyTime
+			}
 			if searchChoice != uuid.Nil {
 				// S10-17: during the open search (search_activate.go).
 				activate = func(player, card uuid.UUID, index int, params game.ActivateAbilityParams) error {

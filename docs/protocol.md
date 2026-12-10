@@ -4391,6 +4391,42 @@ Feral Hydra, Excavation) says everyone.
     one answer per colour; the bot seat scores them as a `mana_pick`.
   - The auto-tapper never activates such a row.
 
+## Abilities from a library, and any-time rows (S82 GAP12, #6479, 2026-12-10)
+
+Additive, `v` unmoved. Two cards make a library card's own activated
+ability something a player can use: _____ ("{1}: This card's name becomes
+the card name of your choice. Activate anywhere, anytime.") and Stroopwafel
+Cafe (the top card of each library is a Food artifact with "{2}, {T},
+Sacrifice this artifact: You gain 3 life", activated from the top of the
+library, read as owner answer Q34 in `docs/rulings/un-readings.md`).
+
+- **`PlayerView.library_abilities`** (`CardView[]`, optional): this seat's
+  library cards with at least one row that works from the library (CR
+  113.6), each with its rows on `zone_abilities`, the same rows a hand or
+  graveyard card carries. Owner-only (CR 108.4): every other frame,
+  spectators' included, has none. In instance-ID order, never library
+  order, so it says nothing about where in the library a card is. The
+  library zone itself is unchanged. A "while searching your library" row
+  (library ninjutsu) is the search prompt's and puts no card here.
+- **`any_time: true` on an ability row** (`activated_abilities[i]` or
+  `zone_abilities[i]`): the row may be activated without holding priority
+  ("Activate anywhere, anytime"; Q34's "any time you could activate a mana
+  ability", which in C2 is any time the game is active). `activate_ability`
+  with that row's `ability_index` skips the priority check; everything else
+  (zone, owner, costs, targets, split second) is judged as for any row.
+  The activator receives priority afterwards when another seat held it (CR
+  117.3c), and a card activated from a hand or a library is revealed (CR
+  602.2a). The legal-move list also offers library rows to the priority
+  holder.
+- **`graveyard_self: true` on an ability row**: the cost puts the source
+  card into its owner's graveyard (from the top of a library; Q34's reading
+  of "Sacrifice this artifact"). Advisory, like `bottom_self`: the source is
+  the payment, so nothing rides the payload.
+- **_____'s `choose_card_name` prompt** is answered with the name of a
+  card in the Oracle card reference (CR 201.4); any other name is refused
+  with `invalid_param` and the prompt stays open, and its `name_options`
+  leave such names out. No new field: the prompt is the ordinary one.
+
 ## Declared purpose: what a spell or an ability does (ADR 0126 §6, 2026-10-06)
 
 Additive, `v` unmoved, no snapshot change. A `purpose` object says what

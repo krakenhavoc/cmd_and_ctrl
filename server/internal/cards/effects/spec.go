@@ -2853,6 +2853,12 @@ type ActivatedAbility struct {
 	// Zones naming the library.
 	WhileSearchingLibrary bool
 
+	// AnyTime is "Activate anywhere, anytime." (_____, S82 GAP12) and owner
+	// answer Q34's window for Stroopwafel Cafe's Food ability
+	// (game.ActivatedAbility's field of the same name): the row needs no
+	// priority. "Anywhere" is Zones.
+	AnyTime bool
+
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15): fixed commander ninjutsu. Set
 	// it through FixedCommanderNinjutsu (ninjutsu.go).

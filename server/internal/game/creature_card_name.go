@@ -127,6 +127,9 @@ func CardNameChoiceAccepts(c *PendingChoice, name string) bool {
 			return false
 		}
 	}
+	if c.OracleCardName && !isCardNameInReference(chosen) {
+		return false
+	}
 	if c.NonlandCardName {
 		_, ok := NonlandCardNameOK(chosen)
 		return ok

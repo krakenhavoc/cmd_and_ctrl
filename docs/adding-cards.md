@@ -87,6 +87,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {D}: a land drop (S82 seam S10-15, #6479)](#paying-d-a-land-drop-s82-seam-s10-15-6479)
   - [Per-combination target clauses: multicleave (S82 seam S10-15, #6479)](#per-combination-target-clauses-multicleave-s82-seam-s10-15-6479)
   - [Library ninjutsu: activating while searching (S82 seam S10-17, #6479)](#library-ninjutsu-activating-while-searching-s82-seam-s10-17-6479)
+  - [Abilities from a library, and "activate anywhere, anytime" (S82 GAP12, #6479)](#abilities-from-a-library-and-activate-anywhere-anytime-s82-gap12-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
@@ -3947,6 +3948,37 @@ legend rule only; "all card names" must also reach every reader that compares
 two objects' names or tallies names directly (about 34 pairwise comparisons
 and 75 name-keyed tallies, "same name" and "different names", across the
 engine and card files), which is an audit, not a one-off.
+
+### Abilities from a library, and "activate anywhere, anytime" (S82 GAP12, #6479)
+
+A row whose `Zones` name the library (without `WhileSearchingLibrary`) is
+activated from anywhere in its owner's library, by its owner (CR 108.4):
+the view sends the owner such cards on `PlayerView.library_abilities`
+(instance-ID order, never library order), the legal enumerator walks the
+library for them, and a hand or library source is revealed as it is
+activated (CR 602.2a). `ActivatedAbility.AnyTime` is "activate anytime": the
+row needs no priority (`game/any_time_activation.go`), and its activator
+receives priority afterwards (CR 117.3c). Everything else (costs, targets,
+the stack, split second) is the ordinary activation. _____ declares every
+zone and `AnyTime`.
+
+A static may grant to cards in a library (`GrantAbilitiesInZone(game.ZoneLibrary, …)`)
+and set their types there (`AffectsZones` with the library, layer 4): pick
+the cards in `AppliesTo` (Stroopwafel Cafe's is the top card of its owner's
+library) and set `DependsOnLibraryTop` on both statics so a draw, a shuffle
+or a scry re-derives them. `effects.PutThisCardIntoItsOwnersGraveyard()` is
+the cost "put this card into its owner's graveyard", paid from a library
+only (owner answer Q34's reading of the top card's "Sacrifice this
+artifact"). "Players may look at the top card of their library" is
+`game.LibraryTopOwnerEachPlayer`.
+
+A name a card is given "in every zone" ("this card's name becomes …") is a
+perpetual `game.SetNameMod` (`game/perpetual_name.go`): `NamesOf`,
+`CardNameMatches` and the effective name read it, on the battlefield through
+the layer pass (layer 3, CR 612.8) and everywhere else through the
+off-battlefield fold. Ask the name with `game.CardNamePrompt{OracleCardName:
+true}` (`QueueCardNamePromptKeyedForEffect`) so it must be a card's name in
+the Oracle reference (CR 201.4).
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 

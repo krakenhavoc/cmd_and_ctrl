@@ -986,6 +986,16 @@ func Register(spec Spec) {
 				}
 			}
 		}
+		// S82 GAP12: the put-this-into-the-graveyard component is paid
+		// from a library alone (game.GraveyardSelfZoneSupported).
+		if ab.Cost.GraveyardSelf {
+			for _, z := range game.AbilityZones(game.ActivatedAbilityShape{Zones: ab.Zones}) {
+				if !game.GraveyardSelfZoneSupported(z) {
+					panic(fmt.Sprintf("effects.Register: %q ability %d declares a put-this-into-the-graveyard cost but functions from the %s — the component is paid from a library",
+						spec.Name, i, z))
+				}
+			}
+		}
 		// #1310, CR 701.67b: a waterbend clause names part of the
 		// mana component — the part its taps may cover — so the mana
 		// component must contain it. A clause with no key or no pool
