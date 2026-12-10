@@ -4428,6 +4428,19 @@ var items = []Item{
 		Printed:  printedWords("perpetually gains prismatic"),
 		Examples: []string{"Clone Crafter", "Grave Choice", "Agent of Raffine"},
 	},
+	{
+		// S82 GAP12 (#6479, S11-06's third card): the Unfinity "jump in a
+		// log" designation. Skipped on feat/s82-gap12-log-flume; the
+		// analysis is EngineNotes.
+		Slug: "creatures-in-a-log", Name: "Creatures in a log together", Kind: KindSeam, Status: StatusMissing,
+		Summary:     "Creatures in a log together can't be blocked unless they're all blocked, and a spell or ability you control that targets one of them targets all of them, as Log Flume's visit makes them.",
+		Missing:     "A spell or ability that targets one creature in a log can't yet target the rest of the log too, because each card's own text still affects only the creatures it was told to target. Some cards, such as Auras and Equipment, also need a ruling on what happens when they can affect only one of them.",
+		Rules:       []string{"601.2c", "608.2b", "509.1b", "702.159a"},
+		Issue:       6479,
+		Printed:     `(?i)\b(?:jump|jumps|in) a log\b`,
+		Waiting:     []string{"Log Flume"},
+		EngineNotes: "**Missing** (S82 GAP12, #6479; the S11-06 roll-up #6526 skipped it first). Two of the card's three pieces are small and data-only: the designation (a list of logs on the Game, each a set of `ObjectRef`s, the player whose visit made it, and an end-of-turn expiry; snapshot-additive) and the block restriction (a group check at block lock-in beside menace: among the log's members, either none is blocked or every member is attacking and blocked, so a member that is not attacking leaves the others unblockable). The third piece, \"if a spell or ability you control targets one of them, it targets all of them\", has no faithful smallest form. Adding the other members to `StackItem.Targets` at announcement is the easy half (every cast, activation and trigger placement passes `announceTargetsLocked`, and it would fire ward, heroic and becomes-target triggers for each), but resolution is per card: bodies read targets positionally (`item.Targets[0]` is the biter, `[1]` the victim; `FirstLegalTarget`, `B16FirstLegalTargetCard`), so an extra ref under the same `Slot` is ignored by a one-target body (weaker than printed) and shifts the next slot for a two-clause one (wrong). Running the body once per member is stronger than printed (\"target creature gets +2/+2. Draw a card.\" would draw twice). Done needs (1) a catalog-wide contract that a target clause's effect applies to every ref answering its slot, with the positional readers moved to slot-aware ones, and (2) an owner ruling on a clause that can affect only one object (an Aura spell, equip, \"gain control of\", fight) and on the CR 601.2c target count, since the client picker announces one and the engine adds the rest.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR
