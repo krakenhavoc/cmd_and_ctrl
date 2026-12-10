@@ -12531,7 +12531,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			// those, and says so, so the picker can search the card
 			// database for the rest (GET /games/{id}/creature-names).
 			v.CreatureCardName = c.CreatureCardName
-			if c.NotBasicLandName || c.CreatureCardName || c.NonlandCardName {
+			if c.NotBasicLandName || c.CreatureCardName || c.NonlandCardName || c.OracleCardName {
 				kept := v.NameOptions[:0]
 				for _, n := range v.NameOptions {
 					if game.CardNameChoiceAccepts(c, n) {

@@ -2552,6 +2552,9 @@ type pendingChoiceSnapshot struct {
 	// S8-12: Mise's "a nonland card name". Additive within the version.
 	NonlandCardName bool        `json:"nonlandCardName,omitempty"`
 	ScryCards       []uuid.UUID `json:"scryCards,omitempty"`
+	// S82 GAP12: _____'s "the card name of your choice", a name in the
+	// Oracle card reference. Additive within the version.
+	OracleCardName bool `json:"oracleCardName,omitempty"`
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	// Additive within the version.
 	NameVocabulary []string `json:"nameVocabulary,omitempty"`
@@ -4321,6 +4324,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
 		NonlandCardName:       c.NonlandCardName,
+		OracleCardName:        c.OracleCardName,
 		NameVocabulary:        copyStrings(c.NameVocabulary),
 		WordVocabulary:        c.WordVocabulary,
 		WordMin:               c.WordMin,
@@ -5627,6 +5631,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
 		NonlandCardName:       c.NonlandCardName,
+		OracleCardName:        c.OracleCardName,
 		NameVocabulary:        copyStrings(c.NameVocabulary),
 		WordVocabulary:        c.WordVocabulary,
 		WordMin:               c.WordMin,

@@ -576,6 +576,8 @@ func libraryTopRows(v reflect.Value) []string {
 		return []string{"Play with the top card of your library revealed."}
 	case LibraryTopRevealedEachPlayer:
 		return []string{"Players play with the top card of their libraries revealed."}
+	case LibraryTopOwnerEachPlayer:
+		return []string{"Players may look at the top card of their library at any time."}
 	}
 	return nil
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -110,6 +111,12 @@ var perpetualModKinds = map[ModKind]bool{
 	ModSetManaCost:    true,
 	ModIncorporate:    true,
 	ModLoseOwnAbility: true, // layer 6
+
+	// S82 GAP12 (#6479): "This card's name becomes the card name of your
+	// choice" (_____): a name change that belongs to the CARD, in every
+	// zone and through every zone change (perpetual_name.go). Layer 3
+	// (CR 612.8).
+	ModSetName: true,
 }
 
 // PerpetualModKindAllowed reports whether a perpetual change may be the
@@ -123,6 +130,9 @@ func perpetualModProblem(m Mod) string {
 	}
 	if m.Kind == ModGrantAbilities && len(m.Grants) == 0 {
 		return "a perpetual grant names no ability bundle"
+	}
+	if m.Kind == ModSetName && strings.TrimSpace(m.Text) == "" {
+		return "a perpetual setName mod names no name"
 	}
 	if problem := setCreatureTypesModProblem(m); problem != "" {
 		return problem
@@ -270,6 +280,9 @@ func applyPerpetualOffBattlefield(c *Card, ch *Characteristic) {
 	for _, p := range mods {
 		m := p.Mod
 		switch m.Kind {
+		case ModSetName:
+			// Layer 3, CR 612.8: it has only the name set.
+			ch.Name = m.Text
 		case ModAddTypes:
 			ch.Types = unionStrings(ch.Types, m.Types)
 		case ModRemoveTypes:
