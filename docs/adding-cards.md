@@ -1756,6 +1756,13 @@ deck that seated none, as Wormhole Warp reads it). "A playtest card" is
 Wish's right is `GrantOutsidePlayPlaytestRightForEffect`.Casting a card from
 ANOTHER player's sideboard (Command the Chaff) is not built; a pile of cards
 underneath a permanent is S10-12's (below).
+"A card that has been banned or restricted in a Constructed format" (Spike,
+Tournament Grinder, S11-15, owner answer Q33 (a)) is
+`cards.EverBannedOrRestricted(c.OracleID)`, read from the checked-in history
+`server/internal/cards/banned_restricted_history.json`: every Wizards banned
+and restricted announcement, past and present, keyed by oracle ID.
+`banned_restricted_history.md` beside it gives its sources and how to rebuild
+it after an announcement. Never read current legalities for "has been".
 S8-22 (#6479, GAP8 plan) filled the file from the Scryfall Tagger lists the
 lead pulled on 2026-12-07 (`s82/data/art_tag_lists.json` on `work/s82-cards`,
 43 slugs): every illustration in at least one of those lists is listed (it is

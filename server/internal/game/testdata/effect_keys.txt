@@ -2338,6 +2338,7 @@ choose choose-cards/spellbound-dragon-pump
 choose choose-cards/spelldrain-assassin-casualty
 choose choose-cards/spellweaver-volute-reattach
 choose choose-cards/sphinxs-approach-exile-four
+choose choose-cards/spike-tournament-grinder-take
 choose choose-cards/spirit-of-resilience-copy
 choose choose-cards/split-the-party-return
 choose choose-cards/spm-black-cat-exile
