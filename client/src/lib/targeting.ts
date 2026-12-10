@@ -2682,6 +2682,12 @@ export function lonePick(t: TargetingState): TargetRef | null {
 //     only ever shared within its source. Never across players and
 //     never across abilities: the key carries both;
 //   - "off": every instance asks.
+//
+// #6530 (ADR 0127's 2026-12-10 amendment): a doubler's extra instance
+// of a clause that can name only permanents is not a sibling. Agent of
+// Treachery under Panharmonicon is played for a second permanent, and
+// the kept target filled the doubled instance in with the first one, so
+// the player was asked once. Such an instance always asks.
 
 export type ShareScope = "source" | "card" | "off";
 
@@ -2723,6 +2729,18 @@ function isRepeatable(t: TargetingState): boolean {
   return t.choiceKind === "pick_target" && t.max === 1 && !!t.choiceID;
 }
 
+/**
+ * asksOwnTarget reports a doubled instance (CR 603.2d) whose clause can
+ * name only permanents: it asks for its own target and never shares one
+ * (#6530). A clause that can name a player still shares: twice "target
+ * opponent loses 1 life" at one opponent is the usual play.
+ */
+export function asksOwnTarget(c: Pick<PendingChoiceView, "doubled_by" | "pick_target">): boolean {
+  if (!c.doubled_by) return false;
+  const pt = c.pick_target;
+  return (pt?.players?.length ?? 0) === 0 && (pt?.cards?.length ?? 0) > 0;
+}
+
 function siblingsOf(
   t: TargetingState,
   view: GameView | null | undefined,
@@ -2731,11 +2749,12 @@ function siblingsOf(
   if (!isRepeatable(t) || !view) return [];
   const choices = view.pending_choices ?? [];
   const mine = choices.find((c) => c.id === t.choiceID);
-  if (!mine) return [];
+  if (!mine || asksOwnTarget(mine)) return [];
   return choices.filter(
     (c) =>
       c.id !== mine.id &&
       c.kind === "pick_target" &&
+      !asksOwnTarget(c) &&
       c.chooser === mine.chooser &&
       c.reason === mine.reason &&
       same(mine, c),
@@ -2818,6 +2837,8 @@ function covers(shared: SharedTarget, source: string, reason: string, key: strin
  */
 export function sharedPick(t: TargetingState, shared: SharedTarget | null): TargetRef | null {
   if (!shared || !isRepeatable(t) || !t.legal || t.picked.length > 0) return null;
+  // #6530: a doubled instance of a permanent-only clause asks.
+  if (t.doubledBy && t.legal.players.size === 0) return null;
   if (!covers(shared, t.card.instance_id, t.label ?? "", t.sharedKey ?? "")) return null;
   const legal = shared.ref.kind === "player" ? t.legal.players : t.legal.cards;
   return legal.has(shared.ref.id) ? { kind: shared.ref.kind, id: shared.ref.id } : null;

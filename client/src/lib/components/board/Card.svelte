@@ -47,6 +47,7 @@
   import { autoTapHighlight } from "../../dragCast";
   import { noUntapAppliesToController } from "../../noUntap";
   import { deathMarkBadge } from "../../deathMarks";
+  import { joinNames, stackTargets } from "../../stackTargetMarks";
   import { noCombatDamageBadge } from "../../combatMarks";
   import { landTypeBadge } from "../../landTypes";
   import { damageBadge } from "../../damageBadge";
@@ -607,6 +608,17 @@
   // ADR 0108: "exiled if it dies this turn" / "can't be regenerated
   // this turn" — what killing this permanent does is already decided.
   const deathMark = $derived(deathMarkBadge(card));
+  // #6530: while the viewer chooses a target, what the stack (or a
+  // trigger waiting to go on it) already targets here.
+  const stackTargetedBy = $derived.by(() => {
+    if ($targeting === null) return null;
+    const names = $stackTargets.get(card.instance_id);
+    return names && names.length > 0 ? joinNames(names) : null;
+  });
+  // #6530 (#6529): detained until its detainer's next turn (CR 701.35a).
+  const detainedBy = $derived(
+    card.detained_by && card.detained_by.length > 0 ? joinNames(card.detained_by) : null,
+  );
   // ADR 0187 §4: "assigns no combat damage this turn" (Carrion Rats).
   const noCombatDamage = $derived(noCombatDamageBadge(card));
   // ADR 0109 §1: a resolved effect changed this land's land types
@@ -1026,6 +1038,7 @@
   class:selected
   class:targetable
   class:picked={picked || blockGrouped}
+  class:stack-targeted={!!stackTargetedBy}
   class:choice-dimmed={choiceDimmed}
   class:block-refused={!!blockRefused}
   class:autotap-planned={$autoTapHighlight.has(card.instance_id)}
@@ -1272,6 +1285,20 @@
         >{deathMark.text}</span
       >
     {/if}
+    {#if detainedBy}
+      <span
+        class="badge detained"
+        title={`Detained by ${detainedBy}: can't attack or block, and its activated abilities can't be activated, until that player's next turn`}
+        aria-label={L.detainedBy(detainedBy)}>{L.detainedChip}</span
+      >
+    {/if}
+    {#if stackTargetedBy}
+      <span
+        class="badge stack-targeted"
+        title={`Already targeted by ${stackTargetedBy}`}
+        aria-label={L.stackTargetedBy(stackTargetedBy)}>{L.stackTargetedChip}</span
+      >
+    {/if}
     {#if card.cant_have_counters}
       <span
         class="badge no-counters"
@@ -1462,6 +1489,20 @@
     {#if deathMark}
       <span class="badge death-mark" title={deathMark.title} aria-label="death mark"
         >{deathMark.text}</span
+      >
+    {/if}
+    {#if detainedBy}
+      <span
+        class="badge detained"
+        title={`Detained by ${detainedBy}: can't attack or block, and its activated abilities can't be activated, until that player's next turn`}
+        aria-label={L.detainedBy(detainedBy)}>{L.detainedChip}</span
+      >
+    {/if}
+    {#if stackTargetedBy}
+      <span
+        class="badge stack-targeted"
+        title={`Already targeted by ${stackTargetedBy}`}
+        aria-label={L.stackTargetedBy(stackTargetedBy)}>{L.stackTargetedChip}</span
       >
     {/if}
     {#if card.cant_have_counters}
@@ -2345,6 +2386,43 @@
     border-color: rgba(210, 196, 176, 0.55);
     letter-spacing: 0.01em;
     font-size: 7px;
+  }
+  .badge.detained {
+    /* #6530 (#6529). Top-centre, a row under NO COUNTERS: a rule on the
+       permanent until its detainer's next turn, in the steel blue of a
+       lock like the other "can't" chips. */
+    top: calc(80px + var(--face-top, 0px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    max-width: calc(100% - 6px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: #b9d4ff;
+    background: rgba(14, 26, 48, 0.92);
+    border-color: rgba(150, 190, 255, 0.55);
+  }
+  .badge.stack-targeted {
+    /* #6530. Straddles the bottom edge, outside every resting chip:
+       it shows only while a target is being chosen, and says "the stack
+       already points here", in the target colour. */
+    top: auto;
+    bottom: -7px;
+    left: 50%;
+    right: auto;
+    z-index: 5;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--target);
+    background: rgba(10, 14, 26, 0.94);
+    border-color: color-mix(in srgb, var(--target) 70%, transparent);
+  }
+  .card.stack-targeted {
+    outline: 2px dashed color-mix(in srgb, var(--target) 80%, transparent);
+    outline-offset: 2px;
   }
   .badge.no-counters {
     /* #4692. Top-centre, a row under the combat-damage and land-type

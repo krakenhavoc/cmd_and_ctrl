@@ -4298,6 +4298,42 @@ export const LABEL_SPECS = {
     owners: ["lib/draft.ts"],
     doc: "a drafted pool's lands, kept apart from the colours",
   }),
+  stackTargetedChip: label({
+    name: "Targeted",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`, `${BOARD}PlayerIdentity.svelte`],
+    doc: "#6530: the chip on a permanent or player an item on the stack, or a trigger waiting to go on it, already targets; shown only while the viewer is choosing a target (drawn upper case)",
+  }),
+  stackTargetedBy: dynamicLabel({
+    stem: "already targeted by ",
+    match: "prefix",
+    shape: "already targeted by <names>",
+    make: (names: string) => `already targeted by ${names}`,
+    example: ["Agent of Treachery"],
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`, `${BOARD}PlayerIdentity.svelte`],
+    doc: "#6530: the Targeted chip's name, the stack items and waiting triggers that target this permanent or player, so a second instance of a trigger does not pick the same one by accident",
+  }),
+  detainedChip: label({
+    name: "Detained",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`],
+    doc: "#6530 (#6529): the chip on a detained permanent, which can't attack or block and whose activated abilities can't be activated until the detaining player's next turn (CR 701.35a; drawn upper case)",
+  }),
+  detainedBy: dynamicLabel({
+    stem: "detained by ",
+    match: "prefix",
+    shape: "detained by <names>",
+    make: (names: string) => `detained by ${names}`,
+    example: ["Lavinia of the Tenth"],
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`],
+    doc: "#6530 (#6529): the Detained chip's name, the sources detaining the permanent (CardView.detained_by)",
+  }),
 } satisfies Record<string, LabelSpec>;
 
 export type LabelKey = keyof typeof LABEL_SPECS;

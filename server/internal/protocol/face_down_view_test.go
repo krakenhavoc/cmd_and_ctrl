@@ -51,6 +51,10 @@ var redactedCardKeys = map[string]bool{
 	// shield, and neither says which card it is.
 	"exiled_if_it_dies":   true,
 	"cant_be_regenerated": true,
+	// #6530: "detained by Lavinia of the Tenth" names the detainer, a
+	// public effect in front of the table, and says nothing about which
+	// card the permanent is (a face-down creature can be detained).
+	"detained_by": true,
 	// ADR 0187 §4: "assigns no combat damage this turn", a bit like the
 	// regeneration mark above.
 	"assigns_no_combat_damage": true,
@@ -269,6 +273,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		RegenerationShields:   2,
 		ExiledIfItDies:        []string{"Lava Coil"},
 		CantBeRegenerated:     true,
+		DetainedBy:            []string{"Lavinia of the Tenth"},
 		AssignsNoCombatDamage: true,
 		RiotHaste:             true,
 		LandTypeEffects:       []LandTypeEffectView{{Types: []string{"Island"}, Until: "until end of turn", Source: "Tidal Warrior"}},

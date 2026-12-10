@@ -3964,6 +3964,13 @@ type CardView struct {
 	// regenerated this turn (ADR 0108 §2 decision 5, CR 701.19c):
 	// Incinerate's or Whippoorwill's mark. Public; battlefield only.
 	CantBeRegenerated bool `json:"cant_be_regenerated,omitempty"`
+	// DetainedBy names the sources detaining this permanent (#6530,
+	// CR 701.35a): until that player's next turn it can't attack or
+	// block and its activated abilities can't be activated. The
+	// restrictions themselves are in Restrictions; this says why, so the
+	// board can show the detain worked. Public; battlefield only;
+	// omitted when nothing detains it.
+	DetainedBy []string `json:"detained_by,omitempty"`
 	// AssignsNoCombatDamage is true for a creature that assigns no combat
 	// damage this turn (ADR 0187 §4, CR 510.1a): Carrion Rats' or Carrion
 	// Wurm's mark. Public; battlefield only.
@@ -11601,6 +11608,7 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		id := g.Battlefield.Cards[i].InstanceID
 		view.Cards[i].ExiledIfItDies = g.ExileIfItWouldDieLabels(id)
 		view.Cards[i].CantBeRegenerated = g.PermanentCantBeRegeneratedForEffect(id)
+		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
 	}

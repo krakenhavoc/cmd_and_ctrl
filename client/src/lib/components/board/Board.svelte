@@ -58,6 +58,7 @@
     type SeatDecision,
     type SeatSignals,
   } from "../../expansion";
+  import { stackTargetMarks, stackTargets } from "../../stackTargetMarks";
   import { createSettleGate } from "../../settleGate";
   import { settings } from "../../settings";
   import { opponentsInARow } from "../../tableLayout";
@@ -4354,6 +4355,11 @@
   // is a full board beside the active one, so the target can be seen.
   // It is a table event, so it goes through the settle gate: the row
   // changes only once no pointer button is down and the pointer is still.
+  // #6530: what the stack and the waiting triggers already target, for
+  // the Targeted chip a card or an avatar wears while a target is chosen.
+  $effect(() => {
+    stackTargets.set(stackTargetMarks(view));
+  });
   const stackTargetKey = $derived([...stackTargetSeatIDs(view)].sort().join(" "));
   let shownTargetKey = $state("");
   const targetGate = createSettleGate<string>((k) => (shownTargetKey = k));
