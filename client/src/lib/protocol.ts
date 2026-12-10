@@ -6003,6 +6003,11 @@ export interface CardView extends CastSurfaceView {
   // ADR 0108 §2 (CR 701.19c): this permanent can't be regenerated this
   // turn (Incinerate, Whippoorwill). Public; battlefield only.
   cant_be_regenerated?: boolean;
+  // #6530 (#6529, CR 701.35a): the sources detaining this permanent:
+  // until that player's next turn it can't attack or block and its
+  // activated abilities can't be activated. The restrictions themselves
+  // are in `restrictions`; this says why. Public; battlefield only.
+  detained_by?: string[];
   // #4692 (CR 101.2): this permanent can't have counters put on it
   // (Blossombind). The server refuses every placement; the card shows a
   // chip. Public; battlefield only.
