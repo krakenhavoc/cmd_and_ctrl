@@ -132,7 +132,7 @@ func PrintedAbilitiesOf(d *CardDef, text string) ([]PrintedAbility, bool) {
 		}
 		var ok bool
 		if rows, ok = declaredPrintedRows(d, len(rules)); !ok {
-			if rows, ok = derivedPrintedRows(d, rules); !ok {
+			if rows, ok = derivedPrintedRows(d, rules, len(rules) < len(paras)); !ok {
 				return nil, false
 			}
 		}
@@ -192,8 +192,8 @@ func rowCount(d *CardDef, kind int) int {
 // derivedPrintedRows is the forced grouping: at most one paragraph of
 // each class, each with exactly the rows of its kind, and nothing in any
 // slot outside the five.
-func derivedPrintedRows(d *CardDef, rules []printedParagraph) ([]PrintedAbilityRows, bool) {
-	if !onlyRowSlots(d) {
+func derivedPrintedRows(d *CardDef, rules []printedParagraph, keywordLine bool) ([]PrintedAbilityRows, bool) {
+	if !onlyRowSlots(d) || hasKeywordRow(d) {
 		return nil, false
 	}
 	var count [4]int
@@ -205,6 +205,12 @@ func derivedPrintedRows(d *CardDef, rules []printedParagraph) ([]PrintedAbilityR
 		count[paragraphActivated] != len(d.Activated) || count[paragraphActivated] > 1 ||
 		count[paragraphMana] != len(d.ManaAbilities) || count[paragraphMana] > 1 ||
 		count[paragraphStatic] > 1 || (count[paragraphStatic] == 1) != (statics > 0) {
+		return nil, false
+	}
+	// A replacement row beside a keyword line may be that keyword's
+	// (bloodthirst, amplify), which the static paragraph must not
+	// absorb.
+	if keywordLine && len(d.Replacements) > 0 {
 		return nil, false
 	}
 	out := make([]PrintedAbilityRows, len(rules))
@@ -222,6 +228,29 @@ func derivedPrintedRows(d *CardDef, rules []printedParagraph) ([]PrintedAbilityR
 		}
 	}
 	return out, true
+}
+
+// hasKeywordRow reports whether the definition has a row the catalog
+// marks as a keyword ability's own (a triggered keyword, a keyword
+// static, cycling, equip and their kin): its keyword line claims it,
+// so no derived paragraph may.
+func hasKeywordRow(d *CardDef) bool {
+	for _, r := range d.Triggered {
+		if r.Keyword != "" {
+			return true
+		}
+	}
+	for _, r := range d.Static {
+		if len(r.Keywords) > 0 {
+			return true
+		}
+	}
+	for _, r := range d.Activated {
+		if r.Cycling || r.Equip || r.Ninjutsu || r.Unearth || r.Reconfigure || r.ClassLevel || r.Boast || r.PowerUp {
+			return true
+		}
+	}
+	return false
 }
 
 // indexes is 0..n-1, nil for n == 0.
