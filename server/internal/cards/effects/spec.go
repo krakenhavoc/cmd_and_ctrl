@@ -2750,8 +2750,8 @@ type ActivatedAbility struct {
 	// keyword abilities among … target creatures" (S82 GAP12): see
 	// game.ActivatedAbilityShape.DividesSacrificedKeywords.
 	DividesSacrificedKeywords bool
-	Cost    game.AbilityCost
-	Targets *game.TargetSpec
+	Cost                      game.AbilityCost
+	Targets                   *game.TargetSpec
 	// Modes is the CR 700.2 mode clause of a modal activated ability
 	// ("{4}, {T}: Choose one —"). The same game.ModeSpec a modal
 	// spell declares in Spec.Modes, built with the same ChooseOne /
