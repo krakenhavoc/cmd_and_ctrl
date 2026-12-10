@@ -76,6 +76,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Tantrum: trample for a blocker (S82 #6479)](#tantrum-trample-for-a-blocker-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
+  - [Loyalty spent as mana (S82 GAP12, #6479)](#loyalty-spent-as-mana-s82-gap12-6479)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
   - [Abilities any player may activate (ADR 0106, #1793)](#abilities-any-player-may-activate-adr-0106-1793)
   - [A token with "all triggered abilities of" other cards, and exiling by name as a cost (#5683)](#a-token-with-all-triggered-abilities-of-other-cards-and-exiling-by-name-as-a-cost-5683)
@@ -2655,6 +2656,10 @@ A Room door's grant goes in `Door.GrantedAlternativeCosts`, and `Room` gates it 
 ```go
 Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASpellFromHandOnceEachOfYourTurns()}},
 ```
+
+### Loyalty spent as mana (S82 GAP12, #6479)
+
+"You may cast <cards> by spending loyalty from planeswalkers you control as though it were mana of any color" (Ashiok, Genderfear) is a cast permission with `LoyaltyAsAnyColor: true` (`game/loyalty_as_mana.go`); the rest of the permission is the usual filter, timing and `CastOnly`. The cast names its loyalty in `CastSpellParams.LoyaltyPayments` (on the wire `loyalty_payments`, each `{permanent_id, amount}`), validated at announce and refused on any cast whose claimed permission does not grant it. One point pays one mana of any colour, never `{C}` or a snow, legendary or rainbow symbol; the engine picks which symbols it pays so the pool or the auto-tapper can fund the rest, and mana pays what is left. The counters come off as a cost with the spell on the stack, so a planeswalker left at 0 dies at the next state check. The view ships `loyalty_pay` (the caster's walkers) on the card and the preview `loyalty_budget`; the client's `LoyaltyPayModal` opens after delve. Loyalty is not mana: no "mana spent" reader counts it.
 
 ### "You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)
 
