@@ -1569,6 +1569,7 @@ choose choose-cards/living-lore-exile
 choose choose-cards/living-wish-take
 choose choose-cards/lluwen-imperfect-naturalist-top
 choose choose-cards/loamcrafter-faun-discard
+choose choose-cards/log-flume-jump-in-a-log
 choose choose-cards/london-mulligan-bottom
 choose choose-cards/lord-of-the-void-creature
 choose choose-cards/lord-windgrace-draw
