@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B/P}{B/P}{B/P}{B/P}: Reveal a card you own from outside the game that has been banned or restricted in a Constructed format and put it into your hand.",
 			Cost:    effects.ManaCost("{B/P}{B/P}{B/P}{B/P}"),
-			Purpose: game.Purpose{Tutors: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.TakeFromOutside{
 					Pick:     spikeTournamentGrinderTake,
