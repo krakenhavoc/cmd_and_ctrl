@@ -11,7 +11,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // KeywordRow marks a triggered row as the keyword `name`'s (a CR 702 name,
 // lower case).
 func KeywordRow(t game.TriggeredAbility, name string) game.TriggeredAbility {
-	t.Keyword = name
+	t.KeywordRow = name
 	return t
 }
 

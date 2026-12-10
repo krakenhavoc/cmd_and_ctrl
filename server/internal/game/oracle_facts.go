@@ -268,6 +268,13 @@ func KeywordAndAbilityWordNames(c Card) []string {
 			seen[k] = true
 		}
 	}
+	// S82 GAP12: a keyword ability granted or lent as a keyword part
+	// (keyword_abilities.go), the ones with no token included.
+	for _, g := range layeredGrants(&c) {
+		if name, _, ok := KeywordPartLender(g.Key); ok {
+			seen[name] = true
+		}
+	}
 	out := make([]string, 0, len(seen))
 	for k := range seen {
 		out = append(out, k)

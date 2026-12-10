@@ -166,7 +166,7 @@ func MaxSpeedTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 		}
 		return applies == nil || applies(ev, source, lki, g)
 	}
-	t.Keyword = keywordMaxSpeed
+	t.KeywordRow = keywordMaxSpeed
 	return t
 }
 

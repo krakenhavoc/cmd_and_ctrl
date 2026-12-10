@@ -273,7 +273,12 @@ func ActivatedRowKeyword(a *ActivatedAbilityShape) string {
 // its constructor's mark, else the keyword its stack label (Key, "<card> —
 // ward {2}" or "Fading — remove a fade counter …") starts with. Empty for
 // a row that is no keyword's.
-func TriggeredRowKeyword(t *TriggeredAbility) string { return labelledRowKeyword(t.Keyword, t.Key) }
+func TriggeredRowKeyword(t *TriggeredAbility) string {
+	if t.Keyword == "" && t.KeywordRow != "" {
+		return t.KeywordRow
+	}
+	return labelledRowKeyword(t.Keyword, t.Key)
+}
 
 // costAlternativesMarked keeps the clauses whose label names `name`.
 func costAlternativesMarked(in []EquipCostAlternative, name string) []EquipCostAlternative {
