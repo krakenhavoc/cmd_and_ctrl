@@ -7983,6 +7983,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.XValues = nil
 	// ADR 0150 §5: and assist's offer, which is "who may YOU ask".
 	s.Assist = nil
+	// S82 GAP12: and a loyalty grant's walkers, "what may YOU spend".
+	s.LoyaltyPay = nil
 	// ADR 0202: the splice offers name other cards in the hand.
 	s.SpliceOffers = nil
 	// #1221: an activation row is the same kind of answer as
