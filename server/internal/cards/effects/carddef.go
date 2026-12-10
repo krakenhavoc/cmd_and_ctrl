@@ -49,46 +49,46 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 	out := make([]game.ActivatedAbilityShape, len(in))
 	for i, a := range in {
 		out[i] = game.ActivatedAbilityShape{
-			Label:   a.Label,
-			Keyword: a.Keyword,
-			Cost:    a.Cost,
-			// S82 GAP12: the activation divides the sacrificed
-			// creature's keyword abilities.
-			DividesSacrificedKeywords: a.DividesSacrificedKeywords,
-			Targets:                   a.Targets,
-			Modes:                     a.Modes,
-			SorcerySpeed:              a.SorcerySpeed,
-			SplitSecond:               a.SplitSecond,
-			Zones:                     a.Zones,
-			Cycling:                   a.Cycling,
-			Unearth:                   a.Unearth,
-			Equip:                     a.Equip,
-			Reconfigure:               a.Reconfigure,
-			UntapSelf:                 a.UntapSelf,
-			Condition:                 a.Condition,
-			ActiveWhen:                a.ActiveWhen,
-			Exhaust:                   a.Exhaust,
-			Boast:                     a.Boast,
-			PowerUp:                   a.PowerUp,
-			ClassLevel:                a.ClassLevel,
-			Ninjutsu:                  a.Ninjutsu,
-			WhileSearchingLibrary:     a.WhileSearchingLibrary,
-			CommanderTax:              a.CommanderTax,
-			OnlyOnce:                  a.OnlyOnce,
-			CostModifiers:             a.CostModifiers,
-			Uncopyable:                a.Uncopyable,
-			AnyPlayer:                 a.AnyPlayer,
-			OpponentsOnly:             a.OpponentsOnly,
-			OwnerOnly:                 a.OwnerOnly,
-			GrantorOnly:               a.GrantorOnly,
-			DefendingPlayerOnly:       a.DefendingPlayerOnly,
-			Purpose:                   a.Purpose,
-			MayQuestion:               a.May.question(),
-			Effect:                    a.Effect,
+			Label:                 a.Label,
+			Keyword:               a.Keyword,
+			Cost:                  a.Cost,
+			Targets:               a.Targets,
+			Modes:                 a.Modes,
+			SorcerySpeed:          a.SorcerySpeed,
+			SplitSecond:           a.SplitSecond,
+			Zones:                 a.Zones,
+			Cycling:               a.Cycling,
+			Unearth:               a.Unearth,
+			Equip:                 a.Equip,
+			Reconfigure:           a.Reconfigure,
+			UntapSelf:             a.UntapSelf,
+			Condition:             a.Condition,
+			ActiveWhen:            a.ActiveWhen,
+			Exhaust:               a.Exhaust,
+			Boast:                 a.Boast,
+			PowerUp:               a.PowerUp,
+			ClassLevel:            a.ClassLevel,
+			Ninjutsu:              a.Ninjutsu,
+			WhileSearchingLibrary: a.WhileSearchingLibrary,
+			CommanderTax:          a.CommanderTax,
+			OnlyOnce:              a.OnlyOnce,
+			CostModifiers:         a.CostModifiers,
+			Uncopyable:            a.Uncopyable,
+			AnyPlayer:             a.AnyPlayer,
+			OpponentsOnly:         a.OpponentsOnly,
+			OwnerOnly:             a.OwnerOnly,
+			GrantorOnly:           a.GrantorOnly,
+			DefendingPlayerOnly:   a.DefendingPlayerOnly,
+			Purpose:               a.Purpose,
+			MayQuestion:           a.May.question(),
+			Effect:                a.Effect,
 		}
 		// #5458 (S82): Merseine's "Only the controller of the enchanted
 		// creature may activate this ability".
 		out[i].EnchantedControllerOnly = a.EnchantedControllerOnly
+		// S82 GAP12: the activation divides the sacrificed creature's
+		// keyword abilities.
+		out[i].DividesSacrificedKeywords = a.DividesSacrificedKeywords
 	}
 	return out
 }
