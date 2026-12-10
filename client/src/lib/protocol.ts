@@ -4288,6 +4288,25 @@ export interface DelveView {
   max?: number;
 }
 
+// LoyaltyPayView is a cast permission's "by spending loyalty from
+// planeswalkers you control as though it were mana of any color"
+// (Ashiok, Genderfear; S82 GAP12, #6479): the planeswalkers the caster
+// controls and the loyalty on each. One loyalty pays one mana of any
+// colour (never {C}). The picks ride cast_spell as `loyalty_payments`.
+export interface LoyaltyPayView {
+  walkers: LoyaltyWalkerView[];
+  // The budget for the default announcement (this zone, X = 0, nothing
+  // tapped). A hint only — the preview's `loyalty_budget` is the cap.
+  max?: number;
+}
+
+// LoyaltyWalkerView is one planeswalker a loyalty payment may name: its
+// battlefield instance ID and its loyalty now.
+export interface LoyaltyWalkerView {
+  id: string;
+  loyalty: number;
+}
+
 // ADR 0108 §5: a pay-unless prompt's non-mana payment. `options` are
 // instance IDs (the chooser's hand for a discard, the permanents of
 // the clause's kind they control for a sacrifice); one payment names
@@ -5676,6 +5695,11 @@ export interface CastSurfaceView {
   // hint of how many. The picker's real cap is the auto-tap preview's
   // `delve_budget`. Absent for every card without delve.
   delve?: DelveView;
+  // S82 GAP12: loyalty spent as mana of any colour (Ashiok, Genderfear)
+  // for a card the viewer could cast through such a grant. The picker's
+  // real cap is the auto-tap preview's `loyalty_budget`. Absent for
+  // every other card.
+  loyalty_pay?: LoyaltyPayView;
   // #746 (ADR 0048 addendum): the printed clauses of this card's own
   // cost modifiers whose price depends on its targets — Fireball's
   // "This spell costs {1} more to cast for each target beyond the
