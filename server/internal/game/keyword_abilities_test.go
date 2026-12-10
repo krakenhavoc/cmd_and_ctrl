@@ -43,7 +43,11 @@ func TestRowKeywordsFromMarksFlagsAndLabels(t *testing.T) {
 			{Key: "X — sacrifice it unless you exile a creature", KeywordRow: "champion"},
 			{Key: "Wayward Angel — sacrifice a creature"},
 		},
-		Static:       []StaticAbility{{Label: "Gets +1/+1."}, {Keyword: "max speed"}},
+		Static: []StaticAbility{{Label: "Gets +1/+1."}, {
+			Keyword: "max speed", Layer: Layer7PT, SubLayer: SubLayer7C_Modify,
+			AppliesTo: func(*Card, *Game, *Card) bool { return true },
+			Apply:     func(*Characteristic, *Card, *Game, *Card) {},
+		}},
 		Replacements: []ReplacementEffect{{RowLabel: "Bloodthirst 2: enters with two +1/+1 counters."}},
 	}
 	want := []string{"crew", "equip", "max speed", "ward", "fading", "champion", "bloodthirst"}
