@@ -305,6 +305,8 @@ var familyLabelExemptions = map[string]string{
 	"Devour":                                "delegates to devourOver, which words the row from the count",
 	"DevourPaying":                          "delegates to Devour",
 	"DevourLand":                            "delegates to devourOver, which words the row from the count",
+	"DevourSubtype":                         "delegates to devourOver, which words the row from the count",
+	"HobA9InsteadCreateTokens":              "delegates to InsteadCreateTokensFor, which sets the label",
 	"GrantToCommanderCreaturesYouOwn":       "delegates to GrantAbilities, whose row reads the granted bundle's printed text",
 	"phialGated":                            "narrows a replacement that already carries its own label",
 	"PreventDamageDealtTo":                  "delegates to PreventionStatic.replacement, which words the row from the card's header",
