@@ -3,7 +3,6 @@ package testsa
 import (
 	"testing"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -75,7 +74,7 @@ func TestTokenBlinkAndMixedInstantsDeclare(t *testing.T) {
 		{"Whisper of the Dross", game.AnswerPump | game.AnswerRemove},
 	} {
 		t.Run(r.card, func(t *testing.T) {
-			if got := effectstest.SpecNamed(t, r.card).Purpose.Answers; got != r.want {
+			if got := declaredAnswers(t, r.card); got != r.want {
 				t.Errorf("declares %s, want %s", got, r.want)
 			}
 		})
