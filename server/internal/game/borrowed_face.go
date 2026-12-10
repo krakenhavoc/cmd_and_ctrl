@@ -57,9 +57,11 @@ import (
 
 // FaceBorrow is the borrowed-face data on one face of a host that took
 // another card as its back face. Set on BOTH faces of such a host, never on
-// a printed face; nil on every face of every other card. Immutable once
-// written: copies of a Face share it.
+// a printed face; the zero value on every face of every other card.
 type FaceBorrow struct {
+	// Borrowed marks a face of a host that borrowed: true on both.
+	Borrowed bool `json:"borrowed,omitempty"`
+
 	// CatalogKey is the catalog row this face's abilities come from: the
 	// exiled card's own key, on the back face. Empty on the host's front
 	// face, which keys as the host always does.
@@ -99,6 +101,7 @@ type EntryBackFace struct {
 // faceBorrowFacts is the printed-text facts of c as it is now.
 func faceBorrowFacts(c *Card) FaceBorrow {
 	return FaceBorrow{
+		Borrowed:         true,
 		PrintsTapAbility: c.PrintsTapAbility,
 		ManaAbilityText:  c.ManaAbilityText,
 		NoAbilitiesText:  c.NoAbilitiesText,
@@ -156,7 +159,7 @@ func (c *Card) borrowBackFace(src *Card, keywords []string) bool {
 	front := faceOfCard(c)
 	fb := faceBorrowFacts(c)
 	fb.HostLayout = c.Layout
-	front.Borrow = &fb
+	front.Borrow = fb
 
 	back := faceOfCard(src)
 	for _, k := range keywords {
@@ -167,7 +170,7 @@ func (c *Card) borrowBackFace(src *Card, keywords []string) bool {
 	bb := faceBorrowFacts(src)
 	bb.CatalogKey = CatalogKey(*src)
 	bb.ArtScryfallID = src.ScryfallID
-	back.Borrow = &bb
+	back.Borrow = bb
 
 	c.Faces = []Face{front, back}
 	c.Layout = LayoutTransform
@@ -178,7 +181,7 @@ func (c *Card) borrowBackFace(src *Card, keywords []string) bool {
 // hasBorrowedFace reports whether c is a host showing a borrowed back face's
 // two-face shape.
 func (c *Card) hasBorrowedFace() bool {
-	return len(c.Faces) == 2 && c.Faces[0].Borrow != nil
+	return len(c.Faces) == 2 && c.Faces[0].Borrow.Borrowed
 }
 
 // dropBorrowedFace returns a host to the single-faced card it was: front
@@ -200,17 +203,14 @@ func borrowedFaceKey(c *Card) string {
 	if c.ActiveFace <= 0 || c.ActiveFace >= len(c.Faces) {
 		return ""
 	}
-	if b := c.Faces[c.ActiveFace].Borrow; b != nil {
-		return b.CatalogKey
-	}
-	return ""
+	return c.Faces[c.ActiveFace].Borrow.CatalogKey
 }
 
 // BorrowedFaceArt is the printing the art of c's face `face` is drawn from
 // when that face is borrowed from another card, and "" for every other face
 // (whose art is the card's own ScryfallID). For the wire (CardFaceView).
 func BorrowedFaceArt(c *Card, face int) string {
-	if face < 0 || face >= len(c.Faces) || c.Faces[face].Borrow == nil {
+	if face < 0 || face >= len(c.Faces) {
 		return ""
 	}
 	return c.Faces[face].Borrow.ArtScryfallID

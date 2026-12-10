@@ -2094,6 +2094,12 @@ export interface PendingChoiceView {
     // before the permanent is on the battlefield. Not a "may": choose_min
     // == choose_max == X; with fewer candidates the server never asks.
     | "entry_exile_from_graveyard"
+    // S82 GAP12: "as Werewhat enters, you may exile a creature card from
+    // your graveyard or hand". Cards in the chooser's own graveyard and hand,
+    // answered with card_ids before the permanent is on the battlefield. A
+    // "may": choose_min 0, choose_max 1. Redacted for other seats like a
+    // hand pick.
+    | "entry_exile_from_graveyard_or_hand"
     // The same amendment's per-card question that follows it: "for each
     // creature card exiled this way, this creature enters with a +2/+0,
     // +1/+1, or +0/+2 counter on it". The counter kinds ride pick_options
@@ -5824,6 +5830,12 @@ export interface CardFaceView extends CastSurfaceView {
   toughness?: number;
   /** "/cards/{scryfall_id}/image?face=N", built server-side. */
   image?: string;
+  /**
+   * S82 GAP12 (Werewhat): the printing this face's art is drawn from when
+   * it is not the card's own scryfall_id — a back face the card took from
+   * another card. Its front image (face 0). Absent on every printed face.
+   */
+  scryfall_id?: string;
 }
 
 export interface NoUntapView {

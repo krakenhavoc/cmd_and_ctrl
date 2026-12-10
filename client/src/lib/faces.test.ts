@@ -339,6 +339,19 @@ describe("cardImageURL", () => {
     expect(isSidewaysArt(null)).toBe(false);
   });
 
+  it("draws a back face borrowed from another card from that card's printing (S82 GAP12)", () => {
+    const werewhat = (active: number): CardView => ({
+      ...bears(),
+      scryfall_id: "ww",
+      layout: "transform",
+      active_face: active,
+      faces: [{ name: "Werewhat" }, { name: "Wind Drake", scryfall_id: "drake" }],
+    });
+    expect(cardImageURL(werewhat(0), "normal")).toBe("/cards/ww/image?size=normal");
+    expect(cardImageURL(werewhat(1), "normal")).toBe("/cards/drake/image?size=normal");
+    expect(cardImageURL(werewhat(0), "small", 1)).toBe("/cards/drake/image?size=small");
+  });
+
   it("is null without a Scryfall ID — the redacted-card case", () => {
     expect(cardImageURL({ ...bears(), scryfall_id: undefined })).toBeNull();
     expect(cardImageURL(null)).toBeNull();

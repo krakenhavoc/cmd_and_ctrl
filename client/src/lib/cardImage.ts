@@ -48,7 +48,7 @@ export type CardImageSize = "small" | "normal" | "large" | "png" | "art_crop" | 
  */
 export function cardImageURL(
   card:
-    | (Pick<CardView, "scryfall_id" | "active_face"> & Partial<Pick<CardView, "layout">>)
+    | (Pick<CardView, "scryfall_id" | "active_face"> & Partial<Pick<CardView, "layout" | "faces">>)
     | null
     | undefined,
   size: CardImageSize = "normal",
@@ -58,7 +58,12 @@ export function cardImageURL(
   if (card.layout === LAYOUT_FLIP || isOneSidedLayout(card)) {
     return scryfallImageURL(card.scryfall_id, size, 0);
   }
-  return scryfallImageURL(card.scryfall_id, size, face ?? card.active_face ?? 0);
+  const index = face ?? card.active_face ?? 0;
+  // S82 GAP12: a back face borrowed from another card (Werewhat) is drawn
+  // from that card's own printing, front image.
+  const borrowed = card.faces?.[index]?.scryfall_id;
+  if (borrowed) return scryfallImageURL(borrowed, size, 0);
+  return scryfallImageURL(card.scryfall_id, size, index);
 }
 
 /**

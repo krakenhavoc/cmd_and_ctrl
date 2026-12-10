@@ -1110,6 +1110,23 @@ in the chooser's own graveyard the clause admits, and `choose_min` ==
 With fewer than X candidates the server never asks (the permanent goes to
 its owner's graveyard). A graveyard is public, so every seat sees it.
 
+### `entry_exile_from_graveyard_or_hand` — you may exile a card from your graveyard or hand as a permanent enters (S82 GAP12, #5465, CR 614.1c / 614.12)
+
+`pending_choices` may carry `kind: "entry_exile_from_graveyard_or_hand"`.
+It is asked while a permanent is entering and before it is on the
+battlefield: "As Werewhat enters the battlefield, you may exile a creature
+card from your graveyard or hand. If you do, that card becomes this
+creature's back face ..." (Werewhat). The entry waits on it, so it blocks
+the table. `source` is the entering card and `reason` is the card's
+sentence.
+
+It carries and is answered like `choose_cards`: `options[]` are the cards in
+the chooser's own graveyard and hand the clause admits, `choose_min` is 0
+and `choose_max` is 1. The empty answer declines. Its candidates include
+cards in a hand, so every other seat gets it as a `choose_cards` pick over
+a hand is sent: no `options`, zero bounds, only that it is open and whose it
+is.
+
 ### `entry_counter_kind` — the counter one card buys as a permanent enters ([ADR 0170](decisions/0170-choosing-other-permanents-as-a-permanent-enters.md) amendment 2026-12-01, #5458, CR 614.12 / 122.1a)
 
 `pending_choices` may carry `kind: "entry_counter_kind"`, asked after an
@@ -1881,6 +1898,7 @@ canonical type definition. High-level shape:
 
 - **CardView.prepared** (#1328, [ADR 0090](decisions/0090-preparation-cards.md), omitempty): a permanent's CR 722.3a PREPARED designation. While it is set, the permanent's controller may cast the copy of its prepare spell that sits in exile — and that copy needs no new field: it is an ordinary card in `exile` whose `name` / `type_line` / `mana_cost` are the prepare spell's (face `1` active), carrying the `exile_play` stamp the client's exile button already reads, with `faces: [1]` and `player` naming the prepared permanent's controller. The stamp is DERIVED from the live permanent on every frame, so it disappears the moment the permanent leaves, is unprepared or its copy is cast; the copy itself leaves the `exile` zone view at the next state check. Public (the prepared creature and its copy are both visible across the table) and absent rather than `false` for every permanent that is not prepared; cleared on the non-knower redaction with `class_level` and `solved`. The client renders it through the same designation badge ("PREPARED").
 - **CardView.doors** ([ADR 0103](decisions/0103-rooms.md), omitempty): a Room's two CR 709.5c designations, `{ "left": bool, "right": bool }` — `true` is an unlocked door. Present only for a face-up Room on the battlefield, so `false` inside it is a locked door and its absence means "not a Room on the battlefield". A locked half has no name, mana cost or rules text (CR 709.5), so a fully locked Room's `name` and `mana_cost` are empty: the client labels it from `faces`, which carries both halves. Public; cleared on the non-knower redaction with `class_level`. Each locked door's unlock is a `special_actions` row with `kind: "unlock"` and `door: "left"` or `"right"`, priced at that half's cost, with the server's own `available` timing answer.
+- **CardFaceView.scryfall_id** (S82 GAP12, #5465, omitempty): the printing a face's art is drawn from when it is not the card's own `scryfall_id`. Only a back face a card took from ANOTHER card carries it (Werewhat's "that card becomes this creature's back face", owner answer Q36): the permanent arrives with `layout: "transform"`, two `faces`, `faces[1].scryfall_id` the borrowed card's printing and `faces[1].image` `/cards/{that id}/image` (its front face: it was a card in exile, CR 712.8a). While that face is up (`active_face: 1`), the card's art is that printing's front image, not face 1 of the card's own `scryfall_id`; `cardImageURL` reads it. Absent on every printed face. When the permanent leaves the battlefield it is single-faced again (no `faces`, its own `layout`).
 - **CardView.layout `prototype`** (#5656, CR 718, no new field): a prototype card arrives with `layout: "prototype"` and two `faces`. `faces[0]` is the card as printed and `faces[1]` the same card with the inset's `mana_cost`, `power` and `toughness` (same name, type line and text, CR 718.5; both `image`s are the one printed image). Both faces carry their own cast surface, so the face picker asks "not prototyped or prototyped" and the cast sends `face: 1` for the prototyped spell (CR 718.3). That spell, the permanent it becomes and a copy of either have `active_face: 1`, and the flat `mana_cost`, `power`, `toughness` and `colors` are then the inset's (CR 718.3b). In every other zone the card is `active_face: 0` (CR 718.4).
 - **CardView.fused** ([ADR 0103](decisions/0103-rooms.md), omitempty): for a split card with fuse in its owner's hand, the announce surface of the FUSED cast — `name` both halves, `mana_cost` both costs, and the same per-viewer target and price fields as a `faces` entry, the clauses being the left half's then the right half's. The client offers it as a third choice in the face picker and sends `fuse: true`. Stripped from a non-knower with `faces`. A split card out of play is its WHOLE card (CR 709.4): `name` is "Left // Right" and `mana_cost` both costs; `faces` carries each half.
 - **CardView.harnessed** (#1321, [ADR 0071](decisions/0071-designations-that-switch-abilities-on.md) amendment 2026-09-23, omitempty): a permanent's CR 701.64 HARNESSED designation — the marker that switches its printed "∞ — [ability]" lines on (CR 702.186b). Unlike `class_level` / `solved` it carries no subtype gate: any permanent can print "Harness [this permanent]" (The Mind Stone is the first), so the field is read straight off the card once it is on the battlefield. Public (harnessed is visible across the table in paper) and absent rather than `false` for every permanent that is not harnessed; cleared on the non-knower redaction with `class_level`, `solved` and `prepared`. There is still no field for "which printed abilities are active" — an inactive `∞` trigger has no per-ability wire representation to grey out, exactly as an inactive Class or Case line has none.
