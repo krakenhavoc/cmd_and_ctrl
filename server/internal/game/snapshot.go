@@ -1196,6 +1196,11 @@ type playerSnapshot struct {
 	// Additive within the version (#522): absent in older saves, read as
 	// none, which every game before the field was.
 	TypeEquivalences []TypeEquivalence `json:"typeEquivalences,omitempty"`
+
+	// DeclinedTokenTreatments is Player.DeclinedTokenTreatments (S82
+	// GAP12). Additive within the version (#522): absent in older saves,
+	// read as none, every treatment on.
+	DeclinedTokenTreatments []string `json:"declinedTokenTreatments,omitempty"`
 }
 
 type zoneSnapshot struct {
@@ -3890,6 +3895,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
+		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -5253,6 +5259,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
+		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,

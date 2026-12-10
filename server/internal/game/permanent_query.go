@@ -276,7 +276,7 @@ func (g *Game) controlsMatchingLocked(player uuid.UUID, qs []PermanentQuery) boo
 			continue
 		}
 		for _, q := range qs {
-			if q.matchesLocked(g, c) {
+			if q.matchesForLocked(g, player, c) {
 				return true
 			}
 		}
@@ -299,7 +299,7 @@ func (g *Game) controlsMatchingOtherThanLocked(player, self uuid.UUID, qs []Perm
 			continue
 		}
 		for _, q := range qs {
-			if q.matchesLocked(g, c) {
+			if q.matchesForLocked(g, player, c) {
 				return true
 			}
 		}
@@ -343,7 +343,7 @@ func (g *Game) countMatchingLocked(player uuid.UUID, qs []PermanentQuery) int {
 			continue
 		}
 		for _, q := range qs {
-			if q.matchesLocked(g, c) {
+			if q.matchesForLocked(g, player, c) {
 				n++
 				break
 			}

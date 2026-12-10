@@ -210,6 +210,8 @@ func (g *Game) SpecialActionsOfferedLocked(actor uuid.UUID, card Card, zone Zone
 	out = append(out, g.handForetellGrantOffersLocked(actor, card, zone, own)...)
 	// S8-25: the declarations of a cast as another card (cast_as.go).
 	out = append(out, g.castAsOffersLocked(actor, card, zone)...)
+	// S82 GAP12: switching a token treatment (token_treatment.go).
+	out = append(out, g.tokenTreatmentOffersLocked(actor, card, zone)...)
 	out = append(out, g.handSuspendGrantOffersLocked(actor, card, zone)...)
 	// S10-08: Need for Speed's super haste on the creature cards in hand.
 	out = append(out, g.handSuperHasteGrantOffersLocked(actor, card, zone, own)...)

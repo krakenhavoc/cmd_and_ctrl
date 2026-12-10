@@ -1920,6 +1920,12 @@ type Spec struct {
 	// battlefield and the command zone through game.CatalogCastAs.
 	CastAs []game.CastAsPermission
 
+	// TokenTreatments declares "You may treat <A> tokens as though they
+	// were <B> tokens and vice versa" (S82 GAP12, Bin Chicken;
+	// game/token_treatment.go). Register records each pair for the
+	// engine's tallies.
+	TokenTreatments []game.TokenTreatment
+
 	// LifeForMana declares this permanent's printed "for each {B} in a
 	// cost, you may pay 2 life rather than pay that mana" static
 	// (CR 107.4f, ADR 0131):
