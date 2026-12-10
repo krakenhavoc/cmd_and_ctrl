@@ -275,6 +275,8 @@ func (g *Game) performTreatTokensLocked(p *Player, cardID uuid.UUID, params Spec
 	if len(p.DeclinedTokenTreatments) == 0 {
 		p.DeclinedTokenTreatments = nil
 	}
+	// The layer-6 grant of the other kind's ability reads the choice.
+	g.layerVersion.Add(1)
 	g.EmitEvent(Event{
 		Kind:   EventSpecialAction,
 		Actor:  p.ID,
