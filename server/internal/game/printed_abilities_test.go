@@ -76,8 +76,14 @@ func TestPrintedAbilitiesRefusesAGroupingTheTextDoesNotForce(t *testing.T) {
 		{"no definition", nil, "When this creature enters, draw a card."},
 		{"a replacement beside a keyword line (it may be the keyword's)", &CardDef{Replacements: []ReplacementEffect{paRepl()}},
 			"Flying\nThis creature enters with a +1/+1 counter on it."},
-		{"a keyword static row", &CardDef{Static: []StaticAbility{paStatic(), {Keywords: []string{"flying"}}}},
+		{"a keyword static row whose keyword is not printed", &CardDef{Static: []StaticAbility{paStatic(), {Keywords: []string{"trample"}}}},
 			"Flying\nOther creatures you control get +1/+1."},
+		{"a keyword triggered row whose keyword is not printed", &CardDef{Triggered: []TriggeredAbility{{Keyword: "flanking"}}, Static: []StaticAbility{paStatic()}},
+			"Flying\nOther creatures you control get +1/+1."},
+		{"two activated rows of one cost on two paragraphs", &CardDef{Activated: []ActivatedAbilityShape{{Label: "{1}: x"}, {Label: "{1}: y"}}},
+			"{1}: Draw a card.\n{1}: Scry 1."},
+		{"a hint beside a slot outside the five", &CardDef{Triggered: []TriggeredAbility{paTrig()}, XMatters: true, CantBeCountered: true},
+			"This spell can't be countered.\nWhen this creature enters, draw a card."},
 		{"two static rows beside a keyword line (one may be the keyword's)", &CardDef{Static: []StaticAbility{paStatic(), paStatic()}},
 			"Ward {2}\nOther creatures you control get +1/+1."},
 		{"a keyword's activated row", &CardDef{Activated: []ActivatedAbilityShape{{Cycling: true}}},
@@ -86,6 +92,122 @@ func TestPrintedAbilitiesRefusesAGroupingTheTextDoesNotForce(t *testing.T) {
 		if got, ok := PrintedAbilitiesOf(tc.d, tc.text); ok {
 			t.Errorf("%s: derived %+v, want no grouping", tc.name, got)
 		}
+	}
+}
+
+func TestPrintedAbilitiesReadsActivatedLabelsAndKeywordRows(t *testing.T) {
+	d := &CardDef{
+		Triggered: []TriggeredAbility{{Keyword: "flanking"}, paTrig()},
+		Activated: []ActivatedAbilityShape{
+			{Label: "{2}{B}: Regenerate Bog Thing."},
+			{Label: "{1}, {T}: Draw a card, then discard a card."},
+			{Label: "Swampcycling {2}", Cycling: true},
+			{Label: "Islandcycling {2}", Cycling: true},
+			{Label: "Specialize"},
+		},
+		Static:   []StaticAbility{{Keywords: []string{"exploit"}}, paStatic()},
+		XMatters: true,
+	}
+	text := "Flanking (Whenever a creature without flanking blocks this creature, it gets -1/-1.)\n" +
+		"Exploit\n" +
+		"Creatures you control get +1/+0.\n" +
+		"When this creature enters, choose one —\n\u2022 Draw a card.\n\u2022 Scry 2.\n" +
+		"{2}{B}: Regenerate this creature.\n" +
+		"{1}, {T}: Draw a card, then discard a card.\n" +
+		"Islandcycling {2}, swampcycling {2}\n" +
+		"Specialize {2}"
+	got, ok := PrintedAbilitiesOf(d, text)
+	if !ok {
+		t.Fatal("the grouping is forced by the labels and keywords and was not derived")
+	}
+	want := []PrintedAbilityRows{
+		{},
+		{Static: []int{0}},
+		{Static: []int{1}},
+		{Triggered: []int{1}},
+		{Activated: []int{0}},
+		{Activated: []int{1}},
+		{Activated: []int{2, 3}},
+		{Activated: []int{4}},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d abilities %+v, want %d", len(got), got, len(want))
+	}
+	if got[0].Keyword != "flanking" {
+		t.Errorf("ability 0 = %+v, want the flanking token", got[0])
+	}
+	for i := 1; i < len(want); i++ {
+		if got[i].Keyword != "" || !paRowsEqual(got[i].Rows, want[i]) {
+			t.Errorf("ability %d = %+v, want rows %+v", i, got[i], want[i])
+		}
+	}
+	if got[3].Text != "When this creature enters, choose one \u2014\n\u2022 Draw a card.\n\u2022 Scry 2." {
+		t.Errorf("the modal ability's text is %q, want its bullets with it", got[3].Text)
+	}
+}
+
+func TestPrintedAbilityParagraphsJoinsBulletsTablesAndLevelBands(t *testing.T) {
+	text := "When this creature enters, roll a d20.\n1\u20149 | Draw a card.\n20 | Draw two cards.\n" +
+		"Level up {2}\nLEVEL 1-3\n2/3\nFlying\nLEVEL 4+\n4/5\nFlying, trample\n"
+	got := PrintedAbilityParagraphs(text)
+	want := []string{
+		"When this creature enters, roll a d20.\n1\u20149 | Draw a card.\n20 | Draw two cards.",
+		"Level up {2}",
+		"LEVEL 1-3\n2/3\nFlying",
+		"LEVEL 4+\n4/5\nFlying, trample",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("paragraphs = %q, want %q", got, want)
+	}
+	if c := PrintedParagraphClass("I, II \u2014 Draw a card."); c != "triggered" {
+		t.Errorf("a chapter ability is %q, want triggered", c)
+	}
+}
+
+func TestPrintedAbilitiesUsesDeclaredSlots(t *testing.T) {
+	d := &CardDef{
+		Triggered:       []TriggeredAbility{paTrig()},
+		CantBeCountered: true,
+		BlockRules:      []BlockRule{{}, {}},
+		PrintedAbilityRows: []PrintedAbilityRows{
+			{Slots: []string{"CantBeCountered"}},
+			{Slots: []string{"BlockRules~1"}},
+			{Triggered: []int{0}},
+		},
+	}
+	text := "This spell can't be countered.\nThis creature can't block.\nWhen this creature enters, draw a card."
+	got, ok := PrintedAbilitiesOf(d, text)
+	if !ok || len(got) != 3 || !slices.Equal(got[1].Rows.Slots, []string{"BlockRules~1"}) {
+		t.Fatalf("got %+v %v, want the declared slots", got, ok)
+	}
+	for name, rows := range map[string][]PrintedAbilityRows{
+		"an empty entry":          {{Slots: []string{"CantBeCountered"}}, {}, {Triggered: []int{0}}},
+		"a zero slot":             {{Slots: []string{"CantBeCountered"}}, {Slots: []string{"FlashIf"}}, {Triggered: []int{0}}},
+		"an element out of range": {{Slots: []string{"CantBeCountered"}}, {Slots: []string{"BlockRules~2"}}, {Triggered: []int{0}}},
+		"a slot twice":            {{Slots: []string{"BlockRules"}}, {Slots: []string{"BlockRules~0"}}, {Triggered: []int{0}}},
+		"a row slot by name":      {{Slots: []string{"CantBeCountered"}}, {Slots: []string{"Triggered"}}, {Triggered: []int{0}}},
+		"an element of a bool":    {{Slots: []string{"CantBeCountered~0"}}, {Slots: []string{"BlockRules"}}, {Triggered: []int{0}}},
+	} {
+		bad := *d
+		bad.PrintedAbilityRows = rows
+		if got, ok := PrintedAbilitiesOf(&bad, text); ok {
+			t.Errorf("%s: got %+v, want no grouping", name, got)
+		}
+	}
+	part := PrintedAbilityPart("lender", PrintedAbilityRows{Slots: []string{"BlockRules~1", "CantBeCountered"}})
+	if part != PrintedAbilityPartPrefix+"fBlockRules~1.fCantBeCountered:lender" {
+		t.Fatalf("part = %q", part)
+	}
+	_, rows, ok := PrintedAbilityPartLender(part)
+	if !ok || !slices.Equal(rows.Slots, []string{"BlockRules~1", "CantBeCountered"}) {
+		t.Fatalf("read back %+v %v", rows, ok)
+	}
+	pd := PrintedAbilityPartDef(d, rows, "t")
+	if pd == nil || len(pd.BlockRules) != 1 || !pd.CantBeCountered || len(pd.Triggered) != 0 {
+		t.Errorf("part def = %+v, want one block rule and can't be countered only", pd)
+	}
+	if PrintedAbilityPartDef(d, PrintedAbilityRows{Slots: []string{"FlashIf"}}, "") != nil {
+		t.Error("a slot the lender does not fill resolved")
 	}
 }
 

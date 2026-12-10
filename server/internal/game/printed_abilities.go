@@ -77,11 +77,16 @@ type PrintedAbilityRows struct {
 	Mana         []int
 	Static       []int
 	Replacements []int
+	// Slots names the other CardDef slots that implement the ability
+	// (a casting permission, a block rule, a cost modifier): a field
+	// name, the whole field, or "Name~i", element i of a slice field.
+	// The derivation never fills it; only a declared grouping does.
+	Slots []string
 }
 
-// empty reports whether the entry names no row at all.
+// empty reports whether the entry names no row and no slot at all.
 func (r PrintedAbilityRows) empty() bool {
-	return len(r.Triggered)+len(r.Activated)+len(r.Mana)+len(r.Static)+len(r.Replacements) == 0
+	return len(r.Triggered)+len(r.Activated)+len(r.Mana)+len(r.Static)+len(r.Replacements)+len(r.Slots) == 0
 }
 
 // PrintedAbility is one printed ability of a card (CR 113.2c): its text
@@ -119,20 +124,20 @@ type printedParagraph struct {
 // does not fit the text. A vanilla text has no abilities and is ok.
 func PrintedAbilitiesOf(d *CardDef, text string) ([]PrintedAbility, bool) {
 	paras := splitPrintedParagraphs(text)
-	var rules []printedParagraph
+	n := 0
 	for _, p := range paras {
 		if p.keywords == nil {
-			rules = append(rules, p)
+			n++
 		}
 	}
 	var rows []PrintedAbilityRows
-	if len(rules) > 0 {
+	if n > 0 {
 		if d == nil {
 			return nil, false
 		}
 		var ok bool
-		if rows, ok = declaredPrintedRows(d, len(rules)); !ok {
-			if rows, ok = derivedPrintedRows(d, rules, len(rules) < len(paras)); !ok {
+		if rows, ok = declaredPrintedRows(d, n); !ok {
+			if rows, ok = derivedPrintedRows(d, paras); !ok {
 				return nil, false
 			}
 		}
@@ -151,14 +156,49 @@ func PrintedAbilitiesOf(d *CardDef, text string) ([]PrintedAbility, bool) {
 	return out, true
 }
 
+// PrintedAbilityParagraphs is the rules text cut as PrintedAbilitiesOf
+// cuts it: each non-keyword paragraph's text, in printed order. A
+// declared grouping (CardDef.PrintedAbilityRows) has one entry per
+// paragraph here; the declaration generator reads it.
+func PrintedAbilityParagraphs(text string) []string {
+	var out []string
+	for _, p := range splitPrintedParagraphs(text) {
+		if p.keywords == nil {
+			out = append(out, p.text)
+		}
+	}
+	return out
+}
+
+// PrintedAbilityKeywordTokens is every keyword token the keyword lines
+// of `text` print, in order.
+func PrintedAbilityKeywordTokens(text string) []string {
+	var out []string
+	for _, p := range splitPrintedParagraphs(text) {
+		out = append(out, p.keywords...)
+	}
+	return out
+}
+
+// PrintedParagraphClass names how PrintedAbilitiesOf classes a
+// non-keyword paragraph: "triggered", "activated", "mana" or "static".
+func PrintedParagraphClass(paragraph string) string {
+	return [...]string{"static", "triggered", "activated", "mana"}[classifyParagraph(paragraph)]
+}
+
 // declaredPrintedRows is the definition's own grouping, when it declares
-// one for exactly `n` paragraphs and every index names a row once.
+// one for exactly `n` paragraphs, every entry names a row or a slot, and
+// every index and slot names something the definition has, once.
 func declaredPrintedRows(d *CardDef, n int) ([]PrintedAbilityRows, bool) {
 	if len(d.PrintedAbilityRows) == 0 || len(d.PrintedAbilityRows) != n {
 		return nil, false
 	}
 	seen := map[[2]int]bool{}
+	whole, elems := map[string]bool{}, map[string]bool{}
 	for _, r := range d.PrintedAbilityRows {
+		if r.empty() {
+			return nil, false
+		}
 		for kind, idx := range [][]int{r.Triggered, r.Activated, r.Mana, r.Static, r.Replacements} {
 			limit := rowCount(d, kind)
 			for _, i := range idx {
@@ -168,8 +208,75 @@ func declaredPrintedRows(d *CardDef, n int) ([]PrintedAbilityRows, bool) {
 				seen[[2]int{kind, i}] = true
 			}
 		}
+		for _, s := range r.Slots {
+			name, i, ok := parsePrintedSlot(s)
+			if !ok || !printedSlotIn(d, name, i) || whole[name] || elems[s] || (i < 0 && hasElem(elems, name)) {
+				return nil, false
+			}
+			if i < 0 {
+				whole[name] = true
+			} else {
+				elems[s] = true
+			}
+		}
 	}
 	return d.PrintedAbilityRows, true
+}
+
+// hasElem reports whether any "name~i" slot is in elems.
+func hasElem(elems map[string]bool, name string) bool {
+	for s := range elems {
+		if strings.HasPrefix(s, name+"~") {
+			return true
+		}
+	}
+	return false
+}
+
+// parsePrintedSlot reads a slot name: "Name" (i = -1) or "Name~i".
+func parsePrintedSlot(s string) (name string, i int, ok bool) {
+	name, idx, found := strings.Cut(s, "~")
+	if name == "" || !isFieldName(name) {
+		return "", 0, false
+	}
+	if !found {
+		return name, -1, true
+	}
+	n, err := strconv.Atoi(idx)
+	if err != nil || n < 0 || strconv.Itoa(n) != idx {
+		return "", 0, false
+	}
+	return name, n, true
+}
+
+// isFieldName: an exported Go identifier of letters and digits.
+func isFieldName(s string) bool {
+	if s == "" || s[0] < 'A' || s[0] > 'Z' {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9') {
+			return false
+		}
+	}
+	return true
+}
+
+// printedSlotIn reports whether the definition has the slot set: an
+// exported CardDef field outside printedAbilityNeutralSlots that is not
+// its zero value, and for an element (i >= 0) a slice with element i.
+func printedSlotIn(d *CardDef, name string, i int) bool {
+	if printedAbilityNeutralSlots[name] || printedAbilityMetadataSlots[name] {
+		return false
+	}
+	f := reflect.ValueOf(d).Elem().FieldByName(name)
+	if !f.IsValid() || f.IsZero() {
+		return false
+	}
+	if i < 0 {
+		return true
+	}
+	return f.Kind() == reflect.Slice && i < f.Len()
 }
 
 // rowCount is the number of rows of one kind, in PrintedAbilityRows'
@@ -189,20 +296,97 @@ func rowCount(d *CardDef, kind int) int {
 	}
 }
 
-// derivedPrintedRows is the forced grouping: at most one paragraph of
-// each class, each with exactly the rows of its kind, and nothing in any
-// slot outside the five.
-func derivedPrintedRows(d *CardDef, rules []printedParagraph, keywordLine bool) ([]PrintedAbilityRows, bool) {
-	if !onlyRowSlots(d) || hasKeywordRow(d) {
+// derivedPrintedRows is the grouping the text forces, in three steps,
+// none of which reads row order or guesses:
+//
+//  1. An activated row whose printed label is a paragraph's text (or
+//     one keyword of it, "swampcycling {2}"), else whose cost is the
+//     cost of exactly one paragraph, else whose keyword ("Specialize")
+//     begins exactly one paragraph, belongs to that paragraph. A row
+//     the catalog marks as a keyword's (cycling, equip, …) that no
+//     paragraph claims this way leaves the grouping unknown.
+//  2. A triggered row or static row the catalog marks as a keyword's
+//     own belongs to that keyword: to the keyword line that prints it
+//     (lent as its token, so the row is no paragraph's), or to the one
+//     paragraph that begins with the keyword.
+//  3. The paragraphs and rows left: at most one paragraph of each class
+//     (triggered, activated, mana, static), each with exactly the rows
+//     of its kind (Static and Replacements together for the static
+//     paragraph), and beside a keyword line the static paragraph
+//     claims one Static row and no replacement.
+//
+// A definition with anything in a slot outside the five (apart from
+// hints that are not abilities) has no derived grouping.
+func derivedPrintedRows(d *CardDef, paras []printedParagraph) ([]PrintedAbilityRows, bool) {
+	if !onlyRowSlots(d) {
 		return nil, false
 	}
-	var count [4]int
-	for _, p := range rules {
-		count[p.class]++
+	var rules []int
+	keywordLine := false
+	for i, p := range paras {
+		if p.keywords == nil {
+			rules = append(rules, i)
+		} else {
+			keywordLine = true
+		}
 	}
-	statics := len(d.Static) + len(d.Replacements)
-	if count[paragraphTriggered] != len(d.Triggered) || count[paragraphTriggered] > 1 ||
-		count[paragraphActivated] != len(d.Activated) || count[paragraphActivated] > 1 ||
+	out := make([]PrintedAbilityRows, len(rules))
+	claimed := make([]bool, len(rules))
+	var leftAct []int
+	for i, a := range d.Activated {
+		if j := activatedParagraph(a.Label, paras, rules); j >= 0 {
+			out[j].Activated = append(out[j].Activated, i)
+			claimed[j] = true
+			continue
+		}
+		if a.Cycling || a.Equip || a.Ninjutsu || a.Unearth || a.Reconfigure || a.ClassLevel || a.Boast || a.PowerUp {
+			return nil, false
+		}
+		leftAct = append(leftAct, i)
+	}
+	var leftTrig []int
+	for i, r := range d.Triggered {
+		if r.Keyword == "" {
+			leftTrig = append(leftTrig, i)
+			continue
+		}
+		j, ok := keywordRowParagraph(r.Keyword, paras, rules)
+		if !ok {
+			return nil, false
+		}
+		if j >= 0 {
+			out[j].Triggered = append(out[j].Triggered, i)
+			claimed[j] = true
+		}
+	}
+	var leftStatic []int
+	for i, r := range d.Static {
+		if len(r.Keywords) == 0 {
+			leftStatic = append(leftStatic, i)
+			continue
+		}
+		owner := -1
+		for _, kw := range r.Keywords {
+			j, ok := keywordRowParagraph(kw, paras, rules)
+			if !ok || (owner >= 0 && j != owner) {
+				return nil, false
+			}
+			owner = j
+		}
+		if owner >= 0 {
+			out[owner].Static = append(out[owner].Static, i)
+			claimed[owner] = true
+		}
+	}
+	var count [4]int
+	for j, pi := range rules {
+		if !claimed[j] {
+			count[paras[pi].class]++
+		}
+	}
+	statics := len(leftStatic) + len(d.Replacements)
+	if count[paragraphTriggered] != len(leftTrig) || count[paragraphTriggered] > 1 ||
+		count[paragraphActivated] != len(leftAct) || count[paragraphActivated] > 1 ||
 		count[paragraphMana] != len(d.ManaAbilities) || count[paragraphMana] > 1 ||
 		count[paragraphStatic] > 1 || (count[paragraphStatic] == 1) != (statics > 0) {
 		return nil, false
@@ -211,47 +395,151 @@ func derivedPrintedRows(d *CardDef, rules []printedParagraph, keywordLine bool) 
 	// be that keyword's own (many keywords are unmarked catalog rows:
 	// ADR 0155's 2026-12-09 (2) amendment), which the static paragraph
 	// must not absorb. One static row is the paragraph's.
-	if keywordLine && (len(d.Static) > 1 || len(d.Replacements) > 0) {
+	if keywordLine && (len(leftStatic) > 1 || len(d.Replacements) > 0) {
 		return nil, false
 	}
-	out := make([]PrintedAbilityRows, len(rules))
-	for i, p := range rules {
-		switch p.class {
+	for j, pi := range rules {
+		if claimed[j] {
+			continue
+		}
+		switch paras[pi].class {
 		case paragraphTriggered:
-			out[i].Triggered = []int{0}
+			out[j].Triggered = leftTrig
 		case paragraphActivated:
-			out[i].Activated = []int{0}
+			out[j].Activated = leftAct
 		case paragraphMana:
-			out[i].Mana = []int{0}
+			out[j].Mana = indexes(len(d.ManaAbilities))
 		default:
-			out[i].Static = indexes(len(d.Static))
-			out[i].Replacements = indexes(len(d.Replacements))
+			out[j].Static = leftStatic
+			out[j].Replacements = indexes(len(d.Replacements))
 		}
 	}
 	return out, true
 }
 
-// hasKeywordRow reports whether the definition has a row the catalog
-// marks as a keyword ability's own (a triggered keyword, a keyword
-// static, cycling, equip and their kin): its keyword line claims it,
-// so no derived paragraph may.
-func hasKeywordRow(d *CardDef) bool {
-	for _, r := range d.Triggered {
-		if r.Keyword != "" {
-			return true
+// activatedParagraph is the one rules paragraph (an index into rules)
+// an activated row's label names, by the first of three readings that
+// finds any: the label is the paragraph's text or one comma-separated
+// part of it; the label's cost is the paragraph's; the label is a bare
+// keyword the paragraph begins with. -1 when that reading finds none or
+// more than one.
+func activatedParagraph(label string, paras []printedParagraph, rules []int) int {
+	l := normPrintedText(label)
+	if l == "" {
+		return -1
+	}
+	lcost, _, lhasCost := printedCost(l)
+	readings := []func(text string) bool{
+		func(text string) bool {
+			for _, form := range printedForms(text) {
+				if normPrintedText(form) == l {
+					return true
+				}
+			}
+			return false
+		},
+		func(text string) bool {
+			cost, _, ok := printedCost(normPrintedText(text))
+			return lhasCost && ok && cost == lcost
+		},
+		func(text string) bool {
+			t := normPrintedText(text)
+			return !lhasCost && !strings.ContainsAny(l, "{:") && (t == l || strings.HasPrefix(t, l+" "))
+		},
+	}
+	for _, reads := range readings {
+		found := -1
+		for j, pi := range rules {
+			if !reads(paras[pi].text) {
+				continue
+			}
+			if found >= 0 {
+				return -1
+			}
+			found = j
+		}
+		if found >= 0 {
+			return found
 		}
 	}
-	for _, r := range d.Static {
-		if len(r.Keywords) > 0 {
-			return true
+	return -1
+}
+
+// keywordRowParagraph is the owner of a row the catalog marks as the
+// keyword kw's: (-1, true) when a keyword line prints kw (the row is
+// the keyword's, lent with its token), (j, true) when kw begins exactly
+// one rules paragraph j, and (_, false) otherwise.
+func keywordRowParagraph(kw string, paras []printedParagraph, rules []int) (int, bool) {
+	kw = strings.ToLower(strings.TrimSpace(kw))
+	if kw == "" {
+		return -1, false
+	}
+	for _, p := range paras {
+		for _, tok := range p.keywords {
+			if tok == kw || strings.HasPrefix(tok, kw+" ") {
+				return -1, true
+			}
 		}
 	}
-	for _, r := range d.Activated {
-		if r.Cycling || r.Equip || r.Ninjutsu || r.Unearth || r.Reconfigure || r.ClassLevel || r.Boast || r.PowerUp {
-			return true
+	found := -1
+	for j, pi := range rules {
+		t := normPrintedText(paras[pi].text)
+		if t == kw || strings.HasPrefix(t, kw+" ") || strings.HasPrefix(t, kw+",") {
+			if found >= 0 {
+				return -1, false
+			}
+			found = j
 		}
 	}
-	return false
+	return found, found >= 0
+}
+
+// normPrintedText is printed text as the readings compare it: reminder
+// text cut, lower case, curly apostrophes straightened, runs of space
+// collapsed and a final period dropped.
+func normPrintedText(s string) string {
+	s = strings.ToLower(stripReminderText(s))
+	s = strings.ReplaceAll(s, "’", "'")
+	s = strings.Join(strings.Fields(s), " ")
+	return strings.TrimSuffix(s, ".")
+}
+
+// printedForms are the texts a label may be: the paragraph, its body
+// after an ability word, and each comma-separated part of it.
+func printedForms(text string) []string {
+	forms := []string{text}
+	if _, body, ok := cutAbilityWord(text); ok {
+		forms = append(forms, body)
+	}
+	if strings.ContainsAny(text, ",;") {
+		forms = append(forms, KeywordLineParts(text)...)
+	}
+	return forms
+}
+
+// printedCost is the cost of an activated ability's text ("{2}, {t}"
+// of "{2}, {t}: draw a card"), after any ability word.
+func printedCost(text string) (cost, effect string, ok bool) {
+	body := text
+	if _, rest, found := cutAbilityWord(text); found {
+		body = rest
+	}
+	cost, effect, ok = strings.Cut(body, ": ")
+	if !ok || strings.ContainsAny(cost, "\".") {
+		return "", "", false
+	}
+	return strings.TrimSpace(cost), effect, true
+}
+
+// cutAbilityWord splits "Landfall — Whenever …" at its ability word (CR
+// 207.2c): a short label before " — " with no cost, quote or sentence
+// in it.
+func cutAbilityWord(line string) (word, body string, ok bool) {
+	word, body, ok = strings.Cut(line, " — ")
+	if !ok || strings.ContainsAny(word, "{:.\"") || len(strings.Fields(word)) > 4 {
+		return "", line, false
+	}
+	return word, body, true
 }
 
 // indexes is 0..n-1, nil for n == 0.
@@ -275,35 +563,70 @@ var printedAbilityNeutralSlots = map[string]bool{
 	"PrintedKeywords": true, "PrintedAbilityRows": true, "Purpose": true, "GrantText": true, "TokenText": true,
 }
 
+// printedAbilityMetadataSlots are hints the engine keeps about a card
+// that are not abilities of it: what the auto-tapper and the legal-move
+// enumerator should prefer (XMatters, WantsColors, …) and the printed
+// words of a clause implemented elsewhere (CastConditionLabel,
+// AugmentText). A grouping ignores them and no ability is made of them.
+var printedAbilityMetadataSlots = map[string]bool{
+	"XMatters": true, "ReadsManaSpent": true, "WantsColors": true, "WantsDistinctColors": true,
+	"WantsManaFrom": true, "CastConditionLabel": true, "AugmentText": true,
+}
+
 // onlyRowSlots reports whether every CardDef slot outside
-// printedAbilityNeutralSlots is its zero value: a definition whose
-// abilities live only in rows the grouping can name.
+// printedAbilityNeutralSlots and printedAbilityMetadataSlots is its zero
+// value: a definition whose abilities live only in rows the grouping
+// can name.
 func onlyRowSlots(d *CardDef) bool {
+	return len(PrintedAbilitySlotsOf(d)) == 0
+}
+
+// PrintedAbilitySlotsOf names every CardDef slot of d outside the five
+// row slots, the printed keywords and the hints that are not abilities
+// (printedAbilityMetadataSlots) that is not its zero value: the slots a
+// declared grouping may name.
+func PrintedAbilitySlotsOf(d *CardDef) []string {
+	var out []string
 	v := reflect.ValueOf(d).Elem()
 	t := v.Type()
 	for i := 0; i < t.NumField(); i++ {
 		f := t.Field(i)
-		if !f.IsExported() || printedAbilityNeutralSlots[f.Name] {
+		if !f.IsExported() || printedAbilityNeutralSlots[f.Name] || printedAbilityMetadataSlots[f.Name] {
 			continue
 		}
 		if !v.Field(i).IsZero() {
-			return false
+			out = append(out, f.Name)
 		}
 	}
-	return true
+	return out
 }
 
 // splitPrintedParagraphs cuts rules text into its paragraphs (CR
-// 113.2c), reminder text removed and empty paragraphs dropped. A
-// paragraph whose every comma- or semicolon-separated item is a keyword
-// the engine knows is a keyword line; any other is classed.
+// 113.2c), reminder text removed and empty paragraphs dropped. A line
+// that only continues the ability above it is joined to it: a mode's
+// bullet (CR 700.2), a row of a die's results table (CR 706.2b), and
+// every line of a level band up to the next one (CR 711.2a: the band is
+// one static ability). A paragraph whose every comma- or
+// semicolon-separated item is a keyword the engine knows is a keyword
+// line; any other is classed.
 func splitPrintedParagraphs(text string) []printedParagraph {
-	var out []printedParagraph
+	var lines []string
+	inBand := false
 	for _, raw := range strings.Split(stripReminderText(text), "\n") {
 		line := strings.TrimSpace(raw)
 		if line == "" {
 			continue
 		}
+		band := strings.HasPrefix(line, "LEVEL ")
+		if len(lines) > 0 && !band && (inBand || continuesAbility(line)) {
+			lines[len(lines)-1] += "\n" + line
+			continue
+		}
+		inBand = band
+		lines = append(lines, line)
+	}
+	out := make([]printedParagraph, 0, len(lines))
+	for _, line := range lines {
 		if kws, parts, ok := keywordLineAbilities(line); ok {
 			out = append(out, printedParagraph{text: line, keywords: kws, parts: parts})
 			continue
@@ -313,13 +636,29 @@ func splitPrintedParagraphs(text string) []printedParagraph {
 	return out
 }
 
+// continuesAbility reports whether a line is part of the ability above
+// it: a mode's bullet, or a row of a die's results table ("1—9 | …",
+// "20 | …").
+func continuesAbility(line string) bool {
+	if strings.HasPrefix(line, "•") {
+		return true
+	}
+	head, _, ok := strings.Cut(line, " | ")
+	if !ok {
+		return false
+	}
+	head = strings.NewReplacer("—", "", "–", "", "-", "", "+", "").Replace(head)
+	_, err := strconv.Atoi(strings.TrimSpace(head))
+	return err == nil
+}
+
 // keywordLineAbilities reads a keyword line: every item a keyword the
 // engine knows, one token per ability (CR 702.16g: "protection from
 // Demons and from Dragons" is two). parts is each ability's printed
 // text, aligned with the tokens.
 func keywordLineAbilities(line string) (kws, parts []string, ok bool) {
 	items := KeywordLineParts(line)
-	if strings.HasSuffix(line, ".") {
+	if strings.HasSuffix(line, ".") || strings.Contains(line, "\n") {
 		return nil, nil, false
 	}
 	for _, it := range items {
@@ -341,11 +680,11 @@ func keywordLineAbilities(line string) (kws, parts []string, ok bool) {
 
 // classifyParagraph classes a non-keyword paragraph. An ability word
 // ("Landfall — ") is dropped first (CR 207.2c: it has no rules
-// meaning).
+// meaning); a chapter ability ("I, II — ", CR 714.2b) is triggered.
 func classifyParagraph(line string) paragraphClass {
-	body := line
-	if word, rest, ok := strings.Cut(line, " — "); ok && !strings.ContainsAny(word, "{:.\"") && len(strings.Fields(word)) <= 4 {
-		body = rest
+	word, body, _ := cutAbilityWord(line)
+	if isChapterSymbols(word) {
+		return paragraphTriggered
 	}
 	for _, p := range []string{"When ", "Whenever ", "At "} {
 		if strings.HasPrefix(body, p) {
@@ -361,6 +700,21 @@ func classifyParagraph(line string) paragraphClass {
 	return paragraphStatic
 }
 
+// isChapterSymbols reports whether s is a Saga's chapter numbers ("I",
+// "II, III").
+func isChapterSymbols(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, part := range strings.Split(s, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" || strings.Trim(part, "IVX") != "" {
+			return false
+		}
+	}
+	return true
+}
+
 // PrintedAbilityPartPrefix marks a granted-ability part as "one printed
 // ability of the card whose catalog key follows the rows". It carries
 // GrantKeyPrefix, so GrantKey leaves it alone.
@@ -372,7 +726,8 @@ const PrintedAbilityPartPrefix = GrantKeyPrefix + "printed-ability:"
 // keyword ability is lent as its token, not a part.
 //
 // The rows are written "t0.a1.m0.s0.r2" (kind letter and index, in
-// PrintedAbilityRows' field order), so the part says what it lends.
+// PrintedAbilityRows' field order) and any slots after them
+// ("fBlockRules", "fCostModifiers~0"), so the part says what it lends.
 func PrintedAbilityPart(key string, rows PrintedAbilityRows) string {
 	base := BaseCatalogKey(key)
 	if base == "" || rows.empty() {
@@ -391,6 +746,17 @@ func PrintedAbilityPart(key string, rows PrintedAbilityRows) string {
 			b.WriteString(strconv.Itoa(i))
 		}
 	}
+	for _, slot := range rows.Slots {
+		if _, _, ok := parsePrintedSlot(slot); !ok {
+			return ""
+		}
+		if !first {
+			b.WriteByte('.')
+		}
+		first = false
+		b.WriteByte(printedSlotLetter)
+		b.WriteString(slot)
+	}
 	b.WriteByte(':')
 	b.WriteString(base)
 	return b.String()
@@ -399,6 +765,10 @@ func PrintedAbilityPart(key string, rows PrintedAbilityRows) string {
 // printedRowLetters are the kind letters of PrintedAbilityPart, in
 // PrintedAbilityRows' field order.
 const printedRowLetters = "tamsr"
+
+// printedSlotLetter marks a slot of PrintedAbilityRows.Slots in a part:
+// "fBlockRules", "fCastPermissions~1".
+const printedSlotLetter = 'f'
 
 // PrintedAbilityPartLender reads a PrintedAbilityPart: the lender's
 // catalog key and the rows. ok is false for any other key.
@@ -414,6 +784,13 @@ func PrintedAbilityPartLender(part string) (key string, rows PrintedAbilityRows,
 	for _, item := range strings.Split(spec, ".") {
 		if len(item) < 2 {
 			return "", PrintedAbilityRows{}, false
+		}
+		if item[0] == printedSlotLetter {
+			if _, _, ok := parsePrintedSlot(item[1:]); !ok {
+				return "", PrintedAbilityRows{}, false
+			}
+			rows.Slots = append(rows.Slots, item[1:])
+			continue
 		}
 		kind := strings.IndexByte(printedRowLetters, item[0])
 		i, err := strconv.Atoi(item[1:])
@@ -478,7 +855,30 @@ func PrintedAbilityPartDef(lender *CardDef, rows PrintedAbilityRows, text string
 		}
 		d.GrantedReplacements = append(d.GrantedReplacements, lender.Replacements[i])
 	}
+	if len(rows.Slots) > 0 && !copyPrintedSlots(d, lender, rows.Slots) {
+		return nil
+	}
 	return d
+}
+
+// copyPrintedSlots copies the named slots of the lender into d: a whole
+// field, or one element of a slice field appended. False when a slot is
+// not one the lender has (printedSlotIn).
+func copyPrintedSlots(d, lender *CardDef, slots []string) bool {
+	src, dst := reflect.ValueOf(lender).Elem(), reflect.ValueOf(d).Elem()
+	for _, slot := range slots {
+		name, i, ok := parsePrintedSlot(slot)
+		if !ok || !printedSlotIn(lender, name, i) {
+			return false
+		}
+		from, to := src.FieldByName(name), dst.FieldByName(name)
+		if i < 0 {
+			to.Set(from)
+			continue
+		}
+		to.Set(reflect.Append(to, from.Index(i)))
+	}
+	return true
 }
 
 // PrintedAbilitiesOfCard is PrintedAbilitiesOf for an object as it is
