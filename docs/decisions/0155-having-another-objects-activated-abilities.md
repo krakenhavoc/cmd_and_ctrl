@@ -627,3 +627,40 @@ mark. A borrow limited to printed keywords built on a partial mark would silentl
 others, which is weaker than printed with no signal. The mark needs that audit first, with a dump-driven guard that
 every catalogued card's printed keyword is a token or a marked row; Some Disassembly Required also needs a prompt
 that divides a set of abilities among targets (protocol and client).
+
+## Amendment 2026-12-10: keyword abilities as lendable rows, built (S82 GAP12, #6479)
+
+The previous amendment left the keyword mark unbuilt until a dump-driven audit existed. This one builds both.
+
+**K1. A row says which keyword it is.** Activated, mana, static, replacement and cost-modifier rows gain a
+`Keyword` mark (a trigger already had one, and gains `KeywordRow` for a mark that keeps the row on the art tile).
+`game.RowKeywordsOf` reads the mark, else an activated row's keyword flag, else the keyword the row's printed label
+starts with (`game.KeywordOfText`: a CR 702 name followed by its cost, number, dash or reminder text). Most
+constructors needed no change: their labels already start with the keyword.
+
+**K2. The audit is a test.** `TestEveryPrintedKeywordAbilityIsATokenOrAMarkedRow` (cards/coverage) reads every
+catalogued card's Scryfall keyword list: each keyword ability that works on the battlefield and is not an engine
+token must have a marked row, and every keyword ability Scryfall lists must be classified (rows on the battlefield,
+or a reviewed reason it does nothing on a permanent: it works from another zone or the stack, it is linked to its
+own cast, it restricts an Aura). It found three Vehicles with no crew row and a ward that was an unread token;
+those cards are fixed.
+
+**K3. A keyword moves as a part.** `game.KeywordPartKey(name, lender)` ("grant:keyword:<name>@<lender>") resolves
+to the lender's rows of that keyword (`game.KeywordRowsDef`; a replacement as the recipient's own, a static a
+layer-6 grant cannot give left out). Granted in layer 6 like any bundle, every reader sees the rows as the
+recipient's. A keyword with no rows is a part with no rows, so the recipient has it by name. `game.KeywordAbility`
+is the unit: its token, its part, or both, as the object had them.
+
+**K4. Thoughtweft** (Brigid, Who's Seen Some Stuff) is a keyword token whose effect is a step at the end of the
+layer-6 bucket, after the borrows: each creature with it gets the PRINTED keyword abilities
+(`game.PrintedKeywordAbilitiesOf`) of the other creatures its controller controls with it.
+
+**K5. A keyword division** (Some Disassembly Required) is announced at activation with the targets (CR 601.2d):
+`activate_ability.keyword_division`, offered per sacrifice candidate on `divide_keywords`, carried on
+`StackItem.KeywordDivision` (additive in snapshot v9).
+
+### Consequences
+
+- Brigid, Who's Seen Some Stuff and Some Disassembly Required ship Full with no caveats.
+- No route from `Game` to a func: marks, parts and the division are strings and plain data. No effect key changed.
+
