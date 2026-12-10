@@ -204,6 +204,13 @@ type EntryCardChoice struct {
 	// is a Swamp for Lake of the Dead.
 	Matches func(c Card) bool
 
+	// TreatedSubtype also admits a token the chooser treats as a token
+	// of this subtype (S82 GAP12, token_treatment.go): "Devour Food 3"
+	// under Bin Chicken's "treat Junk tokens as though they were Food
+	// tokens". Empty admits nothing more than Matches does. Data, read
+	// with the chooser in hand as the candidates are listed.
+	TreatedSubtype string
+
 	// Min and Max bound the answer. A reveal or a discard is "you MAY
 	// … a card": 0..1, and the zero floor makes the empty answer the
 	// enumerator's AlwaysLegal move. A sacrifice is not a "may": Min
@@ -528,7 +535,8 @@ func (g *Game) entryChoiceCandidatesLocked(ev *ReplacementEvent, spec *EntryCard
 		if entering[c.InstanceID] {
 			continue
 		}
-		if spec.Matches != nil && !spec.Matches(c) {
+		if spec.Matches != nil && !spec.Matches(c) &&
+			(spec.TreatedSubtype == "" || !g.TokenTreatedAsForEffect(chooser, c, spec.TreatedSubtype)) {
 			continue
 		}
 		out = append(out, c.InstanceID)

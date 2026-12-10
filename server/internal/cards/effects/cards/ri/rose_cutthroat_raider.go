@@ -52,7 +52,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.HasSubtype("Junk")
+				return ok && effects.SubtypeFor(g, source.Controller, c, "Junk")
 			}, "Rose, Cutthroat Raider — add {R}", effects.Do(effects.AddMana{Produced: "{R}"})),
 		},
 	})

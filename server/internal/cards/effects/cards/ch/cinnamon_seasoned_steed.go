@@ -25,7 +25,7 @@ import (
 // No simplification.
 func init() {
 	otherFoodCreatures := func(target *game.Card, g *game.Game, source *game.Card) bool {
-		return effects.OtherCreaturesYouControl(target, g, source) && target.HasSubtype("Food")
+		return effects.OtherCreaturesYouControl(target, g, source) && effects.FoodFor(g, source.Controller, *target)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "b6f27e98-6c12-453c-8321-891f2f7c2bbb",

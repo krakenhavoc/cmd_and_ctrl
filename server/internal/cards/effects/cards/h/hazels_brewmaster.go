@@ -92,8 +92,8 @@ func b21BrewmasterExileAndFood(g *game.Game, item *game.StackItem) error {
 // b21BrewmasterBorrow is "Foods you control have all activated abilities
 // of all creature cards exiled with this creature."
 func b21BrewmasterBorrow() game.StaticAbility {
-	borrow := effects.GrantActivatedAbilitiesOf(func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return source != nil && target.HasSubtype("Food") && target.Controller == source.Controller
+	borrow := effects.GrantActivatedAbilitiesOf(func(target *game.Card, g *game.Game, source *game.Card) bool {
+		return source != nil && effects.FoodFor(g, source.Controller, *target) && target.Controller == source.Controller
 	}, game.AbilityBorrow{
 		Label:   "Foods you control have all activated abilities of all creature cards exiled with this creature.",
 		Lenders: effects.ExiledWithLenders(effects.ByController(effects.Creature())),

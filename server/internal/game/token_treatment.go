@@ -34,6 +34,12 @@ import (
 // is a permission in itself: the treated tokens are offered beside the
 // real ones and the player picks.
 //
+// A check whose only effect on the player is a loss is not routed: a
+// "may" they would always decline there (Butterbur's "if you don't
+// control a Food", Noyd's exile of "all Food tokens you control" and its
+// ban on creating them, Ham Sandwich's "that isn't a Food"), so the
+// object is read as it is.
+//
 // # The read
 //
 // Every Food or Junk check asks through SubtypeForEffect(asker, card,
@@ -326,4 +332,30 @@ func (g *Game) TokenTreatedAsLeftForEffect(asker uuid.UUID, ev Event, c Card, su
 		}
 	}
 	return false
+}
+
+// TokenTreatmentSourceForEffect is the first permanent on the battlefield
+// (in battlefield order) that `player` controls whose static gives them
+// the pair of a, b, or uuid.Nil: the one whose grant of the other kind's
+// ability applies, so two Bin Chickens give a treated token that ability
+// once.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) TokenTreatmentSourceForEffect(player uuid.UUID, a, b string) uuid.UUID {
+	if g == nil || g.Battlefield == nil {
+		return uuid.Nil
+	}
+	want := TokenTreatment{A: a, B: b}.key()
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != player {
+			continue
+		}
+		for _, t := range tokenTreatmentsOfLocked(c) {
+			if t.key() == want {
+				return c.InstanceID
+			}
+		}
+	}
+	return uuid.Nil
 }

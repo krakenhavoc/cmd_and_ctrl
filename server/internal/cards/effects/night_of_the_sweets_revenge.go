@@ -50,8 +50,8 @@ func init() {
 
 // foodsYouControl is "Foods you control" — Night of the Sweets'
 // Revenge.
-func FoodsYouControl(target *game.Card, _ *game.Game, source *game.Card) bool {
-	return target.Controller == source.Controller && target.HasSubtype("Food")
+func FoodsYouControl(target *game.Card, g *game.Game, source *game.Card) bool {
+	return target.Controller == source.Controller && FoodFor(g, source.Controller, *target)
 }
 
 // nightOfTheSweetsRevengePump counts the controller's Foods AT
@@ -63,7 +63,7 @@ func nightOfTheSweetsRevengePump(g *game.Game, item *game.StackItem) error {
 	controller := item.Controller
 	x := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.HasSubtype("Food") {
+		if c.Controller == controller && FoodFor(g, controller, c) {
 			x++
 		}
 	}

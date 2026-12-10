@@ -64,12 +64,12 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardSacrifice("a Food", effects.HasSubtype("Food")), "Ygra, Eater of All — ward, sacrifice a Food"),
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.NewZone != game.ZoneGraveyard {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && effects.LeftAsSubtype(ev, c, "Food")
+				return ok && effects.LeftAsSubtypeFor(g, source.Controller, ev, c, "Food")
 			}, "Ygra, Eater of All — put two +1/+1 counters on Ygra", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})),
 		},
 	})

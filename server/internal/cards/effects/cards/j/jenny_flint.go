@@ -38,7 +38,7 @@ func init() {
 						return false
 					}
 					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && (c.HasSubtype("Clue") || c.HasSubtype("Food"))
+					return ok && (c.HasSubtype("Clue") || effects.FoodFor(g, source.Controller, c))
 				}, "Jenny Flint — put a +1/+1 counter on another target creature you control", effects.B36CounterOnChosenAnimal),
 				effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))),
 		},
