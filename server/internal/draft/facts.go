@@ -155,9 +155,11 @@ func readPurpose(f *Facts, p game.Purpose, text string) {
 	if p.Aura == game.AuraHarm {
 		f.Removal = true
 	}
-	if p.Answers&game.AnswerRemove != 0 && p.Sweep.IsZero() && f.Damage == 0 {
-		// AnswerRemove is declared by a kill spell and by a counterspell
-		// alike (#4734). The printed text says which.
+	if p.Answers&game.AnswerRemove != 0 && p.Sweep.IsZero() && f.Damage == 0 && !textDamage.MatchString(text) {
+		// AnswerRemove is declared by a kill spell, a counterspell and a
+		// burn spell alike (#4734). The printed text says which; a burn
+		// spell's amount is read from the text by readText, which runs
+		// after this, so "deals 2 damage" is not taken for a Murder.
 		if strings.Contains(text, "counter target") {
 			f.Counterspell = true
 		} else if !textNarrowRemoval.MatchString(text) || textRemoval.MatchString(text) {
