@@ -245,6 +245,7 @@ func (g *Game) mutateTargetIllegalLocked(item *StackItem) bool {
 // Caller must hold g.mu.
 func (g *Game) endMutateOnStackLocked(item *StackItem) {
 	item.Targets = nil
+	item.LogTargets = nil // ADR 0240
 }
 
 // mutateHostLocked is the creature a mutating creature spell merges

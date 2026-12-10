@@ -14,14 +14,18 @@ import (
 // target that left is skipped, not an error).
 
 // boostTargetUntilEOT is "target creature gets +P/+T until end of turn".
+// ADR 0240: and so does every creature in a log with it that the ability
+// targets too.
 func BoostTargetUntilEOT(label string, power, toughness int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		id, ok := B16FirstLegalTargetCard(ctx)
+		t, ok := firstLegalCardTargetRef(ctx)
 		if !ok {
 			return nil
 		}
-		return BoostUntilEOT{Target: id, Power: power, Toughness: toughness, Label: label}.Apply(ctx)
+		return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+			return BoostUntilEOT{Target: id, Power: power, Toughness: toughness, Label: label}.Apply(ctx)
+		})
 	}
 }
 

@@ -326,12 +326,17 @@ func OptionTargets(ctx *Context, option int) []game.TargetRef {
 // bullet's body — shared by Kolaghan's Command's artifact bullet and
 // Glissa Sunslayer's enchantment bullet, which differ only in the
 // clause on the option.
+//
+// ADR 0240: and every creature in a log with it that the bullet targets
+// too.
 func DestroyTheModesTarget(item *game.StackItem, ctx *Context, occ int) error {
 	t, ok := ModeTarget(ctx, occ)
 	if !ok {
 		return nil
 	}
-	return DestroyTarget{Target: t.ID}.Apply(ctx)
+	return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+		return DestroyTarget{Target: id}.Apply(ctx)
+	})
 }
 
 // ExileTheModesTarget is "exile target <thing>" as a modal bullet's body —

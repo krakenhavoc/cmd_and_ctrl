@@ -325,13 +325,18 @@ func B16FirstLegalTargetCard(ctx *Context) (uuid.UUID, bool) {
 // untapFirstLegalTarget is "untap target <thing>" as an activated
 // ability's whole body — Voltaic Key's and Sonic Screwdriver's own
 // untap bullet, which differ only in the clause on the ability.
+//
+// ADR 0240: and every creature in a log with it that the ability targets
+// too.
 func UntapFirstLegalTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	id, ok := B16FirstLegalTargetCard(ctx)
+	t, ok := firstLegalCardTargetRef(ctx)
 	if !ok {
 		return nil
 	}
-	return UntapTarget{Target: id}.Apply(ctx)
+	return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+		return UntapTarget{Target: id}.Apply(ctx)
+	})
 }
 
 // --- replacements ------------------------------------------------

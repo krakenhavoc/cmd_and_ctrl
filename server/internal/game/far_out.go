@@ -145,8 +145,17 @@ func (g *Game) runModePassLocked(item *StackItem, key string, occ int) {
 		return
 	}
 	modes, targets, dist, choosers := item.Modes, item.Targets, item.Distribution, item.TargetChoosers
+	logTargets := item.LogTargets
 	item.Modes = []int{modes[occ]}
 	item.Targets = nil
+	// ADR 0240: the log's creatures that came with this mode's picks.
+	item.LogTargets = nil
+	for _, t := range logTargets {
+		if t.Mode == occ {
+			t.Mode = 0
+			item.LogTargets = append(item.LogTargets, t)
+		}
+	}
 	keep := map[uuid.UUID]bool{}
 	for _, t := range targets {
 		if t.Mode != occ {

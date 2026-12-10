@@ -497,13 +497,18 @@ func init() {
 // slot that is still a legal battlefield card — the body of a
 // single-target "destroy target X" activated ability (Insidious
 // Fungus's two removal modes).
+//
+// ADR 0240: and every creature in a log with it that the ability targets
+// too.
 func DestroyFirstLegalTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	id, ok := B16FirstLegalTargetCard(ctx)
+	t, ok := firstLegalCardTargetRef(ctx)
 	if !ok {
 		return nil
 	}
-	return DestroyTarget{Target: id}.Apply(ctx)
+	return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+		return DestroyTarget{Target: id}.Apply(ctx)
+	})
 }
 
 // b17FoodPerCreatureYouControl is The Battle of Bywater's second

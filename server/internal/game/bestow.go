@@ -204,6 +204,7 @@ func (g *Game) endBestowOnStackLocked(top *Card, item *StackItem) {
 		}
 	}
 	item.Targets = nil
+	item.LogTargets = nil // ADR 0240
 }
 
 // seedBestowedEntryLocked carries a bestowed spell onto the permanent

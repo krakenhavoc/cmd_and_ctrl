@@ -299,6 +299,14 @@ type StackItem struct {
 	// mutations.go.
 	Targets []TargetRef
 
+	// LogTargets are the creatures this item targets because they are in
+	// a log with a creature it targets (Log Flume, ADR 0240): each answers
+	// the clause (Slot, Mode) of the target it came with. Stamped once as
+	// the item is put on the stack (jumpLogTargetsLocked) and kept beside
+	// Targets, not in it, so a positional reader of Targets reads what it
+	// always did. Nil for every item that targets no creature in a log.
+	LogTargets []TargetRef
+
 	// Spliced is the rules text other cards added to this spell by
 	// splice (CR 702.47a, #1989, ADR 0202), in the order their effects
 	// happen (CR 702.47b), each with the targets chosen for it

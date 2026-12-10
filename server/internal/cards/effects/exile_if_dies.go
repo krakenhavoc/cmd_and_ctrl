@@ -263,14 +263,20 @@ func FirstLegalTarget(ctx *Context) (game.TargetRef, bool) {
 // dealt (the Disintegrate ruling).
 func DamageFirstTargetExileIfItDies(amount func(item *game.StackItem, ctx *Context) int) func(item *game.StackItem, ctx *Context) error {
 	return func(item *game.StackItem, ctx *Context) error {
-		id, ok := B16FirstLegalTargetCard(ctx)
+		t, ok := firstLegalCardTargetRef(ctx)
 		if !ok {
 			return nil
 		}
-		if err := (DealDamage{Source: ctx.Source(), Target: id, Amount: amount(item, ctx)}).Apply(ctx); err != nil {
-			return err
-		}
-		return ExileIfItWouldDieThisTurn{Target: id}.Apply(ctx)
+		// ADR 0240: and to every creature in a log with it that the spell
+		// targets too, each with its own replacement. The amount is read
+		// once, as the spell resolves.
+		n := amount(item, ctx)
+		return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+			if err := (DealDamage{Source: ctx.Source(), Target: id, Amount: n}).Apply(ctx); err != nil {
+				return err
+			}
+			return ExileIfItWouldDieThisTurn{Target: id}.Apply(ctx)
+		})
 	}
 }
 

@@ -129,6 +129,8 @@ var gameFields = plan(
 	"PlanarFaceUp", carried, "",
 	"Monarch", carried, "",
 	"HeadChef", carried, "",
+	// ADR 0240: the creatures in a log together. Plain data.
+	"Logs", carried, "",
 	"Initiative", carried, "",
 	// ADR 0132: the day/night designation and the previous turn's spell
 	// count. Plain data.
@@ -1163,6 +1165,8 @@ var stackItemFields = plan(
 	"DoubledBy", carried, "",
 	"DoubledByName", carried, "",
 	"Targets", carried, "",
+	// ADR 0240: the creatures it targets for being in a log. Plain data.
+	"LogTargets", carried, "",
 	// ADR 0202 (#1989): the texts spliced onto a spell and their
 	// targets. Nothing else records which cards were spliced.
 	"Spliced", carried, "",

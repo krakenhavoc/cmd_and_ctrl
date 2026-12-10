@@ -240,6 +240,9 @@ func (g *Game) FinishBlocksWith(seat uuid.UUID, params DeclareBlockersParams) er
 	// declaration completes, after the requirement checkpoint (a
 	// refused declaration owes nothing) and before the announcement.
 	if !g.blockDeclarationDoneLocked(seat) {
+		// ADR 0240: a block on part of a log leaves first, and is never
+		// taxed either.
+		g.takeOutPartialLogBlocksLocked(seat)
 		// #5396: a lone creature that can't block alone leaves the
 		// declaration before it is priced, so it is never taxed.
 		g.takeOutLoneNotAloneBlockerLocked(seat)
@@ -410,6 +413,8 @@ func (g *Game) completeBlockDeclarationLocked(seat uuid.UUID) bool {
 	g.blocksDeclared[seat] = true
 	// #5396: a creature left as the seat's only blocker that can't
 	// block alone is not part of the declaration it completes.
+	// ADR 0240: nor is a block on part of a log.
+	g.takeOutPartialLogBlocksLocked(seat)
 	g.takeOutLoneNotAloneBlockerLocked(seat)
 	// The defender's staged blocks announce first, so the blocked
 	// record is written before anything reading EventBlockersDeclared

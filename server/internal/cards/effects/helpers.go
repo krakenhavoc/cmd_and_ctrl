@@ -721,22 +721,34 @@ func PutTargetOnTopOfOwnersLibrary(item *game.StackItem, ctx *Context) error {
 	return ctx.Game.TuckToLibraryForEffect(item.Targets[0].ID, false)
 }
 
+// DestroyChosenPermanent is "Destroy target [permanent]." as an ability's
+// Effect. ADR 0240: and every creature in a log with it that the ability
+// targets too.
 func DestroyChosenPermanent(g *game.Game, item *game.StackItem) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 		return nil
 	}
-	return DestroyTarget{Target: item.Targets[0].ID}.Apply(NewContext(g, item))
+	ctx := NewContext(g, item)
+	return EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+		return DestroyTarget{Target: id}.Apply(ctx)
+	})
 }
 
 // sourceDealsOneToFirstTarget is "{T}: this creature deals 1 damage to
 // any target" — Goblin Sharpshooter's own ping and the ping Thornbite
 // Staff GRANTS (ADR 0093), where the source is the equipped host. The
 // ability's source deals 1 damage to the first chosen target.
+//
+// ADR 0240: and to every creature in a log with it that the ability
+// targets too.
 func SourceDealsOneToFirstTarget(g *game.Game, item *game.StackItem) error {
 	if len(item.Targets) == 0 {
 		return nil
 	}
-	return DealDamage{Source: item.SourceCardID, Target: item.Targets[0].ID, Amount: 1}.Apply(NewContext(g, item))
+	ctx := NewContext(g, item)
+	return EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+		return DealDamage{Source: item.SourceCardID, Target: id, Amount: 1}.Apply(ctx)
+	})
 }
 
 // destroyFirstLegalCardTarget is the whole Effect of an activated
@@ -746,12 +758,15 @@ func SourceDealsOneToFirstTarget(g *game.Game, item *game.StackItem) error {
 // activation whose target could leave the battlefield in response.
 // Hopeful Initiate's and Staff of Compleation's destroy activations
 // share this exact shape.
+//
+// ADR 0240: and every creature in a log with it that the ability targets
+// too.
 func DestroyFirstLegalCardTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, ref := range ctx.LegalTargets() {
-		if ref.Kind == game.TargetCard {
-			return DestroyTarget{Target: ref.ID}.Apply(ctx)
-		}
+	if ref, ok := firstLegalCardTargetRef(ctx); ok {
+		return EachTargetAndLogMate(ctx, ref, func(id uuid.UUID) error {
+			return DestroyTarget{Target: id}.Apply(ctx)
+		})
 	}
 	return nil
 }
@@ -760,12 +775,15 @@ func DestroyFirstLegalCardTarget(g *game.Game, item *game.StackItem) error {
 // for "Exile target [permanent]." — the first card target still legal
 // at resolution (CR 608.2b) is exiled, and nothing happens when none
 // is. Teysa, Orzhov Scion's and Hanged Executioner's activations.
+//
+// ADR 0240: and every creature in a log with it that the ability targets
+// too.
 func ExileFirstLegalCardTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, ref := range ctx.LegalTargets() {
-		if ref.Kind == game.TargetCard {
-			return ExileTarget{Target: ref.ID}.Apply(ctx)
-		}
+	if ref, ok := firstLegalCardTargetRef(ctx); ok {
+		return EachTargetAndLogMate(ctx, ref, func(id uuid.UUID) error {
+			return ExileTarget{Target: id}.Apply(ctx)
+		})
 	}
 	return nil
 }
@@ -892,11 +910,15 @@ func CounterTheChosenSpell(g *game.Game, item *game.StackItem) error {
 
 // destroyTheTargetPermanent is the whole OnResolve of "Destroy target
 // [permanent]." — Bedevil's body, named for the same reason.
+//
+// ADR 0240: and every creature in a log with it that the spell targets too.
 func DestroyTheTargetPermanent(item *game.StackItem, ctx *Context) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 		return nil
 	}
-	return DestroyTarget{Target: item.Targets[0].ID}.Apply(ctx)
+	return EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+		return DestroyTarget{Target: id}.Apply(ctx)
+	})
 }
 
 // tapChosenPermanent is the whole Effect of an activated ability whose
@@ -904,11 +926,17 @@ func DestroyTheTargetPermanent(item *game.StackItem, ctx *Context) error {
 // fourth ability and Ring of the Lucii's second. Named because two
 // cards shipping the same six lines is one helper waiting to exist
 // (#583).
+//
+// ADR 0240: and every creature in a log with it that the ability targets
+// too.
 func TapChosenPermanent(g *game.Game, item *game.StackItem) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 		return nil
 	}
-	return TapTarget{Target: item.Targets[0].ID}.Apply(NewContext(g, item))
+	ctx := NewContext(g, item)
+	return EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+		return TapTarget{Target: id}.Apply(ctx)
+	})
 }
 
 // regenerateTheTargetPermanent is the whole Effect of "{cost}:
@@ -921,13 +949,18 @@ func TapChosenPermanent(g *game.Game, item *game.StackItem) error {
 // resolves is a no-op (CR 701.19b), which the primitive handles;
 // reading the target through LegalTargets is what makes an ability
 // whose ONLY target is gone fizzle properly instead.
+//
+// ADR 0240: and every creature in a log with it that the ability targets
+// too.
 func RegenerateTheTargetPermanent(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	id, ok := B16FirstLegalTargetCard(ctx)
+	t, ok := firstLegalCardTargetRef(ctx)
 	if !ok {
 		return nil
 	}
-	return Regenerate{Target: id}.Apply(ctx)
+	return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+		return Regenerate{Target: id}.Apply(ctx)
+	})
 }
 
 // destroyTheTargetPermanentNoRegen is the same sentence with the
@@ -940,11 +973,15 @@ func RegenerateTheTargetPermanent(g *game.Game, item *game.StackItem) error {
 // It exists because #667 made the rider real: the three bodies were
 // already identical and became a new clone family the moment they all
 // grew the same extra field. One helper, three callers.
+//
+// ADR 0240: and every creature in a log with it that the spell targets too.
 func DestroyTheTargetPermanentNoRegen(item *game.StackItem, ctx *Context) error {
 	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 		return nil
 	}
-	return DestroyTarget{Target: item.Targets[0].ID, CantBeRegenerated: true}.Apply(ctx)
+	return EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+		return DestroyTarget{Target: id, CantBeRegenerated: true}.Apply(ctx)
+	})
 }
 
 // returnThisCardFromYourGraveyard is the whole effect of a graveyard
@@ -976,16 +1013,21 @@ func ReturnThisCardFromYourGraveyard(g *game.Game, item *game.StackItem) error {
 // empty (CR 608.2b — every target became illegal, so the spell was
 // countered by game rules before it got here; the guard is belt and
 // braces).
+//
+// ADR 0240: a creature in a log with the target that the spell targets too
+// is dealt the same damage.
 func DamageToFirstTargetStep(amount int) func(item *game.StackItem, ctx *Context) error {
 	return func(item *game.StackItem, ctx *Context) error {
 		if len(item.Targets) == 0 {
 			return nil
 		}
-		return DealDamage{
-			Source: ctx.Source(),
-			Target: item.Targets[0].ID,
-			Amount: amount,
-		}.Apply(ctx)
+		return EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+			return DealDamage{
+				Source: ctx.Source(),
+				Target: id,
+				Amount: amount,
+			}.Apply(ctx)
+		})
 	}
 }
 
@@ -1728,12 +1770,15 @@ func replacementSourceController(_ *game.ReplacementEvent, _ *game.Game, src *ga
 // target still legal as it resolves (CR 608.2b), nothing when none is
 // (Shortcut to Mushrooms, Bifur, Melodic Rider, The Mountain-king's
 // Return).
+//
+// ADR 0240: and one on every creature in a log with it that the item
+// targets too.
 func PlusOneCounterOnTheTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetCard {
-			return AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-		}
+	if t, ok := firstLegalCardTargetRef(ctx); ok {
+		return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+			return AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
+		})
 	}
 	return nil
 }

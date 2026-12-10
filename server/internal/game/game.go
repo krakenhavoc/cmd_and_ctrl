@@ -234,6 +234,11 @@ type Game struct {
 	// mirror the monarch's (head_chef.go).
 	HeadChef uuid.UUID
 
+	// Logs are the creatures in a log together until end of turn (Log
+	// Flume, S82 GAP12, ADR 0240): creatures_in_a_log.go. Nil on every
+	// turn nothing jumped in a log. Plain data.
+	Logs []CreatureLog
+
 	// Initiative is the player ID who has the initiative (CR 726).
 	// uuid.Nil means nobody has taken it yet. Added in S10 as a
 	// sandbox marker; since ADR 0203 (#4096) the engine runs the

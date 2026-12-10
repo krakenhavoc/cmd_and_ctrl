@@ -7,6 +7,14 @@ import "github.com/google/uuid"
 // emitBecameTargetLocked directly: they choose targets without making a
 // qualifying announcement. Caller holds g.mu.
 func (g *Game) emitAnnouncedTargetsLocked(actor, source, itemID uuid.UUID, targets []TargetRef) {
+	// ADR 0240: the creatures in a log with one it targets become its
+	// targets now too (the cast stamped them before EventCast already).
+	if item := g.StackMeta[itemID]; item != nil {
+		g.jumpLogTargetsLocked(item)
+		if len(item.LogTargets) > 0 {
+			targets = append(append([]TargetRef(nil), targets...), item.LogTargets...)
+		}
+	}
 	crimeSlot := -1
 	for i, target := range targets {
 		if g.crimeTargetLocked(actor, target) {

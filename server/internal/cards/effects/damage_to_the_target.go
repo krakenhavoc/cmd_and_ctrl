@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // DealDamageToTheTarget is the Effect body for "<this> deals N damage to
 // target X" with a printed N and one target (Fall of Cair Andros's
@@ -11,7 +15,11 @@ func DealDamageToTheTarget(amount int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
 		for _, t := range ctx.LegalTargets() {
-			return DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: amount}.Apply(ctx)
+			// ADR 0240: and to every creature in a log with it that the
+			// ability targets too.
+			return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
+				return DealDamage{Source: item.SourceCardID, Target: id, Amount: amount}.Apply(ctx)
+			})
 		}
 		return nil
 	}

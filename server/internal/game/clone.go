@@ -48,6 +48,7 @@ func (g *Game) cloneLocked() *Game {
 		PlanarFaceUp:      cloneZone(g.PlanarFaceUp),
 		Monarch:           g.Monarch,
 		HeadChef:          g.HeadChef,
+		Logs:              cloneCreatureLogs(g.Logs),
 		Initiative:        g.Initiative,
 		DayNight:          g.DayNight,
 		Settings:          g.Settings,
@@ -1122,6 +1123,9 @@ func cloneStackItem(s *StackItem) *StackItem {
 		out.Targets = make([]TargetRef, len(s.Targets))
 		copy(out.Targets, s.Targets)
 	}
+	// ADR 0240: the creatures it targets for being in a log, deep-copied
+	// for the reason Targets is.
+	out.LogTargets = copyTargetRefs(s.LogTargets)
 	// ADR 0202: the spliced texts and their targets, deep-copied for
 	// the reason Targets is.
 	out.Spliced = cloneSplicedTexts(s.Spliced)
@@ -1453,6 +1457,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.PlanarFaceUp = src.PlanarFaceUp
 	g.Monarch = src.Monarch
 	g.HeadChef = src.HeadChef
+	g.Logs = src.Logs
 	g.Initiative = src.Initiative
 	g.DayNight = src.DayNight
 	// Settings are NOT restored (ADR 0075 §2.3): the live value is

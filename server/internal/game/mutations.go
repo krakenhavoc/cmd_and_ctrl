@@ -3206,6 +3206,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// plays a card exiled with Prowl".
 		stampPlayedExiledWith(&castEv, &card)
 	}
+	// ADR 0240: a creature in a log with one it targets is a target of
+	// the spell as it is cast, so "whenever you cast a spell that targets"
+	// (heroic) sees it.
+	g.jumpLogTargetsLocked(g.StackMeta[cardID])
 	g.EmitEvent(castEv)
 	// CR 115.3: the objects named at 601.2c have now become targets.
 	// Emitted after EventCast so a "becomes the target" trigger and
@@ -5467,6 +5471,10 @@ func spellAllTargetsIllegalLocked(g *Game, item *StackItem) bool {
 	if !hadTargeted {
 		return false
 	}
+	// ADR 0240 §5: the creatures it targets for being in a log are not
+	// counted. A body that reads its first pick without re-checking it
+	// counts on this test having found that pick legal, so a spell whose
+	// picks are all illegal does nothing, log or no log.
 	return !anyLegal
 }
 

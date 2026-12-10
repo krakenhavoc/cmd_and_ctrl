@@ -325,6 +325,10 @@ type GameSnapshot struct {
 	// HeadChef is the head chef (S9-06). Additive within the schema:
 	// absent on every file written before it and on every game without one.
 	HeadChef uuid.UUID `json:"headChef,omitempty"`
+	// Logs are the creatures in a log together (Log Flume, ADR 0240).
+	// Additive within the schema: absent on every file written before it
+	// and on every turn nothing jumped in a log. Plain data.
+	Logs []CreatureLog `json:"logs,omitempty"`
 	// DayNight is the day/night designation and the previous turn's
 	// spell count (CR 731, ADR 0132). Additive within the current
 	// schema, like OpeningRoll: absent on every file written before it
@@ -2164,6 +2168,11 @@ type stackItemSnapshot struct {
 	DoubledBy     uuid.UUID   `json:"doubledBy,omitempty"`
 	DoubledByName string      `json:"doubledByName,omitempty"`
 	Targets       []TargetRef `json:"targets,omitempty"`
+	// LogTargets is StackItem.LogTargets (ADR 0240): the creatures the
+	// item targets for being in a log with one it targets. Additive within
+	// v9: a file without it targets nothing that way, which is every item
+	// before Log Flume. Plain data.
+	LogTargets []TargetRef `json:"logTargets,omitempty"`
 	// Spliced is StackItem.Spliced (ADR 0202, #1989): the texts spliced
 	// onto a spell and their targets, by catalog key. Additive within v9:
 	// a file without it spliced nothing, which is every game before it.
@@ -3131,6 +3140,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		PendingDealSeat:        cloneIntPtr(g.PendingDealSeat),
 		Monarch:                g.Monarch,
 		HeadChef:               g.HeadChef,
+		Logs:                   cloneCreatureLogs(g.Logs),
 		Initiative:             g.Initiative,
 		DayNight:               snapshotDayNight(g.DayNight),
 		Settings:               g.Settings,
@@ -4029,6 +4039,7 @@ func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus)
 		DoubledBy:            s.DoubledBy,
 		DoubledByName:        s.DoubledByName,
 		Targets:              copyTargetRefs(s.Targets),
+		LogTargets:           copyTargetRefs(s.LogTargets),
 		Spliced:              cloneSplicedTexts(s.Spliced),
 		Payload:              copyTargetRefs(s.Payload),
 		Trigger:              cloneTriggerContext(s.Trigger),
@@ -4587,6 +4598,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.PendingDealSeat = cloneIntPtr(s.PendingDealSeat)
 	g.Monarch = s.Monarch
 	g.HeadChef = s.HeadChef
+	g.Logs = cloneCreatureLogs(s.Logs)
 	g.Initiative = s.Initiative
 	g.DayNight = s.DayNight.valueOrZero()
 	g.Settings = s.Settings
@@ -5406,6 +5418,7 @@ func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 		DoubledBy:            s.DoubledBy,
 		DoubledByName:        s.DoubledByName,
 		Targets:              copyTargetRefs(s.Targets),
+		LogTargets:           copyTargetRefs(s.LogTargets),
 		Spliced:              cloneSplicedTexts(s.Spliced),
 		Payload:              copyTargetRefs(s.Payload),
 		Trigger:              cloneTriggerContext(s.Trigger),

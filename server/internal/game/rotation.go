@@ -126,6 +126,8 @@ func (g *Game) sweepTurnEndLocked() {
 	g.clearRegenerationShieldsLocked()
 	// #2695 / CR 702.171: "becomes saddled until end of turn" ends here.
 	g.clearSaddledLocked()
+	// ADR 0240: creatures in a log jumped in "until end of turn".
+	g.clearLogsLocked()
 	// S82 seam S11-04: and the artist credits and expansion symbols an
 	// effect changed until end of turn.
 	g.clearPrintingOverridesLocked()

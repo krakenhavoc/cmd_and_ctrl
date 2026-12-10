@@ -214,7 +214,9 @@ func Heroic(label string, effect Effect) game.TriggeredAbility {
 		if item == nil || item.Kind != game.StackItemSpell {
 			return false
 		}
-		for _, t := range item.Targets {
+		// ADR 0240: a creature in a log with one the spell targets is
+		// one of its targets too.
+		for _, t := range item.TargetsWithLog() {
 			if t.Kind == game.TargetCard && t.ID == source.InstanceID {
 				return true
 			}
