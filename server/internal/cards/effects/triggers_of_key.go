@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"reflect"
 	"strings"
 	"sync"
 
@@ -54,6 +55,10 @@ func derivedTriggerDef(key string) *game.CardDef {
 			text = "The text box of " + name + "."
 		}
 		d = game.MergedPartDef(Defs[lender], text)
+	} else if lender, rows, ok := game.PrintedAbilityPartLender(key); ok {
+		// S82 GAP12: one printed ability of another card
+		// (game/printed_abilities.go): the rows the part names.
+		d = game.PrintedAbilityPartDef(Defs[lender], rows, printedAbilityText(lender, rows))
 	} else if aug, host, ok := game.AugmentPartLender(key); ok {
 		// S7-09: an augment card combined with a host.
 		augName, hostName := registryName(aug), registryName(host)
@@ -92,4 +97,27 @@ func registryName(key string) string {
 		return spec.Name
 	}
 	return ""
+}
+
+// printedAbilityText is the line a player reads for one printed ability
+// of the card filed under `key`: the ability's printed text in quotes
+// when the card's Oracle text is known and its grouping names exactly
+// those rows, else the card's name.
+func printedAbilityText(key string, rows game.PrintedAbilityRows) string {
+	name := registryName(key)
+	if game.OracleRulesText != nil {
+		oracleID, _, _ := strings.Cut(key, "#")
+		if text, ok := game.OracleRulesText(oracleID); ok {
+			abilities, _ := game.PrintedAbilitiesOf(Defs[key], text)
+			for _, a := range abilities {
+				if a.Keyword == "" && reflect.DeepEqual(a.Rows, rows) {
+					return "\u201c" + a.Text + "\u201d (" + name + ")"
+				}
+			}
+		}
+	}
+	if name == "" {
+		return "An ability of another card."
+	}
+	return "An ability of " + name + "."
 }

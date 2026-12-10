@@ -235,6 +235,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		ManaTriggers:                      spec.ManaTriggers,
 		TriggerDoublers:                   spec.TriggerDoublers,
 		TriggerSuppressors:                spec.TriggerSuppressors,
+		PrintedAbilityRows:                spec.PrintedAbilityRows,
 		AdditionalCost:                    spec.AdditionalCost,
 		OptionalCosts:                     spec.OptionalCosts,
 		AlternativeCosts:                  spec.AlternativeCosts,
