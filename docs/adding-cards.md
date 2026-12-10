@@ -5973,6 +5973,19 @@ arrives (CR 614.12, 122.1a). The counter names must be P/T counters (the
 constructor panics otherwise). A fixed count is `Min`/`Max` without
 `CountIsX`. Example: `cards/fl/frankensteins_monster.go`.
 
+### "You may exile a card from your graveyard or hand" as this enters, and a back face borrowed from another card (ADR 0170 amendment 2026-12-10, #5465)
+
+Werewhat is `effects.AsEntersChoosePermanents(name, question,
+&game.EntryCardChoice{Action: game.EntryCardExileFromGraveyardOrHand, ...})`
+with a `Then` that sets `ev.EntersWithBackFace` (the exiled card, plus the
+keywords its face gains) and reads `ev.EntryExiledFromHand` for "if you
+exiled a card from your hand this way". The prompt
+(`entry_exile_from_graveyard_or_hand`) offers the matching cards in the
+chooser's own graveyard and hand, 0..1. The landing gives the single-faced
+permanent the exiled card's face as its back face (`game/borrowed_face.go`),
+with that card's abilities and art; it is dropped when the permanent leaves
+the battlefield (owner answer Q36). Example: `cards/w/werewhat.go`.
+
 ### "Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)
 
 Land Equilibrium's replacement watches `EventZoneMove` onto the

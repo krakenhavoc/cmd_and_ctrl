@@ -3049,7 +3049,7 @@ func dispatch(g *game.Game, a Action) error {
 				return g.ResolveEntryRevealFromHand(choiceID, a.Player, ids)
 			case game.PendingChoiceEntryDiscardFromHand, game.PendingChoiceEntrySacrifice,
 				game.PendingChoiceEntryChoosePermanents, game.PendingChoiceEntryExileToGraveyard,
-				game.PendingChoiceEntryExileFromGraveyard:
+				game.PendingChoiceEntryExileFromGraveyard, game.PendingChoiceEntryExileFromGraveyardOrHand:
 				// ADR 0098: "you may discard a land card instead"
 				// (Mox Diamond, floor zero — the empty list is the
 				// decline that puts it into its owner's graveyard) and

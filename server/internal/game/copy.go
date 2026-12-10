@@ -273,7 +273,15 @@ func SingleFacedCopiableValuesOf(src Card) PrintedValues {
 	if !isDoubleFacedPermanent(src) || src.FaceDownIsPermanent() {
 		return v
 	}
-	if v.ActiveFace != 0 {
+	if key := borrowedFaceKey(&src); key != "" && v.ActiveFace == src.ActiveFace {
+		// S82 GAP12 (borrowed_face.go): a borrowed back face is another
+		// card's face. The copy reads that card's row and shows that card's
+		// art; CR 712.8e makes its mana value 0, which its mana cost would
+		// not, so it has none.
+		v.OracleID, v.TokenKey = key, ""
+		v.ScryfallID = BorrowedFaceArt(&src, src.ActiveFace)
+		v.ManaCost = ""
+	} else if v.ActiveFace != 0 {
 		// A key is on exactly one of the two fields (see TokenKey);
 		// CatalogKeyForFace leaves an empty one empty.
 		if v.TokenKey != "" {

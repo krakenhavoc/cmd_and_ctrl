@@ -172,3 +172,21 @@ with no caveat.
 The Food ability of the top card of each player's library ("{2}, {T}, Sacrifice this artifact: You gain 3 life." Activate this ability from the top of the library.) is read as: pay {2}, ignore {T}, and treat "sacrifice" as putting that top card into its owner's graveyard; you gain 3 life. It is usable once per top card, any time you could activate a mana ability. The top card is a Food artifact in layer 4 while it is in the library.
 
 In C2: the top card's owner activates it (CR 108.4). "Sacrifice" is a cost that puts the card into its owner's graveyard (not a sacrifice and not a mill), paid as the ability is activated, so the card is gone before anyone can respond and the next card becomes the Food. "Any time you could activate a mana ability" is any time the game is active, the window a mana ability has in this engine; the ability still uses the stack. "Is a Food artifact" has no "in addition to its other types", so its card types and their subtypes become Artifact and Food (CR 205.1a): a land on top is not a land there, and having no mana cost it cannot be cast from there either (CR 202.1b, 118.6).
+
+## Q36
+
+The owner answered Q36 on 2026-12-10 for #6479 (GAP12, Werewhat, #5465):
+where the exiled card is while it is Werewhat's back face, and where it goes
+when Werewhat leaves the battlefield. Werewhat is built Full under this
+reading with no caveat: the reading answers a question the card's text
+leaves open, it does not change what the text says.
+
+### Werewhat
+
+"That card becomes this creature's back face": the exiled card stays in
+exile the whole time; Werewhat's back face uses that card's face (its front
+face as it sat in exile, CR 712.8a, with nightbound added); when Werewhat
+leaves the battlefield the card stays in exile and Werewhat leaves alone, as
+the single-faced card it is. The back face has the card's own abilities and
+art, and while it is up Werewhat's mana value is its front face's (CR
+712.8e).

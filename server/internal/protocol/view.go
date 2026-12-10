@@ -5390,6 +5390,11 @@ type CardFaceView struct {
 	// parameter, and empty for a card with no Scryfall ID
 	// (fixtures, the demo seed).
 	Image string `json:"image,omitempty"`
+	// ScryfallID is the printing this face's art is drawn from when it is
+	// not the card's own scryfall_id: a back face the card took from
+	// another card (S82 GAP12, Werewhat). Omitted for every printed face,
+	// whose art is the card's scryfall_id at this face's index.
+	ScryfallID string `json:"scryfall_id,omitempty"`
 
 	// CastSurfaceView is the announce surface of a cast of THIS face
 	// out of the zone the card is sitting in (#992) — the same field
@@ -14130,7 +14135,10 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 		// candidates are permanents the whole table can see.
 		if (c.Kind == string(game.PendingChoiceChooseCards) ||
 			c.Kind == string(game.PendingChoiceEntryRevealFromHand) ||
-			c.Kind == string(game.PendingChoiceEntryDiscardFromHand)) && c.Chooser != viewerID {
+			c.Kind == string(game.PendingChoiceEntryDiscardFromHand) ||
+			// S82 GAP12: Werewhat's graveyard-or-hand exile names cards in
+			// the chooser's hand too.
+			c.Kind == string(game.PendingChoiceEntryExileFromGraveyardOrHand)) && c.Chooser != viewerID {
 			out[i].Options = nil
 			out[i].ChooseMin = 0
 			out[i].ChooseMax = 0
@@ -16869,7 +16877,12 @@ func viewOfFaces(c *game.Card) []CardFaceView {
 			Power:      f.Power,
 			Toughness:  f.Toughness,
 		}
-		if c.ScryfallID != "" {
+		if borrowed := game.BorrowedFaceArt(c, i); borrowed != "" {
+			// S82 GAP12: a borrowed back face is drawn from the card it
+			// was borrowed from, front face (it was in exile, CR 712.8a).
+			v.ScryfallID = borrowed
+			v.Image = fmt.Sprintf("/cards/%s/image", borrowed)
+		} else if c.ScryfallID != "" {
 			// CR 718.1 (#5656): a prototype card is one printed image;
 			// its inset is a frame on the same side.
 			art := i
