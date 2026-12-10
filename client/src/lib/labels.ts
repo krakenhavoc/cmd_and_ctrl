@@ -1124,6 +1124,17 @@ export const LABEL_SPECS = {
     owners: ["lib/targetingDock.ts"],
     doc: "the targeting request",
   }),
+  divideKeywordsOf: dynamicLabel({
+    stem: "Divide keyword abilities \u2014 ",
+    match: "prefix",
+    shape: "Divide keyword abilities \u2014 <source>",
+    make: (source: string) => `Divide keyword abilities \u2014 ${source}`,
+    example: ["Some Disassembly Required"],
+    kind: "aria",
+    role: "dialog",
+    owners: [`${BOARD}DivideKeywordsModal.svelte`],
+    doc: "S82 GAP12: the sheet that divides a sacrificed creature's keyword abilities among the targets (Some Disassembly Required), CR 601.2d: each ability to one target, each target at least one",
+  }),
   targetPlayersLead: label({
     name: "Players \u2192",
     kind: "text",

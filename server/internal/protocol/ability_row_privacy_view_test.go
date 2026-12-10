@@ -100,6 +100,9 @@ var activatedRowScopes = map[string]rowScope{
 	// Option lists read off the BATTLEFIELD, which every viewer can
 	// count for themselves.
 	"SacrificeOptions": rowPublic, "CrewOptions": rowPublic, "CrewPower": rowPublic, "ReturnOptions": rowPublic,
+	// S82 GAP12: each sacrifice candidate's keyword abilities, read off
+	// the battlefield like the candidates themselves.
+	"DivideKeywords": rowPublic,
 	"Waterbend": rowPublic, "TapOthersOptions": rowPublic,
 	// #5669: the untap form of the same clause, and whether the tapped
 	// source may pay it: the printed cost and the battlefield.

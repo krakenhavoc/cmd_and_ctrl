@@ -67,6 +67,10 @@ type activateParams struct {
 	// <this>" cost (Captain America, First Avenger). Omitted for every
 	// ability that does not print the clause.
 	UnattachIDs []string `json:"unattach_ids,omitempty"`
+	// S82 GAP12: the division of the sacrificed creature's keyword
+	// abilities among the targets (Some Disassembly Required), keyword
+	// ability id → target id. Omitted for every other ability.
+	KeywordDivision map[string]string `json:"keyword_division,omitempty"`
 	// #4684: the creature a "Blight N" cost puts its -1/-1 counters on
 	// (Gristle Glutton). Omitted for every ability that does not print
 	// the clause.
@@ -1326,6 +1330,27 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								// (an undeclared row interacts).
 								interacts, combat := untargetedFlags(g, e.seat, source, zone, ab, targets)
 								targetsStack := targetsStackObject(g, targets)
+								// S82 GAP12: a keyword division is announced
+								// with the targets; a target set the
+								// sacrificed creature cannot share among
+								// (more targets than keyword abilities) is no
+								// move.
+								var keywordDivision map[string]string
+								if ab.DividesSacrificedKeywords {
+									if len(sacs) != 1 {
+										continue
+									}
+									div, ok := g.SuggestKeywordDivisionLocked(sacs[0], targets)
+									if !ok {
+										continue
+									}
+									for k, id := range div {
+										if keywordDivision == nil {
+											keywordDivision = make(map[string]string, len(div))
+										}
+										keywordDivision[k] = id.String()
+									}
+								}
 								e.add(Move{
 									Type:   TypeActivateAbility,
 									Player: e.seat,
@@ -1369,6 +1394,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 										ReturnIDs:         idStrings(rets),
 										ExilePermanentIDs: idStrings(perms),
 										UnattachIDs:       idStrings(unattach),
+										KeywordDivision:   keywordDivision,
 										BlightIDs:         idStrings(blight),
 										WaterbendIDs:      idStrings(waterbendIDs),
 										TapIDs:            idStrings(taps),

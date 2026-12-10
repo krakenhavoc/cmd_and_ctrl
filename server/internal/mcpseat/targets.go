@@ -427,6 +427,8 @@ func sansTargets(m legal.Move) string {
 	delete(p, "targets")
 	delete(p, "target")
 	delete(p, "distribution")
+	// S82 GAP12: a keyword division is keyed by the targets too.
+	delete(p, "keyword_division")
 	raw, _ := json.Marshal(p)
 	return string(raw)
 }
@@ -451,6 +453,9 @@ func applyTargets(v *protocol.GameView, m legal.Move, params json.RawMessage, pi
 	}
 	if _, ok := p["distribution"]; ok {
 		return nil, fmt.Errorf("this move divides an amount among its targets: choose one of the listed moves")
+	}
+	if _, ok := p["keyword_division"]; ok {
+		return nil, fmt.Errorf("this move divides keyword abilities among its targets: choose one of the listed moves")
 	}
 	type slotKey struct{ mode, slot int }
 	byClause := map[slotKey]protocol.LegalTargetsView{}
