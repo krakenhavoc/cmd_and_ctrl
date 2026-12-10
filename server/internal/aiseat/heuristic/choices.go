@@ -55,6 +55,7 @@ const (
 	choiceEntryChoose         = "entry_choose_permanents"
 	choiceEntryExileToGrave   = "entry_exile_to_graveyard"
 	choiceEntryExileFromGrave = "entry_exile_from_graveyard"
+	choiceEntryExileGraveHand = "entry_exile_from_graveyard_or_hand"
 	choiceEntryCounterKind    = "entry_counter_kind"
 	choiceColor               = "choose_color"
 	choiceCoinCall            = "coin_call"
@@ -587,6 +588,16 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// number of cards and buys the same number of counters. Any legal
 		// set is as good as another.
 		return 1, "exile them, so it enters"
+
+	case choiceEntryExileGraveHand:
+		// S82 GAP12, Werewhat: "you may exile a creature card from your
+		// graveyard or hand. If you do, that card becomes this creature's
+		// back face". A back face is something for nothing (a card from
+		// the hand is replaced by the draw), so any legal pick beats none.
+		if len(cp.CardIDs) > 0 {
+			return 1, "exile it, so it gets a back face"
+		}
+		return 0.5, "exile nothing"
 
 	case choiceEntryDiscard:
 		// ADR 0098, Mox Diamond: "you may discard a land card instead.

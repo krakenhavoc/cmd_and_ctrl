@@ -117,6 +117,12 @@ type Face struct {
 	// and SetFace then leaves Card.Keywords alone, as it always did; see
 	// facesCarryKeywords.
 	Keywords []string `json:",omitempty"`
+
+	// Borrow is set on both faces of a card that took another card as its
+	// back face (borrowed_face.go, S82 GAP12): which catalog row and which
+	// printing the borrowed face reads, and each face's printed-text facts.
+	// Nil on every printed face.
+	Borrow *FaceBorrow `json:",omitempty"`
 }
 
 // facesCarryKeywords reports whether the importer recorded per-face
@@ -278,6 +284,11 @@ func (c *Card) SetFace(i int) {
 		if len(c.Keywords) == 0 {
 			c.Keywords = nil
 		}
+	}
+	// S82 GAP12: a borrowed face's text facts were read off the card it
+	// comes from, which a face here carries no text for (borrowed_face.go).
+	if f.Borrow != nil {
+		f.Borrow.applyFacts(c)
 	}
 }
 

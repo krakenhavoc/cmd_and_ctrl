@@ -1066,7 +1066,8 @@ func (e *enumerator) choiceMoves() bool {
 			game.PendingChoiceTheirPermanents, game.PendingChoiceOwnPermanents,
 			game.PendingChoiceChooseSource, game.PendingChoiceRingBearer,
 			game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents,
-			game.PendingChoiceEntryExileToGraveyard, game.PendingChoiceEntryExileFromGraveyard:
+			game.PendingChoiceEntryExileToGraveyard, game.PendingChoiceEntryExileFromGraveyard,
+			game.PendingChoiceEntryExileFromGraveyardOrHand:
 			// "Choose N of these cards." The bounds ride on the
 			// choice, and a prompt may also carry a set-level
 			// Validate hook ("discard two unless you discard a
@@ -1157,6 +1158,10 @@ func (e *enumerator) choiceMoves() bool {
 				// None or exactly two: the partial set is refused by
 				// ChooseCardsPickLegalLocked, so it is never offered.
 				verb = ": put into graveyards"
+			case game.PendingChoiceEntryExileFromGraveyardOrHand:
+				// S82 GAP12: Werewhat. Floor zero, so declining is the
+				// AlwaysLegal answer above.
+				verb = ": exile"
 			case game.PendingChoiceEntryExileFromGraveyard:
 				// ADR 0170 amendment 2026-12-01: Frankenstein's Monster.
 				// Floor and ceiling X: the offer only asks when X

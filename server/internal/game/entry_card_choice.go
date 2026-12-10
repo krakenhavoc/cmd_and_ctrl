@@ -124,6 +124,14 @@ const PendingChoiceEntryExileToGraveyard PendingChoiceKind = "entry_exile_to_gra
 // redacted.
 const PendingChoiceEntryExileFromGraveyard PendingChoiceKind = "entry_exile_from_graveyard"
 
+// PendingChoiceEntryExileFromGraveyardOrHand is "as this enters, you may
+// exile a <card> from your graveyard or hand. If you do, ..." (Werewhat,
+// S82 GAP12). A "may": its floor is zero, and the empty answer is the
+// decline. Its candidates are cards in the chooser's own graveyard (public)
+// and hand (hidden), so it is redacted for every other seat as a hand pick
+// is.
+const PendingChoiceEntryExileFromGraveyardOrHand PendingChoiceKind = "entry_exile_from_graveyard_or_hand"
+
 // isEntryCardChoiceKind reports the six kinds whose continuation is
 // a paused CR 614 ENTRY. The stale-candidate prune and the chained
 // resolver both leave them alone: dropping one would strand the entry
@@ -132,7 +140,8 @@ const PendingChoiceEntryExileFromGraveyard PendingChoiceKind = "entry_exile_from
 func isEntryCardChoiceKind(kind PendingChoiceKind) bool {
 	switch kind {
 	case PendingChoiceEntryRevealFromHand, PendingChoiceEntryDiscardFromHand, PendingChoiceEntrySacrifice,
-		PendingChoiceEntryChoosePermanents, PendingChoiceEntryExileToGraveyard, PendingChoiceEntryExileFromGraveyard:
+		PendingChoiceEntryChoosePermanents, PendingChoiceEntryExileToGraveyard, PendingChoiceEntryExileFromGraveyard,
+		PendingChoiceEntryExileFromGraveyardOrHand:
 		return true
 	}
 	return false
@@ -172,6 +181,13 @@ const (
 	// sacrifice's is. The cards that really reached exile are "exiled
 	// this way": one a replacement sent elsewhere is not.
 	EntryCardExileFromGraveyard EntryCardAction = "exile_from_graveyard"
+	// EntryCardExileFromGraveyardOrHand exiles cards from the chooser's own
+	// graveyard or hand (CR 701.13a; S82 GAP12, Werewhat's "you may exile a
+	// creature card from your graveyard or hand"). A "may": 0..Max. The
+	// cards that really reached exile are "exiled this way", and
+	// ReplacementEvent.EntryExiledFromHand says how many of the named ones
+	// were in the hand.
+	EntryCardExileFromGraveyardOrHand EntryCardAction = "exile_from_graveyard_or_hand"
 )
 
 // EntryCardChoice is the declaration on ReplacementEffect: "as this
@@ -347,7 +363,9 @@ func (s *EntryCardChoice) zone() ZoneKind {
 	if s.Action == EntryCardExileToGraveyard {
 		return ZoneExile
 	}
-	if s.Action == EntryCardExileFromGraveyard {
+	if s.Action == EntryCardExileFromGraveyard || s.Action == EntryCardExileFromGraveyardOrHand {
+		// The or-hand pick's live zone is the graveyard; its hand
+		// candidates are accepted beside it (pickStillInPickZoneLocked).
 		return ZoneGraveyard
 	}
 	return ZoneHand
@@ -366,6 +384,8 @@ func (s *EntryCardChoice) kind() PendingChoiceKind {
 		return PendingChoiceEntryExileToGraveyard
 	case EntryCardExileFromGraveyard:
 		return PendingChoiceEntryExileFromGraveyard
+	case EntryCardExileFromGraveyardOrHand:
+		return PendingChoiceEntryExileFromGraveyardOrHand
 	}
 	return PendingChoiceEntryRevealFromHand
 }
@@ -518,7 +538,11 @@ func (g *Game) entryChoiceCandidatesLocked(ev *ReplacementEvent, spec *EntryCard
 	} else if spec.zone() == ZoneGraveyard {
 		// "From your graveyard": the chooser's own pile only.
 		if p := g.playerByIDLocked(chooser); p != nil && p.Graveyard != nil {
-			pool = p.Graveyard.Cards
+			pool = append(pool, p.Graveyard.Cards...)
+		}
+		// "From your graveyard or hand" (S82 GAP12): and the hand after it.
+		if p := g.playerByIDLocked(chooser); spec.Action == EntryCardExileFromGraveyardOrHand && p != nil && p.Hand != nil {
+			pool = append(pool, p.Hand.Cards...)
 		}
 	} else if p := g.playerByIDLocked(chooser); p != nil && p.Hand != nil {
 		pool = p.Hand.Cards
@@ -752,6 +776,18 @@ func (g *Game) ResolveEntryCardChoice(choiceID, chooserID uuid.UUID, picks []uui
 		// chooser's graveyard to exile (CR 701.13a). A card a replacement
 		// sends elsewhere is not "exiled this way"; a commander does reach
 		// exile (CR 903.9a's return is a later state-based action).
+		g.freezeEntryChoiceLocked(ev, chosen)
+		return g.ExileCardsKeyedForEffect(append([]uuid.UUID(nil), picks...), entryChoiceActedTail(ev, picks))
+	case spec != nil && spec.Action == EntryCardExileFromGraveyardOrHand:
+		// S82 GAP12: the same simultaneous exile, from the graveyard or the
+		// hand. Which zone each named card was in is read now, before it
+		// moves, for "if you exiled a card from your hand this way".
+		ev.EntryExiledFromHand = 0
+		for _, id := range picks {
+			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneHand {
+				ev.EntryExiledFromHand++
+			}
+		}
 		g.freezeEntryChoiceLocked(ev, chosen)
 		return g.ExileCardsKeyedForEffect(append([]uuid.UUID(nil), picks...), entryChoiceActedTail(ev, picks))
 	case spec != nil && spec.Action == EntryCardChoose && spec.Bounce:

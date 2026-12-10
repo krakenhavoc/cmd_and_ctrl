@@ -140,7 +140,7 @@ func isCardSetPickKind(kind PendingChoiceKind) bool {
 	case PendingChoiceChooseCards, PendingChoiceUntapChoice, PendingChoiceEntryRevealFromHand,
 		PendingChoiceEntryDiscardFromHand, PendingChoiceEntrySacrifice, PendingChoiceEntryChoosePermanents, PendingChoiceChooseSource,
 		PendingChoiceRingBearer, PendingChoiceProliferate, PendingChoiceEntryExileToGraveyard,
-		PendingChoiceEntryExileFromGraveyard:
+		PendingChoiceEntryExileFromGraveyard, PendingChoiceEntryExileFromGraveyardOrHand:
 		return true
 	}
 	return isResolutionPickKind(kind)
@@ -670,6 +670,10 @@ func (g *Game) pickStillInPickZoneLocked(choice *PendingChoice, zone ZoneKind, i
 		return g.pickStillOutsideLocked(choice, id)
 	}
 	z := g.findCardZoneLocked(id)
+	if z != nil && z.Kind == ZoneHand && zone == ZoneGraveyard && choice.Kind == PendingChoiceEntryExileFromGraveyardOrHand {
+		// S82 GAP12: "from your graveyard or hand" picks from both.
+		zone = ZoneHand
+	}
 	if z == nil || z.Kind != zone {
 		return false
 	}
