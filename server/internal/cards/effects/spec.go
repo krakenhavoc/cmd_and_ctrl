@@ -2746,6 +2746,10 @@ type ActivatedAbility struct {
 	// Keyword marks the row as part of a keyword ability (S82 GAP12):
 	// see game.ActivatedAbilityShape.Keyword.
 	Keyword string
+	// DividesSacrificedKeywords is "Distribute the sacrificed creature's
+	// keyword abilities among … target creatures" (S82 GAP12): see
+	// game.ActivatedAbilityShape.DividesSacrificedKeywords.
+	DividesSacrificedKeywords bool
 	Cost    game.AbilityCost
 	Targets *game.TargetSpec
 	// Modes is the CR 700.2 mode clause of a modal activated ability

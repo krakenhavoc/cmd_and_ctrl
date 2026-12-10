@@ -52,6 +52,9 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			Label:                 a.Label,
 			Keyword:               a.Keyword,
 			Cost:                  a.Cost,
+			// S82 GAP12: the activation divides the sacrificed
+			// creature's keyword abilities.
+			DividesSacrificedKeywords: a.DividesSacrificedKeywords,
 			Targets:               a.Targets,
 			Modes:                 a.Modes,
 			SorcerySpeed:          a.SorcerySpeed,

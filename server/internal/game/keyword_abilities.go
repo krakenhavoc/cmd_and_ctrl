@@ -130,7 +130,9 @@ func KeywordRowsDef(lender *CardDef, name, text string) *CardDef {
 		}
 	}
 	for i := range lender.Static {
-		if StaticRowKeyword(&lender.Static[i]) == name {
+		// A static a layer-6 grant cannot give (ADR 0093 Decision 10)
+		// is left out: as a grant it would not apply.
+		if StaticRowKeyword(&lender.Static[i]) == name && GrantedStaticProblem(lender.Static[i]) == "" {
 			d.Static = append(d.Static, lender.Static[i])
 		}
 	}

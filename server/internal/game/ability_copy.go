@@ -238,7 +238,10 @@ func (g *Game) createAbilityCopyLocked(item *StackItem, controller uuid.UUID, ta
 		Cycling:      item.Cycling,
 		SplitSecond:  item.SplitSecond,
 		Distribution: cloneDistributionLocked(item.Distribution),
-		Paid:         copiedPaidCost(item.Paid),
+		// S82 GAP12: the keyword division is announced with the targets,
+		// and the copy keeps it (CR 707.10).
+		KeywordDivision: cloneKeywordDivision(item.KeywordDivision),
+		Paid:            copiedPaidCost(item.Paid),
 		// #2055, CR 707.10: the opponents named are a choice made as
 		// the original was announced, and the copy keeps them.
 		TargetChoosers: copyTargetChoosers(item.TargetChoosers),

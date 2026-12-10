@@ -2181,6 +2181,9 @@ type stackItemSnapshot struct {
 	Modes        []int             `json:"modes,omitempty"`
 	XValue       int               `json:"xValue"`
 	Distribution map[uuid.UUID]int `json:"distribution,omitempty"`
+	// KeywordDivision is StackItem.KeywordDivision (S82 GAP12). Additive
+	// within the schema version and omitted when empty.
+	KeywordDivision []DividedKeyword `json:"keywordDivision,omitempty"`
 	// TargetChoosers is StackItem.TargetChoosers (#2055): which opponent
 	// chose each "of an opponent's choice" clause. Additive within the
 	// schema version and omitted when empty, which is every item that
@@ -4035,6 +4038,7 @@ func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus)
 		Modes:                copyInts(s.Modes),
 		XValue:               s.XValue,
 		Distribution:         copyIntMap(s.Distribution),
+		KeywordDivision:      cloneKeywordDivision(s.KeywordDivision),
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
 		ModeChooser:          uuidPtrOrNil(s.ModeChooser),
 		HoldPriority:         s.HoldPriority,
@@ -5412,6 +5416,7 @@ func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 		Modes:                copyInts(s.Modes),
 		XValue:               s.XValue,
 		Distribution:         copyIntMap(s.Distribution),
+		KeywordDivision:      cloneKeywordDivision(s.KeywordDivision),
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
 		ModeChooser:          uuidOrNil(s.ModeChooser),
 		HoldPriority:         s.HoldPriority,
