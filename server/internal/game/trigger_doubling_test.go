@@ -745,3 +745,80 @@ func TestTriggerDoublerOptionalPromptsAreIndependent(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// #6530: a doubled ETB trigger that targets a permanent (Agent of
+// Treachery under Panharmonicon) asks once per instance, and each
+// instance keeps the permanent it was given: CR 603.3d, each instance
+// chooses its own targets as it is put on the stack.
+func TestDoubledTargetedETBTriggerAsksEachInstanceForItsOwnPermanent(t *testing.T) {
+	g := newActiveGame(t)
+	owner, opp := g.Seats[0], g.Seats[1]
+	const sourceOracle, doublerOracle = "etb-steal-source", "etb-steal-doubler"
+	source := seedTriggerSource(g, owner, sourceOracle)
+	doubler := pushBattlefieldForTest(g, owner.ID, "ETB Doubler", "Artifact", doublerOracle)
+	a := pushBattlefieldForTest(g, opp.ID, "First", "Artifact", "etb-steal-a")
+	b := pushBattlefieldForTest(g, opp.ID, "Second", "Artifact", "etb-steal-b")
+	withCatalogTriggers(t, func(key string) []TriggeredAbility {
+		if key != sourceOracle {
+			return nil
+		}
+		return []TriggeredAbility{{
+			Watches:   []EventKind{EventETB},
+			AppliesTo: func(ev Event, src *Card, _ Characteristic, _ *Game) bool { return ev.CardID == src.InstanceID },
+			Targets: &TargetSpec{Zones: []ZoneKind{ZoneBattlefield}, Min: 1, Max: 1,
+				CardOK: func(_ *Game, _ uuid.UUID, c Card, _ ZoneKind) bool { return c.InstanceID == a || c.InstanceID == b }},
+			Build: func(_ Event, src *Card, _ Characteristic, _ *Game) *StackItem {
+				return NewTriggeredItem(src, "steal")
+			},
+		}}
+	})
+	withCatalogTriggerDoublers(t, func(key string) []TriggerDoubler {
+		if key == doublerOracle {
+			return []TriggerDoubler{{Label: "ETB Doubler", Applies: func(*Game, TriggerDoublingQuery) bool { return true }}}
+		}
+		return nil
+	})
+	g.WithWriteLock(func() { g.EmitEvent(Event{Kind: EventETB, CardID: source}) })
+	if got := len(g.PendingChoices); got != 2 {
+		t.Fatalf("target prompts = %d, want one per instance (2)", got)
+	}
+	first, second := g.PendingChoices[0], g.PendingChoices[1]
+	if first.Kind != PendingChoicePickTarget || second.Kind != PendingChoicePickTarget {
+		t.Fatalf("prompt kinds = %s, %s; want pick_target twice", first.Kind, second.Kind)
+	}
+	if id, _ := second.TriggerDoubler(); id != doubler {
+		t.Fatalf("second prompt's doubler = %s, want %s", id, doubler)
+	}
+	if len(second.PickTargetCards) != 2 {
+		t.Fatalf("doubled instance's legal set = %v, want both permanents", second.PickTargetCards)
+	}
+	if err := g.ResolvePickTarget(first.ID, owner.ID, TargetRef{Kind: TargetCard, ID: a}); err != nil {
+		t.Fatal(err)
+	}
+	if len(g.PendingChoices) != 1 || g.PendingChoices[0].ID != second.ID {
+		t.Fatalf("answering the first instance touched the doubled one's prompt: %d left", len(g.PendingChoices))
+	}
+	if err := g.ResolvePickTarget(second.ID, owner.ID, TargetRef{Kind: TargetCard, ID: b}); err != nil {
+		t.Fatal(err)
+	}
+	items := append([]*StackItem(nil), g.PendingTriggers...)
+	for _, it := range g.StackMeta {
+		items = append(items, it)
+	}
+	if len(items) != 2 {
+		t.Fatalf("items = %d, want 2", len(items))
+	}
+	got := map[uuid.UUID]uuid.UUID{}
+	for _, it := range items {
+		if len(it.Targets) != 1 {
+			t.Fatalf("item targets = %v", it.Targets)
+		}
+		got[it.Targets[0].ID] = it.DoubledBy
+	}
+	if d, ok := got[a]; !ok || d != uuid.Nil {
+		t.Fatalf("first instance should target %s undoubled; got %v", a, got)
+	}
+	if d, ok := got[b]; !ok || d != doubler {
+		t.Fatalf("doubled instance should target %s; got %v", b, got)
+	}
+}

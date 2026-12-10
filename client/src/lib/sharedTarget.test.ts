@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from "vitest";
 import { get } from "svelte/store";
 
 import {
+  asksOwnTarget,
   beginChoice,
   cardRepeats,
   effectiveShareScope,
@@ -278,5 +279,77 @@ describe("the dock's Same target choices", () => {
     expect(
       rowOf({ scope: "source", count: 0, card: { count: 0, sources: 1 }, onScope: vi.fn() }),
     ).toBe(undefined);
+  });
+});
+
+// #6530: Agent of Treachery under Panharmonicon. The doubled instance's
+// clause names only permanents, so it asks for its own target: the kept
+// target never fills it in, in either direction.
+describe("a doubled instance of a permanent-only clause asks (#6530)", () => {
+  const STEAL = "Choose target permanent";
+  const steal = (id: string, over: Partial<PendingChoiceView> = {}) =>
+    prompt(id, { reason: STEAL, pick_target: { cards: ["bear", "elf"], min: 1, max: 1 }, ...over });
+  const doubled = (id: string) =>
+    steal(id, { doubled_by: "panharmonicon", doubled_by_name: "Panharmonicon" });
+  const permanents = { players: new Set<string>(), cards: new Set(["bear", "elf"]) };
+
+  it("asksOwnTarget is a doubled instance whose clause names no player", () => {
+    expect(asksOwnTarget(doubled("a2"))).toBe(true);
+    expect(asksOwnTarget(steal("a1"))).toBe(false);
+    expect(
+      asksOwnTarget(
+        prompt("p2", { doubled_by: "panharmonicon", pick_target: { players: ["ann"], cards: [] } }),
+      ),
+    ).toBe(false);
+  });
+
+  it("the first instance counts no repeat, so its pick is not kept", () => {
+    const v = viewWith([steal("a1"), doubled("a2")]);
+    const t = state({ choiceID: "a1", label: STEAL, legal: permanents });
+    expect(repeatsOf(t, v)).toBe(0);
+    expect(sharedAfterAnswer(t, [{ kind: "card", id: "bear" }], "source", v)).toBeNull();
+  });
+
+  it("answering the doubled instance first keeps nothing for the other", () => {
+    const v = viewWith([steal("a1"), doubled("a2")]);
+    const t = state({
+      choiceID: "a2",
+      label: STEAL,
+      legal: permanents,
+      doubledBy: "panharmonicon",
+    });
+    expect(repeatsOf(t, v)).toBe(0);
+  });
+
+  it("a kept permanent does not answer the doubled instance", () => {
+    const kept = sharedFrom(state({ label: STEAL, legal: permanents }), {
+      kind: "card",
+      id: "bear",
+    });
+    const t = state({
+      choiceID: "a2",
+      label: STEAL,
+      legal: permanents,
+      doubledBy: "panharmonicon",
+    });
+    expect(sharedPick(t, kept)).toBeNull();
+    // Undoubled repeats still share, as #3265 chose.
+    expect(sharedPick(state({ choiceID: "a3", label: STEAL, legal: permanents }), kept)).toEqual({
+      kind: "card",
+      id: "bear",
+    });
+  });
+
+  it("a doubled player clause still shares", () => {
+    const v = viewWith([
+      prompt("t1"),
+      prompt("t2", { doubled_by: "panharmonicon", pick_target: { players: ["ann", "bob"] } }),
+    ]);
+    expect(repeatsOf(state(), v)).toBe(1);
+    const kept = sharedFrom(state(), { kind: "player", id: "bob" });
+    expect(sharedPick(state({ choiceID: "t2", doubledBy: "panharmonicon" }), kept)).toEqual({
+      kind: "player",
+      id: "bob",
+    });
   });
 });
