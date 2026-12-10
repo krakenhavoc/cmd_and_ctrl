@@ -406,8 +406,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// the card's — a back face's target clause names the card
 		// just as loudly as its mana cost does.
 		Faces: []CardFaceView{
-			{Name: "Hidden Name", TypeLine: "Sorcery", ManaCost: "{6}{U}", OracleText: "Front text", Power: 1, Toughness: 1, Image: "/cards/scryfall/image?face=0", CastSurfaceView: everyFieldCastSurface(lt)},
-			{Name: "Hidden Back", TypeLine: "Land", ManaCost: "{1}{U}", OracleText: "Back text", Power: 2, Toughness: 2, Image: "/cards/scryfall/image?face=1", CastSurfaceView: everyFieldCastSurface(lt)},
+			{Name: "Hidden Name", TypeLine: "Sorcery", ManaCost: "{6}{U}", OracleText: "Front text", Power: 1, Toughness: 1, Image: "/cards/scryfall/image?face=0", ScryfallID: "borrowed-printing", CastSurfaceView: everyFieldCastSurface(lt)},
+			{Name: "Hidden Back", TypeLine: "Land", ManaCost: "{1}{U}", OracleText: "Back text", Power: 2, Toughness: 2, Image: "/cards/scryfall/image?face=1", ScryfallID: "borrowed-printing", CastSurfaceView: everyFieldCastSurface(lt)},
 		},
 		ActiveFace: 1,
 		// ADR 0103: a Room's doors and a fuse card's fused block.
