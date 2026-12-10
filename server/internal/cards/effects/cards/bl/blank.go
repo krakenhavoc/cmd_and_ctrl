@@ -36,6 +36,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: This card's name becomes the card name of your choice. Activate anywhere, anytime.",
+			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    effects.ManaCost("{1}"),
 			Zones:   BlankEveryZone(),
 			AnyTime: true,

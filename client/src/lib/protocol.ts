@@ -3201,6 +3201,12 @@ export interface PlayerView {
   // absent for none. Public.
   affiliations?: AffiliationView[];
   library: ZoneView;
+  // S82 GAP12: this seat's library cards with an activated ability that
+  // works from the library (_____ anywhere in it, the top card's Food
+  // ability under Stroopwafel Cafe), each with its `zone_abilities`.
+  // Owner only, and in no particular order: it says nothing about where
+  // in the library a card is.
+  library_abilities?: CardView[];
   hand: ZoneView;
   graveyard: ZoneView;
   command: ZoneView;
@@ -4860,6 +4866,14 @@ export interface ActivatedAbilityView {
   // #2726: "Put this creature on the bottom of its owner's library"
   // (Timestream Navigator). Advisory like `return_self`.
   bottom_self?: boolean;
+  // S82 GAP12: "put this card into its owner's graveyard" from the top of
+  // a library (Stroopwafel Cafe's Food ability, owner answer Q34).
+  // Advisory, like bottom_self: the source is the payment.
+  graveyard_self?: boolean;
+  // S82 GAP12: "Activate anywhere, anytime" (_____) and Q34's window for
+  // Stroopwafel Cafe's Food ability: the row needs no priority, so it is
+  // offered whoever holds it. The server judges everything else.
+  any_time?: boolean;
   // #4000: "Exile <the permanent that grants this>" on a granted row
   // (The Dominion Bracelet). Advisory like `return_self`: the grantor
   // (`granted_by`) is the payment, so nothing is picked and nothing is

@@ -25,10 +25,11 @@ export function emblemAbilityCost(row: ActivatedAbilityView): string {
   return at > 0 ? label.slice(0, at).trim() : label || "Activate";
 }
 
-/** Why a row can't be activated now, or "" when it can. */
+/** Why a row can't be activated now, or "" when it can. An `any_time`
+ *  row (S82 GAP12) needs no priority. */
 export function emblemAbilityBlocked(row: ActivatedAbilityView, hasPriority: boolean): string {
   if (row.cant_activate) return row.cant_activate;
   if (row.timing_closed) return "not now";
-  if (!hasPriority) return "you don't hold priority";
+  if (!hasPriority && !row.any_time) return "you don't hold priority";
   return "";
 }
