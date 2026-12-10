@@ -715,6 +715,10 @@
   // so it shows on a face-down permanent too.
   const pairedNames = $derived(crewNames(view, card.paired_with ? [card.paired_with] : undefined));
   const isSaddled = $derived(!card.face_down && !!card.saddled);
+  // ADR 0240 (Log Flume): IN A LOG takes the slot after PAIRED. The log
+  // is public, so it shows on a face-down creature too.
+  const logMates = $derived(crewNames(view, card.in_a_log_with));
+  const inALog = $derived((card.in_a_log_with?.length ?? 0) > 0);
   // S82 seam S11-04: an artist credit or expansion symbol an effect
   // changed until end of turn. The image keeps the printed ones, so the
   // badge says what every rule now reads.
@@ -749,9 +753,11 @@
                       ? "CREWED"
                       : card.paired_with
                         ? "PAIRED"
-                        : printingOverride
-                          ? "PRINTING"
-                          : "",
+                        : inALog
+                          ? "IN A LOG"
+                          : printingOverride
+                            ? "PRINTING"
+                            : "",
   );
   const designationTitle = $derived(
     card.suspected
@@ -772,9 +778,11 @@
                     ? `${L.crewedBadge(crewers)} (CR 702.122)`
                     : card.paired_with
                       ? `${L.pairedBadge(pairedNames)} — soulbond (CR 702.95)`
-                      : (card.class_level ?? 0) > 0 || !printingOverride
-                        ? `Class level ${card.class_level ?? 1}`
-                        : printingOverride,
+                      : inALog
+                        ? `${L.inALogBadge(logMates)} — they can't be blocked unless they're all blocked, and a spell or ability their controller controls that targets one of them targets all of them`
+                        : (card.class_level ?? 0) > 0 || !printingOverride
+                          ? `Class level ${card.class_level ?? 1}`
+                          : printingOverride,
   );
 
   // Hover delay (settings.display.hoverDelayMs) defers the write to

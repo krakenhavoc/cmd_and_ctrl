@@ -580,6 +580,20 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Card.svelte`],
     doc: "a paired creature's badge (#5675, CR 702.95b): the creature a soulbond ability paired it with; the name comes from the board, and an ID with no card there is left out",
   }),
+  inALogBadge: dynamicLabel({
+    stem: "in a log",
+    match: "prefix",
+    shape: "in a log with <names> until end of turn, or in a log until end of turn",
+    make: (names: readonly string[]) =>
+      names.length > 0
+        ? `in a log with ${andList(names)} until end of turn`
+        : "in a log until end of turn",
+    example: [["Llanowar Elves", "Birds of Paradise"]],
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`],
+    doc: "a creature in a log's badge (Log Flume, ADR 0240): the other creatures in a log with it; the names come from the board, and an ID with no card there is left out",
+  }),
   printingOverrideBadge: dynamicLabel({
     stem: "until end of turn, ",
     match: "prefix",

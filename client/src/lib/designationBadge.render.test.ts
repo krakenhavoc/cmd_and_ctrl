@@ -247,6 +247,22 @@ describe("the crewed and saddled badges name who paid", () => {
     expect(title(container)).toContain("paired with Llanowar Elves");
   });
 
+  // ADR 0240 (Log Flume): a creature in a log names the others.
+  it("shows a creature in a log and names the rest of the log", () => {
+    const { container } = mountWith(
+      permanent({
+        name: "Grizzly Bears",
+        type_line: "Creature — Bear",
+        in_a_log_with: ["c1", "c2"],
+      }),
+      ["Llanowar Elves", "Birds of Paradise"],
+    );
+    expect(badgeText(container)).toBe("IN A LOG");
+    expect(title(container)).toContain(
+      "in a log with Llanowar Elves and Birds of Paradise until end of turn",
+    );
+  });
+
   it("shows no paired badge on an unpaired creature", () => {
     const { container } = mountWith(
       permanent({ name: "Doom Weaver", type_line: "Creature — Spider Horror" }),

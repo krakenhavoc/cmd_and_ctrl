@@ -3085,6 +3085,10 @@ type TargetRefView struct {
 	// CR 702.47d): the 1-based position in the item's `spliced`. Omitted
 	// for the spell's own text.
 	Splice int `json:"splice,omitempty"`
+	// Log marks a target the item has because the creature is in a log
+	// with one it targets (Log Flume, ADR 0240), listed after the picks.
+	// Omitted on every pick.
+	Log bool `json:"log,omitempty"`
 }
 
 // VoteView is the wire form of game.Vote. Ballots is keyed by voter
@@ -4586,6 +4590,11 @@ type CardView struct {
 	// permanent: the pair was made in front of the table and says
 	// nothing about the hidden card. Absent for an unpaired permanent.
 	PairedWith string `json:"paired_with,omitempty"`
+	// InALogWith is, on a creature in a log (Log Flume, ADR 0240), the
+	// card IDs of the other creatures still in a log with it, in log
+	// order. The log is public, so every viewer gets it, face down or not.
+	// Absent once the turn ends.
+	InALogWith []string `json:"in_a_log_with,omitempty"`
 	// RingBearer is a permanent's CR 701.54b Ring-bearer designation
 	// (ADR 0114 §3, §9): whose Ring-bearer it is, is its controller.
 	// Public, and set straight off the card. Unlike Monstrous it is NOT
@@ -7211,6 +7220,7 @@ func ViewOfGame(g *game.Game) GameView {
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
+		stampInALogWith(g, &view.Battlefield)
 		view.legalBySeat, view.legalActionsBySeat, view.legalTruncatedBySeat, view.controlledLegalActionsBySeat, view.legalPromptCutsBySeat = enumerateLegalMoves(g)
 		// ADR 0167 §8: public, the turn-long controls still waiting.
 		view.ScheduledPlayerControls = viewOfScheduledPlayerControls(g)
@@ -11663,6 +11673,20 @@ func stampCrewedAndSaddledBy(g *game.Game, view *ZoneView) {
 	}
 }
 
+// stampInALogWith sets CardView.InALogWith on each battlefield creature in
+// a log (ADR 0240). Most frames have no log, which is the early return.
+func stampInALogWith(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil || len(g.Logs) == 0 {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		view.Cards[i].InALogWith = crewIDStrings(g.InALogWithForEffect(g.Battlefield.Cards[i].InstanceID))
+	}
+}
+
 func crewIDStrings(ids []uuid.UUID) []string {
 	if len(ids) == 0 {
 		return nil
@@ -12905,16 +12929,26 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		view.DoubledByName = it.DoubledByName
 	}
 	// ADR 0202: the spell's whole target list, a spliced text's included.
-	if all := it.AllTargets(); len(all) > 0 {
-		view.Targets = make([]TargetRefView, len(all))
-		for i, t := range all {
-			view.Targets[i] = TargetRefView{
+	// ADR 0240: then the creatures it targets for being in a log, marked.
+	if all := it.AllTargets(); len(all)+len(it.LogTargets) > 0 {
+		view.Targets = make([]TargetRefView, 0, len(all)+len(it.LogTargets))
+		for _, t := range all {
+			view.Targets = append(view.Targets, TargetRefView{
 				Kind:   string(t.Kind),
 				ID:     uuidStringOrEmpty(t.ID),
 				Slot:   t.Slot,
 				Mode:   t.Mode,
 				Splice: t.Splice,
-			}
+			})
+		}
+		for _, t := range it.LogTargets {
+			view.Targets = append(view.Targets, TargetRefView{
+				Kind: string(t.Kind),
+				ID:   uuidStringOrEmpty(t.ID),
+				Slot: t.Slot,
+				Mode: t.Mode,
+				Log:  true,
+			})
 		}
 	}
 	if len(it.Distribution) > 0 {

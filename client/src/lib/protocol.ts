@@ -2985,6 +2985,10 @@ export interface TargetRefView {
   // ADR 0202: the spliced text this pick answered, 1-based in the
   // item's `spliced`. Omitted for the spell's own text.
   splice?: number;
+  // ADR 0240: a target the item has because the creature is in a log
+  // with one it targets (Log Flume), listed after the picks. Omitted on
+  // every pick.
+  log?: boolean;
 }
 
 // CouncilVoteView is a rules vote in progress (ADR 0146, CR 701.38), as
@@ -6368,6 +6372,10 @@ export interface CardView extends CastSurfaceView {
   // Public, and kept on a face-down permanent. Absent for an unpaired
   // permanent.
   paired_with?: string;
+  // ADR 0240 (Log Flume): the card IDs of the other creatures still in a
+  // log with this one, in log order. Public, so sent face down too.
+  // Omitted for a creature in no log, and gone once the turn ends.
+  in_a_log_with?: string[];
   // ADR 0114 §3, §9 (CR 701.54b): this permanent is its controller's
   // Ring-bearer. Public, and kept on a face-down permanent: the
   // designation was chosen in public and says nothing about the card.
