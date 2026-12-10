@@ -86,6 +86,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [Paying {D}: a land drop (S82 seam S10-15, #6479)](#paying-d-a-land-drop-s82-seam-s10-15-6479)
   - [Per-combination target clauses: multicleave (S82 seam S10-15, #6479)](#per-combination-target-clauses-multicleave-s82-seam-s10-15-6479)
+  - [A target clause that hits a whole log (ADR 0240, #6479)](#a-target-clause-that-hits-a-whole-log-adr-0240-6479)
   - [Library ninjutsu: activating while searching (S82 seam S10-17, #6479)](#library-ninjutsu-activating-while-searching-s82-seam-s10-17-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
@@ -3924,6 +3925,34 @@ card needs a card-aware cost parse at every cost reader); and Yawgmoth's
 Day Planner's "mana produced by abilities that caused you to lose life" (the
 auto-tapper's source restriction is per permanent, and a painland's {C}
 half loses no life).
+
+### A target clause that hits a whole log (ADR 0240, #6479)
+
+Log Flume puts creatures "in a log": a spell or ability their player
+controls that targets one of them targets all of them. The engine adds
+the rest of the log as `StackItem.LogTargets`, beside `Targets`, each
+answering the clause of the pick it came with, so a positional read
+(`item.Targets[0]`, `ClauseTarget`, `FirstLegalTarget`,
+`B16FirstLegalTargetCard`) still names the pick. Owner answer Q37 decides
+which read a body wants:
+
+- A clause that can affect many objects (destroy, damage, pump, tap or
+  untap, counters, bounce, exile, regenerate) applies to every ref
+  answering it. Read the pick, then loop over
+  `ctx.TargetAndLogMates(pick)`, or call
+  `effects.EachTargetAndLogMate(ctx, pick, func(id uuid.UUID) error {…})`.
+  Outside a log that is the pick alone, so the card does exactly what it
+  did before. Giant Growth is the per-card example; the shared helpers
+  listed in ADR 0240 already do it.
+- A clause that can affect only one object (an Aura spell, equip or
+  attach, gain control, fight, "deals damage equal to its power")
+  applies to the pick alone: keep the positional read.
+- "Whenever you cast a spell that targets ~" reads
+  `item.TargetsWithLog()`, not `item.Targets`.
+
+When you touch a single-target body with a many-object clause, move it
+onto `TargetAndLogMates`. Never apply a non-target clause ("draw a card")
+once per creature in the log.
 
 ### Library ninjutsu: activating while searching (S82 seam S10-17, #6479)
 

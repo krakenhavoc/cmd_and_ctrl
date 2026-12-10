@@ -243,6 +243,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0237 | [Characteristics that hold in every zone](0237-characteristics-that-hold-in-every-zone.md) | Accepted |
 | 0238 | [Spells that become other cards](0238-spells-that-become-other-cards.md) | Proposed |
 | 0239 | [Windows that pause for a choice](0239-windows-that-pause-for-a-choice.md) | Proposed |
+| 0240 | [Creatures in a log](0240-creatures-in-a-log.md) | Proposed |
 
 ## Picking a number
 

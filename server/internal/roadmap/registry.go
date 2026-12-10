@@ -4430,16 +4430,16 @@ var items = []Item{
 	},
 	{
 		// S82 GAP12 (#6479, S11-06's third card): the Unfinity "jump in a
-		// log" designation. Skipped on feat/s82-gap12-log-flume; the
-		// analysis is EngineNotes.
-		Slug: "creatures-in-a-log", Name: "Creatures in a log together", Kind: KindSeam, Status: StatusMissing,
-		Summary:     "Creatures in a log together can't be blocked unless they're all blocked, and a spell or ability you control that targets one of them targets all of them, as Log Flume's visit makes them.",
-		Missing:     "A spell or ability that targets one creature in a log can't yet target the rest of the log too, because each card's own text still affects only the creatures it was told to target. Some cards, such as Auras and Equipment, also need a ruling on what happens when they can affect only one of them.",
-		Rules:       []string{"601.2c", "608.2b", "509.1b", "702.159a"},
-		Issue:       6479,
-		Printed:     `(?i)\b(?:jump|jumps|in) a log\b`,
-		Waiting:     []string{"Log Flume"},
-		EngineNotes: "**Missing** (S82 GAP12, #6479; the S11-06 roll-up #6526 skipped it first). Two of the card's three pieces are small and data-only: the designation (a list of logs on the Game, each a set of `ObjectRef`s, the player whose visit made it, and an end-of-turn expiry; snapshot-additive) and the block restriction (a group check at block lock-in beside menace: among the log's members, either none is blocked or every member is attacking and blocked, so a member that is not attacking leaves the others unblockable). The third piece, \"if a spell or ability you control targets one of them, it targets all of them\", has no faithful smallest form. Adding the other members to `StackItem.Targets` at announcement is the easy half (every cast, activation and trigger placement passes `announceTargetsLocked`, and it would fire ward, heroic and becomes-target triggers for each), but resolution is per card: bodies read targets positionally (`item.Targets[0]` is the biter, `[1]` the victim; `FirstLegalTarget`, `B16FirstLegalTargetCard`), so an extra ref under the same `Slot` is ignored by a one-target body (weaker than printed) and shifts the next slot for a two-clause one (wrong). Running the body once per member is stronger than printed (\"target creature gets +2/+2. Draw a card.\" would draw twice). Done needs (1) a catalog-wide contract that a target clause's effect applies to every ref answering its slot, with the positional readers moved to slot-aware ones, and (2) an owner ruling on a clause that can affect only one object (an Aura spell, equip, \"gain control of\", fight) and on the CR 601.2c target count, since the client picker announces one and the engine adds the rest.",
+		// log" designation. Built on feat/s82-gap12-log-flume (ADR 0240,
+		// owner answer Q37); Log Flume ships with one caveat.
+		Slug: "creatures-in-a-log", Name: "Creatures in a log together", Kind: KindSeam, Status: StatusPartial,
+		Summary:          "Creatures in a log together can't be blocked unless they're all blocked, and a spell or ability you control that targets one of them targets all of them, as Log Flume's visit makes them.",
+		Missing:          "Every creature in the log becomes a target, but only some spells and abilities apply their effect to all of them yet; the rest still affect just the creature that was chosen.",
+		Rules:            []string{"601.2c", "608.2b", "509.1b", "802.4b", "702.159a"},
+		Issue:            6479,
+		Printed:          `(?i)\b(?:jump|jumps|in) a log\b`,
+		NoCatalogExample: "Log Flume is the only card that puts creatures in a log, and it carries a caveat until every single-target card body reads its log targets (ADR 0240).",
+		EngineNotes:      "**Partial** (S82 GAP12, #6479, ADR 0240, owner answer Q37). Built: `Game.Logs` (each log's player and its creatures as objects, ended at cleanup; snapshot-additive), the block rule (a block on part of a log is taken back as the defending player's declaration completes, `takeOutPartialLogBlocksLocked`, CR 509.1b and 802.4b), and `StackItem.LogTargets` (the rest of the log, stamped as the item goes on the stack in `emitAnnouncedTargetsLocked` and before `EventCast`, each answering the clause of the pick it came with; ward, heroic and \"becomes the target\" see each; kept beside `Targets` so positional readers are unchanged; snapshot-additive; on the wire as `targets[].log`). The contract (ADR 0240 §3): a clause that can affect many objects applies to every ref answering it through `effects.Context.TargetAndLogMates` / `EachTargetAndLogMate`; a one-object clause (Aura spell, attach, gain control, fight) keeps its positional read of the pick. Moved onto it: the shared single-target helpers listed in ADR 0240 and Giant Growth. **Missing:** about 3,100 positional reads in hand-written bodies across 10,777 cards with a battlefield target clause still affect only the pick in a log (weaker than printed, never stronger); each moves onto `TargetAndLogMates` as its card is touched. CR 608.2b counts the picks only (ADR 0240 §5).",
 	},
 }
 

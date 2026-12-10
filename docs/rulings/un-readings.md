@@ -159,3 +159,13 @@ In C2 the spell is cast from the right half, the one with the mana cost ({B} fif
 ### Goblin Blastronauts
 
 "Copy the ... Attraction visit that caused you to roll that die": rolling to visit is a turn-based action that does not use the stack (CR 505.5, 701.52a), so you copy each visit ability that triggered from that roll (CR 702.159a), prize included, and may choose new targets. For a spell or ability, it is copied from last-known information if it has already left the stack.
+
+## Q37
+
+The owner answered Q37 on 2026-12-10 for #6479 (GAP12, Log Flume). It is how
+a spell or ability treats the creatures in a log with the one it targets;
+[ADR 0240](../decisions/0240-creatures-in-a-log.md) builds it.
+
+### Log Flume
+
+"If a spell or ability you control targets one of them, it targets all of them": every creature in the log becomes a target, so ward, heroic and every other "becomes the target" trigger triggers for each of them. An effect that can apply to many objects (a pump, destroy, bounce, damage, counters and the like) hits every creature in the log. An effect that can affect only one object (an Aura spell, equip or attach, gaining control, fight) applies only to the creature the player picked.
