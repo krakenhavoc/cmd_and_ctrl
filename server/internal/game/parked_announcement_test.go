@@ -40,8 +40,9 @@ func TestParkedAnnouncementParamsAreCarriedInFull(t *testing.T) {
 		// commanderAnswers, engineDiscards (#5626), opponentMode,
 		// opponentPicks, splicedRefs: AssistAnnounce; assistPaid: never set
 		// at a park (parkedAnnouncement.snapshot leaves such a cast to the
-		// census).
-		{reflect.TypeOf(CastSpellParams{}), []string{"assistPaid", "commanderAnswers", "engineDiscards", "opponentMode", "opponentPicks", "splicedRefs"}},
+		// census); loyaltyVariant (S82 GAP12): never set at a park either,
+		// since castSpellLocked chooses it after every question it parks on.
+		{reflect.TypeOf(CastSpellParams{}), []string{"assistPaid", "commanderAnswers", "engineDiscards", "loyaltyVariant", "opponentMode", "opponentPicks", "splicedRefs"}},
 		// all four: ActivateAnnounce.
 		{reflect.TypeOf(ActivateAbilityParams{}), []string{"commanderAnswers", "opponentPicks", "randomDiscards", "randomTargets"}},
 	} {

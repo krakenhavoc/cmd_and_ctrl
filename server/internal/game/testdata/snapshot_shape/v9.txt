@@ -5679,6 +5679,7 @@ followUpParks[].then.permission.label	string
 followUpParks[].then.permission.lapseOnPass	string
 followUpParks[].then.permission.lifeEqualToManaValue	bool
 followUpParks[].then.permission.lifeInAddition	number:int
+followUpParks[].then.permission.loyaltyAsAnyColor	bool
 followUpParks[].then.permission.manaValueBudget	number:int
 followUpParks[].then.permission.maxSpellManaValue	number:int
 followUpParks[].then.permission.maxSpellManaValueCountOf	array
@@ -6541,6 +6542,7 @@ frozenEntries[].event.counterTail.then.permission.label	string
 frozenEntries[].event.counterTail.then.permission.lapseOnPass	string
 frozenEntries[].event.counterTail.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.counterTail.then.permission.lifeInAddition	number:int
+frozenEntries[].event.counterTail.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.counterTail.then.permission.manaValueBudget	number:int
 frozenEntries[].event.counterTail.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.counterTail.then.permission.maxSpellManaValueCountOf	array
@@ -7376,6 +7378,7 @@ frozenEntries[].event.damageTail.each.each.permission.label	string
 frozenEntries[].event.damageTail.each.each.permission.lapseOnPass	string
 frozenEntries[].event.damageTail.each.each.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.damageTail.each.each.permission.lifeInAddition	number:int
+frozenEntries[].event.damageTail.each.each.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.damageTail.each.each.permission.manaValueBudget	number:int
 frozenEntries[].event.damageTail.each.each.permission.maxSpellManaValue	number:int
 frozenEntries[].event.damageTail.each.each.permission.maxSpellManaValueCountOf	array
@@ -8202,6 +8205,7 @@ frozenEntries[].event.damageTail.each.then.permission.label	string
 frozenEntries[].event.damageTail.each.then.permission.lapseOnPass	string
 frozenEntries[].event.damageTail.each.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.damageTail.each.then.permission.lifeInAddition	number:int
+frozenEntries[].event.damageTail.each.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.damageTail.each.then.permission.manaValueBudget	number:int
 frozenEntries[].event.damageTail.each.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.damageTail.each.then.permission.maxSpellManaValueCountOf	array
@@ -9441,6 +9445,7 @@ frozenEntries[].event.damageTail.then.permission.label	string
 frozenEntries[].event.damageTail.then.permission.lapseOnPass	string
 frozenEntries[].event.damageTail.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.damageTail.then.permission.lifeInAddition	number:int
+frozenEntries[].event.damageTail.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.damageTail.then.permission.manaValueBudget	number:int
 frozenEntries[].event.damageTail.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.damageTail.then.permission.maxSpellManaValueCountOf	array
@@ -10431,6 +10436,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.label	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.lapseOnPass	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.lifeInAddition	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.manaValueBudget	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.maxSpellManaValueCountOf	array
@@ -11352,6 +11358,7 @@ frozenEntries[].event.entryTail.batch.then.permission.label	string
 frozenEntries[].event.entryTail.batch.then.permission.lapseOnPass	string
 frozenEntries[].event.entryTail.batch.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.entryTail.batch.then.permission.lifeInAddition	number:int
+frozenEntries[].event.entryTail.batch.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.entryTail.batch.then.permission.manaValueBudget	number:int
 frozenEntries[].event.entryTail.batch.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.entryTail.batch.then.permission.maxSpellManaValueCountOf	array
@@ -12178,6 +12185,7 @@ frozenEntries[].event.entryTail.keyed.permission.label	string
 frozenEntries[].event.entryTail.keyed.permission.lapseOnPass	string
 frozenEntries[].event.entryTail.keyed.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.entryTail.keyed.permission.lifeInAddition	number:int
+frozenEntries[].event.entryTail.keyed.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.entryTail.keyed.permission.manaValueBudget	number:int
 frozenEntries[].event.entryTail.keyed.permission.maxSpellManaValue	number:int
 frozenEntries[].event.entryTail.keyed.permission.maxSpellManaValueCountOf	array
@@ -13040,6 +13048,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.label	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.lapseOnPass	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.lifeInAddition	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.manaValueBudget	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.maxSpellManaValue	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.maxSpellManaValueCountOf	array
@@ -13888,6 +13897,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.label	string
 frozenEntries[].event.entryTail.tokens.then.permission.lapseOnPass	string
 frozenEntries[].event.entryTail.tokens.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.entryTail.tokens.then.permission.lifeInAddition	number:int
+frozenEntries[].event.entryTail.tokens.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.entryTail.tokens.then.permission.manaValueBudget	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.maxSpellManaValueCountOf	array
@@ -15786,6 +15796,7 @@ frozenEntries[].event.keywordActionTail.then.permission.label	string
 frozenEntries[].event.keywordActionTail.then.permission.lapseOnPass	string
 frozenEntries[].event.keywordActionTail.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.keywordActionTail.then.permission.lifeInAddition	number:int
+frozenEntries[].event.keywordActionTail.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.keywordActionTail.then.permission.manaValueBudget	number:int
 frozenEntries[].event.keywordActionTail.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.keywordActionTail.then.permission.maxSpellManaValueCountOf	array
@@ -16641,6 +16652,7 @@ frozenEntries[].event.lifeTail.each.then.permission.label	string
 frozenEntries[].event.lifeTail.each.then.permission.lapseOnPass	string
 frozenEntries[].event.lifeTail.each.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.lifeTail.each.then.permission.lifeInAddition	number:int
+frozenEntries[].event.lifeTail.each.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.lifeTail.each.then.permission.manaValueBudget	number:int
 frozenEntries[].event.lifeTail.each.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.lifeTail.each.then.permission.maxSpellManaValueCountOf	array
@@ -17470,6 +17482,7 @@ frozenEntries[].event.lifeTail.then.permission.label	string
 frozenEntries[].event.lifeTail.then.permission.lapseOnPass	string
 frozenEntries[].event.lifeTail.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.lifeTail.then.permission.lifeInAddition	number:int
+frozenEntries[].event.lifeTail.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.lifeTail.then.permission.manaValueBudget	number:int
 frozenEntries[].event.lifeTail.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.lifeTail.then.permission.maxSpellManaValueCountOf	array
@@ -20363,6 +20376,7 @@ frozenEntries[].event.millTail.run.then.permission.label	string
 frozenEntries[].event.millTail.run.then.permission.lapseOnPass	string
 frozenEntries[].event.millTail.run.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.millTail.run.then.permission.lifeInAddition	number:int
+frozenEntries[].event.millTail.run.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.millTail.run.then.permission.manaValueBudget	number:int
 frozenEntries[].event.millTail.run.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.millTail.run.then.permission.maxSpellManaValueCountOf	array
@@ -21187,6 +21201,7 @@ frozenEntries[].event.millTail.then.permission.label	string
 frozenEntries[].event.millTail.then.permission.lapseOnPass	string
 frozenEntries[].event.millTail.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.millTail.then.permission.lifeInAddition	number:int
+frozenEntries[].event.millTail.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.millTail.then.permission.manaValueBudget	number:int
 frozenEntries[].event.millTail.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.millTail.then.permission.maxSpellManaValueCountOf	array
@@ -23925,6 +23940,7 @@ frozenEntries[].event.tokenTail.then.permission.label	string
 frozenEntries[].event.tokenTail.then.permission.lapseOnPass	string
 frozenEntries[].event.tokenTail.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.tokenTail.then.permission.lifeInAddition	number:int
+frozenEntries[].event.tokenTail.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.tokenTail.then.permission.manaValueBudget	number:int
 frozenEntries[].event.tokenTail.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.tokenTail.then.permission.maxSpellManaValueCountOf	array
@@ -27877,6 +27893,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.label	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.lapseOnPass	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.lifeInAddition	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.manaValueBudget	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.maxSpellManaValueCountOf	array
@@ -28739,6 +28756,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.label	strin
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.lapseOnPass	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.lifeInAddition	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.manaValueBudget	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.maxSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.maxSpellManaValueCountOf	array
@@ -29563,6 +29581,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.label	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.lapseOnPass	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.lifeInAddition	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.manaValueBudget	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.maxSpellManaValueCountOf	array
@@ -30407,6 +30426,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.label	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.lapseOnPass	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.lifeInAddition	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.manaValueBudget	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.maxSpellManaValueCountOf	array
@@ -31341,6 +31361,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.label	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.lapseOnPass	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.lifeEqualToManaValue	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.lifeInAddition	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.loyaltyAsAnyColor	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.manaValueBudget	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.maxSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCountOf	array
@@ -39747,6 +39768,7 @@ movesAwaitingTokens[].counterTail.then.permission.label	string
 movesAwaitingTokens[].counterTail.then.permission.lapseOnPass	string
 movesAwaitingTokens[].counterTail.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].counterTail.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].counterTail.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].counterTail.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].counterTail.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].counterTail.then.permission.maxSpellManaValueCountOf	array
@@ -40582,6 +40604,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.label	string
 movesAwaitingTokens[].damageTail.each.each.permission.lapseOnPass	string
 movesAwaitingTokens[].damageTail.each.each.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].damageTail.each.each.permission.lifeInAddition	number:int
+movesAwaitingTokens[].damageTail.each.each.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].damageTail.each.each.permission.manaValueBudget	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.maxSpellManaValueCountOf	array
@@ -41408,6 +41431,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.label	string
 movesAwaitingTokens[].damageTail.each.then.permission.lapseOnPass	string
 movesAwaitingTokens[].damageTail.each.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].damageTail.each.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].damageTail.each.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].damageTail.each.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.maxSpellManaValueCountOf	array
@@ -42647,6 +42671,7 @@ movesAwaitingTokens[].damageTail.then.permission.label	string
 movesAwaitingTokens[].damageTail.then.permission.lapseOnPass	string
 movesAwaitingTokens[].damageTail.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].damageTail.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].damageTail.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].damageTail.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].damageTail.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.then.permission.maxSpellManaValueCountOf	array
@@ -43637,6 +43662,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.label	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.lapseOnPass	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.maxSpellManaValueCountOf	array
@@ -44558,6 +44584,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.label	string
 movesAwaitingTokens[].entryTail.batch.then.permission.lapseOnPass	string
 movesAwaitingTokens[].entryTail.batch.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].entryTail.batch.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.maxSpellManaValueCountOf	array
@@ -45384,6 +45411,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.label	string
 movesAwaitingTokens[].entryTail.keyed.permission.lapseOnPass	string
 movesAwaitingTokens[].entryTail.keyed.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].entryTail.keyed.permission.lifeInAddition	number:int
+movesAwaitingTokens[].entryTail.keyed.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].entryTail.keyed.permission.manaValueBudget	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.maxSpellManaValueCountOf	array
@@ -46246,6 +46274,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.label	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.lapseOnPass	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.lifeInAddition	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.manaValueBudget	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.maxSpellManaValueCountOf	array
@@ -47094,6 +47123,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.label	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.lapseOnPass	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].entryTail.tokens.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.maxSpellManaValueCountOf	array
@@ -48992,6 +49022,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.label	string
 movesAwaitingTokens[].keywordActionTail.then.permission.lapseOnPass	string
 movesAwaitingTokens[].keywordActionTail.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].keywordActionTail.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.maxSpellManaValueCountOf	array
@@ -49847,6 +49878,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.label	string
 movesAwaitingTokens[].lifeTail.each.then.permission.lapseOnPass	string
 movesAwaitingTokens[].lifeTail.each.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].lifeTail.each.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.maxSpellManaValueCountOf	array
@@ -50676,6 +50708,7 @@ movesAwaitingTokens[].lifeTail.then.permission.label	string
 movesAwaitingTokens[].lifeTail.then.permission.lapseOnPass	string
 movesAwaitingTokens[].lifeTail.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].lifeTail.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].lifeTail.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].lifeTail.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].lifeTail.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].lifeTail.then.permission.maxSpellManaValueCountOf	array
@@ -53569,6 +53602,7 @@ movesAwaitingTokens[].millTail.run.then.permission.label	string
 movesAwaitingTokens[].millTail.run.then.permission.lapseOnPass	string
 movesAwaitingTokens[].millTail.run.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].millTail.run.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].millTail.run.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].millTail.run.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].millTail.run.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].millTail.run.then.permission.maxSpellManaValueCountOf	array
@@ -54393,6 +54427,7 @@ movesAwaitingTokens[].millTail.then.permission.label	string
 movesAwaitingTokens[].millTail.then.permission.lapseOnPass	string
 movesAwaitingTokens[].millTail.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].millTail.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].millTail.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].millTail.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].millTail.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].millTail.then.permission.maxSpellManaValueCountOf	array
@@ -57131,6 +57166,7 @@ movesAwaitingTokens[].tokenTail.then.permission.label	string
 movesAwaitingTokens[].tokenTail.then.permission.lapseOnPass	string
 movesAwaitingTokens[].tokenTail.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].tokenTail.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].tokenTail.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].tokenTail.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].tokenTail.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].tokenTail.then.permission.maxSpellManaValueCountOf	array
@@ -61083,6 +61119,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.label	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.lapseOnPass	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.maxSpellManaValueCountOf	array
@@ -61945,6 +61982,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.label	strin
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.lapseOnPass	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.lifeInAddition	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.manaValueBudget	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.maxSpellManaValueCountOf	array
@@ -62769,6 +62807,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.label	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.lapseOnPass	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.maxSpellManaValueCountOf	array
@@ -63613,6 +63652,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.label	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.lapseOnPass	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.maxSpellManaValueCountOf	array
@@ -64547,6 +64587,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.label	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.lapseOnPass	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.lifeEqualToManaValue	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.lifeInAddition	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.loyaltyAsAnyColor	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.manaValueBudget	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.maxSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCountOf	array
@@ -67643,6 +67684,10 @@ pendingChoices[].assist.announce.params.Targets[].splice	number:int
 pendingChoices[].assist.announce.params.TeamworkIDs	array
 pendingChoices[].assist.announce.params.TeamworkIDs[]	custom(uuid.UUID)
 pendingChoices[].assist.announce.params.XValue	number:int
+pendingChoices[].assist.announce.params.loyaltyPayments	array
+pendingChoices[].assist.announce.params.loyaltyPayments[]	object
+pendingChoices[].assist.announce.params.loyaltyPayments[].amount	number:int
+pendingChoices[].assist.announce.params.loyaltyPayments[].permanentId	custom(uuid.UUID)
 pendingChoices[].assist.announce.params.reductionColor	string
 pendingChoices[].assist.announce.params.targetsStamped	bool
 pendingChoices[].assist.announce.spliced	array
@@ -70291,6 +70336,7 @@ pendingChoices[].attackSplit.tail.permission.label	string
 pendingChoices[].attackSplit.tail.permission.lapseOnPass	string
 pendingChoices[].attackSplit.tail.permission.lifeEqualToManaValue	bool
 pendingChoices[].attackSplit.tail.permission.lifeInAddition	number:int
+pendingChoices[].attackSplit.tail.permission.loyaltyAsAnyColor	bool
 pendingChoices[].attackSplit.tail.permission.manaValueBudget	number:int
 pendingChoices[].attackSplit.tail.permission.maxSpellManaValue	number:int
 pendingChoices[].attackSplit.tail.permission.maxSpellManaValueCountOf	array
@@ -74386,6 +74432,7 @@ pendingChoices[].diceRoll.coin.then.permission.label	string
 pendingChoices[].diceRoll.coin.then.permission.lapseOnPass	string
 pendingChoices[].diceRoll.coin.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].diceRoll.coin.then.permission.lifeInAddition	number:int
+pendingChoices[].diceRoll.coin.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].diceRoll.coin.then.permission.manaValueBudget	number:int
 pendingChoices[].diceRoll.coin.then.permission.maxSpellManaValue	number:int
 pendingChoices[].diceRoll.coin.then.permission.maxSpellManaValueCountOf	array
@@ -75464,6 +75511,7 @@ pendingChoices[].diceRoll.resumeCoin.then.permission.label	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.lapseOnPass	string
 pendingChoices[].diceRoll.resumeCoin.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.lifeInAddition	number:int
+pendingChoices[].diceRoll.resumeCoin.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].diceRoll.resumeCoin.then.permission.manaValueBudget	number:int
 pendingChoices[].diceRoll.resumeCoin.then.permission.maxSpellManaValue	number:int
 pendingChoices[].diceRoll.resumeCoin.then.permission.maxSpellManaValueCountOf	array
@@ -76302,6 +76350,7 @@ pendingChoices[].diceRoll.then.permission.label	string
 pendingChoices[].diceRoll.then.permission.lapseOnPass	string
 pendingChoices[].diceRoll.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].diceRoll.then.permission.lifeInAddition	number:int
+pendingChoices[].diceRoll.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].diceRoll.then.permission.manaValueBudget	number:int
 pendingChoices[].diceRoll.then.permission.maxSpellManaValue	number:int
 pendingChoices[].diceRoll.then.permission.maxSpellManaValueCountOf	array
@@ -77991,6 +78040,7 @@ pendingChoices[].divideShield.walk.each.permission.label	string
 pendingChoices[].divideShield.walk.each.permission.lapseOnPass	string
 pendingChoices[].divideShield.walk.each.permission.lifeEqualToManaValue	bool
 pendingChoices[].divideShield.walk.each.permission.lifeInAddition	number:int
+pendingChoices[].divideShield.walk.each.permission.loyaltyAsAnyColor	bool
 pendingChoices[].divideShield.walk.each.permission.manaValueBudget	number:int
 pendingChoices[].divideShield.walk.each.permission.maxSpellManaValue	number:int
 pendingChoices[].divideShield.walk.each.permission.maxSpellManaValueCountOf	array
@@ -78817,6 +78867,7 @@ pendingChoices[].divideShield.walk.then.permission.label	string
 pendingChoices[].divideShield.walk.then.permission.lapseOnPass	string
 pendingChoices[].divideShield.walk.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].divideShield.walk.then.permission.lifeInAddition	number:int
+pendingChoices[].divideShield.walk.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].divideShield.walk.then.permission.manaValueBudget	number:int
 pendingChoices[].divideShield.walk.then.permission.maxSpellManaValue	number:int
 pendingChoices[].divideShield.walk.then.permission.maxSpellManaValueCountOf	array
@@ -79650,6 +79701,7 @@ pendingChoices[].libraryOrder.then.permission.label	string
 pendingChoices[].libraryOrder.then.permission.lapseOnPass	string
 pendingChoices[].libraryOrder.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].libraryOrder.then.permission.lifeInAddition	number:int
+pendingChoices[].libraryOrder.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].libraryOrder.then.permission.manaValueBudget	number:int
 pendingChoices[].libraryOrder.then.permission.maxSpellManaValue	number:int
 pendingChoices[].libraryOrder.then.permission.maxSpellManaValueCountOf	array
@@ -80546,6 +80598,7 @@ pendingChoices[].nameThen.permission.label	string
 pendingChoices[].nameThen.permission.lapseOnPass	string
 pendingChoices[].nameThen.permission.lifeEqualToManaValue	bool
 pendingChoices[].nameThen.permission.lifeInAddition	number:int
+pendingChoices[].nameThen.permission.loyaltyAsAnyColor	bool
 pendingChoices[].nameThen.permission.manaValueBudget	number:int
 pendingChoices[].nameThen.permission.maxSpellManaValue	number:int
 pendingChoices[].nameThen.permission.maxSpellManaValueCountOf	array
@@ -81368,6 +81421,10 @@ pendingChoices[].parked.cast.params.Targets[].splice	number:int
 pendingChoices[].parked.cast.params.TeamworkIDs	array
 pendingChoices[].parked.cast.params.TeamworkIDs[]	custom(uuid.UUID)
 pendingChoices[].parked.cast.params.XValue	number:int
+pendingChoices[].parked.cast.params.loyaltyPayments	array
+pendingChoices[].parked.cast.params.loyaltyPayments[]	object
+pendingChoices[].parked.cast.params.loyaltyPayments[].amount	number:int
+pendingChoices[].parked.cast.params.loyaltyPayments[].permanentId	custom(uuid.UUID)
 pendingChoices[].parked.cast.params.reductionColor	string
 pendingChoices[].parked.cast.params.targetsStamped	bool
 pendingChoices[].parked.cast.spliced	array
@@ -81936,6 +81993,7 @@ pendingChoices[].pickTail.permission.label	string
 pendingChoices[].pickTail.permission.lapseOnPass	string
 pendingChoices[].pickTail.permission.lifeEqualToManaValue	bool
 pendingChoices[].pickTail.permission.lifeInAddition	number:int
+pendingChoices[].pickTail.permission.loyaltyAsAnyColor	bool
 pendingChoices[].pickTail.permission.manaValueBudget	number:int
 pendingChoices[].pickTail.permission.maxSpellManaValue	number:int
 pendingChoices[].pickTail.permission.maxSpellManaValueCountOf	array
@@ -82813,6 +82871,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.label	strin
 pendingChoices[].replacementResume.event.counterTail.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.counterTail.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.maxSpellManaValueCountOf	array
@@ -83648,6 +83707,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.label	s
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.maxSpellManaValueCountOf	array
@@ -84474,6 +84534,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.label	s
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.maxSpellManaValueCountOf	array
@@ -85713,6 +85774,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.label	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.damageTail.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.maxSpellManaValueCountOf	array
@@ -86703,6 +86765,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.maxSpellManaValueCountOf	array
@@ -87624,6 +87687,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.label	s
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.maxSpellManaValueCountOf	array
@@ -88450,6 +88514,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.label	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.maxSpellManaValueCountOf	array
@@ -89312,6 +89377,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.maxSpellManaValueCountOf	array
@@ -90160,6 +90226,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.label	
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.maxSpellManaValueCountOf	array
@@ -92058,6 +92125,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.label
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.maxSpellManaValueCountOf	array
@@ -92913,6 +92981,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.label	str
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.maxSpellManaValueCountOf	array
@@ -93742,6 +93811,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.label	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.maxSpellManaValueCountOf	array
@@ -96635,6 +96705,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.label	stri
 pendingChoices[].replacementResume.event.millTail.run.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.maxSpellManaValueCountOf	array
@@ -97459,6 +97530,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.label	string
 pendingChoices[].replacementResume.event.millTail.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.millTail.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.millTail.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.maxSpellManaValueCountOf	array
@@ -100197,6 +100269,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.label	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.maxSpellManaValueCountOf	array
@@ -104149,6 +104222,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.maxSpellManaValueCountOf	array
@@ -105011,6 +105085,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.maxSpellManaValueCountOf	array
@@ -105835,6 +105910,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.lab
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.maxSpellManaValueCountOf	array
@@ -106679,6 +106755,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.l
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.maxSpellManaValueCountOf	array
@@ -107613,6 +107690,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.lapseOnPass	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.lifeEqualToManaValue	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.lifeInAddition	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.loyaltyAsAnyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.manaValueBudget	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.maxSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCountOf	array
@@ -109502,6 +109580,7 @@ pendingChoices[].scryThen.permission.label	string
 pendingChoices[].scryThen.permission.lapseOnPass	string
 pendingChoices[].scryThen.permission.lifeEqualToManaValue	bool
 pendingChoices[].scryThen.permission.lifeInAddition	number:int
+pendingChoices[].scryThen.permission.loyaltyAsAnyColor	bool
 pendingChoices[].scryThen.permission.manaValueBudget	number:int
 pendingChoices[].scryThen.permission.maxSpellManaValue	number:int
 pendingChoices[].scryThen.permission.maxSpellManaValueCountOf	array
@@ -110383,6 +110462,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.label	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.lapseOnPass	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.lifeEqualToManaValue	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.lifeInAddition	number:int
+pendingChoices[].searchPrompt.spec.thenTail.permission.loyaltyAsAnyColor	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.manaValueBudget	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.maxSpellManaValue	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.maxSpellManaValueCountOf	array
@@ -123258,6 +123338,7 @@ seats[].castPermissions[].label	string
 seats[].castPermissions[].lapseOnPass	string
 seats[].castPermissions[].lifeEqualToManaValue	bool
 seats[].castPermissions[].lifeInAddition	number:int
+seats[].castPermissions[].loyaltyAsAnyColor	bool
 seats[].castPermissions[].manaValueBudget	number:int
 seats[].castPermissions[].maxSpellManaValue	number:int
 seats[].castPermissions[].maxSpellManaValueCountOf	array
