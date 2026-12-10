@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -44,12 +46,16 @@ func init() {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil
 			}
-			return effects.BoostUntilEOT{
-				Target:    item.Targets[0].ID,
-				Power:     3,
-				Toughness: 3,
-				Label:     "Giant Growth — +3/+3",
-			}.Apply(ctx)
+			// ADR 0240: and every creature in a log with it, which the
+			// spell targets too.
+			return effects.EachTargetAndLogMate(ctx, item.Targets[0], func(id uuid.UUID) error {
+				return effects.BoostUntilEOT{
+					Target:    id,
+					Power:     3,
+					Toughness: 3,
+					Label:     "Giant Growth — +3/+3",
+				}.Apply(ctx)
+			})
 		},
 	})
 }
