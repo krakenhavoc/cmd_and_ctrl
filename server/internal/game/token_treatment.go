@@ -1,6 +1,7 @@
 package game
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 
@@ -360,4 +361,15 @@ func (g *Game) TokenTreatmentSourceForEffect(player uuid.UUID, a, b string) uuid
 		}
 	}
 	return uuid.Nil
+}
+
+// tokenTreatmentRows is CardDef.TokenTreatments' ability-row text: the
+// printed sentence, one per pair.
+func tokenTreatmentRows(v reflect.Value) []string {
+	ts, _ := v.Interface().([]TokenTreatment)
+	out := make([]string, 0, len(ts))
+	for _, t := range ts {
+		out = append(out, "You may treat "+t.A+" tokens as though they were "+t.B+" tokens and vice versa.")
+	}
+	return out
 }
