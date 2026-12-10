@@ -161,8 +161,8 @@ func TestAshiokGenderfearSpendsAnyWalkersLoyaltyWithMana(t *testing.T) {
 			pay = c.LoyaltyPay
 		}
 	}
-	if pay == nil || len(pay.Walkers) != 2 {
-		t.Fatalf("loyalty_pay = %+v, want both walkers", pay)
+	if pay == nil || len(pay.Walkers) != 2 || pay.Max != 4 {
+		t.Fatalf("loyalty_pay = %+v, want both walkers and a budget of 4", pay)
 	}
 
 	effectstest.FloatForTest(g, me, "W")

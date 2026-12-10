@@ -2799,6 +2799,11 @@ type LoyaltyPayView struct {
 	// Walkers are the planeswalkers the caster controls with any loyalty,
 	// in battlefield order. Their names and art are on the battlefield.
 	Walkers []LoyaltyWalkerView `json:"walkers"`
+	// Max is the loyalty budget for the DEFAULT announcement (this zone,
+	// X = 0, nothing tapped), a hint only; the picker's real cap is the
+	// auto-tap preview's `loyalty_budget`, priced for the announcement as
+	// it stands.
+	Max int `json:"max,omitempty"`
 }
 
 // LoyaltyWalkerView is one planeswalker a loyalty payment may name.
@@ -8756,7 +8761,7 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// S82 GAP12: loyalty spent as mana of any colour, read off the
 	// permission this cast claims, as the engine's validator reads it.
 	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
-		out.LoyaltyPay = viewOfLoyaltyPay(g, caster)
+		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
 	}
 	// #746: the printed clauses of a per-target price, for the X
 	// picker's note.
@@ -9637,10 +9642,16 @@ func viewOfDelve(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneK
 
 // viewOfLoyaltyPay lists the planeswalkers a loyalty payment may name.
 // Caller must hold g.mu.
-func viewOfLoyaltyPay(g *game.Game, caster uuid.UUID) *LoyaltyPayView {
+func viewOfLoyaltyPay(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneKind, face int) *LoyaltyPayView {
 	v := &LoyaltyPayView{Walkers: []LoyaltyWalkerView{}}
 	for _, w := range g.LoyaltyPayersForEffect(caster) {
 		v.Walkers = append(v.Walkers, LoyaltyWalkerView{ID: w.PermanentID.String(), Loyalty: w.Amount})
+	}
+	if price, err := g.PriceCastForEffect(caster, live, game.CastSpellParams{
+		FromZone: delveZoneWire(kind),
+		Face:     face,
+	}); err == nil {
+		v.Max = price.LoyaltyBudget
 	}
 	return v
 }
