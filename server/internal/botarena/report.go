@@ -348,6 +348,9 @@ type Summary struct {
 	Canaries []CanaryResult    `json:"canaries"`
 	// DecisionLog is the writer's tally, zero when no log was on.
 	DecisionLog DecisionLogTotals `json:"decision_log"`
+	// Autopass is #4734 slice 8's smart auto-pass measurement, nil
+	// unless Config.Autopass was on.
+	Autopass *AutopassReport `json:"autopass,omitempty"`
 }
 
 // Policies returns the tally keys in a stable order: most games
@@ -718,6 +721,11 @@ func (s Summary) Markdown() string {
 			b.WriteString("\n")
 		}
 		b.WriteString("\nChair 1 is the first turn. Rotation balances these columns only over a whole number of rotations; anything else leaves a turn-order bias in the Play table above.\n")
+	}
+
+	if md := s.Autopass.Markdown(); md != "" {
+		b.WriteString("\n")
+		b.WriteString(md)
 	}
 
 	b.WriteString("\n### Games\n\n")
