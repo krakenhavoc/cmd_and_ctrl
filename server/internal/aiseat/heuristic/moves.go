@@ -452,6 +452,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if answerOnly && len(st.view.StackItems) == 0 {
 				return valueInResponse, "defensive answer: nothing on the stack to answer"
 			}
+			// #3615: a toughness-only self pump outside combat with
+			// nothing on the stack at its source (idle_pump.go).
+			if p.cfg.PriceAnswers && p.cfg.PriceIdlePumps && len(cp.Targets) == 0 && st.idleToughnessPump(src, row, p.cfg.RemovalConfidence) {
+				return valueInResponse, "toughness pump: nothing to stop"
+			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
 			// (landfall.go). Its declared lands are read nowhere else.
@@ -1344,6 +1349,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	if c := st.bf[id]; c != nil {
 		if c.Controller == st.me {
 			return cfg.OwnPermanentTarget
+		}
+		if cfg.PriceStackDoom && st.doomedOnStack(c) {
+			// stack_doom.go: the stack already removes it.
+			return 0
 		}
 		base := st.permanentValue(c)
 		if isCreature(c) {

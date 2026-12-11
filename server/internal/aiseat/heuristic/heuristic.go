@@ -596,6 +596,19 @@ type Config struct {
 	// (BaselineConfig and the arena's `heuristic-noteampumps`) keeps
 	// ActivateBase in every window.
 	PriceTeamPumps bool
+	// PriceStackDoom prices removal at a permanent the stack already
+	// removes at nothing, and counts damage already on its way toward a
+	// damage pick's kill (stack_doom.go, #3615): the second Lightning
+	// Bolt at a Bear another seat has just Bolted. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nostackdoom`.
+	PriceStackDoom bool
+	// PriceIdlePumps prices a self pump that only adds toughness (Basalt
+	// Gargoyle's "{R}: +0/+1 until end of turn") at valueInResponse
+	// outside combat when nothing on the stack threatens its source
+	// (idle_pump.go, #3615), where it was the flat ActivateBase and the
+	// bot spent its spare mana on it every turn. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noidlepumps`.
+	PriceIdlePumps bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1107,6 +1120,9 @@ func DefaultConfig() Config {
 		// arena); `heuristic-sourcecounters` turns it on.
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
+		PriceStackDoom: true,
+		// #3615: a toughness pump with nothing to stop waits.
+		PriceIdlePumps: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1366,6 +1382,8 @@ func BaselineConfig() Config {
 	c.PriceSourceCounters = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
+	c.PriceStackDoom = false
+	c.PriceIdlePumps = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.
