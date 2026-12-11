@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "d2653823-04f4-4a6e-86f9-e2cb16ebe587",
 		Name:         "Force of Rowan",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch(

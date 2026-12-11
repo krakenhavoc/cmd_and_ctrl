@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "dcddd143-a7d9-4a38-a2da-dd6bd2e48205",
 		Name:            "Zephyr Sentinel",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

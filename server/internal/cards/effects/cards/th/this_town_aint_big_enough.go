@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "2550c2ae-834d-46e7-9ab4-d7bf7bfa6a78",
 		Name:         "This Town Ain't Big Enough",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Targets:      effects.TargetPermanent("up to two target nonland permanents", effects.Nonland()).WithCount(0, 2),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(3, "This spell costs {3} less to cast if it targets a permanent you control.", effects.YouControl()),

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "03dc8820-ec10-42c1-8200-d323cfcbf2b0",
 		Name:         "Misinformation",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.UpToCardsFromASingleGraveyard("up to three target cards from an opponent's graveyard", 3, effects.OldB621OpponentOwns()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

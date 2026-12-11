@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:            "d9517c5d-66d0-4178-96fb-a8c04f311ad8",
 		Name:                "Aven Mindcensor",
+		Purpose:             game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:        effects.CompletenessFull,
 		PrintedKeywords:     []string{"flash", "flying"},
 		OpponentsSearchTopN: 4,

@@ -51,7 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "40601061-1b25-4db8-8b99-33324ce945cf",
 		Name:           "Hatred",
-		Purpose:        effects.ForTargets(effects.PowerXUntilEOT(0)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.PowerXUntilEOT(0)), game.AnswerPump),
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.PayXLifeCost(),

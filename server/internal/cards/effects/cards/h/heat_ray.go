@@ -19,7 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				return effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: ctx.X()}.Apply(ctx)

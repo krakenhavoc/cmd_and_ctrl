@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e3559565-0512-4525-addb-bf27903bcd13",
 		Name:            "Night Nurse, Healer of Heroes",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "lifelink"},
 		Triggered: []game.TriggeredAbility{

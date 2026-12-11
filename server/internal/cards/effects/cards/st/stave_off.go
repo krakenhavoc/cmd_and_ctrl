@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,7 +20,7 @@ func init() {
 		OracleID:     "c77c23bc-efde-43ce-bf6f-7a8531d81d89",
 		Name:         "Stave Off",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")), game.AnswerProtect),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ProtectionFromAChosenColorForTheTarget("Stave Off"),
 	})

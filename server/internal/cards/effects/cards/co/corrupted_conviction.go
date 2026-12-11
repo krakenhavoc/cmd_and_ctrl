@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "b45e35df-9032-4482-89a6-c7c50c6d0a79",
 		Name:           "Corrupted Conviction",
+		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

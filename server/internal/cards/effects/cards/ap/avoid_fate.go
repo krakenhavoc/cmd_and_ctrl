@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c04dd88f-fb7f-43be-b586-7fc5642073dc",
 		Name:         "Avoid Fate",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target instant or Aura spell that targets a permanent you control", effects.OldB883InstantOrAuraSpellTargetingYourPermanent()),
 		OnResolve:    effects.OldB883CounterTheTargetSpell,

@@ -27,7 +27,7 @@ func init() {
 		Name:            "Dress Down",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Draws: 1},
+		Purpose:         game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Static: []game.StaticAbility{{
 			Label:            "Creatures lose all abilities.",
 			Layer:            game.Layer6Ability,

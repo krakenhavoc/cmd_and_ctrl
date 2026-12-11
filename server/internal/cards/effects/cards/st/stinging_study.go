@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "115bc79e-a109-42d7-ac58-2ee8dc0a959f",
 		Name:         "Stinging Study",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := effects.GreatestOwnedCommanderManaValue(ctx.Game, item.Controller)
 			if x <= 0 {

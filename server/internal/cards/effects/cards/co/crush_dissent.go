@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "3ece897d-5b52-4fca-9f97-d7e864134c0b",
 		Name:         "Crush Dissent",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Amass: 2},
+		Purpose:      game.Purpose{Amass: 2, Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

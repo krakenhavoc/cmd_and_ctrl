@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "51023277-5434-4913-b9dc-df2a3fde1652",
 		Name:            "Stolen Stark Tech",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 0)},

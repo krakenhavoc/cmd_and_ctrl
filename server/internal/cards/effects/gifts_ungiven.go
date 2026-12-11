@@ -43,6 +43,7 @@ func init() {
 		OracleID:     "58aec411-167d-4709-8560-793eaaed62c5",
 		Name:         "Gifts Ungiven",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      TargetPlayer("target opponent", Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return giftsUngivenResolve(item, ctx)

@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ad3add32-cb87-4cd4-8c36-a737a897a8c8",
 		Name:            "Illusory Ambusher",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

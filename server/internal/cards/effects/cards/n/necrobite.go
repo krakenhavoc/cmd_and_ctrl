@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "d2a3e219-08f3-4c05-b239-abf80a1c1c6b",
 		Name:         "Necrobite",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")), game.AnswerSurvive|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, id := range effects.LegalTargetCardIDs(ctx) {

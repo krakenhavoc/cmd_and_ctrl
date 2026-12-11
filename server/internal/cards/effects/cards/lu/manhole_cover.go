@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "38f7ff90-4cdf-4403-ad10-1400e05c32e9",
 		Name:            "Manhole Cover",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

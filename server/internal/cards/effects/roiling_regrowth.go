@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "65d63518-3261-40b5-87b8-19c152b29ee3",
 		Name:         "Roiling Regrowth",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return SacrificeALandThenFetchTwoTapped(ctx, "Roiling Regrowth", roilingRegrowthFetch)
 		},

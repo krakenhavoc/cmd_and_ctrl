@@ -301,6 +301,11 @@ type Config struct {
 	// the DM route have no friends to add and no blocks to apply.
 	Social *social.Store
 
+	// Presence is ADR 0213 slice 4's heartbeats and its shared copy of
+	// the hub's sockets (presence.go), all in memory. Handler makes one
+	// when it is nil.
+	Presence *Presence
+
 	// Pods is ADR 0220's pods (migration 0033, slice 2): /me/pods,
 	// /pods/*, /me/pod-invites/* and the two admin routes. Nil (no
 	// database): those routes answer 503.
@@ -527,6 +532,9 @@ func Handler(c Config) http.Handler {
 	}
 	if c.IdentityTTL == 0 {
 		c.IdentityTTL = identityTTL
+	}
+	if c.Presence == nil {
+		c.Presence = NewPresence()
 	}
 	mux := metrics.NewServeMux()
 
@@ -927,6 +935,7 @@ func Handler(c Config) http.Handler {
 	mux.Handle("POST /me/friends/requests/{user_id}/ignore", socialRoute(ignoreFriendRequest))
 	mux.Handle("DELETE /me/friends/requests/{user_id}", socialRoute(cancelFriendRequest))
 	mux.Handle("DELETE /me/friends/{user_id}", socialRoute(removeFriend))
+	mux.Handle("POST /me/friends/{user_id}/join", socialRoute(joinFromPresence))
 	mux.Handle("GET /me/blocks", auth.Middleware(c.Auth)(handlerFunc(c, myBlocks)))
 	mux.Handle("GET /me/blocks/{user_id}", auth.Middleware(c.Auth)(handlerFunc(c, myBlock)))
 	mux.Handle("PUT /me/blocks/{user_id}", socialRoute(putBlock))
@@ -2840,7 +2849,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -2907,7 +2916,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		xMax = &ceiling
 	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, xMax, w)
+		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, w)
 }
 
 // castParamsFromPreviewQuery reads the announce-time half of the cast
@@ -2967,6 +2976,11 @@ func castParamsFromPreviewQuery(r *http.Request, xValue int) (game.CastSpellPara
 	// change the price; they change what the auto-tapper may spend on
 	// it, as in CastAutoTapExclusions.
 	if params.SplicePayments, err = actions.ParseSplicePayments(q.Get("splice_payments")); err != nil {
+		return params, httpError(http.StatusBadRequest, err.Error())
+	}
+	// S82 GAP12 (#6479): the loyalty spent as mana of any colour, which
+	// pays part of the price before the auto-tapper plans the rest.
+	if params.LoyaltyPayments, err = actions.ParseLoyaltyPayments(q.Get("loyalty_payments")); err != nil {
 		return params, httpError(http.StatusBadRequest, err.Error())
 	}
 	ids, err := uuidListParam(q.Get("tap_ids"), "tap_ids")
@@ -3163,6 +3177,7 @@ func writeAutoTapPreview(
 	spend game.ManaSpendContext,
 	prefer game.ManaSourceKinds,
 	delveBudget int,
+	loyaltyBudget int,
 	xMax *int,
 	w http.ResponseWriter,
 ) error {
@@ -3207,13 +3222,18 @@ func writeAutoTapPreview(
 		// exile to delve (ADR 0100 §4). Absent for a card with no delve
 		// and on the ability branch.
 		DelveBudget int `json:"delve_budget,omitempty"`
+		// LoyaltyBudget is the most loyalty the announcement may spend
+		// as mana of any colour (S82 GAP12, Ashiok, Genderfear). Absent
+		// for a cast whose permission grants none and on the ability
+		// branch.
+		LoyaltyBudget int `json:"loyalty_budget,omitempty"`
 		// XMax is the spell's printed "X can't be greater than
 		// <count>", read now for the caster (#2581) — the largest X
 		// the cast may announce. Absent for a card with no ceiling and
 		// on the ability branch; present-and-0 means only X = 0.
 		XMax *int `json:"x_max,omitempty"`
 	}
-	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, XMax: xMax}
+	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))

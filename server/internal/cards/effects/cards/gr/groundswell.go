@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "ddbacb74-1f98-4607-a92e-d14973b9d0ef",
 		Name:         "Groundswell",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

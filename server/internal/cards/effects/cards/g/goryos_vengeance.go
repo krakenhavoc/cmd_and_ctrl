@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3ea3c681-f0ad-45a2-bc25-2813efd8d560",
 		Name:         "Goryo's Vengeance",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{2}{B}"),
 		Targets:      effects.TargetCardInGraveyard("target legendary creature card from your graveyard", effects.Creature(), effects.Legendary(), effects.YouOwn()),

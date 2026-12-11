@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +24,7 @@ func init() {
 		Name:         "Breach",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "fear")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "fear")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(2, 0, "fear", "Breach"),
 	})
 }

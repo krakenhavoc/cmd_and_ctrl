@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "02bff648-fbad-4d61-ab09-93993a5fda58",
 		Name:            "Hixus, Prison Warden",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

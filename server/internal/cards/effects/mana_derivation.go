@@ -242,6 +242,14 @@ func SourcePower(g *game.Game, _, source uuid.UUID) int {
 // A count of zero returns "", which adds no mana and still taps the
 // land — the printed outcome for Gaea's Cradle with an empty board.
 func ProducedPerPermanent(symbol string, match func(game.Card) bool) func(*game.Game, uuid.UUID, uuid.UUID) game.ManaAmount {
+	return ProducedPerPermanentFor(symbol, func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return match(c) })
+}
+
+// ProducedPerPermanentFor is ProducedPerPermanent with the match read as
+// the ability's controller reads it (S82 GAP12: Bag End Banquet's "for
+// each Food you control" counts a Junk token Bin Chicken's controller
+// treats as a Food).
+func ProducedPerPermanentFor(symbol string, match CardPredicate) func(*game.Game, uuid.UUID, uuid.UUID) game.ManaAmount {
 	opts := []string{strings.ToUpper(symbol)}
 	return func(g *game.Game, controller, source uuid.UUID) game.ManaAmount {
 		// "for each Swamp you control" names a word of the source's
@@ -253,7 +261,7 @@ func ProducedPerPermanent(symbol string, match func(game.Card) bool) func(*game.
 			if c.Controller != controller {
 				continue
 			}
-			if match(game.ThroughTextOf(reader, c)) {
+			if match(g, controller, game.ThroughTextOf(reader, c)) {
 				n++
 			}
 		}

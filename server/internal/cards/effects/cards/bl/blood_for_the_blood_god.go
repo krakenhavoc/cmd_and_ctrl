@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "a6079dff-9479-4665-aba5-2cddefb9a2bc",
 		Name:         "Blood for the Blood God!",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 8, DamageEachOpponent: 8},
+		Purpose:      game.Purpose{Draws: 8, DamageEachOpponent: 8, Answers: game.AnswerRemove},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.CreaturesThatDiedThisTurnAmount,
 				"This spell costs {1} less to cast for each creature that died this turn."),

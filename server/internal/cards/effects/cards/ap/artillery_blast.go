@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "dad0b69f-ef33-475b-aebc-3a3ca880feb1",
 		Name:         "Artillery Blast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target tapped creature", effects.B751Tapped()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageTheClauseTarget(0, 1+effects.DomainCount(ctx.Game, ctx.Controller()))(ctx)

@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "0e471b6d-4ba4-46aa-a802-81e401cbfa56",
 		Name:             "Sadistic Slash",
-		Purpose:          effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)), game.AnswerRemove),
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZonesIf:  []game.ConditionalCastZone{effects.MayhemCastableZone()},

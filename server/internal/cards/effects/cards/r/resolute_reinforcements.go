@@ -23,7 +23,7 @@ func init() {
 		Name:            "Resolute Reinforcements",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Resolute Reinforcements — create a Soldier", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1})),
 		},

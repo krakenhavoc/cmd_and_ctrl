@@ -50,6 +50,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     HarmonizedTrioOracleID + "#1",
 		Name:         "Brainstorm",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.BrainstormOnResolve,
 	})

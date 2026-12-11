@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
 		Name:         "Split Decision",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

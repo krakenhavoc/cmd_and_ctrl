@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7564afbb-b29e-4234-a3b2-3354c6f5c90a",
 		Name:         "Special Move",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Jump Kick — Destroy target artifact.",

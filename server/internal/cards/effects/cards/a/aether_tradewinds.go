@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3a0dd318-9523-4740-b0aa-a911032e3851",
 		Name:         "Aether Tradewinds",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target permanent you control", effects.YouControl()),

@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 		OracleID:     "1ca25379-d194-4670-a7bf-525ad11cf436",
 		Name:         "Accumulated Knowledge",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 1},
 			effects.DrawForEach{Name: "cards named Accumulated Knowledge in all graveyards", Count: accumulatedKnowledgeInGraveyards},

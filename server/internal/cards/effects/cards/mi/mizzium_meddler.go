@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "48a909b6-e6ee-4148-8b50-b35f11bc065f",
 		Name:            "Mizzium Meddler",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b80d2841-03b0-42d3-ac9b-51e793b1dc24",
 		Name:            "Word of Seizing",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Targets:         effects.TargetPermanent("target permanent"),

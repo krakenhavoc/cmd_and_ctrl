@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "fd4a1f4b-674d-41f3-a9a6-c2b65bf5c1ab",
 		Name:         "Vivi's Persistence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.NoncreatureCastWizardToken(), N: 1}.Apply(ctx)
 		},

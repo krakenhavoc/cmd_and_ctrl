@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,6 +29,7 @@ func init() {
 		OracleID:     "2e5163bd-9b8a-4d1e-9ba9-8666c7348dfd",
 		Name:         "Radiate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.TargetSpell("target instant or sorcery spell that targets only a single permanent or player",
 			effects.Or(effects.Instant(), effects.Sorcery()), effects.OldC004TargetsOnlyASinglePermanentOrPlayer),
 		OnResolve: effects.OldC004RadiateResolves,

@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cca698b3-b86f-45a2-aa3f-bab7d5a56e8a",
 		Name:         "Rend Spirit",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target Spirit", effects.HasSubtype("Spirit")),
 		OnResolve:    effects.DestroyTheTargetPermanent,

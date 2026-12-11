@@ -28,7 +28,7 @@ func init() {
 		OracleID: "8b1e6b7c-892d-4058-b183-9121cdd623f0",
 		Name:     "Angel of the Dire Hour",
 		// ADR 0126 §6: only attacking creatures, and only when cast from your hand.
-		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true}},
+		Purpose:         effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true}}, game.AnswerRemove|game.AnswerMakesBlocker),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

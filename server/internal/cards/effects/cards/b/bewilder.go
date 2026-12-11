@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "7cc945ed-d0aa-4b1a-a94d-656e03b6b5d3",
 		Name:         "Bewilder",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -3, 0)), Draws: 1},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -3, 0)), Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(-3, 0, "Bewilder — -3/-0")(item, ctx); err != nil {

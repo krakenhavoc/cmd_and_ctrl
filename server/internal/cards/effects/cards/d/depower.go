@@ -23,7 +23,7 @@ func init() {
 		Name:         "Depower",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(2, "This spell costs {2} less to cast if it targets an attacking creature.",
 				effects.And(effects.Creature(), effects.IsAttackingCreature())),

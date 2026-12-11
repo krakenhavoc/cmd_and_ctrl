@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,7 +20,7 @@ func init() {
 		Name:         "Fatal Fumes",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -4, -2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, -2)), game.AnswerRemove),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-4, -2, "Fatal Fumes — -4/-2 until end of turn"),
 	})
 }

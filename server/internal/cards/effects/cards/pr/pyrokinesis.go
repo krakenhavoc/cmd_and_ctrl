@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d001febc-d511-4e65-a631-91dc9415056b",
 		Name:         "Pyrokinesis",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch(

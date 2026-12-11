@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "91d69d6a-3832-4d20-a02b-1e83c08ac723",
 		Name:         "Run Wild",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{

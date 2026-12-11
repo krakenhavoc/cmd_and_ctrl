@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4d3ac460-79ac-4eef-9446-1b9fe0261556",
 		Name:         "Lay Bare",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

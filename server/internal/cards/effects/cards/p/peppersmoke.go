@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -22,7 +24,7 @@ func init() {
 		OracleID:     "071733a2-6dc6-4b6e-8ed6-a130d14657fd",
 		Name:         "Peppersmoke",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

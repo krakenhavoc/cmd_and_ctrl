@@ -29,7 +29,7 @@ func init() {
 		Name:         "Brittle Blast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		Grants: []effects.AbilityGrant{{
 			Key:          key,
 			Replacements: []game.ReplacementEffect{effects.OldB321ThisWouldDieExile("Brittle Blast's curse")},

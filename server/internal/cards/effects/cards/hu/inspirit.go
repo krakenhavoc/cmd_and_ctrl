@@ -20,7 +20,7 @@ func init() {
 		Name:         "Inspirit",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4)), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id := effects.FirstLegalCardTarget(ctx)
 			if id == (game.Card{}).InstanceID {

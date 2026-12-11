@@ -46,7 +46,7 @@ func init() {
 		Name:         "Ancestral Craving",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 3, LifeLoss: 3}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 3, LifeLoss: 3}), game.AnswerValue),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B32TargetPlayerDrawsAndLosesLife(item, ctx, 3, 3)
 		},

@@ -25,7 +25,7 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		StartingIntensity: effects.Intensity(2),
 		Targets:           effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:           effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:           effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if t, ok := effects.FirstLegalTarget(ctx); ok {
 				if err := (effects.DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: effects.SourceIntensity(ctx)}).Apply(ctx); err != nil {

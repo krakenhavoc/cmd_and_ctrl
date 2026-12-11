@@ -31,6 +31,13 @@ const (
 	// AmountFromSubject, life equal to a characteristic of the trigger's
 	// subject.
 	FootprintGainLife FootprintKind = "gain_life"
+	// FootprintCreateOneOfTokens: the controller creates one token, from
+	// the template it picks as the item resolves (CR 608.2c): "create a
+	// Food token or a Treasure token". Options holds one
+	// FootprintCreateToken step per template, each held to the same test
+	// as a FootprintCreateToken of its own, and the check reads the step
+	// as all of them, the conservative reading of "one of" (#3556).
+	FootprintCreateOneOfTokens FootprintKind = "create_one_of_tokens"
 	// FootprintDamageEachOpponent: the item's source deals N damage to
 	// each opponent of the item's controller.
 	FootprintDamageEachOpponent FootprintKind = "damage_each_opponent"
@@ -282,11 +289,41 @@ type FootprintStep struct {
 	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
 	// that spell's colors, each opponent loses 1 life"). N is unused.
 	AmountFromItem bool
+	// TokenNonland marks a FootprintCreateToken step whose template is
+	// known not to be a land: it has a type line, and land is not on it.
+	// The zero value is the conservative one (the token might be a
+	// land). A watcher that declares it sees only lands entering
+	// (TriggeredAbility.EntryWatch) does not react to such a token
+	// (ADR 0018's amendment of 2026-12-11, #3556).
+	TokenNonland bool
+	// Options are the templates of a FootprintCreateOneOfTokens step,
+	// one FootprintCreateToken step each.
+	Options []FootprintStep
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
 func FootprintTokenOf(tmpl Card) (key string, manual bool, keywords []string) {
 	return catalogKeyOf(&tmpl), Unimplemented(tmpl), append([]string(nil), tmpl.Keywords...)
+}
+
+// FootprintTokenStep is the step of kind (FootprintCreateToken or
+// FootprintInvestigate) that creates n tokens from tmpl: its catalog key,
+// whether the engine leaves its text to the table, its own keywords, and
+// whether it is known not to be a land.
+func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
+	key, manual, keywords := FootprintTokenOf(tmpl)
+	return FootprintStep{
+		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
+		TokenNonland: footprintTemplateNonland(tmpl),
+	}
+}
+
+// footprintTemplateNonland reports whether a token template is known not
+// to be a land: it names its types, and land is not one of them. It
+// reads the template as printed. A static on the board that could give
+// the token a type is answered by the check (boardChangesTypesLocked).
+func footprintTemplateNonland(tmpl Card) bool {
+	return tmpl.TypeLine != "" && !typeLineHas(tmpl.TypeLine, "land")
 }
 
 // lifeDirection records which ways a batch item moves one player's life.
@@ -367,6 +404,47 @@ type triggerAccess struct {
 	// there) can change whether the item does anything.
 	graveyardReads bool
 	emits          map[EventKind]bool
+	// entries are the permanents the item's steps put onto the
+	// battlefield, as far as the footprint says (#3556). An item that
+	// emits EventETB with none recorded is read as putting anything
+	// there.
+	entries []footprintEntry
+}
+
+// footprintEntry is one permanent a step puts onto the battlefield: the
+// player it enters under and whether it is known not to be a land.
+type footprintEntry struct {
+	controller uuid.UUID
+	nonland    bool
+}
+
+// batchEntries is what a batch's footprints say about the permanents
+// they put onto the battlefield, for a watcher that declares an entry
+// filter (TriggeredAbility.EntryWatch, #3556).
+type batchEntries struct {
+	// unknown is set when an item emits EventETB without saying what
+	// enters.
+	unknown bool
+	entries []footprintEntry
+}
+
+// mayLetALandEnter reports whether the batch could put a land onto the
+// battlefield, under controller when underOnly is set. typesChange is
+// whether a static on the board could give an entering token a type it
+// was not printed with: then every entry might be a land.
+func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
+	if b.unknown {
+		return true
+	}
+	for _, e := range b.entries {
+		if underOnly && e.controller != controller {
+			continue
+		}
+		if !e.nonland || typesChange {
+			return true
+		}
+	}
+	return false
 }
 
 // writesAnything reports whether the item changes any game state a
@@ -620,7 +698,14 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			draws[p] += n
 		}
 	}
-	if card, kind, reacts := g.reactorLocked(emits); reacts {
+	var entries batchEntries
+	for _, a := range accs {
+		if a.emits[EventETB] && len(a.entries) == 0 {
+			entries.unknown = true
+		}
+		entries.entries = append(entries.entries, a.entries...)
+	}
+	if card, kind, reacts := g.reactorLocked(emits, entries); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -1286,9 +1371,28 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		for _, k := range tokenKeywordWatches(s.TokenKey, s.TokenKeywords) {
 			a.tokenWatches[k] = true
 		}
+		// A token enters under the control of the player who created
+		// it (CR 111.2), the item's controller: no token step declares
+		// another.
+		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland})
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
+		}
+	case FootprintCreateOneOfTokens:
+		// Every option, as if each were made: the union of what any
+		// answer can do. An option that is not a plain token step
+		// leaves the item undescribed.
+		if len(s.Options) == 0 {
+			return false
+		}
+		for _, o := range s.Options {
+			if o.Kind != FootprintCreateToken || o.N != 1 || len(o.Options) > 0 {
+				return false
+			}
+			if !g.addFootprintStepLocked(a, t, o, targets) {
+				return false
+			}
 		}
 	case FootprintMonarch:
 		a.monarch = true
@@ -1548,7 +1652,7 @@ var knownBuiltinReplacementLabels = map[string]bool{
 	playerEntryCountersReplacement.Label: true,
 }
 
-// somethingReactsLocked reports whether anything in the game watches
+// reactorLocked reports whether anything in the game watches
 // one of the event kinds the batch causes: a triggered ability on a
 // permanent or an emblem (whatever its condition — the check does not
 // guess whether it would fire), one that functions from another zone, a
@@ -1556,8 +1660,14 @@ var knownBuiltinReplacementLabels = map[string]bool{
 // inherent trigger. Its result would go on the stack between the
 // batch's items, so where it lands depends on the order.
 //
+// The one condition it reads is a declared entry filter
+// (TriggeredAbility.EntryWatch, ADR 0018's amendment of 2026-12-11,
+// #3556): a landfall row whose only watched event the batch causes is a
+// permanent entering does not react when the batch's footprints say no
+// land can enter under the filter's player.
+//
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -1566,6 +1676,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool) (card string, kind EventK
 		}
 		return "", false
 	}
+	// Whether a static could give an entering token a type, read once
+	// and only for a batch with an entry filter to answer.
+	var typesChange *bool
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -1580,6 +1693,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool) (card string, kind EventK
 			c := &z.Cards[i]
 			for _, t := range triggersOf(c) {
 				if k, ok := watches(t.Watches); ok {
+					if g.entryWatchSetAsideLocked(t, c, emits, entries, &typesChange) {
+						continue
+					}
 					return whyCardName(*c), k, true
 				}
 			}
@@ -1672,6 +1788,67 @@ func (g *Game) reactorLocked(emits map[EventKind]bool) (card string, kind EventK
 		}
 	}
 	return "", "", false
+}
+
+// entryWatchSetAsideLocked reports whether the trigger row t of the
+// object c, which watches an event kind the batch causes, can be set
+// aside for its declared entry filter (#3556): it declares that it sees
+// only lands entering (EntryWatch.Land), every kind it watches that the
+// batch causes is EventETB, and the batch's footprints put no land onto
+// the battlefield, under c's controller when the filter says "you
+// control". typesChange caches boardChangesTypesLocked.
+//
+// Caller must hold g.mu.
+func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
+	if !t.EntryWatch.Land {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventETB {
+			return false
+		}
+	}
+	if *typesChange == nil {
+		v := g.boardChangesTypesLocked()
+		*typesChange = &v
+	}
+	return !entries.mayLetALandEnter(c.Controller, t.EntryWatch.YourControl, **typesChange)
+}
+
+// boardChangesTypesLocked reports whether a static ability on the
+// battlefield or an emblem could give a token entering the battlefield
+// a card type it was not printed with: a layer-4 type change (CR
+// 613.1d; Life and Limb makes every Saproling a Forest land) or a
+// layer-1 copy effect (CR 613.1a).
+// A continuing effect locks in the objects it applies to before the
+// token exists (CR 611.2c), and one that does not is a scoped effect
+// that makes the board opaque already.
+//
+// Caller must hold g.mu.
+func (g *Game) boardChangesTypesLocked() bool {
+	zones := []*Zone{g.Battlefield}
+	for _, p := range g.Seats {
+		if p != nil {
+			zones = append(zones, p.Emblems)
+		}
+	}
+	for _, z := range zones {
+		if z == nil {
+			continue
+		}
+		for i := range z.Cards {
+			d := catalogDef(catalogAbilityKeyOf(&z.Cards[i]))
+			if d == nil {
+				continue
+			}
+			for _, st := range d.Static {
+				if st.Layer == Layer4Type || st.Layer == Layer1Copy {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // writtenObjectsRippleLocked reports whether changing one of the
@@ -1853,7 +2030,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"FlashWithCleanupSacrifice": defFieldInert, "FlashIf": defFieldInert, "CastTimeValues": defFieldInert, "ChoosesCreatureTypeAsCast": defFieldInert,
 	"SpellDamageCantBePrevented": defFieldInert, "SpellsCantBeCountered": defFieldInert,
 	"HandSize": defFieldInert, "ManaPool": defFieldInert, "PoisonTolerance": defFieldInert, "SpeedUncapped": defFieldInert,
-	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "CastAs": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "DividesAmongDefender": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
+	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "CastAs": defFieldInert, "TokenTreatments": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "DividesAmongDefender": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
 	// #6233: the permanent's whole text follows its controller's graveyard, which an item can write.
 	"FullTextOfTopGraveyardCreature": defFieldOwnRules,
 	// S9-10: the enchanted permanent's whole copiable values follow the Aura.
@@ -1896,7 +2073,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// decides what another item's attach step does and when CR 704.5n
 	// unattaches it, while its permanent is there.
 	"AttachOnlyTo": defFieldOwnRules,
-	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert,
+	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert, "PrintedAbilityRows": defFieldInert,
 	"GrantedReplacements": defFieldInert, // a grant bundle's own slot: merged into the composite's Replacements (copy_grants.go)
 	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentActivated": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "SetInMotionChoosesOpponent": defFieldInert, "CommanderTaxInLife": defFieldInert, "OpponentCommanderDamageMultiplier": defFieldInert, "OldCompanion": defFieldInert, "SecretCommanders": defFieldInert, "ChosenPlayerCommanderLimit": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
 	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,

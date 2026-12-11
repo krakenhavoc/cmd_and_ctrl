@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -34,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "282dfeaa-6243-4f92-838a-5cb54fa85184",
 		Name:         "Three Steps Ahead",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("Counter target spell.", "{1}{U}",

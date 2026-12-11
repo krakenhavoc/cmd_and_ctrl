@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "15276d3b-a117-44bf-87c3-c17e032e4a26",
 		Name:            "Thunderclap Wyvern",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Static: []game.StaticAbility{{

@@ -27,6 +27,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "ee1db746-f5c1-4dce-82eb-24b273cc9507",
 		Name:         "Witherbloom Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
 			ModeDoing("You may sacrifice a permanent. If you do, draw two cards.", nil,

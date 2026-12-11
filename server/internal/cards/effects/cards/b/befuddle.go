@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "664c1219-acfa-41da-b811-503a63fc8d84",
 		Name:         "Befuddle",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

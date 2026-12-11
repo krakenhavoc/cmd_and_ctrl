@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c3c25a2c-f71c-4cb7-9117-0bcda9248bfd",
 		Name:         "Prismari Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Surveil 2, then draw a card."), game.Purpose{Draws: 1}),

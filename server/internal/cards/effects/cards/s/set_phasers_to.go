@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4da9b548-898d-431b-8aa5-9cb7bf579219",
 		Name:         "Set Phasers to . . .",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Stun — Tap target creature and put a stun counter on it.",

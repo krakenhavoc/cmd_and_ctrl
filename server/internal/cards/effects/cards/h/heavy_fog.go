@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "a2006755-8812-4aad-8567-e8df6e8923da",
 		Name:               "Heavy Fog",
+		Purpose:            game.Purpose{Answers: game.AnswerPrevent},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

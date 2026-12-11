@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target attacking, blocking, or tapped creature",
 			effects.Or(effects.AttackingOrBlocking(), effects.TappedPermanent())),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.DamageTheClauseTarget(0, 4),
 			effects.Instruction(func(ctx *effects.Context) error {

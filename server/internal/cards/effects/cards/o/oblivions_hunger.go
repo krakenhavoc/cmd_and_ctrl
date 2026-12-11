@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "517be4da-9aa0-4a83-a559-962df0450f2c",
 		Name:         "Oblivion's Hunger",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

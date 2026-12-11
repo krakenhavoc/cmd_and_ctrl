@@ -50,6 +50,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c309ec42-34a0-4083-a36c-7814643d7960",
 		Name:         "Mandate of Peace",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat

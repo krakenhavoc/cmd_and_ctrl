@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "259b3d11-02e2-43c6-9eed-4ffabb6f9fcf",
 		Name:         "Flurry of Wings",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := len(effects.AttackingCreatures(ctx.Game))

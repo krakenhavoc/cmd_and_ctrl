@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d0741810-0772-47f3-a709-4739fbf85576",
 		Name:         "Demoralize",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantKeywordUntilEOT{

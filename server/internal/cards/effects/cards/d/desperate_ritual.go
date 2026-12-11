@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "3620ab8f-b693-4225-bb96-5ca3cb3fa465",
 		Name:         "Desperate Ritual",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Splice:       effects.SpliceOntoArcane("{1}{R}"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.AddMana{Produced: "{R}{R}{R}"}.Apply(ctx)

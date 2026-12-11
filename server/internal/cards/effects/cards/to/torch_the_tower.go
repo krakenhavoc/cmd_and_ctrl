@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "10d33e95-3e5d-447e-ba4a-acd3c33b4045",
 		Name:          "Torch the Tower",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},

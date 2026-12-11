@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "522a04ff-cbfe-47b0-bd29-ef6fc27a6905",
 		Name:         "Combustion Technique",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.DamageFirstTargetExileIfItDies(func(item *game.StackItem, ctx *effects.Context) int {

@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "98bf6311-bc9b-4bf8-ac83-c041973b86d0",
 		Name:         "Self-Destruct",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

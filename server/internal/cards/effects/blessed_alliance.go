@@ -27,6 +27,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "48b67778-6616-4563-8456-62f302649768",
 		Name:         "Blessed Alliance",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: CompletenessFull,
 		Modes: Escalating(ChooseOneOrMore(
 			ModeWithPurpose(ModeDoing("Target player gains 4 life.",

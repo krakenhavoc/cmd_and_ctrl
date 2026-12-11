@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "6f85342b-b55b-461b-a3dc-17815e02d04d",
 		Name:         "Fated Intervention",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2, Scry: 2},
+		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2, Scry: 2, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.CreateToken{Template: effects.TokenCard("3/3 green Centaur enchantment"), N: 2}).Apply(ctx); err != nil {
 				return err

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "ba7be3e9-d240-4fed-943d-a405409b13b5",
 		Name:         "Living Destiny",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		AdditionalCost: &game.AdditionalCost{
 			Reveal: &game.RevealCost{CardType: "creature", Chosen: true},
 			Label:  "Reveal a creature card from your hand",

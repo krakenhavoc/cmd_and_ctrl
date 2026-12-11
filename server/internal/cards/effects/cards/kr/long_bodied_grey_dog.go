@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "6f83da19-fd89-44ec-88f3-0c3fddfbd1b2",
 		Name:            "Long-Bodied Grey Dog",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach"},
 		Triggered: []game.TriggeredAbility{

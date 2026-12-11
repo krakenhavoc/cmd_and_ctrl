@@ -33,6 +33,7 @@ func init() {
 	Register(Spec{
 		OracleID:        "d4838305-5392-42b2-81d1-9b9da71b20b1",
 		Name:            "Overcharged Amalgam",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

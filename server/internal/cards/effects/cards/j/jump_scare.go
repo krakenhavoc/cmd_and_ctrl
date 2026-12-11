@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "783aab37-3ec3-478f-a4fa-cccdfffbae18",
 		Name:         "Jump Scare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "flying")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id := effects.FirstLegalBattlefieldTarget(ctx)

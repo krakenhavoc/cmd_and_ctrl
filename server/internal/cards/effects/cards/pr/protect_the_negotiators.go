@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "7ccd666a-0d56-4fe3-b16b-d035bf2ad420",
 		Name:          "Protect the Negotiators",
-		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")},
 		Targets:       effects.TargetSpell("target spell"),

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1e0b9767-8e51-4021-a8fb-22259e2f5347",
 		Name:            "Fang Guardian",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3a091f7b-efc9-4aaa-9da8-157ef8099a36",
 		Name:         "Weather the Storm",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 3}),

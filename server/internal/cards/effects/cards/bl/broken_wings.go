@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5e316864-d55c-496f-8f46-773567896864",
 		Name:         "Broken Wings",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact, enchantment, or creature with flying",
 			effects.Or(effects.Artifact(), effects.Enchantment(), effects.And(effects.Creature(), effects.HasKeyword("flying")))),

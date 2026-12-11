@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -20,7 +22,7 @@ func init() {
 		OracleID:     "c2a6cfb7-e5bd-49c8-aa51-fd5203eca8b8",
 		Name:         "Compleat Devotion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

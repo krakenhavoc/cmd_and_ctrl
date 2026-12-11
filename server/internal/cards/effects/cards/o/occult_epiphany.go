@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6df1c314-b97b-4bbc-8b7e-a07785347a49",
 		Name:         "Occult Epiphany",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

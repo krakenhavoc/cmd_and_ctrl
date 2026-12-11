@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

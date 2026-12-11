@@ -25,6 +25,7 @@ func init() {
 		OracleID:      "51a20c9f-68d2-471b-8622-67d481b53b92",
 		Name:          "Whim of Volrath",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Targets:       effects.TargetPermanent("target permanent"),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{2}")},
 		OnResolve:     effects.ChangeTextOfTarget(effects.TextEitherWords, true, effects.NothingAfterTheChange),

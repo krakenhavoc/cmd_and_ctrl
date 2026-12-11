@@ -24,7 +24,7 @@ func init() {
 		Name:         "Geistblast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve:    effects.DamageToFirstTargetStep(2),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}, Exile this card from your graveyard: Copy target instant or sorcery spell you control. You may choose new targets for the copy.",

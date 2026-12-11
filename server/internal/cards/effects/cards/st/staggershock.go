@@ -23,7 +23,7 @@ func init() {
 		Name:            "Staggershock",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
-		Purpose:         effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Targets:         effects.TargetAny(),
 		OnResolve:       effects.DamageToFirstTargetStep(2),
 	})

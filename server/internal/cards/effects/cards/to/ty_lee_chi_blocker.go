@@ -32,6 +32,7 @@ func init() {
 		OracleID:        "081ad4e3-cda3-41cc-890f-412611dc9ea0",
 		Name:            "Ty Lee, Chi Blocker",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", game.KeywordProwess},
 		Triggered: []game.TriggeredAbility{effects.Targeting(
 			effects.WhenThisEnters("Ty Lee — tap up to one target creature; it doesn't untap while you control Ty Lee",

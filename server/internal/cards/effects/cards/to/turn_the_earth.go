@@ -26,6 +26,7 @@ func init() {
 		OracleID:         "ebb445f7-75da-4af4-9153-93d419c838e0",
 		Name:             "Turn the Earth",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerGraveyard},
 		Targets:          effects.TargetCardInGraveyard("up to three target cards in graveyards").WithCount(0, 3),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{G}")},

@@ -37,6 +37,7 @@ func init() {
 		OracleID:     "300f17a2-1594-40cb-9187-952898a83622",
 		Name:         "Earthshape",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerAnimate},
 		Targets:      effects.EarthbendTargets(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			land := effects.FirstLegalBattlefieldTarget(ctx)

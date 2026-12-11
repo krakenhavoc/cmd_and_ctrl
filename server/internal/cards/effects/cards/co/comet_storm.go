@@ -29,7 +29,7 @@ func init() {
 		XMatters:      true,
 		OptionalCosts: []game.AdditionalCost{effects.Multikicker("{1}", 20)},
 		Targets:       targets,
-		Purpose:       effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		OnResolve:     effects.DamageXToEachLegalTarget(),
 	})
 }

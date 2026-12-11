@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "a465f8a9-d5aa-4dfa-b674-7aa1798cb0bd",
 		Name:          "Beast Mode",
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample")),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(1)},
 		Targets:       effects.TargetCreature("target creature"),

@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 0)},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Military Discipline — enchanted creature gains first strike until end of turn",

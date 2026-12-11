@@ -21,7 +21,7 @@ func init() {
 		Name:         "Starstorm",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true}}, game.AnswerRemove),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{3}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.Creature(), ctx.X())

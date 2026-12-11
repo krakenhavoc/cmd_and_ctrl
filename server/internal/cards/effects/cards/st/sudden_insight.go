@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "8e0b605f-2095-4189-8c71-9d1ac93db42e",
 		Name:         "Sudden Insight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
 			if p == nil || p.Graveyard == nil {

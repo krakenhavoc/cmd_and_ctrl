@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "201269a1-8f11-485a-a9be-6447b189b4df",
 		Name:         "Merciful Mandate",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.UntapAllCreaturesYouControl{}).Apply(ctx); err != nil {

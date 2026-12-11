@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"strconv"
 
 	"github.com/google/uuid"
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4682c39e-c21a-4c8b-bc63-9cbac59dc563",
 		Name:         "Mindswipe",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),

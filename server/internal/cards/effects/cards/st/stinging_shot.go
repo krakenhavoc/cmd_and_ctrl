@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7fd7d20d-d44c-443c-a2cf-320f39a3bec4",
 		Name:         "Stinging Shot",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

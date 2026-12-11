@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "83ccbcb1-7cf0-41a0-8abd-18f4bc647b5f",
 		Name:         "Katara's Reversal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Targets: effects.TargetSpellOrAbility("up to four target spells and/or abilities").WithCount(0, 4).Then(
 			effects.TargetPermanent("up to four target artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 4)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

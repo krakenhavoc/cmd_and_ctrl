@@ -40,6 +40,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d31fd12f-b4dd-4bc3-ace4-703dabd0f607",
 		Name:            "Aven Interrupter",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{{

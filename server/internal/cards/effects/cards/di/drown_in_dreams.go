@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -30,6 +32,7 @@ func init() {
 		Name:         "Drown in Dreams",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Modes: effects.ChooseOne(
 			effects.Mode("Target player draws X cards.", effects.TargetPlayer("target player")),
 			effects.Mode("Target player mills twice X cards.", effects.TargetPlayer("target player")),

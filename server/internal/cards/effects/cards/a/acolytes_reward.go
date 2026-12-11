@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "944689b2-f9f7-45c3-952c-54287b9824d5",
 		Name:         "Acolyte's Reward",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature"),

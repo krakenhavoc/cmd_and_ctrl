@@ -13,7 +13,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c169929a-850b-4d46-9f14-a922f4465d85",
 		Name:         "Aim High",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

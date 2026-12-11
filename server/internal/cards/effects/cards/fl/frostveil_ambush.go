@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5cf069cf-3a10-4427-a02b-5405429b5652",
 		Name:         "Frostveil Ambush",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target black or green creature or planeswalker",
 			effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.Or(effects.OfColor("B"), effects.OfColor("G")))),
-		Purpose:   effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: effects.DamageFirstTargetExileIfItDies(effects.FixedAmount(5)),
 	})
 }

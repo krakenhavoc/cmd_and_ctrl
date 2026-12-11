@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "1f74d046-e695-4ad9-a27c-8ff1f30d4c23",
 		Name:         "Ignite the Beacon",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{Tutors: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

@@ -22,7 +22,7 @@ func init() {
 		Name:         "Gallantry",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target blocking creature", effects.BlockingCreature()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)), game.AnswerPump),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

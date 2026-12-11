@@ -42,6 +42,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a316b0ce-1f63-4a8e-9a6e-bfbe03ca4e9e",
 		Name:            "Zareth San, the Trickster",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated:       []effects.ActivatedAbility{effects.S82OldB091ZarethSanAbility()},

@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "edbf1b87-2d1e-47e6-a04e-a2b1646af7d9",
 		Name:         "Abnormal Endurance",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerSurvive|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{
 			Key: abnormalEnduranceReturn,

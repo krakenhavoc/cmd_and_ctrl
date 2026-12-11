@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "60e358ec-eb11-4a16-a0ae-b7c064a8ea6c",
 		Name:         "Hieroglyphic Illumination",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: item.Controller, N: 2}.Apply(ctx)

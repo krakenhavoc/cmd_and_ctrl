@@ -24,7 +24,7 @@ func init() {
 		Name:         "Plasma Cascade",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok {

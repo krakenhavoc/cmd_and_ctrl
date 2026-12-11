@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		XMatters:        true,
-		Purpose:         effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Targets:         effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()

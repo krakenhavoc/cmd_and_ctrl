@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a00e5eb6-b916-4cd6-8ff2-c02f4929abc7",
 		Name:         "Delirium",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)

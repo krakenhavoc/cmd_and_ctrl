@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "dce202c7-fe8e-462a-858e-7a5a69bd5b6b",
 		Name:            "Sudden Spoiling",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Targets:         effects.TargetPlayer("target player"),

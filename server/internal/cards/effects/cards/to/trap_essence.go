@@ -16,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d64adb26-62c4-44aa-bc2e-d05bd1cf657b",
 		Name:         "Trap Essence",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpell("target creature spell", effects.Creature()).Then(
 			effects.UpToOneTargetCreature("up to one target creature")),

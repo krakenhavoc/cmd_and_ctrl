@@ -13,7 +13,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "77eafe49-b9c5-461d-89c5-cec217dd2974",
 		Name:         "Disfigure",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

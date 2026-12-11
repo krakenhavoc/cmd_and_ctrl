@@ -1,6 +1,8 @@
 package cardso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"strconv"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fa43d688-99de-4774-ac2d-2d01866eef58",
 		Name:         "Overrule",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),

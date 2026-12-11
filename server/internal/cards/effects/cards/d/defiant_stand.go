@@ -25,7 +25,7 @@ func init() {
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,
 		Targets:            effects.TargetCreature("target creature"),
-		Purpose:            effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)),
+		Purpose:            effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(1, 3, "Defiant Stand — +1/+3 until end of turn")(item, ctx); err != nil {
 				return err

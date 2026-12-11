@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "77636154-962f-4ca8-85e7-c0c9c0c3cd2d",
 		Name:         "Waterwhirl",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.BounceCardsToHandForEffect(effects.LegalTargetCardIDs(ctx))

@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     questingDruidOracleID + "#1",
 		Name:         "Seek the Beast",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileTopNUntilYourNextEndStep(ctx, 2)

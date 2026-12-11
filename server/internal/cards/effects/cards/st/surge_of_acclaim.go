@@ -26,7 +26,7 @@ func init() {
 		OracleID:         "75f77d67-6702-4311-870c-0209d3a687b6",
 		Name:             "Surge of Acclaim",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tutors: 1},
+		Purpose:          game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Cmdr2S39JumpStart("{1}{U}")},
 		Modes: effects.ChooseOne(

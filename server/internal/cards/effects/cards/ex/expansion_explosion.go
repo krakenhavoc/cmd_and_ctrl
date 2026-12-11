@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle,
 		Name:         "Expansion",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell with mana value 4 or less", effects.ManaValueLE(4)),
 		OnResolve:    effects.CmdrB21CopyTheTargetSpell,
@@ -33,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",
 		Name:         "Explosion",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets: effects.Clauses(

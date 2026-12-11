@@ -26,6 +26,7 @@ func init() {
 		OracleID:        "0d07eb9f-46f4-466d-acb6-609437c34f13",
 		Name:            "Burner Rocket",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters(label, effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

@@ -16,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1dd7d11b-e3f3-4886-b412-0c085187869c",
 		Name:         "Earth Tremor",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

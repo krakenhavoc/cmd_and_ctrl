@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "256e094a-a9e8-42d9-90e2-7a24ed85e426",
 		Name:            "Thought Sponge",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements: []game.ReplacementEffect{

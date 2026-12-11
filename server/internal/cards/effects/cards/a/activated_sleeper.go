@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e12da2a1-e390-4487-b154-69e439cb7b05",
 		Name:            "Activated Sleeper",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements: []game.ReplacementEffect{

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "d21994f2-75e1-456c-a25a-729c3269df1a",
 		Name:          "Bold Defense",
+		Purpose:       game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

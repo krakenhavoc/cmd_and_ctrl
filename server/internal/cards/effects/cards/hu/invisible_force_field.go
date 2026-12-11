@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c96d67fb-359c-4439-aa1b-598d9bca2880",
 		Name:            "Invisible Force Field",
-		Purpose:         effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetPermanent("up to four target permanents you control", effects.YouControl()).WithCount(0, 4),

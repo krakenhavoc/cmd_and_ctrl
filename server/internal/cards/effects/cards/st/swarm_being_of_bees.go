@@ -22,6 +22,7 @@ func init() {
 		OracleID:         "10c8cf3b-2530-49e7-b38e-95cdaae8a6e7",
 		Name:             "Swarm, Being of Bees",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords:  []string{"flash", "flying"},
 		CastableZonesIf:  []game.ConditionalCastZone{effects.MayhemCastableZone()},
 		AlternativeCosts: []game.AlternativeCost{effects.Mayhem("{B}")},

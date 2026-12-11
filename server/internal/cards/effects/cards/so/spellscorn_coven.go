@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     SpellscornCovenOracleID + "#1",
 		Name:         "Take It Back",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

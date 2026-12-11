@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "dcddeac9-8de7-4347-a956-522f4f2fc63b",
 		Name:         "Blastfire Bolt",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)

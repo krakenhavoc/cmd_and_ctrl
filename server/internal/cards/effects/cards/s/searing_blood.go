@@ -31,7 +31,7 @@ func init() {
 		Name:         "Searing Blood",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.DamageTheClauseTarget(0, 2),
 			effects.Instruction(func(ctx *effects.Context) error {

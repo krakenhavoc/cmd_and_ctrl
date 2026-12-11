@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "f38a6cb4-79dd-4c12-9896-8c6655e275f8",
 		Name:         "Moonlight Hunt",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Targets:      TargetCreature("target creature you don't control", OpponentControls()),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {

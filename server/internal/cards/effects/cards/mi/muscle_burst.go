@@ -19,7 +19,7 @@ func init() {
 		Name:         "Muscle Burst",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok {

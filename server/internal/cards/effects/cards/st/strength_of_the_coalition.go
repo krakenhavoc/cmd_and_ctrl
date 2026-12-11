@@ -20,7 +20,7 @@ func init() {
 		OracleID:      "f0b24d59-b3f4-47e6-befd-40a25ad976e2",
 		Name:          "Strength of the Coalition",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:       effects.TargetCreature("target creature you control", effects.YouControl()),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{W}")},
 		OnResolve: effects.ResolveSteps(

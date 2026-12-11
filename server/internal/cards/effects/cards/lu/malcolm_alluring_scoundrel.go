@@ -66,6 +66,7 @@ func init() {
 		OracleID:        "3bba3b36-f8d7-4fd6-892a-797226210b6e",
 		Name:            "Malcolm, Alluring Scoundrel",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(

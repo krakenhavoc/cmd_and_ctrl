@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "f1f3df1c-5c51-445a-b66d-eee4aab23691",
 		Name:         "Desperate Measures",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftAFood(),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerSurvive|game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Scales of Shale",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "lifelink", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "lifelink", "indestructible")), game.AnswerSurvive|game.AnswerPump|game.AnswerCombatGrant),
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for Lizards", effects.HasSubtype("Lizard")),
 		},

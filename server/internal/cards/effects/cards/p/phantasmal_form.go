@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "d21facb6-27c2-49cb-9f13-7d6079096eda",
 		Name:         "Phantasmal Form",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

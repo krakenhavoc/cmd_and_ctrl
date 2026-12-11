@@ -36,7 +36,7 @@ func init() {
 		Name:            "Shardmage's Rescue",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerProtect | game.AnswerPump},
 		Targets:         effects.EnchantCreature(effects.YouControl()),
 		Static: []game.StaticAbility{
 			hexproof,

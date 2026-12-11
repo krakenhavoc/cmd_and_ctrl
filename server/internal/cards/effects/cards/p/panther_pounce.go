@@ -23,7 +23,7 @@ func init() {
 		Name:         "Panther Pounce",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetPlayer("target player"), effects.TargetCreature("target creature")),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(1, 1, 0, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(1, 1, 0, "flying")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if who, ok := ctx.ClauseTarget(0); ok {
 				if err := (effects.Investigate{Player: who.ID, N: 1}).Apply(ctx); err != nil {

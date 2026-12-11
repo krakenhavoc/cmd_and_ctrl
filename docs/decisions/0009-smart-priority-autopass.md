@@ -1601,6 +1601,91 @@ from 103 to 275, `combat_grant` from 46 to 156, `survive` from 55 to 70 and
 `protect` from 58 to 62. The bot reads a cast's declaration only when it is
 `value` (the value-only rule), so its play is unchanged.
 
+Slice 6's third to twelfth batches (2026-12-08) declare 757 more
+instant-speed cards, each batch with its own test in
+`internal/cards/effects/tests/a/answers_spells_*_test.go`. A card joins
+a batch only if every sentence of its printed text is a clause the
+batch reads; the rest wait. Counterspells (94), destroy and exile (68),
+damage, fights and bites (136), and bounce, tuck, shrink, edict and
+"destroy all" sweeps (100) declare `remove`, on the curated decks'
+precedent; a removal spell that populates adds `makes_blocker`, and
+Dramatic Rescue, printed to save your own creature, adds `survive`. 84
+modal charms and commands declare the union of their modes on the card
+(sweep ruling 4), so the card speaks for every mode. 71 instants that
+only draw, loot, scry, surveil, mill, tutor, regrow your own cards, fetch
+a basic land, add mana or gain life declare `value`. 85 creatures with
+flash declare `makes_blocker` (sweep ruling 7), with `remove` for the
+three that remove something as they enter. 38 tappers, fogs and
+graveyard-hate instants declare `restrict`, `prevent` or `graveyard`
+(Fog itself stays undeclared). 47 token makers, blinks and mixed spells
+declare their union: a blink of your own creature is `survive`, amass is
+`pump|makes_blocker` (sweep ruling 15), and proliferate is `pump`. 34
+counted pumps, attacker- or blocker-only pumps and untaps declare `pump`
+and `combat_grant`. Measured on the 2026-12-08 oracle dump: 1,408
+declared and 3,180 undeclared instant-speed cards (2,550 instants, 630
+flash cards) before, 2,165 and 2,423 (1,878 and 545) after. By kind,
+`remove` went from 781 to 1,260, `value` from 115 to 190,
+`makes_blocker` from 36 to 167, `pump` from 281 to 346, `combat_grant`
+from 164 to 188, `restrict` from 12 to 48, `graveyard` from 1 to 17,
+`survive` from 74 to 86 and `prevent` from 83 to 91. Only the 71 `value`
+casts reach the bot, through the value-only rule; every other
+declaration leaves its play unchanged.
+
+The thirteenth to twenty-second batches (#4734, 2026-12-09) took the
+conditional and mixed cards that the keyword tagger could not settle
+alone, using a guess for each card and then a review of each card. 73
+counterspells with a condition or a rider declare `remove`. 190 damage
+instants and 196 conditional removal instants declare `remove`, plus
+the kind of their rider. 190 and 106 mixed instants declare the union
+of their clauses (sweep ruling 4). 260 conditional pumps and combat
+tricks declare `pump` or `combat_grant`, with tap-or-untap spells as
+`restrict|combat_grant` (ruling 14). 141 defensive and tempo instants
+declare `restrict`, `prevent`, `protect`, `survive`, `graveyard` or
+`sac_outlet`; Fog stays undeclared. 297 flash creatures declare
+`makes_blocker` plus their enter trigger's kind (ruling 7), and those
+that enter tapped declare `value`. 182 flash auras, equipment and
+enchantments declare what entering at instant speed gives. Names whose
+oracle text the sweep could not read are left for a later batch.
+Measured on the same dump: 2,169 declared and 2,427 undeclared (1,882
+instants, 545 flash cards) before, 3,804 and 792 (726 and 66) after.
+By kind, `remove` went from 1,263 to 2,022, `pump` from 346 to 807,
+`makes_blocker` from 167 to 559, `combat_grant` from 188 to 414,
+`survive` from 86 to 230, `restrict` from 48 to 163, `protect` from
+71 to 150, `prevent` from 91 to 155, `graveyard` from 17 to 57,
+`sac_outlet` from 5 to 54, `animate` from 6 to 12 and `value` from 191
+to 224. The 33 new `value`-only casts are the only ones whose bot play
+changes.
+
+The last batches (#4734, 2026-12-11) declared the 792 cards left, the
+ones whose oracle text the keyword sweep could not read: Adventures,
+prepared creatures, Omens, split and aftermath cards, cards built by a
+shared helper, and cards whose rules the earlier batches had no clause
+for. A split card or an Adventure declares on the face cast at instant
+speed, each face its own kinds. `effects.WithRiders` now carries a
+rider's `Answers`: Collateral Damage, Fodder Cannon and Reckless Abandon
+had declared `sac_outlet` there and lost it, and now declare
+`sac_outlet|remove`. The same PR reviewed slice 6's `value` calls, the
+one kind that changes play: 26 cards that can answer an opponent's
+spell had been declared `value` and now declare what they do. Among
+them, Collected Company, Fated Return and Rally the Ancestors put
+untapped creatures onto the battlefield (ruling 7), When We Were Young
+and Ambitious Assault pump, Summary Dismissal, Practiced Tactics and
+Parting Gust remove, and Infuse and Jolt untap (ruling 14). Night and
+Start, the instant halves of Night // Day and Start // Finish, declared
+nothing; Tawnos Endures adds `remove`. Sudden Spoiling
+(`remove|restrict`) and Illusionist's Gambit (`prevent|combat_grant`)
+stand. Measured on the 2026-12-11 dump: 3,804 declared and 792
+undeclared (726 instants, 66 flash cards) before, 4,595 and 1 (Fog)
+after. By kind, `protect` went from 150 to 199, `survive` from 230 to
+292, `pump` from 807 to 897, `prevent` from 155 to 177, `remove` from
+2,022 to 2,272, `sac_outlet` from 54 to 69, `restrict` from 163 to 210,
+`graveyard` from 57 to 70, `combat_grant` from 414 to 477, `animate`
+from 12 to 21, `makes_blocker` from 559 to 666 and `value` from 224 to
+498. The 296 new `value`-only casts now pass an opponent's spell, and
+the 26 corrected cards stop for one again. `TestRealDumpSpellAnswers`
+is now the ratchet ADR 0142 left for later: it fails on any undeclared
+instant-speed card but Fog, and CI's `purpose-audit` job runs it.
+
 ### Back-out
 
 Reading the verdict is the whole change for a player and for the seat. Drop

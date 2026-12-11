@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRemove},
 		Static: []game.StaticAbility{{
 			Label:     "Enchanted creature gets -X/-0, where X is the number of cards in its controller's graveyard.",
 			Layer:     game.Layer7PT,

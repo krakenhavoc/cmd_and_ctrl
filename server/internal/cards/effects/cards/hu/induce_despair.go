@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "1e8ff8b3-5b7f-47f2-9321-7a3b6f6e88aa",
 		Name:         "Induce Despair",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		AdditionalCost: &game.AdditionalCost{
 			Reveal: &game.RevealCost{CardType: "creature", Chosen: true},
 			Label:  "Reveal a creature card from your hand",

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "fc3d2a9c-08a5-4aea-9fb8-42466b9152a2",
 		Name:         "Lash of Malice",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

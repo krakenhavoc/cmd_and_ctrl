@@ -53,6 +53,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     hildibrandOracleID + "#1",
 		Name:         "Gentleman's Rise",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}.Apply(ctx)

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "25797228-948e-450b-ad4b-2e33c3a69b73",
 		Name:            "Terry Pin, Turboturtle",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "haste"},
 		ActivationTimings: []game.ActivationTiming{

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "a57ad23b-cff3-45e5-98b3-1b20224aaa19",
 		Name:         "Chandra's Defeat",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		Targets: effects.TargetPermanent("target red creature or red planeswalker",
 			effects.Or(
 				effects.And(effects.Creature(), effects.OfColor("R")),

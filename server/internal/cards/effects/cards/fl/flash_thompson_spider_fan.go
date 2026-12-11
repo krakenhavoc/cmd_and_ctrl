@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f536a518-160e-4267-89da-3d34accc6d2c",
 		Name:            "Flash Thompson, Spider-Fan",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{enters},

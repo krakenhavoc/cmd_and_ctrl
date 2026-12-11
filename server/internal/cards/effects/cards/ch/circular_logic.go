@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b071bbaf-79fa-413b-807b-2cc86c8a8125",
 		Name:         "Circular Logic",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Madness:      "{U}",
 		Targets:      effects.TargetSpell("target spell"),

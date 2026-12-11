@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cf527bbd-e898-4aa9-909d-daec2f4b62ad",
 		Name:         "Theorix Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target noncreature spell unless its controller pays {2}.",

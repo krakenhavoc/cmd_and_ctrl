@@ -27,7 +27,7 @@ func init() {
 		OracleID:      "7de66ba3-6e97-4e0a-928e-7ce45dee278b",
 		Name:          "Farsight Ritual",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Draws: 2},
+		Purpose:       game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 4

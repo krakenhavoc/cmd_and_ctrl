@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "290faa28-450e-4797-9a8f-642d8af3f82a",
 		Name:         "Run Away Together",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Targets: effects.TargetCreature("two target creatures controlled by different players").
 			WithCount(2, 2).EachDifferent(effects.EachDifferentController()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

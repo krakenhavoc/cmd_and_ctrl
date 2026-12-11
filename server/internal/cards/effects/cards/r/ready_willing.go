@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "44c7c6bb-2592-4d7c-8485-1815093e70be",
 		Name:         "Ready",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantKeywordUntilEOT{Match: mine, Keywords: []string{"indestructible"}, Label: "Ready — indestructible"}).Apply(ctx); err != nil {
@@ -42,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "44c7c6bb-2592-4d7c-8485-1815093e70be#1",
 		Name:         "Willing",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(effects.GrantKeywordUntilEOT{
 			Match: mine, Keywords: []string{"deathtouch", "lifelink"}, Label: "Willing — deathtouch and lifelink",

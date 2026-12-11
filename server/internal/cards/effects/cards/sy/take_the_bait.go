@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5d39cce9-afa1-422a-8e6c-8f50c710a681",
 		Name:         "Take the Bait",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)

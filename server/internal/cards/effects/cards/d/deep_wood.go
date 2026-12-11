@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "3f01f627-9fbd-470b-8001-974784ccf421",
 		Name:               "Deep Wood",
+		Purpose:            game.Purpose{Answers: game.AnswerPrevent},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

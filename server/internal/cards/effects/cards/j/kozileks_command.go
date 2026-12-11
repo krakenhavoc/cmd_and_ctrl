@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2f2c549d-0293-4b9d-b9a8-ff392800f3a5",
 		Name:         "Kozilek's Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,

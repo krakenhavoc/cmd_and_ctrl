@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9078db26-3a54-4a11-9aae-e45c38da7226",
 		Name:         "Miscalculation",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

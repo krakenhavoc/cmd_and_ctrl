@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "9b22cc97-003f-4227-acdc-7a0857674b67",
 		Name:         "Magnetic Theft",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets: effects.TwoSlotAttachTargets(
 			"target Equipment", nil,
 			"target creature", nil,

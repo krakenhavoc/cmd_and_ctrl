@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "15948fdf-3f9e-4eed-b85b-c5a554ff0571",
 		Name:         "Spectacular Tactics",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Put a +1/+1 counter on target creature you control. It gains hexproof until end of turn.",

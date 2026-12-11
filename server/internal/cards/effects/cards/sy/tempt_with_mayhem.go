@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "cbf64c58-664f-431f-987e-08ae70d23f2b",
 		Name:         "Tempt with Mayhem",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return tempt.Resolve(ctx)

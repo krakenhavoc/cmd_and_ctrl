@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b24ed296-e17d-4e36-8a86-a370868b0136",
 		Name:         "Cast into the Fire",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Cast into the Fire deals 1 damage to each of up to two target creatures.",

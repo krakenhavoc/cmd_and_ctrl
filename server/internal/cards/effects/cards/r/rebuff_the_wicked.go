@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f5822e53-ddec-4c77-bcf4-091e35c1e731",
 		Name:         "Rebuff the Wicked",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell that targets a permanent you control", effects.B14SpellTargetsAPermanentYouControl()),
 		OnResolve:    effects.SomB1CounterTheTargetSpells,

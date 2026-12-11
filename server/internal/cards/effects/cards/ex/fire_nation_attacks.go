@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "399fba23-fc13-440b-ab67-192eede6ecab",
 		Name:             "Fire Nation Attacks",
+		Purpose:          game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{8}{R}")},

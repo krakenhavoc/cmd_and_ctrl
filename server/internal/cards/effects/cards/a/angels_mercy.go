@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6b232bb7-d372-4174-a049-5f8d620810e6",
 		Name:         "Angel's Mercy",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 7}),
 	})

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "77f02ae6-2411-4378-b5e0-cc1cf5964458",
 		Name:         "Concerted Defense",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		OnResolve:    effects.OldB096CounterUnlessPaysParty("Concerted Defense"),

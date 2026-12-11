@@ -1,6 +1,8 @@
 package cardsu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -30,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "378a6203-0d47-4165-bdc2-43dfdfb4d15d",
 		Name:           "Urgent Necropsy",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.CollectEvidenceFromTargetsCost(),
 		Targets: effects.Clauses(

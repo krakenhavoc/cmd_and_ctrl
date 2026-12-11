@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "32e915fb-3836-4bed-93b1-61c9c3951ad1",
 		Name:         "Sudden Storm",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 1},
+		Purpose:      game.Purpose{Scry: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.B751TapFreezeTargets(ctx, uuid.Nil, "Sudden Storm"); err != nil {

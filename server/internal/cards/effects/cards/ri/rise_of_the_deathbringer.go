@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "57ea9f63-8267-4303-a3dd-9ded220294dc",
 		Name:         "Rise of the Deathbringer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: effects.ChooseOne(
 			// The life loss waits for a prompt the draw asks (a dredge offer; CR 608.2c, #4155).
 			// The number is read once, before the draw, and filed for the loss.

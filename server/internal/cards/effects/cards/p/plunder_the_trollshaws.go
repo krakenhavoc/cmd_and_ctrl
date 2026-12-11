@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "526f520e-b4bb-4215-9c6b-afc298744f06",
 		Name:             "Plunder the Trollshaws",
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}")},

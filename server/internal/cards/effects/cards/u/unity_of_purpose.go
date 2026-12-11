@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822",
 		Name:         "Unity of Purpose",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.SupportTargets(2, false),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "14221c18-7801-49c9-a2c8-53b8c5181d63",
 		Name:         "Cytoshape",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

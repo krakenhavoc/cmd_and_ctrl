@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:                   "9e92ea55-7c9b-4b3d-b579-d3a76259c74a",
 		Name:                       "Surprise, Nerd!",
+		Purpose:                    game.Purpose{Answers: game.AnswerRemove},
 		Completeness:               effects.CompletenessFull,
 		InvertsUntilEndOfTurnPumps: true,
 	})

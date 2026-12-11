@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "b153fc70-0312-4856-befd-bb6b9a04a26e",
 		Name:         "Join the Dead",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

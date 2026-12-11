@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "94389047-4976-4be2-aaca-25dcdc538abe",
 		Name:         "Storyweave",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Put two +1/+1 counters on target creature you control.",

@@ -50,6 +50,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a9f1802b-f2a0-4902-acc2-e21c14960e4c",
 		Name:            "Scuttling Sentinel",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "vigilance"},
 		Triggered:       []game.TriggeredAbility{enters},

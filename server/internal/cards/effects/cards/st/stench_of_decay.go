@@ -22,9 +22,9 @@ func init() {
 		OracleID:     "4d4fbb16-0421-4e9c-af9e-e2c12a11c4ed",
 		Name:         "Stench of Decay",
 		Completeness: effects.CompletenessFull,
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true},
-		},
+		}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{
 				Match: effects.And(effects.Creature(), effects.Not(effects.Artifact())), Power: -1, Toughness: -1,

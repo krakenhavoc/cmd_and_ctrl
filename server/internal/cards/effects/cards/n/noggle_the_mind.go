@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b49efbe8-e15b-4dc7-82de-970cbce92b79",
 		Name:            "Noggle the Mind",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

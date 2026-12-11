@@ -240,6 +240,11 @@ func collectionTemplatesLocked(choice *PendingChoice, names []string) ([]Card, e
 		if pred != nil && !pred(c) {
 			return nil, ErrInvalidParam
 		}
+		// S82 GAP12: a pick by artist takes that artist's printing.
+		c, ok = collectionPrintingLocked(choice, c)
+		if !ok {
+			return nil, ErrInvalidParam
+		}
 		out = append(out, c)
 	}
 	if validate != nil && !validate(out) {

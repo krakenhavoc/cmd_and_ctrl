@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "597d1dce-67e8-4c37-9781-eeaeb7c2d7b7",
 		Name:            "Unnatural Aggression",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Targets: effects.Clauses(

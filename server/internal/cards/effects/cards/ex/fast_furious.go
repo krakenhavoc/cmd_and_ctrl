@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "62411ced-843e-4b63-bdf6-dafb2ac27047",
 		Name:         "Fast",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
 				Player: ctx.Controller(),

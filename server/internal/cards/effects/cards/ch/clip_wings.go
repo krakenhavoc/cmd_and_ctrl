@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cefa28e2-6a95-4aca-86f4-b0b741f61939",
 		Name:         "Clip Wings",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.EachPlayerSacrifices{

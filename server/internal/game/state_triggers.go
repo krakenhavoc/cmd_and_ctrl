@@ -252,6 +252,11 @@ func mayHaveStateTrigger(c *Card, keys map[string]struct{}) bool {
 		if lender, ok := TextBoxPartLender(k); ok {
 			k = lender
 		}
+		// S82 GAP12: and a keyword part, whose rows are its lender's
+		// (keyword_abilities.go).
+		if _, lender, ok := KeywordPartLender(k); ok {
+			k = lender
+		}
 		_, ok := keys[k]
 		return ok && k != ""
 	}

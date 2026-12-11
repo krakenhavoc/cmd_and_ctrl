@@ -22,6 +22,7 @@ func init() {
 		OracleID:         "c92af0f4-e5f1-4731-a781-b2ca360867a7",
 		Name:             "Electric Revelation",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		AdditionalCost:   effects.DiscardCost(1),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},

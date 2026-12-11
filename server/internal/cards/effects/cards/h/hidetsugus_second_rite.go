@@ -24,7 +24,7 @@ func init() {
 		Name:         "Hidetsugu's Second Rite",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 10))},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 10)), Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			target := effects.TargetedPlayer(ctx)
 			p := ctx.Game.PlayerByIDForEffect(target)

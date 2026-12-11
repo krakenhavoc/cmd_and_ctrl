@@ -1,6 +1,8 @@
 package cardsbu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,7 +25,7 @@ func init() {
 		Name:         "Call In a Professional",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove|game.AnswerRestrict),
 		OnResolve:    effects.SkullcrackShape(3),
 	})
 }

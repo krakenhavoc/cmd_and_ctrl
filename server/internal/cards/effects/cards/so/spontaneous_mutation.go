@@ -22,7 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRemove},
 		Static: []game.StaticAbility{
 			effects.PumpAttachedPer(-1, 0, func(g *game.Game, source *game.Card) int {
 				p := g.PlayerByIDForEffect(source.Controller)

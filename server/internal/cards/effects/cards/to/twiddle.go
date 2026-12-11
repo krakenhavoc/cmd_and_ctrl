@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "773ad2ef-5acc-49ea-8d85-056330e87039",
 		Name:         "Twiddle",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact, creature, or land",
 			effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),

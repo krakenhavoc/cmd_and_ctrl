@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "0e2418f8-2f32-4f79-8ce7-44eae8e764cb",
 		Name:            "Hollowhenge Overlord",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Hollowhenge Overlord — a 2/2 Wolf for each Wolf or Werewolf you control",

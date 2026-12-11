@@ -25,7 +25,7 @@ func init() {
 		Name:            "Abstruse Interference",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         game.Purpose{Tokens: 1},
+		Purpose:         game.Purpose{Tokens: 1, Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Targets:         effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

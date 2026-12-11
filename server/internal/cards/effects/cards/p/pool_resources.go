@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "2069145f-d8af-4386-a874-52a2efb8c7a9",
 		Name:         "Pool Resources",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		Gift:         effects.GiftATappedFish(),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "43c69d19-c06c-470a-bdba-a0335ff2d655",
 		Name:            "Floodpits Drowner",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "vigilance"},
 		Triggered: []game.TriggeredAbility{

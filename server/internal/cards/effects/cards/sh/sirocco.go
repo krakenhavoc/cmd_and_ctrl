@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 		OracleID:     "a9bdf857-0c6b-4afa-afbb-aff7e4b61b09",
 		Name:         "Sirocco",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.S82OldB809Sirocco,
 	})

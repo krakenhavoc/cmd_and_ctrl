@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5a074b0a-3a4d-4c6f-b161-5d1281f6136d",
 		Name:         "Silhouette",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

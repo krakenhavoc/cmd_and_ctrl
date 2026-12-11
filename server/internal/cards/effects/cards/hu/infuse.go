@@ -20,7 +20,7 @@ func init() {
 		Name:         "Infuse",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant, Draws: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id := effects.FirstLegalBattlefieldTarget(ctx); id != uuid.Nil {
 				if err := (effects.UntapTarget{Target: id}).Apply(ctx); err != nil {

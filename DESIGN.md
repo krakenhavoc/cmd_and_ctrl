@@ -80,6 +80,7 @@ Values shown are the default skin, **War room** (the bare `:root` block).
 | `--overlay-faint`, `--overlay`, `--overlay-strong` | 4%, 6%, 10% of `--overlay-ink` | Hover washes on transparent controls. |
 | `--scrim` | 72% of `--bg` | Behind full-screen dialogs. |
 | `--shadow-ink` | `#000` | Shadow colour (warm brown in the light skin). |
+| `--casing` | 78% of `--bg` | The dark edge a combat line is drawn over so it reads on any art (#4728). 85% white in the light skin. |
 
 ### The accent family
 
@@ -135,7 +136,9 @@ Fixed per absolute seat, the same for every viewer
 A seat's area sets `--seat-color` and sits on `.seat-panel` (`app.css`): a 9%
 wash of the seat colour from the top-right corner and a seat-tinted edge, so
 whose board is whose reads before any name. Use `seatColor(seat)`; never pick
-seat hues by hand.
+seat hues by hand. A combat line stays `--attack`, and a small cap in the
+attacking seat's colour sits where it leaves the creature (#4327), so a seat
+colour never stands in for the attack signal.
 
 ### Colour identity
 
@@ -346,6 +349,7 @@ counter, the checks, the button and the live-region line change all the same.
 | Site navigation | `SiteHeader.svelte`, `SiteFooter.svelte` | Grouped nav (ADR 0156 §3). Don't add links ad hoc; the Discord placements hide when no invite is configured. |
 | A button on a site page, or a link styled as one | `.btn`, `.btn.primary`, `.btn.ghost`, `.btn.discord`, `.btn.sm` | 40px tall (32px `sm`), `--radius`, 700 14px. **One primary per surface.** `.btn.discord` is the one brand colour that is not ours (`#5865f2`). |
 | A button in the table or a dialog | plain `<button>`, with `.primary`, `.danger` or `.ghost` | Default is the secondary style (raised surface, hairline). `button.ghost` is borderless and muted, unlike `.btn.ghost`. Disabled is 45% opacity; in the dock, buttons are **disabled, not hidden** (ADR 0111 §1). |
+| A form field | the bare element: `input` of type text, password, number, date or time, `textarea`, `select` | `app.css` styles them globally: `--surface-sunken`, a `--border-strong` hairline, `--radius`, and the `--accent` focus ring. Label every one with a `<label for>`; group radios in a `fieldset` with a `legend` (the Schedule a table form, ADR 0215). |
 | A text link with intent ("See the roadmap →") | `.link-arrow` | Accent-strong, the arrow nudges 2px on hover. |
 | A content block on a site page | `.card` inside the frame | `--surface`, hairline, `--radius-lg`, 22px padding; scoped by `:where(.site-page)` so the table's own `.card` is untouched. |
 | A small status label | `.tag` (+ `.tag-connected`, `-disconnected`, `-connecting`) | Mono, uppercase, pill. Pages also have local `.chip` styles in the same shape (Lobby, About, Join); reuse the pattern, keep it mono. |

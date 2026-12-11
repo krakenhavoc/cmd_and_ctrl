@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8c95d823-6bbd-4484-8f38-b1bb20403085",
 		Name:         "Filter Out",
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepBounce, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepBounce, Partial: true}, Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{Match: effects.And(effects.Nonland(), effects.Noncreature())}.Apply(ctx)

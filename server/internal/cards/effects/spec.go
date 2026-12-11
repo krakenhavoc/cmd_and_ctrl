@@ -411,6 +411,13 @@ type Spec struct {
 	// trigger_suppression.go. #1735.
 	TriggerSuppressors []game.TriggerSuppressor
 
+	// PrintedAbilityRows groups the card's rows into its printed
+	// non-keyword abilities, one entry per paragraph in printed order
+	// (game.PrintedAbilityRows, S82 GAP12). Declare it only for a card
+	// whose grouping game.PrintedAbilitiesOf cannot derive from its text
+	// ("one of its abilities", The Whiteboarder).
+	PrintedAbilityRows []game.PrintedAbilityRows
+
 	// Modes is the S20 sub-PR 4 modal-spell clause ("Choose one —").
 	// Each option carries its oracle bullet and, when the bullet
 	// targets, its own TargetSpec; the engine derives the cast's
@@ -1920,6 +1927,12 @@ type Spec struct {
 	// battlefield and the command zone through game.CatalogCastAs.
 	CastAs []game.CastAsPermission
 
+	// TokenTreatments declares "You may treat <A> tokens as though they
+	// were <B> tokens and vice versa" (S82 GAP12, Bin Chicken;
+	// game/token_treatment.go). Register records each pair for the
+	// engine's tallies.
+	TokenTreatments []game.TokenTreatment
+
 	// LifeForMana declares this permanent's printed "for each {B} in a
 	// cost, you may pay 2 life rather than pay that mana" static
 	// (CR 107.4f, ADR 0131):
@@ -2742,9 +2755,16 @@ type Spec struct {
 // game.ActivatedAbilityShape; the wire hook converts. Added in S21
 // sub-PR 2.
 type ActivatedAbility struct {
-	Label   string
-	Cost    game.AbilityCost
-	Targets *game.TargetSpec
+	Label string
+	// Keyword marks the row as part of a keyword ability (S82 GAP12):
+	// see game.ActivatedAbilityShape.Keyword.
+	Keyword string
+	// DividesSacrificedKeywords is "Distribute the sacrificed creature's
+	// keyword abilities among … target creatures" (S82 GAP12): see
+	// game.ActivatedAbilityShape.DividesSacrificedKeywords.
+	DividesSacrificedKeywords bool
+	Cost                      game.AbilityCost
+	Targets                   *game.TargetSpec
 	// Modes is the CR 700.2 mode clause of a modal activated ability
 	// ("{4}, {T}: Choose one —"). The same game.ModeSpec a modal
 	// spell declares in Spec.Modes, built with the same ChooseOne /
@@ -2846,6 +2866,12 @@ type ActivatedAbility struct {
 	// the same name). Set it through LibraryNinjutsu (ninjutsu.go), with
 	// Zones naming the library.
 	WhileSearchingLibrary bool
+
+	// AnyTime is "Activate anywhere, anytime." (_____, S82 GAP12) and owner
+	// answer Q34's window for Stroopwafel Cafe's Food ability
+	// (game.ActivatedAbility's field of the same name): the row needs no
+	// priority. "Anywhere" is Zones.
+	AnyTime bool
 
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15): fixed commander ninjutsu. Set
@@ -2949,6 +2975,9 @@ type ActivatedAbility struct {
 // "Add one mana of any color"); empty falls back to a generated
 // label.
 type ManaAbility struct {
+	// Keyword marks the row as part of a keyword ability (S82 GAP12):
+	// see game.ManaAbilityShape.Keyword.
+	Keyword  string
 	Cost     ManaAbilityCost
 	Produced string
 	Label    string

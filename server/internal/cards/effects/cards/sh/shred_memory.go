@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "16cae855-d93a-445d-9cac-dbc5a7c18cb1",
 		Name:         "Shred Memory",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.UpToNCardsFromASingleGraveyard(4),
 		OnResolve:    effects.ExileTargetCardsOnResolve,

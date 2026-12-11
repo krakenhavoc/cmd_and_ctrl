@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:        "a3bfbe1a-7831-45bd-9e42-790c28f6054c",
 		Name:            "Teyo, Diamondblade Mage",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{TeyoEntersTrigger("Teyo, Diamondblade Mage — target permanent you control gains deathtouch until end of turn", "deathtouch")},

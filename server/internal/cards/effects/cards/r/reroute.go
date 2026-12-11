@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "997f5a5a-9ee1-4b66-9ffc-d1a2e996e615",
 		Name:         "Reroute",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets: effects.TargetSpellOrAbility("target activated ability with a single target",
 			effects.AnActivatedAbilityItem(), effects.ItemHasASingleTarget()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

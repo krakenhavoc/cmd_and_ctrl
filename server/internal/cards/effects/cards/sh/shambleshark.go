@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0e235b96-9507-4f4b-9578-4fb8ed854cc2",
 		Name:            "Shambleshark",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", game.KeywordEvolve},
 	})

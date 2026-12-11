@@ -23,7 +23,7 @@ func init() {
 		Name:         "Hapato's Might",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}), game.AnswerPump),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var target uuid.UUID
 			for _, t := range ctx.LegalTargets() {

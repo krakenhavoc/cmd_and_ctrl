@@ -28,7 +28,7 @@ func init() {
 		Name:             "Coffin Purge",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCardInGraveyard("target card from a graveyard"),
-		Purpose:          effects.ForTargets(effects.ExilesFromGraveyard(0, "")),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{B}")},
 		OnResolve:        effects.ExileTargetCardsOnResolve,

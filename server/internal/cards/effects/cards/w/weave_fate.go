@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "ff568a29-e31a-4bc3-b8a3-8fa56f91d52d",
 		Name:         "Weave Fate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.DrawCards{N: 2}),
 	})
 }

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "28c1a4a0-f58c-4d07-a918-51ff8a74f050",
 		Name:            "High Fae Trickster",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		CastTimings:     []game.CastTimingRule{effects.CastAsThoughFlash()},

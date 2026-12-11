@@ -15,7 +15,7 @@ func init() {
 		OracleID:     "3f6b2f76-0364-415e-a6a2-e9e5bf31b745",
 		Name:         "Righteousness",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 7, 7)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 7, 7)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target blocking creature", effects.BlockingCreature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

@@ -32,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRestrict},
 		UntapStepRestrictions: []game.UntapStepRestriction{{
 			Label: "enchanted creature doesn't untap while it isn't legendary",
 			Restricts: func(target *game.Card, g *game.Game, source *game.Card) bool {

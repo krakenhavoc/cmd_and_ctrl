@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b49642f6-20bd-468d-9dac-e578f9ac3091",
 		Name:            "Leyline Binding",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		SelfCostModifiers: []game.CostModifier{

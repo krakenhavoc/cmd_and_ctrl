@@ -45,6 +45,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3a9059ac-c595-4e71-b704-b04d2d47db70",
 		Name:         "Compel Brutality",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Target creature you control deals damage equal to its power to target creature or planeswalker an opponent controls.",

@@ -46,6 +46,7 @@ func init() {
 		OracleID:     "c20a96f7-aa5a-4c15-b8b1-806685c99b27",
 		Name:         "Bolt Bend",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets: effects.TargetSpellOrAbility("target spell or ability with a single target",
 			effects.ItemHasASingleTarget()),
 		SelfCostModifiers: []game.CostModifier{

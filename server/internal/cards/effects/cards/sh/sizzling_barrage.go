@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "26a55f91-91a1-4a1e-86fe-6551fd64ea87",
 		Name:         "Sizzling Barrage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		Targets: effects.TargetCreature("target creature that blocked this turn",
 			func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 				return effects.GapB213CreaturesThatBlockedThisTurn(g)[c.InstanceID]

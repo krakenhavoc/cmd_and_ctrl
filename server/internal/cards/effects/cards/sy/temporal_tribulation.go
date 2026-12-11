@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "912d6e44-b479-4e07-88a8-9ab5132163f4",
 		Name:             "Temporal Tribulation",
+		Purpose:          game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPermanent("two target permanents you control", effects.YouControl()).WithCount(2, 2),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

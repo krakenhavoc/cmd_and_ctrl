@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "03f5946b-e000-4b39-a49f-1c31668b51bd",
 		Name:         "Autumn's Veil",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			blue, black := ctx.TextColor("U"), ctx.TextColor("B")

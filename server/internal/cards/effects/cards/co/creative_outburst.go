@@ -27,7 +27,7 @@ func init() {
 		Name:         "Creative Outburst",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageToFirstTargetStep(5)(item, ctx); err != nil {
 				return err

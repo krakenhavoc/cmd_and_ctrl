@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "d9f5fc77-40df-4872-b633-6bf5a22a8831",
 		Name:             "Calibrated Blast",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}{R}")},

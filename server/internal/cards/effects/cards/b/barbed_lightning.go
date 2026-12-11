@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "f6e1eb52-9f13-425c-8309-1b08ed6557db",
 		Name:          "Barbed Lightning",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}")},
 		Modes: effects.Entwining(effects.ChooseOne(

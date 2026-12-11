@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     fussBotherOracleID,
 		Name:         "Fuss",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B13PutCounterOnEach(ctx, effects.B13AttackingCreaturesYouControl(ctx.Game, ctx.Controller()))

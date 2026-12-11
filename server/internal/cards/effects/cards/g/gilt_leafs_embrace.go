@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5eb8bb1d-7567-4c24-913b-463b5fe463c4",
 		Name:            "Gilt-Leaf's Embrace",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

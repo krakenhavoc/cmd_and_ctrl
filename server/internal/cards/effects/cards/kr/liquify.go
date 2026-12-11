@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dc9ae094-139f-4f28-9d4e-4d6def765744",
 		Name:         "Liquify",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell with mana value 3 or less", effects.ManaValueLE(3)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

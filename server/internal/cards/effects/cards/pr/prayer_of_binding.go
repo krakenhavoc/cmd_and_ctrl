@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "4505ff9f-97f1-45d1-aea9-5590fefb4a4d",
 		Name:            "Prayer of Binding",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Prayer of Binding — exile up to one target nonland permanent an opponent controls until this enchantment leaves the battlefield; you gain 2 life",

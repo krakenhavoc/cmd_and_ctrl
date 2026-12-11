@@ -28,7 +28,7 @@ func init() {
 			effects.TargetCreature("target creature"),
 			effects.TargetPermanent("target land you control", effects.Land(), effects.YouControl()),
 		),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 				if err := (effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 6}).Apply(ctx); err != nil {

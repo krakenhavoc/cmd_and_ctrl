@@ -23,7 +23,7 @@ func init() {
 		Name:         "Crippling Chill",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		OnResolve:    effects.GapB172CripplingChill,
 	})
 }

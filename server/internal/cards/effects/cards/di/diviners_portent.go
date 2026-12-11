@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "119585c7-ddfa-47ed-b2f8-488ebc156222",
 		Name:         "Diviner's Portent",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		XMatters:     true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			hand := 0

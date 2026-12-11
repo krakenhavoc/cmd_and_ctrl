@@ -4,7 +4,8 @@
   // you sent (Cancel request), the requests waiting on you, the people you
   // have played with (Block), the people you blocked (Unblock), and the
   // two settings: who can send you friend requests, and who can see what
-  // you are doing on CMD & CTRL (stored now; slice 4 shows it to others).
+  // you are doing on CMD & CTRL. Slice 4: each friend carries a presence
+  // chip, kept fresh by the header's poll (friendsPoll.ts).
   //
   // Removing a friend and blocking someone ask first, in the row, and say
   // what they end. Nobody is told about either (ADR 0213 §2, §3).
@@ -24,6 +25,7 @@
     fetchSocialSettings,
     friendErrorLine,
     ignoreFriend,
+    presenceOf,
     PRESENCE_CHOICES,
     putSocialSettings,
     removeFriend,
@@ -32,11 +34,14 @@
     unblockPerson,
     type FriendEntry,
     type FriendsResponse,
+    type Presence,
     type PresenceSetting,
     type RequestsSetting,
     type SocialSettings,
   } from "../lib/friends";
   import { L } from "../lib/labels";
+  import { friendsPoll } from "../lib/friendsPoll";
+  import PresenceChip from "../lib/components/PresenceChip.svelte";
   import { signedInUserID } from "../lib/myGames";
   import { togetherLine } from "../lib/playedWith";
   import { LobbyApiError, session } from "../lib/session";
@@ -171,8 +176,9 @@
         {:else}
           <ul class="rows">
             {#each lists.friends as f (f.user_id)}
+              {@const here = presenceOf($friendsPoll, f.user_id) ?? f.presence}
               <li>
-                {@render who(f.display_name, f.avatar_url, sinceLine("friend", f.since))}
+                {@render who(f.display_name, f.avatar_url, sinceLine("friend", f.since), here)}
                 {#if confirming?.id === f.user_id}
                   {@render confirm(f)}
                 {:else}
@@ -294,7 +300,8 @@
           {/each}
         </div>
         <p class="hint">
-          Where you are on CMD & CTRL isn’t shown to anyone yet; this is who will see it when it is.
+          This is whether you’re on CMD & CTRL, and the table you’re at or watching. Choosing Nobody
+          shows you as offline. It never shows your deck, your hand or who else is watching.
         </p>
         <p class="saved" role="status">{saved}</p>
       </section>
@@ -356,7 +363,7 @@
   {/if}
 </Page>
 
-{#snippet who(name: string, avatar: string | undefined, sub: string)}
+{#snippet who(name: string, avatar: string | undefined, sub: string, here?: Presence)}
   <span class="who">
     {#if avatar}
       <img class="avatar" src={avatar} alt="" width="32" height="32" />
@@ -366,6 +373,7 @@
     <span class="text">
       <span class="name">{name}</span>
       <span class="sub">{sub}</span>
+      {#if here}<PresenceChip presence={here} />{/if}
     </span>
   </span>
 {/snippet}

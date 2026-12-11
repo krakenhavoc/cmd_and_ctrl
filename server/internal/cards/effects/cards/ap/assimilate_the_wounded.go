@@ -42,6 +42,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2147101f-d24a-45bb-a141-b69ef7841f53",
 		Name:         "Assimilate the Wounded",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(clauses[0], clauses[1:]...),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

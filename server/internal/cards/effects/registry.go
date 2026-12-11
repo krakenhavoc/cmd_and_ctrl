@@ -40,6 +40,10 @@ func Register(spec Spec) {
 		spec.Static = append(spec.Static, AllZonesSelfStatics(spec.AllZonesSelf)...)
 		game.IndexAllZonesSelf(spec.OracleID, spec.AllZonesSelf)
 	}
+	// S82 GAP12: a token treatment's pair, for the engine's tallies.
+	for _, t := range spec.TokenTreatments {
+		game.RegisterTokenTreatment(t)
+	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)
 	// ADR 0208 §5: a sticker sheet's ability stickers.
@@ -978,6 +982,16 @@ func Register(spec Spec) {
 			for _, z := range game.AbilityZones(game.ActivatedAbilityShape{Zones: ab.Zones}) {
 				if !game.BottomSelfZoneSupported(z) {
 					panic(fmt.Sprintf("effects.Register: %q ability %d declares a put-this-on-the-bottom cost but functions from the %s — the component is paid from the battlefield or the graveyard",
+						spec.Name, i, z))
+				}
+			}
+		}
+		// S82 GAP12: the put-this-into-the-graveyard component is paid
+		// from a library alone (game.GraveyardSelfZoneSupported).
+		if ab.Cost.GraveyardSelf {
+			for _, z := range game.AbilityZones(game.ActivatedAbilityShape{Zones: ab.Zones}) {
+				if !game.GraveyardSelfZoneSupported(z) {
+					panic(fmt.Sprintf("effects.Register: %q ability %d declares a put-this-into-the-graveyard cost but functions from the %s — the component is paid from a library",
 						spec.Name, i, z))
 				}
 			}
@@ -3177,6 +3191,12 @@ func checkLibraryCosts(name string, i int, cost game.AbilityCost) {
 func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 	if ec == nil {
 		return
+	}
+	if (ec.FromOutside() || ec.HasSetRule()) && (where != "additional cost" || !ec.FromOutside()) {
+		// S82 GAP12: the outside-the-game pile and the "same artist,
+		// different names" set rule are a cast's mandatory slot only
+		// (checkCastExileCardsClause), and the set rule reads that pile.
+		panic(fmt.Sprintf("effects.Register: %q %s exiles from outside the game or names a set rule — a cast's mandatory outside clause only (S82 GAP12)", name, where))
 	}
 	if ec.CardTypesAtLeast != 0 {
 		// #6084: "with N or more card types among them" is an alternative

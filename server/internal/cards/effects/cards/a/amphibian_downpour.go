@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a4280cea-386b-450d-a7e9-29c7aa58ce5a",
 		Name:            "Amphibian Downpour",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

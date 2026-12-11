@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "73094bde-5466-41a4-88f9-a98e67f5ed2e",
 		Name:         "Break Down",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

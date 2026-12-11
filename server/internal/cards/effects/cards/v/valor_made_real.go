@@ -15,6 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5bd1348c-51cc-4426-b995-8bb6d4a5bd2e",
 		Name:         "Valor Made Real",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

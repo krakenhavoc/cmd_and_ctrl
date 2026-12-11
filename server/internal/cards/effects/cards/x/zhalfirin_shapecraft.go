@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "cf459f47-e565-4bbb-89e4-ed54da8adae1",
 		Name:         "Zhalfirin Shapecraft",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

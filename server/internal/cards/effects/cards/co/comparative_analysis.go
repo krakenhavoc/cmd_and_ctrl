@@ -22,7 +22,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Surge("{2}{U}")},
 		Targets:          effects.TargetPlayer("target player"),
-		Purpose:          effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}),
+		Purpose:          effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}), game.AnswerValue),
 		OnResolve:        effects.TargetPlayerDrawsTwo,
 	})
 }

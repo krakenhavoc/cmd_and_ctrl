@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "484b3586-c0ed-4793-a3c0-e99f265e092d",
 		Name:            "Caught Red-Handed",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets:         effects.TargetCreature("target creature"),

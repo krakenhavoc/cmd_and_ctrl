@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "c74e7441-7563-4954-a1d3-3c0463294455",
 		Name:         "Ritual of the Returned",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)

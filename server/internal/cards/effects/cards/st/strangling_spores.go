@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,7 +20,7 @@ func init() {
 		Name:         "Strangling Spores",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-3, -3, "Strangling Spores — -3/-3 until end of turn"),
 	})
 }

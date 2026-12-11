@@ -22,7 +22,7 @@ func init() {
 		Name:         "Holy Light",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: a white creature is spared.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true}},
+		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.Not(effects.OfColor("W"))), Power: -1, Toughness: -1, Label: "Holy Light — -1/-1"}.Apply(ctx)
 		},

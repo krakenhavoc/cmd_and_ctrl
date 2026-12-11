@@ -49,7 +49,7 @@ func init() {
 		OracleID:     oracleID + "#1",
 		Name:         "Fungus Frolic",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2},
+		Purpose:      effects.WithAnswers(game.Purpose{Tokens: 2, CreatureTokens: 2}, game.AnswerMakesBlocker),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("1/1 green Saproling"), N: 2}.Apply(ctx)
 		},

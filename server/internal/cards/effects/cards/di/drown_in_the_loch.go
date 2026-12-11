@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0f264e5b-264e-4e97-9a8d-8ae1d6a286ce",
 		Name:         "Drown in the Loch",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target spell with mana value less than or equal to the number of cards in its controller's graveyard.",

@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "107becb1-f8a3-4777-b39f-a0456c2d580e",
 		Name:         "Lorehold Command",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerRemove | game.AnswerSacOutlet | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeWithPurpose(effects.ModeDoing("Create a 3/2 red and white Spirit creature token.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c41e8a99-e4a8-4323-a59d-265266e29fa9",
 		Name:         "Profit",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(effects.BoostUntilEOT{
 			Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1,
@@ -35,7 +36,7 @@ func init() {
 		OracleID:     "c41e8a99-e4a8-4323-a59d-265266e29fa9#1",
 		Name:         "Loss",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(effects.BoostUntilEOT{
 			Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -1, Toughness: -1,
 			Label: "Loss — creatures your opponents control get -1/-1 until end of turn",

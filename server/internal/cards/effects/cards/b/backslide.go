@@ -38,6 +38,7 @@ func init() {
 		OracleID:     "6d9746bc-0b72-4ac4-b48a-742b63b1c41b",
 		Name:         "Backslide",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature with a morph ability", effects.WithMorphAbility()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TurnSingleTargetFaceDown(ctx.Game, item)

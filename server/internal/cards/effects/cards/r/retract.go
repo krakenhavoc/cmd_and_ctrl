@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "31cefc9d-cc13-4b32-a1f8-edbcaf35aa3b",
 		Name:         "Retract",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{Match: effects.And(effects.Artifact(), effects.YouControl())}.Apply(ctx)
 		},

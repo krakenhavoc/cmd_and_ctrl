@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7509b934-6fbc-42fd-9040-cdf16bbfff42",
 		Name:         "Candles' Glow",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{1}{W}"),
 		Targets:      effects.TargetAny(),

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "01cb56d7-f859-46fd-b6c9-40d2c4965b69",
 		Name:            "Dictate of Karametra",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		ManaTriggers: []game.ManaTrigger{

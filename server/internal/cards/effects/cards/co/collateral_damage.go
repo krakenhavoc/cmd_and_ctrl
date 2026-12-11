@@ -25,7 +25,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetAny(),
-		Purpose:        effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 3)), game.Purpose{Answers: game.AnswerSacOutlet}),
+		Purpose:        effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 3)), game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove}),
 		OnResolve:      effects.DamageToFirstTargetStep(3),
 	})
 }

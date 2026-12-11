@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ee988017-fc7e-4d8a-8f5c-0a7e57a8d050",
 		Name:            "Ethersworn Shieldmage",
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

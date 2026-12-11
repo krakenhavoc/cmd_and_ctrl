@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "d804b0e5-785a-4e6e-9fe7-38b8add826fa",
 		Name:         "Oko's Hospitality",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerPump},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.UntilEndOfTurn(ctx, uuid.Nil, effects.And(effects.Creature(), effects.YouControl()), label, game.SetBasePTMods(3, 3)...)

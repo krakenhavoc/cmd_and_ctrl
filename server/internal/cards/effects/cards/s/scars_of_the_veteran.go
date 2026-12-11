@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5f0ad09f-a9ee-42df-b32d-9d842ce5dd00",
 		Name:         "Scars of the Veteran",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		AlternativeCosts: []game.AlternativeCost{

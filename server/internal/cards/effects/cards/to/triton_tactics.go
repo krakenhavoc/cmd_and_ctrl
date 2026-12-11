@@ -28,7 +28,7 @@ func init() {
 		Name:         "Triton Tactics",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 3)), game.AnswerPump|game.AnswerRestrict|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
 			var refs []game.TargetRef

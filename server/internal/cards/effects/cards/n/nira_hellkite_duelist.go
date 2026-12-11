@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4fc8d905-8aeb-4a62-a99f-5d888da30f2f",
 		Name:            "Nira, Hellkite Duelist",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "trample", "haste"},
 		Triggered: []game.TriggeredAbility{

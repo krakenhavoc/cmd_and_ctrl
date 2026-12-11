@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "402506fa-6bd5-4814-8353-90c148dd576c",
 		Name:         "Complete the Circuit",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		TapCost:      effects.Convoke(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantCastTiming{

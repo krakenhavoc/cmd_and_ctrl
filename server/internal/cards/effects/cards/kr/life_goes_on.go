@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "15d2176b-ab3d-4738-bcbc-bcebf891d16e",
 		Name:         "Life Goes On",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 4},
+		Purpose:      game.Purpose{LifeGain: 4, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 4
 			if effects.B11CreaturesDiedThisTurn(ctx.Game) > 0 {

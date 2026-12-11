@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "f18d8939-7ee8-4a44-a1c8-6ae3a08f52fd",
 		Name:         "Road",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerValue},
 		OnResolve:    effects.OldB032RoadSearch,
 	})
 	effects.Register(effects.Spec{

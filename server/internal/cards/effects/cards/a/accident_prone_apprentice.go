@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",
 		Name:         "Amphibian Accident",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.Gap7TurnTargetIntoFrog("Amphibian Accident — loses all abilities and becomes a blue Frog with base power and toughness 1/1"),

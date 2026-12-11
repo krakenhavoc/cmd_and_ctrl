@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "15df3467-c67e-4ae2-9e6f-ffb6ad288a5a",
 		Name:         "Ricochet Trap",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell with a single target", effects.HasASingleTarget()),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",

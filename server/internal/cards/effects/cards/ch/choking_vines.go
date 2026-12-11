@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3b6b565e-c0b5-48f9-b3e0-4d5d4b065402",
 		Name:         "Choking Vines",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return g.Turn.Step == game.StepDeclareBlockers

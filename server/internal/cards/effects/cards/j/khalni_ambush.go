@@ -1,6 +1,8 @@
 package cardsj
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "37a55560-6e32-4f54-b9a8-fd157aea6eb5",
 		Name:         "Khalni Ambush",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9651d197-a408-4665-a292-58d5471f4ffc",
 		Name:         "Ashling's Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.KindredCommandCopyMode("Elemental"),

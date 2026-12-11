@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "142a960c-4d8e-4b3b-a0db-435c22df8f92",
 		Name:         "In the Presence of Ages",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := ctx.Controller()
 			return effects.TakeFromLibraryToHand{

@@ -69,6 +69,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5c3cbb08-cbe1-42f5-9ac7-e558b85648bb",
 		Name:            "Wesley Crusher, Starfleet Cadet",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{trigger},

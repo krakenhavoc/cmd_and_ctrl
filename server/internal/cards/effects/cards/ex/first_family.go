@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "e119c709-bf9d-451e-827b-9787d455029a",
 		Name:         "First Family",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.DrawCards{Player: ctx.Item.Controller, N: msc17FirstFamilyX(ctx.Game, ctx.Item.Controller)}.Apply(ctx)

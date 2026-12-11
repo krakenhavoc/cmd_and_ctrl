@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "26e75f0b-3a02-4989-8429-b6276e98ac33",
 		Name:         "Pitfall Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature without flying", effects.IsAttackingCreature(), effects.WithoutKeyword("flying")),
 		AlternativeCosts: []game.AlternativeCost{{

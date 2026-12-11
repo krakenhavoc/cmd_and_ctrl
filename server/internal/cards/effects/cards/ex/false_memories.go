@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 		OracleID:     "d95dd8cc-ce7d-4d43-afbd-efaa2d3c7a35",
 		Name:         "False Memories",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.S82OldD003FalseMemories,
 	})
 }

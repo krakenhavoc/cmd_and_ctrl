@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "1221bef9-5947-4c32-a74b-b60279bb79bf",
 		Name:         "Baloth Cage Trap",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",
 			Label:     "If an opponent had an artifact enter the battlefield under their control this turn, pay {1}{G}",

@@ -51,6 +51,7 @@ func init() {
 		OracleID:        "0157faee-f307-43c0-b308-bbf36ce02e32",
 		Name:            "Dr. Leonard \"Bones\" McCoy",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{etb},
 	})

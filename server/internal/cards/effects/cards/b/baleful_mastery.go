@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "adfcdadd-ddda-477b-8e72-0cae2430fb63",
 		Name:         "Baleful Mastery",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			{

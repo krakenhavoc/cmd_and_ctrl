@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "141d9b88-5326-4e3d-8f16-5293246fab88",
 		Name:          "Spell Burst",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetSpell("target spell with mana value X").WithManaValueEqualsX(),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},

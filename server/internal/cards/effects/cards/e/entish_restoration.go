@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "736017e2-bc33-49e8-812d-1639443fdb51",
 		Name:         "Entish Restoration",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			// Keyed (#4290): the caster rides the run as its carry, so
 			// a table waiting on the sacrifice is a restore point.

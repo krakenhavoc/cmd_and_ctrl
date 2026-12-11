@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b94c0336-2ca8-4bb1-bb1f-e9babd1826ad",
 		Name:         "Hydroblast",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target spell if it's red.", effects.TargetSpell("target spell")),

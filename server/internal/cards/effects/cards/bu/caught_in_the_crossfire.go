@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d262f3e1-b5bc-4dab-86c2-cd89c2419e54",
 		Name:         "Caught in the Crossfire",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Caught in the Crossfire deals 2 damage to each outlaw creature.", "{1}", nil,

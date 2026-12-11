@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "951b59c5-6d5a-4fca-b3ae-e783814e7e7a",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve:    effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("2/5 green Treefolk Shaman"), N: 1}),
 		Triggered:    []game.TriggeredAbility{back},
 	})

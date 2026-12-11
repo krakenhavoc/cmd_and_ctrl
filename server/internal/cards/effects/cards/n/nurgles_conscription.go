@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "967f0c23-7af2-4e86-9ebc-dc2f8856c7c5",
 		Name:         "Nurgle's Conscription",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Reanimates: true}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Reanimates: true}), game.AnswerGraveyard|game.AnswerMakesBlocker),
 		Targets: effects.TargetCardInGraveyard("target creature card from an opponent's graveyard",
 			effects.Creature(), effects.Not(effects.YouOwn())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

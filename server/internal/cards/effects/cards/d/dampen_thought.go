@@ -15,6 +15,7 @@ func init() {
 		OracleID:     "fa0ef984-b4e0-4c48-978c-0648e49d53f5",
 		Name:         "Dampen Thought",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Splice:       effects.SpliceOntoArcane("{1}{U}"),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "c7ec52b1-295a-4daa-86fd-dcbe6fb412d7",
 		Name:         "Pippin's Bravery",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

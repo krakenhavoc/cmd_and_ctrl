@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "daf22b20-3d87-429c-99fe-2f3d4c6fee24",
 		Name:         "Chemister's Trick",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Overload("{3}{U}{R}"),

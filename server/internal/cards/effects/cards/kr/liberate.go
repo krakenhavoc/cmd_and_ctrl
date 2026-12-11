@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "f17e6c85-4813-4b0f-a0e9-d295822e9bb5",
 		Name:         "Liberate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileTargetsThenScheduleReturn(ctx, "Liberate — return the exiled creature")

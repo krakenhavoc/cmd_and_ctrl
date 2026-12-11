@@ -47,6 +47,6 @@ func init() {
 // ability's source is a Food under the modifier's controller.
 func ofAFoodYouControl() effects.CostPredicate {
 	return func(q game.CostQuery) bool {
-		return q.Card.Controller == q.Source.Controller && q.Card.HasSubtype("Food")
+		return q.Card.Controller == q.Source.Controller && effects.FoodFor(q.Game, q.Source.Controller, q.Card)
 	}
 }

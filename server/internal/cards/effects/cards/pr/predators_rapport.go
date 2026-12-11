@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "7121b877-d262-4627-acd8-a159f8a779b1",
 		Name:         "Predator's Rapport",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1102524d-7287-496f-a18a-5fdae6d4c271",
 		Name:         "Join Shields",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.UntapAllCreaturesYouControl{}).Apply(ctx); err != nil {

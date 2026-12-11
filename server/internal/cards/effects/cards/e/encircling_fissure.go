@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "39d7569e-62b0-4f37-813a-0985632c66c9",
 		Name:         "Encircling Fissure",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Targets:      t,
 		AlternativeCosts: []game.AlternativeCost{

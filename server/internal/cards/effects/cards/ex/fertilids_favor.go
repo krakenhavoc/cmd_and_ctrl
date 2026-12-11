@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e2da8c3e-6ffc-41dd-a68a-62e64f7e9c60",
 		Name:         "Fertilid's Favor",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPlayer("target player").Then(
 			effects.TargetPermanent("up to one target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 1)),

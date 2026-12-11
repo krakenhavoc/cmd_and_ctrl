@@ -36,13 +36,16 @@ const torrentSculptorOracleID = "8a9fe2dd-50a7-4010-96ba-df4dec265e16"
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        torrentSculptorOracleID,
-		Name:            "Torrent Sculptor",
-		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{"ward 2"},
+		OracleID:     torrentSculptorOracleID,
+		Name:         "Torrent Sculptor",
+		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Torrent Sculptor — exile an instant or sorcery card from your graveyard; put counters equal to half its mana value, rounded up",
 				effects.S82OldB40PickInstantOrSorcery("Torrent Sculptor")),
+			// Ward is a triggered row, as on every ward card ("ward 2" on
+			// the printed keyword list was a token the engine does not
+			// read). Appended so the enters row keeps its index.
+			effects.Ward(effects.WardMana("{2}"), "Torrent Sculptor — ward {2}"),
 		},
 	})
 	effects.Register(effects.Spec{

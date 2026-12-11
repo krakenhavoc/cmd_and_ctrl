@@ -1,6 +1,7 @@
 package effects
 
 import (
+	"reflect"
 	"strings"
 	"sync"
 
@@ -53,7 +54,15 @@ func derivedTriggerDef(key string) *game.CardDef {
 		if name := registryName(lender); name != "" {
 			text = "The text box of " + name + "."
 		}
-		d = game.MergedPartDef(Defs[lender], text)
+		d = game.TextBoxPartDef(Defs[lender], text)
+	} else if name, lender, ok := game.KeywordPartLender(key); ok {
+		// S82 GAP12: one keyword ability of another entry, as its marked
+		// rows (game/keyword_abilities.go).
+		d = game.KeywordRowsDef(keywordLenderDef(lender), name, keywordPartText(name, lender))
+	} else if lender, rows, ok := game.PrintedAbilityPartLender(key); ok {
+		// S82 GAP12: one printed ability of another card
+		// (game/printed_abilities.go): the rows the part names.
+		d = game.PrintedAbilityPartDef(Defs[lender], rows, printedAbilityText(lender, rows))
 	} else if aug, host, ok := game.AugmentPartLender(key); ok {
 		// S7-09: an augment card combined with a host.
 		augName, hostName := registryName(aug), registryName(host)
@@ -92,4 +101,48 @@ func registryName(key string) string {
 		return spec.Name
 	}
 	return ""
+}
+
+// keywordLenderDef is the definition whose rows a keyword part lends: a
+// card's, a token's or a grant bundle's entry. Nil for the empty lender
+// (a keyword with no rows) and for a derived key, so a keyword part never
+// resolves through another derived definition.
+func keywordLenderDef(lender string) *game.CardDef {
+	if lender == "" {
+		return nil
+	}
+	return Defs[lender]
+}
+
+// keywordPartText is a keyword part's granted-abilities line: "Ward, from
+// Hexbane Tortoise." or "Kicker." when no card is filed under the lender.
+func keywordPartText(name, lender string) string {
+	text := strings.ToUpper(name[:1]) + name[1:]
+	if n := registryName(lender); n != "" {
+		return text + ", from " + n + "."
+	}
+	return text + "."
+}
+
+// printedAbilityText is the line a player reads for one printed ability
+// of the card filed under `key`: the ability's printed text in quotes
+// when the card's Oracle text is known and its grouping names exactly
+// those rows, else the card's name.
+func printedAbilityText(key string, rows game.PrintedAbilityRows) string {
+	name := registryName(key)
+	if game.OracleRulesText != nil {
+		oracleID, _, _ := strings.Cut(key, "#")
+		if text, ok := game.OracleRulesText(oracleID); ok {
+			abilities, _ := game.PrintedAbilitiesOf(Defs[key], text)
+			for _, a := range abilities {
+				if a.Keyword == "" && reflect.DeepEqual(a.Rows, rows) {
+					return "\u201c" + a.Text + "\u201d (" + name + ")"
+				}
+			}
+		}
+	}
+	if name == "" {
+		return "An ability of another card."
+	}
+	return "An ability of " + name + "."
 }

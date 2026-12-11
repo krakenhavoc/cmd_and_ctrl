@@ -24,7 +24,7 @@ func init() {
 		OracleID:         "cc929343-db65-43d5-9bf6-9f0bd77c2cd8",
 		Name:             "Dihada's Ploy",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 2, LifeGain: 1},
+		Purpose:          game.Purpose{Draws: 2, LifeGain: 1, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Cmdr2S39JumpStart("{1}{U}{B}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

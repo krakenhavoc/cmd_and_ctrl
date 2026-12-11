@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "c42ea780-2fe9-4f90-9cff-42446450aa8e",
 		Name:         "First Stage of Magic Design",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerPump|game.AnswerRemove),
 		Targets: effects.Clauses(
 			effects.TargetAny(),
 			effects.TargetCreature("target creature"),

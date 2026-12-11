@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "397964db-465a-407d-9dc7-d0a4944473ac",
 		Name:         "Enhanced Awareness",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3, Discards: 1},
+		Purpose:      game.Purpose{Draws: 3, Discards: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 3, 1, "")
 		},

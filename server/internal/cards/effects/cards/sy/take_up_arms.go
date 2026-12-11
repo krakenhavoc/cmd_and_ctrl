@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "61e2d557-f08d-489b-94c8-aff87e5189f9",
 		Name:         "Take Up Arms",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
+		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3, Answers: game.AnswerMakesBlocker},
 		OnResolve:    effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("1/1 white Warrior"), N: 3}),
 	})
 }

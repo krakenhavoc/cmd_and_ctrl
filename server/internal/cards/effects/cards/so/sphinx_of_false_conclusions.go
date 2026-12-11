@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "9f004382-c57b-4fde-af97-0c85516c3cf4",
 		Name:            "Sphinx of False Conclusions",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Sphinx of False Conclusions — draw a card, then discard a card",

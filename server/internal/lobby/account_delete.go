@@ -237,6 +237,9 @@ func finishAccountDeletion(ctx context.Context, c Config, id uuid.UUID, res acco
 	if c.Social != nil {
 		c.Social.Forget(id.String())
 	}
+	// ADR 0213 §10, slice 4: presence is never written down; the
+	// heartbeats are dropped here.
+	c.Presence.Forget(id.String())
 	// ADR 0220 §12: the pod rows went in the transaction; the invite and
 	// new-pod rate windows are the only part held in memory.
 	if c.Pods != nil {

@@ -26,7 +26,7 @@ func init() {
 		Name:         "Show of Confidence",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "vigilance")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "vigilance")), game.AnswerPump|game.AnswerCombatGrant),
 		Triggered:    []game.TriggeredAbility{effects.S82OldB40CopyPerOtherInstantOrSorcery()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard || !ctx.IsTargetLegal(item.Targets[0]) {

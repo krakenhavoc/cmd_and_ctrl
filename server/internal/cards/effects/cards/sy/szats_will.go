@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f0d8bde1-76db-4bd2-ae90-3e3a3418de0b",
 		Name:         "Szat's Will",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Each opponent sacrifices a creature they control with the greatest power."),

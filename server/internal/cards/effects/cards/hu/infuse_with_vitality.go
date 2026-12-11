@@ -32,7 +32,7 @@ func init() {
 		OracleID:     "6799217a-030c-4c1b-9de3-99725c6ef4cf",
 		Name:         "Infuse with Vitality",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")), game.AnswerSurvive|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{
 			Key: infuseWithVitalityReturn,

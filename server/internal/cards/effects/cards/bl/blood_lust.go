@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		Name:         "Blood Lust",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 0)), game.AnswerPump),
 		OnResolve:    effects.OldB871BloodLust,
 	})
 }

@@ -24,7 +24,7 @@ func init() {
 		Name:         "Deem Worthy",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 7)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 7)), game.AnswerRemove),
 		OnResolve:    effects.DamageToFirstTargetStep(7),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{3}{R}")},
 		Triggered: []game.TriggeredAbility{

@@ -27,7 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "eedb1527-548a-435a-a3e1-8ad7d9d6d8a9",
 		Name:         "Intrude on the Mind",
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			revealed := ctx.Game.RevealTopOfLibraryForEffect(ctx.Controller(), ctx.Source(), 5,

@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "5e7586dd-d42e-4ac6-adb8-d46b6cdef923",
 		Name:         "Disorder in the Court",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		XMatters:     true,
 		Targets:      effects.TargetsCountedByX(effects.TargetCreature("X target creatures")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

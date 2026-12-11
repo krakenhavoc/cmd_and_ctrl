@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "9f1d416c-60de-4796-a513-097d1d9a2305",
 		Name:         "Consider the Prime Directive",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Interfere — Counter target spell unless its controller pays {3}.",
 				effects.TargetSpell("target spell"),

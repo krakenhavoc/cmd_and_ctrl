@@ -23,7 +23,7 @@ func init() {
 		Name:         "Temur Battle Rage",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")), game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

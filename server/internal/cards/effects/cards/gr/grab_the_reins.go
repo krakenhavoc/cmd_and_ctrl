@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "3ceda405-8175-416a-beda-9a95f5acc60c",
 		Name:          "Grab the Reins",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet | game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}{R}")},
 		Modes: effects.Entwining(effects.ChooseOne(

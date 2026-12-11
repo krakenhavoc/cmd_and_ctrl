@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0441a901-31ce-419f-a898-e9a9ad4ab351",
 		Name:         "Showstopper",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key: grant,

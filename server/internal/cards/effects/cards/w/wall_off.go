@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fbde72f6-a8b2-4864-ad6d-b91aa03d290e",
 		Name:         "Wall Off",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.PermanentsOnBattlefield(effects.And(effects.Creature(), effects.OpponentControls())),

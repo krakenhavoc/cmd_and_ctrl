@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c2e68ac5-cfff-4b76-8062-25a82fdf9a5c",
 		Name:         "Liliana's Triumph",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The discards wait for the sacrifices' prompts (CR 608.2c, #4155).

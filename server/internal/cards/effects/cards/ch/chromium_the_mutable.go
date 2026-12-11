@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "58d8ff36-4a4d-40e0-b812-3d23b2c7606a",
 		Name:            "Chromium, the Mutable",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		PrintedKeywords: []string{"flash", "flying"},

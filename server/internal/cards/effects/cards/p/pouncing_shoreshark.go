@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "38630f89-bc22-49b2-b97e-d31a5169decc",
 		Name:             "Pouncing Shoreshark",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{effects.Mutate("{3}{U}")},

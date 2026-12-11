@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8ce7f05c-6352-49e8-95b3-8ab87106b75e",
 		Name:            "Draining Whelk",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

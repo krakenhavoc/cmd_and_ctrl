@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "259efd92-416e-42d9-b501-ac1338fd35fc",
 		Name:         "Runeflare Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",

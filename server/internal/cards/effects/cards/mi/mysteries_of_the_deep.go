@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "3708eaae-9306-46b2-ae41-7ce6c50be3c7",
 		Name:         "Mysteries of the Deep",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 2
 			if effects.WwkHadLandfallThisTurn(ctx) {

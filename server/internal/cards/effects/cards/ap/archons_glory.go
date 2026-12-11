@@ -25,7 +25,7 @@ func init() {
 		OracleID:      "bc5631ae-494e-4987-8d17-57674bfbdb9f",
 		Name:          "Archon's Glory",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

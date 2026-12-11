@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "5b5bf1fa-6502-4790-b66b-f0f8504ebc7c",
 		Name:         "Cabal Ritual",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if effects.SpellThreshold()(ctx.Game, item) {
 				return effects.AddMana{Produced: "{B}{B}{B}{B}{B}"}.Apply(ctx)

@@ -45,6 +45,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "da82ca96-a613-4d00-9e6b-1fece4fc23d0",
 		Name:            "Nowhere to Run",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{effects.Targeting(

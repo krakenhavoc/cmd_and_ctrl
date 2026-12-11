@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "9b515bb8-6e37-4b2d-8d56-bb517c3b267c",
 		Name:           "Moonhold",
+		Purpose:        game.Purpose{Answers: game.AnswerRestrict},
 		ReadsManaSpent: game.ReadsOwnPayment,
 		Completeness:   effects.CompletenessFull,
 		WantsColors:    []string{"R", "W"},

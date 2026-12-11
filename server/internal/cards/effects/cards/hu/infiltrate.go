@@ -22,7 +22,7 @@ func init() {
 		Name:         "Infiltrate",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetCantBeBlockedThisTurn("Infiltrate")(ctx.Game, item)
 		},

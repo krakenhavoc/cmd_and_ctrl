@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3ae456e4-cb35-47be-b654-051e288622fe",
 		Name:         "Release to Memory",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

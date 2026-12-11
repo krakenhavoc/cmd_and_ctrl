@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,7 +20,7 @@ func init() {
 		Name:         "Hydrosurge",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -5, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -5, 0)), game.AnswerRemove),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-5, 0, "Hydrosurge — -5/-0 until end of turn"),
 	})
 }

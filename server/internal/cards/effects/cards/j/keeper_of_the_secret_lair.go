@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "feae9fea-4a4b-4441-bcee-cdea20e98e1a",
 		Name:            "Keeper of the Secret Lair",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{

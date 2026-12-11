@@ -10,6 +10,7 @@ import (
 func init() {
 	effects.Register(effects.Spec{
 		OracleID: "cf8a0782-f545-445e-abac-d9063dad696b", Name: "Hunter's Insight", Completeness: effects.CompletenessFull,
+		Purpose: game.Purpose{Answers: game.AnswerValue},
 		Targets: effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

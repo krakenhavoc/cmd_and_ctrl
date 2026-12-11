@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "925a0b9b-a1fa-4aad-89d9-e2698ac3582f",
 		Name:         "Ajani's Presence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{W}", "Strive — This spell costs {2}{W} more to cast for each target beyond the first."),

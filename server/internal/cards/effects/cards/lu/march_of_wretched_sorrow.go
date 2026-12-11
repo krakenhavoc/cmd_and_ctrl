@@ -32,7 +32,7 @@ func init() {
 			effects.CostsLessPerExiledFromHand("{2}", "This spell costs {2} less to cast for each card exiled this way"),
 		},
 		Targets: effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose: effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageXToTheTargetAndGainX(item, ctx, ctx.X())
 		},

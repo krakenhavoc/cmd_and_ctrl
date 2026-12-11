@@ -45,6 +45,7 @@ func init() {
 	Register(Spec{
 		OracleID:     SupperForSpidersOracle,
 		Name:         "Supper for Spiders",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: CompletenessFull,
 		Grants: []AbilityGrant{{
 			Key: SupperForSpidersFood,

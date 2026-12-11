@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6add505a-9c0f-42e6-898d-be3194c3df33",
 		Name:         "Divine Arrow",
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

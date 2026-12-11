@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8a640369-59ab-4506-b473-1f804721414c",
 		Name:          "Incite War",
+		Purpose:       game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}")},
 		Modes: effects.Entwining(effects.ChooseOne(

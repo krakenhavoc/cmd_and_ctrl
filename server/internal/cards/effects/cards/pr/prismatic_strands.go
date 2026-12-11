@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8e414ad6-ba19-44a1-a291-2e420734a6dd",
 		Name:          "Prismatic Strands",
+		Purpose:       game.Purpose{Answers: game.AnswerPrevent},
 		Completeness:  effects.CompletenessFull,
 		CastableZones: []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d4c04cec-3a0d-4e86-95ed-8d367fe7220d",
 		Name:         "Eaten by Spiders",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

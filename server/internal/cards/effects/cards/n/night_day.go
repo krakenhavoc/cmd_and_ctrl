@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "cb32ab3e-ef76-4afb-959f-f8cc2d18416e",
 		Name:         "Night",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostTargetUntilEOT("Night — -1/-1", -1, -1)(ctx.Game, item)

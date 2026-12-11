@@ -94,6 +94,7 @@ func MaxSpeedCastableFrom(zone game.ZoneKind) game.ConditionalCastZone {
 // offer it (ADR 0138 §5).
 func MaxSpeedActivated(a ActivatedAbility) ActivatedAbility {
 	a.Condition = AllConditions(MaxSpeedCondition(), a.Condition)
+	a.Keyword = keywordMaxSpeed
 	return a
 }
 
@@ -102,6 +103,7 @@ func MaxSpeedActivated(a ActivatedAbility) ActivatedAbility {
 // Condition, so it never plans one its controller can't activate.
 func MaxSpeedMana(m ManaAbility) ManaAbility {
 	m.Condition = AllConditions(MaxSpeedCondition(), m.Condition)
+	m.Keyword = keywordMaxSpeed
 	return m
 }
 
@@ -117,6 +119,7 @@ func MaxSpeedStatic(s game.StaticAbility) game.StaticAbility {
 		}
 		return applies == nil || applies(target, g, source)
 	}
+	s.Keyword = keywordMaxSpeed
 	return s
 }
 
@@ -163,6 +166,7 @@ func MaxSpeedTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 		}
 		return applies == nil || applies(ev, source, lki, g)
 	}
+	t.KeywordRow = keywordMaxSpeed
 	return t
 }
 
@@ -176,6 +180,7 @@ func MaxSpeedReplacement(r game.ReplacementEffect) game.ReplacementEffect {
 		}
 		return applies == nil || applies(ev, g, src)
 	}
+	r.Keyword = keywordMaxSpeed
 	return r
 }
 
@@ -191,5 +196,11 @@ func MaxSpeedCostModifier(m game.CostModifier) game.CostModifier {
 		}
 		return applies == nil || applies(q)
 	}
+	m.Keyword = keywordMaxSpeed
 	return m
 }
+
+// keywordMaxSpeed is max speed's CR 702.178 name: the mark every
+// "Max speed — [ability]" row carries, so the keyword is lent as a unit
+// (S82 GAP12, game/keyword_abilities.go).
+const keywordMaxSpeed = "max speed"

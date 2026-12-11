@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "7fb7c848-377c-4476-9b3f-d95d145137f1",
 		Name:         "Reward the Faithful",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("any number of target players").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.ScgB1GreatestManaValue(ctx)

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "e7d4e952-d7b9-489d-a9a7-c61d08bf17cc",
 		Name:         "Fuel the Flames",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.Creature(), 2)
 		},

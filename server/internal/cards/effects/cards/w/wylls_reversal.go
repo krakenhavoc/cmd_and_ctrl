@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "8d35cef8-a52d-45fb-8f5f-cccea26826d0",
 		Name:         "Wyll's Reversal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpellOrAbility("target spell or ability with one or more targets", effects.ItemHasATarget()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if len(ctx.LegalTargets()) == 0 {

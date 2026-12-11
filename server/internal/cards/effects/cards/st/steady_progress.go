@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID: "d2145ad3-fe7e-459b-b155-1b3ed089e936",
 		Name:     "Steady Progress",
+		Purpose:  game.Purpose{Answers: game.AnswerPump},
 		// Every printed clause happens: the choice is the player's
 		// and the draw follows it.
 		Completeness: effects.CompletenessFull,

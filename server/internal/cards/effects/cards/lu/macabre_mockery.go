@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d66f7ee7-e9a1-4714-b79c-8c86c6b6d5dc",
 		Name:         "Macabre Mockery",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerGraveyard | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

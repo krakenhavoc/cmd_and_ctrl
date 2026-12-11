@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     DefacingDuskmageOracleID + "#1",
 		Name:         "Vandal's Edit",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.B35DrawTwoThenEachPlayerLosesTwo,
 	})

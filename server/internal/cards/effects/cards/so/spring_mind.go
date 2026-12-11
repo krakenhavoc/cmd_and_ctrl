@@ -39,7 +39,7 @@ func init() {
 		OracleID:     "6dd7e861-7ae2-49e6-a9ab-8fd761939e22#1",
 		Name:         "Mind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 2}.Apply(ctx)
 		},

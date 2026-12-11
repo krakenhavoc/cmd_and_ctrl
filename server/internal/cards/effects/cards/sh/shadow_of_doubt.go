@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "b4b724bb-4c1c-4002-8eb8-bc8dd3f88e62",
 		Name:         "Shadow of Doubt",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				ctx.Game.BarLibrarySearchesThisTurnForEffect()

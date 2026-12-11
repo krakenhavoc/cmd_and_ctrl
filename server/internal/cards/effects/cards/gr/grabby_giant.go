@@ -41,6 +41,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     GrabbyGiantOracleID + "#1",
 		Name:         "That's Mine",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.CreateToken{Template: effects.TreasureToken(), N: 1}),
 	})

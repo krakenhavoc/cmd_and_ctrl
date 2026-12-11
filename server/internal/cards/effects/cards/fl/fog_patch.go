@@ -38,6 +38,7 @@ func init() {
 		OracleID:     "eb8ff6c1-f9b4-4dae-8f46-0f1ad4c05355",
 		Name:         "Fog Patch",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant},
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return g.Turn.Step == game.StepDeclareBlockers
 		},

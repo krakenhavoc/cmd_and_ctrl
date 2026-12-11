@@ -272,12 +272,20 @@ var items = []Item{
 	},
 	{
 		// No CR entry: Brigid, Who's Seen Some Stuff's reminder text is the
-		// rule (S82 S11-12). The engine enforces the keyword; Brigid herself
-		// waits on thoughtweft's keyword-row marks.
+		// rule (S82 S11-12).
 		Slug: "nimble", Name: "Nimble", Kind: KindKeyword, Status: StatusImplemented,
-		Summary:          "A creature with nimble can't be blocked by creatures with power 3 or greater.",
-		Keywords:         []string{"nimble"},
-		NoCatalogExample: "Its one card, Brigid, Who's Seen Some Stuff, is not catalogued yet: her thoughtweft waits on catalog rows marked as keyword abilities (S11-12).",
+		Summary:  "A creature with nimble can't be blocked by creatures with power 3 or greater.",
+		Keywords: []string{"nimble"},
+		Examples: []string{"Brigid, Who's Seen Some Stuff"},
+	},
+	{
+		// No CR entry: Brigid, Who's Seen Some Stuff's reminder text is the
+		// rule (S82 GAP12).
+		Slug: "thoughtweft", Name: "Thoughtweft", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with thoughtweft has all printed keyword abilities of other creatures you control with thoughtweft.",
+		Keywords: []string{"thoughtweft"},
+		// No card prints it; Brigid grants it to Kithkin.
+		Examples: []string{"Brigid, Who's Seen Some Stuff"},
 	},
 	{
 		Slug: "skulk", Name: "Skulk", Kind: KindKeyword, Status: StatusImplemented,

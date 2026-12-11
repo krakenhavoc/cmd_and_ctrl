@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8e22495d-a921-4c91-ada3-79098851e5d4",
 		Name:            "Deathleaper, Terror Weapon",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "haste"},
 		Static: []game.StaticAbility{

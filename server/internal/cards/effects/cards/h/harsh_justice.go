@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 		OracleID:           "fe4bee2c-f03f-44a4-94a4-55a06bcd0ad8",
 		Name:               "Harsh Justice",
 		Completeness:       effects.CompletenessFull,
+		Purpose:            game.Purpose{Answers: game.AnswerRemove},
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,
 		OnResolve:          effects.S82OldB782HarshJusticeResolve,

@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ed228f67-3adf-46d4-ac45-e0278592850d",
 		Name:         "Midnight Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeSteps("Midnight Charm deals 1 damage to target creature and you gain 1 life.",

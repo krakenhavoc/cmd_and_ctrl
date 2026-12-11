@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 		OracleID:     "c68964df-51ae-43b0-abea-74735016c13f",
 		Name:         "Visions of Beyond",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.B33DrawOneOrThreeIfAGraveyardIsFull,
 	})
 }

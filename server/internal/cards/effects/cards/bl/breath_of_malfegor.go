@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "81e6ade9-a38f-4655-b09c-9ca41a11face",
 		Name:         "Breath of Malfegor",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageToEachOpponent(ctx.Game, item, 5)

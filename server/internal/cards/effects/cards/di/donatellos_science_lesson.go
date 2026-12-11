@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cd61a01c-dfe1-4c1e-8063-7f90fcd0c452",
 		Name:         "Donatello's Science Lesson",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("up to two target creatures").WithCount(0, 2),

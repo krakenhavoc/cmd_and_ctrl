@@ -21,9 +21,9 @@ func init() {
 		Name:         "Simoon",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true},
-		},
+		}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)
 			if !ok || t.Kind != game.TargetPlayer {

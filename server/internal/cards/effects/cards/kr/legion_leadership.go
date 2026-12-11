@@ -1,6 +1,8 @@
 package cardskr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ad225ec2-ff3a-48f6-81a7-dfdd1b75e1f7",
 		Name:         "Legion Leadership",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

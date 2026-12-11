@@ -34,7 +34,7 @@ func init() {
 		Name:            "Electrozoa",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
-		Purpose:         game.Purpose{Energy: 2},
+		Purpose:         game.Purpose{Energy: 2, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersYouGetEnergy("Electrozoa", 2),
 			effects.AtYourPrecombatMain("Electrozoa — tap it unless you pay {E}", func(g *game.Game, item *game.StackItem) error {

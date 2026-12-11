@@ -23,7 +23,7 @@ func init() {
 		Name:         "Syphon Fuel",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if err := (effects.BoostUntilEOT{Target: t.ID, Power: -6, Toughness: -6, Label: "Syphon Fuel"}).Apply(ctx); err != nil {

@@ -26,7 +26,7 @@ func init() {
 		Name:         "Parting Gust",
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftATappedFish(),
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target nontoken creature", effects.Not(effects.IsTokenPredicate())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ctx.GiftPromised() {

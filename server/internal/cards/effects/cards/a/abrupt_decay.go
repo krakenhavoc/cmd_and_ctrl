@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1c747fe2-289e-492a-a846-aa77707e2dc3",
 		Name:            "Abrupt Decay",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets: effects.TargetPermanent("target nonland permanent with mana value 3 or less",

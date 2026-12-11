@@ -53,6 +53,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8998d211-5ca6-41d2-bc64-f51f70bd41e5",
 		Name:          "Vines of Vastwood",
+		Purpose:       game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{G}")},

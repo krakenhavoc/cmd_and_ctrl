@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "217062f5-96f1-454c-9507-17f34ef37070",
 		Name:         "Sheoldred's Edict",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Each opponent sacrifices a nontoken creature of their choice."),

@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "aa77980d-0434-40f0-990f-1c8c50610174",
 		Name:         "Rain of Filth",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Grants: []effects.AbilityGrant{{
 			Key:  key,
 			Text: "Sacrifice this land: Add {B}.",

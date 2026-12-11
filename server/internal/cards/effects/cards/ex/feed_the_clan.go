@@ -16,6 +16,7 @@ func init() {
 		OracleID:     "f70f1f2e-7277-4bc9-b0bb-b44a1da2c62f",
 		Name:         "Feed the Clan",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 5
 			if effects.FerociousYouControlPowerFourOrGreater(ctx) {

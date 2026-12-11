@@ -31,7 +31,7 @@ func init() {
 		Name:         "Touch of Vitae",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")), game.AnswerCombatGrant),
 		Grants: []effects.AbilityGrant{{
 			Key: touchOfVitaeUntap,
 			Activated: []effects.ActivatedAbility{{

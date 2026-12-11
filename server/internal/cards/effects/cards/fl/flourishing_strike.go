@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "98c44298-7b6a-4f98-bcb7-1a63a4c29f87",
 		Name:          "Flourishing Strike",
+		Purpose:       game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}{G}")},
 		Modes: effects.Entwining(effects.ChooseOne(

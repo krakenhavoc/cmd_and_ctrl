@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "98eac0f7-3f4d-46ef-9575-680c52e967cf",
 		Name:         "Getaway Glamer",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("Exile target nontoken creature. Return it to the battlefield under its owner's control at the beginning of the next end step.", "{1}",

@@ -34,7 +34,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && (c.HasSubtype("Clue") || c.HasSubtype("Food"))
+				return ok && (c.HasSubtype("Clue") || effects.FoodFor(g, source.Controller, c))
 			}, "Astrid Peth — she explores", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.Explores{Explorer: ctx.Source()}.Apply(ctx)

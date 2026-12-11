@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6b4f1569-2025-46a8-89ba-79859208b04e",
 		Name:         "Flourishing Grapple",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove|game.AnswerRestrict),
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target creature or planeswalker an opponent controls that's red or white",

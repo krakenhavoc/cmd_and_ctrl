@@ -1,6 +1,8 @@
 package cardsn
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +24,7 @@ func init() {
 		OracleID:     "8622a2b2-fe07-41bd-bef3-e60731e0d701",
 		Name:         "Needle Drop",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		Targets:      effects.S82OldB546AnyTargetDealtDamageThisTurn(),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

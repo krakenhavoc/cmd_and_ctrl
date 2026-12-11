@@ -1,6 +1,8 @@
 package cardsfl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 		OracleID:     "b65f20de-52fa-4904-bbfe-7ba53ccd8ae5",
 		Name:         "Flow of Knowledge",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.B33DrawPerIslandThenDiscardTwo,
 	})
 }

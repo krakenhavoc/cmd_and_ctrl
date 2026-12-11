@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "d3088e1d-62c9-4478-9ef7-fc3c9e5cfadb",
 		Name:         "Reverberation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target sorcery spell", effects.Sorcery()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

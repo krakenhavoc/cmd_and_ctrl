@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9a378964-2c04-4d60-a905-c819d37ed4c3",
 		Name:         "Invert",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
@@ -35,7 +36,7 @@ func init() {
 		OracleID:     "9a378964-2c04-4d60-a905-c819d37ed4c3#1",
 		Name:         "Invent",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{Tutors: 2, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller, source := item.Controller, item.SourceCardID
 			return effects.SearchLibrary{

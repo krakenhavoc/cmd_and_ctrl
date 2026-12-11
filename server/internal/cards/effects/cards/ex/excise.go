@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "28e1a613-30ad-4013-be0b-b0365f627201",
 		Name:         "Excise",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),

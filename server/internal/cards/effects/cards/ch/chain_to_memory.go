@@ -19,10 +19,10 @@ func init() {
 		Name:         "Chain to Memory",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Targets: game.ForTargets(effects.HarmUntilEOT(0, -4, 0)),
 			Scry:    2,
-		},
+		}, game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

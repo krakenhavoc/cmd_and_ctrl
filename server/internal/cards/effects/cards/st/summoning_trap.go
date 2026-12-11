@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2faa8dc1-0370-458c-9aef-44f81a9b5cd5",
 		Name:         "Summoning Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:      "trap",

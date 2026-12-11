@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "127ce189-2758-4789-9e02-4aa71d013431",
 		Name:         "Cut the Earthly Bond",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target enchanted permanent", func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 			return effects.IsEnchantedByAura(g, c.InstanceID)

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "0eaea4fd-a377-4541-9bdd-14921034a975",
 		Name:               "Doorkeeper Thrull",
+		Purpose:            game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:       effects.CompletenessFull,
 		PrintedKeywords:    []string{"flash", "flying"},
 		TriggerSuppressors: []game.TriggerSuppressor{s},

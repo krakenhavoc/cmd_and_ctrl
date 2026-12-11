@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0ec5a688-a884-410c-adee-ab784789d6e8",
 		Name:            "Green Slime",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		SpecialActions:  []game.SpecialAction{effects.Foretell("{G}")},

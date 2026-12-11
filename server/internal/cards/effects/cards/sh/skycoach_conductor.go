@@ -43,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        SkycoachConductorOracleID,
 		Name:            "Skycoach Conductor",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "vigilance"},
 		Replacements:    []game.ReplacementEffect{effects.SelfEntersPrepared()},
@@ -50,6 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     SkycoachConductorOracleID + "#1",
 		Name:         "All Aboard",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target non-Pilot creature you control", effects.YouControl(), effects.Not(effects.OfCreatureType("Pilot"))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

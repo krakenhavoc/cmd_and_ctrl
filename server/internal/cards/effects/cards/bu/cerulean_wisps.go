@@ -41,6 +41,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a6605c50-558e-417c-8c75-6c45b06d6e13",
 		Name:         "Cerulean Wisps",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

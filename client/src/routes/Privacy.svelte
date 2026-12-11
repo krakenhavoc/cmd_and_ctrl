@@ -260,6 +260,12 @@
       what: "Your display name and avatar appear in the Played with list of each signed-in person you have shared a table with, with the name of your latest table together and how many you have shared. They can have the bot send you a table’s invite link as a Discord direct message, and so can your friends. Someone you blocked, or who blocked you, is left out of these lists both ways. Deleting your account removes you from these lists.",
     },
     {
+      // ADR 0213 §4, §5, §6 and §10, slice 4: lobby/presence.go,
+      // presence/presence.go. Nothing is stored: heartbeats are memory.
+      who: "What your friends see",
+      what: `While you are signed in, your friends see where you are on CMD & CTRL: at a table, with its name and how many seats are taken or its turn (or away from it, when every tab you have it open in is hidden); watching a table, with its name; playing a practice game, with no table named; on the site; on the site but idle; or offline. A friend can join from it only a table in the lobby that its host posted to #looking-for-game, whose link is already public there. Who sees it is your setting “Who can see what I’m doing on CMD & CTRL”: your friends (the default), your friends and the people you’ve played with, or nobody, which shows you as offline to everyone. Someone you blocked, or who blocked you, never sees it. It never shows your deck, your hand, the voice room or who else is watching. To know you are on the site, the page you have open asks the server every twenty seconds (every two minutes while the tab is hidden); the server keeps only the time of the last ask and whether the tab was visible, in memory, for at most ${F.presenceHeartbeatMinutes} minutes, and never writes it down. Deleting your account drops it at once.`,
+    },
+    {
       // ADR 0217 §6 and §9, slice 6: lobby/stats_share.go,
       // routes/SharedStats.svelte.
       who: "Sharing your stats",

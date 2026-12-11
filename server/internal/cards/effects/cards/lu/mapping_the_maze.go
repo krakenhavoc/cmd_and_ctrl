@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "75d9c775-bf04-4690-923c-c99a3fbbca32",
 		Name:         "Mapping the Maze",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Grants: []effects.AbilityGrant{{
 			Key: mappingTheMazeGrant,
 			Triggered: []game.TriggeredAbility{

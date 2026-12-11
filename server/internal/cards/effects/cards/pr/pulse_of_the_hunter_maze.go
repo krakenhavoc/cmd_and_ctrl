@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "fe10bf1d-eead-49fc-9a00-ef938fa0da2a",
 		Name:         "Pulse of the Hunter Maze",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

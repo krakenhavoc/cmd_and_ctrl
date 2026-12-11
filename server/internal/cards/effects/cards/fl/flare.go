@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "ff8fae94-3a34-4bc6-aaa2-7ab7d2e2d0dd",
 		Name:         "Flare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageToFirstTargetStep(1)(item, ctx); err != nil {

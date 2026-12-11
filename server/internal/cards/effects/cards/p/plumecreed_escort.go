@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "04669a6f-6299-465b-a26e-6cae37cdc081",
 		Name:            "Plumecreed Escort",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

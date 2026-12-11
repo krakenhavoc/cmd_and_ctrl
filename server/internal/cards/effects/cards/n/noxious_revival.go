@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "97cabeda-9fe3-490d-99b4-4c8d87c17157",
 		Name:         "Noxious Revival",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target card from a graveyard"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -307,7 +307,8 @@ export function release(
 //     the player can afford, and a card whose printed cost is not
 //     claimable from here is only ever cast for one;
 //   - convoke / waterbend taps creatures the auto-tapper does not;
-//   - a Phyrexian symbol may be paid with life.
+//   - a Phyrexian symbol may be paid with life;
+//   - loyalty may be spent as mana (Ashiok, Genderfear).
 //
 // In every one of those cases the drag stays gold and the server — the
 // only real answer — refuses the strict cast if the board can't pay.
@@ -320,6 +321,8 @@ export function previewDecidesMana(card: CardView): boolean {
   // ADR 0100: delve pays generic mana out of the graveyard, which the
   // printed-cost preview never counts.
   if (card.delve) return false;
+  // S82 GAP12: so does loyalty spent as mana (Ashiok, Genderfear).
+  if (card.loyalty_pay) return false;
   if ((card.phyrexian_symbols ?? 0) > 0) return false;
   return true;
 }

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "89bd056d-8f5b-4d0e-b80a-58a984e21100",
 		Name:         "Jace's Machinations",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantLoyaltyAbilitiesAtInstantSpeed{
 				Subtype: effects.FrJaceSubtype,

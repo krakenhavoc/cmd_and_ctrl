@@ -29,7 +29,7 @@ func init() {
 		Name:         "Burn Away",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove|game.AnswerGraveyard),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageToFirstTargetStep(6)(item, ctx); err != nil {
 				return err

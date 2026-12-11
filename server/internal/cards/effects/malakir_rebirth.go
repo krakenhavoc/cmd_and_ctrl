@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "a731e87b-8d99-4b64-8ee3-8e540d652366",
 		Name:         "Malakir Rebirth",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: CompletenessFull,
 		Targets:      TargetCreature("target creature"),
 		Grants: []AbilityGrant{{

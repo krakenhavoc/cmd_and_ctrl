@@ -45,6 +45,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d0c78ee6-babb-410d-9d3a-0c1395596e56",
 		Name:            "Sentry Bot",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		SelfCostModifiers: []game.CostModifier{

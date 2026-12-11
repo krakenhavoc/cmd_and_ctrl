@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "2e0cd5a5-3aee-4b32-873a-e5a40bfba3e9",
 		Name:         "Protect",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2e0cd5a5-3aee-4b32-873a-e5a40bfba3e9#1",
 		Name:         "Serve",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

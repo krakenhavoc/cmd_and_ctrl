@@ -22,7 +22,7 @@ func init() {
 		OracleID:      "d7b49bee-2cb0-48e1-91c1-1e150a0da6ed",
 		Name:          "Cinderclasm",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}},
+		Purpose:       effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}}, game.AnswerRemove),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 1

@@ -25,7 +25,7 @@ func init() {
 			effects.TargetCreature("target creature"),
 			effects.TargetPlayer("target player"),
 		),
-		Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "menace")),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "menace")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 				if err := (effects.GrantKeywordUntilEOT{

@@ -16,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "158f4e87-60f1-43c1-b03d-9bbe4b824b39",
 		Name:            "Simian Grunts",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

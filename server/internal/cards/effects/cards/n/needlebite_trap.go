@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "c8fedb0e-27d5-4fae-8058-3e9666a9661d",
 		Name:         "Needlebite Trap",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target player"),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",

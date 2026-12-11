@@ -40,6 +40,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     LindblumOracleID + "#1",
 		Name:         "Mage Siege",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Controller: item.Controller, Template: effects.NoncreatureCastWizardToken(), N: 1}.Apply(ctx)

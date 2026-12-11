@@ -12,6 +12,7 @@
 // awkward place to write one.
 
 import { isSignedIn } from "./myDecks";
+import type { Presence } from "./friends";
 import type { Session } from "./session";
 
 /** One tablemate, as GET /me/tablemates reports them. */
@@ -30,6 +31,12 @@ export interface Tablemate {
   friend?: boolean;
   /** A pending friend request between you: they asked you, or you asked them. */
   request?: "incoming" | "outgoing";
+  /**
+   * Where they are now (ADR 0213 slice 4): on GET /me/friends's
+   * played_with only, and only for someone who shows it to the people
+   * they played with.
+   */
+  presence?: Presence;
 }
 
 export interface TablematesResponse {

@@ -24,6 +24,7 @@ func init() {
 		OracleID:         "054c00b4-c940-455a-ad88-b8aa35931ecf",
 		Name:             "Alter Reality",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		Targets:          effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{U}")},

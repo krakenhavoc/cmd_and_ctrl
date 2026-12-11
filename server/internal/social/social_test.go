@@ -419,3 +419,25 @@ func TestSelfIsNeverAnAnswer(t *testing.T) {
 		t.Error("Blocked(a, a)")
 	}
 }
+
+func TestPresenceSettingsReadsAListWithTheDefault(t *testing.T) {
+	f := newFixture(t, "a", "b", "c")
+	ctx := context.Background()
+	nobody, played := PresenceNobody, PresencePlayedWith
+	if _, err := f.s.SetPrefs(ctx, "b", &nobody, nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.SetPrefs(ctx, "c", &played, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := f.s.PresenceSettings(ctx, []string{"a", "b", "c"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["a"] != PresenceFriends || got["b"] != PresenceNobody || got["c"] != PresencePlayedWith {
+		t.Fatalf("PresenceSettings = %v", got)
+	}
+	if empty, err := f.s.PresenceSettings(ctx, nil); err != nil || len(empty) != 0 {
+		t.Fatalf("no one: %v %v", empty, err)
+	}
+}

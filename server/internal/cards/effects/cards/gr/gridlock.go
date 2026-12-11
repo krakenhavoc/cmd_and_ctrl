@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "049e9963-1b74-476f-9a81-dbfae543e1c5",
 		Name:         "Gridlock",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		XMatters:     true,
 		Targets:      effects.S82OldB411XTargetNonlandPermanents(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

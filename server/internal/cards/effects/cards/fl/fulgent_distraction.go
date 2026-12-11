@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "7996904a-1d7c-4d95-8fd8-431272c7c7e0",
 		Name:         "Fulgent Distraction",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TapEachLegalTarget(ctx.Game, item); err != nil {

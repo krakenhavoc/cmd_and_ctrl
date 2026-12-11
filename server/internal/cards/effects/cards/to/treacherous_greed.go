@@ -23,7 +23,7 @@ func init() {
 		OracleID:       "5483f787-7aca-4efe-a39a-ea29f8c07f0d",
 		Name:           "Treacherous Greed",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Draws: 3, LifeGain: 3},
+		Purpose:        game.Purpose{Draws: 3, LifeGain: 3, Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a creature that dealt damage this turn", effects.Creature(), effects.MshA6DealtDamageThisTurn()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.Do(effects.DrawCards{N: 3}, effects.EachOpponentLosesLife{N: 3}, effects.GainLife{Amount: 3})(ctx.Game, ctx.Item)

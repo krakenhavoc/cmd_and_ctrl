@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e9a08492-3d2c-4c7a-8198-ef4193f5758a",
 		Name:         "Storm of Forms",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

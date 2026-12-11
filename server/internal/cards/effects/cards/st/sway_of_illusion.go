@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "9a7e2298-8855-43a7-8cb1-4b31e4058c3f",
 		Name:         "Sway of Illusion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerProtect},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SwayOfIllusionResolve(ctx.Game, item)

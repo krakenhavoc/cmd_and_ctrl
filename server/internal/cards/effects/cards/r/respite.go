@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "46137f00-f7f5-430a-857c-ff2dbf2d2579",
 		Name:         "Respite",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{Label: "Respite: prevent combat damage"}).Apply(ctx); err != nil {

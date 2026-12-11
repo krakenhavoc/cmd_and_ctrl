@@ -25,7 +25,7 @@ func init() {
 		Name:            "Diabolical Salvation",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"split second"},
-		Purpose:         game.Purpose{Tokens: 4, CreatureTokens: 4},
+		Purpose:         game.Purpose{Tokens: 4, CreatureTokens: 4, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
 				Controller: ctx.Controller(),

@@ -166,6 +166,10 @@ export const BOARD_SHOT_SVG_PROPS = [
   "stroke-linecap",
   "stroke-linejoin",
   "filter",
+  // The block node's count (#4728 intercept arcs) is SVG text.
+  "font-family",
+  "font-size",
+  "font-weight",
 ] as const;
 
 /**

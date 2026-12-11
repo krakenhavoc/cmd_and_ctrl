@@ -25,6 +25,7 @@ func init() {
 		OracleID:         "4f65e6a9-0d90-44b9-9b76-00814db2dbd8",
 		Name:             "Laughing Mad",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		AdditionalCost:   effects.DiscardCost(1),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},

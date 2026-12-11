@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "cb892a6b-4c5d-49bc-95f9-8c36f7e344fe",
 		Name:         "You Line Up the Shot",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Modes: effects.ChooseOne(
 			effects.Mode("Aim for the Wyvern — Conjure a card named Plummet into your hand."),
 			effects.Mode("Aim for the Cursed Amulet — Conjure a card named Naturalize into your hand."),

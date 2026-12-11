@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -29,6 +31,7 @@ func init() {
 		OracleID:     "e3ad9287-ef13-4b66-9df8-b17e15bb4b0f",
 		Name:         "Illusion of Choice",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		// The draw waits for the choice's prompt (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

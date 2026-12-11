@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "20eff2ce-f26d-48a2-8a1f-435a7e2968c8",
 		Name:           "Boros Fury-Shield",
+		Purpose:        game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		ReadsManaSpent: game.ReadsOwnPayment,
 		Completeness:   effects.CompletenessFull,
 		WantsColors:    []string{"R"},

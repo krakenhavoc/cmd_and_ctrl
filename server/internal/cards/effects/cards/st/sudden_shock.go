@@ -27,7 +27,7 @@ func init() {
 		Name:            "Sudden Shock",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordSplitSecond},
-		Purpose:         effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Targets:         effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B10DamageEachLegalTarget(ctx, 2)

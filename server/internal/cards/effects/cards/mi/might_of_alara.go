@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "44570849-b2b0-47a8-9d77-f7c738896a0a",
 		Name:         "Might of Alara",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ConB1DomainBoostTheTarget(1, "Might of Alara — +1/+1 for each basic land type"),
 	})

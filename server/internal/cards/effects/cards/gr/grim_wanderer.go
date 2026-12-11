@@ -1,6 +1,8 @@
 package cardsgr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "614feadd-b74f-4d9c-a0a3-3a63724956af",
 		Name:               "Grim Wanderer",
+		Purpose:            game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:       effects.CompletenessFull,
 		PrintedKeywords:    []string{"flash"},
 		CastCondition:      effects.S82AfrB07CreatureDiedCast,

@@ -28,6 +28,7 @@ func init() {
 		OracleID:      "a6becd5f-d279-4df8-81d9-deeb1b513c95",
 		Name:          "Kaya's Guile",
 		Completeness:  CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		OptionalCosts: []game.AdditionalCost{Entwine("{3}")},
 		Modes: Entwining(ChooseN("Choose two", 2, 2,
 			ModeDoing("Each opponent sacrifices a creature of their choice.", nil,

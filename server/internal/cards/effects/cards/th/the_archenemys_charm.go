@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "26ffb2ab-615f-4f6a-b5f7-a8ff3409304b",
 		Name:            "The Archenemy's Charm",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		CaveatIsReading: true,
 		Caveats:         []string{"The scheme comes from outside the game, you set it in motion even if you aren't the archenemy, and it then leaves the game."},
 		Modes: effects.ChooseOne(

@@ -15,7 +15,7 @@ func init() {
 		OracleID:     "5b01acaf-bcf4-4ac1-ac62-2f25a45c2589",
 		Name:         "Colossal Heroics",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}{G}", "Strive — This spell costs {1}{G} more to cast for each target beyond the first."),

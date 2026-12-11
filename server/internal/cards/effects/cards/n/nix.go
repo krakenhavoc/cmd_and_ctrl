@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "fe1a9af0-1774-4d54-b59f-f42dc8afcbe9",
 		Name:           "Nix",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		ReadsManaSpent: game.ReadsAnotherSpellsAmount,
 		Completeness:   effects.CompletenessFull,
 		Targets:        effects.TargetSpell("target spell"),

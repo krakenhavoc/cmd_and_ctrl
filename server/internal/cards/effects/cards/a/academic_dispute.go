@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b22de128-6dad-4e15-a547-1c9ca08df5ff",
 		Name:         "Academic Dispute",
-		Purpose:      game.Purpose{Learn: 1},
+		Purpose:      game.Purpose{Learn: 1, Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

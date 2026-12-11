@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "cb666ea8-55e3-4e27-ae6d-806677dfc17a",
 		Name:            "Airtight Alibi",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

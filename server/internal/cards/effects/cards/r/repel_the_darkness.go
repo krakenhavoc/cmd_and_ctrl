@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "47f5ea79-2bf2-4e17-9c6d-e1cbcd9d30d1",
 		Name:         "Repel the Darkness",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.TapEachLegalTarget(ctx.Game, ctx.Item) }),

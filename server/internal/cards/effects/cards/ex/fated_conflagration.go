@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "ac0a110a-0721-4aa6-a891-95e3fcc847df",
 		Name:         "Fated Conflagration",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerRemove),
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {

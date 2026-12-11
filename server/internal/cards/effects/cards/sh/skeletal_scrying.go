@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 		OracleID:       "561c68d8-b727-48d8-a832-2e42d1345fac",
 		Name:           "Skeletal Scrying",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerValue},
 		XMatters:       true,
 		AdditionalCost: effects.ExileXFromGraveyardCost("X cards", nil),
 		// The life loss waits for a prompt a draw asks (a dredge offer; CR 608.2c, #4155).

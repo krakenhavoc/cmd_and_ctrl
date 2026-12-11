@@ -24,7 +24,7 @@ func init() {
 		Name:          "Pyromatics",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetAny(),
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{1}{R}", 20)},
 		Triggered:     []game.TriggeredAbility{effects.Replicate()},
 		OnResolve:     effects.ResolveSteps(effects.DamageTheClauseTarget(0, 1)),

@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c85d824b-c190-4d04-ab99-918ad0e6516c",
 		Name:            "Endurance",
+		Purpose:         game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach"},
 		AlternativeCosts: []game.AlternativeCost{

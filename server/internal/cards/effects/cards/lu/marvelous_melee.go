@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,7 +18,7 @@ func init() {
 		Name:         "Marvelous Melee",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove),
 		OnResolve:    effects.DamageToFirstTargetStep(6),
 		Activated:    []effects.ActivatedAbility{effects.BasicLandcycling("{2}")},
 	})

@@ -109,8 +109,7 @@ func (s CreateOneTokenAtRandomYouDontControl) footprints() ([]game.FootprintStep
 	}
 	steps := []game.FootprintStep{CondStep(game.FootprintCondBoard, 0)}
 	for _, o := range s.Options {
-		key, manual, keywords := game.FootprintTokenOf(o)
-		steps = append(steps, game.FootprintStep{Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords})
+		steps = append(steps, game.FootprintTokenStep(game.FootprintCreateToken, 1, o))
 	}
 	return steps, true
 }

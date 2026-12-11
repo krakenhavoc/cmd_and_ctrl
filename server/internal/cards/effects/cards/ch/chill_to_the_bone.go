@@ -1,6 +1,8 @@
 package cardsch
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bcc53728-3f6e-48cf-a042-393a2d8098fc",
 		Name:         "Chill to the Bone",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nonsnow creature", effects.Not(effects.Snow())),
 		OnResolve:    effects.DestroyTheTargetPermanent,

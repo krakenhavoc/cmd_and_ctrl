@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "86b5a853-9035-4490-9d0f-7c719bedfd58",
 		Name:            "Heron's Grace Champion",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "lifelink"},
 		Triggered: []game.TriggeredAbility{

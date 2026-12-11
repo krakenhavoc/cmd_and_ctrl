@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b7ae125c-955b-4cfd-9aeb-e6572c0d4d3d",
 		Name:            "Pearl Lake Ancient",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "prowess"},
 		CantBeCountered: true,

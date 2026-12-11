@@ -33,7 +33,7 @@ func init() {
 		OracleID:     "6be1555e-6af9-400c-88b0-81e2be4429df",
 		Name:         "Tawnos Endures",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerProtect},
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{
 			Key:  key,

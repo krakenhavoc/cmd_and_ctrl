@@ -59,10 +59,7 @@ func (s GetEnergy) Footprint() (game.FootprintStep, bool) {
 }
 
 func (s CreateToken) Footprint() (game.FootprintStep, bool) {
-	key, manual, keywords := game.FootprintTokenOf(s.Template)
-	return game.FootprintStep{
-		Kind: game.FootprintCreateToken, N: s.N, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-	}, s.Controller == uuid.Nil && s.N > 0
+	return game.FootprintTokenStep(game.FootprintCreateToken, s.N, s.Template), s.Controller == uuid.Nil && s.N > 0
 }
 
 func (s GainLifeEqualToSubject) Footprint() (game.FootprintStep, bool) {
@@ -74,10 +71,7 @@ func (s GainLifeEqualToSubject) Footprint() (game.FootprintStep, bool) {
 // keywords on the token are not described, so such a spec has no
 // footprint.
 func (s CreateTokenAdvanced) Footprint() (game.FootprintStep, bool) {
-	key, manual, keywords := game.FootprintTokenOf(s.Spec.Template)
-	return game.FootprintStep{
-		Kind: game.FootprintCreateToken, N: s.N, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-	}, s.Controller == uuid.Nil && s.N > 0 && len(s.Spec.Counters) == 0 && len(s.Spec.Keywords) == 0
+	return game.FootprintTokenStep(game.FootprintCreateToken, s.N, s.Spec.Template), s.Controller == uuid.Nil && s.N > 0 && len(s.Spec.Counters) == 0 && len(s.Spec.Keywords) == 0
 }
 
 func (s BecomeTheMonarch) Footprint() (game.FootprintStep, bool) {

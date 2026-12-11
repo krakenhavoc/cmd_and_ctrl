@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "be0a3925-8e0d-4ef6-85cb-c9f5eef6b4bb",
 		Name:         "Turn Inside Out",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), game.AnswerPump|game.AnswerMakesBlocker),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

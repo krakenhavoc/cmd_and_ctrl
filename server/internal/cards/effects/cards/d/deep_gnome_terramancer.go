@@ -43,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d4e3440d-4e34-40d7-8a42-c673225c0332",
 		Name:            "Deep Gnome Terramancer",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

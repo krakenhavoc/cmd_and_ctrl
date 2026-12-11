@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "84d37104-2681-42c1-9d19-91a2ebe6a435",
 		Name:            "Sigrid, God-Favored",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "first strike", "protection from God creatures"},
 		Triggered: []game.TriggeredAbility{

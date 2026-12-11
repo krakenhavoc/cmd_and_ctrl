@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "70c96b50-ac2b-493d-bd15-fc66eb767111",
 		Name:         "Vision of Love",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.MayPayArtifactOrCard(ctx, "Vision of Love — sacrifice an artifact or discard a card to draw two cards?", visionOfLoveDraw)
 		},

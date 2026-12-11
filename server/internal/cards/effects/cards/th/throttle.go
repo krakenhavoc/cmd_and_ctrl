@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -20,7 +22,7 @@ func init() {
 		OracleID:     "01823ab7-b9f6-48bc-b45c-9b0fabc6f657",
 		Name:         "Throttle",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -4, -4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, -4)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 			return effects.BoostUntilEOT{Target: id, Power: -4, Toughness: -4, Label: "Throttle — -4/-4"}.Apply(ctx)

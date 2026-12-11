@@ -24,7 +24,7 @@ func init() {
 		Name:         "Hypnotic Pattern",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetCreature("target creature"), effects.TargetCreature("target creature")),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(1, -2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(1, -2, 0)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PerpetuallyModify{Target: 0, Mods: []game.Mod{game.ModifyPTMod(-2, 0)}}).Apply(ctx); err != nil {
 				return err

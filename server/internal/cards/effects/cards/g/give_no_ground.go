@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bae18a46-00e0-4b3e-8fdb-44cc61f30f8e",
 		Name:         "Give No Ground",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 6)), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

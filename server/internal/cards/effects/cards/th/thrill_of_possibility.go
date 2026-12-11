@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "1cb0610b-a731-42c2-b93f-0a29f63cebf4",
 		Name:           "Thrill of Possibility",
-		Purpose:        game.Purpose{Draws: 2},
+		Purpose:        game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.DiscardCost(1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

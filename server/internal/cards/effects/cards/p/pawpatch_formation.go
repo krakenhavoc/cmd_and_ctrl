@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fa99cf82-ebf1-4526-ab9c-b24eb2970f2a",
 		Name:         "Pawpatch Formation",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Destroy target creature with flying.",

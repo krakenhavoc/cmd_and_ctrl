@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dfa8415d-2474-46ca-b92f-6e12e3268cf5",
 		Name:         "Unexpected Fangs",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(effects.IkoCounterOnTheTarget(game.CounterPlusOne), effects.IkoCounterOnTheTarget(game.CounterLifelink)),

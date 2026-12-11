@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9ac20f38-adc4-40a9-95c9-bbdc689b928b",
 		Name:         "Brazen Bluff",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target noncreature spell an opponent controls", effects.Noncreature(), effects.OpponentControls()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

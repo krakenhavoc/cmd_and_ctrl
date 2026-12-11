@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bd581eb6-1a12-4985-9a41-65c5c322d849",
 		Name:         "Weave the Nightmare",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeSteps("Heist target opponent's library.", effects.HeistTargetOpponent(), effects.Heist{}),

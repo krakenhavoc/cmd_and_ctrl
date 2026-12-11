@@ -19,7 +19,7 @@ func init() {
 		Name:         "Psionic Blast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB857TargetAndYou(effects.OldB857Fixed(4), effects.OldB857Fixed(2))(ctx.Game, item)
 		},

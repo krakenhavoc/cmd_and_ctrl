@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "ae93854b-c808-44cb-b0be-7d1035c597d7",
 		Name:         "Response",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDamageToTheTarget(5)(ctx.Game, item)

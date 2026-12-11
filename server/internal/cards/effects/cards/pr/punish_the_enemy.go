@@ -1,6 +1,8 @@
 package cardspr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,7 +21,7 @@ func init() {
 		Name:         "Punish the Enemy",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetPlayerOrPlaneswalker(), effects.TargetCreature("target creature")),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3), effects.DamageToTarget(1, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3), effects.DamageToTarget(1, 3)), game.AnswerRemove),
 		OnResolve:    effects.DamageEachClauseTarget(3, 3),
 	})
 }

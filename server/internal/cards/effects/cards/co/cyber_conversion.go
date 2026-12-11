@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "33761c1a-9848-45bf-b934-123cebab566b",
 		Name:         "Cyber Conversion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TurnSingleTargetFaceDownAs(effects.CybermanBody)(ctx.Game, item)

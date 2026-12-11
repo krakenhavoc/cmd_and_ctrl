@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "80734bb0-5032-4355-9304-49f4a4557aba",
 		Name:         "Backdraft",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    backdraftResolve,
 	})

@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "84b385cd-9dfd-4513-af3c-20fc1cc8fea0",
 		Name:         "Pack Attack",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			seen := map[uuid.UUID]bool{}
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

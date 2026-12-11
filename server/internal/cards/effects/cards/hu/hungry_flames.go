@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		Name:         "Hungry Flames",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetCreature("target creature"), effects.TargetPlayerOrPlaneswalker()),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3), effects.DamageToTarget(1, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3), effects.DamageToTarget(1, 2)), game.AnswerRemove),
 		OnResolve:    effects.DamageEachClauseTarget(3, 2),
 	})
 }

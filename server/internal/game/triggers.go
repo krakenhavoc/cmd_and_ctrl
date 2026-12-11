@@ -84,6 +84,17 @@ func NewKeyedTriggeredItem(source *Card, label string, body BodyRef, params Effe
 	return item
 }
 
+// EntryWatch declares what a row that watches permanents entering the
+// battlefield sees, so the trigger-order check can read its filter
+// without calling AppliesTo (#3556).
+type EntryWatch struct {
+	// Land: only a land entering ("whenever a land ... enters").
+	Land bool
+	// YourControl: only a permanent entering under the row's
+	// controller's control ("a land you control").
+	YourControl bool
+}
+
 // TriggeredAbility declares one auto-fire trigger on a catalog card.
 // Cards declare a list (effects.Spec.Triggered) — typical creatures
 // have zero entries, ETB-trigger creatures have one or two.
@@ -102,6 +113,15 @@ type TriggeredAbility struct {
 	// unless State is set, which makes the row a state trigger that
 	// watches no event at all.
 	Watches []EventKind
+
+	// EntryWatch is the filter of a row that watches permanents entering
+	// the battlefield, declared as data beside its AppliesTo (ADR 0018's
+	// amendment of 2026-12-11, #3556). The zero value declares nothing.
+	// effects.Landfall sets it. It is a promise the trigger-order check
+	// relies on (reactorLocked): AppliesTo matches no entry the filter
+	// excludes, which TestEntryWatchRowsMatchOnlyTheirFilter probes for
+	// every catalog row that declares one.
+	EntryWatch EntryWatch
 
 	// HostEffect marks a host's "When this creature enters, [effect]"
 	// row (S7-09, augment.go): the ability an augment card completes
@@ -426,6 +446,13 @@ type TriggeredAbility struct {
 	// Catalog data, not persisted, and not a behaviour switch —
 	// nothing in the harvest path branches on it.
 	Keyword string
+
+	// KeywordRow marks the row as part of a keyword ability for a lend
+	// of that keyword (S82 GAP12, keyword_abilities.go): its CR 702 name
+	// ("max speed", "champion"), where Keyword is not set. Unlike
+	// Keyword it leaves the row on the art tile (AbilityRowsOf), for a
+	// keyword that has no chip there. Catalog data; not persisted.
+	KeywordRow string
 
 	// BackupShares is what a backup ability (Keyword "backup", CR
 	// 702.165a) shares with another creature it targets: "it also gains
@@ -1240,7 +1267,7 @@ func (g *Game) buildOrPickTriggerLocked(tc TriggerContext, source Card, lki Char
 	item.DoubledBy, item.DoubledByName = doubledBy.id, doubledBy.name
 	stampTriggerContext(item, t, tc)
 	stampTriggerSource(item, source, tc)
-	g.queueHarvestedTriggerLocked(item)
+	g.placeAnnouncedTriggerLocked(item, tc)
 }
 
 // stampTriggerContext puts the triggering event on the item the

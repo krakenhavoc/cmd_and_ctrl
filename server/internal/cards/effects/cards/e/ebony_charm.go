@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2f3237fe-9e07-4aad-8bc8-7ef4b510dd36",
 		Name:         "Ebony Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			// The gain waits for a prompt the life loss asks (a CR 616 order; CR 608.2c, #4155).

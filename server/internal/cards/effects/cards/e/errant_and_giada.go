@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          "24697554-02fa-48ba-b51d-6bba3f85c293",
 		Name:              "Errant and Giada",
+		Purpose:           game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:      effects.CompletenessFull,
 		PrintedKeywords:   []string{"flash", "flying"},
 		LibraryTopVisible: game.LibraryTopOwner,

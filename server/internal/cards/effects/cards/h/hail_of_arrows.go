@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "37429f88-e29b-4b1b-90fd-23a04d703c0a",
 		Name:         "Hail of Arrows",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetCreature("any number of target attacking creatures", effects.AttackingCreature()).WithCount(0, 0).Dividing(effects.DivideX()),

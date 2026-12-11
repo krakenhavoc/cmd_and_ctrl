@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "e6e1b51c-ba4b-4997-968a-751b4cba110f",
 		Name:         "Jinx",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetLandBecomesChosenTypeThen(ctx, "Jinx", jinxDelayedDraw)

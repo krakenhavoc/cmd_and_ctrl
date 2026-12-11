@@ -24,7 +24,7 @@ func init() {
 		Name:            "Stoneskin",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump},
 		Targets:         effects.EnchantCreature(),
 		Static:          []game.StaticAbility{effects.PumpAttached(0, 10)},
 	})

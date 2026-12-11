@@ -27,6 +27,7 @@ func init() {
 		OracleID:       "3b3ecaf2-7e95-4b62-9bc0-a61985508808",
 		Name:           "March of Reckless Joy",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerValue},
 		XMatters:       true,
 		AdditionalCost: effects.ExileAnyNumberFromHandCost("red cards", "R"),
 		SelfCostModifiers: []game.CostModifier{

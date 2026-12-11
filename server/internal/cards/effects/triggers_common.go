@@ -714,8 +714,14 @@ func WheneverAnOpponentDraws(label string, effect Effect) game.TriggeredAbility 
 }
 
 // Landfall — "Whenever a land you control enters" / landfall.
+//
+// It declares its filter as data (game.EntryWatch, #3556): the
+// trigger-order check reads that a landfall row does not react to a batch
+// whose footprints put no land onto the battlefield under its controller.
 func Landfall(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventETB, LandEnteredUnderYourControl, label, effect)
+	t := On(game.EventETB, LandEnteredUnderYourControl, label, effect)
+	t.EntryWatch = game.EntryWatch{Land: true, YourControl: true}
+	return t
 }
 
 // WheneverAnotherCreatureEntersUnderYourControl — "Whenever another

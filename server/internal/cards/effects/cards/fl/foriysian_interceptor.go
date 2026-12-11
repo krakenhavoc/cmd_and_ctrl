@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "52989a30-773d-4daf-aea3-8dbee2a947fa",
 		Name:            "Foriysian Interceptor",
+		Purpose:         game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "defender"},
 		Static:          []game.StaticAbility{effects.CanBlockAdditional(effects.SelfOnly, 1)},

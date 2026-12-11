@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "69e2df4e-c7f3-4c3a-be5b-1c4afb29cead",
 		Name:         "Inferno",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B23DamageEachCreatureAndEachPlayer(ctx, 6)
 		},

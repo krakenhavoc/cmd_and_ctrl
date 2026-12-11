@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "cff1b9bb-2a4c-4522-94a4-a674f942e376",
 		Name:         "Words of Wisdom",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DrawCards{Player: item.Controller, N: 2}).Apply(ctx); err != nil {
 				return err

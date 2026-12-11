@@ -25,7 +25,7 @@ func init() {
 		Name:            "Grave Birthing",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1, Draws: 1},
+		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1, Draws: 1, Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Targets:         effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

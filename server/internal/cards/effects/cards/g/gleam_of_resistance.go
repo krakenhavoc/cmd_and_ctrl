@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4c0a391-4549-4041-bc6d-09f8b756868e",
 		Name:         "Gleam of Resistance",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.BasicLandcycling("{1}{W}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "814679b4-51bd-4b07-a7b8-d3375d36ff45",
 		Name:         "Vincent's Limit Break",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
 			vincentsTier("Galian Beast — 3/2.", "{0}", 3, 2),

@@ -17,7 +17,7 @@ import {
   type BugReportKind,
   type ReportSettings,
 } from "./bugReport";
-import { splicePaymentsWire } from "./targeting";
+import { loyaltyPaymentsWire, splicePaymentsWire } from "./targeting";
 import { isGameClosedBody } from "./gameClosed";
 import { redactSecrets } from "./redact";
 import type { PrebuiltDecksResponse } from "./prebuiltDecks";
@@ -475,6 +475,19 @@ export async function joinGame(
   const res = await authFetch(`/games/${gameID}/join`, {
     method: "POST",
     body: JSON.stringify({ invite_token: inviteToken, name }),
+  });
+  const s = sessionFrom((await res.json()) as SessionResponse);
+  setSession(s);
+  return s;
+}
+
+// claimScheduledSeat takes a held seat at a scheduled table (POST
+// /scheduled/{id}/claim, ADR 0215 §3): the hold is the credential, so
+// no invite token. The answer is a seat session, as joinGame's is, and
+// it is installed the same way.
+export async function claimScheduledSeat(planID: string): Promise<Session> {
+  const res = await authFetch(`/scheduled/${encodeURIComponent(planID)}/claim`, {
+    method: "POST",
   });
   const s = sessionFrom((await res.json()) as SessionResponse);
   setSession(s);
@@ -1635,6 +1648,9 @@ export interface AutoTapPreview {
   // ADR 0100: how many graveyard cards the announcement may exile to
   // delve. Absent for a card with no delve.
   delve_budget?: number;
+  // S82 GAP12: the most loyalty the announcement may spend as mana of
+  // any colour (Ashiok, Genderfear). Absent for every other cast.
+  loyalty_budget?: number;
   // #2581: the spell's printed X ceiling, read now for the caster —
   // the largest X the cast may announce. Absent for a card with no
   // ceiling and on the ability branch.
@@ -1718,6 +1734,11 @@ export async function fetchAutoTapPreview(
     // ADR 0100: each delved card pays {1}, so the plan covers the rest.
     if (cast.delveIDs && cast.delveIDs.length > 0) {
       params.set("delve_ids", cast.delveIDs.join(","));
+    }
+    // S82 GAP12: each loyalty point pays one mana, so the plan covers the rest.
+    if (cast.loyaltyPayments) {
+      const wire = loyaltyPaymentsWire(cast.loyaltyPayments);
+      if (wire.length > 0) params.set("loyalty_payments", JSON.stringify(wire));
     }
     if (cast.face) params.set("face", String(cast.face));
     // ADR 0100 §2: the either/or branch, whose mana joins the total.

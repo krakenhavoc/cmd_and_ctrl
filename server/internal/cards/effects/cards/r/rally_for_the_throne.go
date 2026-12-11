@@ -24,7 +24,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"W"},
-		Purpose:        game.Purpose{Tokens: 2, CreatureTokens: 2},
+		Purpose:        game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 2}.Apply(ctx)

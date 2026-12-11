@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "bfe1a52a-f2f8-4c62-8502-037f2d1395b2",
 		Name:             "Drownyard Behemoth",
+		Purpose:          game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{effects.Emerge("{7}{U}")},

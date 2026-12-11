@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "3a82e724-28f6-430f-a474-ab4276197963",
 		Name:         "Vampires' Vengeance",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			vampire := ctx.TextSubtype("Vampire")
 			nonVampire := func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return !c.HasSubtype(vampire) }

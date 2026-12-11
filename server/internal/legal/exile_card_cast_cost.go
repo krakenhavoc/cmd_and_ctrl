@@ -39,6 +39,13 @@ func (e *enumerator) exileCardsCastPayment(castID uuid.UUID, mandatory *game.Add
 	if ec.CountFromX || ec.IsCollectEvidenceFromTargets() {
 		return e.cheapestFuelFirst(e.g.ExileCostOptionsForEffect(e.seat, castID, ec)), true
 	}
+	// S82 GAP12: a clause with a set rule ("with the same artist and
+	// different names", Greatest Show in the Multiverse) pays with the
+	// engine's own pick, the one its payable check reads (#544).
+	if ec.HasSetRule() {
+		ids := e.g.ExileCostSetPickForEffect(e.seat, castID, ec)
+		return ids, ids != nil
+	}
 	return e.exileCardsPayment(ec, castID, nil)
 }
 

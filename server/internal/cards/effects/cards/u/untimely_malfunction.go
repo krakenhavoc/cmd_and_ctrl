@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c49d24a-98a4-43c2-bb59-1ef13d4214c2",
 		Name:         "Untimely Malfunction",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Destroy target artifact.", effects.TargetPermanent("target artifact", effects.Artifact())),

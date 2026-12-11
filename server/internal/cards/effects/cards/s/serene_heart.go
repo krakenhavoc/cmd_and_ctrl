@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "f38b03dd-a200-48a6-ab65-fb2ac47456df",
 		Name:         "Serene Heart",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Enchantment(), effects.Subtype("Aura"))}.Apply(ctx)
 		},

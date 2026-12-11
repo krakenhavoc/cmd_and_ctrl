@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "75325029-e6f1-44af-88b2-53cc2b7233c0",
 		Name:         "Supreme Will",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target spell unless its controller pays {3}.", effects.TargetSpell("target spell")),

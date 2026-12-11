@@ -29,6 +29,7 @@ func init() {
 		OracleID:       "491dc110-b459-412e-8a0b-45e5744ee8d1",
 		Name:           "Mystic Reflection",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		SpecialActions: []game.SpecialAction{effects.Foretell("{U}")},
 		Targets:        effects.TargetCreature("target nonlegendary creature", effects.Not(effects.Legendary())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

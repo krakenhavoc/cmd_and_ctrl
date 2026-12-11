@@ -33,7 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ededbdae-d9dc-4206-9335-d7158f2d7700",
 		Name:         "Vampiric Tutor",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// "You lose 2 life" comes after the search (CR 608.2c, #4155).

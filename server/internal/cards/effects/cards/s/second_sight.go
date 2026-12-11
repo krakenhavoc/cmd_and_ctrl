@@ -27,6 +27,7 @@ func init() {
 		OracleID:      "1a4e948a-5a5e-4811-a6af-7ea93a051746",
 		Name:          "Second Sight",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{U}")},
 		Modes: effects.Entwining(effects.ChooseOne(
 			effects.ModeDoing("Look at the top five cards of target opponent's library, then put them back in any order.",

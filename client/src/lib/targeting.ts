@@ -159,6 +159,11 @@ export interface CastChoices {
   // paying {1} of the generic. Undefined and empty are the same thing
   // to the server; exiling nothing is always legal.
   delveIDs?: string[];
+  // S82 GAP12: loyalty spent as mana of any colour (Ashiok, Genderfear):
+  // each entry is a planeswalker the caster controls and the loyalty it
+  // pays. Rides cast_spell as `loyalty_payments`; entries paying nothing
+  // are dropped, and an empty list is the server default.
+  loyaltyPayments?: LoyaltyPaymentChoice[];
   // #1703: the creatures tapped for a claimed teamwork offer, and the
   // one creature a claimed blight puts its -1/-1 counters on. Set only
   // when `optionalCosts` claims that offer; the server refuses them on
@@ -356,6 +361,11 @@ export function applyCastChoices(
   // ADR 0100: omitted when empty, the server default.
   if (choices.delveIDs !== undefined && choices.delveIDs.length > 0)
     params.delve_ids = choices.delveIDs;
+  // S82 GAP12: omitted when nothing is paid, the server default.
+  if (choices.loyaltyPayments !== undefined) {
+    const wire = loyaltyPaymentsWire(choices.loyaltyPayments);
+    if (wire.length > 0) params.loyalty_payments = wire;
+  }
   // #1703: omitted unless the offer was claimed and paid.
   if (choices.teamworkIDs !== undefined && choices.teamworkIDs.length > 0)
     params.teamwork_ids = choices.teamworkIDs;
@@ -684,6 +694,23 @@ export function spliceSteps(card: CardView, choices: CastChoices | undefined): T
     }
   });
   return out;
+}
+
+// LoyaltyPaymentChoice is one planeswalker's share of a loyalty payment
+// (S82 GAP12): its instance ID and the loyalty it gives up.
+export interface LoyaltyPaymentChoice {
+  permanentID: string;
+  amount: number;
+}
+
+// loyaltyPaymentsWire is the wire's loyalty_payments array: one entry per
+// planeswalker that pays something, in the order chosen.
+export function loyaltyPaymentsWire(
+  payments: LoyaltyPaymentChoice[],
+): { permanent_id: string; amount: number }[] {
+  return payments
+    .filter((p) => p.permanentID !== "" && Number.isInteger(p.amount) && p.amount > 0)
+    .map((p) => ({ permanent_id: p.permanentID, amount: p.amount }));
 }
 
 // splicePaymentsWire is the wire's splice_payments array: one entry per

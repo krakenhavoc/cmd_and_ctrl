@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b657b3df-9287-44cf-a1cd-a80ead71a553",
 		Name:            "Dire Mimic",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		ManaAbilities: []effects.ManaAbility{{

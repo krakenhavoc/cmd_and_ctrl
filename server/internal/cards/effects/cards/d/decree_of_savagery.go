@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "96a6a8d4-6077-470f-984e-b576a24557a2",
 		Name:         "Decree of Savagery",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PutPlusOneCountersOnEachYouControlThat(4, effects.Creature())(ctx.Game, item)

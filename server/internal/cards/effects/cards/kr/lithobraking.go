@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "118c4be1-2204-4133-a80e-990ef96c7e35",
 		Name:         "Lithobraking",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove|game.AnswerSacOutlet),
 		OnResolve: effects.ResolveSteps(
 			effects.CreateToken{Template: effects.B16LanderToken(), N: 1},
 			effects.Instruction(func(ctx *effects.Context) error {

@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "51bd7bc4-12cd-434e-8691-3123a018e634",
 		Name:         "Choking Fumes",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Cmdr2B25CountersOnEach(false, effects.IsAttackingCreature())(ctx.Game, item)

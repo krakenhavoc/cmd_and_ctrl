@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8747ca90-ac1d-45fd-89fe-aac385cd66b4",
 		Name:         "Startling Development",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{1}")},

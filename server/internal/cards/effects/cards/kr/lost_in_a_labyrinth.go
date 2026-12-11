@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "e6813885-b629-4bd4-b445-da8ab4363080",
 		Name:         "Lost in a Labyrinth",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {

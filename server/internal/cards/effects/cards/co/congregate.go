@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "d139294c-36bb-4a1e-800d-50c4a4ae9877",
 		Name:         "Congregate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

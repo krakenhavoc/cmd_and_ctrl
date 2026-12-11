@@ -289,6 +289,7 @@ func (g *Game) retargetStackItemLocked(itemID, chooser, cause uuid.UUID, policy 
 		return nil
 	}
 	item.Distribution = remapDistributionLocked(item.Distribution, old, next)
+	item.KeywordDivision = remapKeywordDivisionLocked(item.KeywordDivision, old, next)
 	item.Targets = append([]TargetRef(nil), next...)
 	// CR 115.7: the new picks have become the target of the spell or
 	// ability — of the ITEM, so the actor is its controller, which is

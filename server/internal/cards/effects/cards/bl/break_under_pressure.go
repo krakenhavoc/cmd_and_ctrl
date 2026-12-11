@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8dd23c50-cc84-4064-89cd-8d52fbfbd4ab",
 		Name:         "Break Under Pressure",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		// The life waits for the sacrifice the opponent is asked about (CR 608.2c, #4155).

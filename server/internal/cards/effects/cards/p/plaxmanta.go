@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "36780340-824d-420b-b41b-182f88d944de",
 		Name:            "Plaxmanta",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		ReadsManaSpent:  game.ReadsOwnPayment,
 		WantsColors:     []string{"G"},

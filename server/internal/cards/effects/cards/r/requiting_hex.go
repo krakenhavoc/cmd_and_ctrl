@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "eda16b31-33db-4ad2-901a-80fbe6273733",
 		Name:          "Requiting Hex",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBlight(1)},
 		Targets:       effects.TargetCreature("target creature with mana value 2 or less", effects.ManaValueLE(2)),

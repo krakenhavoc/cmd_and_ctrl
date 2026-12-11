@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "b9a0977a-6364-4358-bab1-112898a1b942",
 		Name:         "Haunting Hymn",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Discards: 2}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

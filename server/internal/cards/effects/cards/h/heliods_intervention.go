@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e7564d66-767c-4cd9-a5f0-0f2488a4a74b",
 		Name:         "Heliod's Intervention",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(

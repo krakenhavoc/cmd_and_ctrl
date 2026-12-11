@@ -56,6 +56,7 @@ func init() {
 		OracleID:        "03c141ca-11e4-4927-a6bd-980ee1203c73",
 		Name:            "Appa, Steadfast Guardian",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			{

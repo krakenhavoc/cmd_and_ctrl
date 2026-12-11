@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "8dc48180-1482-40c4-8c5f-1724018e9c5b",
 		Name:         "Turf Wound",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.CantPlayLandsThisTurn{}).Apply(ctx); err != nil {

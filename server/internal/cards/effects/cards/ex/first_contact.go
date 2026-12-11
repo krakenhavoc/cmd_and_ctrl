@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "81229e0a-8413-40cf-8087-9d580cbb21c3",
 		Name:         "First Contact",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			then := firstContactMilled
 			if effects.TrekB20IsFirstSpellCastThisGame(ctx) {

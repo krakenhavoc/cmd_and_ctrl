@@ -22,7 +22,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"U"},
-		Purpose:        game.Purpose{Draws: 1},
+		Purpose:        game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:        effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.BounceTheTarget(ctx.Item, ctx) }),

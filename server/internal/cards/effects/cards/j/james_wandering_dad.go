@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     jamesWanderingDadOracleID + "#1",
 		Name:         "Follow Him",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

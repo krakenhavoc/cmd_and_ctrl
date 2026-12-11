@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "9ce8691a-d9e2-45b2-bda0-2c3891b55307",
 		Name:          "Shriveling Rot",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}{B}")},
 		Modes: effects.Entwining(effects.ChooseOne(

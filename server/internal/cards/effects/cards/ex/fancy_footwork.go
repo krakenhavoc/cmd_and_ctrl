@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c5648a32-98b0-4625-aae1-ae56e0ef0197",
 		Name:         "Fancy Footwork",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("one or two target creatures").WithCount(1, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

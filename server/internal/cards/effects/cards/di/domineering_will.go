@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c438ecb-b127-4450-9395-2d1eea294f30",
 		Name:         "Domineering Will",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),

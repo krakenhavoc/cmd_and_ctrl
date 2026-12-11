@@ -26,6 +26,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "f0ab7166-9fcf-46e5-af2c-b7f628db4789",
 		Name:         "Golgari Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
 			ModeWithPurpose(Mode("All creatures get -1/-1 until end of turn."), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}}),

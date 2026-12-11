@@ -16,6 +16,7 @@ func init() {
 		OracleID:     "e6ea475e-61ba-487b-b7e9-683845a90b73",
 		Name:         "Sea Kings' Blessing",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetCreature("one or more target creatures").WithCount(1, 0),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB877TargetsBecomeColor("Sea Kings' Blessing", "U")(ctx.Game, item)

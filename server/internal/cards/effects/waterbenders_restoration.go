@@ -37,6 +37,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "285046f6-b3c4-4eb7-8712-9dffebabc762",
 		Name:         "Waterbender's Restoration",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: CompletenessFull,
 		TapCost:      Waterbend("{X}"),
 		Targets:      TargetsCountedByX(TargetCreature("X target creatures you control", YouControl())),

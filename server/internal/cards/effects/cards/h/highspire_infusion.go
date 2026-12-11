@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "c86ed70b-ab09-402e-8aaf-6332b4749453",
 		Name:         "Highspire Infusion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Energy: 2, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 3))},
+		Purpose:      game.Purpose{Energy: 2, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

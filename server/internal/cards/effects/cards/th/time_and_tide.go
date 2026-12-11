@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b6fee94a-30b8-415e-8567-ad03ccb1d658",
 		Name:         "Time and Tide",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Old792TimeAndTide(ctx.Game, item)

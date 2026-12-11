@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cfb1b64b-bf78-4015-ac29-cdcdf2adaa02",
 		Name:         "Curtains' Call",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		SelfCostModifiers: []game.CostModifier{

@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "77e5e7e3-b97b-4953-9df4-1aee509fbf2a",
 		Name:         "Giantfall",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Target creature you control deals damage equal to its power to target creature an opponent controls.",

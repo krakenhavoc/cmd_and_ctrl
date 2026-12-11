@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "cac993d5-28a1-48b6-9c2f-f216cb5f521d",
 		Name:         "Reduce",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.CounterTheTargetSpellUnlessPaid("Reduce", "{3}")(ctx.Game, item)

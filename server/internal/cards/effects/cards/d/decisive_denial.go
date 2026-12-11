@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "2d0bd780-b754-44a3-894c-a9c8aa711f05",
 		Name:         "Decisive Denial",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Target creature you control fights target creature you don't control.",
 				effects.Clauses(

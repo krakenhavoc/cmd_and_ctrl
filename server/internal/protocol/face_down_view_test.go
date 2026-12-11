@@ -406,8 +406,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// the card's — a back face's target clause names the card
 		// just as loudly as its mana cost does.
 		Faces: []CardFaceView{
-			{Name: "Hidden Name", TypeLine: "Sorcery", ManaCost: "{6}{U}", OracleText: "Front text", Power: 1, Toughness: 1, Image: "/cards/scryfall/image?face=0", CastSurfaceView: everyFieldCastSurface(lt)},
-			{Name: "Hidden Back", TypeLine: "Land", ManaCost: "{1}{U}", OracleText: "Back text", Power: 2, Toughness: 2, Image: "/cards/scryfall/image?face=1", CastSurfaceView: everyFieldCastSurface(lt)},
+			{Name: "Hidden Name", TypeLine: "Sorcery", ManaCost: "{6}{U}", OracleText: "Front text", Power: 1, Toughness: 1, Image: "/cards/scryfall/image?face=0", ScryfallID: "borrowed-printing", CastSurfaceView: everyFieldCastSurface(lt)},
+			{Name: "Hidden Back", TypeLine: "Land", ManaCost: "{1}{U}", OracleText: "Back text", Power: 2, Toughness: 2, Image: "/cards/scryfall/image?face=1", ScryfallID: "borrowed-printing", CastSurfaceView: everyFieldCastSurface(lt)},
 		},
 		ActiveFace: 1,
 		// ADR 0103: a Room's doors and a fuse card's fused block.
@@ -503,6 +503,7 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		OpensFlashRequired: true,
 		TapCost:            &TapCostView{Key: "convoke", Options: lt},
 		Delve:              &DelveView{Options: lt, Max: 1},
+		LoyaltyPay:         &LoyaltyPayView{Walkers: []LoyaltyWalkerView{{ID: "walker", Loyalty: 3}}, Max: 1},
 		TargetCostNotes:    []string{"This spell costs {1} more to cast for each target beyond the first."},
 		PermissionTypes:    []string{"artifact", "creature"},
 		PhyrexianSymbols:   1,
@@ -939,6 +940,9 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	"XValues": surfacePrivate,
 	// ADR 0150 §5: who the asking seat may ask to help pay.
 	"Assist": surfacePrivate,
+	// S82 GAP12: which of the asking seat's planeswalkers may pay, under
+	// a permission that is theirs alone.
+	"LoyaltyPay": surfacePrivate,
 	// ADR 0202: the splice offers are other cards in the asking seat's
 	// hand.
 	"SpliceOffers": surfacePrivate,

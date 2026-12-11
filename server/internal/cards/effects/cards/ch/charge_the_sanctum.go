@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9d835137-584c-46bd-952e-4b2812bba1a3",
 		Name:         "Charge the Sanctum",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Creatures you control get +2/+0 until end of turn."),

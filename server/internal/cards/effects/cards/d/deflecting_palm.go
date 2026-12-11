@@ -1,6 +1,8 @@
 package cardsd
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
 		Name:         "Deflecting Palm",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.NextDamageShieldSpell(effects.PreventNextDamageFromChosenSource(effects.ShieldYou).WithThen(effects.PreventedDamageSourceControllerBody)),
 	})

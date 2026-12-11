@@ -24,7 +24,7 @@ func init() {
 		Name:         "Vertigo",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

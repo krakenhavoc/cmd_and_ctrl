@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "d9dfdbbb-75b3-43d3-8ed6-371cb98a0124",
 		Name:         "Makeshift Mannequin",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Targets:      effects.TargetCreatureInYourGraveyard(),
 		Grants: []effects.AbilityGrant{{
 			Key:  makeshiftMannequinGrant,

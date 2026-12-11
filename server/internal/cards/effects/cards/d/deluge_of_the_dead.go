@@ -49,6 +49,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     effects.InvasionOfInnistradOracleID + "#1",
 		Name:         "Deluge of the Dead",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Deluge of the Dead — create two 2/2 Zombies", effects.Do(effects.CreateToken{

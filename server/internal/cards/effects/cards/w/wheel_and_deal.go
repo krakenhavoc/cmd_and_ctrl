@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "a7c6f07c-3cc3-4271-bbc7-9f7d5bbed3e8",
 		Name:         "Wheel and Deal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("any number of target opponents", effects.Opponent()).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var victims []game.TargetRef

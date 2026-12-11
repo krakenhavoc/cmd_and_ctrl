@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a97da5a9-17fc-4367-81e1-17ff81601a63",
 		Name:         "Anticipate",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.LookAtTopThenTakeOneRestOnBottom(3, "Anticipate — put one of them into your hand")(ctx.Game, item)

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "3c345e24-1726-45ac-91ca-e348d1e7acfe",
 		Name:            "Eddymurk Crab",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		SelfCostModifiers: []game.CostModifier{

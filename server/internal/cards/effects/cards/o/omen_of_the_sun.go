@@ -25,7 +25,7 @@ func init() {
 		Name:            "Omen of the Sun",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Tokens: 2},
+		Purpose:         game.Purpose{Tokens: 2, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Omen of the Sun — create two 1/1 white Human Soldier creature tokens and you gain 2 life",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 2}, effects.GainLife{Amount: 2})),

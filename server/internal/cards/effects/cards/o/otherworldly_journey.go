@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4a080242-412d-4968-ad57-2667dab977f5",
 		Name:         "Otherworldly Journey",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

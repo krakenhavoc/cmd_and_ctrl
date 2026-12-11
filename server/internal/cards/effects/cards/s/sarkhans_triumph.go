@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4f7cdb7-aef9-4ab8-995b-4e5180d47214",
 		Name:         "Sarkhan's Triumph",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.B06TutorToHand("Sarkhan's Triumph — a Dragon creature card", effects.B36IsDragonCreatureCard),
 	})

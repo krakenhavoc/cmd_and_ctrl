@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "4728e320-d29b-4019-8ab5-e45319c77c40",
 		Name:         "Anticognition",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 2},
+		Purpose:      game.Purpose{Scry: 2, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target creature or planeswalker spell", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

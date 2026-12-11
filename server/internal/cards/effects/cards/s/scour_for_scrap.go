@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "da422b3e-1092-47ad-97d6-a7a3ef060a53",
 		Name:         "Scour for Scrap",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.Mode("Search your library for an artifact card, reveal it, put it into your hand, then shuffle."),

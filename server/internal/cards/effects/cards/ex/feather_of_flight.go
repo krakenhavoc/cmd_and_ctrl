@@ -40,7 +40,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),
 			effects.GrantToAttached("flying"),

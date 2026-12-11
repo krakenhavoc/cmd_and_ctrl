@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "76347258-71d5-4874-adde-ff7aa932b808",
 		Name:         "Disrupt",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target instant or sorcery spell", effects.Or(effects.Instant(), effects.Sorcery())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if _, ok := ctx.ClauseTarget(0); !ok || len(item.Targets) == 0 {

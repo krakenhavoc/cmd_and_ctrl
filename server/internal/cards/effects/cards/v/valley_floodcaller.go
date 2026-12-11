@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "4879c8f0-8832-4290-bc71-9838940f75cd",
 		Name:            "Valley Floodcaller",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{
 			effects.CastKindAsThoughFlash(game.PermissionFilter{NoncreatureOnly: true},

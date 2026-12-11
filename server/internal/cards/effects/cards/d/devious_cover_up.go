@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "feb221fb-59bf-4671-a53f-1bbe8e9c2ca9",
 		Name:         "Devious Cover-Up",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetSpell("target spell"),

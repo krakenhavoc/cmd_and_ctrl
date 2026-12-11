@@ -56,6 +56,17 @@ func DevourOver(name string, n int, plural string, matches func(game.Card) bool)
 	return r
 }
 
+// DevourSubtype is "Devour <subtype> N" ("Devour Food 3", Feasting
+// Hobbit): DevourOver a subtype, which also admits a token the chooser
+// treats as one (S82 GAP12, Bin Chicken).
+func DevourSubtype(name string, n int, plural, subtype string) game.ReplacementEffect {
+	r := DevourOver(name, n, plural, func(c game.Card) bool { return c.HasSubtype(subtype) })
+	choice := *r.EntryCardChoice
+	choice.TreatedSubtype = subtype
+	r.EntryCardChoice = &choice
+	return r
+}
+
 // DevourX is "Devour X, where X is the number of creatures devoured
 // this way" (Thromok the Insatiable, #6267): k creatures sacrificed buy
 // k*k +1/+1 counters (CR 702.82a with N = k).

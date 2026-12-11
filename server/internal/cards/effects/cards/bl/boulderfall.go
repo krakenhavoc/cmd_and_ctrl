@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2160aed4-5a7a-4eca-96b5-707204fa73bb",
 		Name:         "Boulderfall",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.Divide(5)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

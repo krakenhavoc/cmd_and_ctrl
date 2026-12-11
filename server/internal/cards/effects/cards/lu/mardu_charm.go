@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "147eabab-9d93-4cf4-811b-0efa3b84c5b5",
 		Name:         "Mardu Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Mardu Charm deals 4 damage to target creature.",

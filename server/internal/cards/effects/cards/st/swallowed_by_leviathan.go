@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"strconv"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -25,6 +27,7 @@ func init() {
 		OracleID:     "1a8185ed-636b-49ad-bf24-2ab02c7fb91e",
 		Name:         "Swallowed by Leviathan",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.ResolveSteps(effects.Surveil{N: 2}, effects.Instruction(swallowedByLeviathanCounter)),
 	})

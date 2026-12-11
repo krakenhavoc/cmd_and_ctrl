@@ -20,7 +20,7 @@ func init() {
 		Name:         "Inspiration",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2}), game.AnswerValue),
 		OnResolve:    effects.TargetPlayerDrawsTwo,
 	})
 }

@@ -20,7 +20,7 @@ func init() {
 		Name:         "Alarum",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nonattacking creature", effects.Not(effects.AttackingCreature())),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

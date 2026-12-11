@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1f64d70d-ea38-4419-be91-8b68aab3401e",
 		Name:         "Pollen Lullaby",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{Label: "Pollen Lullaby — prevent all combat damage this turn"}).Apply(ctx); err != nil {

@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "860a0e32-135b-4972-a1af-ebac60cae08f",
 		Name:         "Sacred Rites",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OldD020DiscardAnyNumber(ctx, "Sacred Rites — discard any number of cards", sacredRitesBoost)

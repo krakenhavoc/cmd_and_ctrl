@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "94e71162-7c9d-46f4-90e8-413a1b08a198",
 		Name:         "Mental Journey",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 3}.Apply(ctx)
 		},

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Leadership Vacuum",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := effects.FirstLegalTargetPlayer(ctx)
 			if player == uuid.Nil {

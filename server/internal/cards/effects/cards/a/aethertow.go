@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "dd0cac88-0a78-408f-8eb0-080f79150180",
 		Name:          "Aethertow",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OptionalCosts: []game.AdditionalCost{effects.Conspire()},

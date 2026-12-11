@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "fed3bc35-4269-48f0-9133-a595ce49c2d1",
 		Name:          "Ice Out",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetSpell("target spell"),
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},

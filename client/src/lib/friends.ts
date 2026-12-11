@@ -16,12 +16,43 @@ import type { Tablemate } from "./tablemates";
 /** The hash route of the page that manages requests sent, blocks and the settings. */
 export const FRIENDS_HASH = "#/friends";
 
+/** Where someone is on CMD & CTRL (ADR 0213 §4, slice 4). The first that applies wins. */
+export type PresenceState =
+  | "in_game"
+  | "away"
+  | "watching"
+  | "practice"
+  | "on_site"
+  | "idle"
+  | "offline";
+
+/** The table a presence names: what the Tables page already shows of it. */
+export interface PresenceTable {
+  name: string;
+  state: "lobby" | "active";
+  /** The turn of a game in play; absent before turn 1. */
+  turn?: number;
+  seated: number;
+  seats: number;
+}
+
+/** A presence, as GET /me/friends gives it (lobby/presence.go, PresenceView). */
+export interface Presence {
+  state: PresenceState;
+  /** in_game, away and watching only. */
+  table?: PresenceTable;
+  /** You may join that table from here: a lobby table posted to #lfg with an empty seat. */
+  join?: boolean;
+}
+
 /** One person in GET /me/friends or GET /me/blocks. `since` is Unix milliseconds. */
 export interface FriendEntry {
   user_id: string;
   display_name: string;
   avatar_url?: string;
   since: number;
+  /** A friend's presence (slice 4): "offline" when their setting hides it from you. */
+  presence?: Presence;
 }
 
 /** GET /me/friends. Friends in name order, requests newest first. */
@@ -29,9 +60,17 @@ export interface FriendsResponse {
   friends: FriendEntry[];
   incoming: FriendEntry[];
   outgoing: FriendEntry[];
+  /** Played with, with a presence where that person shows it to people they played with. */
+  played_with?: Tablemate[];
+  /** How many friends are not offline: the header button's count. */
+  online?: number;
   max_friends?: number;
   max_outgoing?: number;
 }
+
+/** The poll (§6): every 20 s while the tab is visible, every 2 minutes while hidden. */
+export const FRIENDS_POLL_VISIBLE_MS = 20_000;
+export const FRIENDS_POLL_HIDDEN_MS = 120_000;
 
 /** What POST /me/friends/requests did. */
 export type FriendOutcome = "sent" | "pending" | "friends" | "already_friends";
@@ -67,16 +106,34 @@ export const REQUESTS_CHOICES: ReadonlyArray<{ id: RequestsSetting; label: strin
 
 const enc = encodeURIComponent;
 
-export async function fetchFriends(): Promise<FriendsResponse> {
-  const res = await authFetch("/me/friends");
+/**
+ * GET /me/friends. With `visible` it is also this tab's heartbeat (§6):
+ * true while the tab is visible, false while it is hidden. Without it
+ * nothing is recorded.
+ */
+export async function fetchFriends(visible?: boolean): Promise<FriendsResponse> {
+  const q = visible === undefined ? "" : `?visible=${visible ? 1 : 0}`;
+  const res = await authFetch(`/me/friends${q}`);
   const body = (await res.json()) as Partial<FriendsResponse>;
   return {
     friends: body.friends ?? [],
     incoming: body.incoming ?? [],
     outgoing: body.outgoing ?? [],
+    played_with: body.played_with,
+    online: body.online,
     max_friends: body.max_friends,
     max_outgoing: body.max_outgoing,
   };
+}
+
+/** POST /me/friends/{user_id}/join: the link to the #lfg table a friend is at. */
+export async function joinFromPresence(
+  userID: string,
+): Promise<{ game_id: string; invite_token: string }> {
+  const res = await authFetch(`/me/friends/${encodeURIComponent(userID)}/join`, {
+    method: "POST",
+  });
+  return (await res.json()) as { game_id: string; invite_token: string };
 }
 
 /** Ask by account id: a Played with row, or a request to answer by asking back. */
@@ -142,6 +199,93 @@ export async function putSocialSettings(change: Partial<SocialSettings>): Promis
 }
 
 // --- words -------------------------------------------------------------
+
+/** isOnline: anything but offline. */
+export function isOnline(p: Presence | undefined): boolean {
+  return !!p && p.state !== "offline";
+}
+
+/**
+ * presenceLine is the chip's words (§4): "At «FNM» · lobby 2/4", "In a
+ * game · «FNM» · turn 7", "Watching «FNM»", "On CMD & CTRL · idle"…
+ */
+export function presenceLine(p: Presence): string {
+  const t = p.table;
+  switch (p.state) {
+    case "in_game":
+      if (!t) return "In a game";
+      if (t.state === "lobby") return `At «${t.name}» · lobby ${t.seated}/${t.seats}`;
+      return t.turn ? `In a game · «${t.name}» · turn ${t.turn}` : `In a game · «${t.name}»`;
+    case "away":
+      return t ? `At «${t.name}» · away` : "At a table · away";
+    case "watching":
+      return t ? `Watching «${t.name}»` : "Watching a game";
+    case "practice":
+      return "Playing a practice game";
+    case "on_site":
+      return "On CMD & CTRL";
+    case "idle":
+      return "On CMD & CTRL · idle";
+    case "offline":
+      return "Offline";
+  }
+}
+
+/** presenceTone picks the chip's dot: at a table, on the site, quiet, or gone. */
+export function presenceTone(p: Presence): "table" | "site" | "quiet" | "off" {
+  switch (p.state) {
+    case "in_game":
+    case "watching":
+    case "practice":
+      return "table";
+    case "on_site":
+      return "site";
+    case "away":
+    case "idle":
+      return "quiet";
+    case "offline":
+      return "off";
+  }
+}
+
+const PRESENCE_RANK: Record<PresenceState, number> = {
+  in_game: 0,
+  watching: 1,
+  practice: 2,
+  on_site: 3,
+  away: 4,
+  idle: 5,
+  offline: 6,
+};
+
+/** onlineFirst orders friends as the drawer lists them (§9): online first, then by name. */
+export function onlineFirst<T extends { display_name: string; presence?: Presence }>(
+  list: readonly T[],
+): T[] {
+  const rank = (x: T) => PRESENCE_RANK[x.presence?.state ?? "offline"];
+  return [...list].sort(
+    (a, b) =>
+      rank(a) - rank(b) ||
+      a.display_name.localeCompare(b.display_name, undefined, { sensitivity: "base" }),
+  );
+}
+
+/** presenceOf finds a person's presence in the latest poll, by account. */
+export function presenceOf(
+  poll: FriendsResponse | null | undefined,
+  userID: string,
+): Presence | undefined {
+  if (!poll) return undefined;
+  return (
+    poll.friends.find((f) => f.user_id === userID)?.presence ??
+    poll.played_with?.find((m) => m.user_id === userID)?.presence
+  );
+}
+
+/** pollDelay is how long the header waits before its next poll (§6). */
+export function pollDelay(visible: boolean): number {
+  return visible ? FRIENDS_POLL_VISIBLE_MS : FRIENDS_POLL_HIDDEN_MS;
+}
 
 /**
  * FriendState is where a Played with row (or a seat) stands with you,

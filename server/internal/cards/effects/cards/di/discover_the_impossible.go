@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "1c2a3f13-6bcb-42ad-98f6-642151ad54f1",
 		Name:         "Discover the Impossible",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			g, controller, source := ctx.Game, ctx.Controller(), ctx.Source()
 			looked := g.LookAtTopOfLibraryForEffect(controller, 5)

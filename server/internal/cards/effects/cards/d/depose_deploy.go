@@ -24,7 +24,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Depose",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id := effects.FirstLegalBattlefieldTarget(ctx); id != [16]byte{} {
@@ -39,7 +39,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Deploy",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 2},
+		Purpose:      game.Purpose{Tokens: 2, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 2}).Apply(ctx); err != nil {
 				return err

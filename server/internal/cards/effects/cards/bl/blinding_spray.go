@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "88ce2017-83a6-4b55-afba-371875bf2172",
 		Name:         "Blinding Spray",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(
 			effects.BoostUntilEOT{
 				Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -4,

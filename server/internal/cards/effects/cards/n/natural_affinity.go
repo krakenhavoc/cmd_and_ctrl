@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "09a1ab1b-d9f0-4a2a-a448-3190f85006e4",
 		Name:         "Natural Affinity",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerAnimate},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ScopedEffectFor{
 				Match: effects.Land(),

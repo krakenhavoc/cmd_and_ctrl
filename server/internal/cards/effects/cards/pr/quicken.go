@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "cf188dd3-1927-481b-b8c0-93b1222dbf53",
 		Name:         "Quicken",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantNextSpellPromise{From: "Quicken", Promise: game.NextSpellPromise{
 				Filter: game.PermissionFilter{SorceryOnly: true},

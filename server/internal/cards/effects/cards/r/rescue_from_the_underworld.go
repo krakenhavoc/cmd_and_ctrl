@@ -51,6 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "7217ea53-3685-48d6-9df1-58a551f8c979",
 		Name:           "Rescue from the Underworld",
+		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature()),

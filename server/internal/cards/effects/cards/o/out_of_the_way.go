@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9300874a-32a9-4869-b3e1-1b996403df4e",
 		Name:         "Out of the Way",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target nonland permanent an opponent controls",
 			effects.And(effects.Nonland(), effects.OpponentControls())),

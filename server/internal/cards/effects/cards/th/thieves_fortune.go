@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "e0bffcf3-8d34-461b-a1e4-ae47c1e7b19e",
 		Name:             "Thieves' Fortune",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 1},
+		Purpose:          game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{effects.Prowl("{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.LookAtTopThenTakeOneRestOnBottom(4, "Thieves' Fortune — put one of them into your hand")(ctx.Game, item)

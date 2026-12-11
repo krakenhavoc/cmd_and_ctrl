@@ -44,6 +44,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "42bb7ea9-f6e4-4551-8d93-3b1eae84b865",
 		Name:         "Clever Concealment",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Targets: effects.TargetPermanent("any number of target nonland permanents you control",

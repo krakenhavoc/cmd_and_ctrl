@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "08ae9f91-48c8-4721-a82d-063defc1b727",
 		Name:         "Marsh Gas",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.Creature(), Power: -2, Label: "Marsh Gas — -2/-0"}.Apply(ctx)

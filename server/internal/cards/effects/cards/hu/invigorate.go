@@ -23,7 +23,7 @@ func init() {
 		Name:         "Invigorate",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)), game.AnswerPump),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:               "invigorate",
 			Label:             "If you control a Forest, have an opponent gain 3 life rather than pay this spell's mana cost",

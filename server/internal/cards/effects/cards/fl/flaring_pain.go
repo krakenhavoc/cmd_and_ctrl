@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "cad19ad2-3ea9-43f5-bb5a-b0793402fab0",
 		Name:             "Flaring Pain",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{R}")},

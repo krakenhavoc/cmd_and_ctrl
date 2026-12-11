@@ -17,6 +17,7 @@ func init() {
 		OracleID:     "152b91c9-cc07-4ca8-944f-9bc2242a2283",
 		Name:         "Whir of Invention",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		XMatters:     true,
 		TapCost:      effects.Improvise(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

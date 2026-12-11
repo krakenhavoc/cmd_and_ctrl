@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "20d69989-7250-40c7-a064-8ed78ccbe556",
 		Name:         "Simulacrum",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.Harmful(effects.TargetCreature("target creature you control", effects.YouControl())),
 		// The damage waits for the life gain's prompt (a CR 616 order; CR 608.2c, #4155). The
 		// total is read once, as the spell begins to resolve, and filed for the second step.

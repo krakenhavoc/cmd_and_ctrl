@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45c517d4-944c-43f6-8ead-a47965377575",
 		Name:         "Chilling Grasp",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Madness:      "{3}{U}",
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),

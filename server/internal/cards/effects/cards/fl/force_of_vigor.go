@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5f627e45-deee-4a4f-8128-57b0d8ebc553",
 		Name:         "Force of Vigor",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("up to two target artifacts and/or enchantments", effects.Or(effects.Artifact(), effects.Enchantment())).WithCount(0, 2),
 		AlternativeCosts: []game.AlternativeCost{

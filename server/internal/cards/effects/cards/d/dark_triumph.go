@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "885630a8-c43b-4804-acd6-14a7c7321d73",
 		Name:             "Dark Triumph",
+		Purpose:          game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.NemSacrificeACreatureWithASwamp()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

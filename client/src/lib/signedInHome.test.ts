@@ -406,3 +406,14 @@ describe("myTables: what the Lobby lists (§1 item 6, owner answer 3)", () => {
     expect(myTables(all, sess("spectator"), { admin: false, rejoinable })).toEqual(all);
   });
 });
+
+describe("scheduled tables' gate (ADR 0215 §11)", () => {
+  it("opens a plan's page to a signed-out visitor, and sends the form to #/login", () => {
+    const page = parseHash("#/scheduled/p1");
+    expect(isPublicRoute(page)).toBe(true);
+    expect(routeRedirect(page, null)).toBeNull();
+    const form = parseHash("#/scheduled/new");
+    expect(isPublicRoute(form)).toBe(false);
+    expect(routeRedirect(form, null)).toBe("#/login");
+  });
+});

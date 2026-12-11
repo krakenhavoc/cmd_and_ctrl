@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "652634e0-69d1-4e2f-88c7-d1a3dd2c4a2e",
 		Name:            "Nightclub Bouncer",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Grants: []effects.AbilityGrant{{

@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "25895c28-23c1-439e-858b-5cb31fdc31de",
 		Name:         "Death of a Thousand Stings",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.ResolveSteps(effects.TargetPlayerLosesLife{N: 1}, effects.GainLife{Amount: 1}),
 		Triggered: []game.TriggeredAbility{

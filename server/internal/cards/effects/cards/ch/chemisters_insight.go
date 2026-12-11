@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "a2cb30d7-c0a9-4f79-bc19-fc88c4986725",
 		Name:             "Chemister's Insight",
-		Purpose:          game.Purpose{Draws: 2},
+		Purpose:          game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Cmdr2S39JumpStart("{3}{U}")},

@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "57cf576b-5a03-4c60-a531-544df2638323",
 		Name:            "Hope-Ender Coatl",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid, "flash", "flying"},
 		Triggered:       []game.TriggeredAbility{cast},

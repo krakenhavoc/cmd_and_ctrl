@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "bdb80d7b-672c-4e2a-b93b-9b96721b93f2",
 		Name:         "Song of Inspiration",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("up to two target permanent cards in your graveyard",
 			effects.YouOwn(), effects.Permanent()).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

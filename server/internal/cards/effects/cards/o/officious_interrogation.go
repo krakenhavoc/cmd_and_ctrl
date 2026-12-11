@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "e57e448b-1186-4662-a6b0-01a9ce33b961",
 		Name:         "Officious Interrogation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("any number of target players").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{W}{U}", "This spell costs {W}{U} more to cast for each target beyond the first."),

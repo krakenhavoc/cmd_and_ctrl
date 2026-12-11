@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "70f5e932-0dc5-4c34-b7be-16cd80ec10b7",
 		Name:         "Nightmarish End",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			p := ctx.Game.PlayerByIDForEffect(ctx.Controller())

@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -26,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4851768-e210-4aaf-935e-715942e198f9",
 		Name:         "Voidslime",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrAbility("target spell, activated ability, or triggered ability"),
 		OnResolve:    effects.CounterTheTargetSpell,

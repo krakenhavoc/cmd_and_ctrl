@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5797684a-a022-45d2-aa2e-4d375b33017e",
 		Name:            "Gluttonous Slime",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements:    []game.ReplacementEffect{effects.Devour("Gluttonous Slime", 1)},

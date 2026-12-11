@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ee6e0279-9606-4877-a3a0-5d9dd557ff15",
 		Name:         "Borrowed Malevolence",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Escalating(effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets +1/+1 until end of turn.",

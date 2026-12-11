@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "65db1ec4-70b9-45f9-a2c2-01f6c8e8fd89",
 		Name:            "Sicarian Infiltrator",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		OptionalCosts:   []game.AdditionalCost{effects.SquadMana("{2}", 20)},

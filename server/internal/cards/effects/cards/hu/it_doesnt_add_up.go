@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "dcfc8c59-d032-414d-9da6-125ebcb1366c",
 		Name:         "It Doesn't Add Up",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCreatureInYourGraveyard(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)

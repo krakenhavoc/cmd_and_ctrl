@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "6300de53-6e71-4f0e-87e1-b0acd25c59a8",
 		Name:         "Abeyance",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if player := effects.FirstLegalTargetPlayer(ctx); player != uuid.Nil {

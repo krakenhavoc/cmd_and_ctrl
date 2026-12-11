@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		Completeness:               effects.CompletenessFull,
 		SpellDamageCantBePrevented: effects.Always(),
 		Targets:                    effects.TargetCreature("target creature"),
-		Purpose:                    effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:                    effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve:                  effects.DamageToFirstTargetStep(4),
 	})
 }

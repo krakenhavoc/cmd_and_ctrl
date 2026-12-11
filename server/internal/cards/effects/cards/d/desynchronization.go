@@ -25,7 +25,7 @@ func init() {
 		OracleID: "dab64d0f-1246-4a4d-9a79-6db2ca0c8882",
 		Name:     "Desynchronization",
 		// ADR 0126 §6: a historic permanent stays.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepBounce, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepBounce, Partial: true}, Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{Match: effects.And(effects.Nonland(), effects.Not(effects.B14Historic()))}.Apply(ctx)

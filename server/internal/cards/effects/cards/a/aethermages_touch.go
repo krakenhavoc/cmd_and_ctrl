@@ -48,7 +48,7 @@ func init() {
 		OracleID:     "15692698-ef57-4672-bf76-5fe4a00c693a",
 		Name:         "Aethermage's Touch",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Grants: []effects.AbilityGrant{{
 			Key: grantKey,
 			Triggered: []game.TriggeredAbility{

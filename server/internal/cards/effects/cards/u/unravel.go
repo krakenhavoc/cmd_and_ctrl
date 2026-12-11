@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "1525cbc1-0d95-4f58-99fb-136e54c4d486",
 		Name:           "Unravel",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		ReadsManaSpent: game.ReadsAnotherSpellsAmount,
 		Completeness:   effects.CompletenessFull,
 		Targets:        effects.TargetSpell("target spell"),

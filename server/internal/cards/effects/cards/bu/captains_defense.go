@@ -1,6 +1,8 @@
 package cardsbu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,7 +21,7 @@ func init() {
 		Name:         "Captain's Defense",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target blocking creature", effects.BlockingCreature()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		OnResolve:    effects.PumpBlockerTwoThenDraw("Captain's Defense — +2/+2"),
 	})
 }

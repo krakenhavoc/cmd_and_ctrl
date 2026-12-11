@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e45a1c99-a020-49ab-8971-35c6bcd096c8",
 		Name:            "Pride of Conquerors",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAscend},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -38,7 +38,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerRestrict},
 		Static: []game.StaticAbility{
 			effects.RestrictAttachedWhile(func(host *game.Card, _ *game.Game, source *game.Card) bool {
 				return host.Controller != source.Controller

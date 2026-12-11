@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "611bfaa6-b098-48d9-9e49-1e7dc8687f15",
 		Name:         "Repulsive Mutation",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets: effects.TargetCreature("target creature you control", effects.YouControl()).Then(

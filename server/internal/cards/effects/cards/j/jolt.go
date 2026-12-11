@@ -23,7 +23,7 @@ func init() {
 		Name:         "Jolt",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant, Draws: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.NemMayTapOrUntapTheTarget("Jolt")(ctx.Game, item); err != nil {
 				return err

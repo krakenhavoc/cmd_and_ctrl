@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "b6db81e5-b7ca-45dc-a72d-1ff12935a3e4",
 		Name:         "Scent of Ivy",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.OldB705ScentOfX("Scent of Ivy", "G", 1, "choose-cards/s82-old-b705-scent-of-ivy"),
 	})

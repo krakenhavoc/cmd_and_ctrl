@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "0f41cefc-d6ff-4db7-ba35-502b7e081de1",
 		Name:            "Venser, Shaper Savant",
 		Completeness:    CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},

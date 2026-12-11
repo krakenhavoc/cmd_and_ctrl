@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7da64f81-64d0-4019-a208-9ee8b6782d85",
 		Name:         "Stream of Unconsciousness",
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -4, 0))},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -4, 0)), Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

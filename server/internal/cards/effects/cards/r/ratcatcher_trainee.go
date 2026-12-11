@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     RatcatcherTraineeOracleID + "#1",
 		Name:         "Pest Problem",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Controller: ctx.Controller(), Template: effects.CantBlockRatToken(), N: 2}.Apply(ctx)

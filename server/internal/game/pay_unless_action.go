@@ -688,7 +688,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
 			// CR 701.21a: only what you control.
-			if c.Controller != chooser || !a.Of.matchesLocked(g, c) {
+			if c.Controller != chooser || !a.Of.matchesForLocked(g, chooser, c) {
 				continue
 			}
 			if (a.Except != nil && c.InstanceID == *a.Except) || (a.Nonland && c.IsLand()) {
@@ -711,7 +711,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == chooser && g.tappableLocked(c) && a.Of.matchesLocked(g, c) {
+			if c.Controller == chooser && g.tappableLocked(c) && a.Of.matchesForLocked(g, chooser, c) {
 				out = append(out, c.InstanceID)
 			}
 		}
@@ -724,7 +724,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == chooser && a.Of.matchesLocked(g, c) && !g.cantHaveCountersLocked(c) {
+			if c.Controller == chooser && a.Of.matchesForLocked(g, chooser, c) && !g.cantHaveCountersLocked(c) {
 				out = append(out, c.InstanceID)
 			}
 		}
@@ -737,7 +737,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if payActionOpponentLocked(g, chooser, c.Controller) && a.Of.matchesLocked(g, c) && !g.cantHaveCountersLocked(c) {
+			if payActionOpponentLocked(g, chooser, c.Controller) && a.Of.matchesForLocked(g, chooser, c) && !g.cantHaveCountersLocked(c) {
 				out = append(out, c.InstanceID)
 			}
 		}
@@ -749,7 +749,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller != chooser && a.Of.matchesLocked(g, c) {
+			if c.Controller != chooser && a.Of.matchesForLocked(g, chooser, c) {
 				out = append(out, c.InstanceID)
 			}
 		}

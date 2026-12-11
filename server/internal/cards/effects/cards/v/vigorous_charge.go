@@ -27,7 +27,7 @@ func init() {
 		OracleID:      "b8ce3f84-2053-4d16-ab3d-e552bd8d0e8c",
 		Name:          "Vigorous Charge",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample")),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample")), game.AnswerCombatGrant),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -22,6 +22,7 @@ func init() {
 		OracleID:          "7c71821d-2ac2-4fcd-b672-d4ce4a83cdb8",
 		Name:              "Hymn to the Ages",
 		Completeness:      effects.CompletenessFull,
+		Purpose:           game.Purpose{Answers: game.AnswerValue},
 		StartingIntensity: effects.Intensity(1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DrawCards{Player: item.Controller, N: effects.SourceIntensity(ctx)}).Apply(ctx); err != nil {

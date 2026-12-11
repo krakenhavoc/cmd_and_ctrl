@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d1767573-713d-4f63-a09d-e94150655093",
 		Name:            "Burden of Proof",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

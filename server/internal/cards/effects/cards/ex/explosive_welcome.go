@@ -24,7 +24,7 @@ func init() {
 		Name:         "Explosive Welcome",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetAny(), effects.Distinct(effects.TargetAny())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5), effects.DamageToTarget(1, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5), effects.DamageToTarget(1, 3)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageEachClauseTarget(5, 3)(item, ctx); err != nil {
 				return err

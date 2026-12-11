@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "6ff1e793-1569-4887-b6bb-d9855c5e8a26",
 		Name:         "Curfew",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return curfewAskNext(ctx, effects.ApnapPlayers(ctx.Game), nil)
 		},

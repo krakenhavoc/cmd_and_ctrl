@@ -89,6 +89,7 @@ func init() {
 		// aang_and_la_oceans_fury.go.
 		OracleID:        AangSwiftSaviorOracle,
 		Name:            "Aang, Swift Savior",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker | game.AnswerRemove},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Activated: []ActivatedAbility{{

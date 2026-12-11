@@ -33,6 +33,7 @@ func init() {
 		OracleID:        "3b8eb602-01e8-432e-8dfc-8fdb62c3aa43",
 		Name:            "Mocking Doppelganger",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Grants: []effects.AbilityGrant{{
 			Key: grant,

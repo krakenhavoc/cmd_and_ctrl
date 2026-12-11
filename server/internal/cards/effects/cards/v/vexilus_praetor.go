@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e3a65df1-ba3a-4635-a321-8cab9a1f0740",
 		Name:            "Vexilus Praetor",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "vigilance"},
 		Static:          []game.StaticAbility{grant},

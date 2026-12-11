@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "06d2a96c-4f4d-4a4a-ac48-6f0fbc9d0afd",
 		Name:            "Ashiok's Forerunner",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{effects.MayFetchNamedFromLibraryOrGraveyard("Ashiok's Forerunner", "Ashiok, Sculptor of Fears")},

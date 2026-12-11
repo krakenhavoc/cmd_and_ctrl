@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "c8e21bc4-ea57-46d6-9e7e-ad95e17ea0fd",
 		Name:         "Succumb to Temptation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			// The life loss waits for a prompt the draw asks (CR 608.2c, #4155).
 			effects.DrawCards{N: 2},

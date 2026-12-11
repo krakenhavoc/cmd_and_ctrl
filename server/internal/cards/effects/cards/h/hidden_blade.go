@@ -26,6 +26,7 @@ func init() {
 		OracleID:        "37ec9b95-8c9a-4dd5-9ff2-3d6527984126",
 		Name:            "Hidden Blade",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),

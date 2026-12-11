@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("one, two, or three target white and/or blue creatures", effects.Or(effects.OfColor("W"), effects.OfColor("U"))).
 			WithCount(1, 3).Dividing(effects.Divide(3)),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)
 		},

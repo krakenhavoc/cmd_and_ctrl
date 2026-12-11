@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "dbcf2a79-b455-43ac-9cf0-9e63708800f4",
 		Name:         "Sound the Trumpets",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

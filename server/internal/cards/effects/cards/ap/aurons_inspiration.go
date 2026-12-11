@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "53a4d9ee-6dfa-4a8b-a1e4-7f671a666188",
 		Name:             "Auron's Inspiration",
+		Purpose:          game.Purpose{Answers: game.AnswerPump},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{W}{W}")},

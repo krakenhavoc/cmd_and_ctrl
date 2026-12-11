@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "d8328d27-e27f-4c84-8ab5-cabb80a34f54",
 		Name:         "Desperate Gambit",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller, source := ctx.Controller(), ctx.Source()
 			_, err := ctx.Game.ChooseDamageSourceThenForEffect(game.ChooseSourcePrompt{

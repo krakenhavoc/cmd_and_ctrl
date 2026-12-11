@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "a2ae1a1b-5c4f-46ed-90da-bd50ca914e7c",
 		Name:             "Vanishment",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{U}")},

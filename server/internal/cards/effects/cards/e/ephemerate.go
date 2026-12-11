@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "0fd57894-b917-41c8-a394-360d1d31b236",
 		Name:            "Ephemerate",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve:       effects.FlickerTheTargetToItsOwner,

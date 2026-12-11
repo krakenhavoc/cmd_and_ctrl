@@ -20,7 +20,7 @@ func init() {
 		OracleID:      "0611beb7-a38d-4fbf-af9b-ee2a5b9a2896",
 		Name:          "Colossal Growth",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -343,6 +343,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "DamageAsThough", fallback: "Changes how damage is dealt", ownLabel: true},
 	{field: "AnyColorSpend", label: anyColorSpendRows},
 	{field: "CastAs", label: castAsRows},
+	{field: "TokenTreatments", label: tokenTreatmentRows},
 	{field: "LifeForMana", fallback: "Lets you pay life for mana", ownLabel: true},
 	{field: "LegendRuleExemptions", label: legendRuleExemptionRows},
 	{field: "ZeroLoyaltyExemptions", fallback: "Planeswalkers aren't put into graveyards for having 0 loyalty", ownLabel: true},
@@ -576,6 +577,8 @@ func libraryTopRows(v reflect.Value) []string {
 		return []string{"Play with the top card of your library revealed."}
 	case LibraryTopRevealedEachPlayer:
 		return []string{"Players play with the top card of their libraries revealed."}
+	case LibraryTopOwnerEachPlayer:
+		return []string{"Players may look at the top card of their library at any time."}
 	}
 	return nil
 }

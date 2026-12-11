@@ -26,7 +26,7 @@ func init() {
 		Name:             "Run for Your Life",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("one or two target creatures").WithCount(1, 2),
-		Purpose:          effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")), game.AnswerCombatGrant),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Escape("{2}{U}{R}", 4)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

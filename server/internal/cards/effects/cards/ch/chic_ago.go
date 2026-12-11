@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "23d8a960-e911-480b-84ae-62e6919ef513",
 		Name:         "Chic",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof")), game.AnswerProtect|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -51,6 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "23d8a960-e911-480b-84ae-62e6919ef513#1",
 		Name:         "Ago",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.PutTargetOnTopOfOwnersLibrary,

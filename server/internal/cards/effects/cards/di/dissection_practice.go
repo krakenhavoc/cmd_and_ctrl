@@ -32,11 +32,11 @@ func init() {
 			effects.UpToOneTargetCreature("up to one target creature gets +1/+1"),
 			effects.UpToOneTargetCreature("up to one target creature gets -1/-1"),
 		),
-		Purpose: effects.ForTargets(
+		Purpose: effects.WithAnswers(effects.ForTargets(
 			game.TargetPurpose{Slot: 0, LifeLoss: 1},
 			effects.BenefitUntilEOT(1, 1, 1),
 			effects.HarmUntilEOT(2, -1, -1),
-		),
+		), game.AnswerPump|game.AnswerRemove),
 		OnResolve: dissectionPracticeResolve,
 	})
 }

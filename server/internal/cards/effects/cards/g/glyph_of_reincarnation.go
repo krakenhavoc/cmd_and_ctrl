@@ -46,7 +46,7 @@ func init() {
 		OracleID:           "93d9a1c6-9f6f-487f-a46c-bfd80946ccdf",
 		Name:               "Glyph of Reincarnation",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:            effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove|game.AnswerMakesBlocker),
 		CastCondition:      effects.CastOnlyAfterCombat,
 		CastConditionLabel: "Cast this spell only after combat.",
 		Targets:            effects.TargetCreature("target Wall", effects.OfSubtype("Wall")),

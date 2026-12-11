@@ -22,7 +22,7 @@ func init() {
 		Completeness:        effects.CompletenessFull,
 		ReadsManaSpent:      game.ReadsOwnPayment,
 		WantsDistinctColors: true,
-		Purpose:             game.Purpose{Draws: 1},
+		Purpose:             game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.BoostUntilEOT{

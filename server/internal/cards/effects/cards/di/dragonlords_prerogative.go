@@ -26,7 +26,7 @@ func init() {
 		OracleID:      "46bc0aaf-987f-4c8d-b98b-50b90f97c9a3",
 		Name:          "Dragonlord's Prerogative",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Draws: 4},
+		Purpose:       game.Purpose{Draws: 4, Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Dragon")},
 		CastTimeValues: []game.CastTimeValue{{
 			Key:   dragonKey,

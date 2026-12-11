@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "724c29a2-1783-401e-887c-2189afd5a944",
 		Name:         "Meditation Puzzle",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 8}),

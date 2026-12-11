@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2f946c13-cfab-415f-9df7-6d621761b2fc",
 		Name:            "Slippery Bogbonder",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "hexproof"},
 		Triggered: []game.TriggeredAbility{

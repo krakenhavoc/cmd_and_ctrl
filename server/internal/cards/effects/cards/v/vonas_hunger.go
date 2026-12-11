@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "da522912-1bc2-4d70-b426-94d10edb2afe",
 		Name:            "Vona's Hunger",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAscend},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

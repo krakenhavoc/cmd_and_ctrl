@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8b239262-c392-4ec6-9ae1-8b4a076e4bf0",
 		Name:          "Dream's Grip",
+		Purpose:       game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{1}")},
 		Modes: effects.Entwining(effects.ChooseOne(

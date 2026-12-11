@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e9975888-c75f-471e-a70d-17449e92226d",
 		Name:         "Pain 101",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{

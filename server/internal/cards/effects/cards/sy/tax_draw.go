@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "e6262e8e-708c-4eab-84a2-154f65bde6fc",
 		Name:         "Tax Draw",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: effects.HighestCommanderTax(ctx.Game, ctx.Controller())}.Apply(ctx)
 		},

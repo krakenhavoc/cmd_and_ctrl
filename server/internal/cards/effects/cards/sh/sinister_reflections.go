@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "d9dfd295-0ed0-4b2e-b2d3-50f6052537da",
 		Name:         "Sinister Reflections",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets: effects.TargetCreature("up to two target nontoken creatures you control",
 			effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

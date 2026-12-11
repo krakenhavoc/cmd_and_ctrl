@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "fe1556cc-32d0-4e51-bb15-f3fce669a5e1",
 		Name:         "Arcane Epiphany",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Wizard.", effects.YouControlA(effects.HasSubtype("Wizard"))),
 		},

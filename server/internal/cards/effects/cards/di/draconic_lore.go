@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "440881ad-48cf-4b82-8bb5-f506d1a51755",
 		Name:         "Draconic Lore",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if you control a Dragon.",
 				effects.YouControlA(effects.Subtype("Dragon"))),

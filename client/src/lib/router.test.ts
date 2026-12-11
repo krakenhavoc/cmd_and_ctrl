@@ -139,6 +139,14 @@ describe("parseHash", () => {
   });
 });
 
+describe("scheduled table routes (ADR 0215 slice 3)", () => {
+  it("parses the form, a plan's page, and #/scheduled alone as Tables", () => {
+    expect(parseHash("#/scheduled/new")).toEqual({ name: "scheduleNew" });
+    expect(parseHash("#/scheduled/p-123")).toEqual({ name: "scheduled", id: "p-123" });
+    expect(parseHash("#/scheduled")).toEqual({ name: "lobby" });
+  });
+});
+
 describe("pods routes (ADR 0220 §11)", () => {
   it("parses #/pods, a pod and an invite link", () => {
     expect(parseHash("#/pods")).toEqual({ name: "pods" });

@@ -64,7 +64,7 @@ func campsiteCuisineSacrifice(g *game.Game, item *game.StackItem) error {
 		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
 			var out []uuid.UUID
 			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == of && c.IsArtifact() && c.HasSubtype("Food") {
+				if c.Controller == of && c.IsArtifact() && effects.FoodFor(g, of, c) {
 					out = append(out, c.InstanceID)
 				}
 			}

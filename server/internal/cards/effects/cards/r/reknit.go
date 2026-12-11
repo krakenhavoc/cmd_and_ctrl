@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "963e36de-b803-417f-8166-4d328d358203",
 		Name:         "Reknit",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

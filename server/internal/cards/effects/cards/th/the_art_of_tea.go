@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9ed4e48f-91bd-45f9-9f31-a2705b330713",
 		Name:         "The Art of Tea",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1),
 		OnResolve: effects.ResolveSteps(

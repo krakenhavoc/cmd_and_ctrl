@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ebb88893-427f-496c-82a8-94d2bafb5e4c",
 		Name:         "Reenact the Crime",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("target nonland card in a graveyard that was put there from anywhere this turn",
 			effects.Nonland(), effects.PutIntoAGraveyardThisTurn()),

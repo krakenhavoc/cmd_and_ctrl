@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "71faaee5-70ff-449c-85c8-560eb189a0a7",
 		Name:         "Unexplained Absence",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.Cmdr2S38SeatClauses(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

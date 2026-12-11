@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ae92942b-919c-4ea9-b693-85fcef765d5a",
 		Name:         "Fire",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny().WithCount(1, 2).Dividing(effects.Divide(2)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
@@ -35,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ae92942b-919c-4ea9-b693-85fcef765d5a#1",
 		Name:         "Ice",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: effects.ResolveSteps(

@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "60fc5eb0-95d6-49b0-a538-945ef599e484",
 		Name:         "Defabricate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target artifact or enchantment spell. If that spell is countered this way, exile it instead of putting it into its owner's graveyard.",
 				effects.TargetSpell("target artifact or enchantment spell", effects.Or(effects.Artifact(), effects.Enchantment())),

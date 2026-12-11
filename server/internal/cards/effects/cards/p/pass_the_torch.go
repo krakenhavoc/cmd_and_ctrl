@@ -72,7 +72,7 @@ func init() {
 		OracleID:     "378fa12a-f3cd-4d28-9c27-8f2bf826a4f1",
 		Name:         "Pass the Torch",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		Grants: []effects.AbilityGrant{{
 			Key:       key,

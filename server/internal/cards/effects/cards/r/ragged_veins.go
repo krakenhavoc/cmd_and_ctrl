@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerValue},
 		Triggered: []game.TriggeredAbility{
 			effects.EnchantedCreatureDamagedLosesLife("Ragged Veins — that creature's controller loses that much life"),
 		},

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0214805d-d207-42da-a25f-2a8e1990904e",
 		Name:         "Justiciar's Portal",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

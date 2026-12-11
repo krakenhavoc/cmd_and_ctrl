@@ -51,6 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "35e2f82e-7ca3-4a92-9134-b7999eef5337",
 		Name:           "Mana Sculpt",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		ReadsManaSpent: game.ReadsAnotherSpellsAmount,
 		Completeness:   effects.CompletenessFull,
 		Targets:        effects.TargetSpell("target spell"),

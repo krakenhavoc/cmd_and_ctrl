@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "14c356aa-178d-4c14-a88e-fbe92ee6d89f",
 		Name:            "Agent Venom",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "menace"},
 		Triggered: []game.TriggeredAbility{

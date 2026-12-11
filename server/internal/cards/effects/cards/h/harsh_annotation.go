@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		// #2679: what the target's controller is given back.
-		Purpose:   effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 1, TokenToughness: 1})),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 1, TokenToughness: 1})), game.AnswerRemove),
 		OnResolve: effects.SocB26DestroyThenItsControllerCreates("1/1 white and black Inkling with flying"),
 	})
 }

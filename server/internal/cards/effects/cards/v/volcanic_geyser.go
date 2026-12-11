@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || ctx.X() <= 0 {

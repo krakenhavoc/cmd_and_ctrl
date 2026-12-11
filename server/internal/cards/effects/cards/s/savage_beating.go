@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "89d1cd45-8148-4396-a9b8-e0f495e94b5b",
 		Name:         "Savage Beating",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat && effects.ActivePlayerIDOf(g) == controller

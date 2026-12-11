@@ -26,7 +26,7 @@ func init() {
 		Name:            "Adverse Conditions",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Targets:         effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.B751TapFreezeTargets(ctx, uuid.Nil, "Adverse Conditions"); err != nil {

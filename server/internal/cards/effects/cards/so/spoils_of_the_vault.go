@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "ef86f861-1fdf-4be0-9497-8adc064af3de",
 		Name:         "Spoils of the Vault",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.QueueCardNameChoiceKeyedForEffect(ctx.Controller(), ctx.Source(),
 				"Spoils of the Vault — choose a card name",

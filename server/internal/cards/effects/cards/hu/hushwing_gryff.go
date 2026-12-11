@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db",
 		Name:               "Hushwing Gryff",
+		Purpose:            game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:       effects.CompletenessFull,
 		PrintedKeywords:    []string{"flash", "flying"},
 		TriggerSuppressors: []game.TriggerSuppressor{effects.CreaturesEnteringDontTrigger("Hushwing Gryff")},

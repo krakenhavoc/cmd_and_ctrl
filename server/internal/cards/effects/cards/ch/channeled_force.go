@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "e12ed186-01c1-4da5-b90f-cfbb77c4e8d0",
 		Name:           "Channeled Force",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.DiscardXCost(),

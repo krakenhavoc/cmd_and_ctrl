@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,7 +21,7 @@ func init() {
 		OracleID:     "e67434e6-5408-416a-be19-64291fca8e3e",
 		Name:         "Steal Strength",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1), effects.HarmUntilEOT(1, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1), effects.HarmUntilEOT(1, -1, -1)), game.AnswerPump|game.AnswerRemove),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature"),
 			effects.Distinct(effects.TargetCreature("another target creature")),

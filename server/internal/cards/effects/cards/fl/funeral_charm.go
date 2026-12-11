@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "8866272d-89cb-478c-82ae-20e1d510eab7",
 		Name:         "Funeral Charm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Target player discards a card.", effects.TargetPlayer("target player"),
 				func(item *game.StackItem, ctx *effects.Context, occ int) error {

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "ad470afc-d1a5-4e64-8192-fb6308ed9bfe",
 		Name:         "Reviving Dose",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, LifeGain: 3},
+		Purpose:      game.Purpose{Draws: 1, LifeGain: 3, Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 3}, effects.DrawCards{N: 1}),
 	})
 }

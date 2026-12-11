@@ -22,6 +22,7 @@ func init() {
 		OracleID:         "135eb851-3f2d-45c5-bfb9-49d1e6c98344",
 		Name:             "Folk Medicine",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{W}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

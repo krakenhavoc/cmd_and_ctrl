@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "2e68e3f7-b168-4541-b8a0-791a8a6ebde8",
 		Name:         "Cruel Truths",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Surveil{Player: item.Controller, N: 2, ThenTail: ctx.Tail(effects.RiskyResearchThen)}.Apply(ctx)
 		},

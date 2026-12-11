@@ -23,7 +23,7 @@ func init() {
 		Name:         "Squash",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(3, "This spell costs {3} less to cast if you control a Giant.", effects.YouControlA(effects.HasSubtype("Giant"))),
 		},

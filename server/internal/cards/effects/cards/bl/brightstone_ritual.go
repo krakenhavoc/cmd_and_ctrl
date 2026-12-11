@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "08e90e85-4103-4acb-a8a7-e1329b460aa7",
 		Name:         "Brightstone Ritual",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := effects.B42CountCreaturesWithSubtype(ctx.Game, ctx.Game.TextReaderForEffect(item).TextSubtype("Goblin"))
 			if n == 0 {

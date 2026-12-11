@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ef4c478c-7019-4ec0-8edf-2a3078a8e97a",
 		Name:         "Drag to the Roots",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "Delirium — This spell costs {2} less to cast as long as there are four or more card types among cards in your graveyard.", effects.YouHaveDelirium()),

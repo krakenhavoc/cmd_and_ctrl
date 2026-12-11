@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e6973668-4ea7-4920-82a5-73abfc1c9fd5",
 		Name:            "Subcommander T'Pol",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{trigger},

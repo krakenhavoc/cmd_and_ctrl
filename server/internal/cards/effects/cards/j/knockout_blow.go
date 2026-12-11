@@ -24,7 +24,7 @@ func init() {
 		Name:         "Knockout Blow",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 4)), LifeGain: 2},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 4)), LifeGain: 2, Answers: game.AnswerRemove},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(2, "This spell costs {2} less to cast if it targets a red creature.",
 				effects.And(effects.Creature(), effects.OfColor("R"))),

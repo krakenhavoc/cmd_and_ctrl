@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "c11e84a1-dbda-429b-8cd6-fd0deaefc689",
 		Name:         "Demand Answers",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		AdditionalCost: effects.EitherCost(
 			effects.SacrificeCost("an artifact", effects.Artifact()).Keyed("sacrifice"),
 			effects.DiscardCost(1).Keyed("discard"),

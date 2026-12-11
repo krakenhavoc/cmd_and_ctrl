@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2cfd5c18-47d0-4549-aacc-2428db21df2f",
 		Name:         "Soul Partition",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

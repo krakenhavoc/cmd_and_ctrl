@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "7a07451f-70b3-4bfd-af54-6b4182369652",
 		Name:         "Fate Transfer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets: effects.TargetCreature("target creature").Then(
 			effects.Distinct(effects.TargetCreature("another target creature"))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Static:          []game.StaticAbility{effects.PumpAttached(2, 2)},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Robotics Mastery — create two 1/1 colorless Robot artifact creature tokens with flying",

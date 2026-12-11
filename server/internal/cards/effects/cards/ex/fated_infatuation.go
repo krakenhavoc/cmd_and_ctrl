@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "ae771e78-1d29-4b8c-8511-9da196a78dcf",
 		Name:         "Fated Infatuation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 2},
+		Purpose:      game.Purpose{Scry: 2, Answers: game.AnswerMakesBlocker},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TokenCopyOfSingleTarget(item, ctx); err != nil {

@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "c3006be3-a796-4238-95dd-1e8e47c063b5",
 		Name:         "Glacial Grasp",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

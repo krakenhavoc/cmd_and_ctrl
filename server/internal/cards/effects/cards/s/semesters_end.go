@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3aeba3c2-5517-4870-8802-29b0fa70ffae",
 		Name:         "Semester's End",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("any number of target creatures and/or planeswalkers you control",
 			effects.Or(effects.Creature(), effects.Planeswalker()), effects.YouControl()).WithCount(0, 0),

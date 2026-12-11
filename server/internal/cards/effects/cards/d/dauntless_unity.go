@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "dc665ddc-4326-4860-94ba-c40ced8b0af6",
 		Name:          "Dauntless Unity",
+		Purpose:       game.Purpose{Answers: game.AnswerPump},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

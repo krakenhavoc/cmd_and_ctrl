@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "5a05ee6e-1812-4792-ad00-6df8fa4fd85f",
 		Name:         "Stand United",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.Purpose{Scry: 2}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.Purpose{Scry: 2}), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.FirstLegalBattlefieldTarget(ctx)

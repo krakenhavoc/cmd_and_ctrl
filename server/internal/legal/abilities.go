@@ -67,6 +67,10 @@ type activateParams struct {
 	// <this>" cost (Captain America, First Avenger). Omitted for every
 	// ability that does not print the clause.
 	UnattachIDs []string `json:"unattach_ids,omitempty"`
+	// S82 GAP12: the division of the sacrificed creature's keyword
+	// abilities among the targets (Some Disassembly Required), keyword
+	// ability id → target id. Omitted for every other ability.
+	KeywordDivision map[string]string `json:"keyword_division,omitempty"`
 	// #4684: the creature a "Blight N" cost puts its -1/-1 counters on
 	// (Gristle Glutton). Omitted for every ability that does not print
 	// the clause.
@@ -223,14 +227,14 @@ type abilityZone struct {
 // shaped the same way: one walk, the zone a card is in deciding
 // nothing but which declarations match it.
 //
-// Four piles rather than five. The LIBRARY is missing, and that is a
-// rule rather than an omission: CR 401.2 makes a library hidden, no
-// printed ability functions from one, and an enumerator that walked
-// it would be reading cards the seat is not entitled to see in order
-// to answer a question whose answer is always "nothing". If a card
-// ever prints such an ability, this is the one line it needs — plus
-// CR 401.5's trim to the top card, which the cast walk already shows
-// how to write.
+// Five piles. The LIBRARY joined in S82 GAP12 (#6479): _____'s
+// "Activate anywhere, anytime" works from anywhere in its owner's
+// library, and Stroopwafel Cafe's Food ability from its top card (a
+// library zone grant). A library card's rows are its owner's (CR 108.4)
+// and the view already shows that owner which of their library cards
+// have one (PlayerView.library_abilities), so walking it tells the seat
+// nothing it is not shown. A "while searching" row is the search
+// prompt's and is skipped (abilityMovesForSource).
 //
 // Exile is the seat's own cards in the one shared pile, filtered by
 // the caller: g.Exile holds every seat's exiled cards, and CR 108.4
@@ -245,6 +249,7 @@ func (e *enumerator) abilityZones() []abilityZone {
 		{p.Graveyard, game.ZoneGraveyard},
 		{p.Command, game.ZoneCommand},
 		{g.Exile, game.ZoneExile},
+		{p.Library, game.ZoneLibrary},
 	}
 }
 
@@ -321,6 +326,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// hand card's battlefield abilities are never offered and
 		// a permanent's cycling never is either.
 		if !game.AbilityFunctionsFromZone(ab, zone) {
+			continue
+		}
+		// S10-17: a "while searching your library" row is offered on the
+		// search prompt alone (search_activate.go), never as a move.
+		if zone == game.ZoneLibrary && ab.WhileSearchingLibrary {
 			continue
 		}
 		// CR 602.2 / ADR 0106 §1: may this seat activate this row at
@@ -1326,6 +1336,27 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								// (an undeclared row interacts).
 								interacts, combat := untargetedFlags(g, e.seat, source, zone, ab, targets)
 								targetsStack := targetsStackObject(g, targets)
+								// S82 GAP12: a keyword division is announced
+								// with the targets; a target set the
+								// sacrificed creature cannot share among
+								// (more targets than keyword abilities) is no
+								// move.
+								var keywordDivision map[string]string
+								if ab.DividesSacrificedKeywords {
+									if len(sacs) != 1 {
+										continue
+									}
+									div, ok := g.SuggestKeywordDivisionLocked(sacs[0], targets)
+									if !ok {
+										continue
+									}
+									for k, id := range div {
+										if keywordDivision == nil {
+											keywordDivision = make(map[string]string, len(div))
+										}
+										keywordDivision[k] = id.String()
+									}
+								}
 								e.add(Move{
 									Type:   TypeActivateAbility,
 									Player: e.seat,
@@ -1369,6 +1400,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 										ReturnIDs:         idStrings(rets),
 										ExilePermanentIDs: idStrings(perms),
 										UnattachIDs:       idStrings(unattach),
+										KeywordDivision:   keywordDivision,
 										BlightIDs:         idStrings(blight),
 										WaterbendIDs:      idStrings(waterbendIDs),
 										TapIDs:            idStrings(taps),

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "59b02ca7-e7bd-4820-ac32-87ea1a8c64c0",
 		Name:          "Corpse Dance",
+		Purpose:       game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{2}")},
 		OnResolve:     effects.S82OldB769ReturnTopCreatureHasteExile("Corpse Dance"),

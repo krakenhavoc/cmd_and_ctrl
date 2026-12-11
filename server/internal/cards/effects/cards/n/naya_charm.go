@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "20cc0f3e-de69-4e5f-88b3-ae7e6c6b5996",
 		Name:         "Naya Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Naya Charm deals 3 damage to target creature.", effects.TargetCreature("target creature")), effects.ForTargets(effects.DamageToTarget(0, 3))),

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "13044ca1-76a3-43b2-a8e4-3bbc692c30c5",
 		Name:            "Raff Capashen, Ship's Mage",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		CastTimings: []game.CastTimingRule{

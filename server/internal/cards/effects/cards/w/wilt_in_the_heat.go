@@ -25,7 +25,7 @@ func init() {
 		Name:         "Wilt in the Heat",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if one or more cards left your graveyard this turn.",
 				effects.G2CardLeftYourGraveyardThisTurn()),

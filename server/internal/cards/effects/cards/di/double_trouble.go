@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "2ef063d2-8702-43a3-a7d0-fc255f8512d3",
 		Name:         "Double Trouble",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var mine []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

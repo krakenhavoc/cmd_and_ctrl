@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "c6f69168-71c2-41a2-ab95-cfd7baf0ba68",
 		Name:         "Refreshing Rain",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 6}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 6}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "free",

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8089c3eb-99a8-40ca-882a-c1d4e30075ee",
 		Name:         "Bane's Contingency",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 2, Draws: 1},
+		Purpose:      game.Purpose{Scry: 2, Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "6fe302f2-5594-478c-a66b-89b4b96e3611",
 		Name:         "Mnemonic Nexus",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, seat := range effects.ApnapPlayers(ctx.Game) {
 				if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, seat); err != nil {

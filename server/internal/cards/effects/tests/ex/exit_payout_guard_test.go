@@ -112,7 +112,7 @@ var exitPayoutAllowlist = map[string]string{
 		"not gated on the creature dying, and the early return only avoids a life change of nothing. " +
 		"The name is read before the destroy because that is the last moment the card is guaranteed " +
 		"findable (CR 608.2h).",
-	"solitude.go:82": "Solitude's `if power <= 0` is a guard against gaining zero life, not a gate " +
+	"solitude.go:83": "Solitude's `if power <= 0` is a guard against gaining zero life, not a gate " +
 		"on the exile: \"its controller gains life equal to its power\" is an unconditional clause " +
 		"about a player, which ADR 0013 §5m item 5 declared ungated and §5t left ungated.",
 	"dark_confidant.go:91": "Dark Confidant's `if life == 0` is Solitude's guard with a different " +
@@ -125,7 +125,7 @@ var exitPayoutAllowlist = map[string]string{
 		"\"each opponent loses life equal to that card's mana value\" is an unconditional clause " +
 		"about PLAYERS, not gated on the card reaching a hand, and `if loss == 0` returns early " +
 		"only to avoid a life change of nothing.",
-	"prismari_command.go:73": "a cross-closure artifact of the enclosing-declaration walk, not a " +
+	"prismari_command.go:74": "a cross-closure artifact of the enclosing-declaration walk, not a " +
 		"payout (#1027, #1112 — the same shape kolaghans_command.go:70 used to name before its " +
 		"damage bullet moved to the shared DealFixedDamageToModesTarget helper and stopped being " +
 		"a closure at all). The `t` and `ok` read at prismari_command.go:69 are the TREASURE mode's own " +
@@ -154,7 +154,7 @@ var exitPayoutAllowlist = map[string]string{
 		"do\", so an indestructible or regenerated target still draws its controller two. The damage " +
 		"record and the controller are read before the destroy because that is the last moment the " +
 		"permanent is guaranteed findable (CR 608.2h).",
-	"sokkas_haiku.go:46": "Sokka's Haiku's `t` is its second target, the land of \"Untap target " +
+	"sokkas_haiku.go:47": "Sokka's Haiku's `t` is its second target, the land of \"Untap target " +
 		"land\": a separate printed sentence that reads the target's legality (CR 608.2b), never the " +
 		"mill's outcome, so a replaced or redirected mill cannot change whether the land untaps.",
 	"death_mutation.go:38": "Death Mutation's `mv` is Tainted Treats' read (#5614): \"Create X 1/1 " +
@@ -223,7 +223,7 @@ var exitPayoutAllowlist = map[string]string{
 		"Equipment WAS attached as the spell resolved, a fact read before the destruction on purpose (it " +
 		"unattaches the Equipment), and the damage is dealt whether or not the Equipment was really " +
 		"destroyed (an indestructible Equipment still counts).",
-	"pair_o_dice_lost.go:77": "Pair o' Dice Lost's `x` is the dice total, read from the roll; the " +
+	"pair_o_dice_lost.go:78": "Pair o' Dice Lost's `x` is the dice total, read from the roll; the " +
 		"return is not a payout for the spell exiling itself (\"Exile Pair o' Dice Lost\" is its own " +
 		"unconditional clause), so the graveyard pick does not depend on that move.",
 	"strategy_schmategy.go:65": "Strategy, Schmategy's `owed` counts the rerolls still due (the tail's " +

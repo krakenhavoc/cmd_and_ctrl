@@ -27,7 +27,7 @@ func init() {
 		Name:         "Lumaret's Favor",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 4))},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 4)), Answers: game.AnswerPump},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

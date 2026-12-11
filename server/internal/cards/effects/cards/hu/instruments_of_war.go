@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8be46af9-1b70-4da9-b16d-869c3831dc99",
 		Name:            "Instruments of War",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		AsEnters:        effects.ChooseCreatureTypeAsEnters("Instruments of War"),

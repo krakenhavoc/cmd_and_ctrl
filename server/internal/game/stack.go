@@ -375,6 +375,14 @@ type StackItem struct {
 	// (CR 707.10), remapped by a retarget (CR 115.7c). #1563.
 	Distribution map[uuid.UUID]int
 
+	// KeywordDivision is an announced "distribute the sacrificed
+	// creature's keyword abilities among … target creatures" (Some
+	// Disassembly Required, S82 GAP12, keyword_division.go): each keyword
+	// ability and the target it goes to. Written at activation, carried
+	// by clone, snapshot and copy, remapped by a retarget. Nil for every
+	// other item.
+	KeywordDivision []DividedKeyword
+
 	// TargetChoosers names, for each clause of the announcement that
 	// an opponent chose ("target creature of an opponent's choice",
 	// TargetSpec.ChosenByOpponent), the opponent who chose it (#2055).

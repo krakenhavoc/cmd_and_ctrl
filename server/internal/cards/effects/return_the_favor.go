@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "30377bd5-99ab-4888-9ea7-e5a069b527e8",
 		Name:         "Return the Favor",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Modes: Spree(
 			SpreeModeDoing("Copy target instant spell, sorcery spell, activated ability, or triggered ability. You may choose new targets for the copy.", "{1}",
 				TargetSpellOrAbility("target instant spell, sorcery spell, activated ability, or triggered ability",

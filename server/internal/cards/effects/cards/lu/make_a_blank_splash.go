@@ -34,6 +34,7 @@ func init() {
 		OracleID:        "fe2601a4-cbd5-4866-92a2-5586f737c9af",
 		Name:            "Make a _____ Splash",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Make a _____ Splash — you may put a name sticker on it",

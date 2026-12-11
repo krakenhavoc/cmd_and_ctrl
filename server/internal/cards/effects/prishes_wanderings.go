@@ -22,7 +22,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "bc92988c-d628-45ea-8606-516a1211cef3",
 		Name:         "Prishe's Wanderings",
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerPump},
 		Completeness: CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return SearchLibrary{

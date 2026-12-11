@@ -43,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2bb2eda7-3b38-4c56-870f-c3218a1056f5",
 		Name:            "Snapcaster Mage",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{effects.Targeting(

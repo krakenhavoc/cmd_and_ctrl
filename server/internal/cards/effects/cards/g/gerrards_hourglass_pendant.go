@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "01591d42-4ef8-471d-beda-d31186bba6a6",
 		Name:            "Gerrard's Hourglass Pendant",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements:    []game.ReplacementEffect{effects.SkipExtraTurns()},

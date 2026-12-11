@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "c3a68018-9eff-47e6-a612-182886d28fe3",
 		Name:         "Mission Briefing",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Surveil{Player: item.Controller, N: 2, ThenTail: game.KeyedTail{Ref: missionBriefingChoose}}.Apply(ctx)
 		},

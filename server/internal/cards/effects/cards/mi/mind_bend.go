@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,6 +26,7 @@ func init() {
 		OracleID:     "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
 		Name:         "Mind Bend",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve:    effects.ChangeTextOfTarget(effects.TextEitherWords, false, effects.NothingAfterTheChange),
 	})

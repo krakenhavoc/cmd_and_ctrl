@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fb901095-2ea4-4b9e-ad5a-2892894dc4c3",
 		Name:         "Unstable Footing",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{
 			effects.WhenPaid(effects.Kicker("{3}{R}"), effects.TargetPlayerOrPlaneswalker()),

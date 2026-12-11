@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "8ed7791d-6d75-4cd7-9428-c731f623b241",
 		Name:            "Dreamcaller Siren",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		BlockRules: []game.BlockRule{
 			effects.CantBlockAttackers(effects.OnSelf(), effects.OnMatching(effects.WithoutKeyword("flying")), "it can block only creatures with flying"),

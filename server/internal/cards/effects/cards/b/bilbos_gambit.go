@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ef71ef07-8a35-41ec-a851-d95e9e3a221b",
 		Name:         "Bilbo's Gambit",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftATreasure(),
 		Targets:      effects.TargetSpell("target spell"),

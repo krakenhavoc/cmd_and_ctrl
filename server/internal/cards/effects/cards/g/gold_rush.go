@@ -28,7 +28,7 @@ func init() {
 		Name:         "Gold Rush",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
-		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0))},
+		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), Answers: game.AnswerPump},
 		OnResolve:    effects.ResolveSteps(effects.CreateToken{Template: effects.TreasureToken(), N: 1}, effects.Instruction(goldRushPump)),
 	})
 }

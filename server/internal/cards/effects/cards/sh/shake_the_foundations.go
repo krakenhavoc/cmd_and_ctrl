@@ -21,7 +21,7 @@ func init() {
 		OracleID: "99eb5cda-684d-4f6c-bc34-1f03c8797150",
 		Name:     "Shake the Foundations",
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose:      game.Purpose{Draws: 1, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}}, game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 1); err != nil {

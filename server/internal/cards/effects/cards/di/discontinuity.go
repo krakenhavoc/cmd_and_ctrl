@@ -33,6 +33,7 @@ func init() {
 		OracleID:          "5cfd73ab-8509-4e4b-9704-68d8dad3b301",
 		Name:              "Discontinuity",
 		Completeness:      effects.CompletenessFull,
+		Purpose:           game.Purpose{Answers: game.AnswerRemove},
 		SelfCostModifiers: []game.CostModifier{reduction},
 		OnResolve:         effects.EndTheTurnOnResolve,
 	})

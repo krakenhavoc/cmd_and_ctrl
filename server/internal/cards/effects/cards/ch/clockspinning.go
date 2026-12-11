@@ -28,6 +28,7 @@ func init() {
 		OracleID:      "3e1b32a9-27a4-4550-a644-ebe254e1f512",
 		Name:          "Clockspinning",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
 		Targets:       effects.TargetPermanentOrSuspendedCard(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

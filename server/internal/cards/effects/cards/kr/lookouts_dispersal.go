@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e2e44d46-9df4-46f8-acf7-5581b2257620",
 		Name:         "Lookout's Dispersal",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Pirate.", effects.YouControlA(effects.And(effects.Creature(), effects.HasSubtype("Pirate")))),

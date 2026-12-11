@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "b0c28b2b-a2dd-4b76-bb1c-cec55a0a6784",
 		Name:         "Flotsam",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.MillCards{N: 3}).Apply(ctx); err != nil {
 				return err

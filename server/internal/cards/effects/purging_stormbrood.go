@@ -39,7 +39,7 @@ func init() {
 		OracleID:     PurgingStormbroodOracleID + "#1",
 		Name:         "Absorb Essence",
 		Completeness: CompletenessFull,
-		Purpose:      ForTargets(BenefitUntilEOT(0, 2, 2, "lifelink", "hexproof")),
+		Purpose:      WithAnswers(ForTargets(BenefitUntilEOT(0, 2, 2, "lifelink", "hexproof")), game.AnswerProtect|game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return PumpAndGrantFirstTarget(2, 2, "Absorb Essence — +2/+2, lifelink and hexproof", "lifelink", "hexproof")(ctx.Game, item)

@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "1af63a5e-2bec-4f8d-a373-d9ce43a7d242",
 		Name:         "Gideon's Sacrifice",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ChoosePermanents{
 				Question:   "Gideon's Sacrifice — choose a creature or planeswalker you control",

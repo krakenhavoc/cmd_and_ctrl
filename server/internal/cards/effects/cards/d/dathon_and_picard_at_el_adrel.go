@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "76b7e1ee-43f0-4b56-822a-71b064c9201b",
 		Name:         "Dathon and Picard at El-Adrel",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Temba, His Arms Wide — Target creature gets +3/+3 and gains trample until end of turn.",

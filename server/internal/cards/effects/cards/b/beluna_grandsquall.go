@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     belunaOracleID + "#1",
 		Name:         "Seek Thrills",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.MillToZone{N: 7, ThenTail: ctx.ItemTail(seekThrillsMilled)}.Apply(ctx)

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6b4a4de7-ec26-45ab-a460-e6c005000bf0",
 		Name:         "Shade's Breath",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key:       shadesBreathGrant,

@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "c5ab6dc9-34af-434f-ae8e-b2389ee6c5ae",
 		Name:         "Artificial Evolution",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ea4a9299-c2b3-4092-89dd-28142b203d60",
 		Name:         "White Sun's Zenith",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		OnResolve: effects.ResolveSteps(

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "fcc7dd32-2198-446c-9144-e50d56ef53ed",
 		Name:             "Briarhorn",
+		Purpose:          game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{effects.Evoke("{1}{G}")},

@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -14,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "99eff6e9-5911-4f89-bad1-0888067a7783",
 		Name:         "Dismissive Denial",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterTheTargetSpell,

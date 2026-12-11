@@ -32,10 +32,9 @@ func (s Cmdr2S18TappedTreasuresForDamage) footprints() ([]game.FootprintStep, bo
 	if s.Count == nil {
 		return nil, false
 	}
-	key, manual, keywords := game.FootprintTokenOf(TreasureToken())
 	return []game.FootprintStep{
 		CondStep(game.FootprintCondBoard, 0),
-		{Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords},
+		game.FootprintTokenStep(game.FootprintCreateToken, 1, TreasureToken()),
 	}, true
 }
 
@@ -148,8 +147,8 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 }
 
 // cmdr2S18IsFood matches a Food permanent.
-func Cmdr2S18IsFood(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-	return CardHasSubtype(c, "Food")
+func Cmdr2S18IsFood(g *game.Game, asker uuid.UUID, c game.Card) bool {
+	return FoodFor(g, asker, c)
 }
 
 // cmdr2S18ArtifactsYouControlOnYourTurn is Gourmand's Talent's set:

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "750d846e-2774-4296-8d9f-5207477d842d",
 		Name:            "Nimble Obstructionist",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Activated:       []effects.ActivatedAbility{effects.Cycling("{2}{U}")},

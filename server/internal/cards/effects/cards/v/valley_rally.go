@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5b919920-b1b6-499b-a7fe-c630778a7831",
 		Name:         "Valley Rally",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftAFood().Instead(effects.TargetCreature("target creature you control", effects.YouControl())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4c48de92-e053-4af7-b936-d7ec0875e0d3",
 		Name:            "Ambush Wolf",
+		Purpose:         game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

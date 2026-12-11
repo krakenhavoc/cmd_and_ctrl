@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ceaa0e02-2dec-412d-86aa-c1129fd0fb08",
 		Name:         "Aurelia's Fury",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.DivideX()),

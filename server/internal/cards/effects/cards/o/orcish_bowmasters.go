@@ -35,7 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ea5103f5-27e0-4eb1-902c-7f34652d6bf3",
 		Name:            "Orcish Bowmasters",
-		Purpose:         game.Purpose{Amass: 1},
+		Purpose:         game.Purpose{Amass: 1, Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

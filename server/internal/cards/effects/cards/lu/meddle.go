@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "67d6fbcb-2df7-4b5a-8464-158f6b720a2e",
 		Name:         "Meddle",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

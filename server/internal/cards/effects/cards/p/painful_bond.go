@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "99bf33b5-a980-4c26-a97c-93e920450e15",
 		Name:         "Painful Bond",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		Grants:       []effects.AbilityGrant{effects.Gap8CastLoseLifeGrant(key, 1)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DrawCards{N: 2}).Apply(ctx); err != nil {

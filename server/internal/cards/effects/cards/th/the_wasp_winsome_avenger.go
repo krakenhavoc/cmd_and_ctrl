@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "4b706959-ea38-4808-870a-7c35d83f7ab2",
 		Name:            "The Wasp, Winsome Avenger",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(

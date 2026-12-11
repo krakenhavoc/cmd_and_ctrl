@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "11f55ec5-b9a3-4670-8afb-31d29478fb59",
 		Name:         "Bar the Gate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target creature or planeswalker spell", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) > 0 {

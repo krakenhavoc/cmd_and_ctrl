@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f18622da-81f3-4854-a1bb-8d658751d8db",
 		Name:         "Scour",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve:    effects.ExilePermanentThenExtract("Scour"),

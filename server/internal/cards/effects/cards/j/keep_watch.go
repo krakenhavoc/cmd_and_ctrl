@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "847b5be5-cb0c-4857-bcd9-c5cfe55fdaeb",
 		Name:         "Keep Watch",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{N: len(effects.AttackingCreatures(ctx.Game))}.Apply(ctx)
 		},

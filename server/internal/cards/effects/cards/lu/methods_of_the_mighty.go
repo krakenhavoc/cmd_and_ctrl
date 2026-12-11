@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45f91d6a-eaab-4179-ac1f-5dc9e647a3da",
 		Name:         "Methods of the Mighty",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOneOrMore(
 			effects.ModeDoing("Destroy target artifact.",

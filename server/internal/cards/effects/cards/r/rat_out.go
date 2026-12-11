@@ -25,7 +25,7 @@ func init() {
 		Name:         "Rat Out",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.UpToOneTargetCreature("up to one target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if target := effects.FirstLegalBattlefieldTarget(ctx); target != uuid.Nil {
 				if err := (effects.BoostUntilEOT{Target: target, Power: -1, Toughness: -1, Label: "Rat Out — -1/-1 until end of turn"}).Apply(ctx); err != nil {

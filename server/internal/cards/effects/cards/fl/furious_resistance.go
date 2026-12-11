@@ -22,7 +22,7 @@ func init() {
 		Name:         "Furious Resistance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target blocking creature", effects.BlockingCreature()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PumpAndGrantFirstTarget(3, 0, "Furious Resistance — +3/+0 and first strike", "first strike")(ctx.Game, item)
 		},

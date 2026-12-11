@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "169a4a77-12ff-4997-9550-bdcd456aa2f7",
 		Name:         "The Eagles Are Coming!",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{2}{W}{W}"),
 			effects.TargetCreature("any number of target creatures you own", effects.YouOwn()).WithCount(0, 0))},
 		Targets: effects.TargetCreature("target creature you own", effects.YouOwn()),

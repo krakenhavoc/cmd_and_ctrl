@@ -1921,6 +1921,7 @@ func (g *Game) beginPregameLocked() {
 		p.StartingLife = p.Life
 		// S10-02: a new game asks its start-of-game choices afresh.
 		p.TypeEquivalences = nil
+		p.DeclinedTokenTreatments = nil
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2 — but for a secret commander, its owner's.
 		for i := range p.Command.Cards {

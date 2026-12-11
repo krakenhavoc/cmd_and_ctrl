@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "df9cdc11-cb92-46ce-a83d-eb26e3cd004a",
 		Name:         "Another Chance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if p := ctx.Game.PlayerByIDForEffect(ctx.Controller()); p != nil && p.Library != nil && p.Library.Size() >= 2 {
 				return effects.MayChoice{

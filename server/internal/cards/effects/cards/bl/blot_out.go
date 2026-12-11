@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 		OracleID:     "9609cd5c-b537-4cb2-9dde-4b12795531f7",
 		Name:         "Blot Out",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: effects.S82MatB01ExileGreatestEdict(
 			"Blot Out — exile a creature or planeswalker with the greatest mana value"),

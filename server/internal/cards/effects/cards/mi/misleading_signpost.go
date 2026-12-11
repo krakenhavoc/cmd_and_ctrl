@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "eaffdf95-8e20-408d-99fa-3adc9e19523d",
 		Name:            "Misleading Signpost",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.ReselectTargetAttackerTrigger("Misleading Signpost — reselect what target attacking creature is attacking"),

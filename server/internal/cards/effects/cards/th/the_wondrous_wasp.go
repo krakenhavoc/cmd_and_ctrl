@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5ad8963b-8091-4787-9147-20a1fe7bf0fb",
 		Name:            "The Wondrous Wasp",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{effects.Targeting(

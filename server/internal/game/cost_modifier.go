@@ -531,6 +531,12 @@ type CostModifier struct {
 	// Kind places the modifier in the CR 601.2f order.
 	Kind CostModifierKind
 
+	// Keyword marks the row as part of a keyword ability written as rows
+	// (S82 GAP12, keyword_abilities.go): "max speed" on Racers'
+	// Scoreboard's "Max speed — spells you cast cost {1} less". Catalog
+	// data; not persisted.
+	Keyword string
+
 	// Label is the clause as printed ("Noncreature spells cost {1}
 	// more to cast"), for the event log and for debugging a cast
 	// that came out at an unexpected price.

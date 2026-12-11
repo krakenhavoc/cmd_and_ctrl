@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8025313d-048d-4a43-bc01-22398939a7e7",
 		Name:          "Heroic Teamwork",
+		Purpose:       game.Purpose{Answers: game.AnswerPump},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(3)},
 		Targets:       effects.TargetCreature("one or two target creatures").WithCount(1, 2),

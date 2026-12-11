@@ -22,6 +22,7 @@ func init() {
 		OracleID:        "0f8de7f0-c61d-415d-b4db-4959374343da",
 		Name:            "Denzilore Fatehold",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny([]game.EventKind{game.EventScry, game.EventSurveil}, effects.ByYou,

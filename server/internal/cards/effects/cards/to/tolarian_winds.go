@@ -1,6 +1,8 @@
 package cardsto
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 		OracleID:     "686cce6e-18ec-45b0-8d2e-74fa353a905e",
 		Name:         "Tolarian Winds",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		// The draw waits for a prompt the discard asks (a madness offer;
 		// CR 608.2c), and reads the count from the step record (#4163).
 		OnResolve: effects.ResolveSteps(

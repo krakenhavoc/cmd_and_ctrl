@@ -23,7 +23,7 @@ func init() {
 		Name:           "Costly Plunder",
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("an artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
-		Purpose:        game.Purpose{Draws: 2},
+		Purpose:        game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		OnResolve:      effects.ResolveSteps(effects.DrawCards{N: 2}),
 	})
 }

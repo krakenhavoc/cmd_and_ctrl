@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d925e560-faa1-40a9-b25a-47065ee891e6",
 		Name:            "Guardian Augmenter",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{

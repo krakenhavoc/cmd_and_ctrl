@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("any number of target creature cards from your graveyard",
 			effects.Creature(), effects.YouOwn()).WithCount(0, 0),
-		Purpose:   game.Purpose{Draws: 1},
+		Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: effects.TuckTargetCreatureCardsOnTopThenDraw(),
 	})
 }

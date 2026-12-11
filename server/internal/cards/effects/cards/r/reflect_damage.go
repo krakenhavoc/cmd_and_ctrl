@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "21565b0d-f814-49ca-8613-f40040c4ba6c",
 		Name:         "Reflect Damage",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.RedirectSpell(effects.RedirectDamage{Choose: true, Protect: effects.ShieldAnything, Next: true, To: effects.RedirectToSourceController}),
 	})

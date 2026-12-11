@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a50be01d-821f-4fdc-b12a-4a1a76432a21",
 		Name:         "Toils of Night and Day",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent, then another target permanent").WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

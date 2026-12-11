@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "ed10bb4c-f7ef-4046-8dde-465041b55078",
 		Name:         "Artificer's Epiphany",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve:    effects.GapB172ArtificersEpiphany,
 	})
 }

@@ -50,6 +50,7 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 	for i, a := range in {
 		out[i] = game.ActivatedAbilityShape{
 			Label:                 a.Label,
+			Keyword:               a.Keyword,
 			Cost:                  a.Cost,
 			Targets:               a.Targets,
 			Modes:                 a.Modes,
@@ -69,6 +70,7 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			ClassLevel:            a.ClassLevel,
 			Ninjutsu:              a.Ninjutsu,
 			WhileSearchingLibrary: a.WhileSearchingLibrary,
+			AnyTime:               a.AnyTime,
 			CommanderTax:          a.CommanderTax,
 			OnlyOnce:              a.OnlyOnce,
 			CostModifiers:         a.CostModifiers,
@@ -85,6 +87,9 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 		// #5458 (S82): Merseine's "Only the controller of the enchanted
 		// creature may activate this ability".
 		out[i].EnchantedControllerOnly = a.EnchantedControllerOnly
+		// S82 GAP12: the activation divides the sacrificed creature's
+		// keyword abilities.
+		out[i].DividesSacrificedKeywords = a.DividesSacrificedKeywords
 	}
 	return out
 }
@@ -100,6 +105,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 	out := make([]game.ManaAbilityShape, len(in))
 	for i, a := range in {
 		out[i] = game.ManaAbilityShape{
+			Keyword:                   a.Keyword,
 			Zones:                     a.Zones,
 			StationNumber:             a.StationNumber,
 			ExileSelf:                 a.Cost.ExileSelf,
@@ -235,6 +241,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		ManaTriggers:                      spec.ManaTriggers,
 		TriggerDoublers:                   spec.TriggerDoublers,
 		TriggerSuppressors:                spec.TriggerSuppressors,
+		PrintedAbilityRows:                printedAbilityRowsOf(spec),
 		AdditionalCost:                    spec.AdditionalCost,
 		OptionalCosts:                     spec.OptionalCosts,
 		AlternativeCosts:                  spec.AlternativeCosts,
@@ -346,6 +353,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		DamageAsThough:                             spec.DamageAsThough,
 		AnyColorSpend:                              spec.AnyColorSpend,
 		CastAs:                                     spec.CastAs,
+		TokenTreatments:                            spec.TokenTreatments,
 		LifeForMana:                                spec.LifeForMana,
 		LegendRuleExemptions:                       spec.LegendRuleExemptions,
 		ZeroLoyaltyExemptions:                      spec.ZeroLoyaltyExemptions,

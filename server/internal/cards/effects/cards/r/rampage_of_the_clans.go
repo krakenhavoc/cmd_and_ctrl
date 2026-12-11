@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "5dc34e93-97e3-434b-9f12-f45c6d556f13",
 		Name:         "Rampage of the Clans",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy}}, game.AnswerRemove|game.AnswerMakesBlocker),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{
 				Match:    effects.Or(effects.Artifact(), effects.Enchantment()),

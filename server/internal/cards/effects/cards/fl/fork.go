@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "50c53ae0-51ba-4046-ac74-87c65e688032",
 		Name:         "Fork",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

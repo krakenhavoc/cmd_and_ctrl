@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "747a1b36-eb4f-44e6-9e5a-bb1a0259a471",
 		Name:            "Ferocity of the Hunt",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerCombatGrant},
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
 		Static: []game.StaticAbility{

@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4492c329-174a-44aa-be4d-9f018173b9a7",
 		Name:         "Union of the Third Path",
-		Purpose:      p,
+		Purpose:      effects.WithAnswers(p, game.AnswerValue),
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

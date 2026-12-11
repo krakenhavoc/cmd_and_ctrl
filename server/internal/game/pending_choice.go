@@ -947,6 +947,15 @@ type PendingChoice struct {
 	// the wire's name_options leave those out. False on every other prompt.
 	NonlandCardName bool
 
+	// OracleCardName marks a PendingChoiceCardName whose answer must be the
+	// name of a card in the Oracle card reference (CR 201.4), checked
+	// against the card database (CardNameInReference): _____'s "the card
+	// name of your choice" (S82 GAP12), a name the card then has (CR
+	// 612.8), so a typo or a token's name is no answer. The resolver refuses
+	// any other name, and the wire's name_options leave those out. False on
+	// every other prompt; a bare engine (no card index) takes any name.
+	OracleCardName bool
+
 	// NameVocabulary, when not empty, is the closed set a
 	// PendingChoiceCardName may be answered with (S82 GAP8 seam S8-03,
 	// #6479): "choose a creature card name with an identical mana cost"
@@ -4449,7 +4458,7 @@ func (g *Game) finishPickTargetLocked(f *pickTargetFrame) {
 	// the whole batch and goes on above it (CR 603.3b), never inside
 	// the batch that targeted (#1539).
 	item.TargetsAnnouncePending = len(item.Targets) > 0
-	g.queueHarvestedTriggerLocked(item)
+	g.placeAnnouncedTriggerLocked(item, f.tc)
 	// #2608: this is also reached straight from the harvest (a trigger
 	// whose every clause is "up to" and has nothing to point at needs no
 	// prompt, so it finishes at once). A state-based sweep there ran

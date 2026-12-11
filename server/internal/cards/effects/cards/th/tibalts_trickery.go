@@ -39,6 +39,7 @@ func init() {
 		OracleID:     "6623cb85-fb1e-4561-8b21-0977c25096c2",
 		Name:         "Tibalt's Trickery",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

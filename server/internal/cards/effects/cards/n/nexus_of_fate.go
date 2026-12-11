@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "6c1d22d4-f28e-4041-a9b6-1575e8929b61",
 		Name:         "Nexus of Fate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.YouTakeAnExtraTurn,
 		Replacements: []game.ReplacementEffect{
 			effects.ShuffleIntoOwnersLibraryInstead("Nexus of Fate: shuffled into its owner's library instead"),

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "82333385-631f-4abf-b159-bb367f1c6fd9",
 		Name:         "Abandon Attachments",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
 				Player:   item.Controller,

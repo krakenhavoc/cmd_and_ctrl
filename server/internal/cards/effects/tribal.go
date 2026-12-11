@@ -105,7 +105,7 @@ type TribeFilter struct {
 // type. That is also why a lord must never read the printed type
 // line: Maskwood Nexus makes every creature you control every type,
 // and the printed line says nothing about it.
-func (f TribeFilter) Matches(target *game.Card, _ *game.Game, source *game.Card) bool {
+func (f TribeFilter) Matches(target *game.Card, g *game.Game, source *game.Card) bool {
 	if !target.IsCreature() {
 		return false
 	}
@@ -128,8 +128,10 @@ func (f TribeFilter) Matches(target *game.Card, _ *game.Game, source *game.Card)
 	// through the source's changed words (CR 612.2): Artificial
 	// Evolution on a Goblin King makes it a lord of Elves. A chosen
 	// tribe (above) is not text and stays.
+	// S82 GAP12: an artifact tribe ("a Food or a Golem", Brenard) is read
+	// as the source's controller reads it (Bin Chicken's treatment).
 	for _, t := range f.Tribes {
-		if target.HasSubtype(source.TextSubtype(t)) {
+		if SubtypeFor(g, source.Controller, *target, source.TextSubtype(t)) {
 			return true
 		}
 	}

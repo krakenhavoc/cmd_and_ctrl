@@ -44,6 +44,7 @@ func init() {
 		OracleID:     "a5ca7bd9-0964-405f-adb9-7c27153595e6",
 		Name:         "Increasing Vengeance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets: effects.TargetInstantOrSorcerySpell(
 			"target instant or sorcery spell you control", effects.YouControl()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

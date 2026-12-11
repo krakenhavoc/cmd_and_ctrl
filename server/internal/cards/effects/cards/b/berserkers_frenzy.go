@@ -48,6 +48,7 @@ func init() {
 		OracleID:     "5cd51d39-aebc-4367-9157-da70b8d9b1a3",
 		Name:         "Berserker's Frenzy",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return beforeBlockersAreDeclared(g)
 		},
