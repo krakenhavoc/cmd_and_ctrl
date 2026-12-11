@@ -1164,6 +1164,20 @@ build with it off:
 | `PriceIdlePumps` (kept) | answers ×4, 2000–2095 | 96 | 47 / 49 of 192: 24.5% (18.9–31.0) vs 25.5% (19.9–32.1) | Gargoyle pumps: 46 in 22 seat-games vs 790 in 128; stranded own turns 2.9% vs 3.0% |
 | blocked attacks priced by the block (dropped) | battle, 2000–2095, 3000–3095, 4000–4025 and 5000–5034 | 253 | 124 / 129 of 506: 24.5% (21.0–28.4) vs 25.5% (21.9–29.5) | mean turns 16.1, against 15.7–15.9 in the other runs |
 
+A fourth experiment, weighting an opponent's missing life three times
+as heavily in the attack focus (`Weights.ThreatLifeRev` 0.30, to finish
+the seat closest to elimination), went 94 / 98 over the battle deck's
+seeds 2000–2095 and 3000–3095 and was dropped without a commit.
+
+The same baselines rerun on the branch, and the branch against
+develop's prices on the answers deck:
+
+| Run | Games | Result |
+|---|---:|---|
+| battle deck ×4, seeds 1000–1063 | 64 | mean 15.8 turns (15.8 before); stranded own turns 32 of 3288, 1.0% (0.8%); missed land drops 9.8% (9.8%); Bolts cast 594 (591) |
+| mixed decks, seeds 1000–1063 | 64 | mean 12.8 turns (12.8); stranded 4.7% (4.8%); missed land drops 8.3% (8.2%); Gargoyle pumps 8 (300) |
+| answers ×4, branch vs both prices off, seeds 6000–6095 | 96 | 44 / 52 of 192 seat-games, 22.9% (17.5–29.4) vs 27.1% (21.3–33.8); Gargoyle pumps 68 vs 774; Bolts cast 463 vs 486 |
+
 Two seats of one policy share a game, so the intervals are
 conservative. Neither kept change moves the win rate beyond noise; each
 removes the waste it targets without costing anything measurable, which
