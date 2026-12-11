@@ -2140,6 +2140,11 @@ func dispatch(g *game.Game, a Action) error {
 			// First Avenger). A divided amount may read it, so it rides
 			// with the distribution.
 			UnattachIDs []string `json:"unattach_ids,omitempty"`
+			// S82 GAP12 — keyword_division announces how the sacrificed
+			// creature's keyword abilities are divided among the targets
+			// (Some Disassembly Required): keyword ability id → target id,
+			// from the row's divide_keywords.
+			KeywordDivision map[string]string `json:"keyword_division,omitempty"`
 			// #4684 — blight_ids names the creature a "Blight N" cost
 			// puts its -1/-1 counters on (Gristle Glutton). The name a
 			// cast's blight pick rides.
@@ -2330,6 +2335,17 @@ func dispatch(g *game.Game, a Action) error {
 			if err != nil {
 				return fmt.Errorf("activate_ability: %w", err)
 			}
+			var keywordDivision map[string]uuid.UUID
+			for k, raw := range p.KeywordDivision {
+				id, err := uuid.Parse(raw)
+				if err != nil {
+					return fmt.Errorf("activate_ability keyword_division: %w", err)
+				}
+				if keywordDivision == nil {
+					keywordDivision = make(map[string]uuid.UUID, len(p.KeywordDivision))
+				}
+				keywordDivision[k] = id
+			}
 			activate := g.ActivateCatalogAbility
 			if anyTime {
 				activate = g.ActivateAnyTime
@@ -2365,6 +2381,8 @@ func dispatch(g *game.Game, a Action) error {
 				// #1563, CR 601.2d via 602.2b: the division, with
 				// the targets it divides among.
 				Distribution: dist,
+				// S82 GAP12: the keyword division, likewise.
+				KeywordDivision: keywordDivision,
 				// #764, CR 602.2b: a modal activated ability announces
 				// its modes with its targets, in one indivisible step.
 				Modes: append([]int(nil), p.Modes...),

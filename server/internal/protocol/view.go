@@ -2994,6 +2994,11 @@ type StackItemView struct {
 	Distribution map[string]int `json:"distribution,omitempty"`
 	HoldPriority bool           `json:"hold_priority,omitempty"`
 	SplitSecond  bool           `json:"split_second,omitempty"`
+	// KeywordDivision is an announced division of a sacrificed
+	// creature's keyword abilities (S82 GAP12, Some Disassembly
+	// Required): each ability's label and the target it goes to. Public,
+	// like distribution. Absent on every other item.
+	KeywordDivision []KeywordShareView `json:"keyword_division,omitempty"`
 	// CantBeCountered is true for a spell that can't be countered:
 	// its own printed "this spell can't be countered" (Supreme
 	// Verdict, Thrun), the mana that paid for it (Cavern of Souls,
@@ -5854,6 +5859,15 @@ type ActivatedAbilityView struct {
 	// cards come in payment order — see sacrificeCostOptions.
 	SacrificeLabel   string            `json:"sacrifice_label,omitempty"`
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// DivideKeywords marks an ability that distributes the sacrificed
+	// creature's keyword abilities among its targets (S82 GAP12, Some
+	// Disassembly Required): for each entry of sacrifice_options, the
+	// keyword abilities that creature has right now, `{ id, label }`.
+	// The activator divides them with the targets (CR 601.2d) and sends
+	// `keyword_division` on activate_ability: id → target id, every id
+	// to exactly one target, each target at least one. Per viewer, like
+	// sacrifice_options. Absent on every other ability.
+	DivideKeywords map[string][]KeywordAbilityView `json:"divide_keywords,omitempty"`
 	// CrewCost is the crew number of a Vehicle's crew ability
 	// (CR 702.122a) — "Crew 3" ships 3. Zero and absent for every
 	// ability that is not a crew ability.
@@ -13044,7 +13058,43 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 			view.Distribution[k.String()] = v
 		}
 	}
+	for _, d := range it.KeywordDivision {
+		view.KeywordDivision = append(view.KeywordDivision, KeywordShareView{ID: d.ID, Label: d.Label, Target: d.Target.String()})
+	}
 	return view
+}
+
+// KeywordAbilityView is one keyword ability a creature has, as a keyword
+// division offers it (S82 GAP12): `id` is what keyword_division keys on,
+// `label` how a player reads it ("flying", "protection from red", "ward").
+type KeywordAbilityView struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// KeywordShareView is one entry of an announced keyword division.
+type KeywordShareView struct {
+	ID     string `json:"id"`
+	Label  string `json:"label"`
+	Target string `json:"target"`
+}
+
+// divideKeywordOptions is ActivatedAbilityView.DivideKeywords: each
+// sacrifice candidate's keyword abilities. Caller must hold g.mu.
+func divideKeywordOptions(g *game.Game, candidates []string) map[string][]KeywordAbilityView {
+	out := make(map[string][]KeywordAbilityView, len(candidates))
+	for _, raw := range candidates {
+		id, err := uuid.Parse(raw)
+		if err != nil {
+			continue
+		}
+		list := []KeywordAbilityView{}
+		for _, k := range g.KeywordAbilitiesForEffect(id) {
+			list = append(list, KeywordAbilityView{ID: k.ID, Label: k.Label})
+		}
+		out[raw] = list
+	}
+	return out
 }
 
 func viewOfSeats(g *game.Game, seats []*game.Player, ids *idStrings) []PlayerView {
@@ -16069,6 +16119,10 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		if a.Cost.SacrificeOther != nil {
 			v.SacrificeLabel = a.Cost.SacrificeOther.Label
 			v.SacrificeOptions = sacrificeCostOptions(g, caster, a.Cost.SacrificeOther, c.InstanceID, a.Cost.SacrificeSelf || a.Cost.ReturnSelf || a.Cost.BottomSelf)
+			if a.DividesSacrificedKeywords && v.SacrificeOptions != nil {
+				// S82 GAP12: what each candidate would divide.
+				v.DivideKeywords = divideKeywordOptions(g, v.SacrificeOptions.Cards)
+			}
 			if a.Cost.SacrificeAll {
 				// #6208: "Sacrifice all lands you control" — the engine's
 				// own set, the one ActivateCatalogAbility will take, as a

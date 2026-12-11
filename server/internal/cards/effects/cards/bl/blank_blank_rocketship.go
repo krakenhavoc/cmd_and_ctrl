@@ -18,8 +18,8 @@ import (
 //
 // "Up to two" is two PutASticker steps in order: each is "you may", and a
 // player who declines the first and takes the second ends where one who
-// took one sticker would (CR 123.3: each is its own instruction). Crew is
-// the engine's, from the card's printed text.
+// took one sticker would (CR 123.3: each is its own instruction). Crew 2 is
+// the ordinary crew row (effects.CrewCost).
 //
 // "Choose a letter" is a keyed option pick of the 26 letters, so a table
 // waiting on it is a restore point; any letter may be chosen, also one no
@@ -43,6 +43,12 @@ func init() {
 			effects.WheneverThisAttacks("_____ _____ Rocketship — choose a letter; it gets +1/+1 until end of turn for each name sticker on it that begins with that letter",
 				effects.Do(effects.Instruction(blankRocketshipChooseLetter))),
 		},
+		Activated: []effects.ActivatedAbility{{
+			Label:   "Crew 2",
+			Cost:    effects.CrewCost(2),
+			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Effect:  effects.CrewEffect("_____ _____ Rocketship"),
+		}},
 	})
 }
 

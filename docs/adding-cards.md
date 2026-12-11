@@ -38,6 +38,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commanders III (S10-03, #6479)](#commanders-iii-s10-03-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Spells that become other cards (S11-02, #6479)](#spells-that-become-other-cards-s11-02-6479)
+  - [Keyword abilities written as rows (S82 GAP12, #6479)](#keyword-abilities-written-as-rows-s82-gap12-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Tokens a card can create, and a token's own text (S10-11, #6479)](#tokens-a-card-can-create-and-a-tokens-own-text-s10-11-6479)
   - [Cards underneath a permanent (S10-12, #6479)](#cards-underneath-a-permanent-s10-12-6479)
@@ -1338,6 +1339,27 @@ companion container, revealed, and offers the companion special action on
 its own; the view lists them all in `companions`. "If it's the first time
 this ability has resolved this game" is `g.ResolvedThisGameForEffect` and
 `g.NoteResolvedThisGameForEffect`, keyed by the physical card.
+
+### Keyword abilities written as rows (S82 GAP12, #6479)
+
+A keyword ability the engine does not keep as an ability token (ward, crew, equip, bushido, bloodthirst,
+max speed, ...) is one or more catalog rows, and those rows must say which keyword they are, so that "has all
+printed keyword abilities of" (thoughtweft) and "distribute the sacrificed creature's keyword abilities" can lend
+the keyword whole (`game/keyword_abilities.go`, ADR 0155's 2026-12-10 amendment). `game.RowKeywordsOf` reads a
+row's keyword from, in order: its mark (`Keyword` on activated, mana, static, replacement and cost-modifier rows;
+`Keyword` or `KeywordRow` on a trigger), an activated row's keyword flag (`Equip`, `Ninjutsu`, `Exhaust`, ...),
+and the keyword its printed label starts with ("Crew 2", "<card> — ward {2}", a replacement's "Bloodthirst 2: ...").
+
+- Build keyword rows with their constructor (`effects.Ward`, `effects.Bushido`, `effects.Bloodthirst`, the
+  `MaxSpeed*` wrappers, `effects.CrewCost` with the "Crew N" label): they are marked already.
+- A hand-built row whose label does not start with the keyword's name: mark it, `effects.KeywordRow(t, "champion")`
+  for a trigger (it keeps the row on the art tile; a trigger's `Keyword` field hides it there), or
+  `effects.KeywordReplacement("bloodthirst", r)`.
+- `TestEveryPrintedKeywordAbilityIsATokenOrAMarkedRow` (coverage, run with the dump) fails a catalogued card whose
+  printed keyword that works on the battlefield is neither a token nor a marked row, and a keyword ability Scryfall
+  lists that its two tables do not classify. Add a new keyword to one of them with its reason.
+- A static the engine applies in layers 1-5 is never lent (ADR 0093 Decision 10), so a keyword whose battlefield
+  rows are only such a static belongs in the off-the-battlefield table with its reason.
 
 ### Spells that become other cards (S11-02, #6479)
 

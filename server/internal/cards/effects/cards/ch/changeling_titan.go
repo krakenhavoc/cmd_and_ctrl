@@ -28,7 +28,7 @@ func init() {
 		Name:            "Changeling Titan",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordChangeling},
-		Triggered:       []game.TriggeredAbility{changelingTitanChampion.Trigger()},
+		Triggered:       []game.TriggeredAbility{effects.KeywordRow(changelingTitanChampion.Trigger(), "champion")},
 	})
 }
 

@@ -1188,6 +1188,7 @@ var stackItemFields = plan(
 	"Modes", carried, "",
 	"XValue", carried, "",
 	"Distribution", carried, "",
+	"KeywordDivision", carried, "",
 	// #2055: which opponent chose each "of an opponent's choice" clause.
 	"TargetChoosers", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.

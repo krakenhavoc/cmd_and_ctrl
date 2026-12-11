@@ -23,6 +23,7 @@
     ActionPayload,
     ActionType,
     ActivatedAbilityView,
+    KeywordAbilityView,
     AdditionalCostView,
     AltCostPriceView,
     AlternativeCostView,
@@ -245,6 +246,7 @@
   import XCostModal from "./XCostModal.svelte";
   import ManaChosenPlayerModal from "./ManaChosenPlayerModal.svelte";
   import DivideDamageModal from "./DivideDamageModal.svelte";
+  import DivideKeywordsModal from "./DivideKeywordsModal.svelte";
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
   import CrewCostModal from "./CrewCostModal.svelte";
   import CounterCostModal from "./CounterCostModal.svelte";
@@ -2441,6 +2443,48 @@
     continueWalk(withDivision(state, dist));
   }
 
+  // S82 GAP12: the walk paused on dividing a sacrificed creature's
+  // keyword abilities among the picked targets (Some Disassembly
+  // Required). The targeting store stays live underneath, so Back
+  // returns to the picks.
+  let keywordDividePrompt = $state<{
+    state: TargetingState;
+    targets: TargetRef[];
+    abilities: KeywordAbilityView[];
+  } | null>(null);
+  let abilityKeywordDivision: Record<string, string> | undefined = undefined;
+  const keywordDivideTargets = $derived.by(() => {
+    const p = keywordDividePrompt;
+    if (!p) return [];
+    const names = new Map<string, string>();
+    for (const c of view.battlefield.cards) names.set(c.instance_id, c.name);
+    return p.targets.map((ref) => ({ id: ref.id, name: names.get(ref.id) ?? ref.id.slice(0, 8) }));
+  });
+  $effect(() => {
+    if (!$targeting && keywordDividePrompt) keywordDividePrompt = null;
+  });
+  // keywordDivisionOffer is the sacrificed creature's keyword abilities
+  // when the activation must announce their division: the row divides
+  // them and two or more targets are picked.
+  function keywordDivisionOffer(
+    state: TargetingState,
+    targets: TargetRef[],
+  ): KeywordAbilityView[] | null {
+    if (!state.ability || targets.length < 2) return null;
+    const index = state.ability.index;
+    const row = abilitiesOf(state.card).find((a) => a.index === index);
+    const sacrificed = state.ability.sacrificeIDs[0];
+    if (!row?.divide_keywords || sacrificed === undefined) return null;
+    return row.divide_keywords[sacrificed] ?? [];
+  }
+  function confirmKeywordDivision(division: Record<string, string>): void {
+    const p = keywordDividePrompt;
+    keywordDividePrompt = null;
+    if (!p) return;
+    abilityKeywordDivision = division;
+    fireTargets(p.state, p.targets);
+  }
+
   function continueWalk(state: TargetingState): void {
     const next = advance(state);
     if (next) {
@@ -2512,6 +2556,15 @@
     // S21 sub-PR 2: the prompt belongs to an activated ability, not
     // a cast — its cost was already paid at announce.
     if (state.ability) {
+      // S82 GAP12, CR 601.2d: an ability that distributes the sacrificed
+      // creature's keyword abilities asks for the division once two or
+      // more targets are picked (one target takes them all), and fires
+      // from confirmKeywordDivision.
+      const keywordOffer = keywordDivisionOffer(state, targets);
+      if (keywordOffer && abilityKeywordDivision === undefined) {
+        keywordDividePrompt = { state, targets, abilities: keywordOffer };
+        return;
+      }
       const params: Record<string, unknown> = {
         source_card_id: state.card.instance_id,
         ability_index: state.ability.index,
@@ -2558,6 +2611,9 @@
       // #1563: the division, announced with the targets (CR 602.2b).
       const abilityDist = distributionOf(state);
       if (abilityDist) params.distribution = abilityDist;
+      // S82 GAP12: and the keyword division, likewise.
+      if (abilityKeywordDivision) params.keyword_division = abilityKeywordDivision;
+      abilityKeywordDivision = undefined;
       // #1310: the waterbend taps chosen before the targeting step.
       if (abilityWaterbendIDs && abilityWaterbendIDs.length > 0) {
         params.waterbend_ids = abilityWaterbendIDs;
@@ -5677,6 +5733,15 @@
     upTo={dividePrompt?.divideUpTo === true}
     onConfirm={confirmDivision}
     onCancel={() => (dividePrompt = null)}
+  />
+  <!-- S82 GAP12, CR 601.2d: the sacrificed creature's keyword abilities,
+       divided among two or more picked targets. -->
+  <DivideKeywordsModal
+    sourceName={keywordDividePrompt ? keywordDividePrompt.state.card.name : null}
+    abilities={keywordDividePrompt?.abilities ?? []}
+    targets={keywordDivideTargets}
+    onConfirm={confirmKeywordDivision}
+    onCancel={() => (keywordDividePrompt = null)}
   />
   <XCostModal
     gameID={view.id}

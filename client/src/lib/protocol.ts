@@ -2907,6 +2907,20 @@ export interface DelayedTriggerView {
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
 // announce-time metadata for one item on the stack.
+// S82 GAP12: one keyword ability a creature has, as a keyword division
+// offers it (`id` is what keyword_division keys on).
+export interface KeywordAbilityView {
+  id: string;
+  label: string;
+}
+
+// S82 GAP12: one entry of an announced keyword division.
+export interface KeywordShareView {
+  id: string;
+  label: string;
+  target: string;
+}
+
 export interface StackItemView {
   id: string;
   kind: "spell" | "activated" | "triggered";
@@ -2939,6 +2953,9 @@ export interface StackItemView {
   distribution?: Record<string, number>;
   hold_priority?: boolean;
   split_second?: boolean;
+  // S82 GAP12: an announced division of a sacrificed creature's keyword
+  // abilities among the item's targets, each with its label and target.
+  keyword_division?: KeywordShareView[];
   // #1553: the spell can't be countered — its own printed rider, the
   // mana that paid for it (Cavern of Souls), or a permanent's static.
   // #2014: also an ability a permanent says can't be countered
@@ -4787,6 +4804,13 @@ export interface ActivatedAbilityView {
   // then lower mana value, then the source. See sacrificeCost.ts.
   sacrifice_label?: string;
   sacrifice_options?: LegalTargetsView;
+  // S82 GAP12: an ability that distributes the sacrificed creature's
+  // keyword abilities among its targets (Some Disassembly Required).
+  // Keyed by each sacrifice_options card id: the keyword abilities that
+  // creature has now. The activator divides them with the targets (CR
+  // 601.2d) and sends `keyword_division` (id → target id) on
+  // activate_ability. Absent on every other ability.
+  divide_keywords?: Record<string, KeywordAbilityView[]>;
   // #1213: a "Return a permanent you control to its owner's hand"
   // cost (Quirion Ranger's Forest, Master Transmuter's artifact,
   // Meloku's land). `return_label` is the clause as printed and

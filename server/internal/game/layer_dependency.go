@@ -278,6 +278,11 @@ func (g *Game) applyBucketLocked(bucket []ContinuousEffect, l Layer, bucketIndex
 		g.stripPrimevalLocked()
 		g.applyBorrowsLocked(borrows, st)
 	}
+	if l == Layer6Ability && g.Battlefield != nil {
+		// S82 GAP12: thoughtweft reads who has it after every other
+		// layer-6 effect, the borrows included (thoughtweft.go).
+		g.applyThoughtweftLocked(bucketIndex, st)
+	}
 }
 
 // orderRemovalsBeforeTheirVictimsLocked is ADR 0093 Decision 3's

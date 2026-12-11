@@ -50,6 +50,7 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 	for i, a := range in {
 		out[i] = game.ActivatedAbilityShape{
 			Label:                 a.Label,
+			Keyword:               a.Keyword,
 			Cost:                  a.Cost,
 			Targets:               a.Targets,
 			Modes:                 a.Modes,
@@ -86,6 +87,9 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 		// #5458 (S82): Merseine's "Only the controller of the enchanted
 		// creature may activate this ability".
 		out[i].EnchantedControllerOnly = a.EnchantedControllerOnly
+		// S82 GAP12: the activation divides the sacrificed creature's
+		// keyword abilities.
+		out[i].DividesSacrificedKeywords = a.DividesSacrificedKeywords
 	}
 	return out
 }
@@ -101,6 +105,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 	out := make([]game.ManaAbilityShape, len(in))
 	for i, a := range in {
 		out[i] = game.ManaAbilityShape{
+			Keyword:                   a.Keyword,
 			Zones:                     a.Zones,
 			StationNumber:             a.StationNumber,
 			ExileSelf:                 a.Cost.ExileSelf,
