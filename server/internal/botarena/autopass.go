@@ -106,11 +106,11 @@ func (t *AutopassTally) add(o AutopassTally) {
 
 // AutopassReport is one game's, or a run's, measurement.
 type AutopassReport struct {
-	Games  int                            `json:"games"`
+	Games int `json:"games"`
 	// SeatGames is Games times the seats at each table.
-	SeatGames int `json:"seat_games"`
-	Total  AutopassTally                  `json:"total"`
-	ByKind map[AutopassKind]AutopassTally `json:"by_kind"`
+	SeatGames int                            `json:"seat_games"`
+	Total     AutopassTally                  `json:"total"`
+	ByKind    map[AutopassKind]AutopassTally `json:"by_kind"`
 	// FalseStopCards counts, per false stop, each card whose move held
 	// the window ("Name (answers_now true|none)"). MissedCards counts the
 	// move the bot took in a missed window, the same way.
