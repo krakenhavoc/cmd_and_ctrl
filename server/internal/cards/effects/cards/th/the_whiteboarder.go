@@ -142,7 +142,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}, {T}: Create a white-bordered blue Elemental creature token. It has noted power and toughness and up to two noted abilities. Erase whatever text you use this way.",
 			Cost:    game.AbilityCost{Mana: "{6}", Tap: true},
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return whiteboarderAsk(effects.NewContext(g, item), 0, nil)
 			},
@@ -325,7 +325,7 @@ func whiteboarderCreate(ctx *effects.Context, chosen []string) error {
 			tmpl.GrantedAbilities = append(tmpl.GrantedAbilities, part)
 		}
 	}
-	if err := ctx.Game.CreateTokenForEffect(ctx.Controller(), tmpl, 1); err != nil {
+	if err := ctx.Game.CreateTokenForEffect(ctx.Controller(), ctx.TextToken(tmpl), 1); err != nil {
 		return err
 	}
 	for _, raw := range chosen {

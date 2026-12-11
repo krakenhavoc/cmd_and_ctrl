@@ -19862,3 +19862,9 @@ names it, once the face is in `coverage/testdata/creature_faces.txt`.
   `coverage/testdata/printed_ability_elsewhere.txt` with where.
 - A card file may declare `Spec.PrintedAbilityRows` instead; never both.
 
+
+The reader is The Whiteboarder (`effects/cards/th/the_whiteboarder.go`): its
+cast trigger offers each ability `game.PrintedAbilitiesOfCard` returns, notes
+the chosen one on itself (`Card.Notes`, "whiteboard <n> <kind> <what>"), and
+its token carries the noted parts on `GrantedAbilities` and the noted keywords
+as tokens; `game.EraseNoteForEffect` erases what it used.
