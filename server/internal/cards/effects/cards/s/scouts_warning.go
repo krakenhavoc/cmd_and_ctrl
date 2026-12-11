@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "f65cba6a-3ef4-4841-b2c1-578b2a2c3300",
 		Name:         "Scout's Warning",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.GrantNextSpellPromise{From: "Scout's Warning", Promise: game.NextSpellPromise{

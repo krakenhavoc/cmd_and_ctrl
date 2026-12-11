@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "3029df1d-d02a-4fed-8ab4-000a2096f823",
 		Name:         "Return to Dust",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			effects.Distinct(effects.TargetPermanent("up to one other target artifact or enchantment (your main phase only)",

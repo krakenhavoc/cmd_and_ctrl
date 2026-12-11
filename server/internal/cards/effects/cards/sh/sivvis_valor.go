@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "e02164ba-34f8-4a5f-a05b-dd3ef3f8ceae",
 		Name:         "Sivvi's Valor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Targets:      effects.TargetCreature("target creature"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.TapInstead(1, "an untapped creature you control", effects.ControlsA("Plains"), effects.Creature()),

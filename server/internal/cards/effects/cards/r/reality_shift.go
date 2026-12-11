@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "70dc830e-d05b-4fc7-88dd-879e140b3fbf",
 		Name:         "Reality Shift",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {

@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "b487435d-1988-4752-a505-1d500c025311",
 		Name:         "Saji's Torrent",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := effects.OldF092RandomBetween(ctx.Game, item.Controller, item.SourceCardID, 0, 5)
 			var untapped []uuid.UUID

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "863d6607-912b-4186-9874-87d5473ec481",
 		Name:         "Seed of Hope",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 2},
+		Purpose:      game.Purpose{LifeGain: 2, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.MillToZone{N: 2, ThenTail: ctx.ItemTail(effects.SeedOfHopeMilled)}.Apply(ctx)
 		},

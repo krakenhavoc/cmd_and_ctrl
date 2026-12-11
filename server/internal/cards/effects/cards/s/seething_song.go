@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -33,6 +35,7 @@ func init() {
 		OracleID:     "64bf8929-f5f2-4d50-8667-13b1d007bcfc",
 		Name:         "Seething Song",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.SeethingSongResolve,
 	})
 }

@@ -23,6 +23,7 @@ func init() {
 		OracleID:      "38394ee3-6726-4f91-bc25-36bce0c6aab9",
 		Name:          "Reiterate",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
 		Targets:       effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve:     effects.CmdrB21CopyTheTargetSpell,

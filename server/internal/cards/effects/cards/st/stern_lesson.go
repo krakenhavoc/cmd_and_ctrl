@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -33,6 +35,7 @@ func init() {
 		OracleID:     "8315aa34-08b8-403e-a2e6-796a2d6978ad",
 		Name:         "Stern Lesson",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		// Each sentence is a step: the discard waits for a prompt the draws ask (a
 		// dredge offer) and the Powerstone for the discard's (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

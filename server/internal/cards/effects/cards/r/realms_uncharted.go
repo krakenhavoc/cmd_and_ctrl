@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "e21c8fc6-d4ef-42b6-b11e-d9c931da1387",
 		Name:         "Realms Uncharted",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:   ctx.Controller(),

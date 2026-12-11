@@ -32,6 +32,7 @@ func init() {
 		OracleID:        "377179d5-ac83-4d34-b5b1-f3d8caa60f79",
 		Name:            "Subtlety",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		AlternativeCosts: []game.AlternativeCost{
 			effects.EvokePitch(effects.CardInYourHand("a blue card from your hand", effects.OfColor("U")), "a blue card from your hand"),

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "d54e4e37-042b-44a5-918d-757308545d4d",
 		Name:         "Sejiri Shelter",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

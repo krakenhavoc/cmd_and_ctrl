@@ -23,10 +23,10 @@ func init() {
 		Name:         "Seismic Wave",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetAny(), effects.TargetPlayer("target opponent", effects.Opponent())),
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Targets: game.ForTargets(effects.DamageToTarget(0, 2)),
 			Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true},
-		},
+		}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok {
 				if err := (effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 2}).Apply(ctx); err != nil {

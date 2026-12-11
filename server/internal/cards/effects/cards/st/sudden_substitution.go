@@ -30,6 +30,7 @@ func init() {
 		OracleID:        "e5ddacfb-e5a8-4885-a4c9-fa117f321293",
 		Name:            "Sudden Substitution",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		PrintedKeywords: []string{"split second"},
 		Targets: effects.Clauses(
 			effects.TargetSpell("target noncreature spell", effects.Noncreature()),

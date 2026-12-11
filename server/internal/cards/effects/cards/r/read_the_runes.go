@@ -64,6 +64,7 @@ func init() {
 		Name:         "Read the Runes",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSacOutlet},
 		// The first question waits for a prompt the draw asks (a dredge offer; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return readTheRunesDraw(ctx) }),

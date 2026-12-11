@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "a7b4a519-d85f-40ae-bb5f-08bc1d301418",
 		Name:         "Reality Anchor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, 0, 0))},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, 0, 0)), Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

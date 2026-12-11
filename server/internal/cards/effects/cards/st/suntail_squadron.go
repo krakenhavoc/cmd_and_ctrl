@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "82841366-dd4d-4c35-a6cd-35c7ba1b4461",
 		Name:         "Suntail Squadron",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for {
 				if err := suntailConjure.Apply(ctx); err != nil {

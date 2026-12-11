@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 		OracleID:     "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca",
 		Name:         "Reverberate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve:    effects.CmdrB21CopyTheTargetSpell,
 	})

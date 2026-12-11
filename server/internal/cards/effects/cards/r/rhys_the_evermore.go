@@ -36,6 +36,7 @@ func init() {
 		OracleID:        "9f013b5d-fff0-4c50-8621-158b6dc34834",
 		Name:            "Rhys, the Evermore",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Rhys, the Evermore — another creature you control gains persist until end of turn",

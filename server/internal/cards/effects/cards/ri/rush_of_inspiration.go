@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "bbd569cc-bc21-46df-b8eb-5b5bcd8fe762",
 		Name:         "Rush of Inspiration",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		// The energy offer waits for a prompt the draws ask (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 2},

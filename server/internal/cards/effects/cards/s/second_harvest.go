@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "61a6341e-0d36-44b6-8026-9c87c8ef61cb",
 		Name:         "Second Harvest",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

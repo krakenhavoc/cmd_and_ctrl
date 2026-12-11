@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5af2689d-c45c-4d45-b6a9-f32e8410b336",
 		Name:         "Illusion",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
@@ -39,6 +40,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5af2689d-c45c-4d45-b6a9-f32e8410b336#1",
 		Name:         "Reality",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

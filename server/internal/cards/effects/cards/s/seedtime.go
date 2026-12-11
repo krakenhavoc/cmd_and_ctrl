@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "3ba50802-57d0-450e-9e2f-a46a09d2f6bb",
 		Name:         "Seedtime",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			return g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) &&
 				g.Seats[g.Turn.ActiveSeat] != nil && g.Seats[g.Turn.ActiveSeat].ID == controller

@@ -14,7 +14,7 @@ func TrekB49AttackerPumpThreeTrample(oracleID, name string) Spec {
 		Name:         name,
 		Completeness: CompletenessFull,
 		Targets:      TargetCreature("target attacking creature", AttackingCreature()),
-		Purpose:      ForTargets(BenefitUntilEOT(0, 3, 3, "trample")),
+		Purpose:      WithAnswers(ForTargets(BenefitUntilEOT(0, 3, 3, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			id, ok := B16FirstLegalTargetCard(ctx)
 			if !ok {

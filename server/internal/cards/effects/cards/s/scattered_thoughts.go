@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "7594d892-1589-4643-a72a-2cfb2730a83d",
 		Name:         "Scattered Thoughts",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := ctx.Controller()
 			return effects.TakeFromLibraryToHand{

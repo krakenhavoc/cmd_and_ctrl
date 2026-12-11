@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "496999a7-a82a-45ea-9c4e-1b6aabc781cd",
 		Name:         "Rebuild",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifacts, How: game.SweepBounce}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifacts, How: game.SweepBounce}, Answers: game.AnswerSurvive | game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{Match: effects.Artifact()}.Apply(ctx)
 		},

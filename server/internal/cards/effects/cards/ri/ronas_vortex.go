@@ -24,6 +24,7 @@ func init() {
 		OracleID:      "21989fad-9672-46d4-b7d5-101906e7aed2",
 		Name:          "Rona's Vortex",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{B}")},
 		Targets: effects.TargetPermanent("target creature or planeswalker you don't control",
 			effects.Or(effects.Creature(), effects.Planeswalker()), effects.Not(effects.YouControl())),

@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "a40c52ee-4b45-4b14-8fbc-6529b42bfc9d",
 		Name:         "Spoils of Evil",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim := effects.FirstLegalTargetPlayer(ctx)

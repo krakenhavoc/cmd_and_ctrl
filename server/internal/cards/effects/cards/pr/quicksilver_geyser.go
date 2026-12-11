@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "6ee7b00b-b875-48e2-92f2-889c154b0f82",
 		Name:         "Quicksilver Geyser",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("up to two target nonland permanents", effects.Nonland()).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B35BounceChosenPermanents(ctx)

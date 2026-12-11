@@ -30,6 +30,7 @@ func init() {
 		OracleID:         "310c1280-dee8-426f-8440-6132a634a1e0",
 		Name:             "Solstice Revelations",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{6}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

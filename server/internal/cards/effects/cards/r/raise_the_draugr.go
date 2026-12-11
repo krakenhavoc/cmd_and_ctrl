@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 		OracleID:     "8727284f-e9a6-49ea-9fb8-1076883ceecf",
 		Name:         "Raise the Draugr",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Modes:        effects.ReturnOneOrTwoSharingCreatureCardsModes(),
 	})
 }

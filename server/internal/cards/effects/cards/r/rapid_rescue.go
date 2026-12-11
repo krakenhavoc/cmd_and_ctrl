@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "de1ad369-5aa3-4c54-8fb1-30b7f1d4d542",
 		Name:         "Rapid Rescue",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.MillToZone{N: 2, ThenTail: ctx.ItemTail(mshB7RapidRescueMilled)}.Apply(ctx)
 		},

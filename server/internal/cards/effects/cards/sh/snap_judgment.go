@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "941d06da-96e7-4926-b042-aa7b697326fb",
 		Name:         "Snap Judgment",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.WinnerOfThisGameWinsTheMatchForEffect()
 			return nil

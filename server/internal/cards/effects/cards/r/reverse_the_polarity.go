@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "4499d8cd-d090-4acc-a1d9-3d9d9b6ef768",
 		Name:         "Reverse the Polarity",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter all other spells.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "f33d1132-064d-42f1-8814-95d27fde8bf8",
 		Name:         "Shadow of the Grave",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			seen := map[string]bool{}

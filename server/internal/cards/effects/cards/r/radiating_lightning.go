@@ -19,10 +19,10 @@ func init() {
 		OracleID:     "9794f397-dd86-4cfe-a431-5f8d8c6b68ea",
 		Name:         "Radiating Lightning",
 		Completeness: effects.CompletenessFull,
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Targets: game.ForTargets(effects.DamageToTarget(0, 3)),
 			Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true},
-		},
+		}, game.AnswerRemove),
 		Targets: effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim, ok := effects.FirstLegalPlayerTarget(ctx)

@@ -29,6 +29,7 @@ func init() {
 		OracleID:      "aae9c4e3-8816-4998-8f36-18f0c669f5cb",
 		Name:          "Spellchain Scatter",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{U}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			kicked := 0

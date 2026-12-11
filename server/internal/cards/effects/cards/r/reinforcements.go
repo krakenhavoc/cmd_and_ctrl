@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "ff27ff96-afd2-45df-b799-3046179e27c6",
 		Name:         "Reinforcements",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("up to three target creature cards from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

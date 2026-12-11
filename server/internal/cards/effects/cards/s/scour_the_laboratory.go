@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "983c5c59-806c-4430-adec-c91a099c8d41",
 		Name:         "Scour the Laboratory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "Delirium — This spell costs {2} less to cast if there are four or more card types among cards in your graveyard.", effects.YouHaveDelirium()),
 		},

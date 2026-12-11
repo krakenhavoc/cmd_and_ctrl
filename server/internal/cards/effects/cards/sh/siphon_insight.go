@@ -36,6 +36,7 @@ func init() {
 		OracleID:         "aee82122-d13e-4175-b499-9dde718e4da9",
 		Name:             "Siphon Insight",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		Targets:          effects.TargetPlayer("target opponent", effects.Opponent()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{U}{B}")},

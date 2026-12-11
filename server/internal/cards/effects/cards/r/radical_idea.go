@@ -21,6 +21,7 @@ func init() {
 		OracleID:         "fd51dce2-8e8a-4686-910e-1bbc2825d190",
 		Name:             "Radical Idea",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Cmdr2S39JumpStart("{1}{U}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
