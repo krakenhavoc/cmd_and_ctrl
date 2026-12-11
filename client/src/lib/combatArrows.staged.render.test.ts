@@ -11,6 +11,7 @@ import { flushSync } from "svelte";
 import CombatArrows from "./components/board/CombatArrows.svelte";
 import { CombatCues } from "./combatCues.svelte";
 import type { CardView, GameView } from "./protocol";
+import { seatColor } from "./colors";
 import { dockTestView } from "./test/dockView";
 import { cleanup, render } from "./test/render.svelte";
 
@@ -89,8 +90,30 @@ describe("staged attackers' lines (#4327)", () => {
     await settle();
     const lines = container.querySelectorAll("path.attack-pending");
     expect(lines).toHaveLength(2);
-    expect(lines[0]!.getAttribute("marker-end")).toBe("url(#arrowhead-attack)");
+    // #4728: each is a pending line with its own arrowhead, cased.
+    expect(container.querySelectorAll(".line.pending")).toHaveLength(2);
+    expect(container.querySelectorAll(".line.pending path.head")).toHaveLength(2);
+    expect(container.querySelectorAll(".line.pending path.casing")).toHaveLength(2);
     expect(container.querySelectorAll("path.attack")).toHaveLength(0);
+  });
+
+  it("caps each staged line in the attacking player's seat colour (#4327 (a))", async () => {
+    const { container } = mountArrows([creature("w1")], [{ attacker: "w1", target: "bob" }]);
+    await settle();
+    const cap = container.querySelector<SVGCircleElement>(".line.pending circle.seat-cap");
+    expect(cap).not.toBeNull();
+    // "me" sits in seat 0: seatColor(0). The line itself stays --attack.
+    expect(cap!.style.fill).toBe(seatColor(0));
+    expect(container.querySelector("path.attack-pending")!.getAttribute("style") ?? "").not.toMatch(
+      /stroke/,
+    );
+  });
+
+  it("is never drawn on: the dash is the point", async () => {
+    const { container } = mountArrows([creature("w1")], [{ attacker: "w1", target: "bob" }]);
+    await settle();
+    const line = container.querySelector<SVGPathElement>("path.attack-pending")!;
+    expect(line.style.strokeDasharray).toBe("");
   });
 
   it("draws the solid arrow, not the dashed one, once the creature is attacking", async () => {

@@ -103,6 +103,9 @@
   --target: #6fe3a4;
   --attack: #ff7a7a;
   --block: #91c3ff;
+  /* #4728: what a combat line is drawn over, so it reads on any art.
+     Mixed from --bg, so it follows every skin; Light sets its own. */
+  --casing: color-mix(in srgb, var(--bg) 78%, transparent);
   --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
   --danger-line: color-mix(in srgb, var(--danger) 40%, transparent);
   --magenta: #b08aff;
@@ -242,6 +245,7 @@
   --agent-border: rgba(91, 54, 184, 0.5);
   --overlay-ink: #000;
   --shadow-ink: rgba(60, 40, 10, 0.55);
+  --casing: color-mix(in srgb, #fff 85%, transparent);
 }
 
 /* High contrast: strong fg-on-bg, brighter accent, thicker

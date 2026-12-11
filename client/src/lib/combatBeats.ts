@@ -683,6 +683,274 @@ export function arrowGeometry(from: Point, to: Point): ArrowGeometry {
   return { x1: from.x, y1: from.y, x2: to.x, y2: to.y, cx: ctrl.cx, cy: ctrl.cy };
 }
 
+// ---- Intercept arcs (#4728, mockup A) ----
+//
+// Each attack is one quadratic arc from the EDGE of the attacker to the
+// avatar ring of the player, or the edge of the planeswalker or battle,
+// it attacks, so the art and the life total stay clear. A block is drawn
+// ON the attack: the arc stops at a node beside the blockers, on the
+// attacker's side of them, each blocker runs a short line into that
+// node, and the rest of the way is a faint dotted run. All of it is
+// plain geometry over board-relative rectangles, measured by
+// CombatArrows.svelte, so it is unit-tested here.
+
+// Rect is a measured element, board-relative: top-left corner and size.
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export function rectCentre(r: Rect): Point {
+  return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+}
+
+// Gaps and sizes, in board pixels.
+export const ARC_START_PAD = 4; // attacker's edge to the line's start
+export const ARC_END_PAD = 5; // line's tip to a card target's edge
+export const ARC_RING_PAD = 6; // line's tip to an avatar ring
+export const ARC_BOW = 0.16; // the bow, as a fraction of the chord
+export const INTERCEPT_GAP = 24; // the node's distance from the blockers' row
+export const NODE_RADIUS = 13;
+export const HEAD_SIZE = 12;
+export const CAP_HALF = 7; // half the width of a block line's flat cap
+export const SEAT_CAP_RADIUS = 4.5;
+
+// edgePoint is where the ray from r's centre towards `toward` leaves r,
+// moved `pad` further along the ray. A round anchor (an avatar ring) is
+// the circle inscribed in r.
+export function edgePoint(r: Rect, toward: Point, pad: number, round = false): Point {
+  const c = rectCentre(r);
+  const dx = toward.x - c.x;
+  const dy = toward.y - c.y;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return c;
+  const ux = dx / len;
+  const uy = dy / len;
+  if (round) {
+    const rad = Math.min(r.w, r.h) / 2 + pad;
+    return { x: c.x + ux * rad, y: c.y + uy * rad };
+  }
+  const sx = dx === 0 ? Infinity : r.w / 2 / Math.abs(dx);
+  const sy = dy === 0 ? Infinity : r.h / 2 / Math.abs(dy);
+  const s = Math.min(sx, sy);
+  return { x: c.x + dx * s + ux * pad, y: c.y + dy * s + uy * pad };
+}
+
+// bowControl is the control point of an arc from a to b: bowed sideways
+// by ARC_BOW of the chord, towards the board's vertical centre line, so
+// lines from one row fan inwards instead of crossing. A chord with no
+// sideways choice (one through the centre line, or a level one) bows
+// towards the top of the board, away from the hand.
+export function bowControl(a: Point, b: Point, midX: number, bow = ARC_BOW): Point {
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  let nx = -dy / len;
+  let ny = dx / len;
+  const side = (midX - mx) * nx;
+  if (Math.abs(side) > 1e-6 && Math.abs(midX - mx) > 1) {
+    if (side < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+  } else if (ny > 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const k = len * bow;
+  return { x: mx + nx * k, y: my + ny * k };
+}
+
+// qPoint is the arc at t.
+export function qPoint(g: ArrowGeometry, t: number): Point {
+  const u = 1 - t;
+  return {
+    x: u * u * g.x1 + 2 * u * t * g.cx + t * t * g.x2,
+    y: u * u * g.y1 + 2 * u * t * g.cy + t * t * g.y2,
+  };
+}
+
+// splitArc cuts an arc at t (de Casteljau) into two arcs that draw it
+// exactly.
+export function splitArc(
+  g: ArrowGeometry,
+  t: number,
+): { first: ArrowGeometry; second: ArrowGeometry } {
+  const p1 = { x: g.x1 + (g.cx - g.x1) * t, y: g.y1 + (g.cy - g.y1) * t };
+  const p2 = { x: g.cx + (g.x2 - g.cx) * t, y: g.cy + (g.y2 - g.cy) * t };
+  const m = { x: p1.x + (p2.x - p1.x) * t, y: p1.y + (p2.y - p1.y) * t };
+  return {
+    first: { x1: g.x1, y1: g.y1, cx: p1.x, cy: p1.y, x2: m.x, y2: m.y },
+    second: { x1: m.x, y1: m.y, cx: p2.x, cy: p2.y, x2: g.x2, y2: g.y2 },
+  };
+}
+
+// arcEndDirection is the unit direction the arc is travelling in at its
+// end, which is where an arrowhead or a cap points.
+export function arcEndDirection(g: ArrowGeometry): Point {
+  let dx = g.x2 - g.cx;
+  let dy = g.y2 - g.cy;
+  if (Math.hypot(dx, dy) < 1e-6) {
+    dx = g.x2 - g.x1;
+    dy = g.y2 - g.y1;
+  }
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: dx / len, y: dy / len };
+}
+
+// attackArc is the arc from an attacker to what it attacks: from the
+// attacker's edge to the target's ring (round) or edge, bowed by
+// bowControl. Each end is measured towards the control point, so the
+// line leaves and arrives along its own curve.
+export function attackArc(
+  from: Rect,
+  to: Rect,
+  opts: { round: boolean; midX: number },
+): ArrowGeometry {
+  const fc = rectCentre(from);
+  const tc = rectCentre(to);
+  const endPad = opts.round ? ARC_RING_PAD : ARC_END_PAD;
+  let a = edgePoint(from, tc, ARC_START_PAD);
+  let b = edgePoint(to, fc, endPad, opts.round);
+  const c = bowControl(a, b, opts.midX);
+  a = edgePoint(from, c, ARC_START_PAD);
+  b = edgePoint(to, c, endPad, opts.round);
+  return { x1: a.x, y1: a.y, cx: c.x, cy: c.y, x2: b.x, y2: b.y };
+}
+
+// arcFromPoints is attackArc's shape between two points already on the
+// edges: the shape a ghost redraws from cached or fresh endpoints.
+export function arcFromPoints(a: Point, b: Point, midX: number): ArrowGeometry {
+  const c = bowControl(a, b, midX);
+  return { x1: a.x, y1: a.y, cx: c.x, cy: c.y, x2: b.x, y2: b.y };
+}
+
+// unionRect is the smallest rect holding every rect given.
+export function unionRect(rs: readonly Rect[]): Rect {
+  const x = Math.min(...rs.map((r) => r.x));
+  const y = Math.min(...rs.map((r) => r.y));
+  const right = Math.max(...rs.map((r) => r.x + r.w));
+  const bottom = Math.max(...rs.map((r) => r.y + r.h));
+  return { x, y, w: right - x, h: bottom - y };
+}
+
+// interceptT is where on an attack arc its block node goes: the point
+// that crosses a line INTERCEPT_GAP outside the blockers' row, on the
+// side the attacker comes from, so the node never covers a blocker and
+// the block lines stay short. Attacker below the blockers: under their
+// row; above: over it; level with them: beside them. When the attacker
+// is nearer than two gaps, the line is halfway between the two, so the
+// node covers neither. Kept to 0.05..0.9 of the arc, off both ends.
+export function interceptT(
+  arc: ArrowGeometry,
+  attacker: Rect,
+  blockers: readonly Rect[],
+  gap = INTERCEPT_GAP,
+): number {
+  const u = unionRect(blockers);
+  const a = rectCentre(attacker);
+  let axis: "x" | "y" = "y";
+  let line: number;
+  if (a.y > u.y + u.h) {
+    const room = attacker.y - (u.y + u.h);
+    line = u.y + u.h + (room > 0 && room < 2 * gap ? room / 2 : gap);
+  } else if (a.y < u.y) {
+    const room = u.y - (attacker.y + attacker.h);
+    line = u.y - (room > 0 && room < 2 * gap ? room / 2 : gap);
+  } else {
+    axis = "x";
+    if (a.x > u.x + u.w) {
+      const room = attacker.x - (u.x + u.w);
+      line = u.x + u.w + (room > 0 && room < 2 * gap ? room / 2 : gap);
+    } else {
+      const room = u.x - (attacker.x + attacker.w);
+      line = u.x - (room > 0 && room < 2 * gap ? room / 2 : gap);
+    }
+  }
+  let best = 0.7;
+  let bestD = Infinity;
+  for (let i = 0; i <= 170; i++) {
+    const t = 0.05 + (0.85 * i) / 170;
+    const d = Math.abs(qPoint(arc, t)[axis] - line);
+    if (d < bestD) {
+      bestD = d;
+      best = t;
+    }
+  }
+  return best;
+}
+
+// blockEnds is where a block line runs: from the side of the blocker
+// that faces the node to just outside the node's disc.
+export function blockEnds(
+  blocker: Rect,
+  node: Point,
+  nodeR = NODE_RADIUS,
+): { start: Point; end: Point } {
+  const c = rectCentre(blocker);
+  let start: Point;
+  if (node.y > blocker.y + blocker.h) start = { x: c.x, y: blocker.y + blocker.h + 3 };
+  else if (node.y < blocker.y) start = { x: c.x, y: blocker.y - 3 };
+  else if (node.x > blocker.x + blocker.w) start = { x: blocker.x + blocker.w + 3, y: c.y };
+  else start = { x: blocker.x - 3, y: c.y };
+  return { start, end: nodeEntry(start, node, nodeR) };
+}
+
+// nodeEntry is where a line from `start` meets a node: just outside its
+// disc, so the flat cap sits against the rim.
+export function nodeEntry(start: Point, node: Point, nodeR = NODE_RADIUS): Point {
+  const dx = node.x - start.x;
+  const dy = node.y - start.y;
+  const len = Math.hypot(dx, dy);
+  const back = nodeR + 3;
+  if (len <= back) return { ...start };
+  return { x: node.x - (dx / len) * back, y: node.y - (dy / len) * back };
+}
+
+// blockLine is a block line's shape: it leaves the blocker square to
+// the edge it starts on, then turns into the node.
+export function blockLine(start: Point, end: Point): ArrowGeometry {
+  const vertical = Math.abs(end.y - start.y) >= Math.abs(end.x - start.x);
+  const c = vertical ? { x: start.x, y: end.y } : { x: end.x, y: start.y };
+  return { x1: start.x, y1: start.y, cx: c.x, cy: c.y, x2: end.x, y2: end.y };
+}
+
+// trimEnd shortens an arc so a mark of `by` px at its end sits on the
+// tip instead of over the line's round cap.
+export function trimEnd(g: ArrowGeometry, by: number): ArrowGeometry {
+  const len = Math.hypot(g.x2 - g.cx, g.y2 - g.cy) + Math.hypot(g.cx - g.x1, g.cy - g.y1);
+  if (len <= by * 2) return g;
+  return splitArc(g, 1 - by / len).first;
+}
+
+// headPath is a sharp arrowhead with its tip on the arc's end.
+export function headPath(g: ArrowGeometry, size = HEAD_SIZE): string {
+  const u = arcEndDirection(g);
+  const px = -u.y;
+  const py = u.x;
+  const bx = g.x2 - u.x * size;
+  const by = g.y2 - u.y * size;
+  const w = size * 0.45;
+  return `M ${g.x2} ${g.y2} L ${bx + px * w} ${by + py * w} L ${bx - px * w} ${by - py * w} Z`;
+}
+
+// capPath is a block line's flat cap: a bar across the line's end,
+// "stopped here".
+export function capPath(g: ArrowGeometry, half = CAP_HALF): string {
+  const u = arcEndDirection(g);
+  const px = -u.y * half;
+  const py = u.x * half;
+  return `M ${g.x2 + px} ${g.y2 + py} L ${g.x2 - px} ${g.y2 - py}`;
+}
+
+export function arcPathD(g: ArrowGeometry): string {
+  return `M ${g.x1} ${g.y1} Q ${g.cx} ${g.cy} ${g.x2} ${g.y2}`;
+}
+
 // BOARD_RESIZE_TOLERANCE_PX absorbs sub-pixel layout noise.
 const BOARD_RESIZE_TOLERANCE_PX = 1;
 
@@ -691,16 +959,26 @@ const BOARD_RESIZE_TOLERANCE_PX = 1;
 // on the board. Null when the board has changed size since the cache
 // was written — a cached point would then be a guess, so the ghost is
 // dropped and the text cue carries the beat.
+//
+// `shape` builds the line between the two endpoints. The default is the
+// original centre-to-centre arc; CombatArrows passes the intercept-arc
+// shapes (#4728): arcFromPoints for an attack, blockLine for a block,
+// with endpoints on the edges and the node. With neither endpoint fresh
+// the cached line is drawn exactly as it was.
+export type ArrowShape = (from: Point, to: Point) => ArrowGeometry;
+
 export function ghostGeometry(
   cached: CachedArrow,
   boardNow: BoardSize,
   fromNow: Point | null,
   toNow: Point | null,
+  shape: ArrowShape = arrowGeometry,
 ): ArrowGeometry | null {
   if (!sameBoard(boardNow, cached.board)) return null;
+  if (!fromNow && !toNow) return cached.geo;
   const from = fromNow ?? { x: cached.geo.x1, y: cached.geo.y1 };
   const to = toNow ?? { x: cached.geo.x2, y: cached.geo.y2 };
-  return arrowGeometry(from, to);
+  return shape(from, to);
 }
 
 // CachedPoint is one card tile's last measured board-relative centre,
@@ -731,6 +1009,9 @@ export interface ArrowInputs {
   // not on the board now.
   fromNow: Point | null;
   toNow: Point | null;
+  // The line's shape between two endpoints (ghostGeometry). Defaults to
+  // the centre-to-centre arc.
+  shape?: ArrowShape;
 }
 
 // resolveArrow decides how a beat shows one arrow, and where:
@@ -757,7 +1038,13 @@ export function resolveArrow(
   const render = arrowRender(ref.id, { has: () => liveGeo !== undefined }, cachedIDs);
   if (render === "live") return { render, geo: liveGeo! };
   if (render === "ghost") {
-    const geo = ghostGeometry(cachedArrow!, inputs.board, inputs.fromNow, inputs.toNow);
+    const geo = ghostGeometry(
+      cachedArrow!,
+      inputs.board,
+      inputs.fromNow,
+      inputs.toNow,
+      inputs.shape,
+    );
     if (geo) return { render, geo };
     // The board changed size since the arrow was measured. A tile
     // re-measured after the resize can still place it.
@@ -771,7 +1058,7 @@ export function resolveArrow(
   // A seat header is never cached: it is always mounted, so toNow is it.
   const to = inputs.toNow ?? (ref.kind === "block" ? cachedPoint(ref.toCardID) : null);
   if (!from || !to) return { render: "none", geo: null };
-  return { render: "ghost", geo: arrowGeometry(from, to) };
+  return { render: "ghost", geo: (inputs.shape ?? arrowGeometry)(from, to) };
 }
 
 // pruneCardCache drops the tiles of cards no longer on the battlefield,

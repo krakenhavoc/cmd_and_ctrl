@@ -80,6 +80,7 @@ Values shown are the default skin, **War room** (the bare `:root` block).
 | `--overlay-faint`, `--overlay`, `--overlay-strong` | 4%, 6%, 10% of `--overlay-ink` | Hover washes on transparent controls. |
 | `--scrim` | 72% of `--bg` | Behind full-screen dialogs. |
 | `--shadow-ink` | `#000` | Shadow colour (warm brown in the light skin). |
+| `--casing` | 78% of `--bg` | The dark edge a combat line is drawn over so it reads on any art (#4728). 85% white in the light skin. |
 
 ### The accent family
 
@@ -135,7 +136,9 @@ Fixed per absolute seat, the same for every viewer
 A seat's area sets `--seat-color` and sits on `.seat-panel` (`app.css`): a 9%
 wash of the seat colour from the top-right corner and a seat-tinted edge, so
 whose board is whose reads before any name. Use `seatColor(seat)`; never pick
-seat hues by hand.
+seat hues by hand. A combat line stays `--attack`, and a small cap in the
+attacking seat's colour sits where it leaves the creature (#4327), so a seat
+colour never stands in for the attack signal.
 
 ### Colour identity
 
