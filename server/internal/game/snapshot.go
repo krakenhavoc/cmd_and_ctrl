@@ -998,6 +998,11 @@ type playerSnapshot struct {
 	// with seq 0, which matches no turn, and the reader counts nothing.
 	UntappedLandsAsTurnBegan    int `json:"untappedLandsAsTurnBegan,omitempty"`
 	UntappedLandsAsTurnBeganSeq int `json:"untappedLandsAsTurnBeganSeq,omitempty"`
+	// ManaCounterPoolSpent and its Seq are Player's (S82 GAP12, The
+	// Snapstone Wielder's pool). Additive within the version: a file
+	// written before them restores with seq 0, a pool untouched this turn.
+	ManaCounterPoolSpent    int `json:"manaCounterPoolSpent,omitempty"`
+	ManaCounterPoolSpentSeq int `json:"manaCounterPoolSpentSeq,omitempty"`
 	// UpkeepsBegun is Player.UpkeepsBegun (ADR 0108 §5): the upkeep
 	// counter echo's "since the beginning of your last upkeep" is
 	// measured in. Absent from every earlier file, which restores as
@@ -1196,6 +1201,11 @@ type playerSnapshot struct {
 	// Additive within the version (#522): absent in older saves, read as
 	// none, which every game before the field was.
 	TypeEquivalences []TypeEquivalence `json:"typeEquivalences,omitempty"`
+
+	// DeclinedTokenTreatments is Player.DeclinedTokenTreatments (S82
+	// GAP12). Additive within the version (#522): absent in older saves,
+	// read as none, every treatment on.
+	DeclinedTokenTreatments []string `json:"declinedTokenTreatments,omitempty"`
 }
 
 type zoneSnapshot struct {
@@ -2552,6 +2562,9 @@ type pendingChoiceSnapshot struct {
 	// S8-12: Mise's "a nonland card name". Additive within the version.
 	NonlandCardName bool        `json:"nonlandCardName,omitempty"`
 	ScryCards       []uuid.UUID `json:"scryCards,omitempty"`
+	// S82 GAP12: _____'s "the card name of your choice", a name in the
+	// Oracle card reference. Additive within the version.
+	OracleCardName bool `json:"oracleCardName,omitempty"`
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	// Additive within the version.
 	NameVocabulary []string `json:"nameVocabulary,omitempty"`
@@ -3890,6 +3903,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
+		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -3924,6 +3938,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
 		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		ManaCounterPoolSpent:        p.ManaCounterPoolSpent,
+		ManaCounterPoolSpentSeq:     p.ManaCounterPoolSpentSeq,
 		UpkeepsBegun:                p.UpkeepsBegun,
 		EndStepTurn:                 p.EndStepTurn,
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
@@ -4321,6 +4337,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
 		NonlandCardName:       c.NonlandCardName,
+		OracleCardName:        c.OracleCardName,
 		NameVocabulary:        copyStrings(c.NameVocabulary),
 		WordVocabulary:        c.WordVocabulary,
 		WordMin:               c.WordMin,
@@ -5253,6 +5270,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		StartingDeckSize:            p.StartingDeckSize,
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
+		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -5286,6 +5304,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
 		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		ManaCounterPoolSpent:        p.ManaCounterPoolSpent,
+		ManaCounterPoolSpentSeq:     p.ManaCounterPoolSpentSeq,
 		UpkeepsBegun:                p.UpkeepsBegun,
 		EndStepTurn:                 p.EndStepTurn,
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
@@ -5627,6 +5647,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
 		NonlandCardName:       c.NonlandCardName,
+		OracleCardName:        c.OracleCardName,
 		NameVocabulary:        copyStrings(c.NameVocabulary),
 		WordVocabulary:        c.WordVocabulary,
 		WordMin:               c.WordMin,

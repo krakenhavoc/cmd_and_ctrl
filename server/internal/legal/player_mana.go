@@ -27,6 +27,10 @@ func (e *enumerator) playerManaMoves() {
 			continue
 		}
 		label := o.Label + ": pay " + lifeWord(o.LifeCost) + ", add " + o.Produced
+		if o.Counted {
+			// S82 GAP12: The Snapstone Wielder's pool costs no life.
+			label = o.Label + ": add " + o.Produced + ", " + strconv.Itoa(o.UsesLeft) + " left this turn"
+		}
 		e.add(Move{
 			Type:   TypeActivateManaAbility,
 			Player: e.seat,

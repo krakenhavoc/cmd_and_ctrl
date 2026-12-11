@@ -656,6 +656,20 @@ type ReplacementEvent struct {
 	// battlefield landing, and carried like EntersDevoured.
 	EntersDevouredTally int
 
+	// EntersWithBackFace is "that card becomes this creature's back face"
+	// (S82 GAP12, Werewhat, borrowed_face.go): the exiled card the
+	// permanent takes as its back face, applied by every battlefield
+	// landing. Written by an entry choice's Then; rides the event for
+	// EntersDevoured's reason.
+	EntersWithBackFace *EntryBackFace
+
+	// EntryExiledFromHand is how many of the cards an
+	// EntryCardExileFromGraveyardOrHand choice named were in the chooser's
+	// hand when they were named ("if you exiled a card from your hand this
+	// way"). Written as the answer is taken, before the exile, so the
+	// choice's Then can read it.
+	EntryExiledFromHand int
+
 	// TributeOpponent is the opponent chosen for this permanent's
 	// tribute (CR 702.104a, #6251): written by the tribute's
 	// "choose an opponent" (an EntryController effect with

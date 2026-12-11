@@ -33,7 +33,7 @@ func init() {
 		Static: []game.StaticAbility{
 			effects.TribalScalingAnthem(effects.TribeFilter{Tribes: []string{"Squirrel"}, YoursOnly: true},
 				func(source *game.Card, g *game.Game) int {
-					foods := effects.CountPermanentsYouControl(g, source, func(c *game.Card) bool { return c.HasSubtype("Food") })
+					foods := effects.CountPermanentsYouControl(g, source, func(c *game.Card) bool { return effects.FoodFor(g, source.Controller, *c) })
 					return 3 * (foods / 7)
 				}),
 		},

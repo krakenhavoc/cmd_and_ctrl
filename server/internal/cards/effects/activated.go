@@ -510,6 +510,10 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.BottomSelf {
 			out.BottomSelf = true
 		}
+		// S82 GAP12: and the put-this-into-the-graveyard component.
+		if c.GraveyardSelf {
+			out.GraveyardSelf = true
+		}
 		// #4000: and the exile-the-grantor component; dropped, The
 		// Dominion Bracelet would control a turn and stay equipped.
 		if c.ExileGrantor {
@@ -941,6 +945,13 @@ func SacrificeTheGrantor() game.AbilityCost { return game.AbilityCost{SacrificeG
 // bottom of its owner's library" as a cost (#2726).
 func PutThisOnTheBottomOfItsOwnersLibrary() game.AbilityCost {
 	return game.AbilityCost{BottomSelf: true}
+}
+
+// PutThisCardIntoItsOwnersGraveyard is "put this card into its owner's
+// graveyard" as a cost, from the top of a library (S82 GAP12, owner
+// answer Q34's reading of Stroopwafel Cafe's "Sacrifice this artifact").
+func PutThisCardIntoItsOwnersGraveyard() game.AbilityCost {
+	return game.AbilityCost{GraveyardSelf: true}
 }
 
 // DiscardThis is cycling's "Discard this card" cost component

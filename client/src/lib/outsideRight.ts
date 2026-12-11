@@ -27,9 +27,11 @@ import { castableFromZone } from "./zoneBrowser.logic";
 
 /** One button the dock shows: name a card, or open the cards a right opens. */
 export interface OutsideChip {
-  kind: "name" | "open";
+  kind: "name" | "open" | "cost";
   label: string;
   title: string;
+  /** S82 GAP12: for a "cost" chip, the spell in hand whose cost it names cards for. */
+  cardID?: string;
 }
 
 /** The cards in the viewer's outside-the-game container a live right opens. */
@@ -60,6 +62,20 @@ export function outsideChips(
       title: `${right.source_name}: pick any card from the card database; it is played now, at its own timing and cost`,
     });
   }
+  // S82 GAP12 (#6479): a spell in hand whose additional cost exiles cards
+  // you own from outside the game (Greatest Show in the Multiverse), for a
+  // seat whose pool is the card database: the server's `exile_cost_can_name`
+  // says the cards are named first.
+  for (const c of seat.hand?.cards ?? []) {
+    const cost = c.additional_cost;
+    if (!cost?.exile_cost_can_name) continue;
+    out.push({
+      kind: "cost",
+      label: `name cards for ${c.name}`,
+      title: `${c.name}: choose an artist, then name the cards by them you own outside the game; cast it by exiling ${cost.exile_cost_n ?? "the"} of them`,
+      cardID: c.instance_id,
+    });
+  }
   const castable = outsideCastable(view, viewerID);
   if (castable.length > 0) {
     out.push({
@@ -76,21 +92,32 @@ export function outsideChips(
 /** The dock's `outside` prop: the buttons and what pressing each does. */
 export interface OutsideDock {
   chips: OutsideChip[];
-  onPress: (kind: OutsideChip["kind"]) => void;
+  onPress: (kind: OutsideChip["kind"], cardID?: string) => void;
 }
 
 /**
  * outsideDock is the action dock's prop for the viewer's live rights over
  * the cards they own outside the game, or undefined when there is none.
  * `name` sends the `outside_play` action (Wish's naming pick); `open`
- * opens the sideboard tab, where the cards the right opens have buttons.
+ * opens the sideboard tab, where the cards the right opens have buttons;
+ * `cost` sends `outside_cost_name` for a spell in hand (S82 GAP12).
  */
 export function outsideDock(
   view: GameView | null | undefined,
   viewerID: string | null,
-  actions: { name: () => void; open: () => void },
+  actions: { name: () => void; open: () => void; cost?: (cardID: string) => void },
 ): OutsideDock | undefined {
   const chips = outsideChips(view, viewerID);
   if (chips.length === 0) return undefined;
-  return { chips, onPress: (kind) => (kind === "name" ? actions.name() : actions.open()) };
+  return {
+    chips,
+    onPress: (kind, cardID) => {
+      if (kind === "cost") {
+        if (cardID) actions.cost?.(cardID);
+        return;
+      }
+      if (kind === "name") actions.name();
+      else actions.open();
+    },
+  };
 }

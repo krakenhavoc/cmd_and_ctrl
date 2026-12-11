@@ -15,6 +15,10 @@
   // way it is spent. An emblem's "Pay 2 life: Add one mana of any color"
   // (You Compleat Me) is one too; its colour is asked once it is paid.
   //
+  // The Snapstone Wielder's pool (S82 GAP12) is one too, but it costs no
+  // life: it may be used so many times a turn, and `uses_left` says how
+  // many are left, shown in place of the price.
+  //
   // Renders nothing when the seat has none, which is almost always.
   import type { ActionPayload, ActionType, PlayerManaAbilityView } from "../../protocol";
   import { L } from "../../labels";
@@ -48,6 +52,22 @@
     return `one of ${options.map((o) => `{${o}}`).join(" or ")}`;
   }
 
+  function ariaName(row: PlayerManaAbilityView): string {
+    return row.uses_left !== undefined
+      ? L.playerManaPool(row.label, row.produced, row.uses_left)
+      : L.playerManaAbility(row.label, row.life_cost, row.produced);
+  }
+  function hint(row: PlayerManaAbilityView): string {
+    if (row.uses_left !== undefined) {
+      return row.usable
+        ? `${row.label}: add ${words(row.produced)} (${row.uses_left} left this turn)`
+        : "None left: only during your turns, as many as your mana counters";
+    }
+    return row.usable
+      ? `${row.label}: pay ${row.life_cost} life to add ${words(row.produced)}`
+      : `You can't pay ${row.life_cost} life`;
+  }
+
   function activate(row: PlayerManaAbilityView): void {
     if (!row.usable) return;
     sendAction("activate_mana_ability", { player_ability: row.source }, seatID);
@@ -60,15 +80,17 @@
       <button
         type="button"
         class="player-mana-ability"
-        aria-label={L.playerManaAbility(row.label, row.life_cost, row.produced)}
-        title={row.usable
-          ? `${row.label}: pay ${row.life_cost} life to add ${words(row.produced)}`
-          : `You can't pay ${row.life_cost} life`}
+        aria-label={ariaName(row)}
+        title={hint(row)}
         disabled={!row.usable}
         onclick={() => activate(row)}
       >
         <span class="name">{row.label}</span>
-        <span class="price">{row.life_cost} life →</span>
+        {#if row.uses_left !== undefined}
+          <span class="price">{row.uses_left} left →</span>
+        {:else}
+          <span class="price">{row.life_cost} life →</span>
+        {/if}
         <ManaCost cost={pips(row.produced)} size={12} label={`adds ${words(row.produced)}`} />
       </button>
     {/each}

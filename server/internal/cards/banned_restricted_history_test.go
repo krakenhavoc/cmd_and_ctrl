@@ -1,65 +1,75 @@
 package cards
 
 import (
-	"encoding/json"
-	"os"
-	"slices"
+	"strings"
 	"testing"
 )
 
 // banned_restricted_history.json — S82 S11-15 (#6479, owner answer Q33
 // (a)): the cards ever banned or restricted in a sanctioned Constructed
-// format, for Spike, Tournament Grinder. The run that built it could not
-// fetch Wizards' announcements, so it is marked incomplete and names what
-// is missing; Spike is not built until it is complete. Nothing reads it
-// yet. This test holds its shape, so whoever completes it keeps every entry
-// sourced.
+// format, the pool of Spike, Tournament Grinder.
 
-type bannedRestrictedHistory struct {
-	About    string   `json:"about"`
-	Complete bool     `json:"complete"`
-	Formats  []string `json:"formats"`
-	Missing  []string `json:"missing"`
-	Cards    []struct {
-		OracleID string `json:"oracle_id"`
-		Name     string `json:"name"`
-		Entries  []struct {
-			Format string `json:"format"`
-			Status string `json:"status"`
-			AsOf   string `json:"as_of"`
-			Source string `json:"source"`
-		} `json:"entries"`
-	} `json:"cards"`
-}
-
-func TestBannedRestrictedHistoryIsSourcedAndSaysWhatIsMissing(t *testing.T) {
-	b, err := os.ReadFile("banned_restricted_history.json")
+func TestBannedRestrictedHistoryParsesAndEveryEntryIsSourced(t *testing.T) {
+	h, err := BannedRestrictedHistoryFile()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var h bannedRestrictedHistory
-	if err := json.Unmarshal(b, &h); err != nil {
-		t.Fatalf("parsing: %v", err)
+	if len(h.Cards) < 500 {
+		t.Errorf("only %d cards: the history lost most of its rows", len(h.Cards))
 	}
-	if !h.Complete && len(h.Missing) == 0 {
-		t.Error("an incomplete file must say what is missing")
+	if h.HistorySource == "" || h.FloorSource == "" || h.Built == "" {
+		t.Error("the file must name its sources and when it was built")
 	}
-	if h.Complete && len(h.Missing) > 0 {
-		t.Error("a complete file lists nothing missing")
-	}
-	seen := map[string]bool{}
-	for _, c := range h.Cards {
-		if c.OracleID == "" || c.Name == "" || len(c.Entries) == 0 {
-			t.Errorf("card %+v has no oracle id, name or entry", c)
+	for i := 1; i < len(h.Cards); i++ {
+		a, b := h.Cards[i-1], h.Cards[i]
+		if a.Name > b.Name || (a.Name == b.Name && a.OracleID >= b.OracleID) {
+			t.Errorf("cards not in name order at %s / %s", a.Name, b.Name)
 		}
-		if seen[c.OracleID] {
-			t.Errorf("%s (%s) is listed twice", c.Name, c.OracleID)
+	}
+}
+
+// The history covers cards banned once and later unbanned or rotated, in
+// retired formats too, which current legalities cannot show.
+func TestEverBannedOrRestrictedKnowsPastAndPresentBans(t *testing.T) {
+	cases := []struct {
+		name, oracleID string
+		want           bool
+	}{
+		// Banned in Standard (2004), Modern (2011) and still in Legacy.
+		{"Skullclamp", "65986c1b-8e51-4604-b685-d82fa7d1263a", true},
+		// Banned in Modern 2013, unbanned 2018.
+		{"Bloodbraid Elf", "3f0c9466-5ab9-4205-a84f-b4b27b5a678e", true},
+		// Banned in Standard 1999 (Urza's block), restricted in Vintage.
+		{"Memory Jar", "eb9c9a34-88a8-4afe-a053-806f6b29834f", true},
+		// Restricted in Vintage since the first list.
+		{"Black Lotus", "5089ec1a-f881-4d55-af14-5d996171203b", true},
+		// Never banned or restricted in a Constructed format.
+		{"Llanowar Elves", "68954295-54e3-4303-a6bc-fc4547a4e3a3", false},
+		{"Spike, Tournament Grinder", "004b2032-0d29-4361-b9c8-a3c0c7b63e2c", false},
+		{"empty", "", false},
+	}
+	for _, tc := range cases {
+		if got := EverBannedOrRestricted(tc.oracleID); got != tc.want {
+			t.Errorf("%s (%s): EverBannedOrRestricted = %v, want %v", tc.name, tc.oracleID, got, tc.want)
 		}
-		seen[c.OracleID] = true
-		for _, e := range c.Entries {
-			if !slices.Contains(h.Formats, e.Format) || (e.Status != "banned" && e.Status != "restricted") || e.Source == "" || e.AsOf == "" {
-				t.Errorf("%s: entry %+v is not a sourced ban or restriction in a listed format", c.Name, e)
-			}
+	}
+	if !EverBannedOrRestricted(strings.ToUpper("65986c1b-8e51-4604-b685-d82fa7d1263a")) {
+		t.Error("the lookup should not care about the ID's case")
+	}
+}
+
+func TestParseBannedRestrictedHistoryRefusesUnsourcedRows(t *testing.T) {
+	bad := []string{
+		`{"formats":["modern"],"cards":[{"oracle_id":"65986c1b-8e51-4604-b685-d82fa7d1263a","name":"Skullclamp","entries":[{"format":"modern","status":"banned","date":"2011-08-12","source":""}]}]}`,
+		`{"formats":["modern"],"cards":[{"oracle_id":"65986c1b-8e51-4604-b685-d82fa7d1263a","name":"Skullclamp","entries":[{"format":"modern","status":"banned","date":"2011-08-12","source":"see the forums"}]}]}`,
+		`{"formats":["modern"],"cards":[{"oracle_id":"65986c1b-8e51-4604-b685-d82fa7d1263a","name":"Skullclamp","entries":[{"format":"pioneer","status":"banned","date":"2011-08-12","source":"https://x"}]}]}`,
+		`{"formats":["modern"],"cards":[{"oracle_id":"65986c1b-8e51-4604-b685-d82fa7d1263a","name":"Skullclamp","entries":[{"format":"modern","status":"legal","date":"2011-08-12","source":"https://x"}]}]}`,
+		`{"formats":["modern"],"cards":[{"oracle_id":"65986c1b-8e51-4604-b685-d82fa7d1263a","name":"Skullclamp","entries":[{"format":"modern","status":"banned","date":"","source":"https://x"}]}]}`,
+		`{"formats":["modern"],"cards":[{"oracle_id":"not-a-uuid","name":"Skullclamp","entries":[{"format":"modern","status":"banned","date":"2011-08-12","source":"https://x"}]}]}`,
+	}
+	for i, b := range bad {
+		if _, err := ParseBannedRestrictedHistory([]byte(b)); err == nil {
+			t.Errorf("case %d: parsed without error", i)
 		}
 	}
 }

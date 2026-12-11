@@ -325,6 +325,12 @@ export type ActionType =
   // so the holder of a "play a card you own from outside the game" right
   // names the card to play now.
   | "outside_play"
+  // S82 GAP12 (#6479): `{card_id}`, a spell in hand whose additional cost
+  // exiles cards you own from outside the game (Greatest Show in the
+  // Multiverse). For a seat whose pool is the card database it opens the
+  // artist prompt, then the collection pick; the cards named are minted
+  // into the seat's `sideboard`, from where `cast_spell`'s `exile_ids` pays.
+  | "outside_cost_name"
   // ADR 0193 (CR 732.2): demonstrate a loop. `loop_record_start`,
   // `loop_record_stop` and `loop_record_cancel` take no params;
   // `loop_propose` takes `{count}` (1–1000); `resolve_loop_proposal`
@@ -2094,6 +2100,12 @@ export interface PendingChoiceView {
     // before the permanent is on the battlefield. Not a "may": choose_min
     // == choose_max == X; with fewer candidates the server never asks.
     | "entry_exile_from_graveyard"
+    // S82 GAP12: "as Werewhat enters, you may exile a creature card from
+    // your graveyard or hand". Cards in the chooser's own graveyard and hand,
+    // answered with card_ids before the permanent is on the battlefield. A
+    // "may": choose_min 0, choose_max 1. Redacted for other seats like a
+    // hand pick.
+    | "entry_exile_from_graveyard_or_hand"
     // The same amendment's per-card question that follows it: "for each
     // creature card exiled this way, this creature enters with a +2/+0,
     // +1/+1, or +0/+2 counter on it". The counter kinds ride pick_options
@@ -3174,6 +3186,10 @@ export interface PlayerManaAbilityView {
   life_cost: number;
   produced: string;
   usable: boolean;
+  /** How many more times it may be used this turn, present only for an
+   *  ability limited that way (The Snapstone Wielder's pool of mana of any
+   *  color, S82 GAP12). It costs no life; show the count instead. */
+  uses_left?: number;
 }
 
 export interface PlayerView {
@@ -3201,6 +3217,12 @@ export interface PlayerView {
   // absent for none. Public.
   affiliations?: AffiliationView[];
   library: ZoneView;
+  // S82 GAP12: this seat's library cards with an activated ability that
+  // works from the library (_____ anywhere in it, the top card's Food
+  // ability under Stroopwafel Cafe), each with its `zone_abilities`.
+  // Owner only, and in no particular order: it says nothing about where
+  // in the library a card is.
+  library_abilities?: CardView[];
   hand: ZoneView;
   graveyard: ZoneView;
   command: ZoneView;
@@ -3845,6 +3867,17 @@ export interface AdditionalCostView {
   // graveyard pays, absent at 0.
   exile_cost_x?: boolean;
   exile_cost_x_max?: number;
+  // S82 GAP12 (#6479): `exile_cost_zone` "outside" is "exile five ... cards
+  // you own ... from outside the game" (Greatest Show in the Multiverse);
+  // the options are cards in the caster's own `sideboard`, sent to the
+  // owner alone. `exile_cost_same_artist` / `exile_cost_distinct_names` are
+  // the clause's set rule ("with the same artist and different names"),
+  // which the server enforces. `exile_cost_can_name` is true when the seat's
+  // pool is the card database (ADR 0198): its cards are named first with
+  // the `outside_cost_name` action.
+  exile_cost_same_artist?: boolean;
+  exile_cost_distinct_names?: boolean;
+  exile_cost_can_name?: boolean;
   // #5240: "collect evidence X, where X is the total mana value of the
   // permanents this spell targets" (Urgent Necropsy). Any number of
   // `exile_cost_options`, none included, whose mana values total X or
@@ -4451,6 +4484,10 @@ export interface SpecialActionView {
   // S8-25 (#6479): also "cast_as", "cast_as_chosen" and
   // "play_as_basic_land", the free declarations of a cast as another card
   // (game/cast_as.go): sent like any other row, with no cost, door or route.
+  // S82 GAP12 (#6479): also "treat_tokens", Bin Chicken's standing
+  // "treat Food tokens as Junk tokens and vice versa" switch on the
+  // permanent (game/token_treatment.go): sent like any other row; its label
+  // says whether taking it stops or starts the treatment.
   kind: string;
   label: string;
   cost?: string;
@@ -4618,7 +4655,9 @@ export type ExilePlayUntil =
 // "Exile a spell you control" (Synthesis Pod): the options are spells on
 // the shared `stack` that the viewer controls, and the pick is exiled
 // without resolving.
-export type ExileCostZone = "hand" | "graveyard" | "exile" | "stack";
+// S82 GAP12: "outside" is the caster's own outside-the-game container
+// (`PlayerView.sideboard`), Greatest Show in the Multiverse's cost.
+export type ExileCostZone = "hand" | "graveyard" | "exile" | "stack" | "outside";
 
 // ActivatedAbilityView is one CR 602 activated ability on a
 // battlefield permanent (S21 sub-PR 2). Public information, so it
@@ -4860,6 +4899,14 @@ export interface ActivatedAbilityView {
   // #2726: "Put this creature on the bottom of its owner's library"
   // (Timestream Navigator). Advisory like `return_self`.
   bottom_self?: boolean;
+  // S82 GAP12: "put this card into its owner's graveyard" from the top of
+  // a library (Stroopwafel Cafe's Food ability, owner answer Q34).
+  // Advisory, like bottom_self: the source is the payment.
+  graveyard_self?: boolean;
+  // S82 GAP12: "Activate anywhere, anytime" (_____) and Q34's window for
+  // Stroopwafel Cafe's Food ability: the row needs no priority, so it is
+  // offered whoever holds it. The server judges everything else.
+  any_time?: boolean;
   // #4000: "Exile <the permanent that grants this>" on a granted row
   // (The Dominion Bracelet). Advisory like `return_self`: the grantor
   // (`granted_by`) is the payment, so nothing is picked and nothing is
@@ -5824,6 +5871,12 @@ export interface CardFaceView extends CastSurfaceView {
   toughness?: number;
   /** "/cards/{scryfall_id}/image?face=N", built server-side. */
   image?: string;
+  /**
+   * S82 GAP12 (Werewhat): the printing this face's art is drawn from when
+   * it is not the card's own scryfall_id — a back face the card took from
+   * another card. Its front image (face 0). Absent on every printed face.
+   */
+  scryfall_id?: string;
 }
 
 export interface NoUntapView {

@@ -614,6 +614,15 @@ func (g *Game) landEntryLocked(ev *ReplacementEvent) (l entryLanding, ok bool, e
 	g.applyEntryCountersLocked(entered, ev.EntersWithCounters)
 	g.applyEntersDevouredLocked(entered, ev.EntersDevoured)
 	g.applyEntersDevouredTallyLocked(entered, ev.EntersDevouredTally)
+	// S82 GAP12 (borrowed_face.go): "that card becomes this creature's
+	// back face", before any event about the entry, so daybound's
+	// "enters transformed" at night sees a double-faced permanent.
+	if ev.EntersWithBackFace != nil {
+		g.applyEntersWithBackFaceLocked(entered, ev.EntersWithBackFace)
+		if c := findBattlefieldCard(g, entered); c != nil {
+			moved.Faces, moved.Layout = c.Faces, c.Layout
+		}
+	}
 	g.applyEntersTributePaidLocked(entered, ev.EntersTributePaid)
 	// ADR 0090, CR 722.3a: "this creature enters prepared". After the
 	// copy above, so a Clone copying a preparation card prepares the

@@ -56,8 +56,9 @@ func B30IsBasicLandCard(c game.Card) bool {
 // so a changeling is a Squirrel. `squirrel` is the creature type as
 // the source's text reads it (TextSubtype, CR 612.2, #3984); Food is
 // an artifact type, which no text change reaches.
-func b30SquirrelOrFood(c game.Card, squirrel string) bool {
-	return c.HasSubtype(squirrel) || c.HasSubtype("Food")
+// The Food is read as `asker` reads it (S82 GAP12, Bin Chicken).
+func b30SquirrelOrFood(g *game.Game, asker uuid.UUID, c game.Card, squirrel string) bool {
+	return c.HasSubtype(squirrel) || FoodFor(g, asker, c)
 }
 
 // b30OtherSquirrelsAndFoodControlled counts the Squirrels and Foods
@@ -66,7 +67,7 @@ func b30SquirrelOrFood(c game.Card, squirrel string) bool {
 func b30OtherSquirrelsAndFoodControlled(g *game.Game, controller, self uuid.UUID, squirrel string) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.InstanceID != self && c.Controller == controller && b30SquirrelOrFood(c, squirrel) {
+		if c.InstanceID != self && c.Controller == controller && b30SquirrelOrFood(g, controller, c, squirrel) {
 			n++
 		}
 	}
@@ -139,7 +140,7 @@ func b30CreaturesYouControlWithFlying(target *game.Card, _ *game.Game, source *g
 // token's entry emits the same EventETB a card's does.
 func B30AnotherSquirrelOrFoodYouControlEntered(ev game.Event, source *game.Card, g *game.Game) bool {
 	c, ok := EnteredUnderYourControl(ev, source, g, true)
-	return ok && b30SquirrelOrFood(c, source.TextSubtype("Squirrel"))
+	return ok && b30SquirrelOrFood(g, source.Controller, c, source.TextSubtype("Squirrel"))
 }
 
 // b30SelfOrAnotherEnchantmentYouControlEntered is constellation —

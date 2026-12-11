@@ -1920,6 +1920,12 @@ type Spec struct {
 	// battlefield and the command zone through game.CatalogCastAs.
 	CastAs []game.CastAsPermission
 
+	// TokenTreatments declares "You may treat <A> tokens as though they
+	// were <B> tokens and vice versa" (S82 GAP12, Bin Chicken;
+	// game/token_treatment.go). Register records each pair for the
+	// engine's tallies.
+	TokenTreatments []game.TokenTreatment
+
 	// LifeForMana declares this permanent's printed "for each {B} in a
 	// cost, you may pay 2 life rather than pay that mana" static
 	// (CR 107.4f, ADR 0131):
@@ -2846,6 +2852,12 @@ type ActivatedAbility struct {
 	// the same name). Set it through LibraryNinjutsu (ninjutsu.go), with
 	// Zones naming the library.
 	WhileSearchingLibrary bool
+
+	// AnyTime is "Activate anywhere, anytime." (_____, S82 GAP12) and owner
+	// answer Q34's window for Stroopwafel Cafe's Food ability
+	// (game.ActivatedAbility's field of the same name): the row needs no
+	// priority. "Anywhere" is Zones.
+	AnyTime bool
 
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15): fixed commander ninjutsu. Set

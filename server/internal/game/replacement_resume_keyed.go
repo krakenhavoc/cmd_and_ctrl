@@ -372,7 +372,7 @@ func entryCardChoiceZone(k PendingChoiceKind) ZoneKind {
 	if k == PendingChoiceEntryExileToGraveyard {
 		return ZoneExile
 	}
-	if k == PendingChoiceEntryExileFromGraveyard {
+	if k == PendingChoiceEntryExileFromGraveyard || k == PendingChoiceEntryExileFromGraveyardOrHand {
 		return ZoneGraveyard
 	}
 	return ZoneHand
@@ -518,6 +518,8 @@ var replacementEventFields = map[string]replacementEventField{
 	"EntersPrepared":            repFieldCarried,
 	"EntersDevoured":            repFieldCarried,
 	"EntersDevouredTally":       repFieldCarried,
+	"EntersWithBackFace":        repFieldCarried,
+	"EntryExiledFromHand":       repFieldCarried,
 	"TributeOpponent":           repFieldCarried,
 	"EntersTributePaid":         repFieldCarried,
 	"EntersWithHaste":           repFieldCarried,
@@ -876,6 +878,8 @@ type replacementEventSnapshot struct {
 	EntersPrepared            bool                `json:"entersPrepared,omitempty"`
 	EntersDevoured            int                 `json:"entersDevoured,omitempty"`
 	EntersDevouredTally       int                 `json:"entersDevouredTally,omitempty"`
+	EntersWithBackFace        *EntryBackFace      `json:"entersWithBackFace,omitempty"`
+	EntryExiledFromHand       int                 `json:"entryExiledFromHand,omitempty"`
 	TributeOpponent           *uuid.UUID          `json:"tributeOpponent,omitempty"`
 	EntersTributePaid         bool                `json:"entersTributePaid,omitempty"`
 	EntersWithHaste           bool                `json:"entersWithHaste,omitempty"`
@@ -1410,6 +1414,8 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntersPrepared:            ev.EntersPrepared,
 		EntersDevoured:            ev.EntersDevoured,
 		EntersDevouredTally:       ev.EntersDevouredTally,
+		EntersWithBackFace:        ev.EntersWithBackFace,
+		EntryExiledFromHand:       ev.EntryExiledFromHand,
 		TributeOpponent:           uuidPtrOrNil(ev.TributeOpponent),
 		EntersTributePaid:         ev.EntersTributePaid,
 		EntersWithHaste:           ev.EntersWithHaste,
@@ -1611,6 +1617,8 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		EntersPrepared:            s.EntersPrepared,
 		EntersDevoured:            s.EntersDevoured,
 		EntersDevouredTally:       s.EntersDevouredTally,
+		EntersWithBackFace:        s.EntersWithBackFace,
+		EntryExiledFromHand:       s.EntryExiledFromHand,
 		TributeOpponent:           uuidOrNil(s.TributeOpponent),
 		EntersTributePaid:         s.EntersTributePaid,
 		EntersWithHaste:           s.EntersWithHaste,

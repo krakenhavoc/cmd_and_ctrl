@@ -168,7 +168,7 @@ func B31YouSacrificedAFood(ev game.Event, source *game.Card, g *game.Game) bool 
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.HasSubtype("Food")
+	return ok && FoodFor(g, source.Controller, c)
 }
 
 // b31YouPlayedALandOrCastASpell is The Endstone's condition — one

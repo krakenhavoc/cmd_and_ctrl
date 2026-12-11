@@ -67,6 +67,12 @@ type PlayerManaAbilityOffer struct {
 	// Payable is false while the player cannot pay the life (CR 119.4,
 	// or a life total that can't change, CR 119.8).
 	Payable bool
+	// Counted marks an offer that may be used only so many times this
+	// turn (The Snapstone Wielder's pool, mana_counter_pool.go), and
+	// UsesLeft is how many uses are left. Unset for every other offer,
+	// which is limited by its life cost alone.
+	Counted  bool
+	UsesLeft int
 }
 
 // playerManaAbilityColors parses a fixed-colour produced string into
@@ -153,6 +159,10 @@ func (g *Game) PlayerManaAbilitiesLocked(playerID uuid.UUID) []PlayerManaAbility
 			Payable:  g.CanPayLifeForManaAbilityLocked(p, e.ab.LifeCost) && !g.LandManaOnlyLocked(playerID) && !g.playerActivationBanned(playerID),
 		})
 	}
+	// mana_counter_pool.go: The Snapstone Wielder's pool, last.
+	if o, ok := g.manaCounterPoolOfferLocked(p); ok {
+		out = append(out, o)
+	}
 	return out
 }
 
@@ -199,6 +209,9 @@ func (g *Game) activatePlayerManaAbilityLocked(playerID, source uuid.UUID) error
 	if !ok {
 		if e, isEmblem := g.emblemManaAbilityLocked(p, source); isEmblem {
 			return g.activateEmblemManaAbilityLocked(p, e)
+		}
+		if pool, ok := g.manaCounterPoolSourceLocked(p); ok && pool.Source == source {
+			return g.activateManaCounterPoolLocked(p, pool)
 		}
 		return fmt.Errorf("%w: %s has no mana ability from that source this turn", ErrInvalidParam, p.Name)
 	}

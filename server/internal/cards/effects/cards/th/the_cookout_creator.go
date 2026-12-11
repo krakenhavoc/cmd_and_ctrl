@@ -21,7 +21,8 @@ import (
 //
 // No simplification.
 func init() {
-	isFood := func(c game.Card) bool { return c.HasSubtypeWord("Food") }
+	// S82 GAP12: a Food is read as the trigger's controller reads it.
+	isFood := effects.HasSubtype("Food")
 	effects.Register(effects.Spec{
 		OracleID:     "59361f63-967c-420a-a57b-cecf73ce5209",
 		Name:         "The Cookout Creator",
@@ -31,7 +32,7 @@ func init() {
 			effects.WhenThisEnters("The Cookout Creator — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 			effects.AtYourUpkeep("The Cookout Creator — create a 1/1 colorless Human creature token for each Food you control",
 				func(g *game.Game, item *game.StackItem) error {
-					n := effects.CountControlled(g, item.Controller, isFood)
+					n := effects.CountControlled(g, item.Controller, func(c game.Card) bool { return isFood(g, item.Controller, c) })
 					if n <= 0 {
 						return nil
 					}

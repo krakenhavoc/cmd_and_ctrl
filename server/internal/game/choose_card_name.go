@@ -111,6 +111,10 @@ type CardNamePrompt struct {
 	// land card's name, as the card database knows it, is refused
 	// (NonlandCardNameOK).
 	NonlandCardName bool
+	// OracleCardName is "the card name of your choice" written onto the
+	// card (_____, S82 GAP12): the answer must name a card in the Oracle
+	// card reference (CR 201.4, CardNameInReference).
+	OracleCardName bool
 }
 
 // QueueCardNamePromptForEffect queues a CardNamePrompt and returns the
@@ -130,7 +134,29 @@ func (g *Game) QueueCardNamePromptForEffect(p CardNamePrompt) uuid.UUID {
 		NotBasicLandName: p.NotBasicLandName,
 		CreatureCardName: p.CreatureCardName,
 		NonlandCardName:  p.NonlandCardName,
+		OracleCardName:   p.OracleCardName,
 	})
+}
+
+// QueueCardNamePromptKeyedForEffect is QueueCardNamePromptForEffect in the
+// at-resolution form (QueueCardNameChoiceKeyedForEffect): the answer is
+// handed to `then` as its Word and stored nowhere. Returns the choice ID,
+// or uuid.Nil when the chooser has left. Caller must hold g.mu.
+func (g *Game) QueueCardNamePromptKeyedForEffect(p CardNamePrompt, then KeyedTail) uuid.UUID {
+	c := PendingChoice{
+		Kind:             PendingChoiceCardName,
+		Chooser:          p.Chooser,
+		Count:            1,
+		Source:           p.Source,
+		Reason:           p.Reason,
+		SecondName:       p.SecondName,
+		NotBasicLandName: p.NotBasicLandName,
+		CreatureCardName: p.CreatureCardName,
+		NonlandCardName:  p.NonlandCardName,
+		OracleCardName:   p.OracleCardName,
+	}
+	g.keyValueThenLocked(&c, then)
+	return g.QueueChoiceForEffect(c)
 }
 
 // basicLandCardNames are the names of the basic land cards in the Oracle
@@ -285,6 +311,11 @@ func (g *Game) ResolveCardNameChoice(choiceID, chooserID uuid.UUID, name string)
 			return fmt.Errorf("%w: %q is not the name of a nonland card", ErrInvalidParam, chosen)
 		}
 		chosen = canonical
+	}
+	if choice.OracleCardName && !isCardNameInReference(chosen) {
+		// S82 GAP12, CR 201.4: a name in the Oracle card reference. Any
+		// other is refused and the prompt stays open.
+		return fmt.Errorf("%w: %q is not the name of a card", ErrInvalidParam, chosen)
 	}
 	if len(choice.NameVocabulary) > 0 {
 		// S8-03: a closed vocabulary (the catalog cards the prompt
@@ -444,6 +475,11 @@ func CardNameMatches(c Card, named string) bool {
 	want := strings.TrimSpace(named)
 	if want == "" {
 		return false
+	}
+	// S82 GAP12, CR 612.8: a card perpetually renamed has only its new
+	// name, in every zone (perpetual_name.go).
+	if n, ok := perpetualNameOf(&c); ok {
+		return strings.EqualFold(strings.TrimSpace(n), want) || hasNameBySet(c, want)
 	}
 	if strings.EqualFold(strings.TrimSpace(c.Name), want) {
 		return true

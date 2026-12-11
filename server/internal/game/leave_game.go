@@ -726,7 +726,9 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// per-card counter question take the same row: the entering
 	// permanent is the departed player's own.
 	PendingChoiceEntryExileFromGraveyard: {},
-	PendingChoiceEntryCounterKind:        {},
+	// S82 GAP12's graveyard-or-hand exile takes the same row.
+	PendingChoiceEntryExileFromGraveyardOrHand: {},
+	PendingChoiceEntryCounterKind:              {},
 	// aura_host (CR 303.4f, #3158) is entry_controller's row for its
 	// reason: the chooser is the would-be controller of the entering
 	// Aura, normally their own card, which leaves the game with them
