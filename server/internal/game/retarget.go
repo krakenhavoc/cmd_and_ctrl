@@ -292,9 +292,15 @@ func (g *Game) retargetStackItemLocked(itemID, chooser, cause uuid.UUID, policy 
 	item.Targets = append([]TargetRef(nil), next...)
 	// ADR 0240: the creatures it targeted for being in a log with an old
 	// pick are its targets no longer; a new pick in a log brings its own.
+	// Only a creature that was not a target before becomes one (CR 115.7).
+	oldLog := item.LogTargets
 	item.LogTargets = nil
 	g.jumpLogTargetsLocked(item)
-	changed = append(changed, item.LogTargets...)
+	for _, m := range item.LogTargets {
+		if !targetsUnder(oldLog, m) {
+			changed = append(changed, m)
+		}
+	}
 	// CR 115.7: the new picks have become the target of the spell or
 	// ability — of the ITEM, so the actor is its controller, which is
 	// what a ward trigger or Monk Gyatso reads ("a spell or ability

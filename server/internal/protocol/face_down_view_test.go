@@ -123,6 +123,8 @@ var redactedCardKeys = map[string]bool{
 	"suspected": true,
 	// #5675: the pair was made in front of the table (CR 702.95b).
 	"paired_with": true,
+	// ADR 0240: the log was made in front of the table.
+	"in_a_log_with": true,
 }
 
 // assertRedacted fails on any key outside redactedCardKeys and on a
@@ -356,6 +358,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		RingBearer:             true,
 		Suspected:              true,
 		PairedWith:             "paired-partner",
+		InALogWith:             []string{"log-mate"},
 		// S82 seam S11-04: deliberately NOT in redactedCardKeys. The
 		// credit and symbol are facts of the hidden printing.
 		PrintingOverride: &PrintingOverrideView{Artist: "Rebecca Guay", Set: "war", SetName: "War of the Spark"},
