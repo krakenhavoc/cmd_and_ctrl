@@ -73,6 +73,15 @@ const (
 	// LibraryTopRevealed for the library asked about, so nothing
 	// downstream of the derivation has to know it exists.
 	LibraryTopRevealedEachPlayer
+
+	// LibraryTopOwnerEachPlayer is "PLAYERS may look at the top card of
+	// THEIR library at any time" (Stroopwafel Cafe, S82 GAP12, #6479):
+	// each library's top card is visible to its own owner, whoever
+	// controls the source. A CardDef value only, like
+	// LibraryTopRevealedEachPlayer: LibraryTopVisibilityLocked reads it
+	// off any source and answers LibraryTopOwner for the library asked
+	// about. Declared after it so the existing values keep theirs.
+	LibraryTopOwnerEachPlayer
 )
 
 // CatalogLibraryTopVisible returns how far a battlefield permanent
@@ -160,6 +169,9 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 		case v == LibraryTopRevealedEachPlayer:
 			// #1997: every player's library, whoever controls it.
 			return LibraryTopRevealed
+		case v == LibraryTopOwnerEachPlayer:
+			// S82 GAP12: every player's own look, whoever controls it.
+			v = LibraryTopOwner
 		case c.Controller != playerID:
 			continue
 		}
@@ -181,6 +193,13 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 			v := CatalogLibraryTopVisible(key)
 			if v == LibraryTopRevealedEachPlayer {
 				return LibraryTopRevealed
+			}
+			if v == LibraryTopOwnerEachPlayer {
+				// Stroopwafel Cafe (S82 GAP12): each player's own look.
+				if LibraryTopOwner > out {
+					out = LibraryTopOwner
+				}
+				continue
 			}
 			if src.Controller == playerID && v > out {
 				out = v
@@ -208,8 +227,11 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 				return true
 			}
 		}
-		if v == LibraryTopRevealedEachPlayer {
+		switch v {
+		case LibraryTopRevealedEachPlayer:
 			v = LibraryTopRevealed
+		case LibraryTopOwnerEachPlayer:
+			v = LibraryTopOwner
 		}
 		if v > out {
 			out = v

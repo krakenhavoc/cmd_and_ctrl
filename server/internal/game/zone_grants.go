@@ -59,10 +59,14 @@ import (
 // step inside the bucket loop.
 
 // supportedGrantZones are the zones whose cards a static may grant to.
-// The library is missing on purpose: it is hidden, and no printed
-// effect gives its cards abilities. The command zone is missing because
-// its only occupants are commanders, whose own text names it.
-var supportedGrantZones = []ZoneKind{ZoneHand, ZoneGraveyard, ZoneExile}
+// The command zone is missing because its only occupants are
+// commanders, whose own text names it. The library joined in S82 GAP12
+// (#6479) for Stroopwafel Cafe's "The top card of each player's library
+// is a Food artifact": a library grant's AppliesTo picks the cards (the
+// top one), its static declares DependsOnLibraryTop so a draw, a shuffle
+// or a scry re-derives it (library_top_watch.go), and the row is its
+// owner's alone on the wire (CR 108.4; the view stamps it per seat).
+var supportedGrantZones = []ZoneKind{ZoneHand, ZoneGraveyard, ZoneExile, ZoneLibrary}
 
 // GrantZoneUnsupported names the reason `zone` cannot be a
 // StaticAbility.GrantZone, or "" when it can. Used by effects.Register
@@ -197,8 +201,29 @@ func (g *Game) zoneGrantPassLocked() {
 		}
 		g.grantInPileLocked(p.Hand, ZoneHand, sources)
 		g.grantInPileLocked(p.Graveyard, ZoneGraveyard, sources)
+		g.grantInLibraryLocked(p.Library, sources)
 	}
 	g.grantInPileLocked(g.Exile, ZoneExile, sources)
+}
+
+// grantInLibraryLocked is grantInPileLocked for a library (S82 GAP12):
+// with no library grant live it only clears what an earlier pass wrote,
+// so a table without one pays a nil test per library card.
+func (g *Game) grantInLibraryLocked(z *Zone, sources []zoneGrantSource) {
+	if z == nil {
+		return
+	}
+	for _, s := range sources {
+		if s.ability.GrantZone == ZoneLibrary {
+			g.grantInPileLocked(z, ZoneLibrary, sources)
+			return
+		}
+	}
+	for i := range z.Cards {
+		if z.Cards[i].zoneGranted != nil {
+			z.Cards[i].zoneGranted = nil
+		}
+	}
 }
 
 // grantInPileLocked is zoneGrantPassLocked's per-pile body.

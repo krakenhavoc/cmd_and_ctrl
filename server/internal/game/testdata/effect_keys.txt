@@ -785,6 +785,7 @@ body slave-of-bolas/sacrifice
 body slight-malfunction/damage
 body slumbering-walker/return-from-graveyard
 body smoke-bomb/unblockable
+body snapstone/mana-counter
 body snaremaster-sprite/tap-and-stun
 body snc-b04/obscura-interceptor-return-spell
 body snc-b04/psychic-pickpocket-return-permanent
@@ -2337,6 +2338,7 @@ choose choose-cards/spellbound-dragon-pump
 choose choose-cards/spelldrain-assassin-casualty
 choose choose-cards/spellweaver-volute-reattach
 choose choose-cards/sphinxs-approach-exile-four
+choose choose-cards/spike-tournament-grinder-take
 choose choose-cards/spirit-of-resilience-copy
 choose choose-cards/split-the-party-return
 choose choose-cards/spm-black-cat-exile
@@ -2556,6 +2558,7 @@ choose contraption/crank
 choose contraption/crank-move
 choose discard-then/old-d066-pulse-of-the-grid
 choose engine/commander-limit-keep
+choose engine/outside-cost-artist-pick
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -2643,6 +2646,7 @@ coinflip coin-flip/old-b892-ydwen-efreet-blocks
 coinflip coin-flip/old-d120-tide-of-war
 coinflip coin-flip/orcish-captain
 coinflip coin-flip/plasma-caster
+coinflip coin-flip/polis-the-planeshifter
 coinflip coin-flip/puppets-verdict
 coinflip coin-flip/ral-monsoon-mage
 coinflip coin-flip/s82-old-b452-goblin-bangchuckers
@@ -3961,6 +3965,8 @@ option option-pick/the-traveling-postman-token-type
 option option-pick/the-trivia-mastermind-category
 option option-pick/the-trivia-mastermind-guesser
 option option-pick/the-unluckiest-planeswalker-attach
+option option-pick/the-whiteboarder-note
+option option-pick/the-whiteboarder-use
 option option-pick/thornplate-intimidator-punisher
 option option-pick/threats-undetected-opponent
 option option-pick/thrull-wizard-pay
@@ -5127,6 +5133,7 @@ run prompt-run/springbloom-druid-search
 run prompt-run/ss-botany-bay-opponents-exile
 run prompt-run/stick-together-keep
 run prompt-run/strefan-maurer-progenitor-put
+run prompt-run/stroopwafel-cafe-sacrifice
 run prompt-run/strutting-turkey-host
 run prompt-run/summon-valefor-sonic-wings
 run prompt-run/sunder-the-gateway-transform
@@ -5362,6 +5369,8 @@ tail arms-race/entered
 tail arni-metalbrow/entered
 tail artistic-process/token-haste
 tail ascent-of-the-worthy/angel-warrior
+tail ashiok-genderfear/exile-step
+tail ashiok-genderfear/mark
 tail ashiok-nightmare-weaver/nightmare
 tail ashling-the-limitless/haste-and-pay-or-sacrifice
 tail asmodeus-the-archfiend/returned
@@ -5496,6 +5505,7 @@ tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
 tail card-name/memory-test-name
 tail card-name/old-d094-dementia-sliver
+tail card-name/s82-gap12-blank
 tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
 tail card-name/s82-old-b426-slaughter-games
@@ -5985,6 +5995,7 @@ tail engine/next-draw-from-linked-pile-done
 tail engine/omen-shuffled
 tail engine/opening-hand-entered
 tail engine/ordered-picks-sacrificed
+tail engine/outside-cost-artist-chosen
 tail engine/paid-cast-or-else-exiled
 tail engine/paradigm-exiled
 tail engine/plot-exiled
@@ -6926,6 +6937,7 @@ tail sacrificed-one/prompt-run/sorin-imperious-bloodlord-sacrifice
 tail sacrificed-one/prompt-run/spiked-ripsaw-trample
 tail sacrificed-one/prompt-run/spirit-sisters-call-return
 tail sacrificed-one/prompt-run/strefan-maurer-progenitor-put
+tail sacrificed-one/prompt-run/stroopwafel-cafe-sacrifice
 tail sacrificed-one/prompt-run/swarm-culler-draw
 tail sacrificed-one/prompt-run/terror-ballista-sacrifice
 tail sacrificed-one/prompt-run/tevesh-szat-draw

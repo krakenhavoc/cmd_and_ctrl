@@ -129,11 +129,11 @@ func TestAnotherSeatsZoneAbilitiesAreNotEnumerated(t *testing.T) {
 	dispatchAll(t, g, active.ID, moves)
 }
 
-// The walk visits exile and the command zone, and does NOT visit the
-// library — CR 401.2 makes it hidden and no printed ability functions
-// from one, so an enumeration that read it would be reading cards the
-// seat is not entitled to see.
-func TestZoneAbilityWalkCoversExileAndCommandButNotTheLibrary(t *testing.T) {
+// The walk visits exile, the command zone and, since S82 GAP12 (_____'s
+// "Activate anywhere, anytime"), the library: a library card's row is its
+// owner's (CR 108.4), and the view already shows the owner which library
+// cards carry one (library_abilities).
+func TestZoneAbilityWalkCoversExileCommandAndLibrary(t *testing.T) {
 	g := newTable(t)
 	active := g.Seats[g.Turn.ActiveSeat]
 	clearHand(active)
@@ -153,8 +153,8 @@ func TestZoneAbilityWalkCoversExileAndCommandButNotTheLibrary(t *testing.T) {
 	if acts := activationsOf(moves, inCommand); len(acts) != 1 {
 		t.Errorf("command zone: %d moves, want 1 (%v)", len(acts), labels(acts))
 	}
-	if acts := activationsOf(moves, inLibrary); len(acts) != 0 {
-		t.Errorf("library: %v, want none — the walk does not read a hidden zone", labels(acts))
+	if acts := activationsOf(moves, inLibrary); len(acts) != 1 {
+		t.Errorf("library: %d moves, want 1 (%v)", len(acts), labels(acts))
 	}
 	dispatchAll(t, g, active.ID, moves)
 }

@@ -23,7 +23,13 @@
 //     payload back off Game.svelte's per-card stash, which is what
 //     the auto-tap retry has after the server rejected the cast.
 
-import { splicePaymentNames, type CastChoices, type SplicePaymentChoice } from "./targeting";
+import {
+  loyaltyPaymentsWire,
+  splicePaymentNames,
+  type CastChoices,
+  type LoyaltyPaymentChoice,
+  type SplicePaymentChoice,
+} from "./targeting";
 
 // AutoTapCastParams is the preview's cast-shaped options, in the
 // camelCase the api.ts fetchers take. api.ts turns them into the
@@ -67,6 +73,9 @@ export interface AutoTapCastParams {
   // ADR 0100: the graveyard cards named to delve. They DO change the
   // price — each pays {1} of the generic.
   delveIDs?: string[];
+  // S82 GAP12: the loyalty spent as mana of any colour. It DOES change
+  // the price — each point pays one mana.
+  loyaltyPayments?: LoyaltyPaymentChoice[];
   // ADR 0100 §2: the either/or branch being paid. Its mana ("pay {5}")
   // joins the total, so the preview has to know which.
   costBranch?: number;
@@ -115,8 +124,25 @@ export function castPreviewParams(choices: CastChoices | null | undefined): Auto
     out.exileFromHandIDs = [...choices.exileFromHandIDs];
   }
   if (choices.delveIDs && choices.delveIDs.length > 0) out.delveIDs = [...choices.delveIDs];
+  if (choices.loyaltyPayments && loyaltyPaymentsWire(choices.loyaltyPayments).length > 0) {
+    out.loyaltyPayments = choices.loyaltyPayments.map((p) => ({ ...p }));
+  }
   if (choices.costBranch !== undefined) out.costBranch = choices.costBranch;
   if (choices.altCostIDs && choices.altCostIDs.length > 0) out.altCostIDs = [...choices.altCostIDs];
+  return out;
+}
+
+// loyaltyPaymentsFromPayload reads the wire's loyalty_payments back into
+// choices, dropping any entry that pays nothing.
+function loyaltyPaymentsFromPayload(v: unknown): LoyaltyPaymentChoice[] {
+  if (!Array.isArray(v)) return [];
+  const out: LoyaltyPaymentChoice[] = [];
+  for (const e of v) {
+    const w = (e && typeof e === "object" ? e : {}) as Record<string, unknown>;
+    if (typeof w.permanent_id !== "string" || w.permanent_id === "") continue;
+    if (typeof w.amount !== "number" || !Number.isInteger(w.amount) || w.amount <= 0) continue;
+    out.push({ permanentID: w.permanent_id, amount: w.amount });
+  }
   return out;
 }
 
@@ -204,6 +230,8 @@ export function castPreviewParamsFromPayload(
   if (fromHand.length > 0) out.exileFromHandIDs = fromHand;
   const delve = stringIDs(payload.delve_ids);
   if (delve.length > 0) out.delveIDs = delve;
+  const loyalty = loyaltyPaymentsFromPayload(payload.loyalty_payments);
+  if (loyalty.length > 0) out.loyaltyPayments = loyalty;
   const alt = stringIDs(payload.alt_cost_ids);
   if (alt.length > 0) out.altCostIDs = alt;
   if (

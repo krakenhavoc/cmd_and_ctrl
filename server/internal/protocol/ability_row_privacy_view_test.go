@@ -75,7 +75,7 @@ var activatedRowScopes = map[string]rowScope{
 	// the shortfall it greys the row with is too.
 	"MillCost":     rowPublic,
 	"SorcerySpeed": rowPublic, "LoyaltyCost": rowPublic, "LoyaltyCostX": rowPublic, "DiscardSelf": rowPublic,
-	"ExileSelf": rowPublic, "ReturnSelf": rowPublic, "BottomSelf": rowPublic, "ExileGrantor": rowPublic, "TapGrantor": rowPublic, "SacrificeGrantor": rowPublic, "Exert": rowPublic, "CrewCost": rowPublic, "Saddle": rowPublic, "TapPower": rowPublic, "DemandsX": rowPublic,
+	"ExileSelf": rowPublic, "ReturnSelf": rowPublic, "BottomSelf": rowPublic, "GraveyardSelf": rowPublic, "AnyTime": rowPublic, "ExileGrantor": rowPublic, "TapGrantor": rowPublic, "SacrificeGrantor": rowPublic, "Exert": rowPublic, "CrewCost": rowPublic, "Saddle": rowPublic, "TapPower": rowPublic, "DemandsX": rowPublic,
 	"MinX": rowPublic, "XSlots": rowPublic, "PhyrexianSymbols": rowPublic, "PhyrexianGranted": rowPublic,
 	"TargetMode": rowPublic, "Modes": rowPublic,
 	// ADR 0106 §1: the printed "Any player may activate this ability"
@@ -101,6 +101,9 @@ var activatedRowScopes = map[string]rowScope{
 	// count for themselves.
 	"SacrificeOptions": rowPublic, "CrewOptions": rowPublic, "CrewPower": rowPublic, "ReturnOptions": rowPublic,
 	"Waterbend": rowPublic, "TapOthersOptions": rowPublic,
+	// S82 GAP12: each sacrifice candidate's keyword abilities, read off
+	// the battlefield like the candidates themselves.
+	"DivideKeywords": rowPublic,
 	// #5669: the untap form of the same clause, and whether the tapped
 	// source may pay it: the printed cost and the battlefield.
 	"TapOthersUntap": rowPublic, "TapOthersFreesSource": rowPublic,

@@ -131,6 +131,10 @@ var canonicalKeywords = map[string]bool{
 	// nimble joins with Brigid, Who's Seen Some Stuff (S82 S11-12), in
 	// the change that teaches BlockPairRefusalLocked its reminder text.
 	KeywordNimble: true,
+	// thoughtweft joins with Brigid, Who's Seen Some Stuff (S82 GAP12):
+	// the layer-6 step that lends printed keyword abilities between the
+	// creatures that have it (thoughtweft.go).
+	KeywordThoughtweft: true,
 	// cycling (CR 702.29) joins with #660, in the same change that
 	// teaches the engine to honour it: a cycling ability is a real
 	// CR 602 activation from hand now (effects.Cycling,

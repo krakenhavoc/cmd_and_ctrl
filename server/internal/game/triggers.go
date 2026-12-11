@@ -427,6 +427,13 @@ type TriggeredAbility struct {
 	// nothing in the harvest path branches on it.
 	Keyword string
 
+	// KeywordRow marks the row as part of a keyword ability for a lend
+	// of that keyword (S82 GAP12, keyword_abilities.go): its CR 702 name
+	// ("max speed", "champion"), where Keyword is not set. Unlike
+	// Keyword it leaves the row on the art tile (AbilityRowsOf), for a
+	// keyword that has no chip there. Catalog data; not persisted.
+	KeywordRow string
+
 	// BackupShares is what a backup ability (Keyword "backup", CR
 	// 702.165a) shares with another creature it targets: "it also gains
 	// the [non-backup abilities printed below this one] until end of
@@ -1240,7 +1247,7 @@ func (g *Game) buildOrPickTriggerLocked(tc TriggerContext, source Card, lki Char
 	item.DoubledBy, item.DoubledByName = doubledBy.id, doubledBy.name
 	stampTriggerContext(item, t, tc)
 	stampTriggerSource(item, source, tc)
-	g.queueHarvestedTriggerLocked(item)
+	g.placeAnnouncedTriggerLocked(item, tc)
 }
 
 // stampTriggerContext puts the triggering event on the item the

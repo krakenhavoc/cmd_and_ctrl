@@ -28,9 +28,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Replacements: []game.ReplacementEffect{
-			effects.B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, src *game.Card) int {
+			// Bloodthirst X: marked so the keyword is lent whole.
+			effects.KeywordReplacement("bloodthirst", effects.B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, src *game.Card) int {
 				return effects.GapB82DamageDealtToOpponents(g, src.Controller)
-			}, "Indoraptor enters with X +1/+1 counters, X the damage dealt to your opponents this turn"),
+			}, "Indoraptor enters with X +1/+1 counters, X the damage dealt to your opponents this turn")),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Cmdr2B08EnrageTrigger("Indoraptor — Enrage: choose an opponent at random; damage equal to its power unless they sacrifice a nontoken creature",

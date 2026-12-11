@@ -149,6 +149,12 @@ func (e *enumerator) specialActionMoves() {
 				e.specialActionMovesForCard(card, game.ZoneBattlefield)
 				continue
 			}
+			// S82 GAP12: a permanent whose static is a token treatment
+			// offers its switch to its controller (token_treatment.go).
+			if card.Controller == e.seat && len(game.TokenTreatmentsOf(card)) > 0 {
+				e.specialActionMovesForCard(card, game.ZoneBattlefield)
+				continue
+			}
 			if !(card.FaceDownIsPermanent() || game.HasSharedTypeLine(card)) || card.Controller != e.seat {
 				continue
 			}

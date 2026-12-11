@@ -57,7 +57,7 @@ func init() {
 				}
 				var foods []uuid.UUID
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.Controller == item.Controller && c.HasSubtype(ctx.TextSubtype("Food")) {
+					if c.Controller == item.Controller && effects.SubtypeFor(g, item.Controller, c, ctx.TextSubtype("Food")) {
 						foods = append(foods, c.InstanceID)
 					}
 				}

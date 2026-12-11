@@ -307,7 +307,9 @@ func TestUntilYouPlaneswalkAwayEnds(t *testing.T) {
 		t.Fatal("the effect ended on a turn boundary")
 	}
 	g.WithWriteLock(func() {
-		if err := g.PlaneswalkForEffect(p.ID); err != nil {
+		// Only the planar controller may planeswalk (CR 701.31a): after
+		// a turn it is the next player.
+		if err := g.PlaneswalkForEffect(g.Planechase.Controller); err != nil {
 			t.Fatal(err)
 		}
 	})

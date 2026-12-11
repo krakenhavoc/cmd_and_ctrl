@@ -640,6 +640,13 @@ type StaticAbility struct {
 	// Printed keywords are not a row at all (#4236). Catalog data; not
 	// persisted and never read by the layer pass.
 	Keywords []string
+
+	// Keyword marks the row as part of a keyword ability written as rows
+	// (S82 GAP12, keyword_abilities.go): the keyword's CR 702 name, lower
+	// case ("max speed"), so the keyword can be lent as a unit. A static
+	// has no printed text to read it off, so its constructor stamps it.
+	// Catalog data; not persisted and never read by the layer pass.
+	Keyword string
 }
 
 // staticContinuousEffect is the internal `ContinuousEffect` adapter

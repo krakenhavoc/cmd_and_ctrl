@@ -1,6 +1,7 @@
 package protocol
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"slices"
@@ -1920,6 +1921,19 @@ type AdditionalCostView struct {
 	// is then the only announcement). The server refuses a larger X.
 	ExileCostX    bool `json:"exile_cost_x,omitempty"`
 	ExileCostXMax int  `json:"exile_cost_x_max,omitempty"`
+	// S82 GAP12 (#6479): ExileCostZone "outside" is "exile five ... cards
+	// you own ... from outside the game" (Greatest Show in the Multiverse):
+	// the options are cards in the caster's own outside-the-game container
+	// (PlayerView.sideboard, owner only), so they reach the owner alone.
+	// ExileCostSameArtist and ExileCostDistinctNames are the clause's set
+	// rule ("with the same artist and different names"): the server refuses
+	// a set that breaks it, and a container with no such set leaves the
+	// spell uncastable (`payable` false). ExileCostCanName is true when the
+	// seat's pool is the card database (ADR 0198), so the cards are named
+	// with the outside_cost_name action before the cast.
+	ExileCostSameArtist    bool `json:"exile_cost_same_artist,omitempty"`
+	ExileCostDistinctNames bool `json:"exile_cost_distinct_names,omitempty"`
+	ExileCostCanName       bool `json:"exile_cost_can_name,omitempty"`
 	// ExileCostFromTargets marks "collect evidence X, where X is the total
 	// mana value of the permanents this spell targets" (#5240, Urgent
 	// Necropsy, CR 701.59a): any number of ExileCostOptions (none included)
@@ -2793,6 +2807,25 @@ type DelveView struct {
 	Max int `json:"max,omitempty"`
 }
 
+// LoyaltyPayView is the wire shape of a loyalty-as-mana grant (S82
+// GAP12, #6479): who may pay and how much each has.
+type LoyaltyPayView struct {
+	// Walkers are the planeswalkers the caster controls with any loyalty,
+	// in battlefield order. Their names and art are on the battlefield.
+	Walkers []LoyaltyWalkerView `json:"walkers"`
+	// Max is the loyalty budget for the DEFAULT announcement (this zone,
+	// X = 0, nothing tapped), a hint only; the picker's real cap is the
+	// auto-tap preview's `loyalty_budget`, priced for the announcement as
+	// it stands.
+	Max int `json:"max,omitempty"`
+}
+
+// LoyaltyWalkerView is one planeswalker a loyalty payment may name.
+type LoyaltyWalkerView struct {
+	ID      string `json:"id"`
+	Loyalty int    `json:"loyalty"`
+}
+
 // DamageAssignmentView is the wire shape of the CR 510.1c
 // multi-blocker damage-assignment prompt. The attacker's
 // controller orders the blockers and assigns damage across them
@@ -2980,6 +3013,11 @@ type StackItemView struct {
 	Distribution map[string]int `json:"distribution,omitempty"`
 	HoldPriority bool           `json:"hold_priority,omitempty"`
 	SplitSecond  bool           `json:"split_second,omitempty"`
+	// KeywordDivision is an announced division of a sacrificed
+	// creature's keyword abilities (S82 GAP12, Some Disassembly
+	// Required): each ability's label and the target it goes to. Public,
+	// like distribution. Absent on every other item.
+	KeywordDivision []KeywordShareView `json:"keyword_division,omitempty"`
 	// CantBeCountered is true for a spell that can't be countered:
 	// its own printed "this spell can't be countered" (Supreme
 	// Verdict, Thrun), the mana that paid for it (Cavern of Souls,
@@ -3147,9 +3185,19 @@ type PlayerView struct {
 	// are ever stored, so every viewer gets the same list. Public.
 	Affiliations []AffiliationView `json:"affiliations,omitempty"`
 	Library      ZoneView          `json:"library"`
-	Hand         ZoneView          `json:"hand"`
-	Graveyard    ZoneView          `json:"graveyard"`
-	Command      ZoneView          `json:"command"`
+	// LibraryAbilities are this seat's library cards that carry an
+	// activated ability working from the library (S82 GAP12, #6479):
+	// _____'s "Activate anywhere, anytime", and Stroopwafel Cafe's Food
+	// ability on the top card. Each card rides with its `zone_abilities`.
+	// Owner-only (CR 108.4: the owner activates a card in a library), and
+	// in instance-ID order, not library order, so the list says nothing
+	// about where in the library a card is. A "while searching" row
+	// (library ninjutsu) is offered on its search prompt instead and puts
+	// no card here.
+	LibraryAbilities []CardView `json:"library_abilities,omitempty"`
+	Hand             ZoneView   `json:"hand"`
+	Graveyard        ZoneView   `json:"graveyard"`
+	Command          ZoneView   `json:"command"`
 	// CommanderDamage maps commander card instance ID → total damage
 	// that commander has dealt to this player (CR 903.10a). Keyed by
 	// COMMANDER, not by opposing player, since S25 (#77) — which is
@@ -3964,6 +4012,13 @@ type CardView struct {
 	// regenerated this turn (ADR 0108 §2 decision 5, CR 701.19c):
 	// Incinerate's or Whippoorwill's mark. Public; battlefield only.
 	CantBeRegenerated bool `json:"cant_be_regenerated,omitempty"`
+	// DetainedBy names the sources detaining this permanent (#6530,
+	// CR 701.35a): until that player's next turn it can't attack or
+	// block and its activated abilities can't be activated. The
+	// restrictions themselves are in Restrictions; this says why, so the
+	// board can show the detain worked. Public; battlefield only;
+	// omitted when nothing detains it.
+	DetainedBy []string `json:"detained_by,omitempty"`
 	// AssignsNoCombatDamage is true for a creature that assigns no combat
 	// damage this turn (ADR 0187 §4, CR 510.1a): Carrion Rats' or Carrion
 	// Wurm's mark. Public; battlefield only.
@@ -5119,6 +5174,13 @@ type CastSurfaceView struct {
 	// Absent for every card without delve. Optional like the taps —
 	// exiling nothing is always a legal cast.
 	Delve *DelveView `json:"delve,omitempty"`
+	// LoyaltyPay is a cast permission's "by spending loyalty from
+	// planeswalkers you control as though it were mana of any color"
+	// (Ashiok, Genderfear; S82 GAP12, #6479) for a card the viewer could
+	// cast through it: the planeswalkers they control and the loyalty on
+	// each. Absent for every other card. Optional — spending no loyalty is
+	// always a legal cast; the picks ride cast_spell as `loyalty_payments`.
+	LoyaltyPay *LoyaltyPayView `json:"loyalty_pay,omitempty"`
 	// PhyrexianSymbols is how many symbols in the cost this card is
 	// being offered at carry CR 107.4's "or 2 life" option — {U/P}
 	// on Gitaxian Probe, {B/P}{B/P} on Dismember, {G/W/P} on a
@@ -5359,6 +5421,11 @@ type CardFaceView struct {
 	// parameter, and empty for a card with no Scryfall ID
 	// (fixtures, the demo seed).
 	Image string `json:"image,omitempty"`
+	// ScryfallID is the printing this face's art is drawn from when it is
+	// not the card's own scryfall_id: a back face the card took from
+	// another card (S82 GAP12, Werewhat). Omitted for every printed face,
+	// whose art is the card's scryfall_id at this face's index.
+	ScryfallID string `json:"scryfall_id,omitempty"`
 
 	// CastSurfaceView is the announce surface of a cast of THIS face
 	// out of the zone the card is sitting in (#992) — the same field
@@ -5818,6 +5885,15 @@ type ActivatedAbilityView struct {
 	// cards come in payment order — see sacrificeCostOptions.
 	SacrificeLabel   string            `json:"sacrifice_label,omitempty"`
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// DivideKeywords marks an ability that distributes the sacrificed
+	// creature's keyword abilities among its targets (S82 GAP12, Some
+	// Disassembly Required): for each entry of sacrifice_options, the
+	// keyword abilities that creature has right now, `{ id, label }`.
+	// The activator divides them with the targets (CR 601.2d) and sends
+	// `keyword_division` on activate_ability: id → target id, every id
+	// to exactly one target, each target at least one. Per viewer, like
+	// sacrifice_options. Absent on every other ability.
+	DivideKeywords map[string][]KeywordAbilityView `json:"divide_keywords,omitempty"`
 	// CrewCost is the crew number of a Vehicle's crew ability
 	// (CR 702.122a) — "Crew 3" ships 3. Zero and absent for every
 	// ability that is not a crew ability.
@@ -5891,6 +5967,16 @@ type ActivatedAbilityView struct {
 	// like `return_self`: the source is the payment, so nothing is
 	// collected and nothing rides the payload.
 	BottomSelf bool `json:"bottom_self,omitempty"`
+	// GraveyardSelf is "put this card into its owner's graveyard" as a
+	// cost, from the top of a library (S82 GAP12, owner answer Q34's
+	// reading of Stroopwafel Cafe's "Sacrifice this artifact"). Advisory,
+	// like `bottom_self`: the source is the payment.
+	GraveyardSelf bool `json:"graveyard_self,omitempty"`
+	// AnyTime is "Activate anywhere, anytime" (_____) and Q34's window for
+	// Stroopwafel Cafe's Food ability (S82 GAP12): the row may be activated
+	// without holding priority, so a client offers it whoever has priority.
+	// The engine still judges everything else (costs, zone, owner).
+	AnyTime bool `json:"any_time,omitempty"`
 	// ExileGrantor is a granted row's "Exile <the permanent that grants
 	// this>" cost component (#4000): The Dominion Bracelet. Advisory,
 	// like `return_self`: the grantor (`granted_by`) is the payment, so
@@ -7950,6 +8036,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.XValues = nil
 	// ADR 0150 §5: and assist's offer, which is "who may YOU ask".
 	s.Assist = nil
+	// S82 GAP12: and a loyalty grant's walkers, "what may YOU spend".
+	s.LoyaltyPay = nil
 	// ADR 0202: the splice offers name other cards in the hand.
 	s.SpliceOffers = nil
 	// #1221: an activation row is the same kind of answer as
@@ -8108,11 +8196,17 @@ func handPublicCastSurface(s CastSurfaceView) CastSurfaceView {
 // (#3175) would tell the viewer which of the owner's hidden cards are
 // blue. A copy, so the owner's own stamp keeps its list.
 func handPublicAdditionalCost(ac *AdditionalCostView) *AdditionalCostView {
-	if ac == nil || ac.ExileFromHandOptions == nil {
+	outside := ac != nil && ac.ExileCostZone == string(game.ZoneOutside)
+	if ac == nil || (ac.ExileFromHandOptions == nil && !outside) {
 		return ac
 	}
 	out := *ac
 	out.ExileFromHandOptions = nil
+	if outside {
+		// S82 GAP12: the outside-the-game container is the owner's alone.
+		out.ExileCostOptions = nil
+		out.ExileCostCanName = false
+	}
 	return &out
 }
 
@@ -8724,6 +8818,11 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// second answer to "how many may I exile".
 	if haveLive && g.DelveForLocked(caster, live) {
 		out.Delve = viewOfDelve(g, caster, live, kind, f.index)
+	}
+	// S82 GAP12: loyalty spent as mana of any colour, read off the
+	// permission this cast claims, as the engine's validator reads it.
+	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
+		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
 	}
 	// #746: the printed clauses of a per-target price, for the X
 	// picker's note.
@@ -9602,6 +9701,22 @@ func viewOfDelve(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneK
 	return v
 }
 
+// viewOfLoyaltyPay lists the planeswalkers a loyalty payment may name.
+// Caller must hold g.mu.
+func viewOfLoyaltyPay(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneKind, face int) *LoyaltyPayView {
+	v := &LoyaltyPayView{Walkers: []LoyaltyWalkerView{}}
+	for _, w := range g.LoyaltyPayersForEffect(caster) {
+		v.Walkers = append(v.Walkers, LoyaltyWalkerView{ID: w.PermanentID.String(), Loyalty: w.Amount})
+	}
+	if price, err := g.PriceCastForEffect(caster, live, game.CastSpellParams{
+		FromZone: delveZoneWire(kind),
+		Face:     face,
+	}); err == nil {
+		v.Max = price.LoyaltyBudget
+	}
+	return v
+}
+
 // delveZoneWire is the cast_spell `from_zone` word for a zone, the
 // inverse of the engine's castZoneFromWire: the hand is the empty
 // string, which is what every hand cast sends.
@@ -10012,6 +10127,13 @@ func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.Addit
 		out.ExileCostLabel = ec.Label
 		out.ExileCostOptions = cardIDStrings(g.ExileCostOptionsForEffect(caster, castID, ec))
 		out.ExileCostZone = string(ec.Zone())
+		// S82 GAP12: the outside clause's set rule, and whether the
+		// caster names its cards from the card database first.
+		out.ExileCostSameArtist = ec.SameArtist
+		out.ExileCostDistinctNames = ec.DistinctNames
+		if ec.FromOutside() {
+			out.ExileCostCanName = g.CanNameOutsideCostCardsLocked(caster, castID)
+		}
 		// #1948: the X form's count is the announced X, capped by the
 		// same walk the validator reads (ExileCardsXCeilingForEffect).
 		if ec.CountFromX {
@@ -10802,11 +10924,80 @@ func stampZoneAbilities(g *game.Game, seats []PlayerView, exile *ZoneView) {
 		stampRankAbilities(g, seat, owner)
 		stampZoneAbilitiesInPile(g, &seat.Graveyard, game.ZoneGraveyard, owner, restricted)
 		stampZoneAbilitiesInPile(g, &seat.Command, game.ZoneCommand, owner, restricted)
+		stampLibraryAbilities(g, seat, owner, restricted)
 	}
 	// Exile last, and with no seat of its own: it is one shared pile
 	// and each card's owner is its "you" (CR 108.4), so the walk reads
 	// the owner off the card rather than off the loop.
 	stampZoneAbilitiesInPile(g, exile, game.ZoneExile, uuid.Nil, restricted)
+}
+
+// stampLibraryAbilities fills PlayerView.LibraryAbilities (S82 GAP12,
+// #6479): each card in the seat's library with a CR 602 row that works from
+// the library (CR 113.6) and is not a "while searching your library" row,
+// projected with those rows stamped for its owner (CR 108.4). The list is
+// in instance-ID order, never library order. FilterViewFor keeps it for the
+// owner alone. A library with no such card, nearly every library, costs one
+// row lookup per catalog card.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampLibraryAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID, restricted bool) {
+	p := g.PlayerByIDForEffect(owner)
+	if p == nil || p.Library == nil {
+		return
+	}
+	var out []CardView
+	for i := range p.Library.Cards {
+		c := p.Library.Cards[i]
+		raw, _ := game.ActivatedAbilitiesWithOrigins(c)
+		if !libraryActivatable(raw) {
+			continue
+		}
+		rows := viewOfActivatedAbilities(g, c, owner, game.ZoneLibrary, restricted)
+		kept := rows[:0:0]
+		for _, r := range rows {
+			if r.Index >= 0 && r.Index < len(raw) && !raw[r.Index].WhileSearchingLibrary {
+				kept = append(kept, r)
+			}
+		}
+		if len(kept) == 0 {
+			continue
+		}
+		cv := viewOfCard(c)
+		cv.stampZoneAbilitiesFor(owner, kept)
+		out = append(out, cv)
+	}
+	slices.SortFunc(out, func(a, b CardView) int { return cmp.Compare(a.InstanceID, b.InstanceID) })
+	seat.LibraryAbilities = out
+}
+
+// libraryActivatable reports whether any of the rows works from a library
+// outside a search (stampLibraryAbilities' cheap first test).
+func libraryActivatable(rows []game.ActivatedAbilityShape) bool {
+	for _, ab := range rows {
+		if !ab.WhileSearchingLibrary && game.AbilityFunctionsFromZone(ab, game.ZoneLibrary) {
+			return true
+		}
+	}
+	return false
+}
+
+// libraryAbilitiesFor is FilterViewFor's projection of a seat's
+// LibraryAbilities: nil for every viewer but the owner (and the player
+// controlling the owner's whole turn), and for them the cards known and
+// their own rows promoted.
+func libraryAbilitiesFor(cards []CardView, owner, viewerID string, playingFor []string) []CardView {
+	if len(cards) == 0 || viewerID == "" || viewerID == SpectatorViewerID {
+		return nil
+	}
+	if owner != viewerID && !slices.Contains(playingFor, owner) {
+		return nil
+	}
+	z := ZoneView{Kind: string(game.ZoneLibrary), Owner: owner, Count: len(cards), Cards: make([]CardView, len(cards))}
+	for i, c := range cards {
+		z.Cards[i] = redactCardForViewer(c, true)
+	}
+	return applyCastStampsFor(z, viewerID, playingFor...).Cards
 }
 
 // stampZoneAbilitiesInPile is stampZoneAbilities' per-pile body.
@@ -11601,6 +11792,7 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		id := g.Battlefield.Cards[i].InstanceID
 		view.Cards[i].ExiledIfItDies = g.ExileIfItWouldDieLabels(id)
 		view.Cards[i].CantBeRegenerated = g.PermanentCantBeRegeneratedForEffect(id)
+		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
 	}
@@ -12523,7 +12715,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			// those, and says so, so the picker can search the card
 			// database for the rest (GET /games/{id}/creature-names).
 			v.CreatureCardName = c.CreatureCardName
-			if c.NotBasicLandName || c.CreatureCardName || c.NonlandCardName {
+			if c.NotBasicLandName || c.CreatureCardName || c.NonlandCardName || c.OracleCardName {
 				kept := v.NameOptions[:0]
 				for _, n := range v.NameOptions {
 					if game.CardNameChoiceAccepts(c, n) {
@@ -12915,7 +13107,43 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 			view.Distribution[k.String()] = v
 		}
 	}
+	for _, d := range it.KeywordDivision {
+		view.KeywordDivision = append(view.KeywordDivision, KeywordShareView{ID: d.ID, Label: d.Label, Target: d.Target.String()})
+	}
 	return view
+}
+
+// KeywordAbilityView is one keyword ability a creature has, as a keyword
+// division offers it (S82 GAP12): `id` is what keyword_division keys on,
+// `label` how a player reads it ("flying", "protection from red", "ward").
+type KeywordAbilityView struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// KeywordShareView is one entry of an announced keyword division.
+type KeywordShareView struct {
+	ID     string `json:"id"`
+	Label  string `json:"label"`
+	Target string `json:"target"`
+}
+
+// divideKeywordOptions is ActivatedAbilityView.DivideKeywords: each
+// sacrifice candidate's keyword abilities. Caller must hold g.mu.
+func divideKeywordOptions(g *game.Game, candidates []string) map[string][]KeywordAbilityView {
+	out := make(map[string][]KeywordAbilityView, len(candidates))
+	for _, raw := range candidates {
+		id, err := uuid.Parse(raw)
+		if err != nil {
+			continue
+		}
+		list := []KeywordAbilityView{}
+		for _, k := range g.KeywordAbilitiesForEffect(id) {
+			list = append(list, KeywordAbilityView{ID: k.ID, Label: k.Label})
+		}
+		out[raw] = list
+	}
+	return out
 }
 
 func viewOfSeats(g *game.Game, seats []*game.Player, ids *idStrings) []PlayerView {
@@ -13553,6 +13781,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// zone-default heuristic) for opponents, but the per-card
 		// pass below covers all visible zones uniformly.
 		out.Library = applyCastStampsFor(redactZone(p.Library, isKnower), viewerID, playingFor...)
+		// S82 GAP12: the owner's library cards with rows of their own.
+		out.LibraryAbilities = libraryAbilitiesFor(p.LibraryAbilities, p.ID, viewerID, playingFor)
 		// #1166: and the hand, for the reason the graveyard is
 		// promoted below. A hand card's announce surface is the HAND
 		// OWNER's answer, and a card another seat is a knower of —
@@ -14004,7 +14234,10 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 		// candidates are permanents the whole table can see.
 		if (c.Kind == string(game.PendingChoiceChooseCards) ||
 			c.Kind == string(game.PendingChoiceEntryRevealFromHand) ||
-			c.Kind == string(game.PendingChoiceEntryDiscardFromHand)) && c.Chooser != viewerID {
+			c.Kind == string(game.PendingChoiceEntryDiscardFromHand) ||
+			// S82 GAP12: Werewhat's graveyard-or-hand exile names cards in
+			// the chooser's hand too.
+			c.Kind == string(game.PendingChoiceEntryExileFromGraveyardOrHand)) && c.Chooser != viewerID {
 			out[i].Options = nil
 			out[i].ChooseMin = 0
 			out[i].ChooseMax = 0
@@ -14504,6 +14737,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.TapCost = nil
 	// ADR 0100: "delve" names the card as loudly as its mana cost.
 	out.Delve = nil
+	// S82 GAP12: and so does a loyalty-as-mana grant.
+	out.LoyaltyPay = nil
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.
@@ -15800,6 +16035,8 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			ExileSelf:           a.Cost.ExileSelf,
 			ReturnSelf:          a.Cost.ReturnSelf,
 			BottomSelf:          a.Cost.BottomSelf,
+			GraveyardSelf:       a.Cost.GraveyardSelf,
+			AnyTime:             a.AnyTime,
 			ExileGrantor:        a.Cost.ExileGrantor,
 			TapGrantor:          a.Cost.TapGrantor,
 			SacrificeGrantor:    a.Cost.SacrificeGrantor,
@@ -15933,6 +16170,10 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		if a.Cost.SacrificeOther != nil {
 			v.SacrificeLabel = a.Cost.SacrificeOther.Label
 			v.SacrificeOptions = sacrificeCostOptions(g, caster, a.Cost.SacrificeOther, c.InstanceID, a.Cost.SacrificeSelf || a.Cost.ReturnSelf || a.Cost.BottomSelf)
+			if a.DividesSacrificedKeywords && v.SacrificeOptions != nil {
+				// S82 GAP12: what each candidate would divide.
+				v.DivideKeywords = divideKeywordOptions(g, v.SacrificeOptions.Cards)
+			}
 			if a.Cost.SacrificeAll {
 				// #6208: "Sacrifice all lands you control" — the engine's
 				// own set, the one ActivateCatalogAbility will take, as a
@@ -16741,7 +16982,12 @@ func viewOfFaces(c *game.Card) []CardFaceView {
 			Power:      f.Power,
 			Toughness:  f.Toughness,
 		}
-		if c.ScryfallID != "" {
+		if borrowed := game.BorrowedFaceArt(c, i); borrowed != "" {
+			// S82 GAP12: a borrowed back face is drawn from the card it
+			// was borrowed from, front face (it was in exile, CR 712.8a).
+			v.ScryfallID = borrowed
+			v.Image = fmt.Sprintf("/cards/%s/image", borrowed)
+		} else if c.ScryfallID != "" {
 			// CR 718.1 (#5656): a prototype card is one printed image;
 			// its inset is a frame on the same side.
 			art := i

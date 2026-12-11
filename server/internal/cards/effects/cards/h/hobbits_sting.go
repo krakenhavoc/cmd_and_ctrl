@@ -36,7 +36,7 @@ func init() {
 				if c.IsCreature() {
 					x++
 				}
-				if c.HasSubtype("Food") {
+				if effects.FoodFor(ctx.Game, item.Controller, c) {
 					x++
 				}
 			}

@@ -860,6 +860,7 @@ var cardFields = plan(
 	"PhaseInBarredThroughTurn", carried, "",
 	// #6095: The Pandorica's "remains tapped" form of the bar.
 	"PhaseInBarredWhileTapped", carried, "",
+	"PhaseInBarredWhileFaceUp", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
 	// S8-07: Unyaro's phase-out until a player planeswalks, and
@@ -910,6 +911,7 @@ var playerFields = plan(
 	"StartingLife", carried, "",
 	// S10-02: the Convincing General's two equivalent creature types.
 	"TypeEquivalences", carried, "",
+	"DeclinedTokenTreatments", carried, "",
 	"Life", carried, "",
 	"Poison", carried, "",
 	"Energy", carried, "",
@@ -975,6 +977,10 @@ var playerFields = plan(
 	"LifeAsTurnBeganSeq", carried, "",
 	"UntappedLandsAsTurnBegan", carried, "",
 	"UntappedLandsAsTurnBeganSeq", carried, "",
+	// S82 GAP12: what was spent of The Snapstone Wielder's pool this
+	// turn. Carried: not derivable from the board.
+	"ManaCounterPoolSpent", carried, "",
+	"ManaCounterPoolSpentSeq", carried, "",
 	// ADR 0108 §5: the upkeep counter Card.ControlledSinceUpkeep is
 	// compared against. Carried, for TurnsBegun's reason.
 	"UpkeepsBegun", carried, "",
@@ -1183,6 +1189,7 @@ var stackItemFields = plan(
 	"Modes", carried, "",
 	"XValue", carried, "",
 	"Distribution", carried, "",
+	"KeywordDivision", carried, "",
 	// #2055: which opponent chose each "of an opponent's choice" clause.
 	"TargetChoosers", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.
@@ -1488,6 +1495,7 @@ var pendingChoiceFields = plan(
 	// #6097: Psychic Paper's "a creature card name".
 	"CreatureCardName", carried, "",
 	"NonlandCardName", carried, "",
+	"OracleCardName", carried, "",
 	"ManaRainbow", carried, "",
 	"ManaLifeLoss", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.

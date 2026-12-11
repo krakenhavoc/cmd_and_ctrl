@@ -326,6 +326,17 @@ type TriggerContext struct {
 	// for a row that sets TriggeredAbility.StampColorsAmongYours (Vivid
 	// clauses whose TARGET COUNT is that number). Zero otherwise.
 	ColorsAmongYours int `json:"colorsAmongYours,omitempty"`
+
+	// InPlace marks an ability that is not put on the stack: its effect
+	// is done as part of the resolution that asked for it (S82 GAP12,
+	// #6479: Polis the Planeshifter's "do Polis the Planeshifter's chaos
+	// ensues effect", game/chaos_in_place.go). The announcement is the
+	// ordinary one (modes, targets, a "you may" asked before the stack),
+	// and once it is complete the item resolves at once instead of being
+	// queued (placeAnnouncedTriggerLocked). Carried by every announce
+	// frame with the rest of the context, so a restored prompt still
+	// knows. False for every harvested trigger.
+	InPlace bool `json:"inPlace,omitempty"`
 }
 
 // Fired reports whether this context describes a real triggering

@@ -182,6 +182,14 @@ type CardDef struct {
 	// TriggerSuppressors are the "[an event] doesn't cause abilities to
 	// trigger" statics (#1735, trigger_suppression.go).
 	TriggerSuppressors []TriggerSuppressor
+
+	// PrintedAbilityRows is the card's own grouping of its rows into its
+	// printed non-keyword abilities, one entry per paragraph in printed
+	// order (CR 113.2c; printed_abilities.go). Declared only for a card
+	// whose grouping PrintedAbilitiesOf cannot derive from its text; nil
+	// on every other definition. Data, read by nothing but the grouping.
+	PrintedAbilityRows []PrintedAbilityRows
+
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities — the
 	// one trigger kind that never uses the stack (CR 605.4a). Kept
 	// apart from Triggered because nothing on TriggeredAbility applies
@@ -840,6 +848,12 @@ type CardDef struct {
 	// Form of the Mulldrifter, Richard Garfield, Ph.D. Read from the
 	// battlefield and the command zone through CatalogCastAs.
 	CastAs []CastAsPermission
+
+	// TokenTreatments are "You may treat <A> tokens as though they were
+	// <B> tokens and vice versa" statics (S82 GAP12, token_treatment.go):
+	// Bin Chicken. Read from the battlefield through
+	// CatalogTokenTreatments.
+	TokenTreatments []TokenTreatment
 	// LifeForMana are this permanent's printed "for each {B} in a cost,
 	// you may pay 2 life rather than pay that mana" statics (CR 107.4f,
 	// ADR 0131) — K'rrik, Son of Yawgmoth. Read from the battlefield
@@ -1977,6 +1991,12 @@ func init() {
 	CatalogAnyColorSpend = func(key string) []AnyColorSpendStatic {
 		if d := catalogDef(key); d != nil {
 			return d.AnyColorSpend
+		}
+		return nil
+	}
+	CatalogTokenTreatments = func(key string) []TokenTreatment {
+		if d := catalogDef(key); d != nil {
+			return d.TokenTreatments
 		}
 		return nil
 	}

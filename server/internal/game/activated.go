@@ -758,6 +758,18 @@ type AbilityCost struct {
 	// (CR 118.3), and a commander is asked CR 903.9b first (ADR 0115).
 	BottomSelf bool
 
+	// GraveyardSelf puts the SOURCE CARD into its owner's graveyard as
+	// part of the cost, from the top of a library (S82 GAP12, #6479):
+	// owner answer Q34's reading of Stroopwafel Cafe's Food ability,
+	// "Sacrifice this artifact" on a card that is not a permanent and so
+	// cannot be sacrificed (CR 701.21a). It is not a sacrifice and not a
+	// mill: no EventSacrifice, nothing "milled". Paid at announce with the
+	// other self-moving components (CR 602.2b, 601.2h), so the card is
+	// gone before anyone can respond and the ability is usable once per
+	// top card. Library only (GraveyardSelfZoneSupported); one component
+	// per card (CR 118.3). See graveyard_self_cost.go.
+	GraveyardSelf bool `json:",omitempty"`
+
 	// ExileGrantor exiles the permanent that GRANTED this ability as
 	// part of the cost (#4000) — The Dominion Bracelet's equipped
 	// creature has "{15}, Exile The Dominion Bracelet: …". The ability
@@ -1079,6 +1091,20 @@ type ActivatedAbilityShape struct {
 	// deals 1 damage to any target."
 	Label string
 
+	// DividesSacrificedKeywords marks "Distribute the sacrificed
+	// creature's keyword abilities among any number of other target
+	// creatures" (Some Disassembly Required, S82 GAP12): the activation
+	// announces a division of the creature its sacrifice cost names
+	// (ActivateAbilityParams.KeywordDivision, keyword_division.go).
+	DividesSacrificedKeywords bool
+
+	// Keyword marks the row as part of a keyword ability written as
+	// rows (S82 GAP12, keyword_abilities.go): the keyword's CR 702 name,
+	// lower case ("crew", "level up"). Optional: ActivatedRowKeyword also
+	// reads the keyword flags below and the label. Catalog data; not
+	// persisted.
+	Keyword string
+
 	Cost AbilityCost
 
 	// Targets is the ability's target clause, validated at announce
@@ -1354,6 +1380,17 @@ type ActivatedAbilityShape struct {
 	// and the activation needs no priority, as a cast while searching does
 	// (search_cast.go). Data; false for every other row.
 	WhileSearchingLibrary bool `json:",omitempty"`
+
+	// AnyTime is "Activate anywhere, anytime." (_____, S82 GAP12, #6479)
+	// and owner answer Q34's window for Stroopwafel Cafe's Food ability
+	// ("any time you could activate a mana ability", which in this engine
+	// is any time the game is active: activate_mana_ability has no
+	// priority gate). The row may be activated by a player who does not
+	// hold priority (any_time_activation.go); "anywhere" is the row's
+	// Zones. Everything else about the activation is the ordinary one:
+	// costs, targets, the stack, split second (CR 702.61a still bars it).
+	// Data; false for every other row.
+	AnyTime bool `json:",omitempty"`
 
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15, commander_followups.go): fixed
@@ -1721,6 +1758,12 @@ type ActivateAbilityParams struct {
 	// cast path uses. Empty for every ability that divides nothing,
 	// and for a lone target, which takes the whole amount. #1563.
 	Distribution map[uuid.UUID]int
+
+	// KeywordDivision is the announced division of the sacrificed
+	// creature's keyword abilities among the targets, keyword ability ID
+	// → target ID, for an ability that DividesSacrificedKeywords (S82
+	// GAP12, keyword_division.go). A lone target may omit it.
+	KeywordDivision map[string]uuid.UUID
 
 	// Modes are the mode indexes announced for a modal activated
 	// ability (CR 602.2b, CR 700.2), in the order chosen; a repeated
@@ -2371,6 +2414,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := validateBottomSelfCostLocked(cardID, srcZone, ab.Cost, sacrifices, params.ReturnIDs, params.ExilePermanentIDs); err != nil {
 		return err
 	}
+	// S82 GAP12: and "put this card into its owner's graveyard" from the
+	// top of a library (graveyard_self_cost.go).
+	if err := validateGraveyardSelfCostLocked(srcZone, ab.Cost); err != nil {
+		return err
+	}
 	// #4000: "Exile <the permanent that granted this>" (The Dominion
 	// Bracelet). Nothing to choose — the row's grantor IS the payment —
 	// so this reads it off the row's origin and checks it is still on
@@ -2667,6 +2715,17 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return err
 	}
 	params.Distribution = dist
+	// S82 GAP12, CR 601.2d via CR 602.2b: the sacrificed creature's
+	// keyword abilities, divided with the targets (keyword_division.go).
+	var keywordDivision []DividedKeyword
+	if ab.DividesSacrificedKeywords {
+		keywordDivision, err = g.settleKeywordDivisionLocked(sacrifices, params.Targets, params.KeywordDivision)
+		if err != nil {
+			return err
+		}
+	} else if len(params.KeywordDivision) > 0 {
+		return ErrInvalidParam
+	}
 
 	// ADR 0109 §7, owner decision 3 (CR 701.9b): "Discard a card at
 	// random". Drawn here, after everything else is validated, out of
@@ -2696,7 +2755,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// hand card put on top (CR 903.9b), the top cards exiled and the
 	// cards discarded at random (CR 903.9a).
 	moving = append(append(append(moving, tops...), libraryExiles...), randoms...)
-	if ab.Cost.ExileSelf || ab.Cost.ReturnSelf || ab.Cost.BottomSelf {
+	if ab.Cost.ExileSelf || ab.Cost.ReturnSelf || ab.Cost.BottomSelf || ab.Cost.GraveyardSelf {
 		moving = append(moving, cardID)
 	}
 	// #4000: and the grantor an exile-the-grantor cost moves.
@@ -3084,6 +3143,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := g.payBottomSelfCostLocked(playerID, cardID, ab.Cost, params.commanderAnswers); err != nil {
 		return err
 	}
+	// S82 GAP12: the put-this-into-the-graveyard half, from a library.
+	if err := g.payGraveyardSelfCostLocked(playerID, cardID, ab.Cost); err != nil {
+		return err
+	}
 	// #1600: the exile-a-permanent component, beside the returns and for
 	// the same reasons — it moves permanents, so it goes after every
 	// component that needs the source where it was, and before the stack
@@ -3267,6 +3330,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		TargetChoosers: copyTargetChoosers(oppTargets.choosers),
 		Modes:          append([]int(nil), params.Modes...),
 		Distribution:   cloneDistributionLocked(params.Distribution),
+		// S82 GAP12: the keyword division, announced with the targets.
+		KeywordDivision: keywordDivision,
 		// CR 602.2b: X was announced above and is locked here. The
 		// effect reads it back through Context.X(), the same
 		// accessor an X spell's OnResolve uses, and the wire ships

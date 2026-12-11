@@ -151,6 +151,10 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"
+          # check-latest: the runner's cached 1.27.x lags the newest patch,
+          # and govulncheck fails on the standard-library advisories it
+          # fixes (#6533). mcpseat-release.yml does the same.
+          check-latest: true
           cache: ${{ runner.environment == 'github-hosted' }}
           cache-dependency-path: |
             server/go.mod

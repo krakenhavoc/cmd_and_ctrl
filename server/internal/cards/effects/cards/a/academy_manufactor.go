@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -40,7 +42,7 @@ func init() {
 		Name:         "Academy Manufactor",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			effects.HobA9InsteadCreateTokens("Academy Manufactor: a Clue, a Food and a Treasure instead",
+			effects.InsteadCreateTokensFor("Academy Manufactor: a Clue, a Food and a Treasure instead",
 				isClueFoodOrTreasure, func() []game.Card {
 					return []game.Card{effects.ClueToken(), effects.FoodToken(), effects.TreasureToken()}
 				}),
@@ -51,7 +53,8 @@ func init() {
 // isClueFoodOrTreasure is the Manufactor's clause, read off a token
 // template's printed type line — the template is not on the
 // battlefield yet, so there is nothing else to read, and no layer
-// effect has had a chance to change it.
-func isClueFoodOrTreasure(t game.Card) bool {
-	return t.HasSubtype("Clue") || t.HasSubtype("Food") || t.HasSubtype("Treasure")
+// effect has had a chance to change it. The Food is read as the
+// Manufactor's controller reads it (S82 GAP12, Bin Chicken).
+func isClueFoodOrTreasure(g *game.Game, you uuid.UUID, t game.Card) bool {
+	return t.HasSubtype("Clue") || effects.FoodFor(g, you, t) || t.HasSubtype("Treasure")
 }

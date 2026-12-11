@@ -61,7 +61,7 @@ func init() {
 				return err
 			}
 			for _, id := range ids {
-				if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: effects.FoodsOnTheBattlefield(g)}).Apply(ctx); err != nil {
+				if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: effects.FoodsOnTheBattlefield(g, item.Controller)}).Apply(ctx); err != nil {
 					return err
 				}
 			}

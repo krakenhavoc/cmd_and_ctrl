@@ -34,7 +34,7 @@ func init() {
 			if err := (effects.CreateToken{Template: effects.FoodToken(), N: 1}).Apply(ctx); err != nil {
 				return err
 			}
-			foods := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool { return c.HasSubtype("Food") })
+			foods := effects.CountControlled(ctx.Game, ctx.Controller(), func(c game.Card) bool { return effects.FoodFor(ctx.Game, ctx.Controller(), c) })
 			return effects.Earthbend{Target: land, N: 2 * foods}.Apply(ctx)
 		},
 	})

@@ -53,6 +53,12 @@ func init() {
 				}
 				return effects.ReturnFromGraveyard{Target: item.SourceCardID, Dest: game.ZoneBattlefield}.Apply(effects.NewContext(g, item))
 			},
+		}, {
+			// Appended after the graveyard row so that row keeps its index.
+			Label:   "Crew 1",
+			Cost:    effects.CrewCost(1),
+			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Effect:  effects.CrewEffect("Soul Shredder"),
 		}},
 	})
 }

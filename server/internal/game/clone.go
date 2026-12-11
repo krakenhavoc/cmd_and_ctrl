@@ -855,6 +855,7 @@ func clonePlayer(p *Player) *Player {
 		Seat:                        p.Seat,
 		StartingLife:                p.StartingLife,
 		TypeEquivalences:            append([]TypeEquivalence(nil), p.TypeEquivalences...),
+		DeclinedTokenTreatments:     append([]string(nil), p.DeclinedTokenTreatments...),
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -865,6 +866,8 @@ func clonePlayer(p *Player) *Player {
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
 		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		ManaCounterPoolSpent:        p.ManaCounterPoolSpent,
+		ManaCounterPoolSpentSeq:     p.ManaCounterPoolSpentSeq,
 		UpkeepsBegun:                p.UpkeepsBegun,
 		EndStepTurn:                 p.EndStepTurn,
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
@@ -1156,6 +1159,7 @@ func cloneStackItem(s *StackItem) *StackItem {
 			out.Distribution[k] = v
 		}
 	}
+	out.KeywordDivision = cloneKeywordDivision(s.KeywordDivision)
 	return out
 }
 

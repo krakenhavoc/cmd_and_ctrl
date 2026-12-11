@@ -253,6 +253,7 @@ export function castSurfaceOf(s: CastSurfaceView) {
     cant_cast: s.cant_cast,
     tap_cost: s.tap_cost,
     delve: s.delve,
+    loyalty_pay: s.loyalty_pay,
     target_cost_notes: s.target_cost_notes,
     permission_types: s.permission_types,
     phyrexian_symbols: s.phyrexian_symbols,

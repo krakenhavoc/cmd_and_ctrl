@@ -16,15 +16,23 @@ import (
 // the source's controller's creations are watched. The templates are
 // built when the replacement applies, not when the card registers.
 func HobA9InsteadCreateTokens(label string, pred func(game.Card) bool, templates func() []game.Card) game.ReplacementEffect {
+	return InsteadCreateTokensFor(label, func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return pred(c) }, templates)
+}
+
+// InsteadCreateTokensFor is HobA9InsteadCreateTokens with the token
+// kinds read as the replacement's controller reads them (S82 GAP12: a
+// Junk token Bin Chicken's controller treats as a Food token is "a Food
+// token" to their Bilbo).
+func InsteadCreateTokensFor(label string, pred CardPredicate, templates func() []game.Card) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventTokenCreated},
-		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return ev.Kind == game.RepEventCreateTokens &&
 				ev.TokenController == src.Controller &&
-				ev.TokenTemplatesMatch(pred)
+				ev.TokenTemplatesMatch(func(c game.Card) bool { return pred(g, src.Controller, c) })
 		},
-		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
-			ev.ReplaceTokenKindsWhere(pred, templates()...)
+		Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
+			ev.ReplaceTokenKindsWhere(func(c game.Card) bool { return pred(g, src.Controller, c) }, templates()...)
 			return nil
 		},
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {

@@ -656,6 +656,20 @@ type ReplacementEvent struct {
 	// battlefield landing, and carried like EntersDevoured.
 	EntersDevouredTally int
 
+	// EntersWithBackFace is "that card becomes this creature's back face"
+	// (S82 GAP12, Werewhat, borrowed_face.go): the exiled card the
+	// permanent takes as its back face, applied by every battlefield
+	// landing. Written by an entry choice's Then; rides the event for
+	// EntersDevoured's reason.
+	EntersWithBackFace *EntryBackFace
+
+	// EntryExiledFromHand is how many of the cards an
+	// EntryCardExileFromGraveyardOrHand choice named were in the chooser's
+	// hand when they were named ("if you exiled a card from your hand this
+	// way"). Written as the answer is taken, before the exile, so the
+	// choice's Then can read it.
+	EntryExiledFromHand int
+
 	// TributeOpponent is the opponent chosen for this permanent's
 	// tribute (CR 702.104a, #6251): written by the tribute's
 	// "choose an opponent" (an EntryController effect with
@@ -1655,6 +1669,13 @@ func (ev *ReplacementEvent) AddCounterAtETB(name string, n int) {
 // tracking + CR 616 order-choose prompt are all enforced centrally;
 // cards stay declarative.
 type ReplacementEffect struct {
+	// Keyword marks the row as part of a keyword ability written as rows
+	// (S82 GAP12, keyword_abilities.go): the keyword's CR 702 name, lower
+	// case ("bloodthirst", "umbra armor"), so the keyword can be lent as a
+	// unit. Stamped by the keyword's constructor. Catalog data; not
+	// persisted.
+	Keyword string
+
 	// SelfEntersTapped is printed metadata for an unconditional self
 	// replacement, set by the shared constructor (#4317). Read by the
 	// card-purpose projection; never used to execute the replacement.

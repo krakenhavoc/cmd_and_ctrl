@@ -26,8 +26,8 @@ func init() {
 	)
 	pump := effects.PumpAttached(1, 1)
 	pump.Label = "Equipped creature gets +1/+1."
-	foods := func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.Controller == source.Controller && target.HasSubtype("Food") && !target.IsCreature()
+	foods := func(target *game.Card, g *game.Game, source *game.Card) bool {
+		return target.Controller == source.Controller && effects.FoodFor(g, source.Controller, *target) && !target.IsCreature()
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "dca99e27-9581-41f0-8769-03e37641febe",

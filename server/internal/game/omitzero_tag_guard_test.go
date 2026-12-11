@@ -50,7 +50,14 @@ import (
 // omitzeroTagAllowlist exempts one "<file>:<line>" struct field, keyed
 // as the walk prints it, with the reason it is not the bug. An
 // unexplained entry is how a lint stops meaning anything.
-var omitzeroTagAllowlist = map[string]string{}
+var omitzeroTagAllowlist = map[string]string{
+	// S82 GAP12 (#5465): Face.Borrow is a field new in this change, so no
+	// snapshot, fixture or older binary ever wrote its key; omitting it at
+	// its zero value (every printed face) writes exactly what was written
+	// before, and only a face a card borrowed from another card adds it. A
+	// pointer would say the same but a Face is plain data (ScopedEffect).
+	"../../internal/game/face.go:126": "Face.Borrow is new: its zero value omitted is the pre-existing on-disk shape",
+}
 
 func TestNoOmitzeroStructTagBelowGo124(t *testing.T) {
 	findings, scanned := scanTreeForOmitzeroTags(t, "../..")

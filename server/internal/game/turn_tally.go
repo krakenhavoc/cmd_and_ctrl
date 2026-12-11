@@ -1477,7 +1477,8 @@ func (g *Game) EnteredWithSubtypeThisTurn(playerID uuid.UUID, subtype string) in
 	if playerID == uuid.Nil || subtype == "" {
 		return 0
 	}
-	return subtypeTallyCount(g.TurnTally.EnteredSubtypes, playerID, subtype)
+	return subtypeTallyCount(g.TurnTally.EnteredSubtypes, playerID, subtype) +
+		g.treatedTallyCountLocked(g.TurnTally.EnteredSubtypes, playerID, subtype)
 }
 
 // SacrificedWithSubtypeThisTurn reports how many permanents playerID
@@ -1497,7 +1498,8 @@ func (g *Game) SacrificedWithSubtypeThisTurn(playerID uuid.UUID, subtype string)
 	if playerID == uuid.Nil || subtype == "" {
 		return 0
 	}
-	return subtypeTallyCount(g.TurnTally.SacrificedSubtypes, playerID, subtype)
+	return subtypeTallyCount(g.TurnTally.SacrificedSubtypes, playerID, subtype) +
+		g.treatedTallyCountLocked(g.TurnTally.SacrificedSubtypes, playerID, subtype)
 }
 
 // SacrificedNontokenKey is the pseudo card type under which
@@ -2485,6 +2487,9 @@ func recordSubtypeTally(m *map[string]int, playerID uuid.UUID, c *Card) {
 	if all {
 		bump(enteredAllCreatureTypes)
 	}
+	// S82 GAP12: a token that a treatment could read as another kind
+	// (token_treatment.go).
+	recordTreatableTally(bump, c)
 }
 
 // EventsThisTurn returns the events emitted since the turn began, in

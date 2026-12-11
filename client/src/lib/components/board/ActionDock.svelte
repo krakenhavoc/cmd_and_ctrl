@@ -639,15 +639,19 @@
       keyShortcuts={ariaKeys(keys.toggleBluff)}
       locked={preGame}
     />
-    {#each outside?.chips ?? [] as chip (chip.kind)}
+    {#each outside?.chips ?? [] as chip (chip.kind + (chip.cardID ?? ""))}
       <!-- The cards you own outside the game are reached only through an
            effect, so this is here only while one gives you the right. -->
       <button
         type="button"
         class="action hold outside"
-        data-testid={chip.kind === "name" ? "name-outside-card" : "open-outside-cards"}
+        data-testid={chip.kind === "name"
+          ? "name-outside-card"
+          : chip.kind === "cost"
+            ? "name-outside-cost-cards"
+            : "open-outside-cards"}
         title={chip.title}
-        onclick={() => outside?.onPress(chip.kind)}
+        onclick={() => outside?.onPress(chip.kind, chip.cardID)}
       >
         {chip.label}
       </button>

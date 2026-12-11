@@ -52,6 +52,8 @@ export function exileCostOptionCards(
   if (zone === "exile") return (exile?.cards ?? []).filter((c) => ids.has(c.instance_id));
   if (zone === "stack") return (stack?.cards ?? []).filter((c) => ids.has(c.instance_id));
   if (!seat) return [];
+  // S82 GAP12: the seat's own cards outside the game (Greatest Show).
+  if (zone === "outside") return (seat.sideboard ?? []).filter((c) => ids.has(c.instance_id));
   const pile = zone === "graveyard" ? seat.graveyard : seat.hand;
   return (pile?.cards ?? []).filter((c) => ids.has(c.instance_id));
 }
@@ -72,6 +74,8 @@ export function exileCostNote(ability: ExileCostFields): string {
       return "a spell you control on the stack · it is exiled without resolving";
     case "graveyard":
       return "exiled from your graveyard · not a discard";
+    case "outside":
+      return "cards you own outside the game · one artist, different names";
     default:
       return "exiled from your hand · not a discard";
   }
@@ -87,6 +91,8 @@ export function exileCostWhere(ability: ExileCostFields): string {
       return "on the stack";
     case "graveyard":
       return "in your graveyard";
+    case "outside":
+      return "outside the game";
     default:
       return "in hand";
   }

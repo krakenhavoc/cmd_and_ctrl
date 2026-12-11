@@ -325,6 +325,12 @@ export type ActionType =
   // so the holder of a "play a card you own from outside the game" right
   // names the card to play now.
   | "outside_play"
+  // S82 GAP12 (#6479): `{card_id}`, a spell in hand whose additional cost
+  // exiles cards you own from outside the game (Greatest Show in the
+  // Multiverse). For a seat whose pool is the card database it opens the
+  // artist prompt, then the collection pick; the cards named are minted
+  // into the seat's `sideboard`, from where `cast_spell`'s `exile_ids` pays.
+  | "outside_cost_name"
   // ADR 0193 (CR 732.2): demonstrate a loop. `loop_record_start`,
   // `loop_record_stop` and `loop_record_cancel` take no params;
   // `loop_propose` takes `{count}` (1–1000); `resolve_loop_proposal`
@@ -2094,6 +2100,12 @@ export interface PendingChoiceView {
     // before the permanent is on the battlefield. Not a "may": choose_min
     // == choose_max == X; with fewer candidates the server never asks.
     | "entry_exile_from_graveyard"
+    // S82 GAP12: "as Werewhat enters, you may exile a creature card from
+    // your graveyard or hand". Cards in the chooser's own graveyard and hand,
+    // answered with card_ids before the permanent is on the battlefield. A
+    // "may": choose_min 0, choose_max 1. Redacted for other seats like a
+    // hand pick.
+    | "entry_exile_from_graveyard_or_hand"
     // The same amendment's per-card question that follows it: "for each
     // creature card exiled this way, this creature enters with a +2/+0,
     // +1/+1, or +0/+2 counter on it". The counter kinds ride pick_options
@@ -2895,6 +2907,20 @@ export interface DelayedTriggerView {
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
 // announce-time metadata for one item on the stack.
+// S82 GAP12: one keyword ability a creature has, as a keyword division
+// offers it (`id` is what keyword_division keys on).
+export interface KeywordAbilityView {
+  id: string;
+  label: string;
+}
+
+// S82 GAP12: one entry of an announced keyword division.
+export interface KeywordShareView {
+  id: string;
+  label: string;
+  target: string;
+}
+
 export interface StackItemView {
   id: string;
   kind: "spell" | "activated" | "triggered";
@@ -2927,6 +2953,9 @@ export interface StackItemView {
   distribution?: Record<string, number>;
   hold_priority?: boolean;
   split_second?: boolean;
+  // S82 GAP12: an announced division of a sacrificed creature's keyword
+  // abilities among the item's targets, each with its label and target.
+  keyword_division?: KeywordShareView[];
   // #1553: the spell can't be countered — its own printed rider, the
   // mana that paid for it (Cavern of Souls), or a permanent's static.
   // #2014: also an ability a permanent says can't be countered
@@ -3174,6 +3203,10 @@ export interface PlayerManaAbilityView {
   life_cost: number;
   produced: string;
   usable: boolean;
+  /** How many more times it may be used this turn, present only for an
+   *  ability limited that way (The Snapstone Wielder's pool of mana of any
+   *  color, S82 GAP12). It costs no life; show the count instead. */
+  uses_left?: number;
 }
 
 export interface PlayerView {
@@ -3201,6 +3234,12 @@ export interface PlayerView {
   // absent for none. Public.
   affiliations?: AffiliationView[];
   library: ZoneView;
+  // S82 GAP12: this seat's library cards with an activated ability that
+  // works from the library (_____ anywhere in it, the top card's Food
+  // ability under Stroopwafel Cafe), each with its `zone_abilities`.
+  // Owner only, and in no particular order: it says nothing about where
+  // in the library a card is.
+  library_abilities?: CardView[];
   hand: ZoneView;
   graveyard: ZoneView;
   command: ZoneView;
@@ -3845,6 +3884,17 @@ export interface AdditionalCostView {
   // graveyard pays, absent at 0.
   exile_cost_x?: boolean;
   exile_cost_x_max?: number;
+  // S82 GAP12 (#6479): `exile_cost_zone` "outside" is "exile five ... cards
+  // you own ... from outside the game" (Greatest Show in the Multiverse);
+  // the options are cards in the caster's own `sideboard`, sent to the
+  // owner alone. `exile_cost_same_artist` / `exile_cost_distinct_names` are
+  // the clause's set rule ("with the same artist and different names"),
+  // which the server enforces. `exile_cost_can_name` is true when the seat's
+  // pool is the card database (ADR 0198): its cards are named first with
+  // the `outside_cost_name` action.
+  exile_cost_same_artist?: boolean;
+  exile_cost_distinct_names?: boolean;
+  exile_cost_can_name?: boolean;
   // #5240: "collect evidence X, where X is the total mana value of the
   // permanents this spell targets" (Urgent Necropsy). Any number of
   // `exile_cost_options`, none included, whose mana values total X or
@@ -4288,6 +4338,25 @@ export interface DelveView {
   max?: number;
 }
 
+// LoyaltyPayView is a cast permission's "by spending loyalty from
+// planeswalkers you control as though it were mana of any color"
+// (Ashiok, Genderfear; S82 GAP12, #6479): the planeswalkers the caster
+// controls and the loyalty on each. One loyalty pays one mana of any
+// colour (never {C}). The picks ride cast_spell as `loyalty_payments`.
+export interface LoyaltyPayView {
+  walkers: LoyaltyWalkerView[];
+  // The budget for the default announcement (this zone, X = 0, nothing
+  // tapped). A hint only — the preview's `loyalty_budget` is the cap.
+  max?: number;
+}
+
+// LoyaltyWalkerView is one planeswalker a loyalty payment may name: its
+// battlefield instance ID and its loyalty now.
+export interface LoyaltyWalkerView {
+  id: string;
+  loyalty: number;
+}
+
 // ADR 0108 §5: a pay-unless prompt's non-mana payment. `options` are
 // instance IDs (the chooser's hand for a discard, the permanents of
 // the clause's kind they control for a sacrifice); one payment names
@@ -4451,6 +4520,10 @@ export interface SpecialActionView {
   // S8-25 (#6479): also "cast_as", "cast_as_chosen" and
   // "play_as_basic_land", the free declarations of a cast as another card
   // (game/cast_as.go): sent like any other row, with no cost, door or route.
+  // S82 GAP12 (#6479): also "treat_tokens", Bin Chicken's standing
+  // "treat Food tokens as Junk tokens and vice versa" switch on the
+  // permanent (game/token_treatment.go): sent like any other row; its label
+  // says whether taking it stops or starts the treatment.
   kind: string;
   label: string;
   cost?: string;
@@ -4618,7 +4691,9 @@ export type ExilePlayUntil =
 // "Exile a spell you control" (Synthesis Pod): the options are spells on
 // the shared `stack` that the viewer controls, and the pick is exiled
 // without resolving.
-export type ExileCostZone = "hand" | "graveyard" | "exile" | "stack";
+// S82 GAP12: "outside" is the caster's own outside-the-game container
+// (`PlayerView.sideboard`), Greatest Show in the Multiverse's cost.
+export type ExileCostZone = "hand" | "graveyard" | "exile" | "stack" | "outside";
 
 // ActivatedAbilityView is one CR 602 activated ability on a
 // battlefield permanent (S21 sub-PR 2). Public information, so it
@@ -4748,6 +4823,13 @@ export interface ActivatedAbilityView {
   // then lower mana value, then the source. See sacrificeCost.ts.
   sacrifice_label?: string;
   sacrifice_options?: LegalTargetsView;
+  // S82 GAP12: an ability that distributes the sacrificed creature's
+  // keyword abilities among its targets (Some Disassembly Required).
+  // Keyed by each sacrifice_options card id: the keyword abilities that
+  // creature has now. The activator divides them with the targets (CR
+  // 601.2d) and sends `keyword_division` (id → target id) on
+  // activate_ability. Absent on every other ability.
+  divide_keywords?: Record<string, KeywordAbilityView[]>;
   // #1213: a "Return a permanent you control to its owner's hand"
   // cost (Quirion Ranger's Forest, Master Transmuter's artifact,
   // Meloku's land). `return_label` is the clause as printed and
@@ -4860,6 +4942,14 @@ export interface ActivatedAbilityView {
   // #2726: "Put this creature on the bottom of its owner's library"
   // (Timestream Navigator). Advisory like `return_self`.
   bottom_self?: boolean;
+  // S82 GAP12: "put this card into its owner's graveyard" from the top of
+  // a library (Stroopwafel Cafe's Food ability, owner answer Q34).
+  // Advisory, like bottom_self: the source is the payment.
+  graveyard_self?: boolean;
+  // S82 GAP12: "Activate anywhere, anytime" (_____) and Q34's window for
+  // Stroopwafel Cafe's Food ability: the row needs no priority, so it is
+  // offered whoever holds it. The server judges everything else.
+  any_time?: boolean;
   // #4000: "Exile <the permanent that grants this>" on a granted row
   // (The Dominion Bracelet). Advisory like `return_self`: the grantor
   // (`granted_by`) is the payment, so nothing is picked and nothing is
@@ -5676,6 +5766,11 @@ export interface CastSurfaceView {
   // hint of how many. The picker's real cap is the auto-tap preview's
   // `delve_budget`. Absent for every card without delve.
   delve?: DelveView;
+  // S82 GAP12: loyalty spent as mana of any colour (Ashiok, Genderfear)
+  // for a card the viewer could cast through such a grant. The picker's
+  // real cap is the auto-tap preview's `loyalty_budget`. Absent for
+  // every other card.
+  loyalty_pay?: LoyaltyPayView;
   // #746 (ADR 0048 addendum): the printed clauses of this card's own
   // cost modifiers whose price depends on its targets — Fireball's
   // "This spell costs {1} more to cast for each target beyond the
@@ -5824,6 +5919,12 @@ export interface CardFaceView extends CastSurfaceView {
   toughness?: number;
   /** "/cards/{scryfall_id}/image?face=N", built server-side. */
   image?: string;
+  /**
+   * S82 GAP12 (Werewhat): the printing this face's art is drawn from when
+   * it is not the card's own scryfall_id — a back face the card took from
+   * another card. Its front image (face 0). Absent on every printed face.
+   */
+  scryfall_id?: string;
 }
 
 export interface NoUntapView {
@@ -6003,6 +6104,11 @@ export interface CardView extends CastSurfaceView {
   // ADR 0108 §2 (CR 701.19c): this permanent can't be regenerated this
   // turn (Incinerate, Whippoorwill). Public; battlefield only.
   cant_be_regenerated?: boolean;
+  // #6530 (#6529, CR 701.35a): the sources detaining this permanent:
+  // until that player's next turn it can't attack or block and its
+  // activated abilities can't be activated. The restrictions themselves
+  // are in `restrictions`; this says why. Public; battlefield only.
+  detained_by?: string[];
   // #4692 (CR 101.2): this permanent can't have counters put on it
   // (Blossombind). The server refuses every placement; the card shows a
   // chip. Public; battlefield only.

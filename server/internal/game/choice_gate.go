@@ -341,7 +341,10 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	// question that follows it (Frankenstein's Monster). The entry is
 	// suspended on each answer.
 	PendingChoiceEntryExileFromGraveyard: true,
-	PendingChoiceEntryCounterKind:        true,
+	// S82 GAP12: "you may exile a creature card from your graveyard or
+	// hand" (Werewhat). The entry is suspended on the answer.
+	PendingChoiceEntryExileFromGraveyardOrHand: true,
+	PendingChoiceEntryCounterKind:              true,
 	// ADR 0115 decision 3, CR 704.3. The CR 903.9a question is a
 	// state-based action, and CR 704.3 performs every state-based
 	// action before any player gets priority, so the table waits.

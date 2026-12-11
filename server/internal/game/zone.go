@@ -517,7 +517,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.PhasedOutBy = uuid.Nil
 		c.PhaseInLockedBy = uuid.Nil
 		c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = uuid.Nil, 0, uuid.Nil
-		c.PhaseInBarredWhileTapped = false
+		c.PhaseInBarredWhileTapped, c.PhaseInBarredWhileFaceUp = false, false
 		c.PhaseInOnPlaneswalk = false
 		c.PhaseInBarredThroughPlayer, c.PhaseInBarredThroughTurn = uuid.Nil, 0
 		c.PhasedOutIndirect = false
@@ -631,6 +631,14 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	//
 	// A sleeved-transformed card (Plant a Sapling) rests on its back face
 	// instead (restingFace, sleeved_transformed.go).
+	//
+	// S82 GAP12, owner answer Q36: a permanent that took another card as
+	// its back face (Werewhat) leaves the battlefield alone, as the
+	// single-faced card it is; the borrowed card stays in exile
+	// (borrowed_face.go).
+	if dst.Kind != ZoneBattlefield {
+		c.dropBorrowedFace()
+	}
 	if rest := c.restingFace(); c.ActiveFace != rest && !c.PrepareCopy && dst.Kind != ZoneBattlefield && dst.Kind != ZoneStack {
 		c.SetFace(rest)
 	}

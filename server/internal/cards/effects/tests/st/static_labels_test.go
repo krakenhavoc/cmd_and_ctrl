@@ -256,6 +256,7 @@ func TestStaticRowLabelsUseNoEngineVocabulary(t *testing.T) {
 var familyLabelExemptions = map[string]string{
 	// The row is worded by the constructor this one calls.
 	"Amplify":                                            "delegates to AmplifyAnyOf, whose row is worded with the amplify number and the creature types",
+	"KeywordReplacement":                                 "marks the replacement it is given, which keeps its own wording (S82 GAP12)",
 	"TribalAbilityGrant":                                 "delegates to GrantAbilities, whose row reads the granted bundle's printed text",
 	"GrantAbilities":                                     "the row reads the granted bundle's own printed text (game.grantedTextOf)",
 	"GrantAbilitiesToAttached":                           "delegates to GrantAbilities",
@@ -305,6 +306,8 @@ var familyLabelExemptions = map[string]string{
 	"Devour":                                "delegates to devourOver, which words the row from the count",
 	"DevourPaying":                          "delegates to Devour",
 	"DevourLand":                            "delegates to devourOver, which words the row from the count",
+	"DevourSubtype":                         "delegates to devourOver, which words the row from the count",
+	"HobA9InsteadCreateTokens":              "delegates to InsteadCreateTokensFor, which sets the label",
 	"GrantToCommanderCreaturesYouOwn":       "delegates to GrantAbilities, whose row reads the granted bundle's printed text",
 	"phialGated":                            "narrows a replacement that already carries its own label",
 	"PreventDamageDealtTo":                  "delegates to PreventionStatic.replacement, which words the row from the card's header",

@@ -20,6 +20,7 @@
   import { avatarURL } from "../../api";
   import { scryfallImageURL } from "../../cardImage";
   import { targeting, isLegalPlayerTarget, isPicked } from "../../targeting";
+  import { joinNames, stackTargets } from "../../stackTargetMarks";
   import { settings } from "../../settings";
   import {
     LIFE_POPUP_MAX_LINES,
@@ -122,6 +123,13 @@
     if (!t) return false;
     if (!isLegalPlayerTarget(t, seat.id)) return false;
     return !seat.eliminated;
+  });
+  // #6530: while the viewer chooses a target, the stack items (and the
+  // triggers waiting to go on it) that already target this player.
+  const stackTargetedBy = $derived.by(() => {
+    if ($targeting === null) return null;
+    const names = $stackTargets.get(seat.id);
+    return names && names.length > 0 ? joinNames(names) : null;
   });
   // S20 sub-PR 5: already in a multi-target pick list.
   const pickedByCast = $derived.by(() => {
@@ -408,6 +416,14 @@
     {#if presence}
       <span class="tag presence {presence.kind}" data-dice-avoid title={presence.title}
         >{presence.text}</span
+      >
+    {/if}
+    {#if stackTargetedBy}
+      <span
+        class="tag stack-targeted"
+        data-dice-avoid
+        title={`Already targeted by ${stackTargetedBy}`}
+        aria-label={L.stackTargetedBy(stackTargetedBy)}>{L.stackTargetedChip}</span
       >
     {/if}
   </div>
@@ -1513,6 +1529,15 @@
   .tag.presence.offline {
     color: color-mix(in srgb, var(--danger, #e66) 70%, var(--fg));
     border-color: color-mix(in srgb, var(--danger, #e66) 40%, transparent);
+  }
+  /* #6530: the stack already targets this player; shown only while the
+     viewer chooses a target, in the target colour. */
+  .tag.stack-targeted {
+    margin-top: 0;
+    margin-bottom: 2px;
+    color: var(--target);
+    border-color: color-mix(in srgb, var(--target) 60%, transparent);
+    background: color-mix(in srgb, var(--target) 12%, transparent);
   }
   .tag.considering {
     margin-top: 0;

@@ -159,6 +159,11 @@ export interface CastChoices {
   // paying {1} of the generic. Undefined and empty are the same thing
   // to the server; exiling nothing is always legal.
   delveIDs?: string[];
+  // S82 GAP12: loyalty spent as mana of any colour (Ashiok, Genderfear):
+  // each entry is a planeswalker the caster controls and the loyalty it
+  // pays. Rides cast_spell as `loyalty_payments`; entries paying nothing
+  // are dropped, and an empty list is the server default.
+  loyaltyPayments?: LoyaltyPaymentChoice[];
   // #1703: the creatures tapped for a claimed teamwork offer, and the
   // one creature a claimed blight puts its -1/-1 counters on. Set only
   // when `optionalCosts` claims that offer; the server refuses them on
@@ -356,6 +361,11 @@ export function applyCastChoices(
   // ADR 0100: omitted when empty, the server default.
   if (choices.delveIDs !== undefined && choices.delveIDs.length > 0)
     params.delve_ids = choices.delveIDs;
+  // S82 GAP12: omitted when nothing is paid, the server default.
+  if (choices.loyaltyPayments !== undefined) {
+    const wire = loyaltyPaymentsWire(choices.loyaltyPayments);
+    if (wire.length > 0) params.loyalty_payments = wire;
+  }
   // #1703: omitted unless the offer was claimed and paid.
   if (choices.teamworkIDs !== undefined && choices.teamworkIDs.length > 0)
     params.teamwork_ids = choices.teamworkIDs;
@@ -684,6 +694,23 @@ export function spliceSteps(card: CardView, choices: CastChoices | undefined): T
     }
   });
   return out;
+}
+
+// LoyaltyPaymentChoice is one planeswalker's share of a loyalty payment
+// (S82 GAP12): its instance ID and the loyalty it gives up.
+export interface LoyaltyPaymentChoice {
+  permanentID: string;
+  amount: number;
+}
+
+// loyaltyPaymentsWire is the wire's loyalty_payments array: one entry per
+// planeswalker that pays something, in the order chosen.
+export function loyaltyPaymentsWire(
+  payments: LoyaltyPaymentChoice[],
+): { permanent_id: string; amount: number }[] {
+  return payments
+    .filter((p) => p.permanentID !== "" && Number.isInteger(p.amount) && p.amount > 0)
+    .map((p) => ({ permanent_id: p.permanentID, amount: p.amount }));
 }
 
 // splicePaymentsWire is the wire's splice_payments array: one entry per
@@ -2682,6 +2709,12 @@ export function lonePick(t: TargetingState): TargetRef | null {
 //     only ever shared within its source. Never across players and
 //     never across abilities: the key carries both;
 //   - "off": every instance asks.
+//
+// #6530 (ADR 0127's 2026-12-10 amendment): a doubler's extra instance
+// of a clause that can name only permanents is not a sibling. Agent of
+// Treachery under Panharmonicon is played for a second permanent, and
+// the kept target filled the doubled instance in with the first one, so
+// the player was asked once. Such an instance always asks.
 
 export type ShareScope = "source" | "card" | "off";
 
@@ -2723,6 +2756,18 @@ function isRepeatable(t: TargetingState): boolean {
   return t.choiceKind === "pick_target" && t.max === 1 && !!t.choiceID;
 }
 
+/**
+ * asksOwnTarget reports a doubled instance (CR 603.2d) whose clause can
+ * name only permanents: it asks for its own target and never shares one
+ * (#6530). A clause that can name a player still shares: twice "target
+ * opponent loses 1 life" at one opponent is the usual play.
+ */
+export function asksOwnTarget(c: Pick<PendingChoiceView, "doubled_by" | "pick_target">): boolean {
+  if (!c.doubled_by) return false;
+  const pt = c.pick_target;
+  return (pt?.players?.length ?? 0) === 0 && (pt?.cards?.length ?? 0) > 0;
+}
+
 function siblingsOf(
   t: TargetingState,
   view: GameView | null | undefined,
@@ -2731,11 +2776,12 @@ function siblingsOf(
   if (!isRepeatable(t) || !view) return [];
   const choices = view.pending_choices ?? [];
   const mine = choices.find((c) => c.id === t.choiceID);
-  if (!mine) return [];
+  if (!mine || asksOwnTarget(mine)) return [];
   return choices.filter(
     (c) =>
       c.id !== mine.id &&
       c.kind === "pick_target" &&
+      !asksOwnTarget(c) &&
       c.chooser === mine.chooser &&
       c.reason === mine.reason &&
       same(mine, c),
@@ -2818,6 +2864,8 @@ function covers(shared: SharedTarget, source: string, reason: string, key: strin
  */
 export function sharedPick(t: TargetingState, shared: SharedTarget | null): TargetRef | null {
   if (!shared || !isRepeatable(t) || !t.legal || t.picked.length > 0) return null;
+  // #6530: a doubled instance of a permanent-only clause asks.
+  if (t.doubledBy && t.legal.players.size === 0) return null;
   if (!covers(shared, t.card.instance_id, t.label ?? "", t.sharedKey ?? "")) return null;
   const legal = shared.ref.kind === "player" ? t.legal.players : t.legal.cards;
   return legal.has(shared.ref.id) ? { kind: shared.ref.kind, id: shared.ref.id } : null;

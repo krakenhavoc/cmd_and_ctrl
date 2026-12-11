@@ -40,11 +40,12 @@ func EachOpponentCreatesAFood(ctx *Context) error {
 }
 
 // FoodsOnTheBattlefield is the number of Food permanents on the battlefield
-// (any controller): Forbidden Peach Orchard's X.
-func FoodsOnTheBattlefield(g *game.Game) int {
+// (any controller): Forbidden Peach Orchard's X, as `asker` (the
+// ability's controller) reads a Food (S82 GAP12, Bin Chicken).
+func FoodsOnTheBattlefield(g *game.Game, asker uuid.UUID) int {
 	n := 0
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.HasSubtype("Food") {
+		if FoodFor(g, asker, c) {
 			n++
 		}
 	}

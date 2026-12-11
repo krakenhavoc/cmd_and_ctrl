@@ -19,8 +19,8 @@ import (
 // No simplification.
 func init() {
 	const scaldGrant = "the-bearded-teakeeper/scald"
-	foods := func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.Controller == source.Controller && target.HasSubtypeWord("Food")
+	foods := func(target *game.Card, g *game.Game, source *game.Card) bool {
+		return target.Controller == source.Controller && effects.HasSubtype("Food")(g, source.Controller, *target)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "89dd4e7b-1e70-4f69-bd19-652047b9f0cd",
