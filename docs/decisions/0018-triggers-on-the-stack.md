@@ -5178,3 +5178,79 @@ Ashling, the Limitless already asks through `UpkeepPayUnless` (#5803), so it nee
 ### Tests
 
 `game/resolution_pay_unless_test.go`: the anchor, the gate, the held resolution and the answer finishing it; the anchor across a strict restore; ADR 0127 coverage kept for the derived anchor and still refused for the card's own. `game/resolution_pause_test.go`: a pay-unless the resolution asks now holds the sweep, and one queued outside a resolution does not. `effects/pay_unless_resolving_spell_test.go`: #5793's reproduction (on f2353f118) with its assertions turned round, on a test sorcery with a later instruction (declined, paid, and across a strict restore) and on Crystal Shard. Card tests that walked past an open pay-unless now answer it first: Kazuul (two triggers, answered one at a time), Banon, Aphelia and Elenda and Azor (an attack or end-step offer), Urza's Sylex and Nihil Spellbomb (the sacrifice or exile cost's trigger resolves above the ability), Lifecrafter's Bestiary, the blue draw deck smoke test, Mystic Remora's Rhystic half (now step-owed and still keyed), and Wandering Archaic, whose #4276 "the table moved on" tests became "the table waits". **Back-out:** dropping the stamp in `QueueChoiceForEffect` fails `TestAPayUnlessAResolutionAsksIsOwedInItsStep` and `TestPayUnlessOnAResolvingSpellHoldsTheTable`. Stamping it before the ADR 0127 key fails `TestADerivedAnchorKeepsAStandingAnswer`.
+
+## Amendment 2026-12-11 — a landfall row reads its filter, and a choice between inert tokens has a footprint (#3556) · Accepted · S82
+
+### What was wrong
+
+After #3540 the eight seeded arena games still raised 63 CR 603.3b ordering prompts, and Tireless Provisioner was in
+9 of them. Its "create a Food token or a Treasure token" had no footprint, but describing it was not enough (the
+2026-10-14 attempt on #3556). The reactor rule (`reactorLocked`) matched a trigger row by event kind alone: every
+landfall row watches `EventETB`, Provisioner's token emits `EventETB`, so the check reported "Tireless Provisioner
+watches permanents entering the battlefield" and kept the prompt for its own landfall batch, beside Tatyova, Courser of
+Kruphix, Rampaging Baloths or Tireless Tracker. A landfall ability (CR 207.2c) cannot trigger on a Treasure.
+
+### Owner decision (2026-12-11, on #3556)
+
+Option 1 of the two the issue listed: a filter-aware reactor for landfall, under this amendment. Option 2 (leave
+Provisioner prompting) was declined.
+
+### Decision
+
+1. **A trigger row may declare its entry filter as data.** `TriggeredAbility.EntryWatch` (`Land`, `YourControl`) says
+   which permanents entering the row sees. The zero value declares nothing. `effects.Landfall` sets
+   `{Land: true, YourControl: true}`, so `LandfallPaying` does too. The field is plain data, never a func: it adds no
+   route from `Game` to a closure. It is a promise the check relies on, like `ReplacementEffect.EntryOnly` (the
+   2026-10-14 second amendment). `TestEntryWatchRowsMatchOnlyTheirFilter` (`effects/tests/to`) probes every catalog
+   row that declares one. It fails if the row's `AppliesTo` matches an artifact or a creature entering, or, for
+   `YourControl`, a land entering under an opponent's control.
+2. **A token step says whether its template is a land.** `FootprintStep.TokenNonland` is set by
+   `game.FootprintTokenStep`, which every token footprint now builds through, when the template names its types and
+   land is not one of them. The zero value is the conservative one. A token step records one entry under the item's
+   controller, since a token enters under the control of the player who created it (CR 111.2).
+3. **The reactor sets a landfall row aside when no land can enter** (`entryWatchSetAsideLocked`). A row is set aside
+   when all of these hold: it declares `EntryWatch.Land`; `EventETB` is the only kind it watches that the batch
+   causes; every item that emits `EventETB` recorded what enters; and no recorded entry might be a land under the
+   row's controller (any controller, without `YourControl`). Every other watcher is read exactly as before.
+4. **A type-changing static undoes it.** A static on the battlefield or an emblem in layer 4 (CR 613.1d) or layer 1
+   (CR 613.1a) could give the entering token the land type (Life and Limb makes every Saproling a Forest land). With
+   one in play, every entry counts as a possible land (`boardChangesTypesLocked`). A continuing effect from a
+   resolution locks in its objects before the token exists (CR 611.2c). One that does not is a scoped effect, which
+   already makes the board opaque.
+5. **`FootprintCreateOneOfTokens`.** "Create one of these tokens", picked as the step resolves (CR 608.2c), declares one
+   `FootprintCreateToken` option per template in `Options`. The check reads the step as every option at once, the
+   union of what any answer can do. Each option is held to the same `tokenTemplateInert` test as a token step of its
+   own, and an option that is not a single plain token step leaves the item undescribed.
+   `effects.CreateFoodOrTreasureStep` declares it. Tireless Provisioner and Ant-Man's Army both use it, and Ant-Man's
+   Army's card-local step is retired. The answer is still the keyed `option-pick/tireless-provisioner-token`
+   continuation, unchanged.
+6. **Snapshot.** No change. `EntryWatch`, `TokenNonland` and `Options` live on catalog rows, which are derived at
+   boot and never written to a restore point. No effect key is added, renamed or removed, and no wire field or
+   closure route is added.
+
+### What it does not fix
+
+Uro, Titan of Nature's Wrath still asks for its own pair (the sacrifice and the gain, draw and land drop). The land
+drop is a resolution-time "you may" that puts an unknown card onto the battlefield, which no footprint describes. Any
+batch with an undescribed row keeps the prompt. The landfall batch that Uro's land drop causes now goes on without
+one when its rows are described.
+
+### Tests
+
+`effects/tests/to/trigger_independence_landfall_test.go`:
+- Tatyova and Provisioner on one land, and the landfall batch from Uro's land drop, no longer ask
+  (`TestTatyovaAndProvisionerOnOneLandDoNotAsk`, `TestUrosLandDropIntoLandfallDoesNotAsk`). The second also pins that
+  Uro's own pair still asks once.
+- The same batches still ask beside a real artifact-entry watcher, Reckless Fireweaver, with the reactor reason
+  counted.
+- They also still ask beside Impact Tremors (no filter declared) and beside Life and Limb (a type-changing static).
+- The probe of every `EntryWatch` row, and the footprint and filter declarations of Provisioner and Tatyova.
+
+`game/trigger_independence_entry_test.go`: the entry facts (`mayLetALandEnter`) and the nonland reading of a
+template. `footprint_conformance_test.go` resolves `CreateFoodOrTreasureStep` against its declaration.
+
+The change only removes reactor matches. No batch that skipped its prompt before can start asking.
+
+**Back-outs.** Making `entryWatchSetAsideLocked` return false fails `TestTatyovaAndProvisionerOnOneLandDoNotAsk` and
+`TestUrosLandDropIntoLandfallDoesNotAsk`. Making `boardChangesTypesLocked` return false fails
+`TestALandfallBatchStillAsksBesideATypeChangingStatic`.

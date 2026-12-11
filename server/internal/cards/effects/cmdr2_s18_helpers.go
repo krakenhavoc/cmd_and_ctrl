@@ -32,10 +32,9 @@ func (s Cmdr2S18TappedTreasuresForDamage) footprints() ([]game.FootprintStep, bo
 	if s.Count == nil {
 		return nil, false
 	}
-	key, manual, keywords := game.FootprintTokenOf(TreasureToken())
 	return []game.FootprintStep{
 		CondStep(game.FootprintCondBoard, 0),
-		{Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords},
+		game.FootprintTokenStep(game.FootprintCreateToken, 1, TreasureToken()),
 	}, true
 }
 

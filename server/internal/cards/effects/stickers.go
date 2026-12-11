@@ -272,10 +272,7 @@ func (s CreateTokensForPlacedSticker) Apply(ctx *Context) error {
 // The step is a token creation whichever count the event picks, as
 // CreateXByXToken's is whatever size its X picks.
 func (s CreateTokensForPlacedSticker) Footprint() (game.FootprintStep, bool) {
-	key, manual, keywords := game.FootprintTokenOf(s.Template)
-	return game.FootprintStep{
-		Kind: game.FootprintCreateToken, N: s.N, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-	}, s.N > 0 && s.ArtN > 0
+	return game.FootprintTokenStep(game.FootprintCreateToken, s.N, s.Template), s.N > 0 && s.ArtN > 0
 }
 
 // StickerSheetSpec is a sticker sheet's catalog entry: what each of its

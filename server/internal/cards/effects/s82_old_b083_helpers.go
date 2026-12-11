@@ -56,10 +56,9 @@ func (s S82OldB083TappedTokensForEachCreatureDied) footprints() ([]game.Footprin
 // s82OldB083CountedTokenFootprints is the footprint of a token step whose count
 // is read off the board: a board read, then the token step.
 func s82OldB083CountedTokenFootprints(tmpl game.Card) []game.FootprintStep {
-	key, manual, keywords := game.FootprintTokenOf(tmpl)
 	return []game.FootprintStep{
 		CondStep(game.FootprintCondBoard, 0),
-		{Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords},
+		game.FootprintTokenStep(game.FootprintCreateToken, 1, tmpl),
 	}
 }
 

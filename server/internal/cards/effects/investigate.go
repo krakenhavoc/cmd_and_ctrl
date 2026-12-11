@@ -38,10 +38,7 @@ func (s Investigate) Apply(ctx *Context) error {
 }
 
 func (s Investigate) Footprint() (game.FootprintStep, bool) {
-	key, manual, keywords := game.FootprintTokenOf(ClueToken())
-	return game.FootprintStep{
-		Kind: game.FootprintInvestigate, N: s.N, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-	}, s.Player == uuid.Nil && s.N > 0
+	return game.FootprintTokenStep(game.FootprintInvestigate, s.N, ClueToken()), s.Player == uuid.Nil && s.N > 0
 }
 
 // InvestigateForEach is "investigate once for each <thing>", counted as
