@@ -161,7 +161,7 @@ func TestEveryCreatureFaceHasACompletePrintedGrouping(t *testing.T) {
 			t.Errorf("%s (%s): no oracle fixture text", f.key, f.name)
 			continue
 		}
-		if msg := groupingProblem(effects.Defs[f.key], text, fullCard(f.key)); msg != "" {
+		if msg := groupingProblem(effects.Defs[f.key], text, fullCard(f.key), f.key); msg != "" {
 			missing = append(missing, fmt.Sprintf("%s (%s): %s", f.key, f.name, msg))
 		}
 	}
@@ -186,7 +186,7 @@ func fullCard(key string) bool {
 // is. A NoRows ability is complete when it works outside a game (or the
 // engine reads it off the printed card), or when the card is not Full
 // (its caveats say what it does not implement).
-func groupingProblem(d *game.CardDef, text string, full bool) string {
+func groupingProblem(d *game.CardDef, text string, full bool, key string) string {
 	abilities, ok := game.PrintedAbilitiesOf(d, text)
 	if !ok {
 		return "no grouping"
@@ -196,13 +196,15 @@ func groupingProblem(d *game.CardDef, text string, full bool) string {
 	}
 	claimed := map[string]bool{}
 	keywords := false
+	para := -1
 	for _, a := range abilities {
 		if a.Keyword != "" {
 			keywords = true
 			continue
 		}
-		if a.Rows.NoRows && full && !outsideGameRE.MatchString(proposeNorm(a.Text)) {
-			return fmt.Sprintf("%q is declared as no row on a card that declares every clause implemented", a.Text)
+		para++
+		if a.Rows.NoRows && full && !outsideGameRE.MatchString(proposeNorm(a.Text)) && !implementedElsewhere()[fmt.Sprintf("%s\t%d", key, para)] {
+			return fmt.Sprintf("%q is declared as no row on a card that declares every clause implemented, and printed_ability_elsewhere.txt does not list it", a.Text)
 		}
 		for kind, idx := range [][]int{a.Rows.Triggered, a.Rows.Activated, a.Rows.Mana, a.Rows.Static, a.Rows.Replacements} {
 			for _, i := range idx {
@@ -227,10 +229,49 @@ func groupingProblem(d *game.CardDef, text string, full bool) string {
 			unclaimed = append(unclaimed, "f"+s)
 		}
 	}
-	if len(unclaimed) > 0 && !keywords {
+	// A row no printed paragraph claims is a keyword's when the card
+	// prints a keyword line, and an intrinsic ability's when it prints
+	// no rules text at all (Dryad Arbor's Forest mana ability, CR
+	// 305.6).
+	if len(unclaimed) > 0 && !keywords && len(abilities) > 0 {
 		return fmt.Sprintf("rows and slots no printed ability claims: %v", unclaimed)
 	}
 	return ""
+}
+
+// printedAbilityElsewhereFile lists the printed abilities of Full cards
+// that no slot of the card's definition implements: the engine reads
+// them off the card's oracle ID or printed data somewhere else (a rule
+// in the zone-change path, a hook keyed by name). They are declared
+// NoRows, so a part lends their text alone. One line each:
+// "<catalog key>\t<paragraph index>\t<where it is implemented>". The
+// list may only shrink: moving such an ability into a slot of the
+// definition makes it lendable.
+const printedAbilityElsewhereFile = "testdata/printed_ability_elsewhere.txt"
+
+var elsewhereCache map[string]bool
+
+// implementedElsewhere is printedAbilityElsewhereFile's key and
+// paragraph index pairs.
+func implementedElsewhere() map[string]bool {
+	if elsewhereCache != nil {
+		return elsewhereCache
+	}
+	elsewhereCache = map[string]bool{}
+	b, err := os.ReadFile(printedAbilityElsewhereFile)
+	if err != nil {
+		panic(err)
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.SplitN(line, "\t", 3)
+		if len(f) == 3 {
+			elsewhereCache[f[0]+"\t"+f[1]] = true
+		}
+	}
+	return elsewhereCache
 }
 
 // keywordRow reports whether the catalog marks a row as a keyword's own.
@@ -310,6 +351,14 @@ func TestProposePrintedAbilityRows(t *testing.T) {
 	}
 	faces := creatureFacesFromDump(t, path)
 	writeCreatureFaces(t, faces)
+	// The text the CI test reads is the oracle fixture's; propose
+	// against it.
+	fixture := loadOracleFixture(t)
+	for i := range faces {
+		if text, ok := faceText(fixture, faces[i].key); ok {
+			faces[i].text = text
+		}
+	}
 
 	existing := readDeclarationLines(t)
 	filed := map[string]bool{}
@@ -322,7 +371,9 @@ func TestProposePrintedAbilityRows(t *testing.T) {
 	for _, f := range faces {
 		d := effects.Defs[f.key]
 		full := fullCard(f.key)
-		if line, keep := existing[f.key]; keep && groupingProblem(d, f.text, full) == "" {
+		// A hand-fixed line is kept even when it no longer fits: the CI
+		// test names it, and a person fixes it.
+		if line, keep := existing[f.key]; keep && (strings.HasSuffix(line, "\thand") || groupingProblem(d, f.text, full, f.key) == "") {
 			lines[f.key] = line
 			kept++
 			continue
@@ -335,7 +386,7 @@ func TestProposePrintedAbilityRows(t *testing.T) {
 			if filed[f.key] {
 				probe.PrintedAbilityRows = nil
 			}
-			if groupingProblem(&probe, f.text, full) == "" {
+			if groupingProblem(&probe, f.text, full, f.key) == "" {
 				derived++
 				continue
 			}
@@ -344,7 +395,7 @@ func TestProposePrintedAbilityRows(t *testing.T) {
 		spec, ok := game.FormatPrintedAbilityRows(pr.rows)
 		if ok {
 			probe.PrintedAbilityRows = pr.rows
-			if msg := groupingProblem(&probe, f.text, full); msg != "" {
+			if msg := groupingProblem(&probe, f.text, full, f.key); msg != "" {
 				pr.problems = append(pr.problems, msg)
 			} else {
 				lines[f.key] = fmt.Sprintf("%s\t%s\t%s", f.key, spec, f.name)

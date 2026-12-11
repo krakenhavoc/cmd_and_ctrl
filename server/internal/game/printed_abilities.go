@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // printed_abilities.go — which catalog rows make up each PRINTED ability
@@ -638,7 +639,7 @@ func splitPrintedParagraphs(text string) []printedParagraph {
 			continue
 		}
 		band := strings.HasPrefix(line, "LEVEL ")
-		if len(lines) > 0 && !band && (inBand || continuesAbility(line)) {
+		if len(lines) > 0 && !band && (inBand || continuesAbility(line) || continuesSentence(lines[len(lines)-1], line)) {
 			lines[len(lines)-1] += "\n" + line
 			continue
 		}
@@ -658,7 +659,7 @@ func splitPrintedParagraphs(text string) []printedParagraph {
 
 // continuesAbility reports whether a line is part of the ability above
 // it: a mode's bullet, or a row of a die's results table ("1—9 | …",
-// "20 | …").
+// "20 | …", "9 or less | …").
 func continuesAbility(line string) bool {
 	if strings.HasPrefix(line, "•") {
 		return true
@@ -667,9 +668,19 @@ func continuesAbility(line string) bool {
 	if !ok {
 		return false
 	}
-	head = strings.NewReplacer("—", "", "–", "", "-", "", "+", "").Replace(head)
+	head = strings.NewReplacer("—", "", "–", "", "-", "", "+", "", " or less", "", " or more", "", " or higher", "", " or lower", "").Replace(head)
 	_, err := strconv.Atoi(strings.TrimSpace(head))
 	return err == nil
+}
+
+// continuesSentence reports whether a line finishes the sentence the
+// line above it left open: it starts in lower case (a card whose text
+// is printed across a split frame, B.F.M.). A line that ends in a comma
+// is not enough: an augment card's half ability ends in one, and the
+// keyword after it is an ability of its own.
+func continuesSentence(_, line string) bool {
+	r := []rune(line)
+	return len(r) > 0 && unicode.IsLower(r[0])
 }
 
 // keywordLineAbilities reads a keyword line: every item a keyword the

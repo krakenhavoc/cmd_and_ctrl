@@ -307,7 +307,7 @@ func proposePrintedRows(d *game.CardDef, text string, full bool) proposal {
 				continue
 			}
 			kw := strings.Trim(strings.FieldsFunc(keyword, func(r rune) bool { return r == ' ' || r == '—' })[0], ",")
-			if len(kw) < 5 || !regexp.MustCompile(`\b` + regexp.QuoteMeta(kw[:5])).MatchString(payoff) {
+			if len(kw) < 5 || !regexp.MustCompile(`\b`+regexp.QuoteMeta(kw[:5])).MatchString(payoff) {
 				continue
 			}
 			pr.rows[j] = pr.rows[o]
@@ -377,7 +377,7 @@ func keywordSpelledBy(kw, norm string) bool {
 // engine reads off the printed card, never through a row: a second
 // commander, deck construction, the draft, a prototype's other
 // characteristics.
-var outsideGameRE = regexp.MustCompile(`^(partner\b|choose a background|doctor's companion|friends forever|companion — |ready to run|draft |as you draft|reveal this card as you draft|during the draft|immediately after the draft|as long as this card is face up during the draft|instead of drafting|a deck can have|.*\bcan be your commander|.*\bas your commanders?\b|prototype \{|hidden agenda|double agenda|rulebreaker — |remove this card from your deck before playing|before the game begins, if|if .* is your commander, choose|as long as .* is your commander, .* cards in your deck)`)
+var outsideGameRE = regexp.MustCompile(`^(partner\b|choose a background|doctor's companion|friends forever|companion — |ready to run|draft |as you draft|reveal this card as you draft|during the draft|immediately after the draft|as long as this card is face up during the draft|instead of drafting|each player passes the last card|a deck can have|.*\bcan (also )?be your commander|.*\bas your commanders?\b|prototype \{|hidden agenda|double agenda|rulebreaker\b|remove this card from your deck before playing|before the game begins?\b|during deck ?(construction|building)|if .* is your commander, (choose|your (starting )?deck)|as long as .* is your commander, .* cards in your deck|this card has the color identity)`)
 
 // triggerKeywords are keywords printed as a paragraph of their own whose
 // ability is a triggered row, with the events that row watches.

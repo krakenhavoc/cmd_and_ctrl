@@ -25,6 +25,7 @@
 01432542-2ea7-45bc-bc90-151516faee0e	t0 | t1	Tyranid Harridan
 01590ff3-34fa-47aa-b5da-f0b8c1b031c6	fSelfCostModifiers | t0 | a0	Icebreaker Kraken
 01635d21-aeda-4754-9d94-68fcd0cd6556	t0 | fAlternativeCosts.fCastableZones	Quilled Greatwurm
+0171861e-98d5-4e58-834f-899d8ad7acea	t0 | x	Topography Tracker	hand
 0177b410-b559-491f-b393-ac3ed774653c	fCastPermissions | t0	Kotis, Sibsig Champion
 017aa9b3-a8ea-4588-9c50-e914a7d8e4ee	t0 | t1.fAlternativeCosts	Metamorphosis Fanatic
 018627e1-ba32-4452-b3d1-6c2a39759aff	t0 | t1	Complaints Clerk
@@ -34,6 +35,7 @@
 01ab3603-6c2f-4d65-9bb2-da95efdbe622	a0 | x	Halsin, Emerald Archdruid
 01add64a-205d-4c0e-a393-89e7a1a0ea44	t0 | t1	Impetuous Devils
 01c39670-3677-49df-a4f6-e5062e0909d5	r0	Embermaw Hellion
+01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0	fEntersWithCountersFromCast | r0 | a0	Benevolent Hydra	hand
 01de1f9d-3b63-49b9-b2c6-929c2a69ef54	s0 | fGrantedTapCosts	Fallaji Wayfarer
 01e742ed-660c-43c6-b393-e589a54cbe1b	t0 | s0.s1 | s2	Voice of the Blessed
 01f9cfd9-47da-4dbe-a21e-53eccad3864a	t0 | fManaTriggers	Autumn Willow, Harmony
@@ -109,6 +111,7 @@
 05d7222b-cc08-4f1f-8e35-6058599572ba	t0 | t1	Twilight Diviner
 05f15b7b-28bf-4b63-a4ca-b57712a1a66a	t0 | t1	Cactusfolk Sureshot
 062b4d84-5ba3-417b-b8e1-65afce7b05e3	fUntapOptOuts | a0	Giant Oyster
+0636090b-49e0-45b4-a68d-48b1cdc0c54d	fCostModifiers | fAlternativeCosts	Warbringer	hand
 06374e6d-62fa-4833-81cd-b4d0a35e7365	fCostModifiers	Beluna Grandsquall
 06496a05-7f1a-402c-9594-304cd82bfefd	t0 | t1	Scourge of the Throne
 064a2f4a-ff3f-4622-8727-24b22965416d	t0 | m0 | m1	H.E.R.B.I.E., Lovable Robot
@@ -152,6 +155,7 @@
 084e11d9-dd1d-4e8e-afc1-9be4ee04a510	r0 | t0	Savage Firecat
 085016ee-4429-453f-b7f3-d61065f1214e	t0 | t1	Invisible Woman
 087b2490-e415-44e2-a674-3b5619a0fad5	t0 | t1	Sovereign Okinec Ahau
+088ac883-6f44-4046-bf19-81c7fd952e55	t0 | x	Skullbriar, the Walking Grave	hand
 088c9fa7-65ec-48c6-90cc-9087bc9df43e	t0	Hammer Dropper
 089390fe-d521-4d96-8aec-4008a15901f7	t0 | t1	The Zassacre Zirl
 08a0c661-5ed5-47a6-aa1d-3114bf5db3fb	t0 | t1	Preston Garvey, Minuteman
@@ -296,6 +300,7 @@
 0ee41ef9-0b39-4d00-a68e-7914839a7175	r0 | t0	Bone Devourer
 0f0f3712-8d13-41a5-b332-2ab34e48d79d	r0 | s0.s1 | a0	Xantcha, Sleeper Agent
 0f15dd1b-3d32-4d58-ba46-957f108ae677	s0 | s1.s2	Hish of the Snake Cult
+0f21f3b1-aee9-4272-ad02-067aa5f6a7c8	fGameActionReplacements | m0 | x	Susan Foreman	hand
 0f26c04a-9bf7-4cbd-a95f-73ee4a3b1af1	fSelfCostModifiers	Cryptic Serpent
 0f35cf85-6783-4d69-b5e6-a81f7c1f21e7	fAlternativeCosts | t0	Turncoat Kunoichi
 0f3fff7a-cc46-4c72-9edc-fdbddd3b51b5	fAlternativeCosts | t0	Aven Liberator
@@ -333,10 +338,12 @@
 10c8cf3b-2530-49e7-b38e-95cdaae8a6e7	fAlternativeCosts.fCastableZonesIf	Swarm, Being of Bees
 10d1d6ca-95f8-48da-8798-37c8aadb1f1f	fBlockRules | t0	Detective of the Month
 10d24900-cd40-4c98-bb1e-b9e66113f703	fAlternativeCosts | t0	Dog Walker
+10d52b6f-8845-4d79-a2db-11456915a177	a0 | fDiceModifiers	Pippa, Duchess of Dice	hand
 10e0ccdf-9a31-402a-9fbf-f501ce63fa52	fAlternativeCosts | t0	Merciless Harlequin
 10e3e284-943a-45aa-accb-bb7d2a420098	fUntapOptOuts | a0	Frightshroud Courier
 10e8700e-a530-4a3f-a2e9-246e9e46ac2b	fScrycastCost.fAlternativeCosts	Biting Remark
 10fd868f-45b3-4e2f-89d9-5c0b8a92f9fe	fAdditionalCost	Stitched Drake
+112322ad-8f66-4cd4-98a1-f425d61a69ce	fAsEnters | fPrintedKeywords~0	True-Name Nemesis	hand
 11332981-f06a-48c7-a7b4-fce68e629e82	a0 | s0.s1 | s2.s3.s4	Transcendent Master
 113c3024-c3bd-4c3a-8c08-3828646d9ca2	t0 | t1	Forerunner of the Empire
 1149e5ac-554a-41b1-84ae-bac42579c1aa	fCantBeCountered | a0	Thrun, the Last Troll
@@ -376,6 +383,7 @@
 12a6cad9-eb42-43bd-9e68-aaf862cd83db	t0 | r0	Adrix and Nev, Twincasters
 12a88c08-11e3-4f51-a17c-ca06452bac6f	t0 | t1	Volcano Hellion
 12d91743-1ccb-4f2b-b2a9-1c2b34f7c8eb	fTapCost | t0 | t1	Benevolent River Spirit
+12fa17b2-158e-4d53-897f-81111f912b00	t0 | t1	Market Gnome	hand
 13044ca1-76a3-43b2-a8e4-3bbc692c30c5	fCastTimings	Raff Capashen, Ship's Mage
 1306c72f-fc6b-470b-a95e-0364e0e30ac7	fAdditionalCost | a0 | a1	Sparkhunter Masticore
 131a7475-0b9e-46eb-9ade-fef1b9820184	s0 | s1	Stormtide Leviathan
@@ -624,7 +632,9 @@
 1f1c369a-3209-405b-9880-0e10b86e5698	t0 | t1	Selkie Hedge-Mage
 1f295f2f-969a-4b82-98d1-7fe307ec83a7	t0	Deepcavern Imp
 1f3c3365-7dc8-47e1-b304-2a09aa229292	fCastPermissions | t0	Szarel, Genesis Shepherd
+1f438b8f-fe23-4f3b-ab2e-f6c33676c462	fControlsOpponentsSearches | fControlsOpponentsSearches	Opposition Agent	hand
 1f471a5a-85c7-4542-b6df-c5c3c0bf4dc8	fPoisonTolerance	Drake with Set's Mechanic
+1f4743ed-4e91-4344-9409-c8ede5c4804d	r0 | r1	Bloodspore Thrinax	hand
 1f4e4750-93e9-4aa2-b105-9482f7b287ec	fBlockRules | t0	Bilbo, Unexpected Adventurer
 1f5f14de-eb42-42c0-a670-977bafccd7a9	fAsEnters | t0	Nocturno of Myra's Marvels
 1f65c853-5262-4b75-b324-1fe0c165170d	s0 | fCostModifiers	Patrician Geist
@@ -692,6 +702,7 @@
 2373e035-25f7-473a-9386-2093f77d3f94	t0 | fAlternativeCosts	Salt Road Ambushers
 2385c8fb-9c38-4ff3-8f61-4e25a8c7d46b	t0 | t1	Krang & Shredder
 23878990-dcbd-4a2a-b4f7-ee7edb396c71	t0.fOptionalCosts | fBlockRules	Rust-Shield Rampager
+23b9a4af-e531-4897-9b3f-b944890c51a0	t0 | s0.s1.fLegendRuleExemptions	Mothers Yamazaki	hand
 23bd166b-d766-4d03-8016-6708481d2195	s0.s1 | t0	Raphael, Fiendish Savior
 23bf0648-7097-41df-a539-1d36ac42cf9c	t0 | s0	Depthshaker Titan
 23cda76b-6e47-4922-a38d-93f7aae1eb00	t0	Dirgur Island Dragon
@@ -752,6 +763,7 @@
 26a716b2-a2e2-405b-accd-df572416d8bf	t0 | t1	Rodolf Duskbringer
 26a7f92d-6914-466d-b7c7-9ac121dd5118	fAlternativeCosts | t0	Essence of Antiquity
 26aba6fa-830f-4a7f-8618-488d8e00215a	t0.r0	Falkenrath Gorger
+26ad696e-9f17-4110-9c59-b9211e662900	t0 | x | fAlternativeCosts.fCastableZones	Me, the Immortal	hand
 26ae37ab-91f8-4113-beb0-1154f9b62d28	t0 | s0.s1 | t1	Varchild, Betrayer of Kjeldor
 26c09127-8225-4ba2-9f97-f5558b1c41b5	t0 | s0.s1	Gastal Raider
 26e47cc5-9dc7-4d54-80a6-1eb77587df36	t0 | a0	Sokenzan Spellblade
@@ -787,6 +799,7 @@
 283bfc53-afd3-4d21-b7d5-5baba4232422	t0 | t1	Disa the Restless
 2842217a-173e-4879-8b25-fefe2fc1123f	t0 | t1	Thor, God of Thunder
 284db94d-e583-4355-89fd-6c0906f9d17e	t0 | t1	Feral Ghoul
+285c9f49-4aeb-468c-bb41-f5ccb5257e2b	s0 | s0.u	Yavimaya Kavu	hand
 286e7ef1-d763-4b48-8603-a161dcf7efbc	s0 | fUntapStepRestrictions	Walking Dream
 287cd5e8-51e2-42a4-a139-c112ff89706d	m0.m1	Adarkar Unicorn
 288ea954-a880-4731-8fe7-93d2ff6a043f	fAlternativeCosts | t0 | s0	Glyph Elemental
@@ -832,7 +845,8 @@
 2a64cee5-04e2-4cbf-8fa9-d55c854f9500	t0 | t1	Genestealer Locus
 2a7504b9-220d-412e-9381-b6a8a3750241	fCastTimings | t0	Najal, the Storm Runner
 2a800427-ff8c-4b3c-baee-85211b70656d	t0 | t1	Aurelia, the Law Above
-2a857df5-c3d8-4d95-bb2f-087d8aa6f478	a0.u | fAugmentTrigger | a0	Ninja
+2a857df5-c3d8-4d95-bb2f-087d8aa6f478	a0.u | fAugmentTrigger | a0	Ninja	hand
+2a8b56cb-b972-4d88-b417-3984891b6253	fPrintedKeywords | a0	Sawtooth Avenger	hand
 2a8ec988-b513-4e66-b7f5-b2196b4bbff2	t0	Maulfist Squad
 2aa03852-6c38-4e91-afed-0c4cd5964598	t0 | t1	Gibbering Fiend
 2abe9303-d498-4aad-b6b2-8b5064bd2ffd	r0	Rhox Faithmender
@@ -846,6 +860,8 @@
 2b2f2abd-6c0f-49a5-a44b-f366614c944d	t0 | t1 | a0	Demon of Dark Schemes
 2b3f791a-d672-46fb-a03a-96e19f2c3121	s0 | s1 | a0	Felothar the Steadfast
 2b62543f-a475-457a-a96b-b5d070383d3c	fEntersWithCountersFromCast | t0	Goldvein Hydra
+2b6cbd55-5adc-4a34-ac45-8531705a7ee1	fCastTimings | x	Teferi, Mage of Zhalfir	hand
+2b6da458-e075-4696-a74f-c8846e0cc370	r0 | r0.u	Wood Elemental	hand
 2b7422a2-badf-4ef2-80ff-c28e20d5387b	t0 | a0 | s0	Experimental Pilot
 2b757d32-09a3-49cd-ada4-84b5335178ce	fEntersWithCountersFromCast | t0	Ochre Jelly
 2b77b14d-7c85-4eb5-87b4-542a88957242	t0 | t1	Goramou the Coral-Taken
@@ -881,6 +897,7 @@
 2cc63297-7eb9-422e-838c-a9260756d689	fAlternativeCosts	Titanic Bulvox
 2ceac1be-32ab-4a04-ade3-852926a5ca45	fLibraryTopVisible | fCastPermissions	Korlessa, Scale Singer
 2cef4171-8151-4ee9-83a7-bcb5116451bf	t0 | fAlternativeCosts.fCastableZones	Dorothea, Vengeful Victim
+2cf5ce1f-d5f6-44cd-96e5-87d990d7e770	t0 | t1	Infernal Medusa	hand
 2d125ef5-074c-44eb-a1d0-c308d48bfbc2#1	t0 | t1	Refraction Elemental
 2d1a15dc-3123-4425-b036-a3b5a83fcdf8	fAlternativeCosts.fCastableZonesIf	Spider-Islanders
 2d2fab27-8793-4212-a512-c4f0c8c55eeb	x | a0	Timmerian Fiends
@@ -932,6 +949,7 @@
 2f9107c5-991a-4c20-9b77-2e2fb4b9dc53	fAsEnters | r0	Sawhorn Nemesis
 2f9de785-a80a-4356-a4b4-0e0243e8ea2d	r0	Carrion Crow
 2fa681b2-ca94-4f0c-83a4-98f00b8e1af8	t0 | t1	Knight Rampager
+2fa739c6-c1c4-4e08-bbe3-43bfee94d0c3	fPrintedKeywords~0 | t0 | a0	Fruitcake Elemental	hand
 2fa7bb26-18eb-4ff0-8558-f6f3981a84ce	fAlternativeCosts | s0.s1	Spearpoint Oread
 2facb1b3-4522-4610-a0ab-29ac53ca7fcd	t0 | t1	Greenwarden of Murasa
 2fadf4aa-1b7e-4e72-ad20-809a59ddccf8	fGrantedTapCosts | x	Peri Brown
@@ -1142,6 +1160,7 @@
 38dd86a2-652c-42b7-9b21-2fad059cc706	fOptionalCosts | t0	Patron of the Akki
 38de7183-81ef-4a79-b231-7195ba89a281	fAlternativeCosts | a0	Jetfire, Ingenious Scientist
 38ee748d-adcd-41df-9b23-d2a34829784c	fOptionalCosts | t0 | t1	Stormscape Battlemage
+38f43685-7aab-4a0e-8a46-717632b50694	fPrintedKeywords~0 | t0	Dr. Julius Jumblemorph	hand
 38f5e6bf-18a3-4ff3-9726-a25a9715a2d9	fAlternativeCosts | t0	Huntmaster Liger
 38f9e766-a2ad-437b-a38c-d6f3ffd261fb	fAlternativeCosts	Delraich
 3909ff79-2103-407c-a812-a5a5a996fce2	t0 | t1	Fandaniel, Telophoroi Ascian
@@ -1199,6 +1218,7 @@
 3b38f314-d997-4c2a-b4c9-40dbe780993d	fSelfCostModifiers	The Lord of the Eagles
 3b4b6af2-f929-4082-a5ae-61a4e074bf14	fAsEnters | m0	Silhana Starfletcher
 3b5ff623-c44e-4f2d-8ab7-ee6b11f1deee	t0 | t1 | fSpecialActions	Outcaster Trailblazer
+3b64e0a8-7d11-41c5-b439-edec19928b7d	r0 | t0	Fell Beast of Mordor	hand
 3b6cbd2a-02ba-4afb-a081-0f25d830a8ee	t0	Caller of the Pack
 3b71aeee-a4a8-46d3-9973-06db14d8bf6c	t0.r0 | a0	Jolting Merfolk
 3b7352e6-6508-491c-9935-426a6eebb429	s0.s1.s2 | fAlternativeCosts.fCastableZonesIf	The Squadron Sinister
@@ -1289,6 +1309,7 @@
 3eab4c00-a8ae-4912-bee1-68376de700a3	t0.r0 | s0	Vigean Hydropon
 3eb02993-b2fc-4185-aa67-08c8f133ce42	fTargetingRestrictions	Fiendslayer Paladin
 3eb49097-42f8-4388-907d-32a738749d8a	fEntersWithCountersFromCast | a0	Krakilin
+3ebd64d2-c178-45a2-a51f-9869754baa0f	t0 | fZeroLoyaltyExemptions | s0	Sanctum Lurker	hand
 3ec271d8-8264-4574-8c4c-e57b35872b1e	fAlternativeCosts | t0	Lore Drakkis
 3ee451e7-2b2f-4ce7-af96-540bba555c60	t0 | t1	King of the Oathbreakers
 3eff8f21-9a1b-4afc-8a7b-75a740d0a4ea	r0 | t0	Clockwork Condor
@@ -1305,6 +1326,7 @@
 3f92c684-f2fd-4fe5-bfb5-e27061d2c45b	fCostModifiers	Thornscape Familiar
 3fa11a6a-a760-45db-8341-f83a0f69c17f	fAlternativeCosts | s0	Nyxborn Wolf
 3fad7072-21e3-446e-a28f-615038c8bfea	t0 | t1	Sidisi, Brood Tyrant
+3fb59fc3-080b-4511-8a47-f7b21dc1532e	fAsEnters | fPrintedKeywords~1	Knight in _____ Armor	hand
 3fce53fb-6914-4f43-b46b-18ca32ab21b2	fCostModifiers | s0	Daru Warchief
 3fd25479-b65c-48f7-bb74-95d49af65ac1	s0 | s1	Dauntless Dourbark
 3fdbe867-63cd-42c5-9843-46b0992b9628	s0.s1.s2 | a0	Commander Mustard
@@ -1412,6 +1434,7 @@
 44a10a63-be9c-4f1d-aad6-b5337112bda5	s0 | t0 | t1	Giant Shark
 44bffa3e-4d31-4f9b-829c-e2066ab2f641	t0 | t1	Honored Dreyleader
 44c2fefb-5de3-4406-955a-3fabc46357d0	r0	Thor, Asgard's Avenger
+44c4839f-c92a-4535-817b-1838c47fcb5e	t0 | t1	Risona, Asari Commander	hand
 44cbf70c-61cf-473e-901d-039956ced642	t0 | t1	Hraesvelgr of the First Brood
 44f01491-cce4-442e-a8d9-345a074805bd	a0 | s0 | s1.s2	Halimar Wavewatch
 45284633-8aab-4078-ae5c-7b0d75efe2f5	t0 | s0 | fManaTriggers	Rikala, Homarid King
@@ -1430,6 +1453,7 @@
 45d40cdb-21cc-4569-a894-83dd3026c947	t0 | t1	Triceraton Commander
 45d49831-548a-4a0e-9a18-9f7397913895	t0 | t1	Tovolar, Dire Overlord
 45de1caf-46c2-4acc-8be2-08e1840a3b98	t0 | t0.u	Sidisi's Faithful
+45f13c9d-cdbe-42c4-9563-cf539fe7e075	fAugmentTrigger | a0	Robo-	hand
 45f94525-84f6-462d-99da-14735f2c273c	t0 | t1	Plane-Merge Elf
 45fa04ee-3b5c-45b3-8c09-bda08cca3630	fOptionalCosts | t0	Excavation Elephant
 4605d8b3-b714-4717-8ff3-155fabfc1999	t0 | t1	Mastermind Plum
@@ -1509,6 +1533,7 @@
 497e9c7c-a16d-43e5-a7ec-04153aa2566a	fCastTimings | t0	The Blue Spirit
 498707db-258f-423a-9ff6-9e294fce84d6	fAdditionalCost	Skaab Goliath
 4993651f-f161-4007-b485-a0c66a02f91b	t0 | t1	Inkshape Demonstrator
+4993e373-4b76-4582-a789-6a3123e7ca89	a0 | a0.u | a1	Bane Alley Broker	hand
 499c7ee3-08a3-4f40-809a-3f7087ab9b24	fBlockRules	Vine Mare
 499dceab-1890-49c8-b35d-b059a1dc950f	fAsEnters | t0 | a0	Stuffy Doll
 49b567ed-591e-4a57-9573-7a04b1510623	fEntersWithCountersFromCast	Hydradoodle
@@ -1579,9 +1604,11 @@
 4d0a0027-53b3-45a1-8736-f0ac86b19342	t0 | fAlternativeCosts.fCastableZones	Mischievous Catgeist
 4d18bea4-c9b2-4fc7-948f-2583589994d7	t0 | t1	Diseased Vermin
 4d1b655f-05b8-4b82-9cb9-67660f570a9b	fAlternativeCosts | s0.fEntersWithCountersFromCast | s1	Nyxborn Hydra
+4d23b22b-31a5-4eec-b894-2dd5a7138c5a#1	x | t0	O-Kagachi Made Manifest	hand
 4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee	t0 | fAlternativeCosts	Night Clubber
 4d324f8c-2139-4910-b3c3-731a2e820d6b	a0 | t0	Deathknell Kami
 4d4fc571-a859-4460-a3c7-3f76a671ab1b	t0 | t1	Siege Veteran
+4d614c79-7934-4662-9ce1-22b57d5137f7	s0.s1 | x	Steamflogger Boss	hand
 4d8ee903-17b3-43c9-9637-ee596955a9f4	t0 | fAlternativeCosts	Weftblade Enhancer
 4d937ea3-bfd4-4cdf-b722-08f2b99ea2a5	t0 | t1	Gladehart Cavalry
 4da13eb8-ca18-43f1-b54b-d3ddceb980d2	fCostModifiers | t0	Kadena, Slinking Sorcerer
@@ -1729,6 +1756,7 @@
 540c5225-845e-4498-baae-0fbb836c1f38	s0.s1.s2.s3.s4.fAsEnters	Primal Plasma
 540e1371-baa9-412f-a17a-22ea833ea3e8	s0 | fBlockRules	Goblin Mutant
 54175132-2c44-4749-8dfd-d08dcc63e4b3	fBlockRules	Elusive Otter
+54250eb8-6e77-437e-b8af-94690352c8d9	a0 | fAugmentActivated | a1	Zombified	hand
 542be13f-b9c0-4b79-b486-be576c531a82	t0 | t1	Loot, the Key to Everything
 542eae01-058d-4959-92a8-49d6b1e33ecd	fChoosesCommanderColor | fTriggerDoublers | fTriggerDoublers.u	Clara Oswald
 5436bb0d-b5c7-43a9-8b3f-67cdc0dd0381	t0.fOptionalCosts | t1	Bushy Bodyguard
@@ -1764,6 +1792,7 @@
 55ef129e-698e-424f-be3c-3fbba6c2cc3e	fCostModifiers	Thalia, the Survivor
 55f9a9a2-2842-4555-8b54-03aebc8d6fb8	t0 | fCastRestrictions	Llawan, Cephalid Empress
 56035e66-e730-436d-8de2-4ded7fd1b51e	fSelfCostModifiers	Lashwhip Predator
+560e6fd6-c061-44ba-b5c5-814d6a14e469	t0.fEntersWithCountersFromCast | a0	Tyrant Guard	hand
 5611b70d-f8d1-4a8f-b9a2-a356264a7c46	t0 | t1	The First Doctor
 5653b40f-c566-4a14-b188-a9268ea36218	r0	Firestorm Phoenix
 56551cba-3871-4746-a11f-7ab8aaf46cf6	t0	Ronin Cavekeeper
@@ -1826,6 +1855,7 @@
 59135531-6189-4c44-9f6f-602f44f20422	t0 | t1	Crypt Champion
 5914d4d5-51b8-49c2-9459-bf5579df4990	fOptionalCosts | t0	Juniper Order Rootweaver
 591bbf84-259d-4885-8b5f-b29c04222d41	fBlockRules | r0 | t0	Guile
+59258149-1c18-421b-b940-d0aa29da572a	fBlockRules | fBlockRules	Lord Magnus	hand
 592689f2-f17c-40d6-b880-431f4b6a6b0c	t0 | r0 | t1	Bristlebane Battler
 592c91fc-6430-4c76-9460-65f047350f67	s0.s1	Lyra Dawnbringer
 59324efc-65b7-4b31-89c5-17aed5c7eeb1	fBlockRules | fAlternativeCosts | t0	Den Protector
@@ -1916,6 +1946,7 @@
 5e1bf23b-7fb0-45ff-8544-fce9fa3eba00	t0 | fCostModifiers | s0	Blossoming Tortoise
 5e238e67-00f2-4656-bf69-0115e47321a5	fOptionalCosts | t0	Crimestopper Sprite
 5e277de5-793a-4364-923a-a55b53c0fa85	s0 | r0 | t0	Istvan, Butcher of Eln
+5e29aea1-06e3-49ef-8a22-e3acff1fb679	s0.u | s0 | t0	Bell Borca, Spectral Sergeant	hand
 5e4d69de-1876-49a8-8ec6-a891d4a84ccf	s0.s1 | t0 | a0.a1	Komainu Battle Armor
 5e5264df-4dd5-4068-b828-0b33ec4d4636	t0 | fTriggerDoublers	The Fish Brewer
 5e8086d5-ea48-4555-b65a-a33d08ba4afd	t0 | t1	Purging Stormbrood
@@ -1939,6 +1970,7 @@
 5f2628e3-e29a-4d77-bc27-6e1ce240d192	fSelfCostModifiers	Ghoultree
 5f31a2d6-649a-40f4-89ce-95c635340e9e	t0.t1.t2 | fSpecialActions	Atraxi Warden
 5f4e45c1-2bd2-4741-bb97-b6a324c574ba	t0.t1.fSpecialActions	Giant Dustwasp
+5f6aa548-0ab3-451f-b291-10cac3f3ea1a	a0 | x	Diligent Farmhand	hand
 5f71c09a-47fb-4bb2-9329-78f5bb195e5d	fUntapOptOuts | t0	Thalakos Dreamsower
 5f7a4ffb-83f7-46e5-b0a7-c8b068af6969	s0 | s1	Blazethorn Scarecrow
 5f981cca-5cd9-49e4-ab1a-bbbf6fc7e737	fSelfCostModifiers | t0	Ancient Stone Idol
@@ -2009,6 +2041,7 @@
 635fe908-6f58-4c9e-ac55-0775a7c6f278	r0 | s0	Angel of Vitality
 636e9863-29ac-476a-86db-d8f73b4adbf4	fAttackTaxes.fBlockTaxes	Qal Sisma Behemoth
 6373c66d-edfc-44cb-af2a-2273e0ba53e0	fBlockRules	Gorilla Berserkers
+637ddd65-112d-40f7-9bab-a61724d9165c	fEntersWithCountersFromCast | t0 | fAlternativeCosts | fAlternativeCosts	Hooded Hydra	hand
 639d16ed-daa4-4c8d-8550-5c9a29f4d9fe	t0.fOptionalCosts | s0.fEntersWithCountersFromCast~0 | fEntersWithCountersFromCast~1	Necravolver
 63a19c7c-49d7-4b75-aac8-d0ff36c45fb8	fOptionalCosts | t0 | t1	Sowing Mycospawn
 63bc0a02-0d6c-4a00-8b17-1b024f830219	fBlockRules	Stone Spirit
@@ -2142,6 +2175,7 @@
 6950ab0f-f448-4ed1-9dd4-868cc79a5982	fAsEnters | t0	Component Collector
 69556f6c-c05b-4902-bac7-012f0ed81b75	s0 | t0 | t1	Merchant Ship
 695ee4fe-356d-47fb-9442-d171b618151c	fAlternativeCosts | s0.s1	Chromanticore
+696363c9-e8a7-4c65-b65c-4a94891ec43d	t0 | s0.s1 | t1	Gisa, the Hellraiser	hand
 696ee797-0c32-4bff-8c3d-02d05835b138	t0 | t1	Goblin Pyromancer
 6970f285-dc2b-437b-b099-ca1d3ef106ab	fTapCost | fEntersWithCountersFromCast	Worldsoul Colossus
 6985c8a9-9299-461b-8bef-bd2b2c739c11	x | r0	Obosh, the Preypiercer
@@ -2268,6 +2302,7 @@
 70ab65ff-724f-4126-b472-97fa03ca3a34	fOptionalCosts | fEntersWithCountersFromCast	Ghastly Gloomhunter
 70ac902e-1eb5-4f83-a5a6-00ac89cfe50f	fCastRestrictions | s0	Void Winnower
 70b6fde2-f759-4478-926c-b5601b7d903b	t0.t1.r0 | t2	Lavacore Elemental
+70bea459-f6e9-411a-bd33-339bf95ea47a	t0 | t1	Marauding Sphinx	hand
 70d2f5f7-f727-48e1-9532-8d365b1c1ae5	fCostModifiers | t0	Battlefield Thaumaturge
 70d7d1a7-9d39-44ec-a4ea-a70ffa453d23	t0 | t1	Runo Stromkirk
 70dd5013-f18f-4501-882f-70590c424e20	t0 | t1	Tataru Taru
@@ -2385,6 +2420,7 @@
 763382f5-146b-45aa-a306-03406dd6abd6	fSelfCostModifiers | t0	Salinae, the Ocean Mother
 764121bf-535d-40d0-ab9d-65486da31734	a0 | fAlternativeCosts	Jaxis, the Troublemaker
 7644148f-3b26-447d-9f52-28c94c111b69	x | a0	Rootwire Amalgam
+764f6412-c4ff-4eec-9a9d-870661f97f8b	t0 | fLibraryTopVisible | fSpecialActionGrants | fSpecialActionGrants	Fblthp, Lost on the Range	hand
 7656f93b-336f-49cb-b8fe-c2b5c014258f	t0 | t1	The Wise Mothman
 76771556-3eb7-4f87-aaeb-32ea81105aa2	t0 | t1	Trynn, Champion of Freedom
 767e4aa9-527f-425f-bffb-6d842e1fbb74	r0 | t0	Swarm of Bloodflies
@@ -2434,6 +2470,7 @@
 787e6a7b-64f9-48ba-bccd-68dda3489b0f	t0 | t1	Jocasta, Automaton Avenger
 788d3cfa-7706-4728-9c48-cf7bc963d002	r0	Skycoach Conductor
 789964f5-79c5-4329-b68f-b15b0d54b0b2	t0 | t1	Sarulf, Realm Eater
+789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1	fCantBeCountered | fTargetingRestrictions | s0	Thrun, Breaker of Silence	hand
 789bf406-38f0-4888-b2ff-c4a95ac79283	t0 | t1	Rakdos the Defiler
 78a1f291-22ed-41f1-87fd-0bdc97f9c065	fAlternativeCosts | s0.s1	Ghostblade Eidolon
 78a7bb30-fc60-410c-b086-862b5521c1aa	t0 | t1	Admonition Angel
@@ -2491,6 +2528,7 @@
 7b07356f-9c3f-4875-939e-aa64eb6b5ce2	s0 | s1	Thistledown Liege
 7b18cfad-a1cf-46c2-bcdd-7762c13d50e5	m0 | m1 | a0	Thornvault Forager
 7b303881-ac8d-4459-b04e-768a6804763c	r0 | a0	Daghatar the Adamant
+7b3b5be0-8bec-43c9-bd61-39fd92e0d705	fAugmentTrigger | a0	Half-Orc, Half-	hand
 7b3c0d89-55ed-43d7-a00a-7b060857ec4e#1	fGrantedTapCosts | t0	Caetus, Sea Tyrant of Segovia
 7b3d364d-6581-43de-a80a-d5b07f5d21ed	t0 | t1	Venus, Torn Between Worlds
 7b4c2dcf-86f4-409d-90c3-8fe83966cac0	fBlockRules	Wanderlight Spirit
@@ -2506,6 +2544,7 @@
 7bd36106-04fe-481f-b16e-e076dcbb183b	r0 | t0	Kalonian Hydra
 7bd4e504-541e-4b2c-9f1d-3c67957aef2e	r0 | t0 | t1	Belligerent Hatchling
 7beb7505-b765-486d-a205-78325922a10f	t0 | t1 | t2	Edea, Possessed Sorceress
+7bf0e628-06b5-4e12-a526-a2bce08844f2	fPrintedKeywords~0	Mistform Ultimus	hand
 7bf6f13a-3c90-4bda-bc84-e026828bf4d1	r0 | t0 | t1	"Lifetime" Pass Holder
 7c22e6ba-5570-460b-962e-b7c0fbb3f394	t0 | fAlternativeCosts	Pugnacious Pugilist
 7c259e83-1d85-4267-a2e6-1a0fbacae3fe	fAsEnters | s0	Ward Sliver
@@ -2543,10 +2582,12 @@
 7dbf9e96-e61f-43db-8767-63a351cf4ef8	r0 | fUntapStepRestrictions | t0	Alirios, Enraptured
 7dc02e86-eb1a-4364-95b3-503b021cad30	t0 | fUnearthCostAlternatives	Highway Reaver
 7dd189f8-a23f-4b43-b0ef-fb174a9664ba	fSpellsCantBeCountered | a0	Destiny Spinner
+7ddc0b0a-75f6-413c-8bcc-c7a1bccb1c2f	fAugmentActivated | a0	Steam-Powered	hand
 7df43670-c948-464d-9bb9-db672e755f0c	t0 | fCastTimings	Singer of Swift Rivers
 7df82bf8-b232-48e1-858b-1571c48b6f46	fAlternativeCosts | t0	Necropanther
 7e0cdba8-45e0-4fe5-b440-2d8fcf4d6b2b	fAsEnters | fCastRestrictions	Sanctum Prelate
 7e124d4d-ca0c-4c26-b3b4-8b3665dd0a5b	t0 | t1	Shadowheart, Cleric of War
+7e162cc1-9482-4812-8897-209ec2927ec0	x	Lesser Gargadon	hand
 7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d	t0 | t1	Bloodcrazed Socialite
 7e2a654e-ac0a-4ab6-9916-b0a7fde379ad	fCostModifiers | t0	Rinta, Cousin of Sitka
 7e2cacae-2934-4ff5-81c6-dfce7a2820ef	a0 | fAlternativeCosts	Voidmage Prodigy
@@ -2593,6 +2634,7 @@
 801e55c7-f8a1-4a90-81cb-3ad7022290ba	r0 | a0	Knight of Dawn's Light
 8023d419-8fd2-4b92-b6ea-f25fd67e6410	s0 | s1	Valko Indorian
 8042ade2-f589-4c3e-a461-a4c284a67ee4	fOptionalCosts | t0	Tolarian Emissary
+804941b4-86ef-4c3c-9a08-bf3cac231cc1	fAugmentTrigger | a0	Half-Shark, Half-	hand
 8068f80f-88ee-4c0b-a0fb-3a6337f83f22	fLibraryTopVisible | fCastPermissions	Johann, Apprentice Sorcerer
 80b07882-e144-4815-8b6f-04b3ab343d97	fCostModifiers | t0	Accursed Witch
 80e9a42e-f4f4-4bfc-91a2-ad124737dca2	t0.t1.r0 | t2 | s0	Deep Forest Hermit
@@ -2603,6 +2645,7 @@
 81622cf6-3021-4ad4-933d-a7e3d8ac817f#1	t0 | t1	Echo of Death's Wail
 8165acd4-ac62-47f1-97dd-01860aee29ee	fOptionalCosts | t0	Scorch Rider
 8181f131-626b-4f9a-812c-9fddaae58025	fOptionalCosts | fEntersWithCountersFromCast | t0	Flametongue Yearling
+818bf2bb-7fb0-4270-ba6c-b32bce4528d1	x | t0	Dan, Shrewd Trader	hand
 81a38340-9558-49d3-8de6-d7d01babfd97	fUntapStepRestrictions | t0	Goblin War Wagon
 81ab8947-8046-4944-ae58-006a6eefa08a	t0 | t1	Yannik, Scavenging Sentinel
 81abb451-5ee0-4f90-bacc-a8ff69726a27	fAlternativeCosts | t0	Death-Greeter's Champion
@@ -2807,6 +2850,7 @@
 8a8213c6-c8b1-40b6-8290-7f2e33c10fc1	t0 | t1	Oglor, Devoted Assistant
 8a8b032e-90b7-4782-b854-b575f316d641	fCostModifiers	Alabaster Leech
 8a98ddac-7341-4118-b188-51d8d03afd1d	t0 | fCostModifiers	Uncle Iroh
+8a9fe2dd-50a7-4010-96ba-df4dec265e16	fPrintedKeywords~0 | t0	Torrent Sculptor	hand
 8aab0b55-2779-43c7-a3ee-151b8e5c72f3	t0 | t1	Aether Chaser
 8aad5f6d-45f8-4e03-adab-6b8edbfafd95	t0 | t1	Saint Elenda
 8abff7b5-fe27-46bd-b951-b5d9f93f3a14	t0 | t1	Slash, Reptile Rampager
@@ -2837,6 +2881,7 @@
 8c05e716-b6eb-4f95-866b-7e43a898ebe2	t0 | t1	Dai Li Agents
 8c1b3f1b-40d8-4cd5-bedf-92c3c534be84	fAlternativeCosts | t0	Cubwarden
 8c1c0117-6fc0-43c5-a4c8-6472de6503d9	t0 | t1	Toph, Hardheaded Teacher
+8c1ca49b-8161-44d0-b4fc-a26a37e10c4a	fAugmentTrigger | a0	Multi-Headed	hand
 8c1e5b25-ee5a-4ea9-a715-08dd1a4f51c4	fAlternativeCosts | s0	Raphael, the Nightwatcher
 8c1ea1a5-5966-4d14-8361-ffc6a8d1bd79	t0.r0 | a0	Plaxcaster Frogling
 8c411f4e-a091-447c-9450-d895b10b4985	fCantBeCountered	Carnage Tyrant
@@ -2880,8 +2925,10 @@
 8e514bc9-7c8c-4257-9dbc-19a78f61df05	t0 | t1	Phantasmal Shieldback
 8e576de0-0846-4665-a07c-83fe483ac196	t0 | t1 | t2	Overclocked Electromancer
 8e5e6f1d-4945-4074-a33e-c0e8b6b24a47	t0 | t1	Gryffwing Cavalry
+8e5ea773-a60b-4502-9db5-ce93fa61cc89	fSelfCostModifiers | s0	Ghalta the Unstoppable	hand
 8e638c52-e7b9-445b-adcf-77b58e06c2ba	fExertOnAttack | t0	Rohirrim Chargers
 8e69b322-4e66-4d5b-ab46-f002c40a913f	fUntapStepRestrictions | t0	Goblin Dirigible
+8e720216-a980-4a34-8aef-62ac3ef15a6e	t0 | t0.u	Leonin Relic-Warder	hand
 8e8479e2-c073-46bd-ad58-f19f7cfa1f49	fAsEnters | a0 | t0	Hangman
 8eaa8833-ab9e-4bd8-92de-63e195b8d912	t0 | t1	Klaw, Master of Sound
 8ecdaf4b-4442-42da-9714-4257a83faf50	r0 | fLegendRuleExemptions	Sakashima of a Thousand Faces
@@ -2904,6 +2951,7 @@
 8f98806e-c6b7-44af-b436-88acf36d25ec	fCantGainLife | a0	Gríma Wormtongue
 8fab68ad-169d-46d3-93c4-5bdee4eea2ce	t0	Wall of Shards
 8fbfc5b1-2146-4d07-a5fe-5f025da31bd6	t0 | t1	Okoye, Mighty and Adored
+8fd7503b-e722-49a7-a8ac-786e7354bc95	fCastsTogetherWith.fCastsTogetherTypeLine | fBlockRules	B.F.M. (Big Furry Monster)
 8fedb2c2-fb13-4af1-b85e-714832562da7	x | x	Leovold's Operative
 900ae045-0160-4e85-b283-e35399c2acec	fTapCost	Bastion Inventor
 900b9409-9c16-414d-8674-2ea42c2415a1	t0 | a0 | t1	Magmakin Artillerist
@@ -3086,6 +3134,7 @@
 9928773d-3f35-4b0e-965d-4233e04398fb	m0 | m1	Hermitic Herbalist
 9938d178-0ce6-45c0-b317-fd5c54231579	fCantBeCountered | t0	Curator of Destinies
 99642419-ab24-4770-9f1c-84d2806441b5	fAlternativeCosts | t0	Imperial Hellkite
+9964f2fe-b7f4-40f5-8e71-948756d27f0a	t0.fGrantedOptionalCosts	Hugh, First of Many	hand
 9966cac0-331f-4627-be5a-5060a6ac5a32	r0	Mauhúr, Uruk-hai Captain
 997f5847-04c2-498a-a294-d3355fbb7424	t0	Nova Chaser
 9984d950-29dc-4d6b-8750-8d1bf86ea98f	t0 | s0 | t1	Red Ghost, Intangible Genius
@@ -3100,6 +3149,7 @@
 9a133991-8a7a-4bfd-b0ae-d76433450c03	t0	Grenzo's Cutthroat
 9a2fdc0e-e0de-47fc-95e4-04e725ddf060	s0 | t0 | t1	Trostani Discordant
 9a3e3a8f-7c19-4b52-a1b4-08eb09f6127a	t0 | a0	Deftblade Elite
+9a422c31-817d-4a86-b54b-720de3a4c50d	x | x | x | x | x	Built Bear	hand
 9a440122-a015-4af2-b270-37f019884458	fAsEnters | t0	Diamond Mare
 9a5b404c-b55f-47ad-8f5d-322a1ec6650f	t0 | t1	Squealing Devil
 9a640695-fc17-4ccc-ac88-ce48b6c6ad53	fHandSize	Thought Nibbler
@@ -3111,6 +3161,7 @@
 9aa66e7d-d5e3-4c48-9c68-b61ff2af0b1a	fOptionalCosts | t0 | t1	Thunderscape Battlemage
 9aacc1ce-8d0d-4a24-9a15-74635f2f127d	s0 | t0 | t1	Athreos, Shroud-Veiled
 9ab36915-b600-4970-961a-403f5da0dba1	t0 | t1	Wanderwine Prophets
+9abdd53a-aa62-447b-9525-02a2227cc44b	s0.fPlayerKeywords | t0	Gor Muldrak, Amphinologist	hand
 9acfec0d-05a0-4b28-a883-e6863f1cb773	fSelfCostModifiers | t0	Mistmeadow Council
 9ad114d8-2123-4267-b30b-6f4e755bb0de	t0 | a0	Proud Mentor
 9ad4f876-e923-4a09-8e70-eb826aacf89d	fHandSize	Minamo Scrollkeeper
@@ -3118,6 +3169,7 @@
 9adf1568-248a-4a41-807e-2d7bc6f4f84d	t0.t1.r0 | t2	Lost Auramancers
 9ae547df-d280-41fb-81b4-24e52d60c25b	fAsEnters | s0	Chameleon Spirit
 9ae669dd-7e60-4649-b96e-35da28be641a	t0 | t1	Korvold, Fae-Cursed King
+9af031ca-2aef-4c11-982d-83c463615bf1	a0	Learned Learner	hand
 9af1750e-90cc-446a-9ba2-d44e03c9d01b	t0.fExertOnAttack	Tah-Crop Elite
 9af9c353-6b71-46e7-8815-a920e012dbb8	fAlternativeCosts | t0	Mistfire Weaver
 9aff3d55-e25d-4f06-a783-c3aa9eb9fd50	fLibraryTopVisible | fCastPermissions | a0	Eladamri, Korvecdal
@@ -3204,6 +3256,7 @@
 9e96d12b-8381-4706-8089-3521aa2b5422	t0 | t1	Gau, Feral Youth
 9ea1f10c-5ceb-4ac0-84c6-29046dea649a	t0 | t1	Karona, False God
 9ece4b78-9554-4e4e-8491-68a6091f9c6a	t0	Pardic Arsonist
+9ecf19ba-754e-4bb3-b526-fe9df87a0f08	t0 | t1	The Twelfth Doctor	hand
 9ed6aa5b-4369-42f7-9853-aae1ac9b17e2	s0 | fEntersWithCountersFromCast.fCastableZones	Hundred-Battle Veteran
 9ed9accb-9f0c-40fa-aeea-2d1e1c9d1bd1	m0	Metalworker
 9ee38cb1-6a7f-42b7-814b-3c633f6762ac	fMulliganRevealLookTop	No-Regrets Egret
@@ -3214,6 +3267,7 @@
 9f10e977-25b5-4505-a56c-65bf1dfca64a	t0 | t1	Garbage Elemental
 9f2af06d-8fb7-4276-bb92-3559a6d1fa18	s0.s1 | t0	Captain of the Watch
 9f2e7533-cfc1-4dd8-a9b8-09cdc712ef2f	t0 | t1	Hulking Raptor
+9f318608-da70-438c-823a-a03b89d8c4ac	x | x	Abbot of the Sacred Meeple	hand
 9f46989f-e12e-4086-87f5-da650bc65322	fEntersWithCountersFromCast | s0 | t0	Darksteel Hydra
 9f4cad96-079d-4791-9971-d7ebe43f5e04	t0.fCostModifiers | t1.s0.s1	Tarelily, Lovestruck Archer
 9f5277e8-1cbe-478c-a8bc-ac028f13305e	fOptionalCosts | t0	Harbinger of the Tides
@@ -3235,6 +3289,7 @@ a03059dd-f499-407a-9346-6710b0468202	t0 | t1	Impetuous Protege
 a0476da9-51b1-4cd3-90c4-ad01d0e4c3d6	s0 | t0 | t1	Azorius Herald
 a0494d84-06c8-4a79-a9bc-ff4e16bbc68e	fEntersWithCountersFromCast | fSpecialActions	Lupine Harbingers
 a0665c10-e652-4608-920b-66206c0e5905	fAlternativeCosts | t0	Temur Charger
+a067233b-cff0-45ae-89d9-377e94fcf3b3	t0 | t0.u | a0	Grimoire Thief	hand
 a06a5a46-612e-4cd2-8a21-3857ace4b1f9	t0 | t1	Hamza, Might of the Yathan
 a06fa827-900b-46d4-8f48-b4e15964951a	t0 | fCastPermissions	Intellect Devourer
 a07b8619-224d-46d0-a17a-38d04aba574e	a0.fReturnedAura | s0.s1.s2	Gliding Licid
@@ -3261,6 +3316,7 @@ a1602bd0-f346-43cf-86ec-1dd300a7f2ed	fLibraryTopVisible | fCastPermissions	Thund
 a16037f2-a0f6-465d-8d6e-cec34b4a6320	t0 | t1	Araña, Heart of the Spider
 a175de44-3a7e-4165-8f9a-8173c0df13d6	r0	Gatekeeper Gargoyle
 a17633aa-b1a7-4ae5-b051-6747975d8a2f	t0 | r0 | a0	Sleep-Cursed Faerie
+a1ac2c7b-f2cc-46dc-91e8-411e989473eb	a0.s0.fBlockRules | t0	Lazier Goblin	hand
 a1b05d3c-db3d-426f-ac00-c614d4e27c78	t0 | t1	Scalesoul Gnome
 a1bdba37-f034-412f-8395-adbaed95ad11	t0 | t1	Biblioplex Kraken
 a1c50bd1-120d-44ac-af20-13a90fc991e6	t0.t1	Seraph
@@ -3329,6 +3385,7 @@ a56b8c20-c9cc-498a-884f-9f7c1a4cee44	x | t0	King Kynaios of Meletis
 a56d13b5-a84d-4629-b9ec-4f407ee62596	t0 | t1	Tattermunge Duo
 a56d301b-8f4c-4f12-8ee0-34c6b66faee0	fOptionalCosts | fEntersWithCountersFromCast	Ardent Soldier
 a5c9b167-5824-4fc8-ba7a-ffa64363c029	t0 | t1	Contract Hero
+a5cd0907-4889-4fe3-b86d-c0d2df4d7674	x | t0	The Mystery Booster	hand
 a5d02339-9f6d-486e-87d8-5ec2274cf680	fAsEnters | fCastRestrictions	Meddling Mage
 a5dabc98-0db9-4b4f-b2d2-f74dbd022d22	t0 | s0.s1	Repentant Vampire
 a5dfa7ad-9637-4da8-9ed2-0ac863617d9a	t0 | t1	The Spot, Living Portal
@@ -3358,6 +3415,7 @@ a7285536-6cc1-448e-839a-606d585fbd9d	t0 | a0	Humpback Whales
 a728685f-8670-4db2-ae02-3cf74eb3c402	t0 | t1 | a0	Ran and Shaw
 a744c5d7-c903-446a-bb30-30788058d9db	fAlternativeCosts	Canyon Lurkers
 a7641ee0-9c0d-4201-9827-a775ed03797c	s0 | t0 | t1	Raggadragga, Goreguts Boss
+a77dfaf3-0f89-4765-a3ab-e56e653ee296	t0 | t1	Noyd, Keeper of the Void	hand
 a7887b24-977d-4a40-bb30-4bf467e5dba6	r0	Bronze Horse
 a7955f10-f502-4893-88ad-f36e7ff0af4f	t0 | t1.s0 | a0.a1	Armguard Familiar
 a7c6c9b3-91f2-4ecf-b2b0-b0edd96974d9	t0 | a0	Zul Ashur, Lich Lord
@@ -3404,6 +3462,7 @@ a98df6bd-e806-4ee1-a418-ad318d5d0425	x | t0	Arvad of the Weatherlight
 a990e744-bfc4-435d-aef6-6256ac10f5a6	fCastableZones	Misthollow Griffin
 a99ce9db-9b7d-45a0-bee7-0875fc62ca48	m0	Loot, the Nexus
 a9ab17ce-ba07-4ce8-99f9-9c4c633957f7	fAsEnters | fCostModifiers | t0	Vadrik, Astral Archmage
+a9c44443-85c7-4d0a-82ab-36137151e4e5	fAsEnters | s0 | t0	Entropic Specter	hand
 a9ddb3dc-f289-46a1-af17-3a8523a26b0d	r0 | t0 | t1	The Watcher in the Water
 a9e28134-382b-45e5-8fd0-cc0e7d56fd0c	t0 | t1	Gravelgill Duo
 a9efb84d-b19f-44b7-89a5-127c38b2ea6b	t0 | t1	Arius, Flyby Trawler
@@ -3447,6 +3506,7 @@ ac136d46-32b7-4222-a840-b8be011c1872	fOptionalCosts | t0 | t1	Zethi, Arcane Blad
 ac141679-6ada-49a8-b225-d1a20c3838db	fCastTimings | t0	Skittering Cicada
 ac143b8e-f993-4989-8833-e26dc9faffa4	s0 | fUntapStepRestrictions | a0	Altar Golem
 ac1b6ffc-12a9-4d9c-a9fc-68a839a40738	r0 | s0	Captain America, Super-Soldier
+ac20e6be-0ccf-4dbb-94c6-30a2a2dbfe1b	t0 | t1.fPlayersCantBecomeMonarch	Fioran Reformist	hand
 ac230b68-f945-4a1a-bd89-33e6d62e3c36	t0	Silverquill Lecturer
 ac3d07cd-88c4-4e22-9d86-f92d34f406d4	fSelfCostModifiers	Wolfkin Outcast
 ac46f435-5b25-4b46-b89f-175bca81b9ad	t0 | x	Tegan Jovanka
@@ -3688,6 +3748,7 @@ b8510b34-0e5f-4639-9db1-1ba40d84b800	fCostModifiers | t0	Ancient Cellarspawn
 b8600894-3229-420e-9464-d92cf0a7d0fc	t0 | t1	Orca, Siege Demon
 b86ba0aa-89f3-4924-b3c4-f7ca44468e9b	t0 | fCastTimings	Mai and Zuko
 b86ccfc1-a26b-4942-9d77-fef7676c77be	fUntapOptOuts | a0	Mole Worms
+b890b2d4-4baa-4be6-996f-5333a4a767c8	x	Awoken Nephilim	hand
 b8942c72-16ce-4f2f-875f-97a56e85a03e	t0 | t1	Vicious Battlerager
 b8961205-87fa-4cce-aba9-84fa2f91a67f	t0 | t1	Vincent, Vengeful Atoner
 b89b285d-62d3-4013-b881-23f0f236337d	t0 | t1	Gwyllion Hedge-Mage
@@ -3735,6 +3796,7 @@ ba621907-7aaa-448a-8acc-5d28521eb581	fCostModifiers | t0	Sagrada Familiar
 ba88575a-4b9a-40cd-abbc-4539912c9455	fAlternativeCosts.fCastableZones	Galedrifter
 ba88575a-4b9a-40cd-abbc-4539912c9455#1	r0	Waildrifter
 ba922414-878f-4261-9bce-500c5c9e9506	t0 | t1	Contaminant Grafter
+ba944437-0b55-47cb-92dc-2477ce6726c3	t0.fGrantedAlternativeCosts	Molecule Man	hand
 baa337ce-edc6-4ee5-a898-68e9dbb4ab93	t0 | fManaTriggers	Ultima, Origin of Oblivion
 bab5e9ce-6d55-4d1e-a9ac-c2b954191be9	t0 | t1.t2	Summon: Brynhildr
 bad5b8d4-9089-4ebd-8eaa-07552737c527	fAlternativeCosts | t0	Rix Maadi Reveler
@@ -3749,6 +3811,7 @@ bb217f12-532f-4833-a27a-99e290aa47d0	fUntapStepRestrictions | t0 | s0 | t1	Islan
 bb2fca84-fc19-4c04-b146-1059aa975535	fAlternativeCosts | t0	Weaver of Lies
 bb4ebe30-2501-48aa-879a-2402a9eb1be7	fOptionalCosts | s0.fEntersWithCountersFromCast	Voidpouncer
 bb6aef0d-052b-44e6-b4cd-2d2eafd84969	fAlternativeCosts | t0	Donatello, Gadget Master
+bb6bda0d-ddb8-47fa-be07-bbcd73a52830	x | x | a0	Canal Dredger	hand
 bb714bc6-9f32-42f6-9064-f28a383675b5	fDelve | a0	Necropolis Fiend
 bb7638ce-3802-4198-89d2-6f5b647bd8fb	fCostModifiers | t0	Moon-Boy, Dino Rider
 bb87917f-33fb-4024-9317-0992c2f8f55e	fAlternativeCosts | s0 | s1	Mogis's Warhound
@@ -3942,6 +4005,7 @@ c4d36522-3ace-4bfb-bf2d-1a366f458698	t0 | t1	Suture Priest
 c4dee5fe-36f0-4155-9437-2c0504feba2c	fAlternativeCosts | t0	Skinthinner
 c4edcdc0-91de-410c-95dd-219efcef692a	t0 | t1 | a0 | a1	Acornelia, Fashionable Filcher
 c5054364-2a19-4b70-869b-94d48b7b12c0	fAlternativeCosts | t0	Otrimi, the Ever-Playful
+c51a0ccb-220d-46f6-9813-62f2d36356a5	x | t0	The Covert Blue Mage	hand
 c51c429d-d8d7-40d6-9760-72c26acaed42	t0 | t1 | t2	Ant-Man, Reformed Rogue
 c53b7602-5e36-4900-896c-844bf6eac22e	t0 | t1	Smaug the Magnificent
 c53ba31a-ba27-4e17-9a92-311acb1cab29	t0 | t1	Myr Battlesphere
@@ -3966,6 +4030,7 @@ c6040e8d-dac3-4bed-8d1d-d7d44aa10c86	t0 | t1	Parnesse, the Subtle Brush
 c60ba5e9-dbfa-441b-a96f-9cc7fdfd2d76	x | s0 | s1	Cogwork Tracker
 c612ba0a-5134-45fa-a762-f4621bda4f83	t0 | a0.r0	Proctor of Potential
 c645a616-0d7d-416c-b5f3-057b3a1666a0	fBlockRules	Ironclaw Orcs
+c6498ec5-fbbc-472a-9b40-5481e49efe79	x	Pardic Firecat	hand
 c650f497-92d6-48cf-8b59-5d61eb184dc0	r0	Disciplined Duelist
 c65c4d01-29da-47e6-993c-a265cf1f198c	t0 | t1 | t2	Long River Lurker
 c6655e05-9e31-4a74-a97d-1eeb473fe900#1	t0.t1 | t2	Shiva, Warden of Ice
@@ -3992,6 +4057,7 @@ c7371040-160c-4502-b7f9-77b7f54cc020	fTriggerDoublers	Hama Pashar, Ruin Seeker
 c73839bf-7500-4fd4-aa2b-e2e2e157784d	t0 | t1	Skull Skaab
 c739e180-2f14-41ed-8e7e-50b7df985f35	s0.s1 | a0.a1	Rabbit Battery
 c73a9939-0742-4919-94d6-c3b537697f17	fCostModifiers | t0	Ranar the Ever-Watchful
+c74655d1-25a2-4208-8507-95fccff2a694	a0.a1.u | a0 | a1	Blood Poet	hand
 c749f23c-40c0-4159-b84c-a70cbb062c14	fCastRestrictions.fActivationRestrictions	Grand Abolisher
 c7530ecd-e22f-41e7-a76b-de32809901c8	t0 | t1	Gadwick, the Wizened
 c7556be3-649a-4994-8aaa-a0f258856682	fAttackLimits	Bonded Construct
@@ -4058,6 +4124,7 @@ ca04089c-24b6-465e-9303-ea28c0d6f3c7	t0.fAttackLimits | t1.fSpecialActions	Judoo
 ca130ba1-a4a8-4225-9799-75d56bac6fb3	r0 | t0	Watchful Blisterzoa
 ca187570-3634-4296-92b2-1fcd99d150e3	t0 | r0 | t1	The Beast, Deathless Prince
 ca1a5d2a-e147-404e-bfff-e2476a85068a	t0 | t1	Jewel Mine Overseer
+ca22fa33-5460-4d31-a9c8-4115d35b994c	fAlternativeCosts | fAlternativeCosts	Bubble Smuggler	hand
 ca4936cf-48d4-4469-9243-8dbf8ec4cdca	t0 | t1	Roalesk, Apex Hybrid
 ca4c0945-7035-47dc-aba8-fbda351d9b7b	t0 | t1	Cultivator of Blades
 ca5121b2-e6d9-40bc-a2d2-05852c4efbe8	x | t0	Keruga, the Macrosage
@@ -4091,6 +4158,7 @@ cbcb6d9a-6ae5-4bcd-8013-2b657553764a	t0 | t1	Mangara, the Diplomat
 cbcf6924-3e97-4940-867a-3cedd4052c9f	fAlternativeCosts | t0	Skirk Volcanist
 cbd106fb-c9c5-4c5e-8801-619b7c8ff5a6	fAlternativeCosts	Qasali Ambusher
 cbe3a4e7-5dbe-4f58-8ee6-a1762b65acfd	fLifeForMana | t0	K'rrik, Son of Yawgmoth
+cc18e782-a965-404f-96f1-348f3ed799fd	fAlternativeCosts | t0	Soundwave, Sonic Spy	hand
 cc20f910-03e9-4019-a62a-2e713ddb3c06	fCastTimings	Quicksilver, Speedster
 cc3a6c83-a671-4ce8-b98e-434989fb6778	fAlternativeCosts | t0	Sanguine Savior
 cc8e3f5e-53b6-4376-a44f-d8a650db2c22	fAsEntersOthers	Domesticated Mammoth
@@ -4099,6 +4167,7 @@ cc913f28-18ef-485e-8d2b-ae0115523020	s0 | s1 | t0	Depala, Pilot Exemplar
 cc965557-f69e-4689-8791-d3618e4ffbfa	fEntersWithCountersFromCast | t0.t1	Hormagaunt Horde
 cca03b76-dd3c-4228-b97a-f7fa20819b2e	fEntersWithCountersFromCast | t0	Pterafractyl
 cca15007-2faf-4696-a4c5-2d7b6c1ec5b5	t0 | x	Gale, Waterdeep Prodigy
+cca33482-0bc5-4fe4-89dc-ba33b2e93831	r0 | fBlockRules	Feasting Hobbit	hand
 ccb0f59b-7947-4563-9e16-5d23246f4232	t0 | fAlternativeCosts	Wave of Rats
 ccb456a0-3abd-4bde-a453-20d2da210e05	t0 | t1	Rusko, Clockmaker
 ccc7de36-aafc-4d87-80f7-fc2effc976eb	x | fSelfCostModifiers	Frogmyr Enforcer
@@ -4156,6 +4225,7 @@ cef87a98-61a0-4a88-950f-867144f685e3	fAsEnters | fActivationRestrictions | s0.fA
 cf127842-5fb1-44df-8d91-8cc0f48c559a	t0 | r0	Sakashima's Protege
 cf2c507a-41b4-457b-bbe8-edcdfcc681ac	t0 | t1	Glitch Interpreter
 cf3b79cc-ce97-48e9-a578-625e323d1b62	s0.s1	Mystic Enforcer
+cf4be71e-0a9a-47a3-b0ec-43e04c3c07a0	fOptionalCosts | t0 | s0	Tide Shaper	hand
 cf56a5b4-48fa-4d53-a4b9-14afe079c1d3	fSelfCostModifiers | t0	Orysa, Tide Choreographer
 cf66067b-8f5e-46f6-9d61-cffb8875d858	t0 | t1 | t1.u	Rose Noble
 cf812f1e-f48a-4375-8d2c-f6e3cb82e067	fAlternativeCosts | a0 | a1	Flamewar, Brash Veteran
@@ -4175,13 +4245,16 @@ d04d2434-121e-4420-abfc-fa21ad5577c3	t0 | t1	Shard of the Void Dragon
 d058d075-9b5e-4ff5-b95f-cc8ab315d90d	t0 | t1	Battle Myrsphere
 d05db2c1-a19a-4803-8e8a-fa2f9b798181	r0 | r1	Bard, King of Dale
 d0653734-9eb7-48c6-9042-65ffdd50fd2a	t0.r0 | a0	Woodripper
+d071d5ca-64a4-47bc-aeb1-dd2dbc46a6a3	a0 | a0.u | a0.u | a0.u | a0.u | a0.u | a0.u	Urza's Science Fair Project	hand
 d07b4bb6-0c8d-44ea-a5b3-eeb6e36f3631	fEntersWithCountersFromCast | t0	Lightning Serpent
+d0908840-684a-40fe-a066-88f0f97d010c	x	Your Favorite Missing Character	hand
 d094f78b-acec-4181-9fee-ca523fb8ccc5	t0 | fAlternativeCosts	Skittish Valesk
 d099be2e-1879-4bb0-a27d-a386308387c0	fBlockRules | t0	Glissa's Retriever
 d09aecc5-4f78-49f8-b503-677e84e36a6d	fSelfCostModifiers | t0 | r0	Saiba Syphoner
 d0a4efc3-fa68-48f2-a6d0-2fff93e05c77	fAlternativeCosts | t0	Greenbelt Radical
 d0ade00d-a496-441d-9b7e-7dc033d3292c	t0 | t1	Titania, Protector of Argoth
 d0b15417-9980-4b5f-bc4c-87ad278a878f	t0 | fGameEndGates	The Bird Champion
+d0bd00f2-91bb-4c9c-a8e7-f8aeadc0bbb9	fCastCondition.fCastsTogetherWith.fCastsTogetherTypeLine	B.F.M. (Big Furry Monster)
 d0be5969-0442-4557-a5fc-bee56e1835c2	t0.fOptionalCosts | t1	Thundertrap Trainer
 d0bf59a2-347c-4c3e-85cf-b27a2af77192	t0 | fAlternativeCosts	Riptide Entrancer
 d0c78ee6-babb-410d-9d3a-0c1395596e56	fSelfCostModifiers | t0 | t1	Sentry Bot
@@ -4256,6 +4329,7 @@ d35954f1-93c6-4574-9dcf-66de69645a16	fSelfCostModifiers | t0	Forceful Cultivator
 d36075c2-de66-4202-9217-b1102a2bc14b	t0 | t1	Pelakka Wurm
 d369a02b-c282-454a-9f89-480f4f5d838c	a0 | s0 | s1.s2	Lord of Shatterskull Pass
 d36d3c93-ed24-4447-9d15-3071f5c0989b	t0 | t1	Hoarding Dragon
+d37c4e77-5023-4d13-9cfe-a43f513364bf	t0 | t0.u	Wormfang Drake	hand
 d37e8f75-c7cb-4270-bb2f-0125e972ed15	fEntersWithCountersFromCast | t0	Rampaging Yao Guai
 d3828907-1321-40ca-9531-30401e82a6b8	s0.s1	Oathsworn Giant
 d39a1e12-bb6b-4e7a-96a4-5dab98084716	fAlternativeCosts | t0	Enigma Thief
@@ -4270,6 +4344,7 @@ d3e182c0-54d1-4d06-a9f3-b6671a084a15	t0 | t1 | a0	Rocco, Snack Supplier
 d3e40d26-1687-4cb4-9ff8-4c4421f09e53	t0 | fAlternativeCosts	Riptide Pilferer
 d3f7095a-b287-4858-9d08-242cf18e87cb	t0 | t1	Defiling Daemogoth
 d3fa1320-9e95-437a-aa36-102a2722fc42	t0 | t1	Thief of Hope
+d4199531-b8b2-4c3d-b0a2-534f38d7f3bb	fAnyColorSpend | t0 | x	The Wheeling Runner	hand
 d41b2a4f-e137-4e61-99eb-6261ab3edd03	t0 | t1	Stalwarts of Osgiliath
 d4212d44-d6a0-4c5b-9c54-bc90f36828dd	t0 | t1	Minn, Wily Illusionist
 d4246e4d-390d-4925-a5a8-89cd096a237c	fCantBeCountered | fSpellsCantBeCountered	Sphinx of the Final Word
@@ -4284,6 +4359,7 @@ d4838305-5392-42b2-81d1-9b9da71b20b1	t0 | t0.u	Overcharged Amalgam
 d4891bfc-12b7-4412-be11-d02e6d014463	t0	Parhelion Patrol
 d499e473-aed8-4c8b-8cf0-a43bcc5f40cf	t0 | t1	Aurora Shifter
 d4a84e78-d9b9-4c67-8a4b-4329e65f0f15	fCantBeCountered | t0	Hullbreaker Horror
+d4b9e533-a46a-4d07-acf0-b018153e2d12	x | fCastAs	Enolc, Perfect Clone	hand
 d4c13349-2faa-46ec-bd8e-80a4e59ef407	fEntersWithCountersFromCast	Henge Walker
 d4c1dbc8-23d8-49e0-bc2d-d005e9215172	t0 | t1	Sylvia Tilly, Joy of Discovery
 d4c4ad11-7e71-4ad0-aee7-58ac7b1b38f8	r0	Rescuer Sphinx
@@ -4413,6 +4489,7 @@ dadae60e-b91e-435f-85e0-518dfa419530	fAlternativeCosts | t0	Stinkdrinker Bandit
 db02644b-820f-4102-b1f6-ed8fac40baf8	t0 | t1	Moira Brown, Guide Author
 db07a3f9-c6d1-4cae-a899-12b3e8d94018	t0 | t1	Inquisitor Eisenhorn
 db0b6e35-d7f2-435a-87d7-9e8c36426f4d	r0	Scab-Clan Mauler
+db0c209c-f17e-4897-9989-05e17dbaf261	x | x | t0	The Strixhaven-Lorwyn Rover	hand
 db11596a-6704-427b-aaef-0211e7822127	r0 | fSpecialActions	Visage Bandit
 db12788a-3bfa-402a-8e53-4c32578547bf	t0 | t1	Quicksilver Servitor
 db1ea6e0-4076-49dd-92f7-7e6d7eb65a27	fUntapStep | a0 | a1 | a2	Endbringer
@@ -4426,6 +4503,7 @@ dbbf6379-01b4-400d-a277-5887e6be1d0f	x | t0	Seluma, Light of Aysen
 dbcbdf37-c40f-4068-b4a7-a849cab1056c	t0 | fCastPermissions	Six
 dbd86a37-8ac1-4bdb-9ba1-7caee99ab5f7	fBlockRules	Stronghold Zeppelin
 dbedd45e-f76c-4be7-ad89-ff57bed6626f	t0 | t1	Absolving Lammasu
+dbf0ad03-ab31-49d2-89b1-05b45948a61f	fManaTriggers | t0	Vorinclex, Voice of Hunger	hand
 dbf193a5-c131-4073-b6a7-1768260f136e	t0 | t1	Polterheist
 dbf4e56e-57dd-4f41-95a9-8b9b096274ec	fTapCost	Enraged Giant
 dc36f81e-d1b0-44a4-bf82-4cd276bc0812	t0 | t1	Thancred Waters
@@ -4473,6 +4551,7 @@ deacfee3-ced5-4b85-b680-d1619ac022c8	t0 | fAlternativeCosts	Infestation
 debbbdb2-2fa8-413f-b394-977212915c65	t0 | t1	Mirkwood Trapper
 debdfab7-454f-4fec-9ee8-aa5b570ea7fb	fOptionalCosts | t0	Agatha's Champion
 debeb004-3157-43cf-95fd-220777417ff7	t0 | t1	Kros, Defense Contractor
+dec02f68-8094-4d02-92fa-d3470277a348	x | t0	The Wondrous Architect	hand
 ded0316f-5eed-4a80-91ad-ca236fd16f01	t0.t1.s0	Silverblade Paladin
 ded2b1b7-8c12-4f6f-a3be-a8f7b62b0819	t0 | t1	Interceptor Mechan
 ded349de-0599-4744-ad3e-aec95caf9f99	t0	Skizzik Surger
@@ -4524,6 +4603,7 @@ e0e3feb8-2add-41c9-839c-587af6ca8f93	r0 | t0	Michelangelo, On the Scene
 e0e6938b-7abf-4f69-a3d6-82a58912bff4	t0 | fAlternativeCosts	Caldaia Strongarm
 e0f47fe2-9e97-400e-98c1-a80ca8be66f3	t0 | t0.u	Mindleech Ghoul
 e110ee80-37af-4989-a5fb-95d51dc7f102	fCastTimings	Shimmer Myr
+e116a689-23c4-484e-8df4-4d4041d70b87	x | fLoyaltyCostAdd.fLoyaltyCostAddSubtype	Tomik, Devoted to Chaos	hand
 e120f341-4445-4b96-9777-2290471832bf	fBlockRules	Goldmeadow Dodger
 e121f9cb-ed25-4be1-9822-b68cce2f2623	fAlternativeCosts	Riftburst Hellion
 e12da2a1-e390-4487-b154-69e439cb7b05	r0	Activated Sleeper
@@ -4545,6 +4625,7 @@ e1efd99f-d918-4cd1-b85f-b90b106c3c88	fAlternativeCosts | a0	Porcuparrot
 e1f3f377-c7b1-474c-aed6-78b061d138c1	fBlockRules	Enraged Ceratok
 e1fb696f-1df8-4571-9710-0d79001326d3	r0 | fCastableZones.fCastCondition	Oathsworn Vampire
 e1ffb884-a89e-4e2a-9beb-8bd5838b6a94	r0 | s0	Whiplash Wordsmith
+e2225848-bfde-4921-b47f-b93da10140a9	fAugmentTrigger | a0	Bat-	hand
 e233cb5b-7237-4271-8157-9179cc897b6c	fCostModifiers	Killian, Ink Duelist
 e2348e0e-eeca-47b5-9417-bf4470ec29bb	t0 | t1	Squall, SeeD Mercenary
 e245f2f6-2b5b-41bc-88b3-5b41ca813c5e	fOptionalCosts | a0	Patron of the Orochi
@@ -4647,6 +4728,7 @@ e766a7ec-2761-453b-bfba-956de7b5e125	fOpeningHand | t0	Chancellor of the Spires
 e76ae81f-729c-4def-ae83-6870a696cbe8	fTapCost | t0	Disruptor of Currents
 e77923b9-7c72-4cc3-96dd-084908593a98	t0	Vine Kami
 e7a80464-1522-48d7-bf82-f9894f5c3ae0	t0 | t1	Cleopatra, Exiled Pharaoh
+e7b91fba-8d96-4040-95e8-f0023b65c497	t0 | t1	Battering Ram	hand
 e7b92789-47a9-430a-ad57-be7b6c3d63cb	fCostModifiers	Starnheim Aspirant
 e7c200a9-4793-44c8-ba8d-6298dc83bbac	fOptionalCosts | fEntersWithCountersFromCast	Stronghold Confessor
 e7d79fbe-b02c-41c7-8b0a-6477feb1da7a	fEntersWithCountersFromCast | t1 | t0.t2	Zoanthrope
@@ -4654,6 +4736,7 @@ e7d8b8ea-07d7-4b6c-aa49-6a2ad185a304	fEntersWithCountersFromCast | t0.t1	Termaga
 e7dd3e2c-34a5-4097-b6d1-2ccd097fe57f	t0 | t1	Foe-Razer Regent
 e7e59437-cdd0-476a-b1ec-231be4139d31	t0 | t1	Obsessive Skinner
 e7e60afe-5ddf-406b-86e1-e82e2a660432	fAlternativeCosts | t0 | s0	Spiteful Returned
+e7f53928-a4cc-41ed-877d-b72d786e77d9	t0 | r0 | t1	Famished Worldsire	hand
 e7fc5ad6-f2f0-4b06-a61b-05022db9d93b	t0 | s0.s1	Arcades, the Strategist
 e8025c63-80b4-4cce-bf2d-df294450070d	m0 | m1	Quinjet Technician
 e80772e2-8623-4094-81a2-70828b2b151c	r0	Blightsteel Colossus
@@ -4767,6 +4850,7 @@ edb2d86f-d2c6-4230-a37d-b01210a99a32	r0 | t0	Feral Throwback
 edc4d1fb-f482-4f2b-985e-1e4d5941e574	t0 | s0 | s1	Earl of Squirrel
 edcf36b4-dea4-4314-94da-e0ee5e30cd37	fTapCost	Ledev Guardian
 edf0e7c0-d9a1-4d29-9cee-5267d3a3978f	fOptionalCosts | fEntersWithCountersFromCast | t0	Moss-Pit Skeleton
+edfc0a46-414e-467d-9f27-e42d08ec127a	fCastTimings | fCastRestrictions	Tidal Barracuda	hand
 ee042d57-dfca-4639-aa3f-7c7c9336ff57	fAlternativeCosts | t0	Fathom Seer
 ee049bf3-b31c-4dcc-996f-bb076848432b	fAlternativeCosts.fCastableZones	Kindly Ancestor
 ee05fc58-1356-4b2f-b9ce-bda8cc716aee	fSpecialActions	Augury Raven
@@ -4791,6 +4875,7 @@ ee82947d-1cf0-4c53-84d4-81f81c6201ee	t0 | t1	Shredder, Shadow Master
 ee853994-e3e6-4b9c-84fd-7c5cb9a8db88	t0 | t1	Tomakul Phoenix
 ee89c719-5ae8-4316-bfd0-cfe3684b5859	s0 | fCostModifiers	Samut, the Driving Force
 ee8c0b4c-03c5-4da5-b4f1-028c845384af	t0.t1.r0 | t2	Dreamtide Whale
+ee8e6ef3-eb96-48bd-8619-8a9112b3d4f0	t0 | fCastPermissions | fCastPermissions	Iroh, Grand Lotus	hand
 ee8fb1d0-db86-489f-8d23-4238b2e8eba4	fAlternativeCosts | t0	Souvenir Snatcher
 ee9104d5-3583-4549-8dd0-5b69274f4b4f	fAlternativeCosts | t0	Master of the Veil
 ee9b606a-a1fe-43c8-84d0-9bf7b012cc75	r0 | t0	Leatherhead, Swamp Stalker
@@ -4872,6 +4957,7 @@ f28c18a1-13f8-4360-adc7-9d828ab1e933	fAlternativeCosts	Stormcrag Elemental
 f297648b-0dda-4c58-a3eb-fdabdfb42177	r0 | a0	Heron of Hope
 f2a71b45-85dd-448c-9dc0-6564b3411adf	fCastAs	Richard Garfield, Ph.D.
 f2c10591-4c0c-4286-af91-e8d8d10a4c9d	r0 | t0	Thing in the Ice
+f2c9957e-d673-4b32-a201-811849c5de31	fCastTimings | x	Teferi, Druid of Argoth	hand
 f2ecb354-8f79-4c39-989e-7aa37ec75154	a0 | t0 | t1	Bomb Squad
 f2f4e14d-1ce8-41b3-b907-03ff561b42f7	fSelfCostModifiers	The Mary Janes
 f2f8847d-17a8-4c26-8a7a-1bb6c02f2b39	t0 | a0	Laurine, the Diversion
@@ -4975,6 +5061,7 @@ f80df9c4-f682-4a70-81fe-03c7c5c256e1	fUntapStepRestrictions | t0	Famished Paladi
 f8263274-8cb4-4eab-b541-c7655b555830	m0 | m1	Nightshade Dryad
 f835a8d3-e117-4669-9952-6e9ce13b35fa	fAttackLimits | fBlockRules	Okk
 f83a768c-162d-46f0-8ebd-d9c6b2c69322	t0 | t1	Vein Ripper
+f84d8217-51a4-49ba-9df6-d080ed38f37d	fOptionalCosts | fAsEnters | s0	Urborg Lhurgoyf	hand
 f8526509-2e14-4ac0-b1de-cf4ee7d4f875	fAlternativeCosts | t0	Earwig Squad
 f8591213-b4ca-4a72-8727-26cf2081f63d	t0 | t1	Smog Smasher
 f868bc09-60dd-4fe5-8de2-a604ea0ace93	fPowerPerShorterCreature	The Judge of Height
@@ -5069,7 +5156,9 @@ fcd54631-ea47-49a7-ad5f-9a9a51a815ba#1	t0 | fCastRestrictions	Sandswirl Wandergl
 fcdc7dfc-04b5-411a-ab49-282b9c2608e2	t0 | t1	Mighty Mutanimals
 fcde4643-a212-4a9e-94c3-0a0a95841bc6	t0.fExertOnAttack	Devoted Crop-Mate
 fcdfe9d5-2743-4d3e-ab57-bf0f96beaa15	t0 | t1 | t2	Aclazotz, Deepest Betrayal
+fd0592e0-021a-450f-b0fb-e4a242dc16bf	t0 | t1	Kozilek, Compleated	hand
 fd05f23e-8974-445d-9059-d706a3740d89	fAlternativeCosts	Monastery Flock
+fd19a009-d1ab-4148-a829-3d4c3af1b0b2	r0 | r0.u	Archelos, Lagoon Mystic	hand
 fd335b2f-e6a2-45ac-949e-a67278b21cb6	t0 | fCastPermissions | a0	Tinybones, Bauble Burglar
 fd547632-a29a-4dad-a9da-155882391815	fSelfCostModifiers | s0.s1.s2.s3.s4	Scion of Draco
 fd55d686-510e-4b6c-b8eb-458ee7c19fff	t0 | fAlternativeCosts	Caldaia Guardian
