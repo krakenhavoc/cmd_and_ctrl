@@ -45,6 +45,7 @@ func init() {
 		OracleID:     "e611a3e0-eb0e-466e-a771-51310eeb34cd",
 		Name:         "Glorious End",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.ScheduleDelayedTrigger{
 				At:                 game.StepEnd,

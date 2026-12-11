@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "4ae2750e-3650-42df-a539-ea4cb72fa136",
 		Name:         "Start",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2},
+		Purpose:      effects.WithAnswers(game.Purpose{Tokens: 2, CreatureTokens: 2}, game.AnswerMakesBlocker),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("1/1 white Warrior with vigilance"), N: 2}.Apply(ctx)
 		},

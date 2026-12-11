@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "efd31076-2bbe-4c65-9166-19ec0e832b57",
 		Name:         "Harness Infinity",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player := item.Controller
 			p := ctx.Game.PlayerByIDForEffect(player)

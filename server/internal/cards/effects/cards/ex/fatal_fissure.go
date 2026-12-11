@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "202e45d6-8c7a-46db-85fb-634aa77b4097",
 		Name:         "Fatal Fissure",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			creature, ok := effects.B16FirstLegalTargetCard(ctx)

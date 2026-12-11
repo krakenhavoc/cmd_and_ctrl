@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "87e6aabb-41f5-41d2-b662-cd09ad61a1c8",
 		Name:         "Honor's Reward",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 4},
+		Purpose:      game.Purpose{LifeGain: 4, Answers: game.AnswerPump},
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 4}, effects.Bolster{N: 2}),
 	})
 }

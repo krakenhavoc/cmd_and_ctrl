@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "84681f12-2978-4f62-ab89-b579033c5192",
 		Name:         "Divergent Equation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      divergentEquationTargets(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, id := range effects.LegalTargetCardIDs(ctx) {

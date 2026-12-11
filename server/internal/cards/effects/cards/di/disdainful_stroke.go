@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "11e02134-7b1a-46a4-a89e-7539dd1efada",
 		Name:         "Disdainful Stroke",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell with mana value 4 or greater", effects.ManaValueGE(4)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

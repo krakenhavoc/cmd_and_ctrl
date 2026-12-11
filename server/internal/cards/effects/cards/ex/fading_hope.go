@@ -22,7 +22,7 @@ func init() {
 		Name:         "Fading Hope",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Scry: 1},
+		Purpose:      game.Purpose{Scry: 1, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

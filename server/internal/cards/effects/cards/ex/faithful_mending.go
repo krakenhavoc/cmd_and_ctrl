@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "b997a982-09e1-4ae1-a972-3c2e5f101e8c",
 		Name:             "Faithful Mending",
-		Purpose:          game.Purpose{Draws: 2, Discards: 2},
+		Purpose:          game.Purpose{Draws: 2, Discards: 2, Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{W}{U}")},

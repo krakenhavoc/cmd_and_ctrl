@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "298a6369-1c1f-4d75-aa97-69c56323c122",
 		Name:         "Fast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -45,7 +45,7 @@ func init() {
 		OracleID:     "298a6369-1c1f-4d75-aa97-69c56323c122#1",
 		Name:         "Furious",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

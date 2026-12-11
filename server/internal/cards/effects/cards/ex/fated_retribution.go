@@ -20,10 +20,10 @@ func init() {
 		OracleID:     "28cfafdb-5014-44e3-9133-4554129c1aee",
 		Name:         "Fated Retribution",
 		Completeness: effects.CompletenessFull,
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy},
 			Scry:  2,
-		},
+		}, game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DestroyAllMatching{Match: effects.Or(effects.Creature(), effects.Planeswalker())}).Apply(ctx); err != nil {
 				return err

@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "e9541db2-2874-4307-b896-c403f6d82e68",
 		Name:         "Hallowed Moonlight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				ctx.Game.ExileUncastCreaturesAndTokensForEffect(ctx.Source(), ctx.Controller(),

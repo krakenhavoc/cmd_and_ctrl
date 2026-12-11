@@ -24,7 +24,7 @@ func init() {
 		Name:         "Formation",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, game.KeywordBanding)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, game.KeywordBanding)), game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.EbTargetCreatureGainsUntilEOT(game.KeywordBanding, "Formation — banding until end of turn")(ctx.Game, item); err != nil {
 				return err

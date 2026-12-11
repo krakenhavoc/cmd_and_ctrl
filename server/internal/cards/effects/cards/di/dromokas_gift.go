@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 		OracleID:     "1264da2f-4767-4bec-b4ed-1c625ac3cf95",
 		Name:         "Dromoka's Gift",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve:    effects.ResolveSteps(effects.Bolster{N: 4}),
 	})
 }

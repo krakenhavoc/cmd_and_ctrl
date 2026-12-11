@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "371fa9e3-5432-4f2f-89d4-55061b0b4e57",
 		Name:         "Fury Storm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Fury Storm — copy it for each time you've cast your commander from the command zone", effects.EchoStormCopies),

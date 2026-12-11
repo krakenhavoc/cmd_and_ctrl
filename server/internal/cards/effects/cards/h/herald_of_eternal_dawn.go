@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -41,6 +43,7 @@ func init() {
 		OracleID:        "4080f7e3-06d3-4d3d-9929-4e826cb66713",
 		Name:            "Herald of Eternal Dawn",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		GameEndGates:    effects.YouCantLoseOpponentsCantWin(),
 	})

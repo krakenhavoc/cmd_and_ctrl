@@ -16,6 +16,7 @@ func init() {
 		OracleID:     "29b7a220-cfcf-4b44-a5fb-737fd47d46cb",
 		Name:         "Dwarven Song",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetCreature("one or more target creatures").WithCount(1, 0),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB877TargetsBecomeColor("Dwarven Song", "R")(ctx.Game, item)

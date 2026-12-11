@@ -52,6 +52,7 @@ func init() {
 		OracleID:        "4ab6f615-1f04-4ed2-88b2-49faa8356dd0",
 		Name:            "Evelyn, the Covetous",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, evelynOrAnotherVampireEntered,

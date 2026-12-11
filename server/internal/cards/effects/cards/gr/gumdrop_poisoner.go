@@ -50,7 +50,7 @@ func init() {
 		OracleID:     GumdropPoisonerOracleID + "#1",
 		Name:         "Tempt with Treats",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.FoodToken(), N: 1}.Apply(ctx)
 		},

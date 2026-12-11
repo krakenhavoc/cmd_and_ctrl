@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "b026a2da-59e9-4b26-9094-a1cc2a5b95ff",
 		Name:         "Goblin Tutor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RollDice{Sides: 6, N: 1, Then: goblinTutorRolled}.Apply(ctx)
 		},

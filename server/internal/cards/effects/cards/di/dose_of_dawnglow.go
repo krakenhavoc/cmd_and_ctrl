@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "f852bc33-e2f8-43be-9e6e-7badd1f894ef",
 		Name:         "Dose of Dawnglow",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ids := effects.LegalTargetCardIDs(ctx)

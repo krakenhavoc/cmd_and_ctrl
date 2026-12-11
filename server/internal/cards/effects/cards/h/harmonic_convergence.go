@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "400adeec-11b4-4a9c-9466-dcab524d87ea",
 		Name:         "Harmonic Convergence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepBounce}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepBounce}, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, c := range effects.MatchingBattlefield(ctx, effects.Enchantment()) {

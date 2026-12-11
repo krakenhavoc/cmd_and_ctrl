@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "b93cd38a-1d0c-40e6-aaf1-621a2c88bf46",
 		Name:         "Harmonized Crescendo",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		TapCost:      effects.Convoke(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Harmonized Crescendo — choose a creature type",

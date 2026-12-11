@@ -24,7 +24,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsPoolManaOnly,
 		WantsManaFrom:  game.ManaSourceSnow,
-		Purpose:        game.Purpose{Draws: 3},
+		Purpose:        game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := ctx.ManaSpent().CountFrom(game.ManaSourceSnow)
 			if n <= 0 {

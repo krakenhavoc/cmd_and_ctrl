@@ -41,7 +41,7 @@ func init() {
 		OracleID:     hezrouOracleID + "#1",
 		Name:         "Demonic Stench",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			blocked := effects.GapB213CreaturesThatBlockedThisTurn(ctx.Game)
 			return effects.BoostUntilEOT{

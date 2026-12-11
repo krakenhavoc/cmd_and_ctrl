@@ -47,6 +47,7 @@ func init() {
 		OracleID:     "4caa97df-1f6c-4806-bf14-e589cc1badb5",
 		Name:         "Foreshadow",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			opp := effects.TargetedPlayerOf(ctx)

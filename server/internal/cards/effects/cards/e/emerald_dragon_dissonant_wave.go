@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -26,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     emeraldDragonOracleID + "#1",
 		Name:         "Dissonant Wave",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.AbilityOnStack("target activated or triggered ability from a noncreature source",
 			effects.AbilityFromSource(effects.Noncreature())),

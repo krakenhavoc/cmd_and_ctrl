@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "87cc3a67-b4f0-41f0-9e34-745ef23aa479",
 		Name:         "Glimpse the Sun God",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 1},
+		Purpose:      game.Purpose{Scry: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.OldB347XTargetCreatures(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

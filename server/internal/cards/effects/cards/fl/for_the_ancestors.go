@@ -26,6 +26,7 @@ func init() {
 		OracleID:         "4caa3c55-41b3-48a3-b6a8-4d23aff7d00d",
 		Name:             "For the Ancestors",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{G}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

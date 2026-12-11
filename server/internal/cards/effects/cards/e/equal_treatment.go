@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "beef71f4-f607-4718-9fde-98e8d7871ce9",
 		Name:         "Equal Treatment",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.SetDamageForEffect(game.DamageSetting{
 				EffectSource: ctx.Source(),

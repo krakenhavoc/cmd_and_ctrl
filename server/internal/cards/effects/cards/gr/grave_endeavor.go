@@ -23,6 +23,7 @@ import (
 func init() {
 	effects.Register(effects.Spec{
 		OracleID: "917dc5a0-071d-4658-ab58-29ac841260f7", Name: "Grave Endeavor", Completeness: effects.CompletenessFull,
+		Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RollDice{Sides: 10, N: 2, Then: graveEndeavorRolled}.Apply(ctx)
 		},

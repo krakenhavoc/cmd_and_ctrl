@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "d14c633d-977a-4f78-85c2-88582b3c3670",
 		Name:         "Grapple with the Past",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			// The pick waits for a prompt the mill asks (CR 608.2c, #4155).
 			effects.MillCards{N: 3},

@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "6a381297-ebce-403c-b1dc-b7405fa6902c",
 		Name:         "Disturbed Slumber",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "reach", "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "reach", "haste")), game.AnswerCombatGrant|game.AnswerAnimate),
 		Targets:      effects.TargetPermanent("target land you control", effects.And(effects.Land(), effects.YouControl())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			land, ok := effects.B16FirstLegalTargetCard(ctx)

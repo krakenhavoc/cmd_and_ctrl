@@ -16,7 +16,7 @@ func init() {
 		Name:         "Everdream",
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoInstantOrSorcery("{2}{U}"),
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 1}.Apply(ctx)
 		},

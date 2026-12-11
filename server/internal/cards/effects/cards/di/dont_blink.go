@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "5733c3fb-c533-456c-b30e-5d2b9e206b6b",
 		Name:         "Don't Blink",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.ShuffleInsteadOfEnteringFromExileThisTurnForEffect(item.SourceCardID,

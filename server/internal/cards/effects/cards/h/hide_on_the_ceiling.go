@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "376fa374-ead1-4728-ab8b-aca230b72031",
 		Name:         "Hide on the Ceiling",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Targets:      effects.TargetsCountedByX(effects.TargetPermanent("X target artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature()))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileTargetsThenScheduleReturn(ctx, "Hide on the Ceiling — return the exiled cards")

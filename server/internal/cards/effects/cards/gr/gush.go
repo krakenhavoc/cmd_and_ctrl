@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "16d8ee99-8ec8-429f-9ba7-818a74b6f910",
 		Name:         "Gush",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{
 			effects.ReturnInstead(
 				"Return two Islands you control to their owner's hand",

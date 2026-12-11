@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "99140891-face-4015-aacd-1309e87d8f9f",
 		Name:         "Display of Power",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		CantBeCopied: true,
 		Targets:      effects.TargetInstantOrSorcerySpell("any number of target instant and/or sorcery spells").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

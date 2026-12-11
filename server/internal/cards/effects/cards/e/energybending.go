@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "c4c1e49d-5f14-486c-acf2-1952512b12b2",
 		Name:         "Energybending",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.LandBecomes{
 				Match:      effects.And(effects.Land(), effects.YouControl()),

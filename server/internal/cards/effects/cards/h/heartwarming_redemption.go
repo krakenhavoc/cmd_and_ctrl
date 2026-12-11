@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "011af4c1-e8ed-44bf-b7b5-dfdc18524cd0",
 		Name:         "Heartwarming Redemption",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			n, err := effects.DiscardWholeHand(ctx.Game, you)

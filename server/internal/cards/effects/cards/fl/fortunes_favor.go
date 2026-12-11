@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "9baff93e-4ef9-404d-884b-f651a11f3742",
 		Name:         "Fortune's Favor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OpponentSeparatesFaceDownPiles(ctx, "Fortune's Favor", 4, effects.OpponentTarget(ctx), effects.FaceDownPilesToHandTail)

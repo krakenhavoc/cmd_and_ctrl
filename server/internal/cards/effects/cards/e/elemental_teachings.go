@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "7255705c-b788-4bb1-824a-9262f4a0864e",
 		Name:         "Elemental Teachings",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{Lands: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:   ctx.Controller(),

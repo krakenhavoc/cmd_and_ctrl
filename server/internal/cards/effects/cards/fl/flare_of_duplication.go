@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "f586ecb8-310c-4f40-a766-6a7ca46a254d",
 		Name:         "Flare of Duplication",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSacOutlet},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(1, "a nontoken red creature", 0, effects.Creature(), effects.OfColor("R"), effects.Not(effects.IsTokenPredicate())),

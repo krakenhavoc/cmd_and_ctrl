@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "44d54814-2eeb-4df8-b8d3-789f0bcb307a",
 		Name:         "Disarm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -34,6 +34,7 @@ func init() {
 		OracleID:        "3d038f7c-95fa-4b71-8f74-b9b4dd45cde0",
 		Name:            "Ertai Resurrected",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},

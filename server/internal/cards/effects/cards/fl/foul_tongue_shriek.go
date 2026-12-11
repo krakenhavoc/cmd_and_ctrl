@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "a4dc1fea-427c-424c-99c8-af2e6d3ad2a9",
 		Name:         "Foul-Tongue Shriek",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player, ok := effects.FirstLegalPlayerTarget(ctx)

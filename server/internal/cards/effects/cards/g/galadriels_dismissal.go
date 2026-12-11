@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "e46d0b57-5eec-4ab6-b9a7-a5c5cc01cc34",
 		Name:         "Galadriel's Dismissal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{2}{W}"),
 			effects.TargetPlayer("target player"))},
 		Targets: effects.TargetCreature("target creature"),

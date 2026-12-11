@@ -25,6 +25,7 @@ func init() {
 		OracleID:         "02d78e76-8151-4851-bb4e-e0a1fa98756f",
 		Name:             "Glimpse of Freedom",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Escape("{2}{U}", 5)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
