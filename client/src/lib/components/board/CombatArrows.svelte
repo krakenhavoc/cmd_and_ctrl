@@ -44,6 +44,25 @@
   // still being collected for a group, so each staged creature shows
   // where it will go before the declaration. Staging is the viewer's
   // own, so only the viewer sees these.
+  //
+  // #4728 (owner pick: mockup A, "intercept arcs"): every combat line is
+  // anchored at EDGES, not centres: an attack runs from the attacker's
+  // edge to the defender's avatar ring or the planeswalker's or battle's
+  // edge, cased (a dark --casing under the colour) so it reads over any
+  // art, with a sharp arrowhead. A block is drawn ON the attack: the arc
+  // stops at a shield node beside the blockers, on the attacker's side,
+  // with a count when there are two or more; each blocker runs a short
+  // blue line with a flat cap into the node, and the rest of the way is
+  // a faint dotted run. Attack and block differ by shape (arrowhead
+  // against flat cap and shield), not by colour alone. Pointing at any
+  // end of a pairing (the attacker, what it attacks, a blocker) brings
+  // that pairing forward and dims the others. The geometry is pure and
+  // lives in lib/combatBeats.ts ("Intercept arcs"), unit-tested there.
+  //
+  // #4327 (owner pick (a)): the line stays --attack, a game signal that
+  // never changes meaning, and a small cap in the attacking player's
+  // seat colour (seatColor) sits where it leaves the creature, so at a
+  // four-player table whose attacks are whose reads at a glance.
 
   import { onDestroy, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -52,6 +71,7 @@
   import { blockBoard } from "../../blockPick";
   import { EASE, cancelAnimations, canAnimate, run } from "../../motion";
   import { settings } from "../../settings";
+  import { seatColor } from "../../colors";
   import {
     cardAnchors,
     cardSelector,
@@ -62,18 +82,40 @@
   import { boardExpandLayout } from "../../boardExpand";
   import type { CombatCues } from "../../combatCues.svelte";
   import {
+    ARC_END_PAD,
+    ARC_RING_PAD,
+    ARC_START_PAD,
+    HEAD_SIZE,
+    NODE_RADIUS,
+    SEAT_CAP_RADIUS,
+    arcFromPoints,
+    arcPathD,
+    attackArc,
     beatMode,
+    blockEnds,
+    blockLine,
+    capPath,
     cueAnchor,
     cueSummary,
+    edgePoint,
+    headPath,
+    interceptT,
     keepArrowCache,
     midpointOffset,
+    nodeEntry,
     pruneCardCache,
+    qPoint,
+    rectCentre,
     resolveArrow,
+    splitArc,
+    trimEnd,
     type ArrowGeometry,
+    type ArrowShape,
     type BeatTag,
     type CachedArrow,
     type CachedPoint,
     type Point,
+    type Rect,
     type ScheduledCue,
   } from "../../combatBeats";
 
@@ -197,92 +239,194 @@
     | "stack-target-player"
     | "stack-target-card";
 
-  interface ArrowGeo {
+  interface ArrowGeo extends ArrowGeometry {
     id: string;
     kind: ArrowKind;
-    x1: number;
-    y1: number;
-    x2: number;
-    y2: number;
-    // cx/cy is the control point for the quadratic bezier — pulled
-    // perpendicular to the chord by a fraction of the chord length
-    // so the arc bows outward instead of sitting flat.
-    cx: number;
-    cy: number;
+    // #4728: the attacker whose pairing this line belongs to, for the
+    // hover focus. Unset on stack-target arrows.
+    pair?: string;
+    // #4728: a blocked attack line stops at its node; `cut` is where on
+    // the arc (0..1). The arc itself (x1..x2) is the whole line, which
+    // a damage pulse still travels (trample).
+    cut?: number;
+    // #4327 (a): the attacking player's seat colour, for the cap.
+    seatColor?: string;
+  }
+
+  // #4728: one shield node per blocked attacker, on its arc.
+  interface NodeGeo {
+    attacker: string;
+    x: number;
+    y: number;
+    count: number;
+    // Every line into it is a block still being collected (#3898).
+    pending: boolean;
   }
 
   let arrows = $state<ArrowGeo[]>([]);
+  let nodes = $state<NodeGeo[]>([]);
 
-  function rectIn(boardRect: DOMRect, sel: string): { x: number; y: number } | null {
-    if (!boardEl) return null;
-    const el = findAnchor(boardEl, sel);
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return {
-      x: r.left + r.width / 2 - boardRect.left,
-      y: r.top + r.height / 2 - boardRect.top,
-    };
+  function isAttack(kind: ArrowKind): boolean {
+    return kind === "attack" || kind === "attack-pending";
+  }
+  function isBlock(kind: ArrowKind): boolean {
+    return kind === "block" || kind === "block-pending";
   }
 
-  // cardIn is a battlefield card's board-relative centre: its tile, or,
+  // elRect is an element's board-relative box, found through boardAnchor.
+  function elRect(boardRect: DOMRect, sel: string): Rect | null {
+    if (!boardEl) return null;
+    const el = findAnchor(boardEl, sel);
+    return el ? toRect(boardRect, el) : null;
+  }
+
+  function toRect(boardRect: DOMRect, el: Element): Rect {
+    const r = el.getBoundingClientRect();
+    return { x: r.left - boardRect.left, y: r.top - boardRect.top, w: r.width, h: r.height };
+  }
+
+  function rectIn(boardRect: DOMRect, sel: string): Point | null {
+    const r = elRect(boardRect, sel);
+    return r ? rectCentre(r) : null;
+  }
+
+  // cardRect is a battlefield card's board-relative box: its tile, or,
   // when its controller's board is drawn as the reflow's avatar card
   // (ADR 0077 §6 as amended, #4065), that card. A blocker on a seat
-  // shrunk to its avatar still draws its arrow, from that player.
-  function cardIn(boardRect: DOMRect, cardID: string): { x: number; y: number } | null {
-    const tile = rectIn(boardRect, cardSelector(cardID));
+  // shrunk to its avatar still draws its line, from that player.
+  function cardRect(boardRect: DOMRect, cardID: string): Rect | null {
+    const tile = elRect(boardRect, cardSelector(cardID));
     if (tile || !boardEl) return tile;
     const controller = view.battlefield.cards.find((c) => c.instance_id === cardID)?.controller;
     const el = controller ? findStandIn(boardEl, controller) : null;
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2 - boardRect.left, y: r.top + r.height / 2 - boardRect.top };
+    return el ? toRect(boardRect, el) : null;
+  }
+
+  function cardIn(boardRect: DOMRect, cardID: string): Point | null {
+    const r = cardRect(boardRect, cardID);
+    return r ? rectCentre(r) : null;
+  }
+
+  // targetRect is what an attack is aimed at: a player's avatar (drawn
+  // as a ring), or a planeswalker or battle on the battlefield.
+  function targetRect(boardRect: DOMRect, id: string): { rect: Rect; round: boolean } | null {
+    const seat = elRect(boardRect, seatSelector(id));
+    if (seat) return { rect: seat, round: true };
+    const card = cardRect(boardRect, id);
+    return card ? { rect: card, round: false } : null;
+  }
+
+  // attackerColor is the attacking player's seat colour (#4327 (a)).
+  function attackerColor(cardID: string): string {
+    const controller = view.battlefield.cards.find((c) => c.instance_id === cardID)?.controller;
+    const seat = view.seats.find((p) => p.id === controller)?.seat ?? -1;
+    return seatColor(seat);
   }
 
   function recomputeArrows(): void {
     if (!boardEl) {
       arrows = [];
+      nodes = [];
       return;
     }
     const boardRect = boardEl.getBoundingClientRect();
+    const board = { w: boardRect.width, h: boardRect.height };
+    const midX = boardRect.width / 2;
     const next: ArrowGeo[] = [];
+    const nextNodes: NodeGeo[] = [];
+
+    // Attack lines, declared and staged: edge to ring or edge.
+    const attacks = new Map<string, { geo: ArrowGeo; from: Rect }>();
     for (const p of pairs) {
-      // Source: battlefield card (attack / block) or stack item
-      // (stack-target-*). Route through the matching data attribute
-      // in each case.
-      let from: { x: number; y: number } | null = null;
-      if (
-        p.kind === "attack" ||
-        p.kind === "attack-pending" ||
-        p.kind === "block" ||
-        p.kind === "block-pending"
-      ) {
-        from = cardIn(boardRect, p.fromCardID);
-      } else {
-        from = rectIn(boardRect, `[data-stack-item-id="${cssEscape(p.fromStackID)}"]`);
+      if (p.kind !== "attack" && p.kind !== "attack-pending") continue;
+      const from = cardRect(boardRect, p.fromCardID);
+      const to = targetRect(boardRect, p.kind === "attack" ? p.toSeatID : p.toTargetID);
+      if (!from || !to) continue;
+      const geo: ArrowGeo = {
+        id: p.id,
+        kind: p.kind,
+        pair: p.fromCardID,
+        seatColor: attackerColor(p.fromCardID),
+        ...attackArc(from, to.rect, { round: to.round, midX }),
+      };
+      attacks.set(p.fromCardID, { geo, from });
+      next.push(geo);
+      if (p.kind === "attack") cacheArrow(p.id, "attack", p.fromCardID, geo, board, p.toSeatID);
+    }
+
+    // Blocks, grouped by the attacker they block: one node on its arc.
+    type BlockPair = Extract<Pair, { kind: "block" | "block-pending" }>;
+    const blocks = new Map<string, { p: BlockPair; rect: Rect }[]>();
+    for (const p of pairs) {
+      if (p.kind !== "block" && p.kind !== "block-pending") continue;
+      const rect = cardRect(boardRect, p.fromCardID);
+      if (!rect) continue;
+      const list = blocks.get(p.toCardID) ?? [];
+      list.push({ p, rect });
+      blocks.set(p.toCardID, list);
+    }
+    for (const [attacker, list] of blocks) {
+      const atk = attacks.get(attacker);
+      let node: Point | null = null;
+      if (atk) {
+        const t = interceptT(
+          atk.geo,
+          atk.from,
+          list.map((b) => b.rect),
+        );
+        atk.geo.cut = t;
+        node = qPoint(atk.geo, t);
+        nextNodes.push({
+          attacker,
+          x: node.x,
+          y: node.y,
+          count: list.length,
+          pending: list.every((b) => b.p.kind === "block-pending"),
+        });
       }
+      for (const { p, rect } of list) {
+        let g: ArrowGeometry;
+        if (node) {
+          const e = blockEnds(rect, node);
+          g = blockLine(e.start, e.end);
+        } else {
+          // The attack line is not drawn (its target is not on the
+          // table): the block runs to the attacker's edge instead.
+          const ar = cardRect(boardRect, attacker);
+          if (!ar) continue;
+          const a = edgePoint(rect, rectCentre(ar), ARC_START_PAD);
+          const b = edgePoint(ar, rectCentre(rect), ARC_END_PAD);
+          g = arcFromPoints(a, b, midX);
+        }
+        const geo: ArrowGeo = { id: p.id, kind: p.kind, pair: attacker, ...g };
+        next.push(geo);
+        if (p.kind === "block") {
+          cacheArrow(p.id, "block", p.fromCardID, geo, board, undefined, p.toCardID);
+        }
+      }
+    }
+
+    // S14 stack-target arrows: centre to centre, as before.
+    for (const p of pairs) {
+      if (p.kind !== "stack-target-player" && p.kind !== "stack-target-card") continue;
+      const from = rectIn(boardRect, `[data-stack-item-id="${cssEscape(p.fromStackID)}"]`);
       if (!from) continue;
-      let to: { x: number; y: number } | null = null;
-      if (p.kind === "attack" || p.kind === "stack-target-player") {
-        to = rectIn(boardRect, seatSelector(p.toSeatID));
-      } else if (p.kind === "attack-pending") {
-        // A player, or a planeswalker or battle on the battlefield.
-        to = rectIn(boardRect, seatSelector(p.toTargetID)) ?? cardIn(boardRect, p.toTargetID);
-      } else {
-        // Card targets can live in two places: the battlefield (via
-        // data-instance-id on Card.svelte) or the stack (via
-        // data-stack-item-id on StackOverlay's item div). For spell
-        // stack items, id and instance_id are the same UUID (see
-        // server/internal/game/stack.go StackItem.ID doc) so either
-        // attribute resolves. Try the battlefield first; fall back
-        // to the stack to cover Counterspell-style stack-on-stack
-        // targeting.
-        to =
-          cardIn(boardRect, p.toCardID) ??
-          rectIn(boardRect, `[data-stack-item-id="${cssEscape(p.toCardID)}"]`);
-      }
+      // Card targets can live in two places: the battlefield (via
+      // data-instance-id on Card.svelte) or the stack (via
+      // data-stack-item-id on StackOverlay's item div). For spell
+      // stack items, id and instance_id are the same UUID (see
+      // server/internal/game/stack.go StackItem.ID doc) so either
+      // attribute resolves. Try the battlefield first; fall back
+      // to the stack to cover Counterspell-style stack-on-stack
+      // targeting.
+      const to =
+        p.kind === "stack-target-player"
+          ? rectIn(boardRect, seatSelector(p.toSeatID))
+          : (cardIn(boardRect, p.toCardID) ??
+            rectIn(boardRect, `[data-stack-item-id="${cssEscape(p.toCardID)}"]`));
       if (!to) continue;
       const ctrl = midpointOffset(from.x, from.y, to.x, to.y);
-      const geo: ArrowGeo = {
+      next.push({
         id: p.id,
         kind: p.kind,
         x1: from.x,
@@ -291,23 +435,32 @@
         y2: to.y,
         cx: ctrl.cx,
         cy: ctrl.cy,
-      };
-      next.push(geo);
-      // ADR 0053: keep the last measured geometry of every combat
-      // arrow, so a beat can still draw it after an endpoint has left.
-      if (p.kind === "attack" || p.kind === "block") {
-        geoCache.set(p.id, {
-          kind: p.kind,
-          fromCardID: p.fromCardID,
-          toSeatID: p.kind === "attack" ? p.toSeatID : undefined,
-          toCardID: p.kind === "block" ? p.toCardID : undefined,
-          geo: { x1: geo.x1, y1: geo.y1, x2: geo.x2, y2: geo.y2, cx: geo.cx, cy: geo.cy },
-          board: { w: boardRect.width, h: boardRect.height },
-        });
-      }
+      });
     }
     arrows = next;
+    nodes = nextNodes;
     measureTiles(boardRect);
+  }
+
+  // ADR 0053: keep the last measured geometry of every combat arrow, so
+  // a beat can still draw it after an endpoint has left.
+  function cacheArrow(
+    id: string,
+    kind: "attack" | "block",
+    fromCardID: string,
+    g: ArrowGeometry,
+    board: { w: number; h: number },
+    toSeatID?: string,
+    toCardID?: string,
+  ): void {
+    geoCache.set(id, {
+      kind,
+      fromCardID,
+      toSeatID,
+      toCardID,
+      geo: { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, cx: g.cx, cy: g.cy },
+      board,
+    });
   }
 
   // ---- Combat damage beats (#187, ADR 0053) ----
@@ -390,14 +543,65 @@
     pruneCardCache(cardCache, new Set(view.battlefield.cards.map((c) => c.instance_id)), keep);
   }
 
-  // measure is an endpoint's board-relative centre, or null when it is
-  // not mounted. A card counts only while it is on the battlefield: a
-  // dead creature's instance can still be drawn in a graveyard pile,
-  // and a ghost must not point there.
-  function measure(boardRect: DOMRect, cardID?: string, seatID?: string): Point | null {
-    if (seatID) return rectIn(boardRect, seatSelector(seatID));
-    if (!cardID || !view.battlefield.cards.some((c) => c.instance_id === cardID)) return null;
-    return cardIn(boardRect, cardID);
+  function onBattlefield(cardID: string | undefined): boolean {
+    return !!cardID && view.battlefield.cards.some((c) => c.instance_id === cardID);
+  }
+
+  // ghostEnds is where a beat's ghost runs now (#4728): the endpoints
+  // of the intercept-arc shape for the parts still on the board, and
+  // null for a part that has gone (its cached point is used). A card
+  // counts only while it is on the battlefield: a dead creature's
+  // instance can still be drawn in a graveyard pile, and a ghost must
+  // not point there.
+  function ghostEnds(
+    boardRect: DOMRect,
+    ref: ScheduledCue["arrows"][number],
+    seatID: string | undefined,
+  ): { fromNow: Point | null; toNow: Point | null; shape: ArrowShape } {
+    const midX = boardRect.width / 2;
+    const cached = geoCache.get(ref.id);
+    const from = onBattlefield(ref.fromCardID) ? cardRect(boardRect, ref.fromCardID) : null;
+    if (ref.kind === "attack") {
+      const shape: ArrowShape = (a, b) => arcFromPoints(a, b, midX);
+      const to = seatID ? targetRect(boardRect, seatID) : null;
+      if (from && to) {
+        const g = attackArc(from, to.rect, { round: to.round, midX });
+        return { fromNow: { x: g.x1, y: g.y1 }, toNow: { x: g.x2, y: g.y2 }, shape };
+      }
+      // The attacker has gone: the cached line as it was, or, never
+      // drawn, a line from its last tile to the avatar's ring.
+      if (cached || !to) return { fromNow: null, toNow: null, shape };
+      const last = cardCache.get(ref.fromCardID)?.at ?? rectCentre(to.rect);
+      return {
+        fromNow: null,
+        toNow: edgePoint(to.rect, last, to.round ? ARC_RING_PAD : ARC_END_PAD, to.round),
+        shape,
+      };
+    }
+    // A block: from the blocker's facing side to its attacker's node,
+    // when that attack line is still drawn.
+    const nd = nodes.find((n) => n.attacker === ref.toCardID);
+    const node = nd ? { x: nd.x, y: nd.y } : null;
+    if (from && node) {
+      const e = blockEnds(from, node);
+      return { fromNow: e.start, toNow: e.end, shape: blockLine };
+    }
+    if (from) {
+      const end = cached ? { x: cached.geo.x2, y: cached.geo.y2 } : null;
+      const toward = end ?? cardCache.get(ref.toCardID ?? "")?.at ?? null;
+      return {
+        fromNow: toward ? blockEnds(from, toward).start : rectCentre(from),
+        toNow: null,
+        shape: blockLine,
+      };
+    }
+    if (node) {
+      const start = cached
+        ? { x: cached.geo.x1, y: cached.geo.y1 }
+        : (cardCache.get(ref.fromCardID)?.at ?? null);
+      return { fromNow: null, toNow: start ? nodeEntry(start, node) : node, shape: blockLine };
+    }
+    return { fromNow: null, toNow: null, shape: blockLine };
   }
 
   function playCue(cue: ScheduledCue): void {
@@ -427,8 +631,7 @@
         arrowCache: geoCache,
         cardCache,
         board,
-        fromNow: measure(boardRect, ref.fromCardID),
-        toNow: measure(boardRect, ref.toCardID, seatID),
+        ...ghostEnds(boardRect, ref, seatID),
       });
       // "none": no geometry, or only geometry from a board of another
       // size. The text cue carries the beat.
@@ -505,10 +708,6 @@
     };
   }
 
-  function arcPath(g: ArrowGeometry): string {
-    return `M ${g.x1} ${g.y1} Q ${g.cx} ${g.cy} ${g.x2} ${g.y2}`;
-  }
-
   // CSS.escape is the spec-correct selector escape but isn't typed on
   // every TS lib target; this thin wrapper keeps the call sites short
   // and falls back to identity on the (vanishingly unlikely) chance
@@ -540,22 +739,74 @@
     };
   });
 
-  // Animate each new path in by tweening its stroke-dashoffset from
-  // pathLength → 0, so arrows "draw on" rather than popping in. Keyed
-  // by ARROW id so re-mounts (a card replays its attack declaration)
-  // re-fire the draw.
-  function markerFor(kind: ArrowKind): string {
-    switch (kind) {
-      case "attack":
-      case "attack-pending":
-        return "url(#arrowhead-attack)";
-      case "block":
-      case "block-pending":
-        return "url(#arrowhead-block)";
-      case "stack-target-player":
-      case "stack-target-card":
-        return "url(#arrowhead-target)";
+  // ---- Hover focus (#4728) ----
+
+  // The pairings to bring forward: those whose attacker, target or
+  // blocker the pointer (or keyboard focus) is on. Null when none.
+  let focus = $state<ReadonlySet<string> | null>(null);
+
+  function pairingsAt(target: EventTarget | null): ReadonlySet<string> | null {
+    if (!(target instanceof Element)) return null;
+    const hit = target.closest<HTMLElement>("[data-instance-id], [data-seat-id]");
+    const id = hit?.dataset.instanceId ?? hit?.dataset.seatId;
+    if (!id) return null;
+    const out = new Set<string>();
+    for (const p of pairs) {
+      if (p.kind === "attack" && (p.fromCardID === id || p.toSeatID === id)) out.add(p.fromCardID);
+      if (p.kind === "attack-pending" && (p.fromCardID === id || p.toTargetID === id)) {
+        out.add(p.fromCardID);
+      }
+      if (
+        (p.kind === "block" || p.kind === "block-pending") &&
+        (p.fromCardID === id || p.toCardID === id)
+      ) {
+        out.add(p.toCardID);
+      }
     }
+    return out.size > 0 ? out : null;
+  }
+
+  $effect(() => {
+    const el = boardEl;
+    if (!el) return;
+    const over = (e: Event) => {
+      const next = pairingsAt(e.target);
+      const same =
+        next === focus ||
+        (next !== null &&
+          focus !== null &&
+          next.size === focus.size &&
+          [...next].every((id) => focus!.has(id)));
+      if (!same) focus = next;
+    };
+    const leave = () => {
+      focus = null;
+    };
+    el.addEventListener("pointerover", over);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("focusin", over);
+    el.addEventListener("focusout", leave);
+    return () => {
+      el.removeEventListener("pointerover", over);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("focusin", over);
+      el.removeEventListener("focusout", leave);
+    };
+  });
+
+  function focused(pair: string | undefined): boolean {
+    return pair !== undefined && focus !== null && focus.has(pair);
+  }
+
+  // ---- Drawing ----
+
+  // An attack line's solid run: to its node when blocked, else to just
+  // short of the arrowhead's tip. `rest` is the dotted run past a node.
+  function solidRun(a: ArrowGeo): ArrowGeometry {
+    return a.cut !== undefined ? splitArc(a, a.cut).first : trimEnd(a, HEAD_SIZE * 0.6);
+  }
+  function restRun(a: ArrowGeo): ArrowGeometry | null {
+    return a.cut !== undefined ? splitArc(a, a.cut).second : null;
   }
 
   // A line for something not sent yet: dashed, and not drawn on.
@@ -563,48 +814,65 @@
     return kind === "block-pending" || kind === "attack-pending";
   }
 
-  function drawOn(node: SVGPathElement) {
+  // Motion off by any of the three signals (DESIGN.md §4): the setting,
+  // the animations switch, or the OS preference before settings load.
+  function motionAllowed(): boolean {
+    const s = get(settings);
+    if (s.accessibility.reduceMotion || !s.animations.enabled) return false;
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    }
+    return true;
+  }
+
+  // Animate each new line in by tweening its stroke-dashoffset from
+  // pathLength → 0, so arrows "draw on" rather than popping in. Keyed
+  // by ARROW id so re-mounts (a card replays its attack declaration)
+  // re-fire the draw. The parameter is the path's `d`, or "" for a
+  // staged or collecting line, which is never drawn on: the dash is the
+  // point. With reduced motion the line is simply there.
+  function drawOn(node: SVGPathElement, d: string) {
+    if (!d || !canAnimate(node) || !motionAllowed()) return {};
+    let drawn = d;
     const len = node.getTotalLength();
     // Replace a draw still running on this node, then leave it fully
     // drawn: the animation only walks the dash offset from len to 0.
     cancelAnimations(node);
     node.style.strokeDasharray = String(len);
     node.style.strokeDashoffset = "0";
-    if (canAnimate(node)) {
-      run(node, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
-        duration: 340,
-        easing: EASE.power2Out,
-      });
-    }
-    return { destroy: () => cancelAnimations(node) };
+    let running = true;
+    // Once drawn, the line is a plain line again, so a later change of
+    // its length (a block cuts it at a node, the board reflows) never
+    // shows the draw's dash as a gap.
+    const clear = () => {
+      running = false;
+      node.style.strokeDasharray = "";
+      node.style.strokeDashoffset = "";
+    };
+    const anim = run(node, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
+      duration: 340,
+      easing: EASE.power2Out,
+    });
+    void anim.done.then((finished) => {
+      if (finished) clear();
+    });
+    return {
+      update(next: string) {
+        if (next === drawn) return;
+        drawn = next;
+        if (running) {
+          cancelAnimations(node);
+          clear();
+        }
+      },
+      destroy: () => cancelAnimations(node),
+    };
   }
 </script>
 
 {#if arrows.length > 0 || effects.length > 0}
-  <svg class="arrows" aria-hidden="true">
+  <svg class="arrows" class:focusing={focus !== null} aria-hidden="true">
     <defs>
-      <marker
-        id="arrowhead-attack"
-        viewBox="0 0 10 10"
-        refX="8"
-        refY="5"
-        markerWidth="6"
-        markerHeight="6"
-        orient="auto-start-reverse"
-      >
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff7a7a" />
-      </marker>
-      <marker
-        id="arrowhead-block"
-        viewBox="0 0 10 10"
-        refX="8"
-        refY="5"
-        markerWidth="6"
-        markerHeight="6"
-        orient="auto-start-reverse"
-      >
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#9ec7ff" />
-      </marker>
       <marker
         id="arrowhead-target"
         viewBox="0 0 10 10"
@@ -617,21 +885,74 @@
         <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd07a" />
       </marker>
     </defs>
-    {#each arrows.filter((a) => !pending(a.kind)) as a (a.id)}
-      <path
-        d={`M ${a.x1} ${a.y1} Q ${a.cx} ${a.cy} ${a.x2} ${a.y2}`}
-        class={a.kind}
-        marker-end={markerFor(a.kind)}
-        use:drawOn
-      />
+    {#each arrows as a (a.id)}
+      {#if isAttack(a.kind)}
+        {@const solid = arcPathD(solidRun(a))}
+        {@const rest = restRun(a)}
+        <!-- #4728: an attack. Cased line, arrowhead on the ring or edge,
+             or stopped at its block node with a dotted rest. #4327 (a):
+             the seat-colour cap where it leaves the creature. -->
+        <g class="line attack-line" class:pending={pending(a.kind)} class:on={focused(a.pair)}>
+          {#if rest}
+            <path class="rest" d={arcPathD(rest)} />
+          {/if}
+          <path class="casing" d={solid} use:drawOn={pending(a.kind) ? "" : solid} />
+          <path class={a.kind} d={solid} use:drawOn={pending(a.kind) ? "" : solid} />
+          {#if a.cut === undefined}
+            <path class="head-casing" d={headPath(a)} />
+            <path class="head" d={headPath(a)} />
+          {/if}
+          <circle
+            class="seat-cap"
+            cx={a.x1}
+            cy={a.y1}
+            r={SEAT_CAP_RADIUS}
+            style:fill={a.seatColor}
+          />
+        </g>
+      {:else if isBlock(a.kind)}
+        {@const d = arcPathD(a)}
+        <!-- #4728: a block. Short, from the blocker into the node, with a
+             flat cap: "stopped here". -->
+        <g class="line block-line" class:pending={pending(a.kind)} class:on={focused(a.pair)}>
+          <path class="casing" {d} use:drawOn={pending(a.kind) ? "" : d} />
+          <path class={a.kind} {d} use:drawOn={pending(a.kind) ? "" : d} />
+          <path class="cap-casing" d={capPath(a)} />
+          <path class="cap" d={capPath(a)} />
+        </g>
+      {:else}
+        <path d={arcPathD(a)} class={a.kind} marker-end="url(#arrowhead-target)" />
+      {/if}
     {/each}
-    <!-- #3898, #4327: not drawn on: the dash is the point. -->
-    {#each arrows.filter((a) => pending(a.kind)) as a (a.id)}
-      <path
-        d={`M ${a.x1} ${a.y1} Q ${a.cx} ${a.cy} ${a.x2} ${a.y2}`}
-        class={a.kind}
-        marker-end={markerFor(a.kind)}
-      />
+    <!-- #4728: the shield node on each blocked attack, with the number
+         of blockers when there are two or more. -->
+    {#each nodes as n (n.attacker)}
+      <g
+        class="node"
+        class:pending={n.pending}
+        class:on={focused(n.attacker)}
+        transform="translate({n.x} {n.y})"
+      >
+        <circle class="node-disc" r={NODE_RADIUS} />
+        <path
+          class="node-shield"
+          d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"
+          transform="translate(-7 -7) scale(0.5833)"
+        />
+        {#if n.count > 1}
+          <rect
+            class="count-bg"
+            x={NODE_RADIUS + 1}
+            y={-NODE_RADIUS - 7}
+            width="22"
+            height="14"
+            rx="7"
+          />
+          <text class="count" x={NODE_RADIUS + 12} y={-NODE_RADIUS + 3.5} text-anchor="middle"
+            >×{n.count}</text
+          >
+        {/if}
+      </g>
     {/each}
     <!-- ADR 0053 beat effects. A pulse is a wide soft stroke over a
          live arrow. A ghost is its own style — thin, dashed, no glow,
@@ -639,7 +960,7 @@
          out within its beat. -->
     {#each effects as e (e.key)}
       <path
-        d={arcPath(e.geo)}
+        d={arcPathD(e.geo)}
         class="beat-{e.style} {e.kind}"
         style="opacity: 0"
         use:beatEffect={e}
@@ -679,24 +1000,101 @@
     fill: none;
     stroke-width: 3;
     stroke-linecap: round;
-    /* Slight glow so the arrow reads against busy battlefield art. */
-    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.55));
+    stroke-linejoin: round;
   }
-  path.attack {
-    stroke: var(--attack);
+  /* #4728: a combat line is drawn over a dark casing so it reads on any
+     art, in place of the old blurred drop-shadow. */
+  path.casing,
+  path.cap-casing {
+    stroke: var(--casing);
+    stroke-width: 6.5;
   }
-  path.block {
-    stroke: var(--block);
+  path.cap-casing {
+    stroke-width: 7;
   }
+  path.attack,
   path.attack-pending {
     stroke: var(--attack);
-    stroke-dasharray: 5 5;
-    opacity: 0.85;
+    stroke-width: 3;
   }
+  path.block,
   path.block-pending {
     stroke: var(--block);
+    stroke-width: 2.6;
+  }
+  path.cap {
+    stroke: var(--block);
+    stroke-width: 3.2;
+  }
+  path.head-casing {
+    fill: var(--casing);
+    stroke: var(--casing);
+    stroke-width: 3;
+  }
+  path.head {
+    fill: var(--attack);
+    stroke: none;
+  }
+  /* Past a block node: where the attack would have gone. */
+  path.rest {
+    stroke: var(--attack);
+    stroke-width: 1.6;
+    stroke-dasharray: 2 6;
+    opacity: 0.55;
+  }
+  /* #4327 (a): whose attack this is, in the attacking seat's colour. */
+  .seat-cap {
+    stroke: var(--casing);
+    stroke-width: 2;
+  }
+  /* #3898, #4327: not sent yet, so dashed, casing and colour together. */
+  .line.pending path.casing,
+  .line.pending path.attack-pending,
+  .line.pending path.block-pending {
     stroke-dasharray: 5 5;
-    opacity: 0.85;
+    stroke-linecap: butt;
+  }
+  .node-disc {
+    fill: var(--surface);
+    stroke: var(--block);
+    stroke-width: 2.5;
+  }
+  .node.pending .node-disc {
+    stroke-dasharray: 3 3;
+  }
+  .node-shield {
+    fill: color-mix(in srgb, var(--block) 30%, transparent);
+    stroke: var(--block);
+    stroke-width: 2.4;
+  }
+  .count-bg {
+    fill: var(--block);
+  }
+  .count {
+    fill: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+  }
+  /* #4728: pointing at any end of a pairing brings it forward. */
+  .line,
+  .node {
+    opacity: 0.92;
+    transition: opacity 120ms var(--ease);
+  }
+  .arrows.focusing .line,
+  .arrows.focusing .node {
+    opacity: 0.18;
+  }
+  .arrows.focusing .line.on,
+  .arrows.focusing .node.on {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .line,
+    .node {
+      transition: none;
+    }
   }
   /* S14: stack-target arrows use the same gold palette as the
      AUTO badge + targeting banner — reads as "a catalog spell is
@@ -706,6 +1104,8 @@
   path.stack-target-card {
     stroke: var(--pick);
     stroke-dasharray: 6 4;
+    /* Slight glow so the arrow reads against busy battlefield art. */
+    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.55));
   }
   /* ADR 0053 beat effects. Opacity is driven by the tween. */
   path.beat-pulse {
