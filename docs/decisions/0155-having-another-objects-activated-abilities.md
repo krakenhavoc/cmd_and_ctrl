@@ -652,3 +652,37 @@ no func is reachable from it; no snapshot, wire or effect-key change.
 **Consequence.** On the 2026-11-23 dump the derivation groups 12,431 of the 18,755 single-faced catalogued creature
 cards. The Whiteboarder stays out until every creature it could note has a grouping (derived or declared): offering
 "one of its abilities" for only some creature spells is weaker than printed.
+
+## Amendment 2026-12-11: every creature grouped (S82 GAP12, #6479; owner answer Q38)
+
+The owner answered Q38 (2026-12-10): group every remaining creature so The Whiteboarder can ship Full. C1 is widened
+and completed:
+
+**C3. A wider exact derivation.** An activated row belongs to the paragraph its label prints (the text, one
+comma-separated part of it, its cost when exactly one paragraph has that cost, or the keyword it begins with); a row
+the catalog marks as a keyword's belongs to the keyword line that prints it (lent with its token) or to the one
+paragraph that begins with the keyword; the count rule of C1 then applies to what is left. A mode's bullets, a die's
+results table, a level band and a line a split frame breaks are joined to their ability; a chapter ability is
+triggered; hints that are not abilities (`XMatters`, `WantsColors`, `CastConditionLabel`, ...) are ignored.
+`TestDerivedPrintedGroupingsMatchTheirParagraphs` proves every derived grouping puts each row on a paragraph of its
+own kind. Still nothing is read from row order.
+
+**C4. Declarations as one data file.** The rest are declared in `effects/printed_ability_rows.txt` (one line per
+catalog key, `game.FormatPrintedAbilityRows`' spelling), not in thousands of card files. A declared entry may also
+name: a slot outside the five (`Slots`, a CardDef field or one element of it; a part copies it, and a part naming
+`PrintedKeywords` merges as B1's merged components do); `Shared`, a row another paragraph names too (exploit's row
+implements its payoff); `NoRows`, an ability no slot implements: one that works outside a game (deck construction,
+the draft, a second commander), any unimplemented paragraph of a card that is not Full, or an ability of a Full card
+the engine implements elsewhere, listed in `coverage/testdata/printed_ability_elsewhere.txt` (22 today; the list only
+shrinks). A part lends a NoRows ability's text alone. The file is written by `scripts/printed-ability-rows.sh`, which
+proposes each line from the text and the rows (labels, the events a trigger watches, the phrases that print a slot,
+and the card file's row order where two placements read alike); hand-fixed lines end in a fourth field, `hand`.
+
+**C5. Kept complete.** `coverage/testdata/creature_faces.txt` lists every catalogued creature face, both faces of a
+double-faced card (19,582 on the 2026-11-23 dump), and `TestEveryCreatureFaceHasACompletePrintedGrouping` fails on
+any of them without a complete grouping (every non-keyword paragraph implemented, every row and slot claimed or a
+keyword's). `TestCreatureFaceListIsCurrent` (dump-gated, nightly) keeps the list equal to the dump.
+
+**Known imprecision.** A Shared row lends both abilities it implements, and a slot shared by two paragraphs lends
+both; a lent slot works on the borrower only where the merge reads that slot (the same set B1's merged components
+carry).

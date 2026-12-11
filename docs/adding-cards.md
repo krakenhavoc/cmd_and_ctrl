@@ -87,6 +87,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {D}: a land drop (S82 seam S10-15, #6479)](#paying-d-a-land-drop-s82-seam-s10-15-6479)
   - [Per-combination target clauses: multicleave (S82 seam S10-15, #6479)](#per-combination-target-clauses-multicleave-s82-seam-s10-15-6479)
   - [Library ninjutsu: activating while searching (S82 seam S10-17, #6479)](#library-ninjutsu-activating-while-searching-s82-seam-s10-17-6479)
+  - [A creature card's printed-ability grouping (S82 GAP12, #6479)](#a-creature-cards-printed-ability-grouping-s82-gap12-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
@@ -19834,3 +19835,30 @@ else is needed for that sentence.
   visit is the visit abilities whose triggering event carries that roll's
   `Event.RollSeq`, on the stack or remembered as they left it. An ability
   with no catalog row is never remembered: it cannot be rebuilt from data.
+
+### A creature card's printed-ability grouping (S82 GAP12, #6479)
+
+The Whiteboarder notes "one of its abilities" of any creature spell, so every
+catalogued creature face (both faces of a double-faced card) must say which of
+its rows make up each printed ability ([ADR 0155](decisions/0155-having-another-objects-activated-abilities.md),
+amendments 2026-12-10 and 2026-12-11). `game.PrintedAbilitiesOf` derives most
+groupings from the text. When a new creature card adds a face it cannot group,
+`TestEveryCreatureFaceHasACompletePrintedGrouping` (`server/internal/cards/coverage`)
+names it, once the face is in `coverage/testdata/creature_faces.txt`.
+
+- **Regenerate** with the Scryfall dump, from the repository root:
+  `scripts/printed-ability-rows.sh <dump.json> [report]`. It rewrites
+  `creature_faces.txt` and proposes a line in
+  `server/internal/cards/effects/printed_ability_rows.txt` for each face the
+  derivation cannot group, keeping the lines already there that still fit. Check
+  your card's line against its text.
+- **Hand-fix** what the report lists: `<key>\t<grouping>\t<name>\thand`, one
+  entry per non-keyword paragraph joined by ` | `. An entry names rows (`t0`
+  triggered, `a1` activated, `m0` mana, `s2` static, `r0` replacement), slots
+  (`fBlockRules`, `fCastPermissions~1`, `fPrintedKeywords~0`), `u` at its end
+  for a row another paragraph also names (a keyword and its payoff), or `x` alone
+  for an ability no slot implements. `x` on a Full card is only for an ability that
+  works outside a game, or one the engine implements elsewhere, listed in
+  `coverage/testdata/printed_ability_elsewhere.txt` with where.
+- A card file may declare `Spec.PrintedAbilityRows` instead; never both.
+
