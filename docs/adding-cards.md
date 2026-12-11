@@ -3621,12 +3621,16 @@ ModeWithPurpose(ModeDoing("Draw a card.", nil, draw), game.Purpose{Draws: 1, Ans
   (Akroma's Will, Boros Charm). An alternative cost that changes the spell
   (overload) declares for itself (Cyclonic Rift).
 
-There is no CI ratchet for spells: a `Spec` has no type line, and CI has
-no Scryfall dump. `go test ./internal/decks/ -run RealDumpSpellAnswers
--v` with `CMDCTRL_SCRYFALL_DUMP` lists every instant and flash card that
-declares nothing yet; a sweep batch declares a slice of it and quotes the
-count before and after. An undeclared spell stops you as every instant
-did before, so a card left off the list costs a click, never a window.
+**Every instant and flash card declares (#4734).** A `Spec` has no type
+line, so the check reads the Scryfall dump: `go test ./internal/decks/
+-run RealDumpSpellAnswers -v` with `CMDCTRL_SCRYFALL_DUMP` fails on any
+catalog card castable at instant speed by its own text that declares
+`Answers` in no spell slot (Fog, the undeclared cast `internal/legal`
+tests, is the one exception). CI's `purpose-audit` job runs it on every
+PR that touches `internal/cards/` or `internal/decks/`. Declare a split
+card or an Adventure on the face cast at instant speed, and a card that
+answers nothing as `value`. Write `Answers` on the purpose itself or
+with `WithAnswers`; `WithRiders` carries a rider's `Answers` too.
 
 Declare what a row answers, not when it should stop a player. The
 enumerator gates `protect`, `survive`, `pump`, `prevent` and `sac_outlet` itself:

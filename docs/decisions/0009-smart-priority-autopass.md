@@ -1656,6 +1656,36 @@ By kind, `remove` went from 1,263 to 2,022, `pump` from 346 to 807,
 to 224. The 33 new `value`-only casts are the only ones whose bot play
 changes.
 
+The last batches (#4734, 2026-12-11) declared the 792 cards left, the
+ones whose oracle text the keyword sweep could not read: Adventures,
+prepared creatures, Omens, split and aftermath cards, cards built by a
+shared helper, and cards whose rules the earlier batches had no clause
+for. A split card or an Adventure declares on the face cast at instant
+speed, each face its own kinds. `effects.WithRiders` now carries a
+rider's `Answers`: Collateral Damage, Fodder Cannon and Reckless Abandon
+had declared `sac_outlet` there and lost it, and now declare
+`sac_outlet|remove`. The same PR reviewed slice 6's `value` calls, the
+one kind that changes play: 26 cards that can answer an opponent's
+spell had been declared `value` and now declare what they do. Among
+them, Collected Company, Fated Return and Rally the Ancestors put
+untapped creatures onto the battlefield (ruling 7), When We Were Young
+and Ambitious Assault pump, Summary Dismissal, Practiced Tactics and
+Parting Gust remove, and Infuse and Jolt untap (ruling 14). Night and
+Start, the instant halves of Night // Day and Start // Finish, declared
+nothing; Tawnos Endures adds `remove`. Sudden Spoiling
+(`remove|restrict`) and Illusionist's Gambit (`prevent|combat_grant`)
+stand. Measured on the 2026-12-11 dump: 3,804 declared and 792
+undeclared (726 instants, 66 flash cards) before, 4,595 and 1 (Fog)
+after. By kind, `protect` went from 150 to 199, `survive` from 230 to
+292, `pump` from 807 to 897, `prevent` from 155 to 177, `remove` from
+2,022 to 2,272, `sac_outlet` from 54 to 69, `restrict` from 163 to 210,
+`graveyard` from 57 to 70, `combat_grant` from 414 to 477, `animate`
+from 12 to 21, `makes_blocker` from 559 to 666 and `value` from 224 to
+498. The 296 new `value`-only casts now pass an opponent's spell, and
+the 26 corrected cards stop for one again. `TestRealDumpSpellAnswers`
+is now the ratchet ADR 0142 left for later: it fails on any undeclared
+instant-speed card but Fog, and CI's `purpose-audit` job runs it.
+
 ### Back-out
 
 Reading the verdict is the whole change for a player and for the seat. Drop
