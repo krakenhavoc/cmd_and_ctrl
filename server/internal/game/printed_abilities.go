@@ -449,7 +449,7 @@ func activatedParagraph(label string, paras []printedParagraph, rules []int) int
 	if l == "" {
 		return -1
 	}
-	lcost, _, lhasCost := printedCost(l)
+	lcost, lhasCost := printedCost(l)
 	readings := []func(text string) bool{
 		func(text string) bool {
 			for _, form := range printedForms(text) {
@@ -460,7 +460,7 @@ func activatedParagraph(label string, paras []printedParagraph, rules []int) int
 			return false
 		},
 		func(text string) bool {
-			cost, _, ok := printedCost(normPrintedText(text))
+			cost, ok := printedCost(normPrintedText(text))
 			return lhasCost && ok && cost == lcost
 		},
 		func(text string) bool {
@@ -539,17 +539,18 @@ func printedForms(text string) []string {
 }
 
 // printedCost is the cost of an activated ability's text ("{2}, {t}"
-// of "{2}, {t}: draw a card"), after any ability word.
-func printedCost(text string) (cost, effect string, ok bool) {
+// of "{2}, {t}: draw a card"), after any ability word; false when the
+// text has none.
+func printedCost(text string) (string, bool) {
 	body := text
 	if _, rest, found := cutAbilityWord(text); found {
 		body = rest
 	}
-	cost, effect, ok = strings.Cut(body, ": ")
+	cost, _, ok := strings.Cut(body, ": ")
 	if !ok || strings.ContainsAny(cost, "\".") {
-		return "", "", false
+		return "", false
 	}
-	return strings.TrimSpace(cost), effect, true
+	return strings.TrimSpace(cost), true
 }
 
 // cutAbilityWord splits "Landfall — Whenever …" at its ability word (CR
