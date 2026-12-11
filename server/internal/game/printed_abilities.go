@@ -222,10 +222,16 @@ func declaredPrintedRows(d *CardDef, n int) ([]PrintedAbilityRows, bool) {
 		for kind, idx := range [][]int{r.Triggered, r.Activated, r.Mana, r.Static, r.Replacements} {
 			limit := rowCount(d, kind)
 			for _, i := range idx {
-				if i < 0 || i >= limit || (seen[[2]int{kind, i}] && !r.Shared) {
+				if i < 0 || i >= limit {
 					return nil, false
 				}
-				seen[[2]int{kind, i}] = true
+				// A row is one entry's; a Shared entry may name it too.
+				if !r.Shared {
+					if seen[[2]int{kind, i}] {
+						return nil, false
+					}
+					seen[[2]int{kind, i}] = true
+				}
 			}
 		}
 		for _, s := range r.Slots {

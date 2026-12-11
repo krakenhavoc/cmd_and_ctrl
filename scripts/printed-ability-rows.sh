@@ -9,7 +9,10 @@
 # lines (the grouping spelling is game.FormatPrintedAbilityRows'), then
 # re-run until TestEveryCreatureFaceHasACompletePrintedGrouping passes.
 #
-#   scripts/printed-ability-rows.sh <scryfall dump.json> [report file]
+#   scripts/printed-ability-rows.sh <scryfall dump.json> [report file] [-fresh]
+#
+# A hand-fixed line ends in a fourth tab-separated field, "hand"; with
+# -fresh every other line is proposed again from scratch.
 #
 # Run it from the repository root. It uses the Go on PATH; without one
 # (AGENTS.md §5) it runs under scripts/go-docker.sh.
@@ -22,6 +25,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 args=(test -count=1 -p 1 ./internal/cards/coverage/ -run 'TestProposePrintedAbilityRows$' -v
   -propose-printed-rows -printed-rows-report "$report")
+if [ "${3:-}" = "-fresh" ]; then
+  args+=(-printed-rows-fresh)
+fi
 if command -v go >/dev/null 2>&1; then
   (cd "$root/server" && CMDCTRL_SCRYFALL_DUMP="$dump" go "${args[@]}")
 else

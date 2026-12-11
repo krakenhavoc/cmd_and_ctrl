@@ -258,9 +258,19 @@ func proposePrintedRows(d *game.CardDef, text string, full bool) proposal {
 				empty = append(empty, j)
 			}
 		}
+		var withSlots []int
+		for j := range pr.rows {
+			if len(pr.rows[j].Slots) > 0 {
+				withSlots = append(withSlots, j)
+			}
+		}
 		switch {
 		case len(empty) == 1:
 			pr.rows[empty[0]].Slots = append(pr.rows[empty[0]].Slots, unplacedSlots...)
+		case len(empty) == 0 && len(withSlots) == 1:
+			// Slots that work together (a casting permission and its
+			// cost) print as one paragraph.
+			pr.rows[withSlots[0]].Slots = append(pr.rows[withSlots[0]].Slots, unplacedSlots...)
 		case len(tokens) > 0:
 			// The keyword line's own (convoke, delve, …).
 		default:
@@ -367,7 +377,7 @@ func keywordSpelledBy(kw, norm string) bool {
 // engine reads off the printed card, never through a row: a second
 // commander, deck construction, the draft, a prototype's other
 // characteristics.
-var outsideGameRE = regexp.MustCompile(`^(partner\b|choose a background|doctor's companion|friends forever|companion — |ready to run|draft |as you draft|reveal this card as you draft|a deck can have|.*\bcan be your commander|prototype \{|hidden agenda|double agenda|rulebreaker — a deck)`)
+var outsideGameRE = regexp.MustCompile(`^(partner\b|choose a background|doctor's companion|friends forever|companion — |ready to run|draft |as you draft|reveal this card as you draft|during the draft|immediately after the draft|as long as this card is face up during the draft|instead of drafting|a deck can have|.*\bcan be your commander|.*\bas your commanders?\b|prototype \{|hidden agenda|double agenda|rulebreaker — |remove this card from your deck before playing|before the game begins, if|if .* is your commander, choose|as long as .* is your commander, .* cards in your deck)`)
 
 // triggerKeywords are keywords printed as a paragraph of their own whose
 // ability is a triggered row, with the events that row watches.
@@ -395,9 +405,18 @@ var triggerKeywords = map[string]*regexp.Regexp{
 	"embalm": nil, "eternalize": nil, "disguise": nil, "morph": nil, "megamorph": nil,
 }
 
+// grantsWardRE is a static paragraph granting ward, which the catalog
+// implements as a ward trigger watching the permanents it grants it to
+// ("other creatures you control have ward {2}"; quoted text is cut, so
+// `have ""` is "have \"Ward—…\"").
+var grantsWardRE = regexp.MustCompile(`\bha(ve|s) (ward\b|"")`)
+
 // triggerKeywordOf is the trigger keyword a paragraph begins with, ""
 // when it begins with none (or with one whose ability is no trigger).
 func triggerKeywordOf(norm string) string {
+	if grantsWardRE.MatchString(norm) {
+		return "ward"
+	}
 	if strings.HasSuffix(norm, ".") {
 		return ""
 	}
@@ -459,7 +478,7 @@ func placeSlot(d *game.CardDef, slot string, paras []proposeParagraph, rows []ga
 // by the words of its name.
 var slotPhrases = map[string]string{
 	"BlockRules":                 `\bblock`,
-	"AlternativeCosts":           `^(morph|megamorph|disguise|evoke|dash|bestow|emerge|prowl|surge|spectacle|blitz|madness|escape|plot|prototype|foretell|overload|freerunning|sneak|warp|impending|cleave|ninjutsu|awaken|mobilize|harmonize|miracle|embalm|eternalize|encore|unearth|disturb|flashback|jump-start|retrace|aftermath|transmute|suspend|mayhem|craft|web-slinging)\b|rather than pay|without paying`,
+	"AlternativeCosts":           `^(morph|megamorph|disguise|evoke|dash|bestow|emerge|prowl|surge|spectacle|blitz|madness|escape|plot|prototype|foretell|overload|freerunning|sneak|warp|impending|cleave|ninjutsu|awaken|mobilize|harmonize|miracle|embalm|eternalize|encore|unearth|disturb|flashback|jump-start|retrace|aftermath|transmute|suspend|mayhem|craft|web-slinging|disturb|mayhem)\b|rather than pay|without paying|\bmay cast this card from\b`,
 	"GrantedAlternativeCosts":    `rather than pay|without paying|\bmay cast\b`,
 	"OptionalCosts":              `^(kicker|multikicker|buyback|squad|offspring|bargain|replicate|casualty|gift|entwine|conspire|tiered|strive|escalate)\b|additional cost`,
 	"GrantedOptionalCosts":       `kicker|additional cost`,
@@ -470,8 +489,8 @@ var slotPhrases = map[string]string{
 	"AsTransformsInto":           `\bas .*\btransforms\b`,
 	"CastPermissions":            `\bmay (cast|play)\b`,
 	"GatedCastPermissions":       `\bmay (cast|play)\b`,
-	"CastableZones":              `\bcast (this card|this spell|it|.*) from\b|from your graveyard`,
-	"CastableZonesIf":            `\bcast (this card|this spell|it|.*) from\b|from your graveyard`,
+	"CastableZones":              `\bcast (this card|this spell|it|.*) from\b|from your graveyard|^(disturb|mayhem|flashback|escape|unearth|retrace|embalm|eternalize|encore|scavenge|aftermath|jump-start)\b`,
+	"CastableZonesIf":            `\bcast (this card|this spell|it|.*) from\b|from your graveyard|^(disturb|mayhem|flashback|escape|unearth|retrace|embalm|eternalize|encore|scavenge|aftermath|jump-start)\b`,
 	"CantBeCountered":            `can't be countered`,
 	"SpellsCantBeCountered":      `can't be countered`,
 	"LibraryTopVisible":          `top card of your library`,

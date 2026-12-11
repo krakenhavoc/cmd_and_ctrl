@@ -33,13 +33,17 @@ import (
 // effects/printed_ability_rows.txt for every creature face that has no
 // grouping, keeps every line already there that still fits, rewrites
 // creature_faces.txt, and writes what it could not place to
-// -printed-rows-report.
+// -printed-rows-report. A line hand-fixed after the proposer ends in a
+// fourth field, "hand"; -printed-rows-fresh proposes every other line
+// again.
 
 var (
 	proposePrintedRowsFlag = flag.Bool("propose-printed-rows", false,
 		"TestProposePrintedAbilityRows: write effects/printed_ability_rows.txt and testdata/creature_faces.txt from the dump (needs CMDCTRL_SCRYFALL_DUMP)")
 	printedRowsReportFlag = flag.String("printed-rows-report", "",
 		"TestProposePrintedAbilityRows: where to write the faces the proposer could not place")
+	printedRowsFreshFlag = flag.Bool("printed-rows-fresh", false,
+		"TestProposePrintedAbilityRows: propose every line again, keeping only hand-fixed ones (a fourth field \"hand\")")
 )
 
 const (
@@ -308,30 +312,33 @@ func TestProposePrintedAbilityRows(t *testing.T) {
 	writeCreatureFaces(t, faces)
 
 	existing := readDeclarationLines(t)
+	filed := map[string]bool{}
+	for _, k := range effects.DeclaredPrintedAbilityKeys() {
+		filed[k] = true
+	}
 	lines := map[string]string{}
 	var report []string
 	placed, kept, derived := 0, 0, 0
 	for _, f := range faces {
 		d := effects.Defs[f.key]
-		line, inFile := existing[f.key]
 		full := fullCard(f.key)
-		if groupingProblem(d, f.text, full) == "" {
-			if inFile {
-				lines[f.key] = line
-				kept++
-			} else {
-				derived++
-			}
+		if line, keep := existing[f.key]; keep && groupingProblem(d, f.text, full) == "" {
+			lines[f.key] = line
+			kept++
 			continue
 		}
+		// The definition as its card file declares it, without a line
+		// of the file.
 		var probe game.CardDef
 		if d != nil {
 			probe = *d
-			probe.PrintedAbilityRows = nil
-		}
-		if d != nil && groupingProblem(&probe, f.text, full) == "" {
-			derived++
-			continue
+			if filed[f.key] {
+				probe.PrintedAbilityRows = nil
+			}
+			if groupingProblem(&probe, f.text, full) == "" {
+				derived++
+				continue
+			}
 		}
 		pr := proposePrintedRows(d, f.text, full)
 		spec, ok := game.FormatPrintedAbilityRows(pr.rows)
@@ -370,6 +377,9 @@ func readDeclarationLines(t *testing.T) map[string]string {
 			continue
 		}
 		key, _, _ := strings.Cut(line, "\t")
+		if *printedRowsFreshFlag && !strings.HasSuffix(line, "\thand") {
+			continue
+		}
 		out[key] = line
 	}
 	return out
