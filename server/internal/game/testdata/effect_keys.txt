@@ -2646,6 +2646,7 @@ coinflip coin-flip/old-b892-ydwen-efreet-blocks
 coinflip coin-flip/old-d120-tide-of-war
 coinflip coin-flip/orcish-captain
 coinflip coin-flip/plasma-caster
+coinflip coin-flip/polis-the-planeshifter
 coinflip coin-flip/puppets-verdict
 coinflip coin-flip/ral-monsoon-mage
 coinflip coin-flip/s82-old-b452-goblin-bangchuckers

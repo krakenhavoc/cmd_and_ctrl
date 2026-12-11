@@ -4458,7 +4458,7 @@ func (g *Game) finishPickTargetLocked(f *pickTargetFrame) {
 	// the whole batch and goes on above it (CR 603.3b), never inside
 	// the batch that targeted (#1539).
 	item.TargetsAnnouncePending = len(item.Targets) > 0
-	g.queueHarvestedTriggerLocked(item)
+	g.placeAnnouncedTriggerLocked(item, f.tc)
 	// #2608: this is also reached straight from the harvest (a trigger
 	// whose every clause is "up to" and has nothing to point at needs no
 	// prompt, so it finishes at once). A state-based sweep there ran

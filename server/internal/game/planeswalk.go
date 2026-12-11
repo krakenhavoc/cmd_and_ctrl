@@ -124,16 +124,25 @@ func (g *Game) queuePlaneswalkingAbilityLocked(roller uuid.UUID) {
 // PlaneswalkForEffect is "planeswalk" (CR 901.11): `player` planeswalks
 // away from every face-up planar card, then to the top card of the
 // planar deck. The planeswalking ability resolves through it, and so
-// will a card that says "planeswalk". ErrInvalidParam when the table is
-// not playing Planechase.
+// will a card that says "planeswalk". ErrInvalidParam when the player
+// is not in the game.
+//
+// A player may planeswalk only during a Planechase game, and only the
+// planar controller may (CR 701.31a): an instruction to planeswalk does
+// nothing otherwise. A plane's own ability is always its planar
+// controller's; the same row lent to a permanent (Polis the
+// Planeshifter, S82 GAP12) may be another player's, at any table.
 //
 // It may pause for the bottom order (more than one face-up card); the
 // answer finishes it.
 //
 // Caller must hold g.mu (write).
 func (g *Game) PlaneswalkForEffect(player uuid.UUID) error {
-	if g.Planechase == nil || !g.playerInGameLocked(player) {
+	if !g.playerInGameLocked(player) {
 		return ErrInvalidParam
+	}
+	if !g.mayPlaneswalkLocked(player) {
+		return nil
 	}
 	// #6096: "If you would planeswalk, instead …" asks first.
 	if g.replacePlaneswalkLocked(player) {
@@ -263,4 +272,12 @@ func (g *Game) planeswalkToTopLocked(player uuid.UUID) {
 	if isPhenomenonCard(&c) {
 		g.encounterLocked(player, &c)
 	}
+}
+
+// mayPlaneswalkLocked is CR 701.31a: a Planechase game, and `player` is
+// the planar controller.
+//
+// Caller must hold g.mu.
+func (g *Game) mayPlaneswalkLocked(player uuid.UUID) bool {
+	return g.Planechase != nil && g.Planechase.Controller == player
 }

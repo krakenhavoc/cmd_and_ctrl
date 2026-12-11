@@ -5587,6 +5587,15 @@ func (g *Game) resolveTopAbilityLocked() {
 	// S82 gap11 k016: a visit ability is remembered as it leaves, for a
 	// copy of "the Attraction visit" (roll_cause.go).
 	g.rememberLeavingVisitLocked(top)
+	g.resolveAbilityItemLocked(top)
+}
+
+// resolveAbilityItemLocked resolves an ability item that is no longer
+// on the stack: the top of the stack as it leaves it, or an ability done
+// in place as part of another resolution (chaos_in_place.go, S82 GAP12).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 	// #920: the same park the spell path does, without a card — an
 	// ability has none on the stack. Nothing copies an ability yet
 	// (that is the ability-copy seam), but "the item currently

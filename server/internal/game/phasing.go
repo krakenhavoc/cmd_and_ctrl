@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // phasing.go — CR 702.26, the permanent that is treated as though it
 // does not exist. ADR 0084, #1199.
@@ -352,7 +356,7 @@ func (g *Game) phaseInLocked(ids []uuid.UUID) []uuid.UUID {
 		c.PhasedOutIndirect = false
 		c.PhaseInLockedBy = uuid.Nil
 		c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = uuid.Nil, 0, uuid.Nil
-		c.PhaseInBarredWhileTapped = false
+		c.PhaseInBarredWhileTapped, c.PhaseInBarredWhileFaceUp = false, false
 		c.PhaseInOnPlaneswalk = false
 		c.PhaseInOnVisitRollBy, c.PhaseInOnVisitRollAtMost = uuid.Nil, 0
 		c.PhaseInBarredThroughPlayer, c.PhaseInBarredThroughTurn = uuid.Nil, 0
@@ -663,6 +667,11 @@ func (g *Game) phaseInBarredLocked(c *Card) bool {
 		// #6095: "for as long as The Pandorica remains tapped".
 		return src.Tapped
 	}
+	if c.PhaseInBarredWhileFaceUp {
+		// S82 GAP12: "for as long as <this> remains face up", said by a
+		// permanent.
+		return !src.FaceDown
+	}
 	return src.Controller == c.PhaseInBarredFor
 }
 
@@ -687,7 +696,7 @@ func (g *Game) sweepPhaseInBarsLocked() {
 		c := &g.PhasedOut.Cards[i]
 		if (c.PhaseInBarredBy != uuid.Nil || c.PhaseInBarredThroughPlayer != uuid.Nil) && !g.phaseInBarredLocked(c) {
 			c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = uuid.Nil, 0, uuid.Nil
-			c.PhaseInBarredWhileTapped = false
+			c.PhaseInBarredWhileTapped, c.PhaseInBarredWhileFaceUp = false, false
 			c.PhaseInBarredThroughPlayer, c.PhaseInBarredThroughTurn = uuid.Nil, 0
 		}
 	}
@@ -822,7 +831,7 @@ func (g *Game) CantPhaseInWhileTappedForEffect(source uuid.UUID, ids ...uuid.UUI
 		for _, id := range ids {
 			if c.InstanceID == id {
 				c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = source, src.ObjectEpoch, uuid.Nil
-				c.PhaseInBarredWhileTapped = true
+				c.PhaseInBarredWhileTapped, c.PhaseInBarredWhileFaceUp = true, false
 			}
 		}
 	}
@@ -841,8 +850,25 @@ func (g *Game) CantPhaseInWhileTappedForEffect(source uuid.UUID, ids ...uuid.UUI
 //
 // Caller must hold g.mu.
 func (g *Game) CantPhaseInWhilePlaneFaceUpForEffect(plane uuid.UUID, ids ...uuid.UUID) {
+	if g.PhasedOut == nil {
+		return
+	}
 	up, ok := g.faceUpPlanarCardLocked(plane)
-	if !ok || g.PhasedOut == nil {
+	if !ok {
+		// S82 GAP12: the same row lent to a permanent (Polis the
+		// Planeshifter) names the permanent: the bar holds while it
+		// remains on the battlefield face up as the same object.
+		src, onField := g.battlefieldCardLocked(plane)
+		if !onField || src.FaceDown {
+			return
+		}
+		for i := range g.PhasedOut.Cards {
+			c := &g.PhasedOut.Cards[i]
+			if slices.Contains(ids, c.InstanceID) {
+				c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = plane, src.ObjectEpoch, uuid.Nil
+				c.PhaseInBarredWhileTapped, c.PhaseInBarredWhileFaceUp = false, true
+			}
+		}
 		return
 	}
 	for i := range g.PhasedOut.Cards {
@@ -850,7 +876,7 @@ func (g *Game) CantPhaseInWhilePlaneFaceUpForEffect(plane uuid.UUID, ids ...uuid
 		for _, id := range ids {
 			if c.InstanceID == id {
 				c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = plane, up.ObjectEpoch, uuid.Nil
-				c.PhaseInBarredWhileTapped = false
+				c.PhaseInBarredWhileTapped, c.PhaseInBarredWhileFaceUp = false, false
 			}
 		}
 	}

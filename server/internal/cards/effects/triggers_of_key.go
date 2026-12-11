@@ -54,7 +54,7 @@ func derivedTriggerDef(key string) *game.CardDef {
 		if name := registryName(lender); name != "" {
 			text = "The text box of " + name + "."
 		}
-		d = game.MergedPartDef(Defs[lender], text)
+		d = game.TextBoxPartDef(Defs[lender], text)
 	} else if name, lender, ok := game.KeywordPartLender(key); ok {
 		// S82 GAP12: one keyword ability of another entry, as its marked
 		// rows (game/keyword_abilities.go).

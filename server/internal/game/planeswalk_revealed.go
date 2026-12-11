@@ -42,12 +42,17 @@ func init() {
 // put the other revealed cards on the bottom in the order the player
 // chooses. With no plane card in the deck every card is revealed and
 // they all go to the bottom, and nobody planeswalks. ErrInvalidParam when
-// the table is not playing Planechase.
+// the player is not in the game; nothing happens when the table is not
+// playing Planechase or the player is not the planar controller, who
+// alone may planeswalk (CR 701.31a).
 //
 // Caller must hold g.mu (write).
 func (g *Game) PlaneswalkToRevealedPlaneForEffect(player uuid.UUID) error {
-	if g.Planechase == nil || !g.playerInGameLocked(player) {
+	if !g.playerInGameLocked(player) {
 		return ErrInvalidParam
+	}
+	if !g.mayPlaneswalkLocked(player) {
+		return nil
 	}
 	deck := g.planarDeckForLocked(player)
 	if deck == nil || len(deck.Cards) == 0 {

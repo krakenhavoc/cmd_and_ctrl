@@ -1247,7 +1247,7 @@ func (g *Game) buildOrPickTriggerLocked(tc TriggerContext, source Card, lki Char
 	item.DoubledBy, item.DoubledByName = doubledBy.id, doubledBy.name
 	stampTriggerContext(item, t, tc)
 	stampTriggerSource(item, source, tc)
-	g.queueHarvestedTriggerLocked(item)
+	g.placeAnnouncedTriggerLocked(item, tc)
 }
 
 // stampTriggerContext puts the triggering event on the item the

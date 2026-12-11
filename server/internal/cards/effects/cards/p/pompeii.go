@@ -46,12 +46,9 @@ func init() {
 			effects.WheneverChaosEnsues("Pompeii — deals damage to each creature and each player equal to its eruption counters; each player sacrifices a land; then planeswalk",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					n := 0
-					for _, c := range g.PlanarFaceUpCards() {
-						if c.InstanceID == item.SourceCardID {
-							n = c.Counters[pompeiiEruption]
-						}
-					}
+					// The plane's own counters, or those of the permanent
+					// the row is lent to (Polis the Planeshifter).
+					n := g.CountersOnPlanarSourceForEffect(item.SourceCardID, pompeiiEruption)
 					if n > 0 {
 						if err := effects.DamageEachMatchingAndEachPlayerThen(ctx, effects.Creature(), n, effects.RecipientThen{}); err != nil {
 							return err
