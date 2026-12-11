@@ -481,6 +481,19 @@ export async function joinGame(
   return s;
 }
 
+// claimScheduledSeat takes a held seat at a scheduled table (POST
+// /scheduled/{id}/claim, ADR 0215 §3): the hold is the credential, so
+// no invite token. The answer is a seat session, as joinGame's is, and
+// it is installed the same way.
+export async function claimScheduledSeat(planID: string): Promise<Session> {
+  const res = await authFetch(`/scheduled/${encodeURIComponent(planID)}/claim`, {
+    method: "POST",
+  });
+  const s = sessionFrom((await res.json()) as SessionResponse);
+  setSession(s);
+  return s;
+}
+
 // sessionFrom is the Session a SessionResponse describes.
 function sessionFrom(body: SessionResponse): Session {
   return {

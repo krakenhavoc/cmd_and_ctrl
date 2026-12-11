@@ -108,6 +108,13 @@ export type Route =
   | { name: "pod"; id: string }
   | { name: "podStats"; id: string }
   | { name: "podJoin"; token: string }
+  // Scheduled tables (ADR 0215 slice 3, #3321). #/scheduled/new is the
+  // Schedule a table form, signed-in only. #/scheduled/<id> is one
+  // plan's page, the Discord event's link: public by id, because a
+  // member with no account must be able to open it (§11). #/scheduled
+  // alone is Tables, where the Scheduled section lists them.
+  | { name: "scheduleNew" }
+  | { name: "scheduled"; id: string }
   // A person's shared stats (ADR 0217 §6): #/stats/shared/<token>, a
   // read-only copy of their stats pages. Public: the link is the
   // credential, and it is made to be posted in Discord.
@@ -261,6 +268,10 @@ export function parseHash(hash: string): Route {
       if (parts[1] && parts[2] === "stats") return { name: "podStats", id: parts[1] };
       if (parts[1]) return { name: "pod", id: parts[1] };
       return { name: "pods" };
+    case "scheduled":
+      if (parts[1] === "new") return { name: "scheduleNew" };
+      if (parts[1]) return { name: "scheduled", id: parts[1] };
+      return { name: "lobby" };
     case "practice":
       return { name: "practice" };
     case "catalog": {

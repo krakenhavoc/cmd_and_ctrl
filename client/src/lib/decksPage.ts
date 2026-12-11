@@ -141,11 +141,34 @@ export function isAdminViewReturn(hash: string | null | undefined): hash is stri
   return parseHash(hash).name === "adminViews";
 }
 
+// isScheduledReturn accepts a stored return route only if it parses as
+// a scheduled table's page (ADR 0215 slice 3): the Discord event's link,
+// opened signed out, comes back to the plan after sign-in.
+export function isScheduledReturn(hash: string | null | undefined): hash is string {
+  if (!hash || !hash.startsWith("#/")) return false;
+  return parseHash(hash).name === "scheduled";
+}
+
 // isReturnRoute is every route a sign-in may return to: the decks page
-// (ADR 0112 §3 item 7) and the admin views (ADR 0124 §7, amending that
-// item), and nothing else.
+// (ADR 0112 §3 item 7), the admin views (ADR 0124 §7, amending that
+// item) and a scheduled table's page (ADR 0215 slice 3), and nothing else.
 export function isReturnRoute(hash: string | null | undefined): hash is string {
-  return isDecksReturn(hash) || isAdminViewReturn(hash);
+  return isDecksReturn(hash) || isAdminViewReturn(hash) || isScheduledReturn(hash);
+}
+
+// rememberScheduledReturn stores a scheduled table's page as the route
+// the next sign-in returns to, just before a signed-out visitor follows
+// its Sign in link. Any other hash is ignored.
+export function rememberScheduledReturn(hash: string): void {
+  if (!isScheduledReturn(hash)) return;
+  const st = storage();
+  if (!st) return;
+  try {
+    st.setItem(AFTER_SIGN_IN_KEY, hash);
+    st.removeItem(AFTER_SIGN_IN_TEXT_KEY);
+  } catch {
+    // Storage full or blocked: the sign-in lands on the Lobby instead.
+  }
 }
 
 // rememberReturnRoute stores an admin view as the route the next sign-in

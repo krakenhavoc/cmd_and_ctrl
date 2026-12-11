@@ -35,6 +35,8 @@
   import { L } from "../lib/labels";
   import { devFeature } from "../lib/env";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
+  import ScheduledSection from "../lib/components/ScheduledSection.svelte";
+  import { SCHEDULE_NEW_HASH } from "../lib/scheduled";
   import { session, LobbyApiError } from "../lib/session";
   import { lobbyErrorMessage } from "../lib/serverFull";
   import { adminNotice, isAdmin as isAdminSession } from "../lib/admin";
@@ -163,6 +165,11 @@
   // applies to the new table. The form opens from + New table and stays
   // open after a failed create, so the error can be read.
   const canCreate = $derived(canCreateTables($session));
+  // Scheduling needs a signed-in person: not a guest, an agent seat or
+  // the admin token on its own (ADR 0215 §2).
+  const canSchedule = $derived(
+    signedInUserID($session) !== null && $session?.principal.role !== "admin",
+  );
   let newOpen = $state(false);
   let createError = $state("");
 
@@ -1594,6 +1601,9 @@
       + New table
     </button>
   {/if}
+  {#if canSchedule}
+    <a class="btn" href={SCHEDULE_NEW_HASH}>{L.scheduleTable}</a>
+  {/if}
 {/snippet}
 
 <!-- The site header is the page's only chrome (ADR 0112 §1 item 4):
@@ -1603,7 +1613,7 @@
   title="Tables"
   titleLabel={L.lobbyTitle}
   lede="Your tables now, and every game you've played."
-  actions={joinBox !== "none" || canCreate ? headActions : undefined}
+  actions={joinBox !== "none" || canCreate || canSchedule ? headActions : undefined}
 >
   <section class="lobby">
     <RemovedNotice />
@@ -1712,6 +1722,12 @@
 
     {#if error}
       <p class="error">{error}</p>
+    {/if}
+
+    <!-- ADR 0215 §2: scheduled tables, above Now. Draws nothing when
+         there is nothing to list. -->
+    {#if canSchedule}
+      <ScheduledSection />
     {/if}
 
     <section class="now" aria-labelledby="now-h">

@@ -16,6 +16,8 @@ import {
   isAdminViewReturn,
   isDecksReturn,
   isReturnRoute,
+  isScheduledReturn,
+  rememberScheduledReturn,
   libraryDeckRequestable,
   rememberAfterSignIn,
   rememberReturnRoute,
@@ -302,6 +304,31 @@ describe("isReturnRoute: the decks page and the admin views, nothing else", () =
   it("stores nothing for a hash that is not an admin view", () => {
     rememberReturnRoute("#/lobby");
     rememberReturnRoute("#/admin");
+    expect(sessionStorage.getItem(AFTER_SIGN_IN_KEY)).toBeNull();
+  });
+});
+
+// ADR 0215 slice 3: a scheduled table's page, the Discord event's link,
+// comes back after a sign-in started on it.
+describe("isReturnRoute: a scheduled table's page", () => {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => sessionStorage.clear());
+
+  it("accepts a plan's page and not the form", () => {
+    expect(isScheduledReturn("#/scheduled/p1")).toBe(true);
+    expect(isReturnRoute("#/scheduled/p1")).toBe(true);
+    expect(isReturnRoute("#/scheduled/new")).toBe(false);
+    expect(isReturnRoute("https://evil.example/#/scheduled/p1")).toBe(false);
+  });
+
+  it("stores the page, hands it back once, and ignores anything else", () => {
+    sessionStorage.setItem(AFTER_SIGN_IN_TEXT_KEY, "1 Sol Ring");
+    rememberScheduledReturn("#/scheduled/p1");
+    expect(sessionStorage.getItem(AFTER_SIGN_IN_KEY)).toBe("#/scheduled/p1");
+    expect(sessionStorage.getItem(AFTER_SIGN_IN_TEXT_KEY)).toBeNull();
+    expect(takeAfterSignIn()).toBe("#/scheduled/p1");
+    expect(takeAfterSignIn()).toBeNull();
+    rememberScheduledReturn("#/lobby");
     expect(sessionStorage.getItem(AFTER_SIGN_IN_KEY)).toBeNull();
   });
 });
