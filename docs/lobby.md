@@ -5635,8 +5635,21 @@ It is a **plan**, a row in migration 0034's `scheduled_tables` with its
 list in `scheduled_rsvps` (`server/internal/schedule`), until its **doors
 open, 15 minutes before the start**. Then the scheduler
 (`Lobby.RunSchedule`, `lobby/schedule.go`, every minute) makes an ordinary
-lobby table from it and holds its seats. Slice 2 is the server only: the
-pages are slice 3, the Discord event slices 4 and 5, reminders slice 6.
+lobby table from it and holds its seats. Slice 2 is the server; the
+Discord event is slices 4 and 5, reminders slice 6.
+
+**The site** (slice 3, `client/src/lib/scheduled.ts`): **Schedule a
+table** beside New table opens the form at `#/scheduled/new` (date, time
+and an IANA zone, the browser's own by default; players; length; the
+create options), which sends `POST /scheduled`. Tables lists `GET
+/scheduled` in a **Scheduled** section above Now. A plan's page,
+`#/scheduled/{id}`, is public like its route: it shows the time in the
+viewer's zone, with the host's when their clock differs, the counts, and
+for a signed-in person Reserve a seat (or Join the waitlist), Leave and,
+once the doors open, Take your seat (`POST …/claim`, then the table). The
+host and the people on the list see the names; the host has Remove
+reservation and Cancel table. A signed-out visitor's Sign in comes back to
+the page. Moving a plan (`PATCH`) has no page yet.
 
 Scheduling, reserving and claiming need a signed-in person. No credential
 is **401**; a guest's seat or spectator session and the admin token are

@@ -75,6 +75,10 @@ const PUBLIC_ROUTES: ReadonlySet<Route["name"]> = new Set<Route["name"]>([
   // A pod's invite link (ADR 0220 §3b): a signed-out visitor sees one
   // sign-in line and nothing about the pod.
   "podJoin",
+  // A scheduled table's page (ADR 0215 §11): the Discord event's link,
+  // public by id. A signed-out visitor sees the counts, never the names,
+  // and one Sign in line.
+  "scheduled",
 ]);
 
 // isPublicRoute reports whether a signed-out visitor may open r.

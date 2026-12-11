@@ -281,6 +281,27 @@ registered, or when this file is stale.
 | `reportABug` | `Report a bug or idea` | button | aria | `routes/Game.svelte`<br>`lib/components/SiteHeader.svelte` | the bug button: the table's command bar, and the site header on every other page for someone signed in with Discord (#3492); the Guide and About name it |
 | `navTables` | `Tables` | link | text | `lib/components/SiteHeader.svelte` | the site header's link to #/lobby, first in the signed-in nav (it read Lobby before ADR 0156) |
 | `siteMenu` | `Site menu` | button | aria | `lib/components/SiteHeader.svelte` | the site header's menu button below 600px, which opens the nav links (a disclosure: aria-expanded, Escape closes it); hidden at tablet width and up (#3877) |
+| `scheduleTable` | `Schedule a table` | link | text | `routes/Lobby.svelte`<br>`routes/ScheduleTable.svelte` | Tables' head link beside New table, and the form's title, at #/scheduled/new: book a table for a date and time (ADR 0215 §2) |
+| `scheduleTableForm` | `schedule a table` | form | aria | `routes/ScheduleTable.svelte` | the Schedule a table form: name, date, time, zone, players, length and the create options (ADR 0215 §2) |
+| `scheduleDate` | `Date` | textbox | text | `routes/ScheduleTable.svelte` | the form's date field, a day in the next 30 (ADR 0215 §12) |
+| `scheduleTime` | `Start time` | textbox | text | `routes/ScheduleTable.svelte` | the form's time field, read in the zone beside it (ADR 0215 §8) |
+| `scheduleZone` | `Time zone` | combobox | text | `routes/ScheduleTable.svelte` | the form's zone picker: an IANA zone, the browser's own by default (ADR 0215 §2, §8) |
+| `schedulePlayers` | `Players` | radiogroup | text | `routes/ScheduleTable.svelte` | the form's 2, 3 or 4 players, the host included (ADR 0215 §1) |
+| `scheduleLength` | `Length` | radiogroup | text | `routes/ScheduleTable.svelte` | the form's expected length: 2, 3 or 4 hours (ADR 0215 §1) |
+| `scheduleFillBots` | `Fill empty seats with bots when the holds end` | checkbox | text | `routes/ScheduleTable.svelte` | the plan's fill_bots: seats still empty after the grace get bots from your last setup (ADR 0215 §3) |
+| `scheduleSubmit` | `Schedule table` | button | text | `routes/ScheduleTable.svelte` | the form's one primary: POST /scheduled, then the plan's page (ADR 0215 §2) |
+| `scheduledHeading` | `Scheduled` | heading | text | `lib/components/ScheduledSection.svelte` | Tables' Scheduled section, above Now, when there is a plan to list (ADR 0215 §2) |
+| `scheduledList` | `scheduled tables` | list | aria | `lib/components/ScheduledSection.svelte` | the Scheduled section's rows: your plans and reservations first, then the rest by start (GET /scheduled) |
+| `reserveSeat` | `Reserve a seat` | button | text | `lib/scheduled.ts` | a plan's page: PUT /scheduled/{id}/rsvp while a seat is free; the first N have seats (ADR 0215 §3) |
+| `joinWaitlist` | `Join the waitlist` | button | text | `lib/scheduled.ts` | the same button once every seat is reserved: the reservation joins the waitlist in order (ADR 0215 §3) |
+| `leaveScheduled` | `Leave` | button | text | `routes/Scheduled.svelte` | gives up your seat or waitlist place after a confirm; the first on the waitlist moves up (ADR 0215 §3) |
+| `takeYourSeat` | `Take your seat` | button | text | `routes/Scheduled.svelte` | a held seat once the doors open: POST /scheduled/{id}/claim, then the table (ADR 0215 §3) |
+| `scheduledToTables` | `Go to Tables` | link | text | `routes/Scheduled.svelte` | a plan's page for someone already sitting at its table (ADR 0215 §3) |
+| `scheduledSignIn` | `Sign in to reserve` | link | text | `routes/Scheduled.svelte` | a signed-out visitor's one action on a plan's page; the sign-in comes back to the page (ADR 0215 §11) |
+| `copyScheduledLink` | `Copy page link` | button | text | `routes/Scheduled.svelte` | copies the plan's page, the link to post for the pod (ADR 0215 §4) |
+| `cancelScheduled` | `Cancel table` | button | text | `routes/Scheduled.svelte` | the host's cancel before the doors open, after a confirm (DELETE /scheduled/{id}, ADR 0215 §10) |
+| `scheduledPeople` | `who's coming` | list | aria | `routes/Scheduled.svelte` | the names on a plan, seats then the waitlist; the host and the people on the list only (ADR 0215 §11) |
+| `removeReservation` | `Remove reservation` | button | text | `routes/Scheduled.svelte` | the host removes a reservation after a confirm; that person can't reserve this one again (ADR 0215 §3) |
 | `navPods` | `Pods` | link | text | `lib/components/SiteHeader.svelte`<br>`routes/Stats.svelte` | the signed-in nav's link to #/pods, after Stats, and the Pods link on #/stats (ADR 0220 §11) |
 | `newPod` | `New pod` | button | text | `routes/Pods.svelte` | #/pods' one primary: asks for a name and makes a pod with you as its owner (ADR 0220 §5) |
 | `acceptPodInvite` | `Join pod` | button | text | `routes/Pods.svelte` | accepts a friend's invite to a pod, on #/pods; the invite's own yes (ADR 0220 §3a) |
