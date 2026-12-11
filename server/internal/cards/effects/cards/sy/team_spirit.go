@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "28a2976b-11ba-4e7d-9411-8ba968125203",
 		Name:         "Team Spirit",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

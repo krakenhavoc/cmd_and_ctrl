@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "20f3388f-0931-4a09-bcda-96deb01e1787",
 		Name:            "Cuboid Colony",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "trample", effects.KeywordIncrement},
 		ReadsManaSpent:  game.ReadsYourCasts,

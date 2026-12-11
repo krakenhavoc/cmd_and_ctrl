@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "40961b23-b153-434a-aeb9-b9c2ff613dcb",
 		Name:         "Konstrari Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Konstrari Charm deals 6 damage to target creature with flying.",

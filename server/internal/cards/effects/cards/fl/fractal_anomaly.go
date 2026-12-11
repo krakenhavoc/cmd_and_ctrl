@@ -1,6 +1,8 @@
 package cardsfl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "644379e7-782e-48e1-9b47-c4dc62e62d85",
 		Name:         "Fractal Anomaly",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(effects.SocB8FractalWithCountersSteps("fractal-anomaly/fractal", func(ctx *effects.Context) int {
 			return ctx.Game.TurnTallyFor(ctx.Controller()).CardsDrawn

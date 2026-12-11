@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7679942f-fcbc-4750-8e8c-fe0ad8103c11",
 		Name:            "Blitz Leech",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

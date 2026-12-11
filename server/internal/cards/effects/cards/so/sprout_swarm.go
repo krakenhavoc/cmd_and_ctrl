@@ -24,7 +24,7 @@ func init() {
 		OracleID:      "8b33d890-7d67-44a8-a253-e2b171d7ca9d",
 		Name:          "Sprout Swarm",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:       game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		TapCost:       effects.Convoke(),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
 		OnResolve: effects.ResolveSteps(

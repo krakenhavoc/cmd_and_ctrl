@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "555927b3-bbc8-48b7-9a04-e8ebaabccf3e",
 		Name:               "Rally the Troops",
+		Purpose:            game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

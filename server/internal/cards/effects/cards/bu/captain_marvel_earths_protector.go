@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2e665a03-bece-43df-bd15-b4496e233f2e",
 		Name:            "Captain Marvel, Earth's Protector",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "lifelink"},
 		Activated:       []effects.ActivatedAbility{captainMarvelPowerUpAbility()},

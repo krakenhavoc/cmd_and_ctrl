@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "557cc9a7-c8cc-4823-b108-2dfe648c789d",
 		Name:         "Spare from Evil",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.GrantKeywordUntilEOT{

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "497cb281-e057-42fc-937d-512855b74159",
 		Name:         "Exotic Pets",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{

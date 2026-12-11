@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "a28eb946-c7f2-4c90-ab6c-b194e290e33d",
 		Name:         "Flip the Switch",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

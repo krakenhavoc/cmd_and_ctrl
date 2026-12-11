@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "221240c5-3c97-438c-b906-2508eacf190f",
 		Name:         "Confront the Unknown",
 		Completeness: effects.CompletenessFull,
-		Purpose:      confrontPurpose(),
+		Purpose:      effects.WithAnswers(confrontPurpose(), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Investigate{N: 1},

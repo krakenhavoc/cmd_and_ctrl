@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "7f61a2a6-2fe2-48ec-8e2e-74d147be0a0a",
 		Name:             "Risk Factor",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 3},
+		Purpose:          game.Purpose{Draws: 3, Answers: game.AnswerRemove},
 		Targets:          effects.TargetPlayer("target opponent", effects.Opponent()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Cmdr2S39JumpStart("{2}{R}")},

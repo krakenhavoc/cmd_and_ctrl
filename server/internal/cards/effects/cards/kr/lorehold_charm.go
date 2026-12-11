@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a5729f11-6cde-4830-b882-ab4c5251c1a9",
 		Name:         "Lorehold Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Each opponent sacrifices a nontoken artifact of their choice.", nil,

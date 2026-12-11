@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "fed32c9c-7458-4143-b0b2-45ca23ba25ee",
 		Name:            "Hired Blade",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 	})

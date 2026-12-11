@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4ce156f8-6b0b-41ce-9e8f-b2735c757406",
 		Name:         "Flare of Malice",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(1, "a nontoken black creature", 0, effects.Creature(), effects.OfColor("B"), effects.Not(effects.IsTokenPredicate())),

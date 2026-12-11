@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "beb3f812-da58-4f03-915b-dc473cd01554",
 		Name:         "Confront the Assault",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
+		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3, Answers: game.AnswerMakesBlocker},
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			return effects.OldB515ACreatureIsAttackingYou(g, controller)
 		},

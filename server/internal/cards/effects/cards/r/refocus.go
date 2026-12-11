@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "0101f891-e54c-43e5-86f3-263d95060fcd",
 		Name:         "Refocus",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error { return effects.UntapTarget{Target: id}.Apply(ctx) }),

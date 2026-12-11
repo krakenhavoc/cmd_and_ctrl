@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "ea43372f-b0a7-4d1b-be3e-a4a738b06d59",
 		Name:          "Mind Games",
+		Purpose:       game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{2}{U}")},

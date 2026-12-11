@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2d80ee9c-55d4-4115-8a58-63e8460f9795",
 		Name:         "Desculpting Blast",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

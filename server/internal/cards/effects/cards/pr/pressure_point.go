@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "d4bbdd0c-e578-49ed-b2f7-b1decb04ee87",
 		Name:         "Pressure Point",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error { return effects.TapTarget{Target: id}.Apply(ctx) }),

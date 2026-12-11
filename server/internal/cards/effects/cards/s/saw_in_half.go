@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "eea18c55-8695-4ba1-9b38-3e7638692f5f",
 		Name:         "Saw in Half",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

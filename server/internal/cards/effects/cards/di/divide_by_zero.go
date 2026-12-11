@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7b1c1a0c-f443-4eb5-a430-9eea886361ca",
 		Name:         "Divide by Zero",
-		Purpose:      game.Purpose{Learn: 1},
+		Purpose:      game.Purpose{Learn: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpellOrPermanent("target spell or permanent with mana value 1 or greater",
 			effects.ManaValueGE(1), effects.ManaValueGE(1)),

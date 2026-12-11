@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a0aa1aa1-f011-4c65-9886-95521947beef",
 		Name:            "Spiked Pit Trap",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated: []effects.ActivatedAbility{{

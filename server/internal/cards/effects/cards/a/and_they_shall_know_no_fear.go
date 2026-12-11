@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0ea6d165-2c30-41a4-8829-6d0510afc03f",
 		Name:         "And They Shall Know No Fear",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID,

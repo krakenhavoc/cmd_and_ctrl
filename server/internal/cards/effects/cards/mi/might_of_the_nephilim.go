@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "4fda9b70-8da5-4292-b05a-0a0e5a2ad809",
 		Name:         "Might of the Nephilim",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

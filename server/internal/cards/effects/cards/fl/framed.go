@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e7ff05e7-f5ce-4bfd-9d2f-71883032752b",
 		Name:         "Framed!",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseArtistThen(ctx, "Framed! — choose an artist", ctx.ItemTail(framedArtistChosen))

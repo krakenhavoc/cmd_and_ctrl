@@ -34,7 +34,7 @@ func init() {
 			effects.ControlledByTargetsController(
 				effects.TargetCreature("target creature that player or that planeswalker's controller controls"), 0),
 		),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 1), effects.DamageToTarget(1, 1)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1), effects.DamageToTarget(1, 1)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 1
 			if effects.WwkHadLandfallThisTurn(ctx) {

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "13d600e6-86b4-4813-8f34-75f23717f433",
 		Name:         "Scatter to the Winds",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      t,
 		AlternativeCosts: []game.AlternativeCost{

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "90edaf33-d0ab-47e0-8f6a-6fba38286e6e",
 		Name:         "Saw It Coming",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		SpecialActions: []game.SpecialAction{

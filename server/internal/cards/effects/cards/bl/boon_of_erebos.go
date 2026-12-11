@@ -23,7 +23,7 @@ func init() {
 		Name:         "Boon of Erebos",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerSurvive|game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 				if err := (effects.BoostUntilEOT{Target: t.ID, Power: 2, Label: "Boon of Erebos — +2/+0"}).Apply(ctx); err != nil {

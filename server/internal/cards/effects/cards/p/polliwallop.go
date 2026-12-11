@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "efd2a4ca-1bd0-4762-a997-f099326b1746",
 		Name:         "Polliwallop",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

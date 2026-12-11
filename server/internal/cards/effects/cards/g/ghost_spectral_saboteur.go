@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "88f34d15-c338-40a7-b56c-c5b650847430",
 		Name:            "Ghost, Spectral Saboteur",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},

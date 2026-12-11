@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "53570a4e-a750-4776-bc52-0025cd510a35",
 		Name:         "Insatiable Appetite",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

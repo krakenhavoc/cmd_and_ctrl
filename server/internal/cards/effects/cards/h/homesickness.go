@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ee57fba8-e68b-4c52-8de7-9b9873d84506",
 		Name:         "Homesickness",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),

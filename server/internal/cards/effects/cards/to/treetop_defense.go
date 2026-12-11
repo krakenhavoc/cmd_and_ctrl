@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "f215d0f9-a53e-431a-a70d-9dc4e3caa41e",
 		Name:               "Treetop Defense",
+		Purpose:            game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

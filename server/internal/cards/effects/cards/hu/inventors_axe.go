@@ -29,7 +29,7 @@ func init() {
 		Name:            "Inventor's Axe",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Energy: 2},
+		Purpose:         game.Purpose{Energy: 2, Answers: game.AnswerPump},
 		Static:          []game.StaticAbility{effects.PumpAttached(2, 0)},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersYouGetEnergy("Inventor's Axe", 2),

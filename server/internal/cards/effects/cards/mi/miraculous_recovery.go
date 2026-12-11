@@ -24,7 +24,7 @@ func init() {
 		Name:         "Miraculous Recovery",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreatureInYourGraveyard(),
-		Purpose:      effects.ForTargets(effects.Reanimates(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.Reanimates(0)), game.AnswerPump|game.AnswerMakesBlocker),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B35ReturnChosenToBattlefieldWithCounter(ctx.Game, item)
 		},

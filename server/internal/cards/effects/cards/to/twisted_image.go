@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "4a40cee1-fc09-4f97-aef8-440778d8c0ca",
 		Name:         "Twisted Image",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.SwitchEachTargetPT(ctx, "Twisted Image — switch power and toughness"); err != nil {

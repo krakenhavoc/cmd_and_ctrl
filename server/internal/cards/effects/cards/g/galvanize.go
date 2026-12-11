@@ -25,7 +25,7 @@ func init() {
 		Name:         "Galvanize",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.FirstLegalBattlefieldTarget(ctx)
 			if target == uuid.Nil {

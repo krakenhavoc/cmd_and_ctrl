@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e67a820b-6249-478e-91db-9827e44aa60a",
 		Name:            "Glamer Gifter",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

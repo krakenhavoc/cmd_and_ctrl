@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4ec84bb3-796a-4074-ac9a-1bd277158896",
 		Name:            "Dream Eater",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

@@ -24,7 +24,7 @@ func init() {
 		Name:               "Blood Frenzy",
 		Completeness:       effects.CompletenessFull,
 		Targets:            effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
-		Purpose:            effects.ForTargets(effects.BenefitUntilEOT(0, 4, 0)),
+		Purpose:            effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 0)), game.AnswerPump|game.AnswerRemove),
 		CastCondition:      effects.OldB755BeforeTheCombatDamageStep,
 		CastConditionLabel: "Cast this spell only before the combat damage step.",
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

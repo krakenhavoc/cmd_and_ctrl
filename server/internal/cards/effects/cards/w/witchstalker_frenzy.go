@@ -24,7 +24,7 @@ func init() {
 		Name:         "Witchstalker Frenzy",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.CountCreaturesThatAttackedThisTurn,
 				"This spell costs {1} less to cast for each creature that attacked this turn"),

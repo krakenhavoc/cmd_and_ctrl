@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "75af4154-d873-45d0-9ff2-c977169012a3",
 		Name:         "Collective Override",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Create a 1/1 colorless Borg artifact creature token for each attacking creature.", nil,

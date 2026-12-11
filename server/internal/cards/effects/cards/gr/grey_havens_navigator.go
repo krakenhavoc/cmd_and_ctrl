@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "14291205-1ac2-4804-b365-4f65377d5803",
 		Name:            "Grey Havens Navigator",
-		Purpose:         game.Purpose{Scry: 1},
+		Purpose:         game.Purpose{Scry: 1, Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

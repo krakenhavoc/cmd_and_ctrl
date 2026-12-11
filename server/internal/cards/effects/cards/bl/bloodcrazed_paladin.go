@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7e7ec48c-e31d-4ddf-a128-1969951dacf9",
 		Name:            "Bloodcrazed Paladin",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements: []game.ReplacementEffect{

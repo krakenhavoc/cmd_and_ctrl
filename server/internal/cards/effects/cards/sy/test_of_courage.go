@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "101b2387-58a1-4ef9-8395-0024713e217b",
 		Name:         "Test of Courage",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Alter the Past — Exile target card from a graveyard. You gain 2 life.",

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "38405a37-921a-49ab-a95b-28eb8c26474a",
 		Name:         "Crash and Burn",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Destroy target Vehicle.",

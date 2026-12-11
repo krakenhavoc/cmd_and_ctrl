@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,7 +18,7 @@ func init() {
 		OracleID:     "d14f313c-fea6-49c4-8197-5b74ee584a6b",
 		Name:         "Scorching Dragonfire",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve:    effects.DamageFirstTargetExileIfItDies(effects.FixedAmount(3)),
 	})

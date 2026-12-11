@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "244d4807-0802-41bc-9460-55ac38a28a72",
 		Name:            "Vendilion Clique",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "36b67014-0507-4976-ad52-a2a36676197d",
 		Name:         "Memory Plunder",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("target instant or sorcery card from an opponent's graveyard",
 			effects.Or(effects.Instant(), effects.Sorcery()), effects.Not(effects.YouOwn())),

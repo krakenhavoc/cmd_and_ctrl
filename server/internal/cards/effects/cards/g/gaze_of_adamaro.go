@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "91a69925-1e9b-433a-ad58-88bfd3c4bc46",
 		Name:         "Gaze of Adamaro",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

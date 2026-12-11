@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "b24063f7-157f-47c0-919a-33856d53b902",
 		Name:           "Worthy Cause",
+		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OptionalCosts:  []game.AdditionalCost{effects.Buyback("{2}")},

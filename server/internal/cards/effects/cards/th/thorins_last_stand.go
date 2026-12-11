@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3c4da169-1e50-4790-abdc-214e7b8a2ad5",
 		Name:         "Thorin's Last Stand",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Creatures you control get +2/+1 until end of turn.", nil,

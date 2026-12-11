@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "b6d22228-a45e-4296-9ae2-1649e04b1c53",
 		Name:             "Moment's Peace",
+		Purpose:          game.Purpose{Answers: game.AnswerPrevent},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{G}")},

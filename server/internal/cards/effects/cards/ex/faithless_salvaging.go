@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0366ccfd-c717-4ea2-8176-86e184f920f4",
 		Name:            "Faithless Salvaging",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

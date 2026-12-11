@@ -34,6 +34,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "c56d2c5b-c3e3-4236-bc38-286e250aa4f7",
 		Name:         "Vision Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
 			ModeDoing("Target player mills four cards.", TargetPlayer("target player"),

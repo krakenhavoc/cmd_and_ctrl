@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		// ADR 0126 §6: only creatures with flying.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			if x <= 0 {

@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9e5df175-5f91-47f7-957c-63bac31f0858",
 		Name:         "Hog-Monkey Rampage",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

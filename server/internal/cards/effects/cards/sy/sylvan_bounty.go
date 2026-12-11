@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "c20635d2-20e9-48f7-88f0-6de0f953bb08",
 		Name:         "Sylvan Bounty",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 8}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 8}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.TargetPlayerGainsLife(8),
 		Activated:    []effects.ActivatedAbility{effects.BasicLandcycling("{1}{G}")},

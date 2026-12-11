@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a3b8a08b-5409-4d5f-9bab-8a7a6376a5b9",
 		Name:         "Olivia's Midnight Ambush",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

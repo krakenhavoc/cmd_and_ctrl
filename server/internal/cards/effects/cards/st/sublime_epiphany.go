@@ -45,6 +45,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "56148ae7-a9df-4771-8d53-d9ffb815c884",
 		Name:         "Sublime Epiphany",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOneOrMore(
 			effects.ModeDoing("Counter target spell.",

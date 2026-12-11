@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "e16c5516-f73c-40c4-9ffa-39c6b2e92ab7",
 		Name:         "Escape Detection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		AlternativeCosts: []game.AlternativeCost{
 			effects.GapB41FreerunningReturn(
 				"Freerunning—Return a blue creature you control to its owner's hand",

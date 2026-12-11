@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "6e2a695d-305a-4bbe-b302-11fdc5c2a451",
 		Name:          "Rushing River",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OptionalCosts: []game.AdditionalCost{kicker},

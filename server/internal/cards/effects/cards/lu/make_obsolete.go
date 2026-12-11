@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "3ce755f5-855f-4b88-aa10-22f4ee76b28a",
 		Name:         "Make Obsolete",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}}, game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(effects.BoostUntilEOT{
 			Match:     effects.And(effects.Creature(), effects.OpponentControls()),
 			Power:     -1,

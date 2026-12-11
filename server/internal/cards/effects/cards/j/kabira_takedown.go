@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0bb73c07-0220-4ba9-8d85-3c357c223833",
 		Name:         "Kabira Takedown",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

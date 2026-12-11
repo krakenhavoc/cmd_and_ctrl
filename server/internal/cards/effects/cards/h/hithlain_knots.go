@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c80fc55-86a0-403e-82ce-09ee03095d8a",
 		Name:         "Hithlain Knots",
-		Purpose:      game.Purpose{Scry: 1},
+		Purpose:      game.Purpose{Scry: 1, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

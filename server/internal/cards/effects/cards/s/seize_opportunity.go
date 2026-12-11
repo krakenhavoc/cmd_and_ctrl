@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d0458ffe-9a61-443f-8e80-3d2dde224a4d",
 		Name:         "Seize Opportunity",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Exile the top two cards of your library. Until the end of your next turn, you may play those cards.", nil,

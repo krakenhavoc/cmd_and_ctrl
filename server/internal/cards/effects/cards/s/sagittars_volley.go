@@ -22,7 +22,7 @@ func init() {
 		Name:         "Sagittars' Volley",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: only the opponents' creatures with flying.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true}},
+		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true}}, game.AnswerRemove),
 		Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

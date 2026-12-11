@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "634d6357-af76-4e25-8c63-81522bc726f5",
 		Name:            "Turn Against",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Targets:         effects.TargetCreature("target creature"),

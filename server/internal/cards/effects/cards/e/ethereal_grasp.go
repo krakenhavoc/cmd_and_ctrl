@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "010b22f5-ea2f-4de2-b8b9-0439347a61d0",
 		Name:         "Ethereal Grasp",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4b457bc2-2d8c-42cb-9a63-bb4c459d14e3",
 		Name:         "Atomize",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

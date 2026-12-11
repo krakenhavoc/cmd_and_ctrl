@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "c98163f4-4a78-43f8-9855-4a23ebb9ceeb",
 		Name:         "Fully Grown",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(effects.IkoBoostTheTargetUntilEOT(3, 3, "Fully Grown — +3/+3"), effects.IkoCounterOnTheTarget(game.CounterTrample)),
 	})

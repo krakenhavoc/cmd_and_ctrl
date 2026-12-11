@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -25,7 +27,7 @@ func init() {
 		OracleID:     "37994591-3494-4314-a7da-49c112b0866f",
 		Name:         "Smite the Deathless",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		// Each sentence is a step: the creature loses indestructible and is exiled
 		// if it would die after a prompt the damage asks (a CR 616 order; CR

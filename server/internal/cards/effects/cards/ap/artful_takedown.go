@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "edc193bf-2987-4c7b-9cf3-69089ff13764",
 		Name:         "Artful Takedown",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Tap target creature.",

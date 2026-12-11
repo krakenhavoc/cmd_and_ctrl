@@ -1,6 +1,8 @@
 package cardso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,7 +21,7 @@ func init() {
 		Name:         "Ornamental Courage",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3)), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.OldB718UntapTheTarget(ctx.Item, ctx) }),
 			effects.Instruction(func(ctx *effects.Context) error {

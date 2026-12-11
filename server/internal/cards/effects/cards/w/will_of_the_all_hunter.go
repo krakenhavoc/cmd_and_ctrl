@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		OracleID:     "dec281b4-e6d6-4b78-b755-358e07eb7c06",
 		Name:         "Will of the All-Hunter",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		OnResolve:    effects.ResolveSteps(effects.S82OldB114WillOfTheAllHunter()),

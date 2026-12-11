@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1e44bb4e-aeea-4f43-9cbd-4c24a9b6b022",
 		Name:         "Break Ties",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Destroy target artifact.",

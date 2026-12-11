@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a32860dd-e8df-4a3c-bdc2-948dcd07cf9a",
 		Name:         "Kamahl's Will",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerAnimate},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Until end of turn, any number of target lands you control become 1/1 Elemental creatures with vigilance, indestructible, and haste. They're still lands.",

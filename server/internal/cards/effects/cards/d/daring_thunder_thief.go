@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0f5401c2-0189-4a07-8e7b-a765ccd7c954",
 		Name:            "Daring Thunder-Thief",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements:    []game.ReplacementEffect{effects.SelfEntersTapped()},

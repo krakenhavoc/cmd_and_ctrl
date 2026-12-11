@@ -29,6 +29,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "06f7ec6d-d70e-44d8-bf43-ae667d244ab4",
 		Name:         "Espers to Magicite",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness: CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			var ids []uuid.UUID

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f46f8959-6c99-4801-87a7-ec18d391e802",
 		Name:            "Talion's Throneguard",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.G2Bargain()},

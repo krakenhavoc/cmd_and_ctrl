@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "a6898364-c29e-4b97-a500-344efa3ec24a",
 		Name:             "Banishing Stroke",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPermanent("target artifact, creature, or enchantment", effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment())),
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{W}")},

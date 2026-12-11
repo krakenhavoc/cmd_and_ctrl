@@ -24,7 +24,7 @@ func init() {
 		OracleID:        "433a2880-d989-4c40-99fa-0896de341b88",
 		Name:            "Aether Meltdown",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{Energy: 2},
+		Purpose:         game.Purpose{Energy: 2, Answers: game.AnswerRemove},
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.TargetPermanent("enchant creature or Vehicle", effects.Or(effects.Creature(), effects.HasSubtype("Vehicle"))),
 		Static:          []game.StaticAbility{effects.PumpEnchantedCreature(-4, 0)},

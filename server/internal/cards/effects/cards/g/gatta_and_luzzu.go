@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c01d6fde-1bd2-4412-932a-9bc97d4e5aef",
 		Name:            "Gatta and Luzzu",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

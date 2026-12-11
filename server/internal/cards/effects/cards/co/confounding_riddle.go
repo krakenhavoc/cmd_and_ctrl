@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3df49c4d-a285-4826-824e-b742b0deed3a",
 		Name:         "Confounding Riddle",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Look at the top four cards of your library. Put one of them into your hand and the rest into your graveyard.", nil,

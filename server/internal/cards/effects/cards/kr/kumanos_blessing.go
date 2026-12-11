@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "85d81888-8df7-4826-891e-a14fb8bf6549",
 		Name:            "Kumano's Blessing",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

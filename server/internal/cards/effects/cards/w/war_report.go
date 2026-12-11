@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45dfb358-cd16-468e-bc89-ff17c6e244c1",
 		Name:         "War Report",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.WarReportGain,
 	})

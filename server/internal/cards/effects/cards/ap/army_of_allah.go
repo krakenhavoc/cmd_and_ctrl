@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3483946d-8645-4c22-b0ba-a65a44456324",
 		Name:         "Army of Allah",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{

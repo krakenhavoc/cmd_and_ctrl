@@ -22,7 +22,7 @@ func init() {
 		Name:         "Luxurious Libation",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      game.Purpose{Tokens: 1, Targets: effects.ForTargets(effects.PumpXUntilEOT(0)).Targets},
+		Purpose:      game.Purpose{Tokens: 1, Targets: effects.ForTargets(effects.PumpXUntilEOT(0)).Targets, Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

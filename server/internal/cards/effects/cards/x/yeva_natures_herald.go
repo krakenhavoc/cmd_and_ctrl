@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2d513c3e-bd27-479e-af32-7f66d96d0de0",
 		Name:            "Yeva, Nature's Herald",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{

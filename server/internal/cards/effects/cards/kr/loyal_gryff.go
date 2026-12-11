@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f5c07218-c8bf-4990-a366-f3c065d0b30c",
 		Name:            "Loyal Gryff",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "44db1ff5-7082-4da4-8f4f-4a2d2e3d7666",
 		Name:         "Dazzling Reflection",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ShieldAgainstTargetCreature(game.BodyRef{}, true),

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "2e88f39d-6177-42d9-b756-144219dc0961",
 		Name:         "Scent of Nightshade",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetHarm}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetHarm}), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.OldB705ScentOfX("Scent of Nightshade", "B", -1, "choose-cards/s82-old-b705-scent-of-nightshade"),
 	})

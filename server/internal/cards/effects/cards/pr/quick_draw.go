@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "ae0d17f6-859c-4b41-8b66-b68abb837bbb",
 		Name:         "Quick Draw",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetPlayer("target opponent", effects.Opponent()),

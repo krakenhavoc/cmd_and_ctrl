@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "ef0f06f1-3991-4897-bf62-d4cab7ec79a0",
 		Name:         "Galvanic Discharge",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Energy: 3},
+		Purpose:      game.Purpose{Energy: 3, Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve:    effects.GetEnergyThenPayAnyAmountToDamageTarget("Galvanic Discharge", 3),
 	})

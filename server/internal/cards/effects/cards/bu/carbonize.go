@@ -1,6 +1,8 @@
 package cardsbu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,7 +19,7 @@ func init() {
 		Name:         "Carbonize",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OnResolve:    effects.DamageThenIfCreatureNoRegenExileIfDies(effects.FixedAmount(3)),
 	})
 }

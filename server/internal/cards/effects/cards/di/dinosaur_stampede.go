@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3d6af1ee-16d2-4b82-8d9f-6d956603a746",
 		Name:         "Dinosaur Stampede",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.BoostUntilEOT{Match: effects.AttackingCreature(), Power: 2, Label: "Dinosaur Stampede — attacking creatures get +2/+0"}).Apply(ctx); err != nil {

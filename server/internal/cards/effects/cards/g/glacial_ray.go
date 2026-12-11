@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{1}{R}"),
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)
 			if !ok {

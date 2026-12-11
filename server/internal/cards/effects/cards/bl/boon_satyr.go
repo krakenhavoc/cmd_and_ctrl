@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "aedcd2fb-813a-4915-b7b9-ac7479863462",
 		Name:            "Boon Satyr",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{

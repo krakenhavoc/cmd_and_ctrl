@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "54402930-84ea-4c3e-9880-ca631e47485f",
 		Name:         "Regent's Authority",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {

@@ -64,6 +64,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cddccc2a-a76e-48b3-b4dd-dfeab89e1619",
 		Name:         "Cosmic Intervention",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{
 			effects.Foretell("{1}{W}"),

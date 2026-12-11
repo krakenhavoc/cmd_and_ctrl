@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e6637f9f-8293-43a5-a134-93799a016ecb",
 		Name:         "Secret Identity",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Conceal — Until end of turn, target creature you control becomes a Citizen with base power and toughness 1/1 and gains hexproof.",

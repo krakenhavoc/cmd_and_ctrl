@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "646f9ad8-9d18-4b42-954a-e21a62e9f0e8",
 		Name:            "Aang's Iceberg",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

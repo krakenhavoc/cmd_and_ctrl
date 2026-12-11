@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d1946f91-0653-4647-b3de-95d78b9597c4",
 		Name:            "Mistbind Clique",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered:       []game.TriggeredAbility{mistbindCliqueChampion.Trigger("Mistbind Clique")},

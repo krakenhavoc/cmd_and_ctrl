@@ -28,7 +28,7 @@ func init() {
 		Name:         "Valiant Farewell",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
-		Purpose:      valiantFarewellPurpose(),
+		Purpose:      effects.WithAnswers(valiantFarewellPurpose(), game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

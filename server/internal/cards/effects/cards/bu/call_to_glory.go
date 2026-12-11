@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b01d24d5-79d0-401f-99f5-da036628dd39",
 		Name:         "Call to Glory",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID

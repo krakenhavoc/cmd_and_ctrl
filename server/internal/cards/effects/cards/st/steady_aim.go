@@ -16,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e5fe1fc3-d9fe-4b1b-85d3-7d8ecb84a829",
 		Name:         "Steady Aim",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

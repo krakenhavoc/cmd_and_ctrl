@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "949a02ad-7530-4b2b-a1e3-0c70324e23d6",
 		Name:         "Dead Before Sunrise",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key: deadBeforeSunriseGrant,

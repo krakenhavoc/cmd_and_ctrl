@@ -22,7 +22,7 @@ func init() {
 		Name:         "Allied Assault",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.OldB096PartyOf(ctx.Game, ctx.Controller())
 			for _, t := range ctx.LegalTargets() {

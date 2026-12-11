@@ -1,6 +1,8 @@
 package cardsgr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -34,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "34bcc217-dd91-45a0-90d7-a94d02f1f317",
 		Name:         "Growth Spiral",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The land offer waits for a prompt the draw asks (CR 608.2c, #4155).

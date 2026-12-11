@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "0766cf02-ea55-4271-8c73-213c93b0baac",
 		Name:          "Blinding Beam",
+		Purpose:       game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{1}")},
 		Modes: effects.Entwining(effects.ChooseOne(

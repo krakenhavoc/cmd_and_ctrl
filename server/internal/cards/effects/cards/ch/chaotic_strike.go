@@ -23,7 +23,7 @@ func init() {
 		OracleID:           "1f0b3549-2d24-49e8-85bc-55e3a5e5f6b8",
 		Name:               "Chaotic Strike",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Draws: 1, Targets: effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)).Targets},
+		Purpose:            game.Purpose{Draws: 1, Targets: effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)).Targets, Answers: game.AnswerPump},
 		CastCondition:      effects.DuringCombatAfterBlockers,
 		CastConditionLabel: "Cast this spell only during combat after blockers are declared.",
 		Targets:            effects.TargetCreature("target creature"),

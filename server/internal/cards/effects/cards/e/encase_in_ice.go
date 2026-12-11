@@ -26,7 +26,7 @@ func init() {
 		Completeness:          effects.CompletenessFull,
 		PrintedKeywords:       []string{"flash"},
 		Targets:               effects.TargetCreature("enchant red or green creature", effects.Or(effects.OfColor("R"), effects.OfColor("G"))),
-		Purpose:               game.Purpose{Aura: game.AuraHarm},
+		Purpose:               game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRestrict},
 		UntapStepRestrictions: []game.UntapStepRestriction{effects.EnchantedDoesntUntap()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Encase in Ice — tap enchanted creature", effects.TapEnchantedCreatureOnEntry),

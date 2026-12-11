@@ -1,6 +1,8 @@
 package cardsto
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -25,7 +27,7 @@ func init() {
 		OracleID:     "9c3be33b-0be9-49ec-8160-898cbcab8814",
 		Name:         "Toxic Stench",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, -1)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

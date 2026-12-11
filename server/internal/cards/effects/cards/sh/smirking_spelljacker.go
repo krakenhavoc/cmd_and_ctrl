@@ -40,6 +40,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b23c28ec-dc4d-4072-8fd8-6640a104335a",
 		Name:            "Smirking Spelljacker",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered:       []game.TriggeredAbility{exile, attack},

@@ -23,7 +23,7 @@ func init() {
 		OracleID:           "6cd3605c-7885-4d32-8585-3b0b0f733702",
 		Name:               "Even the Odds",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Tokens: 3},
+		Purpose:            game.Purpose{Tokens: 3, Answers: game.AnswerMakesBlocker},
 		CastCondition:      effects.FutB1YouControlFewerCreaturesThanEachOpponent,
 		CastConditionLabel: "Cast this spell only if you control fewer creatures than each opponent.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4246dd1b-3d02-4142-8496-61ae3da9ce68",
 		Name:         "Patriar's Humiliation",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

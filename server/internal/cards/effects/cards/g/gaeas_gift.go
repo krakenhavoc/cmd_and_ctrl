@@ -14,7 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2cb95721-56c8-4008-8055-579a5a97fc8b",
 		Name:         "Gaea's Gift",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "reach", "trample", "hexproof", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "reach", "trample", "hexproof", "indestructible")), game.AnswerProtect|game.AnswerSurvive|game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "35a17b42-9d3f-49ef-8218-2780c5ef5f08",
 		Name:         "Soothing of Sméagol",
-		Purpose:      game.Purpose{RingTempts: 1},
+		Purpose:      game.Purpose{RingTempts: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nontoken creature", effects.Not(effects.IsTokenPredicate())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

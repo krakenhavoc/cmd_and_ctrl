@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "9962a9cc-6e9f-461e-a9d3-8c28ec34caf1",
 		Name:         "Phalanx Tactics",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 1)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

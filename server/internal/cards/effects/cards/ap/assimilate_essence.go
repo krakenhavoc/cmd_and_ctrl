@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a24d3d60-2bd7-40cb-8002-b092943f61fe",
 		Name:         "Assimilate Essence",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature or battle spell", effects.Or(effects.Creature(), effects.Battle())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

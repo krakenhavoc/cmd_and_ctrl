@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -32,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b3b00911-ece7-4484-bc36-f211ce72b6cc",
 		Name:         "Stifle",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.AbilityOnStack("target activated or triggered ability"),
 		OnResolve:    effects.CounterTheTargetSpell,

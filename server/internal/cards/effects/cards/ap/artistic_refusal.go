@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ff192482-3808-4291-a31e-3dfaeb49cda2",
 		Name:         "Artistic Refusal",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Modes: effects.ChooseN("Choose one or both", 1, 2,

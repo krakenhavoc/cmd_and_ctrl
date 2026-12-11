@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8e04a5e0-e22c-430b-a39a-c9f38e16ea86",
 		Name:            "Guardian of Faith",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "vigilance"},
 		Triggered: []game.TriggeredAbility{

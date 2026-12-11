@@ -26,7 +26,7 @@ func init() {
 		Name:         "Fists of Flame",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample"))},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample")), Answers: game.AnswerPump | game.AnswerCombatGrant},
 		OnResolve:    avB30dFistsOfFlameResolve,
 	})
 }

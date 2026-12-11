@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "85dec6cf-6f27-4eb0-834b-5f6fbbe25fc8",
 		Name:            "Spider-Man, To the Rescue",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach", "vigilance"},
 		Triggered: []game.TriggeredAbility{

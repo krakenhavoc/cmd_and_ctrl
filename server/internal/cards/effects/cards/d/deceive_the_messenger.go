@@ -23,7 +23,7 @@ func init() {
 		Name:         "Deceive the Messenger",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Amass: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -3, 0))},
+		Purpose:      game.Purpose{Amass: 1, Targets: game.ForTargets(effects.HarmUntilEOT(0, -3, 0)), Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

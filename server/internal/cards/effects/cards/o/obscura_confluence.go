@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1f2fb1dd-82e4-45fa-b2a9-7df7b8a4d533",
 		Name:         "Obscura Confluence",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three (you may choose the same mode more than once)", 3, 3,
 			effects.ModeDoing("Until end of turn, target creature loses all abilities and has base power and toughness 1/1.",

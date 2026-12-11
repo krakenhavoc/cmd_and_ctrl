@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "424683a5-d239-400d-af2b-9c00d1d32d7f",
 		Name:         "Scatter Arc",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

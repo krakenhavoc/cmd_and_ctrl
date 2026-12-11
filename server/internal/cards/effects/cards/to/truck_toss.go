@@ -21,7 +21,7 @@ func init() {
 		Name:         "Truck Toss",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if you control a Vehicle.",
 				effects.YouControlA(effects.HasSubtype("Vehicle"))),

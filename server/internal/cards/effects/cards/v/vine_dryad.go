@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "990cd7de-66a2-4def-bf00-390b2682e995",
 		Name:            "Vine Dryad",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "forestwalk"},
 		AlternativeCosts: []game.AlternativeCost{

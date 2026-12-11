@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "cdfa9de4-7d7d-4638-8ac4-793ece6372dd",
 		Name:            "Changing Loyalty",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

@@ -1,6 +1,8 @@
 package cardsj
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "761ebd6a-8f53-46fa-b3cd-16616b773007",
 		Name:         "Just the Wind",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Madness:      "{U}",
 		Targets:      effects.TargetCreature("target creature"),

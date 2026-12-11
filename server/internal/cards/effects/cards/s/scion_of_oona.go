@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b34601d2-2aeb-4649-9d73-d0895611bd69",
 		Name:            "Scion of Oona",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Static:          []game.StaticAbility{effects.TribalAnthem(anthem, 1, 1), shroud},

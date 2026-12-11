@@ -63,6 +63,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "36396a14-9d0b-4670-bf8a-5c346fdda197",
 		Name:            "King Solomon's Frogs",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{enters},

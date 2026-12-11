@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a684df3a-5441-4daa-86d1-c47a91b35e6a",
 		Name:         "Reckless Spite",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target nonblack creatures", effects.NonBlack()).WithCount(2, 2),
 		OnResolve: effects.ResolveSteps(

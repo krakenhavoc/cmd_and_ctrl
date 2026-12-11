@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dd6cec11-5c66-4f0e-a12f-9b483a09a777",
 		Name:         "Reap What Is Sown",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

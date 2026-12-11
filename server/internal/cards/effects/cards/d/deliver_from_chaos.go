@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "edea104c-b563-4fae-9e74-82164a8e090b",
 		Name:         "Deliver from Chaos",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

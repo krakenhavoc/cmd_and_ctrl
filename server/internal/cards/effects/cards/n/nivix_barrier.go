@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "aa4cb5fb-e81c-410f-8986-645671b0a1d3",
 		Name:            "Nivix Barrier",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "defender"},
 		Triggered: []game.TriggeredAbility{

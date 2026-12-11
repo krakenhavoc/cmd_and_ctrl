@@ -36,7 +36,7 @@ func init() {
 			effects.TargetAny().WithCount(0, 4).Dividing(effects.Divide(4)),
 			effects.TargetPermanent("two target permanents").WithCount(2, 2),
 		),
-		Purpose: game.Purpose{Draws: 2, Tokens: 1},
+		Purpose: game.Purpose{Draws: 2, Tokens: 1, Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(magmaOpusDamage),
 			effects.Instruction(func(ctx *effects.Context) error {

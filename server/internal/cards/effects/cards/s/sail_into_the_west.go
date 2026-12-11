@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0a8956d0-bd37-4305-8443-4df043796f6e",
 		Name:         "Sail into the West",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.Vote{

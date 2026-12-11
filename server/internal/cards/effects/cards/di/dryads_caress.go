@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "7df07d16-e5cf-4c58-980a-632909aa1357",
 		Name:           "Dryad's Caress",
+		Purpose:        game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"W"},

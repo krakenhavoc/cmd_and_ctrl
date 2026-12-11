@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cf3234f2-09d7-4d8b-b871-3bf0fcb75b6d",
 		Name:         "Cut Propulsion",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    cutPropulsionResolve,

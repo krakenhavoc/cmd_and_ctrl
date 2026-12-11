@@ -27,7 +27,7 @@ func init() {
 		Name:            "Fae Flight",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerProtect | game.AnswerPump},
 		Targets:         effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),

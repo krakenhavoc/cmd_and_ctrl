@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b80d21de-2ace-4e0d-92b2-6f0273512621",
 		Name:         "Frontline Rush",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Create two 1/1 red Goblin creature tokens.", nil,

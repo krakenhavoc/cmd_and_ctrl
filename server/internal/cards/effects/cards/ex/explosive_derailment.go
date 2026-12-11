@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b23dc81d-01bb-4bf0-9932-5d32a6b22cf7",
 		Name:         "Explosive Derailment",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Explosive Derailment deals 4 damage to target creature.", "{2}",

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +22,7 @@ func init() {
 		Name:         "Crushing Pain",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature that was dealt damage this turn", effects.DealtDamageThisTurn()),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove),
 		OnResolve:    effects.DamageToFirstTargetStep(6),
 	})
 }

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0bb2b3cc-d3e6-40e9-a5da-d589e8e8f0bd",
 		Name:            "Wings of Velis Vel",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordChangeling},
 		Targets:         effects.TargetCreature("target creature"),

@@ -24,6 +24,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "0998768a-1632-4da1-8310-352582501c4b",
 		Name:         "Rise of the Dread Marn",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: CompletenessFull,
 		SpecialActions: []game.SpecialAction{
 			Foretell("{B}"),

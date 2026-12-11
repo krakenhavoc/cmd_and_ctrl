@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8656291d-8de7-4341-b1ee-0fcd65d629a4",
 		Name:            "Cloistered Telepath",
-		Purpose:         game.Purpose{Draws: 1, Discards: 1},
+		Purpose:         game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

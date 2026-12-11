@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "dcf503b5-c7ef-49e5-87ed-3b8758197446",
 		Name:          "Wail of the Nim",
+		Purpose:       game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{B}")},
 		Modes: effects.Entwining(effects.ChooseOne(

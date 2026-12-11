@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "377c217b-ddad-4e1a-9122-f347113d3dfa",
 		Name:         "Agony Warp",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -3, 0), effects.HarmUntilEOT(1, 0, -3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, 0), effects.HarmUntilEOT(1, 0, -3)), game.AnswerRemove),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature (gets -3/-0)"),
 			effects.TargetCreature("target creature (gets -0/-3)"),

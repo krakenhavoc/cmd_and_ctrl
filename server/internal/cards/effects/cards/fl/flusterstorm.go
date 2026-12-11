@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "86bf58f2-7f25-4e10-b797-25e0e8e67769",
 		Name:         "Flusterstorm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},

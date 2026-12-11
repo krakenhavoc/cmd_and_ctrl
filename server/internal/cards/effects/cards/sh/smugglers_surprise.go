@@ -48,6 +48,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "605f719d-01f8-406c-9d4c-3f4992c6a69f",
 		Name:         "Smuggler's Surprise",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeMode("Mill four cards. You may put up to two creature and/or land cards from among the milled cards into your hand.", "{2}"),

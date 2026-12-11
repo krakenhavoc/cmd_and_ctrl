@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b",
 		Name:         "Dark Ritual",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.AddMana{Produced: "{B}{B}{B}"}.Apply(ctx)

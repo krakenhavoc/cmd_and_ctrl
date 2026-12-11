@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8ccd20c7-b7fc-4ab1-a98b-3bbcc2079339",
 		Name:            "Masked Blackguard",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated: []effects.ActivatedAbility{{

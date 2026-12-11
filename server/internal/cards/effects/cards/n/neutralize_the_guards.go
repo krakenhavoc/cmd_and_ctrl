@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "b793141d-581c-4cc7-b09f-1fe8bd5536c5",
 		Name:         "Neutralize the Guards",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}}, game.AnswerRemove),
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

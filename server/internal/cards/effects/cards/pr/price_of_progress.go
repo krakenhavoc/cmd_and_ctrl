@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e9da499c-fa43-4e94-8395-5c030ff39502",
 		Name:         "Price of Progress",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B26DamageEachPlayerTwiceTheirNonbasicLands(ctx)

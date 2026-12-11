@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "6cbe76c6-2b64-4389-b5f9-0b221cd92312",
 		Name:            "Minion's Return",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

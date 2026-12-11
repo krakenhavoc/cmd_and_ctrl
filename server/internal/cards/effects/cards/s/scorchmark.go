@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,7 +18,7 @@ func init() {
 		OracleID:     "8dc1148f-c6bc-469c-8d1a-7e3efd2de7e2",
 		Name:         "Scorchmark",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.DamageFirstTargetExileIfItDies(effects.FixedAmount(2)),
 	})

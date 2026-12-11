@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7e52f151-d1f6-4fcb-9b21-1baecae27da6",
 		Name:         "Loyal Tutor",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TutorToTop(ctx, "Loyal Tutor — a planeswalker card", true,

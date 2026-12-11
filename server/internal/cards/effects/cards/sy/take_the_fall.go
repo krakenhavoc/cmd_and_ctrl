@@ -25,7 +25,7 @@ func init() {
 		Name:         "Take the Fall",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -1, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -1, 0)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if t, ok := effects.B16FirstLegalTargetCard(ctx); ok {
 				power, label := -1, "Take the Fall — -1/-0"

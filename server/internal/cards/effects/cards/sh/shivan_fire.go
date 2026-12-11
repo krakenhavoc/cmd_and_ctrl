@@ -20,7 +20,7 @@ func init() {
 		OracleID:      "854fd120-9a51-4d37-9922-7e4b0464e0f5",
 		Name:          "Shivan Fire",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

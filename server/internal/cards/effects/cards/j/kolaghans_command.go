@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45f1e957-09f0-4d46-8e32-238f26060a87",
 		Name:         "Kolaghan's Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Return target creature card from your graveyard to your hand.",

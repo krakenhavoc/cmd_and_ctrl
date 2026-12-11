@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0466f23c-d07c-4015-82d5-eab4b226f1ff",
 		Name:         "Amazing Acrobatics",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Counter target spell.", effects.TargetSpell("target spell"), effects.CounterTheModesTarget),

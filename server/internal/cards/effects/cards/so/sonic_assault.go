@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "dfe9e485-c070-4efd-8c35-69d4eb3f58e4",
 		Name:             "Sonic Assault",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

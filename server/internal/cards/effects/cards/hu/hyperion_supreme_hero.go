@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4f4a5966-3713-45c7-acc2-9ddb4ff73eab",
 		Name:            "Hyperion, Supreme Hero",
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Replacements: []game.ReplacementEffect{

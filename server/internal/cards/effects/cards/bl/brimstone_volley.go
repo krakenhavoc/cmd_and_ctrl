@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "d12e374d-ed09-4d5e-bb7a-6c7d9ea80a1e",
 		Name:         "Brimstone Volley",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if effects.B11CreaturesDiedThisTurn(ctx.Game) > 0 {

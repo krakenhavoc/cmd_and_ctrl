@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "1bde8eaa-9beb-4529-b540-5e0155c09713",
 		Name:             "Rotten Reunion",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:          game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Targets:          effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{B}")},

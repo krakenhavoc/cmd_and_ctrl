@@ -25,7 +25,7 @@ func init() {
 		Name:            "Fire-Rim Form",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Targets:         effects.EnchantCreature(),
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 0),

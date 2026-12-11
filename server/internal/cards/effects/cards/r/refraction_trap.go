@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0fc0554d-da45-49d2-941b-3f6c6458e823",
 		Name:         "Refraction Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		AlternativeCosts: []game.AlternativeCost{{

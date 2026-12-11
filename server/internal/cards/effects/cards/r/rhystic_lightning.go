@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f6d371e6-e25e-4820-8cf7-f692a4d9be11",
 		Name:         "Rhystic Lightning",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

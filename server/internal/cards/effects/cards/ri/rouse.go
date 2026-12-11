@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "475099d9-4743-420a-ada8-3932f5ef9e82",
 		Name:         "Rouse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.PayLifeInstead("Pay 2 life (you control a Swamp)", 2, effects.ControlsA("Swamp")),

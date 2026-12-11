@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b1385b03-cb4b-4812-857f-7421f1df39af",
 		Name:         "Revitalize",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		// The draw waits for a prompt the life gain asks (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(effects.GainLife{Amount: 3}, effects.DrawCards{N: 1}),

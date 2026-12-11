@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "6f8bf849-890e-4fc7-981f-37ff4b4fb844",
 		Name:         "Join Forces",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, id := range effects.LegalTargetCardIDs(ctx) {

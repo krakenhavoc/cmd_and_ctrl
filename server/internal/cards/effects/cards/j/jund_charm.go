@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7bd2ac13-d598-4cf1-a483-2a6878aed93b",
 		Name:         "Jund Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Exile target player's graveyard.", effects.TargetPlayer("target player"), effects.ExileTheModesTargetPlayersGraveyard),

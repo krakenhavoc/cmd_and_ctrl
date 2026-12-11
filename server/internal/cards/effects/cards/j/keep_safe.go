@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "5602c14d-cc22-47d7-a1b0-6491749f00dd",
 		Name:         "Keep Safe",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell that targets a permanent you control", effects.B14SpellTargetsAPermanentYouControl()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.SomB1CounterTheTargetSpells(ctx.Item, ctx) }),

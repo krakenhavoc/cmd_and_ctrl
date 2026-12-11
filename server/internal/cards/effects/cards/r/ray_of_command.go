@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "adf41d29-403d-4936-9689-3148d103e700",
 		Name:         "Ray of Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

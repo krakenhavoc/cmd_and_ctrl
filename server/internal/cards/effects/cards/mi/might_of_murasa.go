@@ -23,7 +23,7 @@ func init() {
 		OracleID:      "902eb71f-62b3-40cb-816b-f6b7e92e91e7",
 		Name:          "Might of Murasa",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{G}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

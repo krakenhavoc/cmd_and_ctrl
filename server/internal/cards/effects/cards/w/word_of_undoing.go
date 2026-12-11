@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2597a1ee-fe9e-44b5-a5e3-d34332c6c123",
 		Name:         "Word of Undoing",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.S82OldB844WordOfUndoing,

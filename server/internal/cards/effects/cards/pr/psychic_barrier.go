@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2e712090-2284-4325-8ee8-38cd0e2bedd8",
 		Name:         "Psychic Barrier",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

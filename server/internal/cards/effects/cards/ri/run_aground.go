@@ -1,6 +1,8 @@
 package cardsri
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6ef9bf18-6b09-4398-a502-6867d999ab0c",
 		Name:         "Run Aground",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve:    effects.PutTargetOnTopOfOwnersLibrary,

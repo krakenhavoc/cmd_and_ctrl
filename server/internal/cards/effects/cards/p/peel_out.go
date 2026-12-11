@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "39b29539-ea4a-4a16-ac83-adf648918366",
 		Name:         "Peel Out",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerPrevent},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{Label: "Peel Out: prevent combat damage"}).Apply(ctx); err != nil {
 				return err

@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9d8fe3f8-5027-4f9e-999e-e277caa96478",
 		Name:         "Disperse",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

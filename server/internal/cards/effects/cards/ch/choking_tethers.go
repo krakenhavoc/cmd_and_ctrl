@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a60348fa-b182-4667-9e38-15bdf3511f82",
 		Name:         "Choking Tethers",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to four target creatures").WithCount(0, 4),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

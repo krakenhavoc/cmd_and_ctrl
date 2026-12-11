@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "9b92bca3-5600-4c75-a756-86a46e14530a",
 		Name:            "Niambi, Beloved Protector",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Grants: []effects.AbilityGrant{{

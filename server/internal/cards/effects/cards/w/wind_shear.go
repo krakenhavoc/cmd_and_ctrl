@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "fa683059-b9de-4063-ae71-597ed4e2df30",
 		Name:         "Wind Shear",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2, Partial: true}}, game.AnswerRemove|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.UntilEndOfTurn(ctx, uuid.Nil, effects.And(effects.IsAttackingCreature(), effects.HasKeyword("flying")),
 				"Wind Shear — -2/-2 and loses flying", game.ModifyPTMod(-2, -2), game.RemoveKeywordsMod("flying"))

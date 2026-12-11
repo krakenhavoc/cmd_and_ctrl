@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cae126bf-2664-46be-a636-eadb7376503b",
 		Name:         "Sewer Plague",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		Grants: []effects.AbilityGrant{{

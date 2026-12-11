@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "c338eedb-9b70-4b77-b5d6-8ea74b7bea3e",
 		Name:           "Feed the Cycle",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.ForageOrPay("{B}"),
 		Targets:        effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),

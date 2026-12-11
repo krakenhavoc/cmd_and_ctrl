@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "77a43c24-398f-42c6-a0d3-b28b33a0ce12",
 		Name:         "Bounty of the Hunt",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch("Exile a green card from your hand", 0,

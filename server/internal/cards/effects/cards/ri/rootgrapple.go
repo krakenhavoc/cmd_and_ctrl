@@ -1,6 +1,8 @@
 package cardsri
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d6cd8c51-dd5b-4037-b6ae-1776e3743338",
 		Name:         "Rootgrapple",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target noncreature permanent", effects.Noncreature()),
 		OnResolve: effects.ResolveSteps(

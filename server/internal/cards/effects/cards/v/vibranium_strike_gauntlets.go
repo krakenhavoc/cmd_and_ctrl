@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4a9d36eb-db72-459a-8de9-6d04a1d7563c",
 		Name:            "Vibranium Strike Gauntlets",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Grants: []effects.AbilityGrant{{

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7887f060-3024-4dc4-aeb5-fb5546db6b48",
 		Name:         "Relic's Roar",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerAnimate},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

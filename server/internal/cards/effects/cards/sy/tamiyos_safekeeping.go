@@ -27,7 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bb2b324c-970a-4920-884e-c92ba49669f0",
 		Name:         "Tamiyo's Safekeeping",
-		Purpose:      game.Purpose{LifeGain: 2, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof", "indestructible"))},
+		Purpose:      game.Purpose{LifeGain: 2, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "hexproof", "indestructible")), Answers: game.AnswerProtect | game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

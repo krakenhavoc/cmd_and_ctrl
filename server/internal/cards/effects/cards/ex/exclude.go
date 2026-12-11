@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a8c9f91a-b1e7-451d-b6db-ae865e2b853c",
 		Name:         "Exclude",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: effects.ResolveSteps(

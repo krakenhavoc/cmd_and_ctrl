@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d56afdf6-51e0-4151-a86c-4c4827a50a0e",
 		Name:         "Umbral Juke",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Target player sacrifices a creature or planeswalker of their choice.",

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b152753f-0516-4e21-b823-608e9d0c9c82",
 		Name:            "Noble Ox",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.CanBlockAnyNumber(effects.SelfOnly)},

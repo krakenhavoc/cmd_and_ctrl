@@ -31,7 +31,7 @@ func init() {
 		Name:            "Death-Rattle Oni",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:         effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove|game.AnswerMakesBlocker),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(func(q game.CostQuery) int { return 2 * effects.B11CreaturesDiedThisTurn(q.Game) },
 				"This spell costs {2} less to cast for each creature that died this turn."),

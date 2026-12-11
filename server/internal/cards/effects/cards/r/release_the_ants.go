@@ -25,7 +25,7 @@ func init() {
 		Name:         "Release the Ants",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()
 			if len(targets) == 0 {

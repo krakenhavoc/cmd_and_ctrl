@@ -25,7 +25,7 @@ func init() {
 		Name:         "Rabid Attack",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)), game.AnswerPump),
 		Grants: []effects.AbilityGrant{{
 			Key: rabidAttackDiesDraw,
 			Triggered: []game.TriggeredAbility{

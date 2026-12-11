@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(effects.YouControl()),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump},
 		Grants: []effects.AbilityGrant{{
 			Key: avB30aLostInMemoriesGrant,
 			Triggered: []game.TriggeredAbility{effects.Targeting(

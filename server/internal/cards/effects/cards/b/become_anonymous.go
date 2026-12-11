@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bac0fcee-9c1a-46b7-86c8-ffbfcc1e96de",
 		Name:         "Become Anonymous",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nontoken creature you own", effects.YouOwn(), effects.Not(effects.IsTokenPredicate())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

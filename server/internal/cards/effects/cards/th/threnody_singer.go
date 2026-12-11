@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2c0816bd-8ce2-4ddf-845a-bcdaf929fe28",
 		Name:            "Threnody Singer",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Completeness:    effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{

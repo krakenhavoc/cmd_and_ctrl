@@ -33,7 +33,7 @@ func init() {
 		Name:         "Unleash the Inferno",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 7)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 7)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.FirstLegalBattlefieldTarget(ctx)
 			if target == uuid.Nil {

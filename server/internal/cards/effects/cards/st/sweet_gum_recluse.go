@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8ea10a5a-b698-4f7d-a9c8-520f8d835f34",
 		Name:            "Sweet-Gum Recluse",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach"},
 		Triggered: []game.TriggeredAbility{

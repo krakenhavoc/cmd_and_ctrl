@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "513ad32a-2887-4825-adad-86a87cf1d2cb",
 		Name:         "Tidal Bore",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		AlternativeCosts: []game.AlternativeCost{

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7a7d9887-3cc4-4fb9-9109-1315903ace45",
 		Name:         "Confusticate and Bebother",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target spell unless its controller pays {4}.",

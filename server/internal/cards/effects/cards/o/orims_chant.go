@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "26d3a818-7faf-443a-a6bd-9773edaedf17",
 		Name:          "Orim's Chant",
+		Purpose:       game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPlayer("target player"),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{W}")},

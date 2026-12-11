@@ -56,6 +56,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4cd2e1c2-5f14-4ac9-9c88-899af6ad9f80",
 		Name:            "Mysterious Stranger",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{enters},

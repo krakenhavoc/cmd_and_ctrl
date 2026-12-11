@@ -26,7 +26,7 @@ func init() {
 		Name:             "Sea-Dasher Octopus",
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
-		Purpose:          game.Purpose{Draws: 1},
+		Purpose:          game.Purpose{Draws: 1, Answers: game.AnswerMakesBlocker},
 		AlternativeCosts: []game.AlternativeCost{effects.Mutate("{1}{U}")},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Sea-Dasher Octopus — draw a card", effects.Do(effects.DrawCards{N: 1})),

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "02600fd0-8538-4d38-aa9f-60b211366653",
 		Name:         "Paths of Tuinvale",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{
 			effects.Gap7SpellCostGrant(pathsOfTuinvaleLessKey, 1, true),

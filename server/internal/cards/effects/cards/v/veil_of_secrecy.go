@@ -28,7 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "abfde51c-dfe7-4382-8aa2-f0a7ac1b7048",
 		Name:         "Veil of Secrecy",
-		Purpose:      effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0, "shroud")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0, "shroud")), game.AnswerProtect|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Splice: effects.SpliceOntoArcaneCost(
 			effects.SpliceReturnToHand("a blue creature you control", effects.Creature(), effects.OfColor("U"))),

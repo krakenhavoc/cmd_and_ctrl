@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "beab66e0-2b6c-478f-ba42-8c0c216a527e",
 		Name:         "Heroes' Reunion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 7}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 7}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if p, ok := effects.FirstLegalPlayerTarget(ctx); ok {

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "d569d969-ce39-4314-b5f0-76b45f5c4c7f",
 		Name:             "Dream Twist",
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPlayer("target player"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

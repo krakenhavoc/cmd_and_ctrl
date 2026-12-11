@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b1bc4498-43c0-461c-afba-ef81d743e5aa",
 		Name:         "Imaginary Threats",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: effects.ResolveSteps(

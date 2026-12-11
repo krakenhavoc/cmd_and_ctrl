@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0b5af0a4-e22c-4250-8f10-54b4bff808e4",
 		Name:         "Three Tree Battalion",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PutFromLibraryOntoBattlefield{

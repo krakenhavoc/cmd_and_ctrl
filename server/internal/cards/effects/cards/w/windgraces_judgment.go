@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "de1ca6ed-b275-4f62-ba05-f31b3659b352",
 		Name:         "Windgrace's Judgment",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "nonland permanent", effects.Nonland()),
 		OnResolve:    effects.DestroyEachLegalTarget,

@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "23e6df25-90db-42a4-8658-e592e67be15e",
 		Name:            "Errant, Street Artist",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "defender", "haste"},
 		Activated: []effects.ActivatedAbility{{

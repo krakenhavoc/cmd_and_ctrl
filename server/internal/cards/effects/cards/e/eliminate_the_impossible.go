@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c78d4cec-6764-4cce-96d2-a2d85a57b218",
 		Name:         "Eliminate the Impossible",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		// Each sentence waits for the prompt the one before asks (a CR 616 order on the Clue;
 		// CR 608.2c, #4155).

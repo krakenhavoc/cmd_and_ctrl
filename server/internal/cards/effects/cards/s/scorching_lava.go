@@ -25,7 +25,7 @@ func init() {
 		OracleID:      "e42fb51e-254a-43ac-ad02-9f0fad0f4c8a",
 		Name:          "Scorching Lava",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Targets:       effects.TargetAny(),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{R}")},
 		// The riders wait for a prompt the damage asks (a CR 616 order; CR 608.2c, #4155)

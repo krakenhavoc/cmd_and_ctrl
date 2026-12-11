@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2c3a1313-a66e-4317-9732-e4ff9288b0db",
 		Name:         "Germinate Recruits",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.B15LifeGainedThisTurn(ctx.Game, ctx.Controller())

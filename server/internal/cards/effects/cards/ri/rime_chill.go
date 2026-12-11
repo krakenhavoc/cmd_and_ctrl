@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "bad84deb-3f2c-46fd-9dcb-4e3ba9732769",
 		Name:         "Rime Chill",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(rimeChillColorsAmongYourPermanents,
 				"Vivid — This spell costs {1} less to cast for each color among permanents you control."),

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a11d8372-87fb-40a2-b638-314c6a5af03b",
 		Name:         "Break Down the Door",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Exile target artifact.", effects.TargetPermanent("target artifact", effects.Artifact())),

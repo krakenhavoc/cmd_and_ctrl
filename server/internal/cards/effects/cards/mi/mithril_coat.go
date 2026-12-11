@@ -46,6 +46,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "3dc364f3-3094-4660-80ca-9418588c7fde",
 		Name:            "Mithril Coat",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "indestructible"},
 		Triggered: []game.TriggeredAbility{

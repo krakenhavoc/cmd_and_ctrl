@@ -1,6 +1,8 @@
 package cardsex
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e47d57dc-2e69-4939-8aec-077595f2ae05",
 		Name:         "Final Payment",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness: effects.CompletenessFull,
 		AdditionalCost: effects.EitherCost(
 			effects.PayLifeCost(5).Keyed("life"),

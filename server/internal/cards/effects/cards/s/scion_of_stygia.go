@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a73e1f0a-8895-4eb2-9780-94951a8f227b",
 		Name:            "Scion of Stygia",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

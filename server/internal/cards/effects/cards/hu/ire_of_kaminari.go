@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4870ec65-8067-45fb-b7ec-a6eca87c7e77",
 		Name:         "Ire of Kaminari",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

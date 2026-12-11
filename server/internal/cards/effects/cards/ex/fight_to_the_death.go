@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "7f885ffc-7245-4f00-a903-6e088007c635",
 		Name:         "Fight to the Death",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.Or(effects.BlockingCreature(), effects.BlockedCreature())}.Apply(ctx)
 		},

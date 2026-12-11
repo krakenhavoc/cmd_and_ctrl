@@ -1,6 +1,8 @@
 package cardse
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c0604afb-eae2-41c8-b390-dbc0f7e025ed",
 		Name:         "Ethereal Ambush",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.Manifest{N: 2}),
 	})

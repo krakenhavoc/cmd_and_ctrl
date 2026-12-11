@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d1961110-575b-4a1b-9cee-db0e1f0fdbc1",
 		Name:            "Scryb Ranger",
+		Purpose:         game.Purpose{Answers: game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", game.ProtectionFromColor("U")},
 		Activated: []effects.ActivatedAbility{{

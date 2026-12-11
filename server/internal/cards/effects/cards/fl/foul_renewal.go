@@ -29,7 +29,7 @@ func init() {
 			effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
 			effects.TargetCreature("target creature"),
 		),
-		Purpose:   effects.ForTargets(effects.HarmUntilEOT(1, 0, 0)),
+		Purpose:   effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(1, 0, 0)), game.AnswerRemove),
 		OnResolve: foulRenewalResolve,
 	})
 }

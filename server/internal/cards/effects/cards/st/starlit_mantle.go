@@ -22,7 +22,7 @@ func init() {
 		Name:            "Starlit Mantle",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
-		Purpose:         game.Purpose{Aura: game.AuraBenefit},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerProtect | game.AnswerPump},
 		Targets:         effects.EnchantCreature(effects.YouControl()),
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{

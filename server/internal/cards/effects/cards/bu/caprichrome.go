@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "27831489-b444-4b7b-91db-feb54281bca9",
 		Name:            "Caprichrome",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "vigilance"},
 		Replacements: []game.ReplacementEffect{

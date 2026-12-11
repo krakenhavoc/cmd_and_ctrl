@@ -1,6 +1,8 @@
 package cardskr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "f713a6b4-bd9c-4bc3-9e00-26ecf16e4a92",
 		Name:           "Launch Party",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCreature("target creature"),

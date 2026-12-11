@@ -28,7 +28,7 @@ func init() {
 		Name:            "Nymris, Oona's Trickster",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
-		Purpose:         game.Purpose{Draws: 1},
+		Purpose:         game.Purpose{Draws: 1, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B22FirstSpellOnAnOpponentsTurn(ev, source, g)

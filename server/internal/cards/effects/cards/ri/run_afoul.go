@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5462cb38-7cd7-46e8-a273-35d0d1af45b4",
 		Name:         "Run Afoul",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

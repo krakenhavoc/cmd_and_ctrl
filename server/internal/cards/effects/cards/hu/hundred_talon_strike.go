@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fbfaf009-8276-4687-a3db-5a71dc13f174",
 		Name:         "Hundred-Talon Strike",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Splice: effects.SpliceOntoArcaneCost(
 			effects.SpliceTapUntapped("an untapped white creature you control", effects.Creature(), effects.OfColor("W"))),

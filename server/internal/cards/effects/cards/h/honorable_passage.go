@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "66805334-1015-4b41-ba9b-116de94b0744",
 		Name:         "Honorable Passage",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve:    effects.NextDamageShieldSpell(effects.PreventNextDamageFromChosenSource(effects.ShieldTheTarget).WithThen(effects.PreventedRedDamageSourceControllerBody)),

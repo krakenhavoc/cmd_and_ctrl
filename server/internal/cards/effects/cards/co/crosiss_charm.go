@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e59d70a2-40ac-45b0-995d-65b9caa290c8",
 		Name:         "Crosis's Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Return target permanent to its owner's hand.",

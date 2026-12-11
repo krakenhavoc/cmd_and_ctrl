@@ -3207,7 +3207,10 @@
                 },
                 "mana_cost": "{B}",
                 "purpose": {
-                  "draws": 2
+                  "draws": 2,
+                  "answers": [
+                    "sac_outlet"
+                  ]
                 }
               }
             ]
@@ -3617,7 +3620,10 @@
                 },
                 "mana_cost": "{B}",
                 "purpose": {
-                  "draws": 2
+                  "draws": 2,
+                  "answers": [
+                    "sac_outlet"
+                  ]
                 }
               }
             ]
@@ -3866,7 +3872,8 @@
           "source": "00000068-0000-4000-8000-000000000000",
           "cost": {
             "mana": "{B}"
-          }
+          },
+          "answers_now": false
         },
         {
           "type": "cast_spell",

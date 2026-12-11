@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1a6fce11-e77c-41f1-9ff7-9a93b18071db",
 		Name:            "Ebondeath, Dracolich",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Replacements:    []game.ReplacementEffect{effects.SelfEntersTapped()},

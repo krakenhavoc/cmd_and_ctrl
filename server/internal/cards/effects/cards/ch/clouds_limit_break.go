@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "93df61b5-6abe-4603-9a6e-cba90a834173",
 		Name:         "Cloud's Limit Break",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
 			effects.SpreeModeDoing("Cross-Slash — Destroy target tapped creature.", "{0}",

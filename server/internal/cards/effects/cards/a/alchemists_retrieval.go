@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8651da8e-9b2c-4530-a521-aea490ad88d4",
 		Name:         "Alchemist's Retrieval",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent you control", effects.Nonland(), effects.YouControl()),
 		AlternativeCosts: []game.AlternativeCost{

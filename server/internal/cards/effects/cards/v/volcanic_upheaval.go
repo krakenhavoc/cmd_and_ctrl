@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4d628f52-183a-4a89-b05f-50463a82513d",
 		Name:         "Volcanic Upheaval",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve:    effects.DestroyTheTargetPermanent,

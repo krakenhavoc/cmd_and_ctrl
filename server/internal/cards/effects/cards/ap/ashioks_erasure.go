@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "13cf3ef7-d88e-4cc7-a4d8-cedc671f356a",
 		Name:             "Ashiok's Erasure",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"flash"},
 		Triggered:        []game.TriggeredAbility{exile, leave},

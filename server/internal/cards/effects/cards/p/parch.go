@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -13,6 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7366374a-db19-4fb0-9c35-a6e466a9bbc3",
 		Name:         "Parch",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Parch deals 2 damage to any target.", effects.TargetAny(), effects.SocB20DamageToTheModeTarget(2)),

@@ -24,7 +24,7 @@ func init() {
 		Name:             "Sickening Shoal",
 		XMatters:         true,
 		Completeness:     effects.CompletenessFull,
-		Purpose:          effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Targets:          effects.TargetCreature("target creature"),
 		AlternativeCosts: []game.AlternativeCost{effects.BokB1ShoalPitch("black", "B")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

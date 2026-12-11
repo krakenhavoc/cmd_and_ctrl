@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b2d597f4-162f-4adc-9dc9-6d44815b7a68",
 		Name:            "Stonecloaker",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

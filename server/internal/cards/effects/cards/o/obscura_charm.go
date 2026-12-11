@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "884eaa3f-b6af-4f0e-b0e7-cd40666986ce",
 		Name:         "Obscura Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Return target multicolored permanent card with mana value 3 or less from your graveyard to the battlefield tapped.",

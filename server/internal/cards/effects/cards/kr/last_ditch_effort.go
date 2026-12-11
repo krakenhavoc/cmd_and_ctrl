@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cdd8d7cf-28f2-4a4d-a373-40d48bff615b",
 		Name:         "Last-Ditch Effort",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "021ce403-cbfa-4d69-a6e9-473d58bd477a",
 		Name:         "Spidery Grasp",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

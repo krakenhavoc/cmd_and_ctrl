@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "d6d7faa8-ecc9-408b-9c46-a0f62c74f567",
 		Name:             "Abolish",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.DiscardInstead("a Plains card", effects.HasSubtype("Plains"))},
 		Targets:          effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),

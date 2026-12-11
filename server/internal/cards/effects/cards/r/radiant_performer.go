@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ad16f918-5603-437b-b143-49c69ceae17d",
 		Name:            "Radiant Performer",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

@@ -27,7 +27,7 @@ func init() {
 		XMatters:        true,
 		CantBeCountered: true,
 		Targets:         effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:         effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(2, "This spell costs {2} less to cast if it targets a blue permanent.",
 				effects.OfColor("U")),

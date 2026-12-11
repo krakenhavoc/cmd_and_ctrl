@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "c3c87292-2fc8-4759-b7b6-18a8b539b5d1",
 		Name:             "Grip of the Roil",
+		Purpose:          game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Surge("{1}{U}")},
 		Targets:          effects.TargetCreature("target creature"),

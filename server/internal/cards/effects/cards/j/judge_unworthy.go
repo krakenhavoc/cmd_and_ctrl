@@ -24,7 +24,7 @@ func init() {
 		Name:         "Judge Unworthy",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
-		Purpose:      game.Purpose{Scry: 3},
+		Purpose:      game.Purpose{Scry: 3, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.Scry{N: 3, ThenTail: ctx.ItemTail(effects.OldD088JudgeUnworthyDamage)}.Apply(ctx)
 		},

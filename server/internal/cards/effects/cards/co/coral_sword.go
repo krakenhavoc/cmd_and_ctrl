@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d4f0dd14-bc2a-4c6d-bfd5-bc5838ab18a5",
 		Name:            "Coral Sword",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{

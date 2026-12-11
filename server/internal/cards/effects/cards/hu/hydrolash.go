@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "31279757-499a-4d52-aa81-76b6f1983b53",
 		Name:         "Hydrolash",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.BoostUntilEOT{Match: effects.AttackingCreature(), Power: -2, Label: "Hydrolash — attacking creatures get -2/-0"}).Apply(ctx); err != nil {
 				return err

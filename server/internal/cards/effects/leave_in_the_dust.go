@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "7bb843b6-c55b-4796-b1a7-2fff7b05c276",
 		Name:         "Leave in the Dust",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      TargetPermanent("target nonland permanent", Nonland()),
 		OnResolve:    BounceTargetThenDrawACard,
 	})

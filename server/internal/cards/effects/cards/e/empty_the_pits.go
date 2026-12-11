@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "089d91cf-ed7a-4859-8967-cad975a5127e",
 		Name:         "Empty the Pits",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		XMatters:     true,

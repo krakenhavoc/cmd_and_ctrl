@@ -33,6 +33,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "3c1ef404-e2c6-486d-a5a2-d5779c71d498",
 		Name:         "Archdruid's Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
 			Mode("Search your library for a creature or land card and reveal it. Put it onto the battlefield tapped if it's a land card. Otherwise, put it into your hand. Then shuffle."),

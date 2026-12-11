@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "499d76c1-97ff-4006-922c-be1684a7754c",
 		Name:         "Claws Out",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for Cats", effects.HasSubtype("Cat")),

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "390320f7-11b8-4b61-8316-36c396470a09",
 		Name:         "Fowl Strike",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
 		OnResolve:    effects.DestroyTheTargetPermanent,

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b8d66cd6-15db-41ff-bae3-60f1aad3ea23",
 		Name:         "Seedling Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Return target Aura attached to a creature to its owner's hand.",

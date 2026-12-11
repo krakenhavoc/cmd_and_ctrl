@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "87547bf0-02cf-4d83-9a1f-c82d2f1a22f1",
 		Name:         "Tranquil Domain",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Enchantment(), effects.Not(effects.Subtype("Aura")))}.Apply(ctx)
 		},

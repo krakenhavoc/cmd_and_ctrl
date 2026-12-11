@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "46665089-aa3d-44c3-964d-6638dfbb5782",
 		Name:         "Essence Scatter",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

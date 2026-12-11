@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7356319d-1485-426b-80a7-9700d6684ac9",
 		Name:         "Lethargy Trap",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",

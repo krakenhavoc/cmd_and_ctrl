@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c4614b6c-5e77-465f-996f-504121ea8eff",
 		Name:            "Bladed Battle-Fan",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(1, 0)},

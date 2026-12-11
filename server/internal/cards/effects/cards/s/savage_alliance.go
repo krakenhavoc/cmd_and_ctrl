@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "57da1d3f-7469-4efa-9b82-b2d915177d89",
 		Name:         "Savage Alliance",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Escalating(effects.ChooseOneOrMore(
 			effects.ModeDoing("Creatures target player controls gain trample until end of turn.",

@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7681ea90-be9d-4a43-845e-ba051b438429",
 		Name:         "Shadowfeed",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target card from a graveyard"),
 		OnResolve: effects.ResolveSteps(

@@ -21,7 +21,7 @@ func init() {
 		OracleID: "cdf9fab2-bfdb-4bf3-a06a-b21e07600e23",
 		Name:     "Squall Line",
 		// ADR 0126 §6: only creatures with flying.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}}, game.AnswerRemove),
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bf65a5f5-5536-4616-a09e-2416439c7bc6",
 		Name:         "Demon's Due",
-		Purpose:      game.Purpose{Scry: 2, Draws: 2},
+		Purpose:      game.Purpose{Scry: 2, Draws: 2, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.Scry{Player: ctx.Controller(), N: 2}.Apply(ctx) }),

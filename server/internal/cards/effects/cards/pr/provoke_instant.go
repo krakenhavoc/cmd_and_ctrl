@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "731821b1-89fd-4166-94b8-35a1364e4d9d",
 		Name:         "Provoke",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature you don't control", effects.Not(effects.YouControl())),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),
-		Purpose:         game.Purpose{Aura: game.AuraBenefit, Scry: 2},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Scry: 2, Answers: game.AnswerPump},
 		Static:          []game.StaticAbility{effects.PumpAttached(3, 3)},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Gift of Strands — scry 2", effects.Do(effects.Scry{N: 2})),

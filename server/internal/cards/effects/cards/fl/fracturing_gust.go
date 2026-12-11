@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "011d4f47-c6fd-434b-98f2-2f558fbff40b",
 		Name:         "Fracturing Gust",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy}}, game.AnswerRemove),
 		OnResolve:    effects.S82OldB023DestroyArtifactsAndEnchantments,
 	})
 }

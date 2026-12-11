@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a7f266b5-7258-4eaa-b447-66460ec38505",
 		Name:         "Pause for Reflection",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		OnResolve:    effects.ResolveSteps(effects.PreventAllCombatDamageThisTurn{Label: "Pause for Reflection: prevent combat damage"}),

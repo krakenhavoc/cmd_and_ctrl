@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b60aff46-2d5a-47e2-9340-39d34a47c3e1",
 		Name:         "Ruthless Instincts",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Target nonattacking creature gains reach and deathtouch until end of turn. Untap it.",

@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "77db8db4-9fe4-478e-b919-5348b0b87b0d",
 		Name:         "Dominate",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with mana value X or less").WithManaValueAtMostX(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

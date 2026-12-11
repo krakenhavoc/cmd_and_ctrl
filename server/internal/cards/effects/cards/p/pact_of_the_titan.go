@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "cf4959bf-92ae-4c9b-b631-724ce100cbb8",
 		Name:         "Pact of the Titan",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("4/4 red Giant"), N: 1}).Apply(ctx); err != nil {
 				return err

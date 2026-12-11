@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d09aecc5-4f78-49f8-b503-677e84e36a6d",
 		Name:            "Saiba Syphoner",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		SelfCostModifiers: []game.CostModifier{

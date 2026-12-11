@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f0140f00-5414-493b-962d-33312d49f6ea",
 		Name:         "Haze of Pollen",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PreventAllCombatDamageThisTurn{Label: "Haze of Pollen: prevent combat damage"}.Apply(ctx)

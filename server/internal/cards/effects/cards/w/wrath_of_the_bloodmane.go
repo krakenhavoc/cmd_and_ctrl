@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c1994d6a-984d-4b75-9198-1f1822eab6eb",
 		Name:         "Wrath of the Bloodmane",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you control a legendary creature.",

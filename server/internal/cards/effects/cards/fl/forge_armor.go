@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "7d4d9bfa-7e85-461b-bd62-1de97690a110",
 		Name:           "Forge Armor",
+		Purpose:        game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("an artifact", effects.Artifact()),
 		Targets:        effects.TargetCreature("target creature"),

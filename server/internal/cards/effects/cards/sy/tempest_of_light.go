@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "9399ed27-31c7-4d6a-99eb-644b74e67344",
 		Name:         "Tempest of Light",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.Enchantment()}.Apply(ctx)
 		},

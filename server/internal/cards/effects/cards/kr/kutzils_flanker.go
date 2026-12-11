@@ -47,6 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ba557e19-a409-4c02-a9ac-a8fb77762e43",
 		Name:            "Kutzil's Flanker",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{flanker},

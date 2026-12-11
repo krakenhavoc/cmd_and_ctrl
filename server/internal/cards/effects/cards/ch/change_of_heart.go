@@ -26,7 +26,7 @@ func init() {
 		OracleID:      "a8c0b41b-916c-4da9-9c39-a058c91a78f4",
 		Name:          "Change of Heart",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRestrict),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

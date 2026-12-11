@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a7a47969-b29a-4f99-9500-29c59af43c48",
 		Name:            "Ego Erasure",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordChangeling},
 		Targets:         effects.TargetPlayer("target player"),

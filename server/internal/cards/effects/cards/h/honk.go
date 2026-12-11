@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f1eb4732-2d96-4398-bc0e-0560b4e3ea3a",
 		Name:         "HONK!",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("The Goose is Loose — Destroy target artifact or enchantment. Its controller creates a Food token.",

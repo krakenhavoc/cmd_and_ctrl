@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a7c8d026-b5b0-4912-a4a0-4c35df5f8899",
 		Name:            "Grip of Desolation",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Targets: effects.Clauses(

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d985b12e-2731-4ccf-9f51-90218b20b42a",
 		Name:         "Silverquill Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Put two +1/+1 counters on target creature.",

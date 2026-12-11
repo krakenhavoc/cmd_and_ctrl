@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2447f1f4-3569-4afb-a119-2ad9778eaf39",
 		Name:         "Horobi's Whisper",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcaneCost(effects.SpliceExileFromGraveyard(4, "four cards")),
 		Targets:      effects.TargetCreature("target nonblack creature", effects.NonBlack()),

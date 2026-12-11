@@ -16,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8d7194f7-1525-4f6e-b974-b947a254f437",
 		Name:            "Etherium Astrolabe",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated: []effects.ActivatedAbility{{

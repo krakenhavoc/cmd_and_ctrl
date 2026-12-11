@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5da5d8a3-009e-4d8a-977e-6ebc73ba2682",
 		Name:         "Not of This World",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpellOrAbility("target spell or ability that targets a permanent you control",
 			effects.ItemTargetsAPermanentYouControl(nil)),

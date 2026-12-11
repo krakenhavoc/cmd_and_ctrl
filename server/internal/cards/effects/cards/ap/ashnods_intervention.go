@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c1a7d108-8073-42a5-ade0-a0643d078268",
 		Name:         "Ashnod's Intervention",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{

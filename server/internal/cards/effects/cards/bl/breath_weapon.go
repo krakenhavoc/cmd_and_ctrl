@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "f3dd1f6d-f7d7-4358-8139-7495404f29c7",
 		Name:         "Breath Weapon",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.Not(effects.CmdrB5Dragon())), 2)
 		},

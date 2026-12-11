@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bb329a5c-b9f9-4973-a53f-090024146325",
 		Name:         "Red Elemental Blast",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target blue spell.", effects.TargetSpell("target blue spell", effects.OfColor("U"))),

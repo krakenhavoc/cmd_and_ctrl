@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          "603e518c-8f12-432c-ae03-790db5be77bf",
 		Name:              "Cosmos Charger",
+		Purpose:           game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:      effects.CompletenessFull,
 		PrintedKeywords:   []string{"flash", "flying"},
 		SpecialActions:    []game.SpecialAction{effects.Foretell("{2}{U}")},

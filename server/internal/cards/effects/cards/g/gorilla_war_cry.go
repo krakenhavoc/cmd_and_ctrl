@@ -25,7 +25,7 @@ func init() {
 		OracleID:           "60a7f61c-41ad-4dce-b556-a99bf38c3d73",
 		Name:               "Gorilla War Cry",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Draws: 1},
+		Purpose:            game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		CastCondition:      effects.OldB814DuringCombatBeforeBlockers,
 		CastConditionLabel: "Cast this spell only during combat before blockers are declared.",
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

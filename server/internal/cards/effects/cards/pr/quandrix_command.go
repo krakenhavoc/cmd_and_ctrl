@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9c0f7cdc-9095-40ae-bf83-75a5ffda72b9",
 		Name:         "Quandrix Command",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Return target creature or planeswalker to its owner's hand.",

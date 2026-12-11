@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8355d44d-cf03-4b19-b2dc-0ca3450dbf5c",
 		Name:          "Tribute to Urborg",
-		Purpose:       effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{U}")},
 		Targets:       effects.TargetCreature("target creature"),

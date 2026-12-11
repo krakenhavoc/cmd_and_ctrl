@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "66d65cda-e3d1-4a00-8ff3-c6d5ef0ab0c1",
 		Name:             "Forbidden Alchemy",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 1},
+		Purpose:          game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{6}{B}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

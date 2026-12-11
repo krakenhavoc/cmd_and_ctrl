@@ -1,6 +1,8 @@
 package cardso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -33,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1f438b8f-fe23-4f3b-ab2e-f6c33676c462",
 		Name:            "Opposition Agent",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 

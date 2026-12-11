@@ -14,6 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d44f3724-17b7-48f0-885d-75292669f971",
 		Name:         "Fiery Annihilation",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature"),

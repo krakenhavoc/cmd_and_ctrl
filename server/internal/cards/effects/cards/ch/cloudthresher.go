@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "reach"},
 		// ADR 0126 §6: only creatures with flying.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+		Purpose: effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}}, game.AnswerRemove|game.AnswerMakesBlocker),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Evoke("{2}{G}{G}"),
 		},

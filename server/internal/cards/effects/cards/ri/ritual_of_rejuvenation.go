@@ -1,6 +1,8 @@
 package cardsri
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7c9d8065-9ab0-4468-a11c-383bd036029f",
 		Name:         "Ritual of Rejuvenation",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 4}, effects.DrawCards{N: 1}),
 	})

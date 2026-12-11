@@ -25,7 +25,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		XMatters:         true,
 		Targets:          effects.TargetPlayerOrPlaneswalker(),
-		Purpose:          effects.ForTargets(effects.DamageXToTarget(0)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.DamageXToTarget(0)), game.AnswerRemove),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{X}{R}{R}")},
 		OnResolve:        effects.S82OldD003FlamingGambit,

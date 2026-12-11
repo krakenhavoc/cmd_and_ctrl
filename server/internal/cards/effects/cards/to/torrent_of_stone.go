@@ -27,7 +27,7 @@ func init() {
 		Splice: effects.SpliceOntoArcaneCost(
 			effects.SpliceSacrifice(2, "two Mountains", effects.Land(), effects.Subtype("Mountain"))),
 		Targets: effects.TargetCreature("target creature"),
-		Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)
 			if !ok || t.Kind != game.TargetCard {

@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "744d6daa-2f93-43e1-88c0-0d9d5f9d111b",
 		Name:         "Reweave",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{2}{U}{U}"),
 		Targets:      effects.TargetPermanent("target permanent"),

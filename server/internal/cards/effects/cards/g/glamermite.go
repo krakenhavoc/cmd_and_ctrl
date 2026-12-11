@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a7b0d897-38c0-4f90-81e8-3c5b8d31a607",
 		Name:            "Glamermite",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered:       []game.TriggeredAbility{mite},

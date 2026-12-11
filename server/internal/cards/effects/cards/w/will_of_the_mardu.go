@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d8df9813-0376-4d30-8cdc-30451fb67726",
 		Name:         "Will of the Mardu",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Create a number of 1/1 red Warrior creature tokens equal to the number of creatures target player controls.", effects.TargetPlayer("target player")),

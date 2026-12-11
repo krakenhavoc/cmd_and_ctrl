@@ -21,7 +21,7 @@ func init() {
 		OracleID:         "06118cec-ae63-4720-988d-df9cc15ccfab",
 		Name:             "Howling Gale",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:          effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}}, game.AnswerRemove),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{G}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

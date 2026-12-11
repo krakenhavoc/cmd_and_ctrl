@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f621dcaa-c500-4a17-a65a-60d9b5516a3b",
 		Name:         "Goblin Wizardry",
-		Purpose:      game.Purpose{Tokens: 2},
+		Purpose:      game.Purpose{Tokens: 2, Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Template: effects.TokenCard("1/1 red Goblin Wizard with prowess"), N: 2}.Apply(ctx)

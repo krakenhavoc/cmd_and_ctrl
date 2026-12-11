@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f8dab16e-1d50-443e-9431-8b6f1cf61c9c",
 		Name:            "Notion Thief",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements: []game.ReplacementEffect{{

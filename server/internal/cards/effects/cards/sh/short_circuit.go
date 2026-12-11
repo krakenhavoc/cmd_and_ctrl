@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.TargetPermanent("enchant artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
-		Purpose:         game.Purpose{Aura: game.AuraHarm},
+		Purpose:         game.Purpose{Aura: game.AuraHarm, Answers: game.AnswerRemove},
 		Static: []game.StaticAbility{
 			effects.B43PumpAttachedWhen(effects.Cmdr2B19AttachedIsCreature, -3, 0),
 			effects.NeoB12LosesKeywordWhenCreature("flying"),

@@ -24,7 +24,7 @@ func init() {
 		Name:         "Get a Leg Up",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := effects.CountControlled(ctx.Game, item.Controller, effects.MatchCreature)
 			return effects.PumpAndGrantFirstTarget(n, n, "Get a Leg Up — +1/+1 for each creature you control and reach", "reach")(ctx.Game, item)

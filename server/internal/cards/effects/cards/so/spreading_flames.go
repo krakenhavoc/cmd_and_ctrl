@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "95bedd11-ed01-4cb1-bcdb-c5f9fdba8c79",
 		Name:         "Spreading Flames",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.Divide(6)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

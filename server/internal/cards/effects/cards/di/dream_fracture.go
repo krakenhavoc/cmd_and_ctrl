@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -30,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c5843d13-855f-41dd-ac13-3c7f7e18bb39",
 		Name:         "Dream Fracture",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(

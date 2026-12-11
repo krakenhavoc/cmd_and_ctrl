@@ -29,7 +29,7 @@ func init() {
 		},
 		CastConditionLabel: "Cast this spell only during combat before blockers are declared.",
 		Targets:            effects.TargetCreature("target creature"),
-		Purpose:            effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
+		Purpose:            effects.WithAnswers(effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)), game.AnswerRestrict),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TargetCreatureCantBlockThisTurn("Panic — can't block this turn")(ctx.Game, item); err != nil {
 				return err

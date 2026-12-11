@@ -31,7 +31,7 @@ func init() {
 		Name:         "Black Sun's Twilight",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

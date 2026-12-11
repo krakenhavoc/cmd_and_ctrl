@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4649991c-4f2c-49c8-9e18-d0ae36328553",
 		Name:         "Unified Strike",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature", effects.IsAttackingCreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

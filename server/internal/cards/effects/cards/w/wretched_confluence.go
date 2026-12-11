@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fb430640-81b6-4720-84d6-b8ec3af6a2c3",
 		Name:         "Wretched Confluence",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three (you may choose the same mode more than once)", 3, 3,
 			effects.ModeSteps("Target player draws a card and loses 1 life.",

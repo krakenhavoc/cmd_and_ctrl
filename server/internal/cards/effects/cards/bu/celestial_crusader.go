@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "af06a811-7a57-4f68-9d87-7903e043f36d",
 		Name:            "Celestial Crusader",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "split second", "flying"},
 		Static: []game.StaticAbility{

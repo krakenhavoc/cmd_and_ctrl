@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4fd3dafe-e6a4-49d5-950a-e2fcc77eda98",
 		Name:         "Hampering Snare",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(effects.BoostUntilEOT{
 			Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -2,

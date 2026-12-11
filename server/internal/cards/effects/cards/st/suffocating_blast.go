@@ -27,7 +27,7 @@ func init() {
 			effects.TargetSpell("target spell"),
 			effects.TargetCreature("target creature"),
 		),
-		Purpose: effects.ForTargets(effects.DamageToTarget(1, 3)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(1, 3)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if s, ok := ctx.ClauseTarget(0); ok {
 				if err := (effects.CounterTarget{StackID: s.ID}).Apply(ctx); err != nil {

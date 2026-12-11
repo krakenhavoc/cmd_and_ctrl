@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1caa8c8a-ff45-4eee-a834-6e5e1fb54721",
 		Name:            "Sugar Coat",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.TargetPermanent("enchant creature or Food", effects.Or(effects.Creature(), effects.Subtype("Food"))),

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "0dc9acfb-3f8b-4a34-b44c-5cc62689904b",
 		Name:         "Patrician's Scorn",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepEnchantments, How: game.SweepDestroy}}, game.AnswerRemove),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "free",
 			Label:     "If you've cast another white spell this turn, cast this spell without paying its mana cost",

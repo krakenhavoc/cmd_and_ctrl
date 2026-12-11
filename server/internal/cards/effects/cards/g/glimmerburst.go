@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "a26820b9-3bec-41b2-9812-99e4a2211297",
 		Name:         "Glimmerburst",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2, Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Draws: 2, Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 2},
 			effects.CreateToken{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1},

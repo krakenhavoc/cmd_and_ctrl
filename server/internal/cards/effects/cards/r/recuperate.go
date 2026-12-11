@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "07d7f9d2-5414-4aaf-b6f2-1fedf16c3af7",
 		Name:         "Recuperate",
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("You gain 6 life.", nil,

@@ -15,7 +15,7 @@ func init() {
 		OracleID:     "b3126751-27fe-42d3-a001-33ecee72b528",
 		Name:         "Nature's Panoply",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.AnswerPump),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{G}", "Strive — This spell costs {2}{G} more to cast for each target beyond the first."),

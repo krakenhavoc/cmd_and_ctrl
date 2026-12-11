@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a6b28298-9624-49d7-ad73-fcd1fd3556d2",
 		Name:         "Slip On the Ring",
-		Purpose:      game.Purpose{RingTempts: 1},
+		Purpose:      game.Purpose{RingTempts: 1, Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you own", effects.YouOwn()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

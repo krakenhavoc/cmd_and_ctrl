@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "69eeee95-cc69-41d1-833b-8895ef72df82",
 		Name:             "Spinning Darkness",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.S82OldB771ExileTopThreeBlack()},
 		Targets:          effects.TargetCreature("target nonblack creature", effects.Not(effects.OfColor("B"))),

@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8d4e0866-d8f5-4eb6-a0fd-3fa9d4b9cf4a",
 		Name:          "Waste Management",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove | game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{3}{B}"), effects.TargetPlayer("target player"))},
 		Targets:       effects.UpToNCardsFromASingleGraveyard(2),

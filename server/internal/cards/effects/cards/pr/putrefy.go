@@ -1,6 +1,8 @@
 package cardspr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -14,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9b271430-f53d-42d6-a547-2f286dd9bcb6",
 		Name:         "Putrefy",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve:    effects.DestroyTheTargetPermanentNoRegen,

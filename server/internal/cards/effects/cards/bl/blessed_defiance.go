@@ -23,7 +23,7 @@ func init() {
 		Name:         "Blessed Defiance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "lifelink")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "lifelink")), game.AnswerPump|game.AnswerCombatGrant|game.AnswerMakesBlocker),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || !effects.OnBattlefield(ctx.Game, t.ID) {

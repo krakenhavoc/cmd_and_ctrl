@@ -35,7 +35,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent an opponent controls", effects.OpponentControls()),
 		// #2679: what the target's controller is given back.
-		Purpose: effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{Lands: 1, LandsUntapped: 1})),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{Lands: 1, LandsUntapped: 1})), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

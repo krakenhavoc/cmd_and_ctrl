@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "c2555c38-1bfc-48c1-85aa-7e40117db78b",
 		Name:         "Consume the Meek",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreaturesManaValue3OrLess, How: game.SweepDestroy}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreaturesManaValue3OrLess, How: game.SweepDestroy}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.ManaValueLE(3)), CantBeRegenerated: true}.Apply(ctx)
 		},

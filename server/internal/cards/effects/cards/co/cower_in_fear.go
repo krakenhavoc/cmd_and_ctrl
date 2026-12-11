@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "f1519fe3-af13-4491-9020-4a8d8f474713",
 		Name:         "Cower in Fear",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.OpponentControls()), Power: -1, Toughness: -1,
 				Label: "Cower in Fear — -1/-1 until end of turn"}.Apply(ctx)

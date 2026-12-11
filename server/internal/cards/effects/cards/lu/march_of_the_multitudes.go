@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0c26ab0d-80f6-4e5b-9d0e-af17c1519583",
 		Name:         "March of the Multitudes",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),

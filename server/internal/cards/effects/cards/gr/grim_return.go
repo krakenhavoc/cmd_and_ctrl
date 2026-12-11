@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCardInGraveyard("target creature card in a graveyard that was put there from the battlefield this turn",
 			effects.Creature(), grimReturnPutThereThisTurn),
-		Purpose: effects.ForTargets(effects.Reanimates(0)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.Reanimates(0)), game.AnswerMakesBlocker),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			effects.ReanimateSingleTarget(ctx, ctx.Controller())
 			return nil

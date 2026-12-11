@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "22f259b3-9de1-44a1-a89d-f2f1b1249d4d",
 		Name:         "Opera Love Song",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Exile the top two cards of your library. You may play those cards until your next end step."),

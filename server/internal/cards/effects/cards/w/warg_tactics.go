@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d1663b51-37a1-45a0-b477-2d3e7dd0828e",
 		Name:         "Warg Tactics",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Destroy target creature with flying.",

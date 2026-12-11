@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e0945337-1833-4545-a83f-fca673e7f0d0",
 		Name:         "You Come to the Gnoll Camp",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Intimidate Them — Up to two target creatures can't block this turn.",

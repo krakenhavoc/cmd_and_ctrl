@@ -55,6 +55,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2db9e07f-d149-447a-b855-ef471274b326",
 		Name:            "Candela, Aegis of Adagia",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated:       []effects.ActivatedAbility{effects.Station()},

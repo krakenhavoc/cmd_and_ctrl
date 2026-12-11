@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2728b2d4-a207-4a2a-aa66-4d9c8865b26d",
 		Name:         "Sune's Intervention",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOneOrMore(
 			effects.ModeWithPurpose(effects.ModeSteps("Create two 2/2 white Knight creature tokens.", nil,

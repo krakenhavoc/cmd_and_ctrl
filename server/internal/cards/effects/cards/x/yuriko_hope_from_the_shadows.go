@@ -43,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "983f4fde-ab04-44f0-a294-c3b472de0b19",
 		Name:            "Yuriko, Hope from the Shadows",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{yuriko},

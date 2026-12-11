@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "9c44e556-4c7a-48bf-a108-c584f69c2cfa",
 		Name:             "Cling to Dust",
+		Purpose:          game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCardInGraveyard("target card from a graveyard"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

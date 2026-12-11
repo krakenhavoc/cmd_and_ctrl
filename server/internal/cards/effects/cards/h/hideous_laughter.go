@@ -16,7 +16,7 @@ func init() {
 		Name:         "Hideous Laughter",
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{3}{B}{B}"),
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2}}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.Creature(), Power: -2, Toughness: -2, Label: "Hideous Laughter — -2/-2"}.Apply(ctx)
 		},

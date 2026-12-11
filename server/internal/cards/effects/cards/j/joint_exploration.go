@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "9eba1789-6e58-4d78-8a0d-b54a8be76ec5",
 		Name:          "Joint Exploration",
-		Purpose:       game.Purpose{Scry: 2, Draws: 1, Lands: 1, LandsUntapped: 1},
+		Purpose:       game.Purpose{Scry: 2, Draws: 1, Lands: 1, LandsUntapped: 1, Answers: game.AnswerValue},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{G}")},
 		OnResolve: effects.ResolveSteps(

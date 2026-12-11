@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3003e19e-ae60-4e10-b688-d0cac2a63cb2",
 		Name:         "Viridescent Wisps",
-		Purpose:      viridescentWispsPurpose(),
+		Purpose:      effects.WithAnswers(viridescentWispsPurpose(), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.OldB537WispsResolve("Viridescent Wisps", "G", "green",

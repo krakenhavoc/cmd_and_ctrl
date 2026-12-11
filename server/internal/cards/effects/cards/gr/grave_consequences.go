@@ -1,6 +1,8 @@
 package cardsgr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "435c8d98-9fa3-40d8-9b7c-32474099e08e",
 		Name:         "Grave Consequences",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.OldB621GraveConsequences),
 	})

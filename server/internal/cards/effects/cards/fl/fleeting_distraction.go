@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "b36271cb-cda2-434a-a580-6050dc460409",
 		Name:         "Fleeting Distraction",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -1, 0)), Draws: 1},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -1, 0)), Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(-1, 0, "Fleeting Distraction — -1/-0")(item, ctx); err != nil {

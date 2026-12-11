@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f07db0f7-7d25-4395-9af3-6b0ca9197b61",
 		Name:            "Final-Word Phantom",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		CastTimings: []game.CastTimingRule{

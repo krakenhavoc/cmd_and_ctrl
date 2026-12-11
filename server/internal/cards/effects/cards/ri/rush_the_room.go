@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "223fefa3-64a7-457f-90a2-89973640f554",
 		Name:         "Rush the Room",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "eee0e016-8529-45b3-ab3d-0651ce08b6bd",
 		Name:         "Argivian Welcome",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to one target creature with power 4 or greater", effects.PowerGE(4)).WithCount(0, 1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

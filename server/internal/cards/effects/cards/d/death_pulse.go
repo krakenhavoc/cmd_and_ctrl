@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "2227bab2-36a0-47f1-a797-7b82323eca9d",
 		Name:         "Death Pulse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -4, -4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -4, -4)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-4, -4, "Death Pulse — -4/-4"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{1}{B}{B}")},

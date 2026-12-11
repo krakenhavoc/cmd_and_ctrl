@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4636afb5-453a-4f27-8916-1cbc32459ba6",
 		Name:         "Red Alert!",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if a creature is attacking you.", effects.ACreatureIsAttackingYou()),

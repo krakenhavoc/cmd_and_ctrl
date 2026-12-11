@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "afe2f7a4-9440-4d93-801f-a18b627efb21",
 		Name:         "Great Train Heist",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("Untap all creatures you control. If it's your combat phase, there is an additional combat phase after this phase.", "{2}{R}", nil,

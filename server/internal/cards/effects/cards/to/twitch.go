@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "321fd970-a259-448d-bd98-e85e386174f9",
 		Name:         "Twitch",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Targets:      effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

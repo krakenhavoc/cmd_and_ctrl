@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "612c7807-be70-4e2f-afd2-3d3c03eddbbe",
 		Name:         "Icy Reception",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target creature or legendary spell unless its controller pays {3}.",

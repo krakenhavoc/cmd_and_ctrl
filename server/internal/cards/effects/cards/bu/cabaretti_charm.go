@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "36d8b701-f5dc-42c0-9869-268f8149cbd1",
 		Name:         "Cabaretti Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Cabaretti Charm deals damage equal to the number of creatures you control to target creature or planeswalker.",

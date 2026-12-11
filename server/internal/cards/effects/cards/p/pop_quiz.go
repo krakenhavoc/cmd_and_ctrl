@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dda9ac6c-1ab2-4f77-b499-f03d587163d8",
 		Name:         "Pop Quiz",
-		Purpose:      game.Purpose{Learn: 1},
+		Purpose:      game.Purpose{Learn: 1, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.ResolveSteps(effects.DrawCards{N: 1}, effects.Learn{}),
 	})

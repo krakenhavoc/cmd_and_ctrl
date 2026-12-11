@@ -25,7 +25,7 @@ func init() {
 			effects.TargetCreature("target creature"),
 			effects.TargetPlayerOrPlaneswalker(),
 		),
-		Purpose: game.Purpose{Draws: 1, Targets: game.ForTargets(effects.DamageToTarget(0, 2), effects.DamageToTarget(1, 2))},
+		Purpose: game.Purpose{Draws: 1, Targets: game.ForTargets(effects.DamageToTarget(0, 2), effects.DamageToTarget(1, 2)), Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.S82OldB338DamageEachClauseTarget(ctx, 2, 2); err != nil {
 				return err

@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "87a97c72-143d-48a8-a1c5-3c44aa8e5a86",
 		Name:         "Sokka's Haiku",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetSpell("target spell"),

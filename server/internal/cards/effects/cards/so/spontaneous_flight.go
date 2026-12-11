@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "04da8c46-9703-47f2-974b-c144464ec380",
 		Name:         "Spontaneous Flight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(effects.IkoBoostTheTargetUntilEOT(2, 2, "Spontaneous Flight — +2/+2"), effects.IkoCounterOnTheTarget(game.CounterFlying)),
 	})

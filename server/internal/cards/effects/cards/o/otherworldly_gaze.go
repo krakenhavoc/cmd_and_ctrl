@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "be668c2d-71ea-4346-8980-1fbf5e4cbed3",
 		Name:             "Otherworldly Gaze",
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{U}")},

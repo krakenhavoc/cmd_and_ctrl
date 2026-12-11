@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "fc3353e9-fe24-4ca7-bff8-9da767f2903a",
 		Name:           "Countersculpt",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.BeholdOrPay("a", "Jace", "{1}"),
 		Targets:        effects.TargetSpell("target spell"),

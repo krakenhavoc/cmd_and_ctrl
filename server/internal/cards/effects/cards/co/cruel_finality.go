@@ -20,7 +20,7 @@ func init() {
 		Name:         "Cruel Finality",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -2, -2)), Scry: 1},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -2, -2)), Scry: 1, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				id, ok := effects.B16FirstLegalTargetCard(ctx)

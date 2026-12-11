@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "851be993-35d7-4566-96a0-3fe84d17979e",
 		Name:         "Sanguine Sacrament",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GainLife{Amount: 2 * ctx.X()}).Apply(ctx); err != nil {

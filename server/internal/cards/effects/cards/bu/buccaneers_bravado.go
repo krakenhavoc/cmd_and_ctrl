@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e85421f3-37f6-49ee-9fc4-4424fd4f5236",
 		Name:         "Buccaneer's Bravado",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets +1/+1 and gains first strike until end of turn.",

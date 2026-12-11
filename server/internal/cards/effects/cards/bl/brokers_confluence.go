@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d9c6c9cc-2dbf-48ac-ad3a-c500e7074c62",
 		Name:         "Brokers Confluence",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three (you may choose the same mode more than once)", 3, 3,
 			effects.ModeDoing("Proliferate.", nil,

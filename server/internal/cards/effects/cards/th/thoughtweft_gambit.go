@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ddf8d3d2-b0f9-43bc-9c9e-cb08fdedcc72",
 		Name:         "Thoughtweft Gambit",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TapAllCreaturesYourOpponentsControl(ctx.Game, item); err != nil {

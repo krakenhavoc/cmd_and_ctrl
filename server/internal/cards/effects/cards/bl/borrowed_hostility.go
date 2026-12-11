@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b45fc33b-0658-4fe1-89da-54a07a12ebd4",
 		Name:         "Borrowed Hostility",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Escalating(effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets +3/+0 until end of turn.",

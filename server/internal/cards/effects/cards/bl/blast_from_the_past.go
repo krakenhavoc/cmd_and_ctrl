@@ -29,7 +29,7 @@ func init() {
 		Name:          "Blast from the Past",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetAny(),
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove|game.AnswerMakesBlocker),
 		Madness:       "{R}",
 		Activated:     []effects.ActivatedAbility{effects.Cycling("{1}{R}")},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{R}"), effects.Buyback("{4}{R}")},

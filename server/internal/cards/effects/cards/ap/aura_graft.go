@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "00317e4f-0228-469a-9789-fb6c39976860",
 		Name:         "Aura Graft",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.BattlefieldSpec("permanent", "target Aura that's attached to a permanent", effects.OldD010AuraAttachedToAPermanent),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

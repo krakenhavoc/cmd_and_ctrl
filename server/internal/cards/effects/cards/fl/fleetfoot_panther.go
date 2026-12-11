@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d99e8f94-4a8a-42a1-b5d0-2b08cacb8676",
 		Name:            "Fleetfoot Panther",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{effects.GatingReturn("Fleetfoot Panther", "G", "W")},

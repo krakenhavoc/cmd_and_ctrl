@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "84ca8d74-95ec-4a9c-8793-7a195ad28be9",
 		Name:           "Carrion",
+		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerMakesBlocker},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

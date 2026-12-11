@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a2019c23-09b8-4b0f-8b91-d8137804cb95",
 		Name:         "Flash Conscription",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		// "If {W} was spent to cast this spell" reads its own payment, so a

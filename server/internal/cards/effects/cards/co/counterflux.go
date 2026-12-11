@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8c983da8-1436-4c06-af9c-91b72cab48c1",
 		Name:            "Counterflux",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets:         effects.TargetSpell("target spell you don't control", effects.OpponentControls()),

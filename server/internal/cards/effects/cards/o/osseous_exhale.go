@@ -29,7 +29,7 @@ func init() {
 		OracleID:      "8d84a706-080c-4fb2-b1b9-3dbb3294fb7b",
 		Name:          "Osseous Exhale",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Dragon")},
 		Targets:       effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

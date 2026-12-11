@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "93771480-2672-4bc7-81a8-011d3b8878b0",
 		Name:         "Interdict",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets: effects.TargetSpellOrAbility("target activated ability from an artifact, creature, enchantment, or land",
 			effects.AnActivatedAbilityItem(), effects.FromAnArtifactCreatureEnchantmentOrLandSource()),
 		OnResolve: effects.InterdictResolves,

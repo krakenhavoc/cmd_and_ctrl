@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "421c661a-24d9-4797-b538-2a4243825628",
 		Name:         "Magnify",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.Creature(), Power: 1, Toughness: 1, Label: "Magnify — all creatures get +1/+1"}.Apply(ctx)

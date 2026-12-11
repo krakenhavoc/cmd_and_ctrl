@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +24,7 @@ func init() {
 		OracleID:       "d7f25f7f-3fa2-47ba-be33-ba0b08f26c94",
 		Name:           "Waste Away",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -5, -5)), game.AnswerRemove),
 		AdditionalCost: effects.DiscardCost(1),
 		Targets:        effects.TargetCreature("target creature"),
 		OnResolve:      effects.BoostTheTargetUntilEOT(-5, -5, "Waste Away — -5/-5"),

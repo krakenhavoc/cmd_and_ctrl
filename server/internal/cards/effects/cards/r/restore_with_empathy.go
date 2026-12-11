@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cb1e697f-6689-4f0b-8725-61d51432b8dd",
 		Name:         "Restore with Empathy",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target permanent card in your graveyard", effects.YouOwn(), effects.Permanent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

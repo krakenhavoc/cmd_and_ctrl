@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4acb6612-54e8-428d-acb6-c7259a5ad6a8",
 		Name:         "Eladamri's Call",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.B06TutorToHand("Eladamri's Call — a creature card", func(c game.Card) bool { return c.IsCreature() }),
 	})

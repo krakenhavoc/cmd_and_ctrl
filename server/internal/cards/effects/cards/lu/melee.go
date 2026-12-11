@@ -41,6 +41,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "93fc1ff8-6ef0-42a2-b090-ba95b6f3c98e",
 		Name:         "Melee",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := g.Turn.ActiveSeat

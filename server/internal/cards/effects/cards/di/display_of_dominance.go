@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4a2233de-50bd-49be-ac49-4a3c0f02dd52",
 		Name:         "Display of Dominance",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Destroy target blue or black noncreature permanent.",

@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b61718ad-7102-4ed2-b884-733bc46df715",
 		Name:         "Radiant Purge",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target multicolored creature or multicolored enchantment",
 			effects.And(effects.Multicolored(), effects.Or(effects.Creature(), effects.Enchantment()))),

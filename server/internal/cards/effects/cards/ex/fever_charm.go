@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d0b08a7b-8c9c-4440-9331-5a24917423ca",
 		Name:         "Fever Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Target creature gains haste until end of turn.", effects.TargetCreature("target creature")),

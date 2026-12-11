@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5870175d-83df-43af-b199-fcd1e60b824e",
 		Name:         "Psychic Trance",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Grants: []effects.AbilityGrant{{
 			Key: grant,

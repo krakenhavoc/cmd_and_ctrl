@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "2d16d51b-47e0-4cdc-83dd-a805ba50bd83",
 		Name:            "Out Cold",
+		Purpose:         game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
 		Targets:         effects.TargetCreature("up to two target creatures").WithCount(0, 2),

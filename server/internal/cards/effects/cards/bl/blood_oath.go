@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "877c34ca-6eff-42ce-b4d7-8a2071d0290a",
 		Name:         "Blood Oath",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			victim := effects.TargetedPlayer(ctx)

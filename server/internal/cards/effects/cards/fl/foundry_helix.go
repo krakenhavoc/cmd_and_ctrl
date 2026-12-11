@@ -25,7 +25,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a permanent", effects.Permanent()),
 		Targets:        effects.TargetAny(),
-		Purpose:        effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove|game.AnswerSacOutlet),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageToFirstTargetStep(4)(item, ctx); err != nil {
 				return err

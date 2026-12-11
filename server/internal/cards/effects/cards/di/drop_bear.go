@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a5edc165-09ec-4136-9da3-8c97ff7d07e3",
 		Name:            "Drop Bear",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "haste"},
 		Static: []game.StaticAbility{{

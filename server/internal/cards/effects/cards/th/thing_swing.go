@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b8306385-ec89-49f5-ac83-7522e4f0546c",
 		Name:         "Thing Swing",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.OwnCreatureAndOpposingCreatureClauses(),
 		SelfCostModifiers: []game.CostModifier{

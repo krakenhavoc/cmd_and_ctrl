@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cc6e6e16-da2b-4fc0-91ad-b76f0a101306",
 		Name:         "Masterful Replication",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Create two 3/3 colorless Golem artifact creature tokens.", nil,

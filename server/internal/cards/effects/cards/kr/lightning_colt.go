@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "93bc4e17-bd0e-4516-af6f-09a25712a323",
 		Name:         "Lightning Colt",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Lightning Colt — 3 damage to any target", effects.SourceDealsDamageToEachLegalTarget(3)), effects.TargetAny()),

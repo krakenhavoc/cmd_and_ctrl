@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "454c4e8b-e417-4381-a931-6a11356ef64e",
 		Name:         "Punishing Punch",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: CompletenessFull,
 		Targets:      OwnCreatureAndOpposingCreatureClauses(),
 		SelfCostModifiers: []game.CostModifier{

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "2d4721f1-1a49-45aa-99d5-ab8c6f3f3ab6",
 		Name:          "Abuna's Chant",
+		Purpose:       game.Purpose{Answers: game.AnswerPrevent},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}")},
 		Modes: effects.Entwining(effects.ChooseOne(

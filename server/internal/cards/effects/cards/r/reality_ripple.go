@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "504d5c29-7c37-4c31-8549-2a49eeef74c8",
 		Name:         "Reality Ripple",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact, creature, or land",
 			effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),

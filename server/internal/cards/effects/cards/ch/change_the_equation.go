@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "aba7e9e2-8df8-454e-a332-9abae1d95b6f",
 		Name:         "Change the Equation",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.Mode("Counter target spell with mana value 2 or less.", effects.TargetSpell("target spell with mana value 2 or less", effects.ManaValueLE(2))),

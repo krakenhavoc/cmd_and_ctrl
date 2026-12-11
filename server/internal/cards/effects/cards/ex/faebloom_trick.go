@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "903d114b-1899-4e67-bee3-af0673850388",
 		Name:         "Faebloom Trick",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2},
+		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerRestrict | game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.CreateToken{Template: effects.TokenCard("1/1 blue Faerie with flying"), N: 2},
 			effects.ReflexiveTrigger{

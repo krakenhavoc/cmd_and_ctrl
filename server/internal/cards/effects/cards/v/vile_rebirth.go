@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6845a62f-e0f1-448c-beeb-abac2dabd975",
 		Name:         "Vile Rebirth",
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreatureInAnyGraveyard(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

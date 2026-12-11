@@ -155,12 +155,32 @@ func readPurpose(f *Facts, p game.Purpose, text string) {
 	if p.Aura == game.AuraHarm {
 		f.Removal = true
 	}
-	if p.Answers&game.AnswerRemove != 0 && p.Sweep.IsZero() && f.Damage == 0 {
-		// AnswerRemove is declared by a kill spell and by a counterspell
-		// alike (#4734). The printed text says which.
-		if strings.Contains(text, "counter target") {
+	if p.Answers&game.AnswerRemove != 0 && p.Sweep.IsZero() && f.Damage == 0 && !textDamage.MatchString(text) {
+		// AnswerRemove is declared by a kill spell, a counterspell and a
+		// burn spell alike (#4734). The printed text says which; a burn
+		// spell's amount is read from the text by readText, which runs
+		// after this, so "deals 2 damage" is not taken for a Murder.
+		hard := textHardRemoval.MatchString(text)
+		shrink := textShrink.FindAllStringSubmatch(text, -1)
+		switch {
+		case strings.Contains(text, "counter target"):
 			f.Counterspell = true
-		} else if !textNarrowRemoval.MatchString(text) || textRemoval.MatchString(text) {
+		case !hard && shrink != nil:
+			// "Gets -3/-3 until end of turn" (sweep ruling 1) kills what a
+			// 3-damage burn spell kills, and rates as one; Tragic Slip's
+			// -13/-13 counts, not its -1/-1.
+			for _, m := range shrink {
+				if m[1] == "x" {
+					f.Damage = max(f.Damage, DamageForX)
+				} else {
+					f.Damage = max(f.Damage, statOf(m[1]))
+				}
+			}
+		case !hard && (textBounce.MatchString(text) || textPowerShrink.MatchString(text)):
+			// A bounce or a -N/-0 declares AnswerRemove for the window it
+			// answers in, but the creature comes back or survives: it is
+			// not a Murder, and the facts have no tempo field to put it in.
+		case !textNarrowRemoval.MatchString(text) || textRemoval.MatchString(text):
 			f.Removal = true
 		}
 	}
@@ -171,6 +191,24 @@ func readPurpose(f *Facts, p game.Purpose, text string) {
 // artifact or creature". The catalog declares a Purpose on the cards
 // someone has curated; a card with none still prints this.
 var textRemoval = regexp.MustCompile(`(destroy|exile) (another |up to one )?(other )?target [a-z ,\-]*(creature|permanent)`)
+
+// textHardRemoval is any phrase that takes a permanent away for good —
+// destroy, exile, an edict, a steal, a fight or a damage-equal-to-power
+// bite, or a tuck into a library. A card that prints one is removal
+// even when another mode bounces or shrinks (Swirling Torrent).
+var textHardRemoval = regexp.MustCompile(`\b(destroy|exile)s? [^.]*\b(creatures?|permanents?|planeswalkers?|artifacts?|enchantments?)\b|sacrifices? [^.]*\b(creature|permanent|planeswalker)|gain control of|\bfights?\b|deals damage equal to|(?:on|into|top of|bottom of) (?:its|their) (?:owner'?s'? )?library`)
+
+// textBounce is "return target creature to its owner's hand", or each
+// or all of them (Cyclonic Rift). "Return the exiled card to its owner's
+// hand" (Ashiok's Erasure leaving) is not a bounce.
+var textBounce = regexp.MustCompile(`return (?:[^.]*\btarget\b|each|all)[^.]*to (its|their) owner'?s'? hands?`)
+
+// textShrink is a -N/-N on a creature, "gets -3/-3"; the toughness half
+// is what it kills.
+var textShrink = regexp.MustCompile(`gets? -(?:\d+|x)/-(\d+|x)\b`)
+
+// textPowerShrink is a -N/-0, which kills nothing.
+var textPowerShrink = regexp.MustCompile(`-(\d+|x)/-0\b`)
 
 // textNarrowRemoval is removal that does not reach creatures: Naturalize.
 var textNarrowRemoval = regexp.MustCompile(`(destroy|exile) target (artifact|enchantment|land)( or (artifact|enchantment|land))?[ .]`)

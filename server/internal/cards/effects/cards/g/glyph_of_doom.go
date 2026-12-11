@@ -23,7 +23,7 @@ func init() {
 		Name:         "Glyph of Doom",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.OnlyTargets("Wall", effects.TargetCreature("target Wall creature", effects.OfSubtype("Wall"))),
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}}, game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard {

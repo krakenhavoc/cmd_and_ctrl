@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "d1580692-ca1c-4682-8cad-7ad380b39454",
 		Name:         "Aspect of Hydra",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB133DevotionBoostFirstTarget("Aspect of Hydra — +X/+X", "G", 1, 1)(ctx.Game, item)

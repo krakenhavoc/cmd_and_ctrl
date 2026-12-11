@@ -27,6 +27,7 @@ func init() {
 	Register(Spec{
 		OracleID:        "109899e1-abd7-4582-8b67-b0852755bf75",
 		Name:            "Quickling",
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{

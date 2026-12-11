@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "f0db78c7-09b5-4981-8ca8-6dbab597c5d9",
 		Name:         "Waylay",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
+		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
 				Controller: ctx.Controller(),

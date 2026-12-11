@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3bd8ea71-cbcc-4659-b9a8-88cf27ee12d8",
 		Name:         "Dromoka's Command",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.Mode("Prevent all damage target instant or sorcery spell would deal this turn.",

@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a5e28749-18ea-4a2b-b7d9-905cf2913d4e",
 		Name:         "Inscription of Abundance",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{
 			effects.Kicker("{2}{G}"),

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "9cc64a91-82d2-4be1-812f-531863e99801",
 		Name:          "Gigadrowse",
+		Purpose:       game.Purpose{Answers: game.AnswerRestrict},
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetPermanent("target permanent"),
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{U}", 20)},

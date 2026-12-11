@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d0d90dd8-0642-489f-9afc-11c307f258f2",
 		Name:         "Tifa's Limit Break",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Tiered(
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Somersault — Target creature gets +2/+2 until end of turn.", "{0}",

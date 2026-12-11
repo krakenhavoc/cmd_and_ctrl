@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "00e36265-0cd8-4084-adf5-d1ed44f0d689",
 		Name:           "Harvest Pyre",
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.ExileXFromGraveyardCost("X cards", nil),

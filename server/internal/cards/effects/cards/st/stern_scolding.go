@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3bc8a406-3ae7-4f56-a33c-b4a2c115b917",
 		Name:         "Stern Scolding",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpell("target creature spell with power or toughness 2 or less",
 			effects.Creature(), effects.HobB3PowerOrToughnessAtMost(2)),

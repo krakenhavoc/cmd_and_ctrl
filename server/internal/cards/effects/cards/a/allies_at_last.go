@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c15e5e93-2eff-407d-ae75-437e36ef85ba",
 		Name:         "Allies at Last",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.Clauses(
 			effects.TargetCreature("up to two target creatures you control", effects.YouControl()).WithCount(0, 2),

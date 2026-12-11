@@ -1,6 +1,8 @@
 package cardsv
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,7 +19,7 @@ func init() {
 		Name:         "Void Helix",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.S82B48DamageToTheFirstTarget(5)),
 			effects.GainLife{Amount: 5},

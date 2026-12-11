@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "520b6637-0a9f-4dc4-846e-f1cd2b868263",
 		Name:         "Will of the Naga",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),

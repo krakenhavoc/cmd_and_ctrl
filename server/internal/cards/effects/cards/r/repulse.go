@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "6f7ef1d1-c441-41ba-b7d6-6b7727ffcf04",
 		Name:         "Repulse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BounceTargetThenDrawACard,
 	})

@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "40ff84c7-cd72-49a6-86ba-a8d23c819ee7",
 		Name:         "Strength of Arms",
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerPump|game.AnswerMakesBlocker),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

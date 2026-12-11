@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "97913c3c-eec0-4510-921a-d70c022f7961",
 		Name:         "Blind with Anger",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nonlegendary creature", effects.Not(effects.Legendary())),
 		OnResolve:    effects.TspB1UntapGainControlAndHaste("Blind with Anger"),

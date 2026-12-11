@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6b4ee935-4474-4757-9fab-978a2e1e72a0",
 		Name:         "Tribal Unity",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

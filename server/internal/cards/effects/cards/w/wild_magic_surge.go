@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "41d16975-d6c0-4343-bea2-4f360ead9a1c",
 		Name:         "Wild Magic Surge",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent an opponent controls", effects.OpponentControls()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "ae4fe5e0-408d-4398-84d7-a901b836df2a",
 		Name:             "Admiral's Order",
+		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.RaidPay("{U}")},
 		Targets:          effects.TargetSpell("target spell"),

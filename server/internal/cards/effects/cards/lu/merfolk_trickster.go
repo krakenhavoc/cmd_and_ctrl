@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "f712aed5-d6e0-45d3-ae20-518b765ce9da",
 		Name:            "Merfolk Trickster",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ad7d854b-d303-40eb-acd6-03a8023e05e7",
 		Name:         "Commandeer",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch("Exile two blue cards from your hand", 0,

@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6c3faf4f-83c1-4098-98b8-bae15d59b0de",
 		Name:         "Bleed Dry",
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -13, -13)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -13, -13)), game.AnswerRemove),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ShrinkFirstTargetExileIfItDies(13),

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "99f4a22a-ba33-43f0-bc58-9df8388706cd",
 		Name:         "Wild Shape",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			wildShapeMode("1/3 Turtle with hexproof.", 1, 3, "Turtle", "hexproof"),

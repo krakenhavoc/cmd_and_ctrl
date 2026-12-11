@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cd3226c6-bd47-4246-8ab3-01316c5d1809",
 		Name:         "Vitalize",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B34UntapAllCreaturesYouControl(ctx.Game, item)

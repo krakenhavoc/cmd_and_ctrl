@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2daa5b89-e772-4a2b-ad52-bbbf148c7b2f",
 		Name:         "Mutational Advantage",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerPump | game.AnswerPrevent},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var those []uuid.UUID

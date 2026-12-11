@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9f9cdbc2-d2f2-4390-8506-350fabf3f89a",
 		Name:         "Early Frost",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("up to three target lands", effects.Land()).WithCount(0, 3),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

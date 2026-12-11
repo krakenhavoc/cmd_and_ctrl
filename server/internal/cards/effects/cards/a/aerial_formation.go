@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "b0168b7e-a8b8-4ce3-af12-a43f3818b6a1",
 		Name:         "Aerial Formation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "flying")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{U}", "Strive — This spell costs {2}{U} more to cast for each target beyond the first."),

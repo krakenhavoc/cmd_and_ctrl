@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f7e7b2aa-9fd2-41dd-b11e-3a233530dc83",
 		Name:         "Gilded Light",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GainPlayerKeyword{

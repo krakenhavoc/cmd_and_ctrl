@@ -13,6 +13,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b515dfc6-1a1e-46d6-a7a3-0e3af8279f49",
 		Name:         "Scatter Ray",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target artifact or creature spell", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

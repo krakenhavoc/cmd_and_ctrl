@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a1ed77f9-51ac-4cca-a9ce-d3874f3948ad",
 		Name:            "Horizon Chimera",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "trample"},
 		Triggered: []game.TriggeredAbility{

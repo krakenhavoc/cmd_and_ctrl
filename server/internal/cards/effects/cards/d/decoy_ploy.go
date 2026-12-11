@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "035cddbc-39c9-42af-9e26-c88419b43b49",
 		Name:         "Decoy Ploy",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Return target Villain card from your graveyard to your hand.",

@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d611c594-dd2d-4f4b-a958-1f05f22f7f36",
 		Name:         "Roar of Jukai",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcaneCost(effects.SpliceOpponentGainsLife(5)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

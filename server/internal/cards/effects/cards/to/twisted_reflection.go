@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "57fdf496-c31e-4a3b-a8a6-4f053b808267",
 		Name:          "Twisted Reflection",
+		Purpose:       game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{B}")},
 		Modes: effects.Entwining(effects.ChooseOne(

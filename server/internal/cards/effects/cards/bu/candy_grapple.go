@@ -25,7 +25,7 @@ func init() {
 		OracleID:      "9588a7fd-bbe5-4a81-9a7e-d8e8f6c0537d",
 		Name:          "Candy Grapple",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

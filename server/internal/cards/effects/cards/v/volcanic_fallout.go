@@ -23,7 +23,7 @@ func init() {
 		OracleID:        "bd6ce147-c991-40ac-b276-65b630fad8b6",
 		Name:            "Volcanic Fallout",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
+		Purpose:         effects.WithAnswers(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}, game.AnswerRemove),
 		CantBeCountered: true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B23DamageEachCreatureAndEachPlayer(ctx, 2)

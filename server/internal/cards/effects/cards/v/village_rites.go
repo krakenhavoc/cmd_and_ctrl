@@ -28,7 +28,7 @@ func init() {
 		OracleID:       "365548fb-5acc-4a8a-b20b-26d28b7d029f",
 		Name:           "Village Rites",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Draws: 2},
+		Purpose:        game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 2}.Apply(ctx)

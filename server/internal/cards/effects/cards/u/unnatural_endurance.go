@@ -22,7 +22,7 @@ func init() {
 		Name:            "Unnatural Endurance",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerSurvive|game.AnswerPump),
 		Targets:         effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

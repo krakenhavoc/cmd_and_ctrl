@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "410ce48e-d907-4bc5-ad90-2067161a0e04",
 		Name:         "Season of Renewal",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOneOrMore(
 			back("target creature card in your graveyard", effects.Creature(),

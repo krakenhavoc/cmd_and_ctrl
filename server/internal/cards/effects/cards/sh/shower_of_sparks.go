@@ -23,7 +23,7 @@ func init() {
 		Name:         "Shower of Sparks",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.Clauses(effects.TargetCreature("target creature"), effects.TargetPlayerOrPlaneswalker()),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1), effects.DamageToTarget(1, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1), effects.DamageToTarget(1, 1)), game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB398DamageEachClauseTarget(ctx, 1)
 		},

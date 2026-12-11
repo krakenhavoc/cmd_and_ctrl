@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4262893c-8cbe-4854-9762-b3b6b75c0e35",
 		Name:            "Force of Virtue",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		AlternativeCosts: []game.AlternativeCost{

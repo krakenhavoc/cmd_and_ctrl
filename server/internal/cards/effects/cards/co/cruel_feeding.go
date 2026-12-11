@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "ef60bb5b-7cf5-4b4d-a725-4531fc0c852a",
 		Name:         "Cruel Feeding",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "lifelink")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "lifelink")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{B}", "Strive — This spell costs {2}{B} more to cast for each target beyond the first."),

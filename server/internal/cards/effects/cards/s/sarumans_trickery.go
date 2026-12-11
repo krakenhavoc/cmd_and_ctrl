@@ -25,7 +25,7 @@ func init() {
 		Name:         "Saruman's Trickery",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
-		Purpose:      game.Purpose{Amass: 1},
+		Purpose:      game.Purpose{Amass: 1, Answers: game.AnswerPump | game.AnswerRemove | game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

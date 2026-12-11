@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4ff07b7c-e97a-4b57-bcf1-2f22c37a8bd6",
 		Name:         "Flare of Fortitude",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(1, "a nontoken white creature", 0, effects.Creature(), effects.OfColor("W"), effects.Not(effects.IsTokenPredicate())),

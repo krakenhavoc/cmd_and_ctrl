@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c1fafe93-8fd2-44c1-a4a0-5c9ecee550cc",
 		Name:         "Ojutai's Command",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Return target creature card with mana value 2 or less from your graveyard to the battlefield.",

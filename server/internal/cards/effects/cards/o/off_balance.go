@@ -22,7 +22,7 @@ func init() {
 		Name:         "Off Balance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRestrict),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.NemTargetRestrictedThisTurn(game.CantAttackOrBlock, "Off Balance — can't attack or block this turn")(ctx.Game, item)
 		},

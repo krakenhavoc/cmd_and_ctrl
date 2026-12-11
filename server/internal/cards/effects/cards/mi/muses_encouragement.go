@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "62421084-96e6-40dd-8d34-7c8c1091d4a4",
 		Name:         "Muse's Encouragement",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve:    effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("3/3 blue and red Elemental with flying"), N: 1}, effects.Surveil{N: 2}),
 	})
 }

@@ -23,6 +23,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "d4b50749-a016-4aff-8d70-a1707cabf57b",
 		Name:         "Falter",
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Completeness: CompletenessFull,
 		OnResolve:    Faltering("Falter"),
 	})

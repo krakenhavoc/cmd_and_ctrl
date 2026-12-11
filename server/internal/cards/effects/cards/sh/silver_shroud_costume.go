@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b40138c3-48bc-4825-ae48-5fea95304088",
 		Name:            "Silver Shroud Costume",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

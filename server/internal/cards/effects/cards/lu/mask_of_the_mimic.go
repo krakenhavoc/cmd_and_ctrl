@@ -25,7 +25,7 @@ func init() {
 		OracleID:       "f1a16f6d-ea11-485e-8c5b-7f919a731fe0",
 		Name:           "Mask of the Mimic",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Tutors: 1},
+		Purpose:        game.Purpose{Tutors: 1, Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCreature("target nontoken creature", effects.Not(effects.IsTokenPredicate())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

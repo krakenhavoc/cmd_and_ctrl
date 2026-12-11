@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "3a024389-91a1-460c-b4e8-3f212d2b8400",
 		Name:            "Lost in the Maze",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		XMatters:        true,

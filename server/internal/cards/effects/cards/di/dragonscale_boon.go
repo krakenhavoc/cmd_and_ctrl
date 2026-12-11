@@ -1,6 +1,8 @@
 package cardsdi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -14,6 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "629b3aee-b8fd-495a-a988-815a0aaf3e82",
 		Name:         "Dragonscale Boon",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.OldB346TwoCountersAndUntapTheTarget,

@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "c4023e1f-26e3-4225-98d0-3d33f6654616",
 		Name:           "Caustic Exhale",
-		Purpose:        effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -3, -3)), game.AnswerRemove),
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.BeholdOrPay("a", "Dragon", "{1}"),
 		Targets:        effects.TargetCreature("target creature"),

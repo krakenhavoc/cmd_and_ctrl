@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ee81f37b-2a81-46d7-8d2f-9091123846c4",
 		Name:         "Crackling Doom",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DamageToEachOpponent(ctx.Game, item, 2); err != nil {

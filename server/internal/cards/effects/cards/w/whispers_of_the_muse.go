@@ -23,7 +23,7 @@ func init() {
 		OracleID:      "a4a8af4e-8686-45ba-94fd-ccf6cc8adaae",
 		Name:          "Whispers of the Muse",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Draws: 1},
+		Purpose:       game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{5}")},
 		OnResolve:     effects.ResolveSteps(effects.DrawCards{N: 1}),
 	})

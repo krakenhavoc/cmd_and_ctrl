@@ -28,7 +28,7 @@ func init() {
 		Completeness:               effects.CompletenessFull,
 		SpellDamageCantBePrevented: effects.Always(),
 		Targets:                    effects.TargetPlayerOrPlaneswalker(),
-		Purpose:                    effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:                    effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 4)), game.AnswerRemove),
 		// The no-lifegain replacement waits for a prompt the damage asks (a CR 616 order;
 		// CR 608.2c, #4155). The player is read before the damage, since a planeswalker
 		// it destroys is no longer there to say who controlled it.

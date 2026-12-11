@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "c37eae65-1afe-4242-b677-24dd40e6f401",
 		Name:            "Eaten by Piranhas",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

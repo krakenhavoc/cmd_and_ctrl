@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a2373025-20c1-4416-91f7-e51f68dbd146",
 		Name:         "Elven Ambush",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.B26PermanentsOfSubtypeControlled(ctx.Game, ctx.Controller(), ctx.TextSubtype("Elf"))

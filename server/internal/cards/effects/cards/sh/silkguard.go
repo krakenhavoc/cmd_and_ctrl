@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6dbeeb49-55c6-4ceb-94dd-3e4110dff8c0",
 		Name:         "Silkguard",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Targets:      spec,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

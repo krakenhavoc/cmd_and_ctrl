@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "0d6fccd5-ec14-4da6-972e-b2f5502818a4",
 		Name:            "Trapjaw Kelpie",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", game.KeywordPersist},
 	})

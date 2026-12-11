@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1a89c623-c9c3-443c-bbd3-834767b6bdb8",
 		Name:            "Weeping Angel",
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "first strike", "vigilance"},
 		Triggered: []game.TriggeredAbility{

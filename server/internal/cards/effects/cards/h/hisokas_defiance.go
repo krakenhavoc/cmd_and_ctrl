@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2ac6f1c7-f4c5-4d45-9644-da49d8fe4758",
 		Name:         "Hisoka's Defiance",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target Spirit or Arcane spell", effects.ChkB1SpiritOrArcane()),
 		OnResolve:    effects.CounterTheTargetSpell,

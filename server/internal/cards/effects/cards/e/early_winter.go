@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fbf2653e-9cc4-442f-bc73-6e2ba6e067cb",
 		Name:         "Early Winter",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Exile target creature.", effects.TargetCreature("target creature"), effects.ExileTheModesTarget),

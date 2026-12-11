@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "69c8e690-c0a2-4c4e-910d-123c9c5b922f",
 		Name:         "Metamorphic Blast",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
 			effects.SpreeModeDoing("Until end of turn, target creature becomes a white Rabbit with base power and toughness 0/1.", "{1}",

@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9a1412db-45ad-46ea-8f12-a85d203113d8",
 		Name:         "Demonic Consultation",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player, source := ctx.Controller(), ctx.Source()

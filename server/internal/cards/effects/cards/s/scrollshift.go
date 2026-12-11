@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "9f762b9f-7525-4ff8-bc1d-fbab66fd4013",
 		Name:         "Scrollshift",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSurvive},
 		Targets: effects.TargetPermanent("up to one target artifact, creature, or enchantment you control",
 			effects.And(effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.YouControl())).WithCount(0, 1),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

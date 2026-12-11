@@ -25,7 +25,7 @@ func init() {
 		Name:         "Back for More",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreatureInYourGraveyard(),
-		Purpose:      effects.ForTargets(effects.Reanimates(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.Reanimates(0)), game.AnswerRemove|game.AnswerMakesBlocker),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			card, ok := effects.ReanimateSingleTarget(ctx, ctx.Controller())
 			if !ok {

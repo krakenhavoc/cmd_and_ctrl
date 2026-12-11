@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c767aa2e-0a95-401f-8e36-d90a87648eab",
 		Name:         "Simic Charm",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Target creature gets +3/+3 until end of turn.", effects.TargetCreature("target creature")),

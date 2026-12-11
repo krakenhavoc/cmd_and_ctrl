@@ -27,7 +27,7 @@ func init() {
 		Name:         "Electrostatic Blast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		OnResolve:    effects.ResolveSteps(effects.DamageTheClauseTarget(0, 2), effects.CreateEmblem{}),
 		Emblem: &effects.EmblemSpec{
 			Label: "Electrostatic Blast boon",

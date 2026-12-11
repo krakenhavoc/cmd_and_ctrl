@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ff12dfee-7140-44bd-a62e-5f8ab98e93c6",
 		Name:            "Undersea Invader",
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Replacements:    []game.ReplacementEffect{effects.SelfEntersTapped()},

@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d4cde3d5-eb13-4ad5-8178-08780dc85d39",
 		Name:         "Radstorm",
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

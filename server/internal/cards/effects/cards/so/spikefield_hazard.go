@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,7 +26,7 @@ func init() {
 		OracleID:     "81036c9f-fe0a-45a7-bcd5-0d344f31055a",
 		Name:         "Spikefield Hazard",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		OnResolve:    effects.DamageAnyTargetExileIfDealtDies(effects.FixedAmount(1), true),
 	})

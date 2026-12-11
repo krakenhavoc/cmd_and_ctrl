@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0b7fabe8-bc44-47b1-93bb-b895a1bd0aa9",
 		Name:         "Bloodline Culling",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Target creature gets -5/-5 until end of turn.", effects.TargetCreature("target creature")),

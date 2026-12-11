@@ -23,7 +23,7 @@ func init() {
 		OracleID:       "7aad0a80-cf7b-4224-8e72-d611e0be3383",
 		Name:           "Wicked Reward",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        effects.ForTargets(effects.BenefitUntilEOT(0, 4, 2)),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 2)), game.AnswerPump|game.AnswerSacOutlet),
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "610af0f7-b5e3-43fb-9d02-7c59bd99034c",
 		Name:         "Tear Asunder",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.Kicker("{1}{B}"),
 			effects.TargetPermanent("target nonland permanent", effects.Nonland()))},

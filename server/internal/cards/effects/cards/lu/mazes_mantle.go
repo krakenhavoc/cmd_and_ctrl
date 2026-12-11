@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b4e85b7c-3047-46d1-a6e6-2ec5eac0268a",
 		Name:            "Maze's Mantle",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

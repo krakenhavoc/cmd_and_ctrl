@@ -27,7 +27,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.KickerSacrifice("an artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))},
 		Targets:       effects.TargetCreature("target creature"),
-		Purpose:       effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerRemove|game.AnswerSacOutlet),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if ctx.WasKicked() {
 				return effects.VsPumpTheTarget(ctx, -6, -6, "Vayne's Treachery — kicked: -6/-6")

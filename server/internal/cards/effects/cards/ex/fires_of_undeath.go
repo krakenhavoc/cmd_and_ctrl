@@ -21,7 +21,7 @@ func init() {
 		Name:             "Fires of Undeath",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetAny(),
-		Purpose:          effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{B}")},
 		OnResolve:        effects.DamageToFirstTargetStep(2),

@@ -26,7 +26,7 @@ func init() {
 		Name:         "Melt Through",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 2)), game.AnswerRemove),
 		Grants: []effects.AbilityGrant{{
 			Key:                       key,
 			DamageStaysThroughCleanup: true,

@@ -43,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d924c13e-f266-47b0-9711-ba9a9b9df1cb",
 		Name:            "Stoic Sphinx",
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Static:          []game.StaticAbility{stoicSphinxHexproofWhileNoSpellCastYet()},

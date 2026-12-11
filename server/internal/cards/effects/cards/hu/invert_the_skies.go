@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "ea5ef11d-635f-4f62-908d-6d14465eb921",
 		Name:           "Invert the Skies",
+		Purpose:        game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"G", "U"},

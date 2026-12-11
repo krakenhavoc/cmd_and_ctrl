@@ -20,7 +20,7 @@ func init() {
 		Name:          "Shell Shield",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}")},
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 0, 3)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 3)), game.AnswerProtect|game.AnswerPump),
 		Targets:       effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

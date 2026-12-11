@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "3d169bb1-e91b-46d8-9280-797192926314",
 		Name:         "Aliban's Tower",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target blocking creature", effects.BlockingCreature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

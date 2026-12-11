@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "ca3cda24-0ecd-4edf-b1b3-54311ad58a51",
 		Name:          "Helicarrier Strike",
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(2)},
 		Targets:       effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),

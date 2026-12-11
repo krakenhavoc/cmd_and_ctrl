@@ -1,6 +1,8 @@
 package cardskr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "42d8ab49-703a-4fd3-84d0-0a3ac1eafca8",
 		Name:         "Louisoix's Sacrifice",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness: effects.CompletenessFull,
 		AdditionalCost: effects.EitherCost(
 			effects.SacrificeCost("a legendary creature", effects.Legendary(), effects.Creature()).Keyed("sacrifice"),

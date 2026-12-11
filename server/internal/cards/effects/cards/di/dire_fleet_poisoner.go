@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "8150cc84-3f9f-470d-a0f9-ee6d9dab13da",
 		Name:            "Dire Fleet Poisoner",
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "deathtouch"},
 		Triggered: []game.TriggeredAbility{

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "5c9a2789-4b8c-4706-a95a-99561cd6d09c",
 		Name:         "Surge of Righteousness",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 2},
+		Purpose:      game.Purpose{LifeGain: 2, Answers: game.AnswerRemove},
 		Targets: effects.TargetCreature("target black or red creature that's attacking or blocking",
 			effects.And(effects.Or(effects.OfColor("B"), effects.OfColor("R")), effects.AttackingOrBlocking())),
 		OnResolve: effects.ResolveSteps(

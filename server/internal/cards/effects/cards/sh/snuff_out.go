@@ -32,6 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "324824cb-f938-401c-b9b5-d8908b431ef0",
 		Name:         "Snuff Out",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 		AlternativeCosts: []game.AlternativeCost{

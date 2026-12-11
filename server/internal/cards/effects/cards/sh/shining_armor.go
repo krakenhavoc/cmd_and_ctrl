@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "090a5f76-206e-4b3b-bc1d-9c9706d9955d",
 		Name:            "Shining Armor",
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.PumpAttached(0, 2), effects.GrantToAttached("vigilance")},
