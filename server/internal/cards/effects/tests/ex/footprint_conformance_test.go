@@ -13,7 +13,6 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	cardsa "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/a"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -75,10 +74,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"Surveil":     {step: effects.Surveil{N: 2}},
 	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
 	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
-	// Ant-Man's Army (#4455): the Treasure answer; the Food answer enters
-	// with the same events.
-	"FoodOrTreasureStep": {step: cardsa.FoodOrTreasureStep{Question: "Food or Treasure?"}},
-	"BecomeTheMonarch":   {step: effects.BecomeTheMonarch{}},
+	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
+	// Treasure answer, the first option, which the probe's prompt
+	// answerer picks.
+	"CreateFoodOrTreasureStep": {step: effects.CreateFoodOrTreasureStep{Question: "Food or Treasure?"}},
+	"BecomeTheMonarch":         {step: effects.BecomeTheMonarch{}},
 	// S9-06: the head chef and a player counter with no rule of its own.
 	"BecomeHeadChef":     {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters":  {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},

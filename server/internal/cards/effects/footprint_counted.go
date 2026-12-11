@@ -43,10 +43,7 @@ func (s CreateXByXToken) Apply(ctx *Context) error {
 // The token's size is the item's own constant; what it brings onto the
 // battlefield is the template's, as for CreateToken.
 func (s CreateXByXToken) Footprint() (game.FootprintStep, bool) {
-	key, manual, keywords := game.FootprintTokenOf(s.Template)
-	return game.FootprintStep{
-		Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-	}, true
+	return game.FootprintTokenStep(game.FootprintCreateToken, 1, s.Template), true
 }
 
 // CreateTokensForEach is "create a <Template> token for each <thing on
@@ -78,9 +75,8 @@ func (s CreateTokensForEach) footprints() ([]game.FootprintStep, bool) {
 	if s.Count == nil {
 		return nil, false
 	}
-	key, manual, keywords := game.FootprintTokenOf(s.Template)
 	return []game.FootprintStep{
 		CondStep(game.FootprintCondBoard, 0),
-		{Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords},
+		game.FootprintTokenStep(game.FootprintCreateToken, 1, s.Template),
 	}, true
 }
