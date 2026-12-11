@@ -502,6 +502,11 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 	if isCastAsKind(kind) {
 		return g.castAsTimingOKLocked(playerID, card, kind)
 	}
+	// S82 GAP12: a token treatment is switched any time its controller
+	// holds priority (token_treatment.go).
+	if kind == SpecialActionTreatTokens {
+		return true
+	}
 	switch kind {
 	case SpecialActionForetell:
 		// CR 702.143a: "during your turn". Priority is the caller's
@@ -748,6 +753,11 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if (params.DiscardID != uuid.Nil || len(params.ReturnIDs) > 0 || params.CopyID != uuid.Nil) && kind != SpecialActionTurnFaceUp {
 		return ErrInvalidParam
 	}
+	// S82 GAP12: switching a token treatment on or off is a free
+	// declaration on the permanent whose static it is (token_treatment.go).
+	if kind == SpecialActionTreatTokens {
+		return g.performTreatTokensLocked(p, cardID, params)
+	}
 	// WHERE the card is, is the kind's business (specialActionZone).
 	// Foretell and suspend act on a card in its owner's HAND
 	// (CR 702.143a, CR 702.62a), and a hand in this engine holds only
@@ -950,6 +960,11 @@ func specialActionPerformer(kind SpecialActionKind) func(*Game, *Player, uuid.UU
 		return (*Game).endEffectLocked
 	case SpecialActionSuperHaste:
 		return (*Game).superHasteLocked
+	case SpecialActionTreatTokens:
+		// S82 GAP12: routed before the generic path, like cast_as.
+		return func(g *Game, p *Player, cardID uuid.UUID, _ SpecialAction) error {
+			return g.performTreatTokensLocked(p, cardID, SpecialActionParams{})
+		}
 	case SpecialActionCastAs, SpecialActionCastAsChosen, SpecialActionPlayAsBasicLand:
 		// S8-25: PerformSpecialAction routes these before the generic
 		// path; this entry is what marks them built.

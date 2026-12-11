@@ -79,18 +79,5 @@ func (riverSongsDiaryFourOrMore) Condition() (game.FootprintStep, bool) {
 // riverSongsDiaryCastOne picks one of the linked cards at random and offers
 // its controller a free cast of it.
 func riverSongsDiaryCastOne(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	ref, ok := ctx.SourceRef()
-	if !ok {
-		return nil
-	}
-	var ids []uuid.UUID
-	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		ids = append(ids, c.InstanceID)
-	}
-	pick := g.ChooseAtRandomForEffect(effects.RandomDraw(ctx), ids, 1)
-	if len(pick) == 0 {
-		return nil
-	}
-	return g.CastExiledFreeKeepingForEffect(ctx.Controller(), ctx.Source(), pick[0])
+	return effects.CastRandomExiledWithThisFree(g, item)
 }

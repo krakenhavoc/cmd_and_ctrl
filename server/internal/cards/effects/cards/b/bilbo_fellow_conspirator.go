@@ -25,8 +25,8 @@ func init() {
 		Name:         "Bilbo, Fellow Conspirator",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			effects.HobA9InsteadCreateTokens("Bilbo, Fellow Conspirator: a Food and a Treasure instead",
-				func(t game.Card) bool { return t.HasSubtype("Food") },
+			effects.InsteadCreateTokensFor("Bilbo, Fellow Conspirator: a Food and a Treasure instead",
+				effects.HasSubtype("Food"),
 				func() []game.Card { return []game.Card{effects.FoodToken(), effects.TreasureToken()} }),
 		},
 	})

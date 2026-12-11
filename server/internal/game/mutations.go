@@ -2790,6 +2790,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// player's graveyard" as an additional cost (Processor Assault):
 			// the picks leave exile for their owners' graveyards.
 			_, err = g.payProcessCostLocked(playerID, cardID, params.ExileIDs)
+		} else if ec.FromOutside() {
+			// S82 GAP12: cards the caster owns from outside the game
+			// (Greatest Show in the Multiverse) come in to exile.
+			err = g.payOutsideExileCostLocked(playerID, cardID, params.ExileIDs, link)
 		} else {
 			err = g.payExileCardsCostToLocked(playerID, cardID, params.ExileIDs, params.commanderAnswers, link)
 		}

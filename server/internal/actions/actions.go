@@ -235,6 +235,15 @@ const (
 	// pick over the card database, and the named card is minted where the
 	// right already covers it. Player-scoped; priority holder only.
 	TypeOutsidePlay Type = "outside_play"
+	// S82 GAP12 (#6479) — name the cards an outside-the-game additional
+	// cost will exile, params `{card_id}`: the spell in the seat's hand
+	// whose cost reads "cards you own ... from outside the game" (Greatest
+	// Show in the Multiverse). For a seat whose pool is the card database
+	// (ADR 0198) it opens the artist prompt and then the collection pick,
+	// and the cards named are minted into the seat's container, from
+	// where cast_spell's exile_ids pays with them. Player-scoped; priority
+	// holder only.
+	TypeOutsideCostName Type = "outside_cost_name"
 	// ADR 0018's eighth amendment (#3016) — forget a remembered trigger
 	// order, params `{key?: string}`: the prompt's auto_answer_key, or
 	// absent (or empty) to forget every one the seat has. The
@@ -676,6 +685,8 @@ var playerScopedActions = map[Type]struct{}{
 	TypeCancelAssist: {},
 	// #3955: a seat names a card for its own Wish right, never another's.
 	TypeOutsidePlay: {},
+	// S82 GAP12: a seat names cards for its own spell's cost only.
+	TypeOutsideCostName: {},
 	// ADR 0193: a seat records, proposes and answers loops only as itself.
 	TypeLoopRecordStart:     {},
 	TypeLoopRecordStop:      {},
@@ -1510,6 +1521,24 @@ func dispatch(g *game.Game, a Action) error {
 		}
 		return g.NameOutsideCardToPlay(a.Player)
 
+	case TypeOutsideCostName:
+		if a.Player == uuid.Nil {
+			return ErrInvalidPlayer
+		}
+		if err := requirePriorityHolder(g, a.Caller); err != nil {
+			return err
+		}
+		var p struct {
+			CardID uuid.UUID `json:"card_id"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		if p.CardID == uuid.Nil {
+			return fmt.Errorf("%w: %s card_id", ErrMissingParams, a.Type)
+		}
+		return g.NameOutsideCostCards(a.Player, p.CardID)
+
 	case TypeForgetTriggerOrder:
 		if a.Player == uuid.Nil {
 			return ErrInvalidPlayer
@@ -2159,12 +2188,24 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("activate_ability search_activate: %w", game.ErrInvalidParam)
 			}
 			searchChoice = id
-		} else if err := requirePriorityHolder(g, a.Caller); err != nil {
-			return err
 		}
 		srcID, err := uuid.Parse(p.SourceCardID)
 		if err != nil {
 			return fmt.Errorf("activate_ability source_card_id: %w", err)
+		}
+		// S82 GAP12: "Activate anywhere, anytime" (game.ActivatedAbility.
+		// AnyTime) needs no priority. Every AnyTime row takes the engine's
+		// own entry, held priority or not, so CR 117.3c and CR 602.2a are
+		// applied in one place (game/any_time_activation.go).
+		anyTime := searchChoice == uuid.Nil && p.AbilityIndex != nil && g.AnyTimeRowForEffect(srcID, *p.AbilityIndex, p.Ref)
+		if anyTime {
+			if a.Actor != a.Caller && !g.ControlUntilOfPlayer(a.Caller).PlaysForThem() {
+				return game.ErrPlayerControlled
+			}
+		} else if searchChoice == uuid.Nil {
+			if err := requirePriorityHolder(g, a.Caller); err != nil {
+				return err
+			}
 		}
 		// S21 sub-PR 2: when the payload names a catalog ability
 		// index, route to the real activation path — cost validated
@@ -2290,6 +2331,9 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("activate_ability: %w", err)
 			}
 			activate := g.ActivateCatalogAbility
+			if anyTime {
+				activate = g.ActivateAnyTime
+			}
 			if searchChoice != uuid.Nil {
 				// S10-17: during the open search (search_activate.go).
 				activate = func(player, card uuid.UUID, index int, params game.ActivateAbilityParams) error {
@@ -3005,7 +3049,7 @@ func dispatch(g *game.Game, a Action) error {
 				return g.ResolveEntryRevealFromHand(choiceID, a.Player, ids)
 			case game.PendingChoiceEntryDiscardFromHand, game.PendingChoiceEntrySacrifice,
 				game.PendingChoiceEntryChoosePermanents, game.PendingChoiceEntryExileToGraveyard,
-				game.PendingChoiceEntryExileFromGraveyard:
+				game.PendingChoiceEntryExileFromGraveyard, game.PendingChoiceEntryExileFromGraveyardOrHand:
 				// ADR 0098: "you may discard a land card instead"
 				// (Mox Diamond, floor zero — the empty list is the
 				// decline that puts it into its owner's graveyard) and

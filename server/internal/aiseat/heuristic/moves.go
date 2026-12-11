@@ -759,6 +759,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// evaluator prices on the card's own face; declared and not
 			// cast, it is undone at the pass. Never taken on its own.
 			return -1, "cast a card as another card"
+		case "treat_tokens":
+			// S82 GAP12: switching Bin Chicken's Food/Junk treatment off
+			// or on. On is its default and never worse for the seat this
+			// evaluator plays. Never taken on its own.
+			return -1, "switch a token treatment"
 		case "planar_die":
 			return p.valueOfPlanarDie(st)
 		case "end_effect":

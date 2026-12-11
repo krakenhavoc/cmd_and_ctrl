@@ -96,6 +96,11 @@ func NamesOf(c Card) []string {
 	if c.Name == "" {
 		return nil
 	}
+	// S82 GAP12: a name the card was perpetually given, in every zone
+	// (perpetual_name.go). CR 612.8: it has only that name.
+	if n, ok := perpetualNameOf(&c); ok {
+		return []string{n}
+	}
 	// S10-01: a card's own "is named <name>" in every zone
 	// (all_zones_self.go), off the battlefield.
 	if n := allZonesSelfName(&c); n != "" {

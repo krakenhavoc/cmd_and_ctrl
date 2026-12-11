@@ -50,7 +50,7 @@ func eastfarthingFarmerPump(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	n := effects.CountControlled(g, item.Controller, func(c game.Card) bool { return c.HasSubtype("Food") })
+	n := effects.CountControlled(g, item.Controller, func(c game.Card) bool { return effects.FoodFor(g, item.Controller, c) })
 	if n <= 0 {
 		return nil
 	}

@@ -1456,6 +1456,10 @@ func (g *Game) additionalCostPayableLocked(playerID, castID uuid.UUID, cost *Add
 	if ec := cost.ExileCards; ec != nil && !ec.CountFromX && len(g.ExileCostOptionsForEffect(playerID, castID, ec)) < ec.N {
 		return false
 	}
+	// S82 GAP12: and a set of them that meets the clause's set rule.
+	if ec := cost.ExileCards; ec.HasSetRule() && g.ExileCostSetPickForEffect(playerID, castID, ec) == nil {
+		return false
+	}
 	// #3868: enough untapped matching permanents to tap (CR 118.3).
 	if !g.TapOthersPayable(playerID, castID, cost.TapOthers) {
 		return false

@@ -840,6 +840,12 @@ type CardDef struct {
 	// Form of the Mulldrifter, Richard Garfield, Ph.D. Read from the
 	// battlefield and the command zone through CatalogCastAs.
 	CastAs []CastAsPermission
+
+	// TokenTreatments are "You may treat <A> tokens as though they were
+	// <B> tokens and vice versa" statics (S82 GAP12, token_treatment.go):
+	// Bin Chicken. Read from the battlefield through
+	// CatalogTokenTreatments.
+	TokenTreatments []TokenTreatment
 	// LifeForMana are this permanent's printed "for each {B} in a cost,
 	// you may pay 2 life rather than pay that mana" statics (CR 107.4f,
 	// ADR 0131) — K'rrik, Son of Yawgmoth. Read from the battlefield
@@ -1977,6 +1983,12 @@ func init() {
 	CatalogAnyColorSpend = func(key string) []AnyColorSpendStatic {
 		if d := catalogDef(key); d != nil {
 			return d.AnyColorSpend
+		}
+		return nil
+	}
+	CatalogTokenTreatments = func(key string) []TokenTreatment {
+		if d := catalogDef(key); d != nil {
+			return d.TokenTreatments
 		}
 		return nil
 	}

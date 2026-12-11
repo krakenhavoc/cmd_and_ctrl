@@ -426,6 +426,19 @@ type ExileCost struct {
 	// one-card graveyard clause. Plain data, false for every clause
 	// before it, additive.
 	ManaValueX bool `json:",omitempty"`
+
+	// SameArtist and DistinctNames are a set rule over the N cards named:
+	// "with the same artist and different names" (Greatest Show in the
+	// Multiverse, S82 GAP12, #6479). SameArtist needs one illustrator
+	// credited on every named card's printing (CardsShareAnArtist);
+	// DistinctNames needs no two to share a name (CardNamesDiffer). Read
+	// through SetRuleMet by the validator, the payable check and the bot's
+	// pick (ExileCostSetPickForEffect), so they cannot disagree (#544).
+	// Plain data: no closure route to Game. A cast's mandatory outside
+	// clause only (effects.Register). False is every clause before them,
+	// additive.
+	SameArtist    bool `json:",omitempty"`
+	DistinctNames bool `json:",omitempty"`
 }
 
 // ExileManaValueX reports the "exile a card with mana value X" form
@@ -595,7 +608,7 @@ func (e *ExileCost) Zone() ZoneKind {
 // from; effects.Register refuses the rest at boot rather than shipping
 // a clause the candidate walk would never find a card for.
 func ExileCostZoneSupported(z ZoneKind) bool {
-	return z == ZoneHand || z == ZoneGraveyard || z == ZoneExile || z == ZoneStack
+	return z == ZoneHand || z == ZoneGraveyard || z == ZoneExile || z == ZoneStack || z == ZoneOutside
 }
 
 // ExilesSpell reports whether the clause is "exile a spell you control"
@@ -641,6 +654,10 @@ func (g *Game) exileCostPileLocked(p *Player, cost *ExileCost) *Zone {
 		return g.Exile
 	case ZoneStack:
 		return g.Stack
+	case ZoneOutside:
+		// S82 GAP12: "cards you own from outside the game" — the payer's
+		// own container (ADR 0191/0198), which only they can see.
+		return p.Sideboard
 	}
 	return nil
 }
@@ -662,6 +679,11 @@ func (g *Game) exileCostOwnerOKLocked(playerID, sourceID uuid.UUID, cost *ExileC
 		// is a spell all the same.
 		item := g.StackMeta[c.InstanceID]
 		return item != nil && item.Kind == StackItemSpell && item.Controller == playerID
+	}
+	if cost.FromOutside() {
+		// S82 GAP12: a copy of a card waiting outside the game to be cast
+		// is not a card (CR 707.12), so it can't be one "you own".
+		return !c.CardCopy
 	}
 	if !cost.Processes() {
 		return true
@@ -788,6 +810,9 @@ func (g *Game) ExileCostPayableForEffect(playerID, sourceID uuid.UUID, cost *Exi
 		return true
 	}
 	ids := g.ExileCostOptionsForEffect(playerID, sourceID, cost)
+	if cost.HasSetRule() {
+		return g.ExileCostSetPickForEffect(playerID, sourceID, cost) != nil
+	}
 	if !cost.AnyNumber {
 		return cost.CountFromX || len(ids) >= g.ExileCostCountForEffect(playerID, cost)
 	}
@@ -935,6 +960,10 @@ func (g *Game) validateExileCardsCostLocked(playerID, sourceID uuid.UUID, cost *
 	// greater" (CR 701.59a): the cards named must reach the floor, or the
 	// cost is not paid (CR 601.2h, 602.2b).
 	if cost.AnyNumber && !cost.FloorMet(named) {
+		return nil, ErrInvalidParam
+	}
+	// S82 GAP12: "with the same artist and different names".
+	if !cost.SetRuleMet(named) {
 		return nil, ErrInvalidParam
 	}
 	return append([]uuid.UUID(nil), chosen...), nil

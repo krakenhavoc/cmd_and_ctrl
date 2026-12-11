@@ -26,7 +26,7 @@ func init() {
 		Name:         "Feasting Hobbit",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			effects.DevourOver("Feasting Hobbit", 3, "Foods", func(c game.Card) bool { return c.HasSubtype("Food") }),
+			effects.DevourSubtype("Feasting Hobbit", 3, "Foods", "Food"),
 		},
 		BlockRules: []game.BlockRule{
 			effects.CantBlockAttackers(effects.PowerLessThanSource(), effects.OnSelf(),

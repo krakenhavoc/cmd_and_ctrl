@@ -30,7 +30,7 @@ func init() {
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:           effects.ManaAbilityCost{Tap: true},
-			ProducedAmount: effects.ProducedPerPermanent("C", func(c game.Card) bool { return c.HasSubtype("Food") }),
+			ProducedAmount: effects.ProducedPerPermanentFor("C", effects.HasSubtype("Food")),
 			Label:          "Add {C} for each Food you control",
 		}},
 	})

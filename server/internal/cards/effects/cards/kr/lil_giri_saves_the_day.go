@@ -31,8 +31,8 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Legendary Food tokens you control have hexproof and indestructible.",
 			Layer: game.Layer6Ability,
-			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.Controller == source.Controller && target.IsToken() && target.IsLegendary() && target.HasSubtype("Food")
+			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
+				return target.Controller == source.Controller && target.IsToken() && target.IsLegendary() && effects.FoodFor(g, source.Controller, *target)
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Abilities = game.AppendKeywordAbility(c.Abilities, "hexproof")

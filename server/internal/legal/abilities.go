@@ -223,14 +223,14 @@ type abilityZone struct {
 // shaped the same way: one walk, the zone a card is in deciding
 // nothing but which declarations match it.
 //
-// Four piles rather than five. The LIBRARY is missing, and that is a
-// rule rather than an omission: CR 401.2 makes a library hidden, no
-// printed ability functions from one, and an enumerator that walked
-// it would be reading cards the seat is not entitled to see in order
-// to answer a question whose answer is always "nothing". If a card
-// ever prints such an ability, this is the one line it needs — plus
-// CR 401.5's trim to the top card, which the cast walk already shows
-// how to write.
+// Five piles. The LIBRARY joined in S82 GAP12 (#6479): _____'s
+// "Activate anywhere, anytime" works from anywhere in its owner's
+// library, and Stroopwafel Cafe's Food ability from its top card (a
+// library zone grant). A library card's rows are its owner's (CR 108.4)
+// and the view already shows that owner which of their library cards
+// have one (PlayerView.library_abilities), so walking it tells the seat
+// nothing it is not shown. A "while searching" row is the search
+// prompt's and is skipped (abilityMovesForSource).
 //
 // Exile is the seat's own cards in the one shared pile, filtered by
 // the caller: g.Exile holds every seat's exiled cards, and CR 108.4
@@ -245,6 +245,7 @@ func (e *enumerator) abilityZones() []abilityZone {
 		{p.Graveyard, game.ZoneGraveyard},
 		{p.Command, game.ZoneCommand},
 		{g.Exile, game.ZoneExile},
+		{p.Library, game.ZoneLibrary},
 	}
 }
 
@@ -321,6 +322,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// hand card's battlefield abilities are never offered and
 		// a permanent's cycling never is either.
 		if !game.AbilityFunctionsFromZone(ab, zone) {
+			continue
+		}
+		// S10-17: a "while searching your library" row is offered on the
+		// search prompt alone (search_activate.go), never as a move.
+		if zone == game.ZoneLibrary && ab.WhileSearchingLibrary {
 			continue
 		}
 		// CR 602.2 / ADR 0106 §1: may this seat activate this row at

@@ -55,7 +55,7 @@ func init() {
 			effects.WhenYouPlaneswalkAwayFromThis(name+" — each player who controls the most Food tokens draws two cards",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					for _, p := range waffleHovelMostFood(g) {
+					for _, p := range waffleHovelMostFood(g, item.Controller) {
 						if err := (effects.DrawCards{Player: p, N: 2}).Apply(ctx); err != nil {
 							return err
 						}
@@ -80,8 +80,10 @@ func init() {
 
 // waffleHovelMostFood is every player still in the game who
 // controls at least as many Food tokens as each other such player, in seat
-// order (Waffle Hovel). With no Food anywhere, that is every player.
-func waffleHovelMostFood(g *game.Game) []uuid.UUID {
+// order (Waffle Hovel). With no Food anywhere, that is every player. A
+// Food token is read as the trigger's controller reads it (S82 GAP12, Bin
+// Chicken).
+func waffleHovelMostFood(g *game.Game, asker uuid.UUID) []uuid.UUID {
 	counts := map[uuid.UUID]int{}
 	var order []uuid.UUID
 	for _, p := range g.Seats {
@@ -91,7 +93,7 @@ func waffleHovelMostFood(g *game.Game) []uuid.UUID {
 		}
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if _, in := counts[c.Controller]; in && c.IsToken() && c.HasSubtype("Food") {
+		if _, in := counts[c.Controller]; in && c.IsToken() && effects.FoodFor(g, asker, c) {
 			counts[c.Controller]++
 		}
 	}
