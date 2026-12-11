@@ -1908,6 +1908,9 @@ type cardSnapshot struct {
 	// #6095: The Pandorica's "for as long as ~ remains tapped" form of
 	// the bar. Additive; absent on every card no such effect names.
 	PhaseInBarredWhileTapped bool `json:"phaseInBarredWhileTapped,omitempty"`
+	// S82 GAP12: "for as long as ~ remains face up" said by a permanent.
+	// Additive; absent on every card no such effect names.
+	PhaseInBarredWhileFaceUp bool `json:"phaseInBarredWhileFaceUp,omitempty"`
 	PhasedOutIndirect        bool `json:"phasedOutIndirect,omitempty"`
 	TapOnPhaseIn             bool `json:"tapOnPhaseIn,omitempty"`
 
@@ -2191,6 +2194,9 @@ type stackItemSnapshot struct {
 	Modes        []int             `json:"modes,omitempty"`
 	XValue       int               `json:"xValue"`
 	Distribution map[uuid.UUID]int `json:"distribution,omitempty"`
+	// KeywordDivision is StackItem.KeywordDivision (S82 GAP12). Additive
+	// within the schema version and omitted when empty.
+	KeywordDivision []DividedKeyword `json:"keywordDivision,omitempty"`
 	// TargetChoosers is StackItem.TargetChoosers (#2055): which opponent
 	// chose each "of an opponent's choice" clause. Additive within the
 	// schema version and omitted when empty, which is every item that
@@ -3859,6 +3865,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInBarredWhileFaceUp:   c.PhaseInBarredWhileFaceUp,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
 		PhaseInOnVisitRollBy:       uuidPtrOrNil(c.PhaseInOnVisitRollBy),
 		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
@@ -4051,6 +4058,7 @@ func snapshotStackItemAs(s *StackItem, oracleID string, cen *ContinuationCensus)
 		Modes:                copyInts(s.Modes),
 		XValue:               s.XValue,
 		Distribution:         copyIntMap(s.Distribution),
+		KeywordDivision:      cloneKeywordDivision(s.KeywordDivision),
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
 		ModeChooser:          uuidPtrOrNil(s.ModeChooser),
 		HoldPriority:         s.HoldPriority,
@@ -5193,6 +5201,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInBarredWhileFaceUp:   c.PhaseInBarredWhileFaceUp,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
 		PhaseInOnVisitRollBy:       uuidOrNil(c.PhaseInOnVisitRollBy),
 		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
@@ -5432,6 +5441,7 @@ func restoreStackItem(s *stackItemSnapshot) (*StackItem, bool) {
 		Modes:                copyInts(s.Modes),
 		XValue:               s.XValue,
 		Distribution:         copyIntMap(s.Distribution),
+		KeywordDivision:      cloneKeywordDivision(s.KeywordDivision),
 		TargetChoosers:       copyTargetChoosers(s.TargetChoosers),
 		ModeChooser:          uuidOrNil(s.ModeChooser),
 		HoldPriority:         s.HoldPriority,

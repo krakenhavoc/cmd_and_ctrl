@@ -2907,6 +2907,20 @@ export interface DelayedTriggerView {
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
 // announce-time metadata for one item on the stack.
+// S82 GAP12: one keyword ability a creature has, as a keyword division
+// offers it (`id` is what keyword_division keys on).
+export interface KeywordAbilityView {
+  id: string;
+  label: string;
+}
+
+// S82 GAP12: one entry of an announced keyword division.
+export interface KeywordShareView {
+  id: string;
+  label: string;
+  target: string;
+}
+
 export interface StackItemView {
   id: string;
   kind: "spell" | "activated" | "triggered";
@@ -2939,6 +2953,9 @@ export interface StackItemView {
   distribution?: Record<string, number>;
   hold_priority?: boolean;
   split_second?: boolean;
+  // S82 GAP12: an announced division of a sacrificed creature's keyword
+  // abilities among the item's targets, each with its label and target.
+  keyword_division?: KeywordShareView[];
   // #1553: the spell can't be countered — its own printed rider, the
   // mana that paid for it (Cavern of Souls), or a permanent's static.
   // #2014: also an ability a permanent says can't be countered
@@ -4321,6 +4338,25 @@ export interface DelveView {
   max?: number;
 }
 
+// LoyaltyPayView is a cast permission's "by spending loyalty from
+// planeswalkers you control as though it were mana of any color"
+// (Ashiok, Genderfear; S82 GAP12, #6479): the planeswalkers the caster
+// controls and the loyalty on each. One loyalty pays one mana of any
+// colour (never {C}). The picks ride cast_spell as `loyalty_payments`.
+export interface LoyaltyPayView {
+  walkers: LoyaltyWalkerView[];
+  // The budget for the default announcement (this zone, X = 0, nothing
+  // tapped). A hint only — the preview's `loyalty_budget` is the cap.
+  max?: number;
+}
+
+// LoyaltyWalkerView is one planeswalker a loyalty payment may name: its
+// battlefield instance ID and its loyalty now.
+export interface LoyaltyWalkerView {
+  id: string;
+  loyalty: number;
+}
+
 // ADR 0108 §5: a pay-unless prompt's non-mana payment. `options` are
 // instance IDs (the chooser's hand for a discard, the permanents of
 // the clause's kind they control for a sacrifice); one payment names
@@ -4787,6 +4823,13 @@ export interface ActivatedAbilityView {
   // then lower mana value, then the source. See sacrificeCost.ts.
   sacrifice_label?: string;
   sacrifice_options?: LegalTargetsView;
+  // S82 GAP12: an ability that distributes the sacrificed creature's
+  // keyword abilities among its targets (Some Disassembly Required).
+  // Keyed by each sacrifice_options card id: the keyword abilities that
+  // creature has now. The activator divides them with the targets (CR
+  // 601.2d) and sends `keyword_division` (id → target id) on
+  // activate_ability. Absent on every other ability.
+  divide_keywords?: Record<string, KeywordAbilityView[]>;
   // #1213: a "Return a permanent you control to its owner's hand"
   // cost (Quirion Ranger's Forest, Master Transmuter's artifact,
   // Meloku's land). `return_label` is the clause as printed and
@@ -5723,6 +5766,11 @@ export interface CastSurfaceView {
   // hint of how many. The picker's real cap is the auto-tap preview's
   // `delve_budget`. Absent for every card without delve.
   delve?: DelveView;
+  // S82 GAP12: loyalty spent as mana of any colour (Ashiok, Genderfear)
+  // for a card the viewer could cast through such a grant. The picker's
+  // real cap is the auto-tap preview's `loyalty_budget`. Absent for
+  // every other card.
+  loyalty_pay?: LoyaltyPayView;
   // #746 (ADR 0048 addendum): the printed clauses of this card's own
   // cost modifiers whose price depends on its targets — Fireball's
   // "This spell costs {1} more to cast for each target beyond the

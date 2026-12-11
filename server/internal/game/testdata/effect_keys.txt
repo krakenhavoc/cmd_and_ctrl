@@ -2646,6 +2646,7 @@ coinflip coin-flip/old-b892-ydwen-efreet-blocks
 coinflip coin-flip/old-d120-tide-of-war
 coinflip coin-flip/orcish-captain
 coinflip coin-flip/plasma-caster
+coinflip coin-flip/polis-the-planeshifter
 coinflip coin-flip/puppets-verdict
 coinflip coin-flip/ral-monsoon-mage
 coinflip coin-flip/s82-old-b452-goblin-bangchuckers
@@ -3964,6 +3965,8 @@ option option-pick/the-traveling-postman-token-type
 option option-pick/the-trivia-mastermind-category
 option option-pick/the-trivia-mastermind-guesser
 option option-pick/the-unluckiest-planeswalker-attach
+option option-pick/the-whiteboarder-note
+option option-pick/the-whiteboarder-use
 option option-pick/thornplate-intimidator-punisher
 option option-pick/threats-undetected-opponent
 option option-pick/thrull-wizard-pay
@@ -5366,6 +5369,8 @@ tail arms-race/entered
 tail arni-metalbrow/entered
 tail artistic-process/token-haste
 tail ascent-of-the-worthy/angel-warrior
+tail ashiok-genderfear/exile-step
+tail ashiok-genderfear/mark
 tail ashiok-nightmare-weaver/nightmare
 tail ashling-the-limitless/haste-and-pay-or-sacrifice
 tail asmodeus-the-archfiend/returned

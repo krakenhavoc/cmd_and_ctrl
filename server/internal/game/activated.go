@@ -1091,6 +1091,20 @@ type ActivatedAbilityShape struct {
 	// deals 1 damage to any target."
 	Label string
 
+	// DividesSacrificedKeywords marks "Distribute the sacrificed
+	// creature's keyword abilities among any number of other target
+	// creatures" (Some Disassembly Required, S82 GAP12): the activation
+	// announces a division of the creature its sacrifice cost names
+	// (ActivateAbilityParams.KeywordDivision, keyword_division.go).
+	DividesSacrificedKeywords bool
+
+	// Keyword marks the row as part of a keyword ability written as
+	// rows (S82 GAP12, keyword_abilities.go): the keyword's CR 702 name,
+	// lower case ("crew", "level up"). Optional: ActivatedRowKeyword also
+	// reads the keyword flags below and the label. Catalog data; not
+	// persisted.
+	Keyword string
+
 	Cost AbilityCost
 
 	// Targets is the ability's target clause, validated at announce
@@ -1744,6 +1758,12 @@ type ActivateAbilityParams struct {
 	// cast path uses. Empty for every ability that divides nothing,
 	// and for a lone target, which takes the whole amount. #1563.
 	Distribution map[uuid.UUID]int
+
+	// KeywordDivision is the announced division of the sacrificed
+	// creature's keyword abilities among the targets, keyword ability ID
+	// → target ID, for an ability that DividesSacrificedKeywords (S82
+	// GAP12, keyword_division.go). A lone target may omit it.
+	KeywordDivision map[string]uuid.UUID
 
 	// Modes are the mode indexes announced for a modal activated
 	// ability (CR 602.2b, CR 700.2), in the order chosen; a repeated
@@ -2695,6 +2715,17 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return err
 	}
 	params.Distribution = dist
+	// S82 GAP12, CR 601.2d via CR 602.2b: the sacrificed creature's
+	// keyword abilities, divided with the targets (keyword_division.go).
+	var keywordDivision []DividedKeyword
+	if ab.DividesSacrificedKeywords {
+		keywordDivision, err = g.settleKeywordDivisionLocked(sacrifices, params.Targets, params.KeywordDivision)
+		if err != nil {
+			return err
+		}
+	} else if len(params.KeywordDivision) > 0 {
+		return ErrInvalidParam
+	}
 
 	// ADR 0109 §7, owner decision 3 (CR 701.9b): "Discard a card at
 	// random". Drawn here, after everything else is validated, out of
@@ -3299,6 +3330,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		TargetChoosers: copyTargetChoosers(oppTargets.choosers),
 		Modes:          append([]int(nil), params.Modes...),
 		Distribution:   cloneDistributionLocked(params.Distribution),
+		// S82 GAP12: the keyword division, announced with the targets.
+		KeywordDivision: keywordDivision,
 		// CR 602.2b: X was announced above and is locked here. The
 		// effect reads it back through Context.X(), the same
 		// accessor an X spell's OnResolve uses, and the wire ships

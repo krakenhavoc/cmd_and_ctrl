@@ -101,6 +101,9 @@ var activatedRowScopes = map[string]rowScope{
 	// count for themselves.
 	"SacrificeOptions": rowPublic, "CrewOptions": rowPublic, "CrewPower": rowPublic, "ReturnOptions": rowPublic,
 	"Waterbend": rowPublic, "TapOthersOptions": rowPublic,
+	// S82 GAP12: each sacrifice candidate's keyword abilities, read off
+	// the battlefield like the candidates themselves.
+	"DivideKeywords": rowPublic,
 	// #5669: the untap form of the same clause, and whether the tapped
 	// source may pay it: the printed cost and the battlefield.
 	"TapOthersUntap": rowPublic, "TapOthersFreesSource": rowPublic,

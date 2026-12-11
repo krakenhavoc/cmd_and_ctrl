@@ -1159,6 +1159,7 @@ func cloneStackItem(s *StackItem) *StackItem {
 			out.Distribution[k] = v
 		}
 	}
+	out.KeywordDivision = cloneKeywordDivision(s.KeywordDivision)
 	return out
 }
 

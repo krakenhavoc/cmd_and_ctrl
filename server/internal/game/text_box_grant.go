@@ -86,3 +86,59 @@ func GiveTextBoxOf(c *Characteristic, lender, source *Card) {
 		return true
 	})
 }
+
+// TextBoxPartDef is the definition a TextBoxPartKey part resolves to:
+// MergedPartDef (every ability of the lender, its replacements and
+// printed keywords included), with one change for a lender whose rows
+// function from the command zone. A plane's activated and mana
+// abilities declare Zones {ZoneCommand} because a face-up plane is in
+// the command zone (CR 901.7); lent to a permanent, the same ability is
+// the permanent's own and functions where the permanent is, on the
+// battlefield (CR 113.6). So a row whose only zone is the command zone
+// is handed back with no zone list (the battlefield). Nothing else is
+// rewritten: a row that names other zones keeps them. S82 GAP12
+// (#6479), Polis the Planeshifter ("has all abilities of the last
+// chosen plane"). Nil for a nil lender.
+func TextBoxPartDef(lender *CardDef, text string) *CardDef {
+	d := MergedPartDef(lender, text)
+	if d == nil {
+		return nil
+	}
+	if slicesHasCommandOnlyRow(d) {
+		d.Activated = append([]ActivatedAbilityShape(nil), d.Activated...)
+		for i := range d.Activated {
+			if commandZoneOnly(d.Activated[i].Zones) {
+				d.Activated[i].Zones = nil
+			}
+		}
+		d.ManaAbilities = append([]ManaAbilityShape(nil), d.ManaAbilities...)
+		for i := range d.ManaAbilities {
+			if commandZoneOnly(d.ManaAbilities[i].Zones) {
+				d.ManaAbilities[i].Zones = nil
+			}
+		}
+	}
+	return d
+}
+
+// commandZoneOnly reports whether a row's zone list is the command zone
+// alone.
+func commandZoneOnly(z []ZoneKind) bool {
+	return len(z) == 1 && z[0] == ZoneCommand
+}
+
+// slicesHasCommandOnlyRow reports whether any activated or mana row of
+// d functions from the command zone alone.
+func slicesHasCommandOnlyRow(d *CardDef) bool {
+	for i := range d.Activated {
+		if commandZoneOnly(d.Activated[i].Zones) {
+			return true
+		}
+	}
+	for i := range d.ManaAbilities {
+		if commandZoneOnly(d.ManaAbilities[i].Zones) {
+			return true
+		}
+	}
+	return false
+}

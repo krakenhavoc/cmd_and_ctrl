@@ -1896,7 +1896,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// decides what another item's attach step does and when CR 704.5n
 	// unattaches it, while its permanent is there.
 	"AttachOnlyTo": defFieldOwnRules,
-	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert,
+	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert, "PrintedAbilityRows": defFieldInert,
 	"GrantedReplacements": defFieldInert, // a grant bundle's own slot: merged into the composite's Replacements (copy_grants.go)
 	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentActivated": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "SetInMotionChoosesOpponent": defFieldInert, "CommanderTaxInLife": defFieldInert, "OpponentCommanderDamageMultiplier": defFieldInert, "OldCompanion": defFieldInert, "SecretCommanders": defFieldInert, "ChosenPlayerCommanderLimit": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
 	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,

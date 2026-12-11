@@ -538,6 +538,21 @@ type CastSpellParams struct {
 	// exiled with it" (CR 607.2q) must count these and only these.
 	DelveIDs []uuid.UUID
 
+	// LoyaltyPayments spends loyalty from planeswalkers the caster
+	// controls as though it were mana of any color (S82 GAP12, #6479):
+	// Ashiok, Genderfear's grant, CastPermission.LoyaltyAsAnyColor. Each
+	// entry names a planeswalker and how many loyalty counters it gives
+	// up; one loyalty pays one mana of any colour. Empty is always legal;
+	// a list on a cast whose permission grants no such payment is refused
+	// rather than ignored, and so is a total larger than the cost. The
+	// counters come off with the spell on the stack. On the wire as
+	// `loyalty_payments`. See loyalty_as_mana.go.
+	LoyaltyPayments []LoyaltyPayment `json:"loyaltyPayments,omitempty"`
+	// loyaltyVariant is which way the loyalty splits across the cost
+	// (loyaltyStrikeVariants), chosen by castSpellLocked against the pool.
+	// Unexported: no payload chooses it.
+	loyaltyVariant int
+
 	// AltCostIDs names the cards paid to the NON-MANA half of the
 	// claimed alternative cost — Force of Will's "exile a blue card
 	// from your hand", Daze's "return an Island you control to its
@@ -2016,7 +2031,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				// waterbend of a convoke spell). The budget bounds the
 				// list; the split below decides whether each tap pays.
 				untapped := params
-				untapped.TapIDs, untapped.DelveIDs = nil, nil
+				untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
 				if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
 					budget = tapChainBudget(tapCost, total, params.XValue)
 					chainTotal, chainChecked = total, true
@@ -2028,7 +2043,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				// reduction that took a {1} off leaves no symbol for
 				// a tap to pay (CR 118.9d, 701.67b).
 				untapped := params
-				untapped.TapIDs, untapped.DelveIDs = nil, nil
+				untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
 				if total, terr := g.costAfterModifiersLocked(base, p, card, untapped); terr == nil {
 					budget = WaterbendBudget(tapCost, total, params.XValue)
 				}
@@ -2070,6 +2085,19 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			)
 			return err
 		}
+	}
+	// S82 GAP12: the loyalty spent as mana of any colour, checked last
+	// of the payment lists because it is measured against what the rest
+	// of the payment leaves (loyalty_as_mana.go), and paid with the
+	// spell on the stack.
+	if err := g.validateLoyaltyPaymentsLocked(p, card, params); err != nil {
+		slog.Warn("cast_spell rejected: bad loyalty payment",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"loyalty_payments", len(params.LoyaltyPayments),
+			"err", err,
+		)
+		return err
 	}
 	// Timing (CR 307.1). ONE read, in cast_timing.go, shared with the
 	// bot enumerator and the view so the three cannot disagree about
@@ -2448,6 +2476,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// below then sees a freshly-funded pool and either spends it or
 	// — if AutoTap somehow returned a short plan — rejects with the
 	// same structured error.
+	// S82 GAP12: how the announced loyalty splits across the cost, the
+	// first way the pool or the auto-tapper can fund (loyalty_as_mana.go).
+	params = g.chooseLoyaltyVariantLocked(p, card, params)
 	if params.AutoTap {
 		if err := g.applyAutoTapLocked(p, card, params); err != nil {
 			return err
@@ -2853,6 +2884,16 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Convoked = convoked
 		}
+	}
+	// S82 GAP12: the loyalty spent as mana, in the same window and for
+	// the same reason as the taps.
+	if err := g.payLoyaltyPaymentsLocked(playerID, params.LoyaltyPayments); err != nil {
+		slog.Error("cast_spell: loyalty payment failed after validation",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"err", err,
+		)
+		return err
 	}
 	// #5647: whether the spell HAS convoke, tapped for or not, read
 	// here while a "the next spell you cast this turn has convoke"
@@ -4521,6 +4562,10 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 	if len(params.DelveIDs) > 0 && g.DelveForLocked(p.ID, card) {
 		cost = delveAdjusted(cost, len(params.DelveIDs), params.XValue)
 	}
+	// S82 GAP12: loyalty spent as mana of any colour pays what the taps
+	// and delve left (loyalty_as_mana.go). Last, because it is the one
+	// payment that may pay any symbol, so it is measured against the rest.
+	cost = g.costAfterLoyaltyLocked(cost, p, card, params)
 	return cost, nil
 }
 
@@ -4555,7 +4600,7 @@ func (g *Game) delveBudgetLocked(p *Player, card Card, params CastSpellParams) i
 		return 0
 	}
 	noDelve := params
-	noDelve.DelveIDs = nil
+	noDelve.DelveIDs, noDelve.LoyaltyPayments = nil, nil
 	pre, err := g.costAfterModifiersLocked(base, p, card, noDelve)
 	if err != nil {
 		return 0
@@ -5542,6 +5587,15 @@ func (g *Game) resolveTopAbilityLocked() {
 	// S82 gap11 k016: a visit ability is remembered as it leaves, for a
 	// copy of "the Attraction visit" (roll_cause.go).
 	g.rememberLeavingVisitLocked(top)
+	g.resolveAbilityItemLocked(top)
+}
+
+// resolveAbilityItemLocked resolves an ability item that is no longer
+// on the stack: the top of the stack as it leaves it, or an ability done
+// in place as part of another resolution (chaos_in_place.go, S82 GAP12).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) resolveAbilityItemLocked(top *StackItem) {
 	// #920: the same park the spell path does, without a card — an
 	// ability has none on the stack. Nothing copies an ability yet
 	// (that is the ability-copy seam), but "the item currently

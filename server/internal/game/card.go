@@ -2612,6 +2612,15 @@ type Card struct {
 	// cleared for good once it stops holding (CR 611.2b).
 	PhaseInBarredWhileTapped bool
 
+	// PhaseInBarredWhileFaceUp changes the PhaseInBarredBy bar's
+	// condition to "~ remains face up" for a permanent source (S82 GAP12:
+	// The Doctor's Childhood Barn's chaos ability lent to Polis the
+	// Planeshifter): the source must be on the battlefield as the object
+	// PhaseInBarredEpoch names and face up (CR 708.2), whoever controls
+	// it, and PhaseInBarredFor is unused. A face-up planar card source
+	// needs no flag: it is read in the planar zone.
+	PhaseInBarredWhileFaceUp bool
+
 	// PhaseInOnPlaneswalk is "phase out until a player planeswalks"
 	// (Unyaro, S8-07, CR 901.11): the permanent is not on the untap
 	// step's clock (CR 502.1); it phases in as the next player

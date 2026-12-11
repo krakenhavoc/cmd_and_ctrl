@@ -264,7 +264,7 @@ func (g *Game) tapConvokersForCastLocked(p *Player, card Card, tapCost *TapPerma
 		return nil
 	}
 	untapped := params
-	untapped.TapIDs, untapped.DelveIDs = nil, nil
+	untapped.TapIDs, untapped.DelveIDs, untapped.LoyaltyPayments = nil, nil, nil
 	total, err := g.costAfterModifiersLocked(base, p, card, untapped)
 	if err != nil {
 		return nil

@@ -134,7 +134,9 @@ func CheckGrantMods(mods []game.Mod) error {
 // layer-6 grant can give. Empty when it may. Shared by the
 // resolution-time check and the build-time scan.
 func DurationGrantKeyProblem(key string) string {
-	def := Defs[game.GrantKey(key)]
+	// LookupDef, not Defs: a derived part (a keyword part, S82 GAP12) is
+	// answered from the entry it names.
+	def := LookupDef(game.GrantKey(key))
 	if def == nil {
 		return fmt.Sprintf("ability grant %q names no bundle any card registers in Spec.Grants", key)
 	}

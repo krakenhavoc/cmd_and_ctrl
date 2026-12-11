@@ -23,6 +23,7 @@
     ActionPayload,
     ActionType,
     ActivatedAbilityView,
+    KeywordAbilityView,
     AdditionalCostView,
     AltCostPriceView,
     AlternativeCostView,
@@ -245,6 +246,7 @@
   import XCostModal from "./XCostModal.svelte";
   import ManaChosenPlayerModal from "./ManaChosenPlayerModal.svelte";
   import DivideDamageModal from "./DivideDamageModal.svelte";
+  import DivideKeywordsModal from "./DivideKeywordsModal.svelte";
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
   import CrewCostModal from "./CrewCostModal.svelte";
   import CounterCostModal from "./CounterCostModal.svelte";
@@ -323,6 +325,9 @@
   import TapCostModal from "./TapCostModal.svelte";
   import DelveCostModal from "./DelveCostModal.svelte";
   import { delveOptionIDs, hasDelveChoice } from "../../delve";
+  import LoyaltyPayModal from "./LoyaltyPayModal.svelte";
+  import { hasLoyaltyChoice } from "../../loyaltyPay";
+  import type { LoyaltyPaymentChoice } from "../../targeting";
   import { shouldAskAbilityWaterbend, waterbendLimit } from "../../waterbend";
   import PhyrexianCostModal from "./PhyrexianCostModal.svelte";
   import { NO_LEGAL_ACTIONS, type LegalActions } from "../../legalActions";
@@ -1518,7 +1523,7 @@
       delvePromptCard = card;
       return;
     }
-    continueCast(card, choices);
+    afterDelve(card, choices);
   }
 
   function confirmDelve(ids: string[]): void {
@@ -1527,7 +1532,33 @@
     delvePromptCard = null;
     delvePromptChoices = {};
     if (!card) return;
-    continueCast(card, ids.length > 0 ? { ...choices, delveIDs: ids } : choices);
+    afterDelve(card, ids.length > 0 ? { ...choices, delveIDs: ids } : choices);
+  }
+
+  // S82 GAP12 (#6479): loyalty spent as mana of any colour (Ashiok,
+  // Genderfear). Opens after delve, because loyalty pays whatever the
+  // taps and delve leave, and before targeting. Spending none is always
+  // legal. The modal asks the server for the cap; the walkers are the
+  // server's.
+  let loyaltyPromptCard = $state<CardView | null>(null);
+  let loyaltyPromptChoices = $state<CastChoices>({});
+
+  function afterDelve(card: CardView, choices: CastChoices): void {
+    if (hasLoyaltyChoice(card)) {
+      loyaltyPromptChoices = choices;
+      loyaltyPromptCard = card;
+      return;
+    }
+    continueCast(card, choices);
+  }
+
+  function confirmLoyalty(payments: LoyaltyPaymentChoice[]): void {
+    const card = loyaltyPromptCard;
+    const choices = loyaltyPromptChoices;
+    loyaltyPromptCard = null;
+    loyaltyPromptChoices = {};
+    if (!card) return;
+    continueCast(card, payments.length > 0 ? { ...choices, loyaltyPayments: payments } : choices);
   }
 
   // S28: the non-mana half of a chosen alternative cost — Force of
@@ -2441,6 +2472,48 @@
     continueWalk(withDivision(state, dist));
   }
 
+  // S82 GAP12: the walk paused on dividing a sacrificed creature's
+  // keyword abilities among the picked targets (Some Disassembly
+  // Required). The targeting store stays live underneath, so Back
+  // returns to the picks.
+  let keywordDividePrompt = $state<{
+    state: TargetingState;
+    targets: TargetRef[];
+    abilities: KeywordAbilityView[];
+  } | null>(null);
+  let abilityKeywordDivision: Record<string, string> | undefined = undefined;
+  const keywordDivideTargets = $derived.by(() => {
+    const p = keywordDividePrompt;
+    if (!p) return [];
+    const names = new Map<string, string>();
+    for (const c of view.battlefield.cards) names.set(c.instance_id, c.name);
+    return p.targets.map((ref) => ({ id: ref.id, name: names.get(ref.id) ?? ref.id.slice(0, 8) }));
+  });
+  $effect(() => {
+    if (!$targeting && keywordDividePrompt) keywordDividePrompt = null;
+  });
+  // keywordDivisionOffer is the sacrificed creature's keyword abilities
+  // when the activation must announce their division: the row divides
+  // them and two or more targets are picked.
+  function keywordDivisionOffer(
+    state: TargetingState,
+    targets: TargetRef[],
+  ): KeywordAbilityView[] | null {
+    if (!state.ability || targets.length < 2) return null;
+    const index = state.ability.index;
+    const row = abilitiesOf(state.card).find((a) => a.index === index);
+    const sacrificed = state.ability.sacrificeIDs[0];
+    if (!row?.divide_keywords || sacrificed === undefined) return null;
+    return row.divide_keywords[sacrificed] ?? [];
+  }
+  function confirmKeywordDivision(division: Record<string, string>): void {
+    const p = keywordDividePrompt;
+    keywordDividePrompt = null;
+    if (!p) return;
+    abilityKeywordDivision = division;
+    fireTargets(p.state, p.targets);
+  }
+
   function continueWalk(state: TargetingState): void {
     const next = advance(state);
     if (next) {
@@ -2512,6 +2585,15 @@
     // S21 sub-PR 2: the prompt belongs to an activated ability, not
     // a cast — its cost was already paid at announce.
     if (state.ability) {
+      // S82 GAP12, CR 601.2d: an ability that distributes the sacrificed
+      // creature's keyword abilities asks for the division once two or
+      // more targets are picked (one target takes them all), and fires
+      // from confirmKeywordDivision.
+      const keywordOffer = keywordDivisionOffer(state, targets);
+      if (keywordOffer && abilityKeywordDivision === undefined) {
+        keywordDividePrompt = { state, targets, abilities: keywordOffer };
+        return;
+      }
       const params: Record<string, unknown> = {
         source_card_id: state.card.instance_id,
         ability_index: state.ability.index,
@@ -2558,6 +2640,9 @@
       // #1563: the division, announced with the targets (CR 602.2b).
       const abilityDist = distributionOf(state);
       if (abilityDist) params.distribution = abilityDist;
+      // S82 GAP12: and the keyword division, likewise.
+      if (abilityKeywordDivision) params.keyword_division = abilityKeywordDivision;
+      abilityKeywordDivision = undefined;
       // #1310: the waterbend taps chosen before the targeting step.
       if (abilityWaterbendIDs && abilityWaterbendIDs.length > 0) {
         params.waterbend_ids = abilityWaterbendIDs;
@@ -5678,6 +5763,15 @@
     onConfirm={confirmDivision}
     onCancel={() => (dividePrompt = null)}
   />
+  <!-- S82 GAP12, CR 601.2d: the sacrificed creature's keyword abilities,
+       divided among two or more picked targets. -->
+  <DivideKeywordsModal
+    sourceName={keywordDividePrompt ? keywordDividePrompt.state.card.name : null}
+    abilities={keywordDividePrompt?.abilities ?? []}
+    targets={keywordDivideTargets}
+    onConfirm={confirmKeywordDivision}
+    onCancel={() => (keywordDividePrompt = null)}
+  />
   <XCostModal
     gameID={view.id}
     card={xPromptCard}
@@ -5844,6 +5938,21 @@
     onCancel={() => {
       delvePromptCard = null;
       delvePromptChoices = {};
+    }}
+  />
+  <!-- S82 GAP12: loyalty spent as mana of any colour, capped by the
+       server's loyalty_budget for the announcement so far. -->
+  <LoyaltyPayModal
+    gameID={view.id}
+    card={loyaltyPromptCard}
+    permanents={view.battlefield.cards}
+    xValue={loyaltyPromptChoices.xValue ?? 0}
+    phyrexianLife={loyaltyPromptChoices.phyrexianLife ?? 0}
+    castParams={castPreviewParams(loyaltyPromptChoices)}
+    onConfirm={confirmLoyalty}
+    onCancel={() => {
+      loyaltyPromptCard = null;
+      loyaltyPromptChoices = {};
     }}
   />
   <!-- #1310: the same picker for an activated ability's "Waterbend

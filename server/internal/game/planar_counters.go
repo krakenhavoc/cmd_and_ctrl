@@ -21,16 +21,20 @@ import "github.com/google/uuid"
 // PutCountersOnFaceUpPlanarCardForEffect puts `n` counters of `kind` on
 // the face-up planar card `id` and reports how many of that kind it has
 // now. ok is false, and nothing is put, when no face-up planar card has
-// that ID (it was planeswalked away from: a new object, CR 901.7a).
+// that ID (it was planeswalked away from: a new object, CR 901.7a) and
+// no permanent has it either (a plane's row lent to a permanent).
 //
 // Caller must hold g.mu (write).
 func (g *Game) PutCountersOnFaceUpPlanarCardForEffect(id uuid.UUID, kind string, n int) (int, bool) {
-	up := g.planarFaceUpLocked()
-	if up == nil || kind == "" {
+	if kind == "" {
 		return 0, false
 	}
-	for i := range up.Cards {
-		c := &up.Cards[i]
+	var cards []Card
+	if up := g.planarFaceUpLocked(); up != nil {
+		cards = up.Cards
+	}
+	for i := range cards {
+		c := &cards[i]
 		if c.InstanceID != id {
 			continue
 		}
@@ -42,7 +46,43 @@ func (g *Game) PutCountersOnFaceUpPlanarCardForEffect(id uuid.UUID, kind string,
 		}
 		return c.Counters[kind], true
 	}
+	// S82 GAP12 (#6479): the same row lent to a permanent (Polis the
+	// Planeshifter has all abilities of a plane, game.TextBoxPartDef)
+	// has the permanent as its source, so "put a counter on <this>"
+	// puts it on the permanent, through the ordinary placement
+	// (replacements apply, CR 122.6), and the count read back is the
+	// permanent's.
+	if c := findBattlefieldCard(g, id); c != nil {
+		if n > 0 {
+			if _, err := g.AddCounterByMustSettleNowForEffect(c.Controller, id, kind, n); err != nil {
+				return 0, false
+			}
+		}
+		if c := findBattlefieldCard(g, id); c != nil {
+			return c.Counters[kind], true
+		}
+	}
 	return 0, false
+}
+
+// CountersOnPlanarSourceForEffect is how many counters of `kind` the
+// source `id` of a plane's ability has: the face-up planar card, or the
+// permanent the same row is lent to (S82 GAP12, Polis the Planeshifter).
+// Zero when neither has that ID.
+//
+// Caller must hold g.mu.
+func (g *Game) CountersOnPlanarSourceForEffect(id uuid.UUID, kind string) int {
+	if up := g.planarFaceUpLocked(); up != nil {
+		for i := range up.Cards {
+			if up.Cards[i].InstanceID == id {
+				return up.Cards[i].Counters[kind]
+			}
+		}
+	}
+	if c := findBattlefieldCard(g, id); c != nil {
+		return c.Counters[kind]
+	}
+	return 0
 }
 
 // planarCardLocked finds a planar card by instance ID among the face-up

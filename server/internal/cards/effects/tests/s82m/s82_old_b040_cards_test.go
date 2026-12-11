@@ -1,6 +1,7 @@
 package testss82m
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -321,8 +322,14 @@ func TestOldB40TorrentSculptorExilesForHalfTheManaValueRoundedUp(t *testing.T) {
 		if got := effectstest.CountersOn(g, id, game.CounterPlusOne); got != tc.want {
 			t.Errorf("%s: %d counters, want %d", tc.mana, got, tc.want)
 		}
-		if !effectstest.HasEffectiveKeyword(t, g, id, "ward 2") && !effectstest.HasEffectiveKeyword(t, g, id, "ward") {
-			t.Error("no ward")
+		hasWard := false
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == id {
+				hasWard = slices.Contains(game.RowKeywordsOf(effects.LookupDef(game.CatalogAbilityKey(*c))), "ward")
+			}
+		}
+		if !hasWard {
+			t.Error("no ward row")
 		}
 	}
 }

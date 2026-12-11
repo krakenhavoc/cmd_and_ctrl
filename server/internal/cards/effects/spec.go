@@ -411,6 +411,13 @@ type Spec struct {
 	// trigger_suppression.go. #1735.
 	TriggerSuppressors []game.TriggerSuppressor
 
+	// PrintedAbilityRows groups the card's rows into its printed
+	// non-keyword abilities, one entry per paragraph in printed order
+	// (game.PrintedAbilityRows, S82 GAP12). Declare it only for a card
+	// whose grouping game.PrintedAbilitiesOf cannot derive from its text
+	// ("one of its abilities", The Whiteboarder).
+	PrintedAbilityRows []game.PrintedAbilityRows
+
 	// Modes is the S20 sub-PR 4 modal-spell clause ("Choose one —").
 	// Each option carries its oracle bullet and, when the bullet
 	// targets, its own TargetSpec; the engine derives the cast's
@@ -2748,9 +2755,16 @@ type Spec struct {
 // game.ActivatedAbilityShape; the wire hook converts. Added in S21
 // sub-PR 2.
 type ActivatedAbility struct {
-	Label   string
-	Cost    game.AbilityCost
-	Targets *game.TargetSpec
+	Label string
+	// Keyword marks the row as part of a keyword ability (S82 GAP12):
+	// see game.ActivatedAbilityShape.Keyword.
+	Keyword string
+	// DividesSacrificedKeywords is "Distribute the sacrificed creature's
+	// keyword abilities among … target creatures" (S82 GAP12): see
+	// game.ActivatedAbilityShape.DividesSacrificedKeywords.
+	DividesSacrificedKeywords bool
+	Cost                      game.AbilityCost
+	Targets                   *game.TargetSpec
 	// Modes is the CR 700.2 mode clause of a modal activated ability
 	// ("{4}, {T}: Choose one —"). The same game.ModeSpec a modal
 	// spell declares in Spec.Modes, built with the same ChooseOne /
@@ -2961,6 +2975,9 @@ type ActivatedAbility struct {
 // "Add one mana of any color"); empty falls back to a generated
 // label.
 type ManaAbility struct {
+	// Keyword marks the row as part of a keyword ability (S82 GAP12):
+	// see game.ManaAbilityShape.Keyword.
+	Keyword  string
 	Cost     ManaAbilityCost
 	Produced string
 	Label    string

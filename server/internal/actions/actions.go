@@ -942,6 +942,11 @@ func dispatch(g *game.Game, a Action) error {
 			// paying for {1} of the generic mana. Absent pays the
 			// whole cost with mana.
 			DelveIDs []string `json:"delve_ids,omitempty"`
+			// S82 GAP12 (#6479) — loyalty spent as mana of any color
+			// (Ashiok, Genderfear): each entry names a planeswalker the
+			// caster controls and how many loyalty counters it gives
+			// up. Absent spends none.
+			LoyaltyPayments []loyaltyPaymentWire `json:"loyalty_payments,omitempty"`
 			// ADR 0034 — which printed face of a multi-face card is
 			// being cast or played. Absent (0) is the front face,
 			// which is the right answer for every single-faced card
@@ -1043,6 +1048,11 @@ func dispatch(g *game.Game, a Action) error {
 			}
 			params.SplicePayments = append(params.SplicePayments, pay)
 		}
+		loyalty, lerr := loyaltyPaymentsFromWire(p.LoyaltyPayments)
+		if lerr != nil {
+			return fmt.Errorf("cast_spell %w", lerr)
+		}
+		params.LoyaltyPayments = loyalty
 		if p.CostBranch != nil {
 			b := *p.CostBranch
 			params.CostBranch = &b
@@ -2140,6 +2150,11 @@ func dispatch(g *game.Game, a Action) error {
 			// First Avenger). A divided amount may read it, so it rides
 			// with the distribution.
 			UnattachIDs []string `json:"unattach_ids,omitempty"`
+			// S82 GAP12 — keyword_division announces how the sacrificed
+			// creature's keyword abilities are divided among the targets
+			// (Some Disassembly Required): keyword ability id → target id,
+			// from the row's divide_keywords.
+			KeywordDivision map[string]string `json:"keyword_division,omitempty"`
 			// #4684 — blight_ids names the creature a "Blight N" cost
 			// puts its -1/-1 counters on (Gristle Glutton). The name a
 			// cast's blight pick rides.
@@ -2330,6 +2345,17 @@ func dispatch(g *game.Game, a Action) error {
 			if err != nil {
 				return fmt.Errorf("activate_ability: %w", err)
 			}
+			var keywordDivision map[string]uuid.UUID
+			for k, raw := range p.KeywordDivision {
+				id, err := uuid.Parse(raw)
+				if err != nil {
+					return fmt.Errorf("activate_ability keyword_division: %w", err)
+				}
+				if keywordDivision == nil {
+					keywordDivision = make(map[string]uuid.UUID, len(p.KeywordDivision))
+				}
+				keywordDivision[k] = id
+			}
 			activate := g.ActivateCatalogAbility
 			if anyTime {
 				activate = g.ActivateAnyTime
@@ -2365,6 +2391,8 @@ func dispatch(g *game.Game, a Action) error {
 				// #1563, CR 601.2d via 602.2b: the division, with
 				// the targets it divides among.
 				Distribution: dist,
+				// S82 GAP12: the keyword division, likewise.
+				KeywordDivision: keywordDivision,
 				// #764, CR 602.2b: a modal activated ability announces
 				// its modes with its targets, in one indivisible step.
 				Modes: append([]int(nil), p.Modes...),
@@ -3748,6 +3776,41 @@ func (w splicePaymentWire) toPayment() (game.SplicePayment, error) {
 		out.Opponent = id
 	}
 	return out, nil
+}
+
+// loyaltyPaymentWire is one entry of cast_spell's `loyalty_payments`
+// (S82 GAP12, #6479): a planeswalker and the loyalty it pays.
+type loyaltyPaymentWire struct {
+	PermanentID string `json:"permanent_id"`
+	Amount      int    `json:"amount"`
+}
+
+// loyaltyPaymentsFromWire parses `loyalty_payments`. The amounts are
+// checked by the engine, which refuses a zero or one above the loyalty.
+func loyaltyPaymentsFromWire(wire []loyaltyPaymentWire) ([]game.LoyaltyPayment, error) {
+	var out []game.LoyaltyPayment
+	for i, w := range wire {
+		id, err := uuid.Parse(w.PermanentID)
+		if err != nil {
+			return nil, fmt.Errorf("loyalty_payments[%d].permanent_id: %w", i, err)
+		}
+		out = append(out, game.LoyaltyPayment{PermanentID: id, Amount: w.Amount})
+	}
+	return out, nil
+}
+
+// ParseLoyaltyPayments reads the cast_spell `loyalty_payments` wire shape
+// from its JSON array, for the auto-tap preview, which carries it in a
+// query string. An empty string is no payments.
+func ParseLoyaltyPayments(raw string) ([]game.LoyaltyPayment, error) {
+	if raw == "" {
+		return nil, nil
+	}
+	var wire []loyaltyPaymentWire
+	if err := json.Unmarshal([]byte(raw), &wire); err != nil {
+		return nil, fmt.Errorf("loyalty_payments: %w", err)
+	}
+	return loyaltyPaymentsFromWire(wire)
 }
 
 // ParseSplicePayments reads the cast_spell `splice_payments` wire shape

@@ -211,6 +211,14 @@ type CastPrice struct {
 	// the validator refuses a list longer than this, and the view, the
 	// preview and the bot enumerator read the cap from here.
 	DelveBudget int
+
+	// LoyaltyBudget is the most loyalty this announcement may spend as
+	// mana of any colour (S82 GAP12, loyalty_as_mana.go): every symbol a
+	// point may pay in the cost the taps and delve leave, with X at the
+	// announced value. Measured with the announcement's LoyaltyPayments
+	// set aside, so it is the number the validator refuses a larger total
+	// against. 0 for a cast whose permission grants no such payment.
+	LoyaltyBudget int
 }
 
 // PriceCast prices an announced cast exactly as CastSpell will charge
@@ -307,7 +315,15 @@ func (g *Game) priceCastLocked(playerID uuid.UUID, card Card, params CastSpellPa
 		}
 		budget = delveBudget(pre, params.XValue)
 	}
-	return CastPrice{CastCost: chosen, Card: card, Base: base, Total: total, DelveBudget: budget}, nil
+	loyalty := 0
+	if g.loyaltyGrantLocked(playerID, card, params) {
+		none := params
+		none.LoyaltyPayments = nil
+		if pre, err := g.costAfterModifiersLocked(base, p, card, none); err == nil {
+			loyalty = loyaltyCapacity(pre, params.XValue)
+		}
+	}
+	return CastPrice{CastCost: chosen, Card: card, Base: base, Total: total, DelveBudget: budget, LoyaltyBudget: loyalty}, nil
 }
 
 // WaterbendManaValueCost is the waterbend cost of a cast permission

@@ -1233,6 +1233,13 @@ type CastPermission struct {
 	// any color for this card (Breeches, Brazen Plunderer).
 	AnyColor bool `json:"anyColor,omitempty"`
 
+	// LoyaltyAsAnyColor lets the holder spend loyalty from planeswalkers
+	// they control as though it were mana of any color to cast this card
+	// (Ashiok, Genderfear; S82 GAP12, #6479). The cast names the loyalty
+	// in CastSpellParams.LoyaltyPayments; see loyalty_as_mana.go.
+	// Additive.
+	LoyaltyAsAnyColor bool `json:"loyaltyAsAnyColor,omitempty"`
+
 	// AnyType is the wider clause: "mana of any TYPE can be spent to
 	// cast that spell" (Hostage Taker, Gonti, Night Minister,
 	// Outrageous Robbery). Colorless is a type of mana but not a color

@@ -38,6 +38,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commanders III (S10-03, #6479)](#commanders-iii-s10-03-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [Spells that become other cards (S11-02, #6479)](#spells-that-become-other-cards-s11-02-6479)
+  - [Keyword abilities written as rows (S82 GAP12, #6479)](#keyword-abilities-written-as-rows-s82-gap12-6479)
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [Tokens a card can create, and a token's own text (S10-11, #6479)](#tokens-a-card-can-create-and-a-tokens-own-text-s10-11-6479)
   - [Cards underneath a permanent (S10-12, #6479)](#cards-underneath-a-permanent-s10-12-6479)
@@ -76,6 +77,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Tantrum: trample for a blocker (S82 #6479)](#tantrum-trample-for-a-blocker-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
+  - [Loyalty spent as mana (S82 GAP12, #6479)](#loyalty-spent-as-mana-s82-gap12-6479)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
   - [Abilities any player may activate (ADR 0106, #1793)](#abilities-any-player-may-activate-adr-0106-1793)
   - [A token with "all triggered abilities of" other cards, and exiling by name as a cost (#5683)](#a-token-with-all-triggered-abilities-of-other-cards-and-exiling-by-name-as-a-cost-5683)
@@ -88,6 +90,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Per-combination target clauses: multicleave (S82 seam S10-15, #6479)](#per-combination-target-clauses-multicleave-s82-seam-s10-15-6479)
   - [Library ninjutsu: activating while searching (S82 seam S10-17, #6479)](#library-ninjutsu-activating-while-searching-s82-seam-s10-17-6479)
   - [Abilities from a library, and "activate anywhere, anytime" (S82 GAP12, #6479)](#abilities-from-a-library-and-activate-anywhere-anytime-s82-gap12-6479)
+  - [A creature card's printed-ability grouping (S82 GAP12, #6479)](#a-creature-cards-printed-ability-grouping-s82-gap12-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
@@ -244,6 +247,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
+  - [A creature with a plane's abilities, and "do its chaos ensues effect" (S82 GAP12, #6479)](#a-creature-with-a-planes-abilities-and-do-its-chaos-ensues-effect-s82-gap12-6479)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
@@ -1338,6 +1342,27 @@ companion container, revealed, and offers the companion special action on
 its own; the view lists them all in `companions`. "If it's the first time
 this ability has resolved this game" is `g.ResolvedThisGameForEffect` and
 `g.NoteResolvedThisGameForEffect`, keyed by the physical card.
+
+### Keyword abilities written as rows (S82 GAP12, #6479)
+
+A keyword ability the engine does not keep as an ability token (ward, crew, equip, bushido, bloodthirst,
+max speed, ...) is one or more catalog rows, and those rows must say which keyword they are, so that "has all
+printed keyword abilities of" (thoughtweft) and "distribute the sacrificed creature's keyword abilities" can lend
+the keyword whole (`game/keyword_abilities.go`, ADR 0155's 2026-12-10 amendment). `game.RowKeywordsOf` reads a
+row's keyword from, in order: its mark (`Keyword` on activated, mana, static, replacement and cost-modifier rows;
+`Keyword` or `KeywordRow` on a trigger), an activated row's keyword flag (`Equip`, `Ninjutsu`, `Exhaust`, ...),
+and the keyword its printed label starts with ("Crew 2", "<card> — ward {2}", a replacement's "Bloodthirst 2: ...").
+
+- Build keyword rows with their constructor (`effects.Ward`, `effects.Bushido`, `effects.Bloodthirst`, the
+  `MaxSpeed*` wrappers, `effects.CrewCost` with the "Crew N" label): they are marked already.
+- A hand-built row whose label does not start with the keyword's name: mark it, `effects.KeywordRow(t, "champion")`
+  for a trigger (it keeps the row on the art tile; a trigger's `Keyword` field hides it there), or
+  `effects.KeywordReplacement("bloodthirst", r)`.
+- `TestEveryPrintedKeywordAbilityIsATokenOrAMarkedRow` (coverage, run with the dump) fails a catalogued card whose
+  printed keyword that works on the battlefield is neither a token nor a marked row, and a keyword ability Scryfall
+  lists that its two tables do not classify. Add a new keyword to one of them with its reason.
+- A static the engine applies in layers 1-5 is never lent (ADR 0093 Decision 10), so a keyword whose battlefield
+  rows are only such a static belongs in the off-the-battlefield table with its reason.
 
 ### Spells that become other cards (S11-02, #6479)
 
@@ -2663,6 +2688,10 @@ A Room door's grant goes in `Door.GrantedAlternativeCosts`, and `Room` gates it 
 ```go
 Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASpellFromHandOnceEachOfYourTurns()}},
 ```
+
+### Loyalty spent as mana (S82 GAP12, #6479)
+
+"You may cast <cards> by spending loyalty from planeswalkers you control as though it were mana of any color" (Ashiok, Genderfear) is a cast permission with `LoyaltyAsAnyColor: true` (`game/loyalty_as_mana.go`); the rest of the permission is the usual filter, timing and `CastOnly`. The cast names its loyalty in `CastSpellParams.LoyaltyPayments` (on the wire `loyalty_payments`, each `{permanent_id, amount}`), validated at announce and refused on any cast whose claimed permission does not grant it. One point pays one mana of any colour, never `{C}` or a snow, legendary or rainbow symbol; the engine picks which symbols it pays so the pool or the auto-tapper can fund the rest, and mana pays what is left. The counters come off as a cost with the spell on the stack, so a planeswalker left at 0 dies at the next state check. The view ships `loyalty_pay` (the caster's walkers) on the card and the preview `loyalty_budget`; the client's `LoyaltyPayModal` opens after delve. Loyalty is not mana: no "mana spent" reader counts it.
 
 ### "You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)
 
@@ -19076,6 +19105,35 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
   census's planar line ("planes and phenomena … N of M") counts it against
   `coverage/planar_cards.txt`. Generate only your planes' oracle fixtures.
 
+### A creature with a plane's abilities, and "do its chaos ensues effect" (S82 GAP12, #6479)
+
+Polis the Planeshifter (`cards/p/polis_the_planeshifter.go`, engine half
+`game/chaos_in_place.go`) is the card.
+
+- **"Has all abilities of the chosen plane"** is
+  `effects.HasAllAbilitiesOfTheChosenPlane`: a layer-6 `game.GiveTextBoxOf`
+  whose lender is the catalog plane named by the permanent's `ChosenName`
+  (`game.ChooseRandomPlaneForEffect` picks it from `game.CatalogPlaneTemplates`,
+  the catalog's planes, owner answers Q2 (a) and Q39). The text-box part
+  resolves through `game.TextBoxPartDef`: a row with `Zones: {ZoneCommand}`
+  functions on the battlefield, and a whole-text part (mutate component or
+  text box) also carries its lender's rule statics (cast, spend, vote,
+  hand-size, library-top, mana-pool, untap, crime and special-action slots,
+  `mergeWholeTextStatics`). Write a plane so that its rows also work lent:
+  counters "on ~" go through `g.PutCountersOnFaceUpPlanarCardForEffect`
+  and are read with `g.CountersOnPlanarSourceForEffect` (both fall back to
+  the permanent), and "can't phase in while ~ remains face up" through
+  `g.CantPhaseInWhilePlaneFaceUpForEffect`. "Planeswalk" does nothing for
+  a player who is not the planar controller, or outside Planechase (CR
+  701.31a). `tests/p/polis_every_plane_test.go` checks every catalog plane.
+- **"Do <this>'s chaos ensues effect"** is
+  `g.DoChaosEnsuesEffectForEffect(controller, source)`: each chaos row the
+  permanent has is announced with `TriggerContext.InPlace` (modes, targets
+  and a before-the-stack "you may" asked through the ordinary prompts) and
+  then resolved at once instead of queued (`placeAnnouncedTriggerLocked`).
+  No object goes on the stack and nothing triggers; the item names its
+  catalog row, so a pause inside it is a restore point.
+
 ### Phenomenon cards (ADR 0216 slice 5, #6479)
 
 A phenomenon is registered like a plane (one file, one `init()`, keyed by its
@@ -19173,7 +19231,8 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   (The Food Court); a hook when a mana pool empties and "drain target player's
   mana" (Jace's Zendikar); "nonbasic lands are Wastes", Wastes being a card name
   and no land type (Event Horizon); a creature with the abilities of a chosen
-  plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
+  plane and "do its chaos ensues effect" (Polis the Planeshifter, built in
+  S82 GAP12, see above); a library
   card as a Food artifact with an ability activated from the top of the library,
   and playing cards from the top of the library (Stroopwafel Cafe).
 
@@ -19886,3 +19945,36 @@ else is needed for that sentence.
   visit is the visit abilities whose triggering event carries that roll's
   `Event.RollSeq`, on the stack or remembered as they left it. An ability
   with no catalog row is never remembered: it cannot be rebuilt from data.
+
+### A creature card's printed-ability grouping (S82 GAP12, #6479)
+
+The Whiteboarder notes "one of its abilities" of any creature spell, so every
+catalogued creature face (both faces of a double-faced card) must say which of
+its rows make up each printed ability ([ADR 0155](decisions/0155-having-another-objects-activated-abilities.md),
+amendments 2026-12-10 and 2026-12-11). `game.PrintedAbilitiesOf` derives most
+groupings from the text. When a new creature card adds a face it cannot group,
+`TestEveryCreatureFaceHasACompletePrintedGrouping` (`server/internal/cards/coverage`)
+names it, once the face is in `coverage/testdata/creature_faces.txt`.
+
+- **Regenerate** with the Scryfall dump, from the repository root:
+  `scripts/printed-ability-rows.sh <dump.json> [report]`. It rewrites
+  `creature_faces.txt` and proposes a line in
+  `server/internal/cards/effects/printed_ability_rows.txt` for each face the
+  derivation cannot group, keeping the lines already there that still fit. Check
+  your card's line against its text.
+- **Hand-fix** what the report lists: `<key>\t<grouping>\t<name>\thand`, one
+  entry per non-keyword paragraph joined by ` | `. An entry names rows (`t0`
+  triggered, `a1` activated, `m0` mana, `s2` static, `r0` replacement), slots
+  (`fBlockRules`, `fCastPermissions~1`, `fPrintedKeywords~0`), `u` at its end
+  for a row another paragraph also names (a keyword and its payoff), or `x` alone
+  for an ability no slot implements. `x` on a Full card is only for an ability that
+  works outside a game, or one the engine implements elsewhere, listed in
+  `coverage/testdata/printed_ability_elsewhere.txt` with where.
+- A card file may declare `Spec.PrintedAbilityRows` instead; never both.
+
+
+The reader is The Whiteboarder (`effects/cards/th/the_whiteboarder.go`): its
+cast trigger offers each ability `game.PrintedAbilitiesOfCard` returns, notes
+the chosen one on itself (`Card.Notes`, "whiteboard <n> <kind> <what>"), and
+its token carries the noted parts on `GrantedAbilities` and the noted keywords
+as tokens; `game.EraseNoteForEffect` erases what it used.

@@ -2807,6 +2807,25 @@ type DelveView struct {
 	Max int `json:"max,omitempty"`
 }
 
+// LoyaltyPayView is the wire shape of a loyalty-as-mana grant (S82
+// GAP12, #6479): who may pay and how much each has.
+type LoyaltyPayView struct {
+	// Walkers are the planeswalkers the caster controls with any loyalty,
+	// in battlefield order. Their names and art are on the battlefield.
+	Walkers []LoyaltyWalkerView `json:"walkers"`
+	// Max is the loyalty budget for the DEFAULT announcement (this zone,
+	// X = 0, nothing tapped), a hint only; the picker's real cap is the
+	// auto-tap preview's `loyalty_budget`, priced for the announcement as
+	// it stands.
+	Max int `json:"max,omitempty"`
+}
+
+// LoyaltyWalkerView is one planeswalker a loyalty payment may name.
+type LoyaltyWalkerView struct {
+	ID      string `json:"id"`
+	Loyalty int    `json:"loyalty"`
+}
+
 // DamageAssignmentView is the wire shape of the CR 510.1c
 // multi-blocker damage-assignment prompt. The attacker's
 // controller orders the blockers and assigns damage across them
@@ -2994,6 +3013,11 @@ type StackItemView struct {
 	Distribution map[string]int `json:"distribution,omitempty"`
 	HoldPriority bool           `json:"hold_priority,omitempty"`
 	SplitSecond  bool           `json:"split_second,omitempty"`
+	// KeywordDivision is an announced division of a sacrificed
+	// creature's keyword abilities (S82 GAP12, Some Disassembly
+	// Required): each ability's label and the target it goes to. Public,
+	// like distribution. Absent on every other item.
+	KeywordDivision []KeywordShareView `json:"keyword_division,omitempty"`
 	// CantBeCountered is true for a spell that can't be countered:
 	// its own printed "this spell can't be countered" (Supreme
 	// Verdict, Thrun), the mana that paid for it (Cavern of Souls,
@@ -5150,6 +5174,13 @@ type CastSurfaceView struct {
 	// Absent for every card without delve. Optional like the taps —
 	// exiling nothing is always a legal cast.
 	Delve *DelveView `json:"delve,omitempty"`
+	// LoyaltyPay is a cast permission's "by spending loyalty from
+	// planeswalkers you control as though it were mana of any color"
+	// (Ashiok, Genderfear; S82 GAP12, #6479) for a card the viewer could
+	// cast through it: the planeswalkers they control and the loyalty on
+	// each. Absent for every other card. Optional — spending no loyalty is
+	// always a legal cast; the picks ride cast_spell as `loyalty_payments`.
+	LoyaltyPay *LoyaltyPayView `json:"loyalty_pay,omitempty"`
 	// PhyrexianSymbols is how many symbols in the cost this card is
 	// being offered at carry CR 107.4's "or 2 life" option — {U/P}
 	// on Gitaxian Probe, {B/P}{B/P} on Dismember, {G/W/P} on a
@@ -5854,6 +5885,15 @@ type ActivatedAbilityView struct {
 	// cards come in payment order — see sacrificeCostOptions.
 	SacrificeLabel   string            `json:"sacrifice_label,omitempty"`
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// DivideKeywords marks an ability that distributes the sacrificed
+	// creature's keyword abilities among its targets (S82 GAP12, Some
+	// Disassembly Required): for each entry of sacrifice_options, the
+	// keyword abilities that creature has right now, `{ id, label }`.
+	// The activator divides them with the targets (CR 601.2d) and sends
+	// `keyword_division` on activate_ability: id → target id, every id
+	// to exactly one target, each target at least one. Per viewer, like
+	// sacrifice_options. Absent on every other ability.
+	DivideKeywords map[string][]KeywordAbilityView `json:"divide_keywords,omitempty"`
 	// CrewCost is the crew number of a Vehicle's crew ability
 	// (CR 702.122a) — "Crew 3" ships 3. Zero and absent for every
 	// ability that is not a crew ability.
@@ -7996,6 +8036,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.XValues = nil
 	// ADR 0150 §5: and assist's offer, which is "who may YOU ask".
 	s.Assist = nil
+	// S82 GAP12: and a loyalty grant's walkers, "what may YOU spend".
+	s.LoyaltyPay = nil
 	// ADR 0202: the splice offers name other cards in the hand.
 	s.SpliceOffers = nil
 	// #1221: an activation row is the same kind of answer as
@@ -8776,6 +8818,11 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// second answer to "how many may I exile".
 	if haveLive && g.DelveForLocked(caster, live) {
 		out.Delve = viewOfDelve(g, caster, live, kind, f.index)
+	}
+	// S82 GAP12: loyalty spent as mana of any colour, read off the
+	// permission this cast claims, as the engine's validator reads it.
+	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
+		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
 	}
 	// #746: the printed clauses of a per-target price, for the X
 	// picker's note.
@@ -9650,6 +9697,22 @@ func viewOfDelve(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneK
 		Face:     face,
 	}); err == nil {
 		v.Max = price.DelveBudget
+	}
+	return v
+}
+
+// viewOfLoyaltyPay lists the planeswalkers a loyalty payment may name.
+// Caller must hold g.mu.
+func viewOfLoyaltyPay(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneKind, face int) *LoyaltyPayView {
+	v := &LoyaltyPayView{Walkers: []LoyaltyWalkerView{}}
+	for _, w := range g.LoyaltyPayersForEffect(caster) {
+		v.Walkers = append(v.Walkers, LoyaltyWalkerView{ID: w.PermanentID.String(), Loyalty: w.Amount})
+	}
+	if price, err := g.PriceCastForEffect(caster, live, game.CastSpellParams{
+		FromZone: delveZoneWire(kind),
+		Face:     face,
+	}); err == nil {
+		v.Max = price.LoyaltyBudget
 	}
 	return v
 }
@@ -13044,7 +13107,43 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 			view.Distribution[k.String()] = v
 		}
 	}
+	for _, d := range it.KeywordDivision {
+		view.KeywordDivision = append(view.KeywordDivision, KeywordShareView{ID: d.ID, Label: d.Label, Target: d.Target.String()})
+	}
 	return view
+}
+
+// KeywordAbilityView is one keyword ability a creature has, as a keyword
+// division offers it (S82 GAP12): `id` is what keyword_division keys on,
+// `label` how a player reads it ("flying", "protection from red", "ward").
+type KeywordAbilityView struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
+}
+
+// KeywordShareView is one entry of an announced keyword division.
+type KeywordShareView struct {
+	ID     string `json:"id"`
+	Label  string `json:"label"`
+	Target string `json:"target"`
+}
+
+// divideKeywordOptions is ActivatedAbilityView.DivideKeywords: each
+// sacrifice candidate's keyword abilities. Caller must hold g.mu.
+func divideKeywordOptions(g *game.Game, candidates []string) map[string][]KeywordAbilityView {
+	out := make(map[string][]KeywordAbilityView, len(candidates))
+	for _, raw := range candidates {
+		id, err := uuid.Parse(raw)
+		if err != nil {
+			continue
+		}
+		list := []KeywordAbilityView{}
+		for _, k := range g.KeywordAbilitiesForEffect(id) {
+			list = append(list, KeywordAbilityView{ID: k.ID, Label: k.Label})
+		}
+		out[raw] = list
+	}
+	return out
 }
 
 func viewOfSeats(g *game.Game, seats []*game.Player, ids *idStrings) []PlayerView {
@@ -14638,6 +14737,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.TapCost = nil
 	// ADR 0100: "delve" names the card as loudly as its mana cost.
 	out.Delve = nil
+	// S82 GAP12: and so does a loyalty-as-mana grant.
+	out.LoyaltyPay = nil
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.
@@ -16069,6 +16170,10 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		if a.Cost.SacrificeOther != nil {
 			v.SacrificeLabel = a.Cost.SacrificeOther.Label
 			v.SacrificeOptions = sacrificeCostOptions(g, caster, a.Cost.SacrificeOther, c.InstanceID, a.Cost.SacrificeSelf || a.Cost.ReturnSelf || a.Cost.BottomSelf)
+			if a.DividesSacrificedKeywords && v.SacrificeOptions != nil {
+				// S82 GAP12: what each candidate would divide.
+				v.DivideKeywords = divideKeywordOptions(g, v.SacrificeOptions.Cards)
+			}
 			if a.Cost.SacrificeAll {
 				// #6208: "Sacrifice all lands you control" — the engine's
 				// own set, the one ActivateCatalogAbility will take, as a

@@ -860,6 +860,7 @@ var cardFields = plan(
 	"PhaseInBarredThroughTurn", carried, "",
 	// #6095: The Pandorica's "remains tapped" form of the bar.
 	"PhaseInBarredWhileTapped", carried, "",
+	"PhaseInBarredWhileFaceUp", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
 	// S8-07: Unyaro's phase-out until a player planeswalks, and
@@ -1188,6 +1189,7 @@ var stackItemFields = plan(
 	"Modes", carried, "",
 	"XValue", carried, "",
 	"Distribution", carried, "",
+	"KeywordDivision", carried, "",
 	// #2055: which opponent chose each "of an opponent's choice" clause.
 	"TargetChoosers", carried, "",
 	// #5771: the opponent who chose an "An opponent chooses one" mode.
