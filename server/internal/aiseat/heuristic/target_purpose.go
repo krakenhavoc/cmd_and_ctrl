@@ -389,6 +389,17 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)
+		if p.cfg.PriceStackDoom && !mine {
+			// Removal on top of removal (stack_doom.go): what the stack
+			// already kills is worth nothing more, and damage already on
+			// its way counts toward this pick's kill.
+			if st.doomedOnStack(c) {
+				return 0, true
+			}
+			if h, ok := st.stackHarmTo(c); ok {
+				dmg += h.damage
+			}
+		}
 		if damageKills(source, c, dmg) {
 			if mine {
 				return -value, true

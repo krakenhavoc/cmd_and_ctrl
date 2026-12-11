@@ -119,6 +119,15 @@ import (
 // unchanged. Seed 107's four heuristic seats keep without a counted
 // mulligan, so its opening is unchanged.
 //
+// #3615 (PriceStackDoom): removal at a creature the stack already
+// kills is worth nothing. In seed 107, move 185, seat 2 Bolts seat 1's
+// Bear, and seat 0 used to answer with two more Bolts at the same Bear
+// (moves 188 and 189, "cast spell (declared purpose) (+1.93)" each);
+// now it passes and keeps both. Seats 1503 and 31 are unchanged. Seed
+// 107's first declared attack now comes after 481 moves instead of
+// 399. Checked by diffing the move logs with PriceStackDoom off, which
+// still gives the digest above it: the first 187 lines are identical.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -173,7 +182,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 399, digest: "29e33501524a9011a5b5abd07797955fc3b0f1013d8f758c890143d00994c4b2",
+			opening: true, moves: 481, digest: "d2b7ed831d7da57278f892b6eceb0400ac4bf6b0e91ffe32f34ebbf923b0a581",
 		},
 	}
 	for _, c := range cases {

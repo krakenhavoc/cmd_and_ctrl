@@ -1,0 +1,89 @@
+package heuristic
+
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
+// stack_doom.go is what the stack already does to a permanent before
+// the bot adds removal of its own (Config.PriceStackDoom).
+//
+// A removal spell is priced by the permanent it takes, which is right
+// on an empty stack and wrong on top of somebody else's Lightning Bolt
+// at the same creature: the first Bolt already takes it, and the second
+// takes nothing but a card from the hand that cast it. In a four-seat
+// game that is the common case, not the corner: one seat casts removal
+// at the biggest threat and every other seat holding removal is offered
+// the same target, priced the same way, while it is still on the stack.
+// The baseline arena for #3615 saw it in two of three logged games.
+//
+// A pending item counts against a target when a seat other than the
+// target's controller controls it and its declared entry for that pick
+// is damage or an exile. Damage is summed over every such item, so two
+// Bolts already at a 4/4 doom it and a third is a waste, and one Bolt
+// at it leaves a Shock that finishes it priced as the kill it now is.
+// A countered spell or a fizzle would leave the permanent where it was,
+// and nothing on the wire says one is coming, so this bets on the
+// stack resolving, as the bot's other stack reads do.
+
+// stackHarm is what the items on the stack would do to permanent c.
+type stackHarm struct {
+	// damage is the declared damage the pending items deal to c.
+	damage int
+	// exiled is true when an item exiles c.
+	exiled bool
+	// source is the first damaging item's source, for the kill test's
+	// protection and deathtouch reads.
+	source *protocol.CardView
+}
+
+// stackHarmTo sums the pending items that target c from a seat other
+// than c's controller. ok is false when there are none.
+func (st *state) stackHarmTo(c *protocol.CardView) (stackHarm, bool) {
+	var h stackHarm
+	found := false
+	if c == nil {
+		return h, false
+	}
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller == c.Controller || it.Kind != "spell" {
+			continue
+		}
+		card := st.stack[it.SourceCardID]
+		if card == nil {
+			continue
+		}
+		for _, ref := range it.Targets {
+			if ref.ID != c.InstanceID {
+				continue
+			}
+			cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
+			e := castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
+			if e == nil {
+				continue
+			}
+			switch {
+			case e.Exiles:
+				h.exiled, found = true, true
+			case e.Damage > 0 && !e.DamageIsX:
+				h.damage += e.Damage
+				if h.source == nil {
+					h.source = card
+				}
+				found = true
+			}
+		}
+	}
+	return h, found
+}
+
+// doomedOnStack reports whether the stack already removes permanent c:
+// an exile, or damage enough to kill it.
+func (st *state) doomedOnStack(c *protocol.CardView) bool {
+	h, ok := st.stackHarmTo(c)
+	if !ok {
+		return false
+	}
+	if h.exiled {
+		return true
+	}
+	return isCreature(c) && damageKills(h.source, c, h.damage)
+}

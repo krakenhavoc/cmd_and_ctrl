@@ -1345,6 +1345,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if c.Controller == st.me {
 			return cfg.OwnPermanentTarget
 		}
+		if cfg.PriceStackDoom && st.doomedOnStack(c) {
+			// stack_doom.go: the stack already removes it.
+			return 0
+		}
 		base := st.permanentValue(c)
 		if isCreature(c) {
 			base = st.w.CreatureValue(c)
