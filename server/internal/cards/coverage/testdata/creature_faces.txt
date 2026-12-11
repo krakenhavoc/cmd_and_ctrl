@@ -26,6 +26,7 @@
 003d9c17-5d5c-469f-ad87-d78faf55e025	Seedship Agrarian
 003e5dc6-8b26-4a0a-a50b-5f0806a7bacd	South Wind Avatar
 0049438b-e37e-4c57-820e-f2ddf3322170	High-Rise Sawjack
+004b2032-0d29-4361-b9c8-a3c0c7b63e2c	Spike, Tournament Grinder
 004f82f0-74cc-4bc7-ab22-ab1a5247bc29	Keldon Raider
 005354c1-7ee5-498d-87b7-b12cfb9ec12c	Providence of Night
 0056e07b-416b-487e-9e6c-3697db402dd4	Leopard-Spotted Jiao
@@ -306,6 +307,7 @@
 038a8b6b-4529-4e06-bdff-9ee7ba291776	Patron of the Nezumi
 038dce4c-f754-45ef-98a4-4e16f931a65c	Loafing Giant
 0391691f-6708-481a-93a5-6677e6fa2ff3	Sunflare Shaman
+0392f4ee-0614-4330-96ba-36d310c818e4	Polis the Planeshifter
 03931270-504a-4b0b-af3f-918bf124ea07	Maelstrom Artisan
 03973bad-1b3c-4488-a23e-232b192c95cc	The Duras Sisters
 03a3f54e-9289-4d99-beab-bfa0988a050e	Guardian Gladewalker
@@ -2094,6 +2096,7 @@
 1aabb6bd-8061-42a5-9a71-f9eac718bd22	Wall of Limbs
 1aaddaeb-baab-42b6-a442-d97339da54db	Leech Gauntlet
 1aae80a5-079c-48f3-aad1-563931e1a031	Vile Mutilator
+1aaff371-bf7b-4abb-bdf6-3799f57a06a6	Bin Chicken
 1abcdddd-0022-4dfe-8c15-eb1fa86de614#1	Ashen Reaper
 1abcfe8d-4beb-4910-b353-1227e1256329	Supply Caravan
 1ac3e4bc-1678-4280-a071-3dbc8ef4a2bf#1	Kaslem's Strider
@@ -4900,6 +4903,7 @@
 40578245-2cb8-4a6a-aeff-2252719c2d1c	Sand Squid
 405a055a-2b16-42aa-be34-4299a80d7ec5	Lona, Tracker of the Known
 405c4a7b-dbb3-48a1-9205-7dbe6e2ad363	Aatchik, Emerald Radian
+405df512-6739-4ad7-a3e4-43196545ce43	The Snapstone Wielder
 4061572b-b7ff-4d06-9f71-9e66e064593d	Darwin, Adaptive Mutant
 40616029-e1a8-4e7c-bc7b-e381779c57cc	Gowron, Eager for Battle
 406b4b1d-756b-4062-897d-3693832086a0	Greater Gargadon
@@ -5961,6 +5965,7 @@
 4e4991b3-11c4-4408-a752-67e51f0fae44	Paragon of the Amesha
 4e4a21a8-9332-4aeb-8519-949feb211294	Frostfist Strider
 4e4e96aa-2f05-4f1d-96f8-6c42cd3be589	Norwood Archers
+4e536142-4ebe-4062-887b-5dd123c41d39	_____
 4e58ad76-37c7-4531-b207-6890b39a2679	Ruthless Technomancer
 4e5b0a2a-8fe2-459a-a9c9-12f612679146	Junkyard Scrapper
 4e5e0b22-ee5a-4c19-be95-2f9bd50641bc	Olivia, Opulent Outlaw
@@ -7752,6 +7757,7 @@
 65f8e726-be50-49ee-96fc-d3a2080d7b8c	Chamber Sentry
 65fb0e20-61f8-4c61-bc08-7f6f718ee9ee	Primo, the Unbounded
 66093486-c9c3-42c5-97d1-ec0fe54f65b0	Twinblade Assassins
+660ac55e-023e-4153-bfc1-42995cb9cd77	Werewhat
 660ef596-8a2d-4c66-a9d5-264401980244	Char-Dog
 6614dbe5-d7c7-4a51-91db-912764050269	Leapfrog
 66155010-cc2c-449a-85d5-92c95aade514	Pilgrim's Eye
@@ -18699,6 +18705,7 @@ f4aed3d2-04f5-49a4-a6be-d3cf097903f8	Bristling Boar
 f4b1bbd1-f1b2-4c7d-bafd-9d2857f92a89	Ice-Fang Coatl
 f4b8e856-17a9-44db-bce6-312a6bd2af32	Enraged Revolutionary
 f4bc6674-8586-4dd9-ad3a-87ba704fda7a	Oracle's Attendants
+f4bf3077-b06b-4cb8-8ff4-3adf4f9da8e9	Brigid, Who's Seen Some Stuff
 f4ce6078-8c7b-4f68-b324-13130c63a983	Angel of Serenity
 f4d17f41-efd6-4173-ab6e-28b6fbcee10d	Viashino Weaponsmith
 f4d54a89-8409-4fbc-b01f-3b03f352820f	Transluminant

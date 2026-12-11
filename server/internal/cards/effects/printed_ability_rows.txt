@@ -75,6 +75,7 @@
 0361b9b7-9097-4aae-aa06-c63a5fb47a76	s0 | fBlockRules	Pompous Gadabout
 037355be-71e7-4866-80a6-80352c304970	t0 | x	Karlach, Fury of Avernus
 038a8b6b-4529-4e06-bdff-9ee7ba291776	fOptionalCosts | t0	Patron of the Nezumi
+0392f4ee-0614-4330-96ba-36d310c818e4	t0.s0.fTriggerSuppressors | a0	Polis the Planeshifter	hand
 03931270-504a-4b0b-af3f-918bf124ea07	r0	Maelstrom Artisan
 03a4cbe2-cf35-4c2c-b035-666f994ffd09	s0.fOptionalCosts | a0.fEntersWithCountersFromCast~0 | fEntersWithCountersFromCast~1	Anavolver
 03bf7a90-78c1-4e83-8553-e22d85e49876	s0 | fSpellsCantBeCountered | fDamageCantBePrevented	Spider-Punk
@@ -554,6 +555,7 @@
 1a8a41a1-6fc5-4dc8-bd28-9bf404c777d7	fBlockRules | t0	Tahngarth, First Mate
 1a9ebfcf-3392-40a0-84fa-d195dc2adc5a	t0 | fLegendRuleExemptions	Try-My-Deck Elemental
 1aae80a5-079c-48f3-aad1-563931e1a031	fAdditionalCost | t0	Vile Mutilator
+1aaff371-bf7b-4abb-bdf6-3799f57a06a6	s0.s1.fTokenTreatments | t0 | a0	Bin Chicken
 1ad3be51-f68b-46d6-b58e-400b50e384f1	t0	Firebending Student
 1adb733c-d18a-4019-9229-0ad701a15b1a	fOptionalCosts | t0	Kor Aeronaut
 1aeb43f7-4d8a-4648-9c13-fd101081b448	t0 | fAlternativeCosts	Mechanozoa
@@ -1338,6 +1340,7 @@
 40578245-2cb8-4a6a-aeff-2252719c2d1c	fUntapOptOuts | a0	Sand Squid
 405a055a-2b16-42aa-be34-4299a80d7ec5	fCostModifiers | s0	Lona, Tracker of the Known
 405c4a7b-dbb3-48a1-9205-7dbe6e2ad363	t0 | t1	Aatchik, Emerald Radian
+405df512-6739-4ad7-a3e4-43196545ce43	fPregame | t0	The Snapstone Wielder
 406b4b1d-756b-4062-897d-3693832086a0	t0.t1.fSpecialActions | a0	Greater Gargadon
 407a0761-7ccc-4607-8df6-e744d30a81a0	fUntapOptOuts | a0	Phyrexian Gremlins
 4080f7e3-06d3-4d3d-9929-4e826cb66713	fGameEndGates	Herald of Eternal Dawn
@@ -2099,6 +2102,7 @@
 65f3ebeb-1ca5-4923-b681-032579991c8a	fOptionalCosts | fEntersWithCountersFromCast	Academy Drake
 65f8e726-be50-49ee-96fc-d3a2080d7b8c	fEntersWithCountersFromCast | a0 | a1	Chamber Sentry
 65fb0e20-61f8-4c61-bc08-7f6f718ee9ee	fEntersWithCountersFromCast | t0	Primo, the Unbounded
+660ac55e-023e-4153-bfc1-42995cb9cd77	r0	Werewhat
 661b2159-4040-4a44-b182-46085416ebd9	t0 | t1 | a0	Dream Trawler
 66290104-ac65-4eb5-bf00-89b944249e07	r0	Neriv, Heart of the Storm
 663ef3c9-f897-4875-b029-82ee6672db00	s0	Trusted Forcemage
@@ -2850,7 +2854,7 @@
 8a8213c6-c8b1-40b6-8290-7f2e33c10fc1	t0 | t1	Oglor, Devoted Assistant
 8a8b032e-90b7-4782-b854-b575f316d641	fCostModifiers	Alabaster Leech
 8a98ddac-7341-4118-b188-51d8d03afd1d	t0 | fCostModifiers	Uncle Iroh
-8a9fe2dd-50a7-4010-96ba-df4dec265e16	fPrintedKeywords~0 | t0	Torrent Sculptor	hand
+8a9fe2dd-50a7-4010-96ba-df4dec265e16	t1 | t0	Torrent Sculptor
 8aab0b55-2779-43c7-a3ee-151b8e5c72f3	t0 | t1	Aether Chaser
 8aad5f6d-45f8-4e03-adab-6b8edbfafd95	t0 | t1	Saint Elenda
 8abff7b5-fe27-46bd-b951-b5d9f93f3a14	t0 | t1	Slash, Reptile Rampager
