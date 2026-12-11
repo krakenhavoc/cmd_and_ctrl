@@ -15,6 +15,7 @@ const ME = "11111111-1111-4111-8111-111111111111";
 const BOB = "22222222-2222-4222-8222-222222222222";
 const CARA = "33333333-3333-4333-8333-333333333333";
 const EVE = "44444444-4444-4444-8444-444444444444";
+const GAME = "55555555-5555-4555-8555-555555555555";
 const WIDTHS = [1440, 820];
 
 function json(route: Route, status: number, body: unknown): Promise<void> {
@@ -77,9 +78,32 @@ async function stub(page: Page): Promise<Seen[]> {
       });
     if (p === "/me/friends")
       return json(route, 200, {
-        friends: [{ user_id: CARA, display_name: "Cara", since: now }],
+        friends: [
+          {
+            user_id: CARA,
+            display_name: "Cara",
+            since: now,
+            // Slice 4: Cara is at a lobby table posted to #lfg.
+            presence: {
+              state: "in_game",
+              table: { name: "FNM", state: "lobby", seated: 2, seats: 4 },
+              join: true,
+            },
+          },
+        ],
         incoming: [{ user_id: EVE, display_name: "Eve", since: now }],
         outgoing: [],
+        played_with: [
+          {
+            user_id: BOB,
+            display_name: "Bob",
+            last_played_at: now,
+            games_together: 3,
+            last_table: "FNM",
+            presence: { state: "idle" },
+          },
+        ],
+        online: 1,
         max_friends: 200,
         max_outgoing: 20,
       });
@@ -90,6 +114,8 @@ async function stub(page: Page): Promise<Seen[]> {
         display_name: "Bob",
       });
     if (p.endsWith("/accept")) return json(route, 200, { outcome: "friends" });
+    if (p === `/me/friends/${CARA}/join` && method === "POST")
+      return json(route, 200, { game_id: GAME, invite_token: "tok" });
     if (p === "/me/blocks") return json(route, 200, { blocks: [] });
     if (p.startsWith("/me/blocks/")) return json(route, 200, { blocked: true });
     if (p === "/me/social")
@@ -278,5 +304,37 @@ test.describe("friends and blocks (ADR 0213 slice 3)", () => {
       .click();
     await expect(history.locator("li.hrow")).toHaveCount(1);
     await expect(history.locator("li.hrow")).toContainText("With Cara");
+  });
+
+  test("presence (slice 4): the header's count, the chips, Join, and the heartbeat", async ({
+    page,
+  }, info) => {
+    const seen = await stub(page);
+    await page.goto("/#/lobby");
+    const button = page.getByRole("button", {
+      name: L.friendsButton,
+      exact: true,
+    });
+    await expect(button).toContainText("1");
+    await expect
+      .poll(() => seen.some((s) => s.path === "/me/friends"))
+      .toBe(true);
+    await button.click();
+    const drawer = page.getByRole("dialog", { name: L.friendsDrawer });
+    await expect(drawer.getByText("At «FNM» · lobby 2/4")).toBeVisible();
+    await expect(drawer.getByText("On CMD & CTRL · idle")).toBeVisible();
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      await noPageScroll(page);
+      await info.attach(`presence-${width}.png`, {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await drawer
+      .getByRole("button", { name: L.joinFriendsTable, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`#/games/${GAME}/join\\?t=tok`));
   });
 });

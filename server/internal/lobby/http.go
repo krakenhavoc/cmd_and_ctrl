@@ -301,6 +301,11 @@ type Config struct {
 	// the DM route have no friends to add and no blocks to apply.
 	Social *social.Store
 
+	// Presence is ADR 0213 slice 4's heartbeats and its shared copy of
+	// the hub's sockets (presence.go), all in memory. Handler makes one
+	// when it is nil.
+	Presence *Presence
+
 	// Pods is ADR 0220's pods (migration 0033, slice 2): /me/pods,
 	// /pods/*, /me/pod-invites/* and the two admin routes. Nil (no
 	// database): those routes answer 503.
@@ -527,6 +532,9 @@ func Handler(c Config) http.Handler {
 	}
 	if c.IdentityTTL == 0 {
 		c.IdentityTTL = identityTTL
+	}
+	if c.Presence == nil {
+		c.Presence = NewPresence()
 	}
 	mux := metrics.NewServeMux()
 
@@ -927,6 +935,7 @@ func Handler(c Config) http.Handler {
 	mux.Handle("POST /me/friends/requests/{user_id}/ignore", socialRoute(ignoreFriendRequest))
 	mux.Handle("DELETE /me/friends/requests/{user_id}", socialRoute(cancelFriendRequest))
 	mux.Handle("DELETE /me/friends/{user_id}", socialRoute(removeFriend))
+	mux.Handle("POST /me/friends/{user_id}/join", socialRoute(joinFromPresence))
 	mux.Handle("GET /me/blocks", auth.Middleware(c.Auth)(handlerFunc(c, myBlocks)))
 	mux.Handle("GET /me/blocks/{user_id}", auth.Middleware(c.Auth)(handlerFunc(c, myBlock)))
 	mux.Handle("PUT /me/blocks/{user_id}", socialRoute(putBlock))

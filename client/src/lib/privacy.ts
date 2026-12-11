@@ -202,6 +202,8 @@ export const PRIVACY_FACTS = {
   friendRequestDays: 30,
   /** social.MaxFriends: friends one person can have. */
   friendCap: 200,
+  /** presence.HiddenFor, in minutes: the longest a presence heartbeat is kept in memory. */
+  presenceHeartbeatMinutes: 3,
   /** pods.InviteTTL, in days: an unanswered pod invite is deleted after this long. */
   podInviteDays: 30,
   /** pods.DismissTTL, in days: how long a Not now on a suggested pod is kept. */

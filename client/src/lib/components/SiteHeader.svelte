@@ -51,6 +51,7 @@
   import { bugReportConfig } from "../bugReportConfig";
   import DeleteAccountDialog from "./DeleteAccountDialog.svelte";
   import PlayedWithDrawer from "./PlayedWithDrawer.svelte";
+  import { friendsPoll, startFriendsPoll } from "../friendsPoll";
   import { PRIVACY_HASH } from "../privacy";
   import { ABOUT_HASH, GUIDE_HASH } from "../about";
   import { isAdmin } from "../admin";
@@ -73,9 +74,19 @@
   // The friends drawer (ADR 0213 §9; Played with in slice 2, Requests and
   // Friends from slice 3): a person's own list,
   // so not for a guest seat or the admin token, which are credentials.
-  // It fetches when it opens and never polls. Closing it hands focus back
-  // to the button.
+  // Closing it hands focus back to the button.
+  //
+  // Slice 4: the button polls GET /me/friends (friendsPoll.ts, 20 s while
+  // the tab is visible, 2 minutes while hidden), which is also this tab's
+  // heartbeat, and shows how many friends are online. The header is on
+  // every page but the table, which is where the poll runs.
   const canSeePlayedWith = $derived(hasLinkedUser && $session?.principal.role !== "admin");
+  $effect(() => {
+    if (!canSeePlayedWith) return;
+    return startFriendsPoll();
+  });
+  const onlineFriends = $derived($friendsPoll?.online ?? 0);
+  const waitingRequests = $derived($friendsPoll?.incoming.length ?? 0);
   let playedOpen = $state(false);
   let playedBtnEl = $state<HTMLButtonElement | null>(null);
   function closePlayedWith(): void {
@@ -399,10 +410,18 @@
           aria-label={L.friendsButton}
           aria-haspopup="dialog"
           aria-expanded={playedOpen}
-          title="Friends and people you've played with"
+          title={onlineFriends > 0
+            ? `${onlineFriends} ${onlineFriends === 1 ? "friend" : "friends"} online`
+            : "Friends and people you've played with"}
           onclick={() => (playedOpen = true)}
         >
           <Icon name="people" size={18} />
+          {#if onlineFriends > 0}
+            <span class="people-count" aria-hidden="true">{onlineFriends}</span>
+          {/if}
+          {#if waitingRequests > 0}
+            <span class="people-ask" aria-hidden="true"></span>
+          {/if}
         </button>
       {/if}
       <!-- Help (ADR 0125 §6), for everyone: tips, a practice game, the keymap. -->
@@ -658,9 +677,12 @@
   }
   .bug-btn,
   .people-btn {
-    display: inline-grid;
-    place-items: center;
-    width: 34px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 34px;
     height: 34px;
     padding: 0;
     border: 0;
@@ -668,6 +690,22 @@
     background: transparent;
     color: var(--fg-muted);
     cursor: pointer;
+  }
+  .people-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--mint);
+    padding-right: 4px;
+  }
+  .people-ask {
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
   }
   .bug-btn:hover,
   .people-btn:hover,

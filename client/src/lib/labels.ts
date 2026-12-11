@@ -2360,7 +2360,7 @@ export const LABEL_SPECS = {
     kind: "aria",
     role: "button",
     owners: ["lib/components/SiteHeader.svelte"],
-    doc: "the site header's people button, for someone signed in with Discord (ADR 0213 §9; it read People you've played with in slice 2); opens the friends drawer, which fetches then and never polls",
+    doc: "the site header's people button, for someone signed in with Discord (ADR 0213 §9; it read People you've played with in slice 2); opens the friends drawer. From slice 4 it polls GET /me/friends (the heartbeat) and shows how many friends are online",
   }),
   friendsDrawer: label({
     name: "Friends list",
@@ -2396,6 +2396,13 @@ export const LABEL_SPECS = {
     role: "button",
     owners: ["lib/components/PlayedWithDrawer.svelte"],
     doc: "takes a friend request off your list, silently: the sender still sees it pending until it expires (ADR 0213 §2)",
+  }),
+  joinFriendsTable: label({
+    name: "Join their table",
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/PlayedWithDrawer.svelte"],
+    doc: "joins the lobby table a friend is at, from their presence in the friends drawer; offered only for a table posted to #lfg with an empty seat (ADR 0213 §8, slice 4)",
   }),
   manageFriends: label({
     name: "Requests sent, blocks and settings",
