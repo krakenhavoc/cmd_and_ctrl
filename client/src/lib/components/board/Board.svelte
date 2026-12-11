@@ -325,6 +325,9 @@
   import TapCostModal from "./TapCostModal.svelte";
   import DelveCostModal from "./DelveCostModal.svelte";
   import { delveOptionIDs, hasDelveChoice } from "../../delve";
+  import LoyaltyPayModal from "./LoyaltyPayModal.svelte";
+  import { hasLoyaltyChoice } from "../../loyaltyPay";
+  import type { LoyaltyPaymentChoice } from "../../targeting";
   import { shouldAskAbilityWaterbend, waterbendLimit } from "../../waterbend";
   import PhyrexianCostModal from "./PhyrexianCostModal.svelte";
   import { NO_LEGAL_ACTIONS, type LegalActions } from "../../legalActions";
@@ -1520,7 +1523,7 @@
       delvePromptCard = card;
       return;
     }
-    continueCast(card, choices);
+    afterDelve(card, choices);
   }
 
   function confirmDelve(ids: string[]): void {
@@ -1529,7 +1532,33 @@
     delvePromptCard = null;
     delvePromptChoices = {};
     if (!card) return;
-    continueCast(card, ids.length > 0 ? { ...choices, delveIDs: ids } : choices);
+    afterDelve(card, ids.length > 0 ? { ...choices, delveIDs: ids } : choices);
+  }
+
+  // S82 GAP12 (#6479): loyalty spent as mana of any colour (Ashiok,
+  // Genderfear). Opens after delve, because loyalty pays whatever the
+  // taps and delve leave, and before targeting. Spending none is always
+  // legal. The modal asks the server for the cap; the walkers are the
+  // server's.
+  let loyaltyPromptCard = $state<CardView | null>(null);
+  let loyaltyPromptChoices = $state<CastChoices>({});
+
+  function afterDelve(card: CardView, choices: CastChoices): void {
+    if (hasLoyaltyChoice(card)) {
+      loyaltyPromptChoices = choices;
+      loyaltyPromptCard = card;
+      return;
+    }
+    continueCast(card, choices);
+  }
+
+  function confirmLoyalty(payments: LoyaltyPaymentChoice[]): void {
+    const card = loyaltyPromptCard;
+    const choices = loyaltyPromptChoices;
+    loyaltyPromptCard = null;
+    loyaltyPromptChoices = {};
+    if (!card) return;
+    continueCast(card, payments.length > 0 ? { ...choices, loyaltyPayments: payments } : choices);
   }
 
   // S28: the non-mana half of a chosen alternative cost — Force of
@@ -5909,6 +5938,21 @@
     onCancel={() => {
       delvePromptCard = null;
       delvePromptChoices = {};
+    }}
+  />
+  <!-- S82 GAP12: loyalty spent as mana of any colour, capped by the
+       server's loyalty_budget for the announcement so far. -->
+  <LoyaltyPayModal
+    gameID={view.id}
+    card={loyaltyPromptCard}
+    permanents={view.battlefield.cards}
+    xValue={loyaltyPromptChoices.xValue ?? 0}
+    phyrexianLife={loyaltyPromptChoices.phyrexianLife ?? 0}
+    castParams={castPreviewParams(loyaltyPromptChoices)}
+    onConfirm={confirmLoyalty}
+    onCancel={() => {
+      loyaltyPromptCard = null;
+      loyaltyPromptChoices = {};
     }}
   />
   <!-- #1310: the same picker for an activated ability's "Waterbend

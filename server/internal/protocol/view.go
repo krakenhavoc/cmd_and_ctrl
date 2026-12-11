@@ -2807,6 +2807,25 @@ type DelveView struct {
 	Max int `json:"max,omitempty"`
 }
 
+// LoyaltyPayView is the wire shape of a loyalty-as-mana grant (S82
+// GAP12, #6479): who may pay and how much each has.
+type LoyaltyPayView struct {
+	// Walkers are the planeswalkers the caster controls with any loyalty,
+	// in battlefield order. Their names and art are on the battlefield.
+	Walkers []LoyaltyWalkerView `json:"walkers"`
+	// Max is the loyalty budget for the DEFAULT announcement (this zone,
+	// X = 0, nothing tapped), a hint only; the picker's real cap is the
+	// auto-tap preview's `loyalty_budget`, priced for the announcement as
+	// it stands.
+	Max int `json:"max,omitempty"`
+}
+
+// LoyaltyWalkerView is one planeswalker a loyalty payment may name.
+type LoyaltyWalkerView struct {
+	ID      string `json:"id"`
+	Loyalty int    `json:"loyalty"`
+}
+
 // DamageAssignmentView is the wire shape of the CR 510.1c
 // multi-blocker damage-assignment prompt. The attacker's
 // controller orders the blockers and assigns damage across them
@@ -5155,6 +5174,13 @@ type CastSurfaceView struct {
 	// Absent for every card without delve. Optional like the taps —
 	// exiling nothing is always a legal cast.
 	Delve *DelveView `json:"delve,omitempty"`
+	// LoyaltyPay is a cast permission's "by spending loyalty from
+	// planeswalkers you control as though it were mana of any color"
+	// (Ashiok, Genderfear; S82 GAP12, #6479) for a card the viewer could
+	// cast through it: the planeswalkers they control and the loyalty on
+	// each. Absent for every other card. Optional — spending no loyalty is
+	// always a legal cast; the picks ride cast_spell as `loyalty_payments`.
+	LoyaltyPay *LoyaltyPayView `json:"loyalty_pay,omitempty"`
 	// PhyrexianSymbols is how many symbols in the cost this card is
 	// being offered at carry CR 107.4's "or 2 life" option — {U/P}
 	// on Gitaxian Probe, {B/P}{B/P} on Dismember, {G/W/P} on a
@@ -8010,6 +8036,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.XValues = nil
 	// ADR 0150 §5: and assist's offer, which is "who may YOU ask".
 	s.Assist = nil
+	// S82 GAP12: and a loyalty grant's walkers, "what may YOU spend".
+	s.LoyaltyPay = nil
 	// ADR 0202: the splice offers name other cards in the hand.
 	s.SpliceOffers = nil
 	// #1221: an activation row is the same kind of answer as
@@ -8790,6 +8818,11 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// second answer to "how many may I exile".
 	if haveLive && g.DelveForLocked(caster, live) {
 		out.Delve = viewOfDelve(g, caster, live, kind, f.index)
+	}
+	// S82 GAP12: loyalty spent as mana of any colour, read off the
+	// permission this cast claims, as the engine's validator reads it.
+	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
+		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
 	}
 	// #746: the printed clauses of a per-target price, for the X
 	// picker's note.
@@ -9664,6 +9697,22 @@ func viewOfDelve(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneK
 		Face:     face,
 	}); err == nil {
 		v.Max = price.DelveBudget
+	}
+	return v
+}
+
+// viewOfLoyaltyPay lists the planeswalkers a loyalty payment may name.
+// Caller must hold g.mu.
+func viewOfLoyaltyPay(g *game.Game, caster uuid.UUID, live game.Card, kind game.ZoneKind, face int) *LoyaltyPayView {
+	v := &LoyaltyPayView{Walkers: []LoyaltyWalkerView{}}
+	for _, w := range g.LoyaltyPayersForEffect(caster) {
+		v.Walkers = append(v.Walkers, LoyaltyWalkerView{ID: w.PermanentID.String(), Loyalty: w.Amount})
+	}
+	if price, err := g.PriceCastForEffect(caster, live, game.CastSpellParams{
+		FromZone: delveZoneWire(kind),
+		Face:     face,
+	}); err == nil {
+		v.Max = price.LoyaltyBudget
 	}
 	return v
 }
@@ -14688,6 +14737,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.TapCost = nil
 	// ADR 0100: "delve" names the card as loudly as its mana cost.
 	out.Delve = nil
+	// S82 GAP12: and so does a loyalty-as-mana grant.
+	out.LoyaltyPay = nil
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.

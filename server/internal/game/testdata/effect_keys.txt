@@ -5366,6 +5366,8 @@ tail arms-race/entered
 tail arni-metalbrow/entered
 tail artistic-process/token-haste
 tail ascent-of-the-worthy/angel-warrior
+tail ashiok-genderfear/exile-step
+tail ashiok-genderfear/mark
 tail ashiok-nightmare-weaver/nightmare
 tail ashling-the-limitless/haste-and-pay-or-sacrifice
 tail asmodeus-the-archfiend/returned
