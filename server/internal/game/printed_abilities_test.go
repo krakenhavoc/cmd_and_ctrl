@@ -184,7 +184,7 @@ func TestPrintedAbilitiesUsesDeclaredSlots(t *testing.T) {
 		"an empty entry":          {{Slots: []string{"CantBeCountered"}}, {}, {Triggered: []int{0}}},
 		"a zero slot":             {{Slots: []string{"CantBeCountered"}}, {Slots: []string{"FlashIf"}}, {Triggered: []int{0}}},
 		"an element out of range": {{Slots: []string{"CantBeCountered"}}, {Slots: []string{"BlockRules~2"}}, {Triggered: []int{0}}},
-		"a slot twice":            {{Slots: []string{"BlockRules"}}, {Slots: []string{"BlockRules~0"}}, {Triggered: []int{0}}},
+		"no rows beside a row":    {{Slots: []string{"CantBeCountered"}}, {NoRows: true, Slots: []string{"BlockRules"}}, {Triggered: []int{0}}},
 		"a row slot by name":      {{Slots: []string{"CantBeCountered"}}, {Slots: []string{"Triggered"}}, {Triggered: []int{0}}},
 		"an element of a bool":    {{Slots: []string{"CantBeCountered~0"}}, {Slots: []string{"BlockRules"}}, {Triggered: []int{0}}},
 	} {
@@ -208,6 +208,64 @@ func TestPrintedAbilitiesUsesDeclaredSlots(t *testing.T) {
 	}
 	if PrintedAbilityPartDef(d, PrintedAbilityRows{Slots: []string{"FlashIf"}}, "") != nil {
 		t.Error("a slot the lender does not fill resolved")
+	}
+	// One slot may implement two paragraphs.
+	shared := *d
+	shared.PrintedAbilityRows = []PrintedAbilityRows{{Slots: []string{"CantBeCountered"}}, {Slots: []string{"BlockRules", "CantBeCountered"}}, {Triggered: []int{0}}}
+	if _, ok := PrintedAbilitiesOf(&shared, text); !ok {
+		t.Error("a slot named by two paragraphs was refused")
+	}
+}
+
+func TestPrintedAbilitiesNoRowsEntryLendsTextAlone(t *testing.T) {
+	d := &CardDef{
+		Triggered:          []TriggeredAbility{paTrig()},
+		PrintedAbilityRows: []PrintedAbilityRows{{Triggered: []int{0}}, {NoRows: true}},
+	}
+	text := "When this creature enters, draw a card.\nChoose a Background (You can have a Background as a second commander.)"
+	got, ok := PrintedAbilitiesOf(d, text)
+	if !ok || len(got) != 2 || !got[1].Rows.NoRows {
+		t.Fatalf("got %+v %v, want the background paragraph as a NoRows ability", got, ok)
+	}
+	spec, ok := FormatPrintedAbilityRows(d.PrintedAbilityRows)
+	if !ok || spec != "t0 | x" {
+		t.Fatalf("spec = %q %v", spec, ok)
+	}
+	back, ok := ParsePrintedAbilityRows(spec)
+	if !ok || len(back) != 2 || !back[1].NoRows || !paRowsEqual(back[0], PrintedAbilityRows{Triggered: []int{0}}) {
+		t.Fatalf("parsed %+v %v", back, ok)
+	}
+	part := PrintedAbilityPart("lender", got[1].Rows)
+	if part != PrintedAbilityPartPrefix+"x:lender" {
+		t.Fatalf("part = %q", part)
+	}
+	_, rows, ok := PrintedAbilityPartLender(part)
+	pd := PrintedAbilityPartDef(d, rows, "Choose a Background")
+	if !ok || pd == nil || len(pd.Triggered) != 0 || pd.GrantText != "Choose a Background" {
+		t.Errorf("part def = %+v, want the text alone", pd)
+	}
+	shared := &CardDef{
+		Triggered:          []TriggeredAbility{paTrig()},
+		PrintedAbilityRows: []PrintedAbilityRows{{Triggered: []int{0}}, {Triggered: []int{0}, Shared: true}},
+	}
+	exploit := "Exploit\nWhen this creature exploits a creature, draw a card."
+	if _, ok := PrintedAbilitiesOf(shared, exploit); !ok {
+		t.Error("a Shared entry naming another entry's row was refused")
+	}
+	if spec, _ := FormatPrintedAbilityRows(shared.PrintedAbilityRows); spec != "t0 | t0.u" {
+		t.Errorf("shared spec = %q", spec)
+	}
+	if back, ok := ParsePrintedAbilityRows("t0 | t0.u"); !ok || !back[1].Shared || back[0].Shared {
+		t.Errorf("parsed %+v %v", back, ok)
+	}
+	shared.PrintedAbilityRows[1].Shared = false
+	if _, ok := PrintedAbilitiesOf(shared, exploit); ok {
+		t.Error("a row named twice without Shared was accepted")
+	}
+	for _, bad := range []string{"x.t0", "t0.x", "xx", "", "u", "x.u"} {
+		if _, ok := ParsePrintedAbilityRows(bad); ok {
+			t.Errorf("%q parsed as a grouping", bad)
+		}
 	}
 }
 

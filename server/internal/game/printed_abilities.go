@@ -81,12 +81,33 @@ type PrintedAbilityRows struct {
 	// (a casting permission, a block rule, a cost modifier): a field
 	// name, the whole field, or "Name~i", element i of a slice field.
 	// The derivation never fills it; only a declared grouping does.
+	// Slots may name a slot another entry names too: one slot can
+	// implement two paragraphs (escape's cost and "escapes with").
 	Slots []string
+	// NoRows says the ability is no row or slot of the definition: it
+	// works outside a game (deck construction, the draft, a second
+	// commander), the engine reads it off the printed card (prototype),
+	// or the card does not implement it (a card whose Completeness is
+	// not Full says which in its caveats). It names nothing else, and a
+	// part lends its text alone. Only a declared grouping sets it.
+	NoRows bool
+	// Shared says the entry's rows also implement another paragraph's
+	// ability: one catalog row for a keyword and its payoff (exploit's
+	// reflexive "when this creature exploits a creature" trigger,
+	// tribute's "if tribute wasn't paid"). Only such an entry may name
+	// a row another entry names; lent, it lends the whole row.
+	Shared bool
 }
 
 // empty reports whether the entry names no row and no slot at all.
 func (r PrintedAbilityRows) empty() bool {
 	return len(r.Triggered)+len(r.Activated)+len(r.Mana)+len(r.Static)+len(r.Replacements)+len(r.Slots) == 0
+}
+
+// lendable reports whether the entry says what implements the ability:
+// rows or slots, or NoRows and nothing else.
+func (r PrintedAbilityRows) lendable() bool {
+	return r.empty() == r.NoRows
 }
 
 // PrintedAbility is one printed ability of a card (CR 113.2c): its text
@@ -194,15 +215,14 @@ func declaredPrintedRows(d *CardDef, n int) ([]PrintedAbilityRows, bool) {
 		return nil, false
 	}
 	seen := map[[2]int]bool{}
-	whole, elems := map[string]bool{}, map[string]bool{}
 	for _, r := range d.PrintedAbilityRows {
-		if r.empty() {
+		if !r.lendable() {
 			return nil, false
 		}
 		for kind, idx := range [][]int{r.Triggered, r.Activated, r.Mana, r.Static, r.Replacements} {
 			limit := rowCount(d, kind)
 			for _, i := range idx {
-				if i < 0 || i >= limit || seen[[2]int{kind, i}] {
+				if i < 0 || i >= limit || (seen[[2]int{kind, i}] && !r.Shared) {
 					return nil, false
 				}
 				seen[[2]int{kind, i}] = true
@@ -210,27 +230,12 @@ func declaredPrintedRows(d *CardDef, n int) ([]PrintedAbilityRows, bool) {
 		}
 		for _, s := range r.Slots {
 			name, i, ok := parsePrintedSlot(s)
-			if !ok || !printedSlotIn(d, name, i) || whole[name] || elems[s] || (i < 0 && hasElem(elems, name)) {
+			if !ok || !printedSlotIn(d, name, i) {
 				return nil, false
-			}
-			if i < 0 {
-				whole[name] = true
-			} else {
-				elems[s] = true
 			}
 		}
 	}
 	return d.PrintedAbilityRows, true
-}
-
-// hasElem reports whether any "name~i" slot is in elems.
-func hasElem(elems map[string]bool, name string) bool {
-	for s := range elems {
-		if strings.HasPrefix(s, name+"~") {
-			return true
-		}
-	}
-	return false
 }
 
 // parsePrintedSlot reads a slot name: "Name" (i = -1) or "Name~i".
@@ -262,11 +267,20 @@ func isFieldName(s string) bool {
 	return true
 }
 
+// printedKeywordsSlot is the one neutral slot a declaration may name: a
+// printed keyword the engine reads off the definition rather than the
+// ability list ("hexproof from artifacts", "protection from
+// monocolored"), whose paragraph is therefore no keyword line. A part
+// lending it is marked MergedComponent, the mark under which a part's
+// printed keywords merge (copy_grants.go).
+const printedKeywordsSlot = "PrintedKeywords"
+
 // printedSlotIn reports whether the definition has the slot set: an
-// exported CardDef field outside printedAbilityNeutralSlots that is not
-// its zero value, and for an element (i >= 0) a slice with element i.
+// exported CardDef field outside printedAbilityNeutralSlots (bar
+// PrintedKeywords) that is not its zero value, and for an element
+// (i >= 0) a slice with element i.
 func printedSlotIn(d *CardDef, name string, i int) bool {
-	if printedAbilityNeutralSlots[name] || printedAbilityMetadataSlots[name] {
+	if name != printedKeywordsSlot && (printedAbilityNeutralSlots[name] || printedAbilityMetadataSlots[name]) {
 		return false
 	}
 	f := reflect.ValueOf(d).Elem().FieldByName(name)
@@ -722,80 +736,77 @@ const PrintedAbilityPartPrefix = GrantKeyPrefix + "printed-ability:"
 
 // PrintedAbilityPart is the part for the printed ability `rows` of the
 // card whose catalog key is `key` (a grant riding on that key is not the
-// card's text and is dropped). Empty for an empty key or no rows: a
-// keyword ability is lent as its token, not a part.
+// card's text and is dropped). Empty for an empty key or an entry that
+// names nothing (a keyword ability is lent as its token, not a part); a
+// NoRows entry is the part "x", which lends the ability's text alone.
 //
 // The rows are written "t0.a1.m0.s0.r2" (kind letter and index, in
 // PrintedAbilityRows' field order) and any slots after them
 // ("fBlockRules", "fCostModifiers~0"), so the part says what it lends.
 func PrintedAbilityPart(key string, rows PrintedAbilityRows) string {
 	base := BaseCatalogKey(key)
-	if base == "" || rows.empty() {
+	spec, ok := formatRowsSpec(rows)
+	if base == "" || !ok {
 		return ""
 	}
-	var b strings.Builder
-	b.WriteString(PrintedAbilityPartPrefix)
-	first := true
+	return PrintedAbilityPartPrefix + spec + ":" + base
+}
+
+// formatRowsSpec writes one entry's rows and slots ("t1.s0.fBlockRules");
+// false for an empty entry or a malformed slot.
+func formatRowsSpec(rows PrintedAbilityRows) (string, bool) {
+	if !rows.lendable() {
+		return "", false
+	}
+	if rows.NoRows {
+		return string(printedNoRowsLetter), true
+	}
+	var items []string
 	for kind, idx := range [][]int{rows.Triggered, rows.Activated, rows.Mana, rows.Static, rows.Replacements} {
 		for _, i := range idx {
-			if !first {
-				b.WriteByte('.')
-			}
-			first = false
-			b.WriteByte(printedRowLetters[kind])
-			b.WriteString(strconv.Itoa(i))
+			items = append(items, string(printedRowLetters[kind])+strconv.Itoa(i))
 		}
 	}
 	for _, slot := range rows.Slots {
 		if _, _, ok := parsePrintedSlot(slot); !ok {
-			return ""
+			return "", false
 		}
-		if !first {
-			b.WriteByte('.')
-		}
-		first = false
-		b.WriteByte(printedSlotLetter)
-		b.WriteString(slot)
+		items = append(items, string(printedSlotLetter)+slot)
 	}
-	b.WriteByte(':')
-	b.WriteString(base)
-	return b.String()
+	if rows.Shared {
+		items = append(items, string(printedSharedLetter))
+	}
+	return strings.Join(items, "."), true
 }
 
-// printedRowLetters are the kind letters of PrintedAbilityPart, in
-// PrintedAbilityRows' field order.
-const printedRowLetters = "tamsr"
-
-// printedSlotLetter marks a slot of PrintedAbilityRows.Slots in a part:
-// "fBlockRules", "fCastPermissions~1".
-const printedSlotLetter = 'f'
-
-// PrintedAbilityPartLender reads a PrintedAbilityPart: the lender's
-// catalog key and the rows. ok is false for any other key.
-func PrintedAbilityPartLender(part string) (key string, rows PrintedAbilityRows, ok bool) {
-	rest, found := strings.CutPrefix(part, PrintedAbilityPartPrefix)
-	if !found {
-		return "", PrintedAbilityRows{}, false
+// parseRowsSpec reads what formatRowsSpec writes.
+func parseRowsSpec(spec string) (rows PrintedAbilityRows, ok bool) {
+	if spec == "" {
+		return PrintedAbilityRows{}, false
 	}
-	spec, key, found := strings.Cut(rest, ":")
-	if !found || key == "" || spec == "" {
-		return "", PrintedAbilityRows{}, false
+	if spec == string(printedNoRowsLetter) {
+		return PrintedAbilityRows{NoRows: true}, true
 	}
-	for _, item := range strings.Split(spec, ".") {
+	items := strings.Split(spec, ".")
+	if len(items) > 1 && items[len(items)-1] == string(printedSharedLetter) {
+		rows.Shared = true
+		items = items[:len(items)-1]
+	}
+	for _, item := range items {
 		if len(item) < 2 {
-			return "", PrintedAbilityRows{}, false
+			return PrintedAbilityRows{}, false
 		}
 		if item[0] == printedSlotLetter {
 			if _, _, ok := parsePrintedSlot(item[1:]); !ok {
-				return "", PrintedAbilityRows{}, false
+				return PrintedAbilityRows{}, false
 			}
 			rows.Slots = append(rows.Slots, item[1:])
 			continue
 		}
 		kind := strings.IndexByte(printedRowLetters, item[0])
 		i, err := strconv.Atoi(item[1:])
-		if kind < 0 || err != nil || i < 0 {
-			return "", PrintedAbilityRows{}, false
+		if kind < 0 || err != nil || i < 0 || strconv.Itoa(i) != item[1:] {
+			return PrintedAbilityRows{}, false
 		}
 		switch kind {
 		case 0:
@@ -810,21 +821,84 @@ func PrintedAbilityPartLender(part string) (key string, rows PrintedAbilityRows,
 			rows.Replacements = append(rows.Replacements, i)
 		}
 	}
+	return rows, true
+}
+
+// FormatPrintedAbilityRows writes a declared grouping as the catalog's
+// declaration file spells it: one entry per paragraph, joined by " | ",
+// each entry's rows and slots as a PrintedAbilityPart names them
+// ("t0 | a1.s0 | fBlockRules~1"). False when an entry is empty.
+func FormatPrintedAbilityRows(rows []PrintedAbilityRows) (string, bool) {
+	entries := make([]string, len(rows))
+	for i, r := range rows {
+		e, ok := formatRowsSpec(r)
+		if !ok {
+			return "", false
+		}
+		entries[i] = e
+	}
+	return strings.Join(entries, " | "), len(rows) > 0
+}
+
+// ParsePrintedAbilityRows reads what FormatPrintedAbilityRows writes.
+func ParsePrintedAbilityRows(s string) ([]PrintedAbilityRows, bool) {
+	var out []PrintedAbilityRows
+	for _, e := range strings.Split(s, "|") {
+		r, ok := parseRowsSpec(strings.TrimSpace(e))
+		if !ok {
+			return nil, false
+		}
+		out = append(out, r)
+	}
+	return out, true
+}
+
+// printedRowLetters are the kind letters of PrintedAbilityPart, in
+// PrintedAbilityRows' field order.
+const printedRowLetters = "tamsr"
+
+// printedSlotLetter marks a slot of PrintedAbilityRows.Slots in a part:
+// "fBlockRules", "fCastPermissions~1".
+const printedSlotLetter = 'f'
+
+// printedNoRowsLetter is a NoRows entry, alone: "x".
+const printedNoRowsLetter = 'x'
+
+// printedSharedLetter ends a Shared entry: "t0.u".
+const printedSharedLetter = 'u'
+
+// PrintedAbilityPartLender reads a PrintedAbilityPart: the lender's
+// catalog key and the rows. ok is false for any other key.
+func PrintedAbilityPartLender(part string) (key string, rows PrintedAbilityRows, ok bool) {
+	rest, found := strings.CutPrefix(part, PrintedAbilityPartPrefix)
+	if !found {
+		return "", PrintedAbilityRows{}, false
+	}
+	spec, key, found := strings.Cut(rest, ":")
+	if !found || key == "" {
+		return "", PrintedAbilityRows{}, false
+	}
+	if rows, ok = parseRowsSpec(spec); !ok {
+		return "", PrintedAbilityRows{}, false
+	}
 	return key, rows, true
 }
 
 // PrintedAbilityPartDef is the definition a PrintedAbilityPart resolves
-// to: the lender's named rows and nothing else, with `text` as the line
-// a player reads. Replacements are carried as GrantedReplacements, the
+// to: the lender's named rows and slots and nothing else (none for a
+// NoRows entry), with `text` as the line a player reads. Replacements are carried as GrantedReplacements, the
 // slot a part's replacements merge from (copy_grants.go). Triggered rows
 // keep the lender's catalog stamp, so the result is NOT passed to
 // IdentifyCatalogRows. Nil for a nil lender or an index the lender does
 // not have.
 func PrintedAbilityPartDef(lender *CardDef, rows PrintedAbilityRows, text string) *CardDef {
-	if lender == nil || rows.empty() {
+	if lender == nil || !rows.lendable() {
 		return nil
 	}
 	d := &CardDef{GrantText: text}
+	if rows.NoRows {
+		return d
+	}
 	for _, i := range rows.Triggered {
 		if i >= len(lender.Triggered) {
 			return nil
@@ -870,6 +944,9 @@ func copyPrintedSlots(d, lender *CardDef, slots []string) bool {
 		name, i, ok := parsePrintedSlot(slot)
 		if !ok || !printedSlotIn(lender, name, i) {
 			return false
+		}
+		if name == printedKeywordsSlot {
+			d.MergedComponent = true
 		}
 		from, to := src.FieldByName(name), dst.FieldByName(name)
 		if i < 0 {
