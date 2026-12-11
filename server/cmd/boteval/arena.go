@@ -98,6 +98,7 @@ type arenaFlags struct {
 	note      string
 	printMD   bool
 	printJSON bool
+	autopass  bool
 
 	// needsModel and needsIndex are conclusions parse drew, kept so
 	// the caller does not re-derive them.
@@ -138,6 +139,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	note := fs.String("note", "", "free-form note recorded in the report (model quantisation, what is being tested)")
 	printMD := fs.Bool("md", false, "print the Markdown report to stdout (the default when neither --md nor --json is given)")
 	printJSON := fs.Bool("json", false, "print the summary as JSON to stdout")
+	autopass := fs.Bool("autopass", false, "measure smart auto-pass (#4734 slice 8): read every priority window through the browser's rule at the default settings and report stops, passes, false stops and missed answers by window kind")
 	if err := fs.Parse(args); err != nil {
 		return nil, err
 	}
@@ -146,7 +148,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		games: *games, seed: *seed, rotate: *rotate, lockstep: *lockstep, turns: *turns, wall: *wall,
 		stall: *stall, maxThink: *maxThink, think: *think, maxTokens: *maxTokens, blockGrace: *blockGrace, minThink: *minThink, out: *out2,
 		decLog: *decLog, decMode: *decMode,
-		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON,
+		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass,
 	}
 	var err error
 	if a.seats, err = parseSeats(*seats); err != nil {
@@ -315,7 +317,7 @@ func (a *arenaFlags) config(idx *cards.Index, client model.Client, dl *decisionl
 		TurnBudget: a.turns, Wall: a.wall, Stall: a.stall,
 		Index: idx, Client: client, MaxThink: a.maxThink, Think: a.think, MaxTokens: a.maxTokens,
 		Models:      tiers.Models{Routine: a.modelID, Frontier: a.frontier},
-		DecisionLog: dl, Log: log,
+		DecisionLog: dl, Log: log, Autopass: a.autopass,
 	}
 	// botarena.Config.Runner's zero BlockGrace means "production's
 	// 4s", so an operator asking for none has to be spelled with a

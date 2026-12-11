@@ -442,6 +442,11 @@ type Config struct {
 	// a two-player game of drafted decks (#5439). Zero leaves the
 	// engine's default, which every run before it used.
 	StartingLife int
+	// Autopass turns on #4734 slice 8's measurement (autopass.go): every
+	// priority window any seat is given is read through smart auto-pass at
+	// the default settings, and GameResult.Autopass and Summary.Autopass
+	// carry the result. Off by default; it reads every decision twice.
+	Autopass bool
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -694,6 +699,9 @@ type GameResult struct {
 	// say so on the face of the report, not in a log line nobody
 	// kept.
 	DecisionLogStats *decisionlog.Stats `json:"decision_log_stats,omitempty"`
+	// Autopass is #4734 slice 8's measurement of this game, when
+	// Config.Autopass is on.
+	Autopass *AutopassReport `json:"autopass,omitempty"`
 }
 
 // WinnerLabel is the tally key of the winning spec, or "" for none.
@@ -821,6 +829,10 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	// One for the whole table: a plan miss needs to see the other
 	// seats' moves (turnmana.go).
 	manaWatch := newTurnManaWatch()
+	var passWatch *autopassWatch
+	if cfg.Autopass {
+		passWatch = newAutopassWatch(n)
+	}
 	seatIDs := make([]uuid.UUID, 0, n)
 	for pos, p := range g.Seats {
 		spec := cfg.Seats[order[pos]]
@@ -845,6 +857,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		obs := fanOut{raw, tally, manaWatch, opening}
 		if gameLog != nil {
 			obs = append(obs, gameLog)
+		}
+		if passWatch != nil {
+			obs = append(obs, passWatch)
 		}
 		// Guarded the way gameLog is, and for the same reason: a
 		// caller that left a nil *decisionlog.GameLog (or any other
@@ -925,6 +940,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		seats[i].Opening = openings[i].result()
 	}
 	res.Seats = seats
+	if passWatch != nil {
+		res.Autopass = passWatch.report()
+	}
 	return res, nil
 }
 
@@ -1372,6 +1390,12 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 		acc.add(res)
 		if res.DecisionLogStats != nil {
 			sum.DecisionLog.Add(*res.DecisionLogStats)
+		}
+		if res.Autopass != nil {
+			if sum.Autopass == nil {
+				sum.Autopass = &AutopassReport{}
+			}
+			sum.Autopass.merge(res.Autopass)
 		}
 		sum.Games = append(sum.Games, digest(res))
 	}

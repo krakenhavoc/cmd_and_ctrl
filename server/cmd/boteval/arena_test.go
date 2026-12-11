@@ -387,3 +387,21 @@ func TestParseArenaFlagsLockstep(t *testing.T) {
 		t.Error("--lockstep did not reach the arena's config")
 	}
 }
+
+// #4734 slice 8: --autopass reaches the arena, and is off by default.
+func TestParseArenaFlagsAutopass(t *testing.T) {
+	a, err := parseArenaFlags([]string{"--seats", "heuristic,heuristic"}, io.Discard)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if a.config(nil, nil, nil, "", nil).Autopass {
+		t.Error("the smart auto-pass measurement is on without --autopass")
+	}
+	on, err := parseArenaFlags([]string{"--seats", "heuristic,heuristic", "--autopass"}, io.Discard)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if !on.config(nil, nil, nil, "", nil).Autopass {
+		t.Error("--autopass did not reach the arena")
+	}
+}
