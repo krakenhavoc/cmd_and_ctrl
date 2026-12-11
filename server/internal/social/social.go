@@ -26,6 +26,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -669,6 +670,37 @@ func prefsOf(ctx context.Context, q querier, user string) (Prefs, error) {
 	}
 	p.Presence, p.Requests, p.UpdatedAt = Presence(presence), Requests(requests), fromMS(updated)
 	return p, nil
+}
+
+// PresenceSettings is the presence setting of each of users, for the
+// presence poll (ADR 0213 §5, slice 4): one query for a whole list. A
+// person with no row has the default, PresenceFriends.
+func (s *Store) PresenceSettings(ctx context.Context, users []string) (map[string]Presence, error) {
+	out := make(map[string]Presence, len(users))
+	if len(users) == 0 {
+		return out, nil
+	}
+	args := make([]any, 0, len(users))
+	for _, u := range users {
+		out[u] = PresenceFriends
+		args = append(args, u)
+	}
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT user_id, presence FROM social_prefs WHERE user_id IN (?`+strings.Repeat(", ?", len(users)-1)+`)`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id, p string
+		if err := rows.Scan(&id, &p); err != nil {
+			return nil, err
+		}
+		if v := Presence(p); v.Valid() {
+			out[id] = v
+		}
+	}
+	return out, rows.Err()
 }
 
 // SetPrefs changes the settings named (a nil one keeps its value) and

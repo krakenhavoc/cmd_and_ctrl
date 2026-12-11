@@ -25,6 +25,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cubes"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/playmat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/pods"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/presence"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/schedule"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/social"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
@@ -79,6 +80,7 @@ func TestPrivacyNoticeNumbersMatchTheServer(t *testing.T) {
 	check("chatRecentLines", ws.RecentChatLimit, "ws.RecentChatLimit")
 	check("friendRequestDays", int(social.RequestTTL/day), "social.RequestTTL")
 	check("friendCap", social.MaxFriends, "social.MaxFriends")
+	check("presenceHeartbeatMinutes", int(presence.HiddenFor/time.Minute), "presence.HiddenFor")
 	check("podInviteDays", int(pods.InviteTTL/day), "pods.InviteTTL")
 	check("podDismissDays", int(pods.DismissTTL/day), "pods.DismissTTL")
 	check("podMemberCap", pods.MaxMembers, "pods.MaxMembers")

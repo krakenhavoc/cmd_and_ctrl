@@ -349,6 +349,8 @@ Each of these is overturnable in review:
 
 Slices 5 and 6 are independent of each other. Every client slice attaches screenshots at 1440 px and 820 px.
 
+*Slice 4 as built (2026-12-11, `server/internal/lobby/presence.go`, `server/internal/presence`).* Presence, the heartbeat, the header's count, the chips, the `played_with` and `online` fields of `GET /me/friends`, and Join for a table posted to #lfg (`POST /me/friends/{user_id}/join`, which hands back the link the #lfg post already shows). **Ask to join and Ask to watch moved to slice 5:** §8 answers each with an in-app invite or a spectator grant, which slice 5 builds, so an ask built now would have nothing to answer it with.
+
 ## Owner decisions
 
 Asked as open questions, each with the recommended option first. On 2026-10-30 the owner accepted option (a) for all twelve.

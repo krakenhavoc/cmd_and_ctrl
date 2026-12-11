@@ -104,6 +104,10 @@ type Tablemate struct {
 	// asked you, and you have not ignored it) or "outgoing" (you asked
 	// them). Absent when there is none.
 	Request string `json:"request,omitempty"`
+	// Presence is where they are now (ADR 0213 §4, slice 4), set only
+	// on GET /me/friends's played_with, and only for someone whose
+	// setting shows it to the people they have played with.
+	Presence *PresenceView `json:"presence,omitempty"`
 }
 
 // The values of Tablemate.Request.

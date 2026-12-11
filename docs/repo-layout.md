@@ -87,6 +87,7 @@ cmd_and_ctrl/
 │   │   ├── linkedroles/ # Discord Linked Roles (ADR 0163): link a grant, the stats query, the post-game push worker, emptying a deleted account's connection
 │   │   ├── pods/        # pods: a named group with one owner, friend invites, the invite link, leaving, removal and the limits (ADR 0220, migration 0033); ForgetAccount for account deletion
 │   │   ├── schedule/    # scheduled tables: a plan until its doors open, the list of seats and the waitlist in order, the holds after doors-open, the limits and the sweep (ADR 0215, migration 0034); ForgetAccount for account deletion. lobby/schedule.go opens the tables and runs the holds
+│   │   ├── presence/    # presence heartbeats, in memory only (ADR 0213 §6, slice 4); the presence itself is lobby/presence.go
 │   │   ├── social/      # friends, requests, personal blocks and the two social settings (ADR 0213 §2, §3, migration 0032); Blocked / BlockedWith for other packages (pods, ADR 0220 §6)
 │   │   ├── accountdelete/ # self-serve account deletion (ADR 0149, migration 0015): one SQL transaction, the tombstone, and Inventory — every column with its deletion treatment, held to the live schema by a test
 │   │   ├── snapshotscrub/ # the scrubber behind cmd/snapshotscrub: generic-JSON rewrite, refuses snowflakes and emails (#522)

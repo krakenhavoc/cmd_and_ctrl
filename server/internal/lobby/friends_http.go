@@ -3,7 +3,8 @@ package lobby
 // friends_http.go is ADR 0213 slice 3 (#3313): friends, personal blocks
 // and the two social settings, over internal/social.
 //
-//	GET    /me/friends                          friends, requests in, requests out
+//	GET    /me/friends?visible=1|0              friends, requests, Played with and presence
+//	POST   /me/friends/{user_id}/join           the #lfg table a friend is at (presence.go)
 //	POST   /me/friends/requests                 ask: {user_id} or {game_id, player_id}
 //	POST   /me/friends/requests/{user_id}/accept
 //	POST   /me/friends/requests/{user_id}/ignore
@@ -52,6 +53,10 @@ type FriendEntry struct {
 	DisplayName string `json:"display_name"`
 	AvatarURL   string `json:"avatar_url,omitempty"`
 	Since       int64  `json:"since"`
+	// Presence is where a friend is now (ADR 0213 §4, slice 4): on
+	// GET /me/friends's friends only, and "offline" when their setting
+	// does not show it to you.
+	Presence *PresenceView `json:"presence,omitempty"`
 }
 
 // friendsResponse is the body of GET /me/friends. Friends are in name
@@ -61,6 +66,12 @@ type friendsResponse struct {
 	Friends  []FriendEntry `json:"friends"`
 	Incoming []FriendEntry `json:"incoming"`
 	Outgoing []FriendEntry `json:"outgoing"`
+	// PlayedWith is GET /me/tablemates's list (slice 4: one body for
+	// the poll), each with a presence where that person's setting shows
+	// it to the people they have played with, and none otherwise.
+	PlayedWith []Tablemate `json:"played_with"`
+	// Online is how many friends are not offline: the header's count.
+	Online int `json:"online"`
 	// MaxFriends and MaxOutgoing are the limits, for the page's copy.
 	MaxFriends  int `json:"max_friends"`
 	MaxOutgoing int `json:"max_outgoing"`
@@ -186,24 +197,88 @@ func socialError(c Config, err error, what string) error {
 	return httpError(http.StatusInternalServerError, "something went wrong; try again")
 }
 
-// myFriends is GET /me/friends.
+// myFriends is GET /me/friends. With ?visible=1 or 0 it is also the
+// caller's heartbeat (ADR 0213 §6, presence.go).
 func myFriends(c Config, w http.ResponseWriter, r *http.Request) error {
 	me, err := socialCaller(c, r)
 	if err != nil {
 		return err
 	}
+	beat, visible, err := parseVisible(r)
+	if err != nil {
+		return err
+	}
+	if beat && c.Presence != nil {
+		c.Presence.Beats.Beat(me.String(), visible)
+	}
 	o, err := c.Social.Overview(r.Context(), me.String())
 	if err != nil {
 		return socialError(c, err, "listing a user's friends")
 	}
-	w.Header().Set("Cache-Control", "no-store")
-	return writeJSON(w, http.StatusOK, friendsResponse{
+	mates, err := c.playedWith(r.Context(), me)
+	if err != nil {
+		return socialError(c, err, "listing a user's Played with")
+	}
+	out := friendsResponse{
 		Friends:     entriesOf(o.Friends),
 		Incoming:    entriesOf(o.Incoming),
 		Outgoing:    entriesOf(o.Outgoing),
+		PlayedWith:  mates,
 		MaxFriends:  social.MaxFriends,
 		MaxOutgoing: social.MaxOutgoing,
-	})
+	}
+	if err := c.fillPresence(r.Context(), &out); err != nil {
+		return socialError(c, err, "reading presence")
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	return writeJSON(w, http.StatusOK, out)
+}
+
+// fillPresence puts each friend's and each Played with entry's presence
+// on out, as §5 lets the caller see it.
+func (c Config) fillPresence(ctx context.Context, out *friendsResponse) error {
+	ids := make([]string, 0, len(out.Friends)+len(out.PlayedWith))
+	friend := make(map[string]bool, len(out.Friends))
+	for _, f := range out.Friends {
+		friend[f.UserID] = true
+		ids = append(ids, f.UserID)
+	}
+	for _, m := range out.PlayedWith {
+		if id := m.UserID.String(); !friend[id] {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	settings, err := c.Social.PresenceSettings(ctx, ids)
+	if err != nil {
+		return err
+	}
+	snap := c.presenceSnapshot(ids)
+	for i := range out.Friends {
+		f := &out.Friends[i]
+		view := PresenceView{State: PresenceOffline}
+		if id, err := uuid.Parse(f.UserID); err == nil && presenceVisible(settings[f.UserID], true, true) {
+			view, _ = snap.of(id)
+		}
+		f.Presence = &view
+		if view.State != PresenceOffline {
+			out.Online++
+		}
+	}
+	for i := range out.PlayedWith {
+		m := &out.PlayedWith[i]
+		id := m.UserID.String()
+		// A Played with row shows presence only for someone who chose
+		// to show it to the people they played with (§5).
+		if settings[id] != social.PresencePlayedWith {
+			continue
+		}
+		view, _ := snap.of(m.UserID)
+		m.Presence = &view
+	}
+	return nil
 }
 
 // postFriendRequest is POST /me/friends/requests.

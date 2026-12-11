@@ -10,7 +10,10 @@
   // to #/friends, which manages requests sent, blocks and the settings.
   //
   // Fetched when the drawer opens, and again after an answer changes
-  // the lists: no polling, no heartbeat (that is slice 4). Opening it
+  // the lists. Presence (slice 4) comes with it, and is kept fresh by the
+  // header's poll (friendsPoll.ts), which the rows read: friends are
+  // listed online first, each with a chip, and a friend at a lobby table
+  // posted to #lfg with an empty seat offers Join. Opening it
   // again is a new fetch, because the header unmounts the drawer on
   // close. A server with no friends store (no database) answers 503 to
   // GET /me/friends; the drawer is then Played with alone, as in slice 2.
@@ -32,6 +35,9 @@
     acceptFriend,
     askFriend,
     fetchFriends,
+    joinFromPresence,
+    onlineFirst,
+    presenceOf,
     FRIENDS_HASH,
     friendControlText,
     friendErrorLine,
@@ -56,8 +62,10 @@
     togetherLine,
   } from "../playedWith";
   import { TABLES_CHANGED_EVENT } from "../tablesChanged";
+  import { friendsPoll } from "../friendsPoll";
   import Icon from "./Icon.svelte";
   import ModalLayer from "./ModalLayer.svelte";
+  import PresenceChip from "./PresenceChip.svelte";
 
   interface Props {
     onclose: () => void;
@@ -88,7 +96,15 @@
 
   const offered = $derived(inviteTables(tables, $session));
   const incoming = $derived(social?.incoming ?? []);
-  const friends = $derived(social?.friends ?? []);
+  // The poll's presence is newer than the drawer's own fetch.
+  const friends = $derived(
+    onlineFirst(
+      (social?.friends ?? []).map((f) => ({
+        ...f,
+        presence: presenceOf($friendsPoll, f.user_id) ?? f.presence,
+      })),
+    ),
+  );
   // Each person once: a friend under Friends, an asker under Requests.
   const asking = $derived(new Set(incoming.map((e) => e.user_id)));
   const rest = $derived(mates.filter((m) => !m.friend && !asking.has(m.user_id)));
@@ -235,6 +251,23 @@
     }
   }
 
+  // Join from a friend's presence (§8): the server hands back the link
+  // of the #lfg table they are at, and the join page takes it from there.
+  async function joinFriend(f: FriendEntry): Promise<void> {
+    if (busy) return;
+    busy = f.user_id;
+    result = null;
+    try {
+      const j = await joinFromPresence(f.user_id);
+      onclose();
+      window.location.assign(inviteURL(j.game_id, j.invite_token));
+    } catch (err) {
+      result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
   // Escape closes. Tab stays inside, since the scrim hides the page.
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape") {
@@ -346,9 +379,23 @@
                     {@render avatar(f)}
                     <span class="who">
                       <span class="name">{f.display_name}</span>
-                      <span class="sub">{sinceLine("friend", f.since)}</span>
+                      {#if f.presence}
+                        <PresenceChip presence={f.presence} />
+                      {:else}
+                        <span class="sub">{sinceLine("friend", f.since)}</span>
+                      {/if}
                     </span>
-                    {@render inviteButton(f)}
+                    <span class="acts">
+                      {#if f.presence?.join}
+                        <button
+                          type="button"
+                          class="primary"
+                          disabled={busy !== null}
+                          onclick={() => void joinFriend(f)}>{L.joinFriendsTable}</button
+                        >
+                      {/if}
+                      {@render inviteButton(f)}
+                    </span>
                   </div>
                   {@render chooser(f)}
                   {@render outcome(f.user_id)}
@@ -372,12 +419,15 @@
           <ul class="mates">
             {#each rest as mate (mate.user_id)}
               {@const state = friendStateOf(mate)}
+              {@const here =
+                presenceOf($friendsPoll, mate.user_id) ?? presenceOf(social, mate.user_id)}
               <li class="mate" class:open={openFor === mate.user_id}>
                 <div class="line">
                   {@render avatar(mate)}
                   <span class="who">
                     <span class="name">{mate.display_name}</span>
                     <span class="sub">{togetherLine(mate)}</span>
+                    {#if here}<PresenceChip presence={here} />{/if}
                   </span>
                   <span class="acts">
                     {#if social}
