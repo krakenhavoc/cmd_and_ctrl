@@ -30,6 +30,7 @@ func init() {
 		OracleID:     "a84f0b11-5c59-4bab-81ef-a84470fb2ade",
 		Name:         "Very Cryptic Command",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerCombatGrant},
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Counter target black-bordered spell.",
 				effects.TargetSpell("target black-bordered spell", effects.F167Bordered("black")),

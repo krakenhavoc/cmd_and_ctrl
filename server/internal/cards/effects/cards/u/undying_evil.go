@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3ceaeb1b-8b25-453d-ac09-e466cfdd9c77",
 		Name:         "Undying Evil",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "undying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "undying")), game.AnswerSurvive),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

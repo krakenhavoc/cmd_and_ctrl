@@ -35,7 +35,7 @@ func init() {
 		OracleID:     "516d1ac4-e831-44b6-8266-131dde7fe802",
 		Name:         "Tragic Lesson",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DrawCards{N: 2}).Apply(ctx); err != nil {
 				return err

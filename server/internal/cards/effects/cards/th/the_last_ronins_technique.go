@@ -29,6 +29,7 @@ func init() {
 		OracleID:         "6a51bb21-0c01-4ad8-99d7-17685db90b69",
 		Name:             "The Last Ronin's Technique",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerMakesBlocker},
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{1}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			spirit := effects.TokenCard("1/1 white Ninja Turtle Spirit")

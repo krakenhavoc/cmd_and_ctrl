@@ -57,6 +57,7 @@ func init() {
 		OracleID:        "0c7f18d5-36cb-4bc6-a358-443b97666215",
 		Name:            "The Wandering Emperor",
 		Completeness:    CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		ActivationTimings: []game.ActivationTiming{
 			ThisSourcesLoyaltyAbilitiesAtInstantSpeed(

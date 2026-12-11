@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "1d4605c0-47c5-4561-ab53-9cff677330aa",
 		Name:         "Warriors' Lesson",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetCreature("up to two target creatures you control", effects.YouControl()).WithCount(0, 2),
 		Grants: []effects.AbilityGrant{{
 			Key: grant,

@@ -16,6 +16,7 @@ func init() {
 		OracleID:     "73648693-c67f-454b-83e2-1d1787437a2a",
 		Name:         "Touch of Darkness",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetCreature("one or more target creatures").WithCount(1, 0),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB877TargetsBecomeColor("Touch of Darkness", "B")(ctx.Game, item)

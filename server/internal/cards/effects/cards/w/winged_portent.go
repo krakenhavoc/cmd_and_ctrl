@@ -21,6 +21,7 @@ func init() {
 		OracleID:         "378567f8-7aef-42b6-853e-8591641052e8",
 		Name:             "Winged Portent",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{effects.Cleave("{4}{G}{U}", nil)},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			match := effects.And(effects.Creature(), effects.HasKeyword("flying"))

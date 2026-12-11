@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        WhirlwingStormbroodOracleID,
 		Name:            "Whirlwing Stormbrood",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		CastTimings: []game.CastTimingRule{

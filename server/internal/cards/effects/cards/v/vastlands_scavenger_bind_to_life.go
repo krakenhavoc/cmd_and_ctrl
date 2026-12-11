@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     id + "#1",
 		Name:         "Bind to Life",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.SocB38BindToLife,
 	})

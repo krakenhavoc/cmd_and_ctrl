@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "6190985c-7ec4-4313-8da5-5e46bfd7f3f7",
 		Name:            "Trigger Happy",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		CaveatIsReading: true,
 		Caveats: []string{"The chosen ability triggers as though its trigger event had happened with nothing in it: " +
 			"\"that creature\", \"that player\" and \"that much\" refer to nothing and count as 0."},

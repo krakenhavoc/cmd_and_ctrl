@@ -25,6 +25,7 @@ func init() {
 		OracleID:      "f034e8a3-82f7-4c70-93ea-0bf2688f66e1",
 		Name:          "Zuko's Conviction",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}")},
 		Targets:       effects.TargetCreatureInYourGraveyard(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

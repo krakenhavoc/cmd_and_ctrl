@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "aeec8e85-6571-4da6-8a48-f5d3985ca10b",
 		Name:         "Sylvan Reclamation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.TargetPermanent("up to two target artifacts and/or enchantments",
 			effects.Or(effects.Artifact(), effects.Enchantment())).WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

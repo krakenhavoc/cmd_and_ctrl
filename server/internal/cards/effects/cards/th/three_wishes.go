@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "6b3110a5-fd38-4d09-9073-c8a6f3f17840",
 		Name:         "Three Wishes",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Old792ThreeWishes(ctx.Game, item)
 		},

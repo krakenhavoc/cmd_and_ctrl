@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "1bd26692-c030-4493-883e-2d26b3a1d025",
 		Name:         "Whiplash Trap",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",

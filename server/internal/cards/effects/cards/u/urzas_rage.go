@@ -23,6 +23,7 @@ func init() {
 		OracleID:                   "363f8c66-fe0c-44b9-987d-1d160e3f9c54",
 		Name:                       "Urza's Rage",
 		Completeness:               effects.CompletenessFull,
+		Purpose:                    game.Purpose{Answers: game.AnswerRemove},
 		CantBeCountered:            true,
 		SpellDamageCantBePrevented: effects.SpellWasKicked(),
 		OptionalCosts:              []game.AdditionalCost{effects.Kicker("{8}{R}")},

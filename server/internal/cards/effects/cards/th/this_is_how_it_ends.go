@@ -91,6 +91,7 @@ func init() {
 		OracleID:     "53467cf4-5db2-4b9c-af2b-03b044c558cd",
 		Name:         "This Is How It Ends",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

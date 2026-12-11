@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "4eaa100c-f1ef-4a2b-9370-5dad7f3a95f2",
 		Name:         "Unleash Fury",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

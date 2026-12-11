@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9842734c-1eac-4509-a731-4c22017ae586",
 		Name:         "Wear",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
@@ -35,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9842734c-1eac-4509-a731-4c22017ae586#1",
 		Name:         "Tear",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

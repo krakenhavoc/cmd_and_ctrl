@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "6944092f-22c6-4b65-840d-8c1b70883127",
 		Name:         "Tainted Indulgence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2, Discards: 1},
+		Purpose:      game.Purpose{Draws: 2, Discards: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.DrawNThenForEffect(item.Controller, 2, game.DrawThen{
 				Ref: taintedIndulgenceDiscard, Player: item.Controller, Source: item.SourceCardID, N: 1,

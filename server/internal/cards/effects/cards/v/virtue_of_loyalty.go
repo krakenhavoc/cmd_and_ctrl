@@ -51,6 +51,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     VirtueOfLoyaltyOracleID + "#1",
 		Name:         "Ardenvale Fealty",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("2/2 white Knight with vigilance"), N: 1}.Apply(ctx)

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "ec45caf7-2051-463d-bf70-3dda671d6ce2",
 		Name:         "Swift Silence",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var spells []*game.StackItem
 			for id, it := range ctx.Game.StackMeta {

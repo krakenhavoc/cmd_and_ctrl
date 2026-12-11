@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "cf526a2c-e0db-43f6-b237-9b19e2ad4ff3",
 		Name:         "Two by Four",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Put a base power 4 counter on target creature.",
 				effects.TargetCreature("target creature"),

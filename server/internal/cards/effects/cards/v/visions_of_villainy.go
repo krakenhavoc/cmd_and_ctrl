@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "3b46800b-711b-4cbb-b296-26115b4f6839",
 		Name:         "Visions of Villainy",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you control a Villain.",
 				effects.YouControlA(effects.HasSubtype("Villain"))),

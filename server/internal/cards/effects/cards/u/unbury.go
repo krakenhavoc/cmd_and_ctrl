@@ -1,6 +1,8 @@
 package cardsu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -26,6 +28,7 @@ func init() {
 		OracleID:     "e2928d3c-b64a-443e-a1c1-fd204bb098ba",
 		Name:         "Unbury",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Return target creature card from your graveyard to your hand.",
 				effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),

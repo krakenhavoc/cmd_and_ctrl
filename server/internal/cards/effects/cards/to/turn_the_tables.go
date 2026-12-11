@@ -1,6 +1,8 @@
 package cardsto
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 		OracleID:     "bd5ad7c3-4477-4278-9875-d2ffbb0e8089",
 		Name:         "Turn the Tables",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve:    effects.RedirectSpell(effects.RedirectDamage{Protect: effects.ShieldYou, CombatOnly: true, To: effects.RedirectToClause(0)}),
 	})

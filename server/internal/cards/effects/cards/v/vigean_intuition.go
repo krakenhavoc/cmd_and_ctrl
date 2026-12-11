@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "0be157fa-b2d3-415e-acb0-173fd1603fde",
 		Name:         "Vigean Intuition",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			options := make([]game.ChoiceOption, 0, len(vigeanIntuitionTypes))
 			for _, name := range vigeanIntuitionTypes {

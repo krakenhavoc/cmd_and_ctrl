@@ -1,6 +1,8 @@
 package cardsth
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,6 +26,7 @@ func init() {
 		OracleID:     "55bc6a7e-2356-48f0-a93a-8bf19044ee4b",
 		Name:         "Time Stop",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve:    effects.EndTheTurnOnResolve,
 	})
 }

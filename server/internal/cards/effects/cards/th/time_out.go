@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "d82f6c74-003a-43c5-bee4-cb58677b63f0",
 		Name:         "Time Out",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

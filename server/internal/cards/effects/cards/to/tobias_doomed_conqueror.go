@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "e4544369-910a-41b4-b835-eee341bb48c6",
 		Name:            "Tobias, Doomed Conqueror",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisDies("Tobias, Doomed Conqueror — for each nontoken creature you controlled that died this turn, create a 2/2 Zombie",

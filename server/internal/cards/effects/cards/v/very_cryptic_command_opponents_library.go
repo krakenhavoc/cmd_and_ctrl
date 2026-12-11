@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "5063f840-0aed-4e2d-98d8-65b39e95e3c9",
 		Name:         veryCrypticCommandName,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict | game.AnswerMakesBlocker},
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Draw a card from an opponent's library.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {

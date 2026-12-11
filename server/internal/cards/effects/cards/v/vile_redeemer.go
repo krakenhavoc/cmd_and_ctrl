@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "a7a88bcc-eac2-4f74-804f-b49d16560184",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{game.KeywordDevoid, "flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell(name+" — you may pay {C}; if you do, create an Eldrazi Scion for each nontoken creature that died under your control this turn",

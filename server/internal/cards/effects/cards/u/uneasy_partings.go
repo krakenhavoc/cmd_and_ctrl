@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "15211eaa-d906-4b95-8942-2f49d3cb4b81",
 		Name:         "Uneasy Partings",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(1, "This spell costs {1} less to cast if it targets an attacking nontoken creature.",

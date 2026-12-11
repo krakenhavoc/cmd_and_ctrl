@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "98b99d7c-d006-471a-8583-0468743c1597",
 		Name:          "Team Tactics",
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")), game.AnswerCombatGrant),
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(1)},
 		Targets:       effects.TargetCreature("target creature"),

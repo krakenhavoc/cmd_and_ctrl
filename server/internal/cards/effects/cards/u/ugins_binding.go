@@ -49,6 +49,7 @@ func init() {
 		OracleID:        "ed622e71-f348-4e46-8fb9-05aae430983a",
 		Name:            "Ugin's Binding",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Targets:         effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.OpponentControls()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

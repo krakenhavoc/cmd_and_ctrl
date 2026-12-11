@@ -47,6 +47,7 @@ func init() {
 		OracleID:        "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59",
 		Name:            "Wan Shi Tong, Librarian",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
 			{

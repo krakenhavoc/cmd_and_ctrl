@@ -29,6 +29,7 @@ func init() {
 		OracleID:         "fa1cc78f-26bc-4d5d-973b-7cb7d7490973",
 		Name:             "Twinned Vision",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{flashback},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

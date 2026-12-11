@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "065cb9e3-138a-4305-9ad2-7c8b28562445",
 		Name:         "Ulgrotha Charm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Merchant Scroll — Search your library for a blue instant card, reveal it, put it into your hand, then shuffle.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {

@@ -63,6 +63,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     VirtueOfKnowledgeOracleID + "#1",
 		Name:         "Vantress Visions",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.AbilityOnStack("target activated or triggered ability you control", effects.AnAbilityYouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "5b7bbc76-22cc-482e-8d65-34cff34c93c8",
 		Name:         "Unstable Experiment",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.UpToOneTargetCreature("up to one target creature you control", effects.YouControl()),
