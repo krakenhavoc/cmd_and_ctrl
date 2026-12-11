@@ -223,7 +223,7 @@ var exitPayoutAllowlist = map[string]string{
 		"Equipment WAS attached as the spell resolved, a fact read before the destruction on purpose (it " +
 		"unattaches the Equipment), and the damage is dealt whether or not the Equipment was really " +
 		"destroyed (an indestructible Equipment still counts).",
-	"pair_o_dice_lost.go:77": "Pair o' Dice Lost's `x` is the dice total, read from the roll; the " +
+	"pair_o_dice_lost.go:78": "Pair o' Dice Lost's `x` is the dice total, read from the roll; the " +
 		"return is not a payout for the spell exiling itself (\"Exile Pair o' Dice Lost\" is its own " +
 		"unconditional clause), so the graveyard pick does not depend on that move.",
 	"strategy_schmategy.go:65": "Strategy, Schmategy's `owed` counts the rerolls still due (the tail's " +
