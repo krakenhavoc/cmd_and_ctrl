@@ -13153,6 +13153,7 @@ ad07cb55-cc4f-40be-b16a-bd3d3ca94249	Pillaging Horde
 ad0c6d46-a1ca-4a9f-93f0-4a4dc31868e6	Mouser Mark III
 ad0db433-a406-4ef0-8ffa-416af610c4e7	Doomsday Excruciator
 ad0e6b12-a6bd-4860-9eac-68b2492d9567	Charmed Clothier
+ad0f1851-695e-44b0-ad91-9ed6489713f6	The Whiteboarder
 ad0f50d5-7b40-4fd8-8d13-4a0493398f53	Deathpact Angel
 ad11ff81-acaa-4529-ba15-718dadbea259	Aviation Pioneer
 ad138184-ab2d-407a-9f9c-94b0675be19d	Bogbrew Witch

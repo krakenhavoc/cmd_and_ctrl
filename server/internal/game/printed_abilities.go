@@ -625,7 +625,7 @@ func PrintedAbilitySlotsOf(d *CardDef) []string {
 // splitPrintedParagraphs cuts rules text into its paragraphs (CR
 // 113.2c), reminder text removed and empty paragraphs dropped. A line
 // that only continues the ability above it is joined to it: a mode's
-// bullet (CR 700.2), a row of a die's results table (CR 706.2b), and
+// bullet (CR 700.2), a row of a die's results table (CR 706.3b), and
 // every line of a level band up to the next one (CR 711.2a: the band is
 // one static ability). A paragraph whose every comma- or
 // semicolon-separated item is a keyword the engine knows is a keyword

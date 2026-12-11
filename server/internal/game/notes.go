@@ -69,3 +69,29 @@ func NotedIn(notes []string, word string) bool {
 	}
 	return false
 }
+
+// EraseNoteForEffect erases `note` from what has been noted for the
+// battlefield permanent `id` (The Whiteboarder's "erase whatever text
+// you use this way"), compared as NotedIn compares. A permanent that has
+// left, or a note it does not have, erases nothing. Reports whether a
+// note was erased.
+//
+// Caller must hold g.mu.
+func (g *Game) EraseNoteForEffect(id uuid.UUID, note string) bool {
+	c := findBattlefieldCard(g, id)
+	if c == nil || !NotedIn(c.Notes, note) {
+		return false
+	}
+	note = strings.TrimSpace(note)
+	// Always replaced, never changed in place: a clone shares the
+	// backing array.
+	var kept []string
+	for _, n := range c.Notes {
+		if !strings.EqualFold(strings.TrimSpace(n), note) {
+			kept = append(kept, n)
+		}
+	}
+	c.Notes = kept
+	g.layerVersion.Add(1)
+	return true
+}
