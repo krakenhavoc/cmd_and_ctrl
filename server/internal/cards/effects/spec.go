@@ -411,6 +411,13 @@ type Spec struct {
 	// trigger_suppression.go. #1735.
 	TriggerSuppressors []game.TriggerSuppressor
 
+	// PrintedAbilityRows groups the card's rows into its printed
+	// non-keyword abilities, one entry per paragraph in printed order
+	// (game.PrintedAbilityRows, S82 GAP12). Declare it only for a card
+	// whose grouping game.PrintedAbilitiesOf cannot derive from its text
+	// ("one of its abilities", The Whiteboarder).
+	PrintedAbilityRows []game.PrintedAbilityRows
+
 	// Modes is the S20 sub-PR 4 modal-spell clause ("Choose one —").
 	// Each option carries its oracle bullet and, when the bullet
 	// targets, its own TargetSpec; the engine derives the cast's

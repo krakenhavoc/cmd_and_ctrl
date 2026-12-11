@@ -182,6 +182,14 @@ type CardDef struct {
 	// TriggerSuppressors are the "[an event] doesn't cause abilities to
 	// trigger" statics (#1735, trigger_suppression.go).
 	TriggerSuppressors []TriggerSuppressor
+
+	// PrintedAbilityRows is the card's own grouping of its rows into its
+	// printed non-keyword abilities, one entry per paragraph in printed
+	// order (CR 113.2c; printed_abilities.go). Declared only for a card
+	// whose grouping PrintedAbilitiesOf cannot derive from its text; nil
+	// on every other definition. Data, read by nothing but the grouping.
+	PrintedAbilityRows []PrintedAbilityRows
+
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities — the
 	// one trigger kind that never uses the stack (CR 605.4a). Kept
 	// apart from Triggered because nothing on TriggeredAbility applies

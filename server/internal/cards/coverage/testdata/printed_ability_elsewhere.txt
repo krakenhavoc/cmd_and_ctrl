@@ -1,0 +1,23 @@
+# Printed abilities of Full creature cards that no slot of the definition implements (printed_ability_rows_test.go).
+# <catalog key>\t<paragraph index>\t<where it is implemented>
+0171861e-98d5-4e58-834f-899d8ad7acea	1	the explore replacement is game.RegisterExploreAgainKey, read through the catalog key
+088ac883-6f44-4046-bf19-81c7fd952e55	1	counters remain: game.RegisterCountersRemain, read by MoveCard
+26ad696e-9f17-4110-9c59-b9211e662900	1	counters remain: game.RegisterCountersRemain, read by MoveCard
+2b6cbd55-5adc-4a34-ac45-8531705a7ee1	1	the opponents' sorcery-speed restriction is Teferi, Time Raveler's cast-timing read
+f2c9957e-d673-4b32-a201-811849c5de31	1	the opponents' sorcery-speed restriction is Teferi, Time Raveler's cast-timing read
+4d23b22b-31a5-4eec-b894-2dd5a7138c5a#1	0	"all colors" is the face's printed colors (CR 604.3), not a row
+4d614c79-7934-4662-9ce1-22b57d5137f7	1	the assemble doubler is RegisterAssembleDoubler, read by effects.Assemble
+5f6aa548-0ab3-451f-b291-10cac3f3ea1a	1	the name alias is read by Muscle Burst's count (OldD013GraveyardCardsNamed)
+c6498ec5-fbbc-472a-9b40-5481e49efe79	0	the name alias is read by Flame Burst's count (GraveyardCountsAsNamed)
+818bf2bb-7fb0-4270-ba6c-b32bce4528d1	0	the widened bargain is G2Bargain's sacrifice predicate (Seam831CasterMayBargainAnyPermanent)
+d4b9e533-a46a-4d07-acf0-b018153e2d12	0	the partner copy is made before the game (deck.seatPartnerCopy)
+7e162cc1-9482-4812-8897-209ec2927ec0	0	the oracle fixture holds another card's text; Balduvian Barbarians prints no rules text
+9a422c31-817d-4a86-b54b-720de3a4c50d	0	Legacy is a deck-building choice
+9a422c31-817d-4a86-b54b-720de3a4c50d	1	a Legacy choice made during deck building
+9a422c31-817d-4a86-b54b-720de3a4c50d	2	a Legacy choice made during deck building
+9a422c31-817d-4a86-b54b-720de3a4c50d	3	a Legacy choice made during deck building
+9a422c31-817d-4a86-b54b-720de3a4c50d	4	a Legacy choice made during deck building
+9f318608-da70-438c-823a-a03b89d8c4ac	0	a joke ability of another game (Sinecure); nothing in a game of Magic
+9f318608-da70-438c-823a-a03b89d8c4ac	1	a joke ability of another game (production phases, sheep); nothing in a game of Magic
+d4199531-b8b2-4c3d-b0a2-534f38d7f3bb	2	ready to run is a deck-construction rule (second commander)
+db0c209c-f17e-4897-9989-05e17dbaf261	0	a choice made before the game begins (printed "beings")
