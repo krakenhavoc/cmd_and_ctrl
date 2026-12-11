@@ -152,6 +152,33 @@ func proposePrintedRows(d *game.CardDef, text string, full bool) proposal {
 		}
 		trigRows = append(trigRows, i)
 	}
+	// An unmarked row of a keyword the card prints as a keyword line
+	// (melee, soulbond) is that keyword's, unless a paragraph's condition
+	// names its event.
+	if len(tokens) > 0 {
+		var mine []int
+		for _, i := range trigRows {
+			best := -1.0
+			for _, p := range paras {
+				if c := triggerCompat(d.Triggered[i], p); c > best {
+					best = c
+				}
+			}
+			owned := false
+			for _, tok := range tokens {
+				for kw, re := range triggerKeywords {
+					if re != nil && (tok == kw || strings.HasPrefix(tok, kw+" ")) && watchesMatch(d.Triggered[i].Watches, re) {
+						owned = true
+					}
+				}
+			}
+			if owned && best < 1 {
+				continue
+			}
+			mine = append(mine, i)
+		}
+		trigRows = mine
+	}
 	if len(trigRows) > 0 {
 		var cands []int
 		for j, p := range paras {
@@ -396,7 +423,10 @@ var triggerKeywords = map[string]*regexp.Regexp{
 	"poisonous": regexp.MustCompile(`deal_damage`), "ingest": regexp.MustCompile(`deal_damage`), "toxic": regexp.MustCompile(`deal_damage`),
 	"extort": regexp.MustCompile(`cast`), "cascade": regexp.MustCompile(`cast`), "casualty": regexp.MustCompile(`cast`),
 	"storm": regexp.MustCompile(`cast`), "echo": regexp.MustCompile(`begin_upkeep`), "cumulative upkeep": regexp.MustCompile(`begin_upkeep`),
-	"vanishing": regexp.MustCompile(`begin_upkeep`), "fading": regexp.MustCompile(`begin_upkeep`), "exalted": regexp.MustCompile(`attack`),
+	"vanishing": regexp.MustCompile(`begin_upkeep|counter_placed`), "fading": regexp.MustCompile(`begin_upkeep|counter_placed`), "exalted": regexp.MustCompile(`attack`),
+	"madness": regexp.MustCompile(`discard_card|zone_move`), "suspend": regexp.MustCompile(`begin_upkeep|counter_placed|cast`),
+	"impending": regexp.MustCompile(`begin_end_step|step_began|counter_placed`), "soulbond": regexp.MustCompile(`etb`),
+	"undaunted": nil, "bloodrush": nil, "rebound": regexp.MustCompile(`begin_upkeep`), "dredge": nil,
 	"gift": regexp.MustCompile(`etb`), "increment": regexp.MustCompile(`cast`), "job select": regexp.MustCompile(`etb`),
 	"partner with": regexp.MustCompile(`etb`), "devour": regexp.MustCompile(`etb`), "tribute": regexp.MustCompile(`etb`),
 	"sunburst": regexp.MustCompile(`etb`), "bloodthirst": regexp.MustCompile(`etb`), "graft": regexp.MustCompile(`etb`),
@@ -410,6 +440,16 @@ var triggerKeywords = map[string]*regexp.Regexp{
 // ("other creatures you control have ward {2}"; quoted text is cut, so
 // `have ""` is "have \"Ward—…\"").
 var grantsWardRE = regexp.MustCompile(`\bha(ve|s) (ward\b|"")`)
+
+// watchesMatch reports whether a row watches an event re names.
+func watchesMatch(watches []game.EventKind, re *regexp.Regexp) bool {
+	for _, w := range watches {
+		if re.MatchString(string(w)) {
+			return true
+		}
+	}
+	return false
+}
 
 // triggerKeywordOf is the trigger keyword a paragraph begins with, ""
 // when it begins with none (or with one whose ability is no trigger).
