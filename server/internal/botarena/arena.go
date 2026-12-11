@@ -248,6 +248,14 @@ const VariantNoStackDoom = "nostackdoom"
 // NoStackDoomContestant is an arena name only.
 const NoStackDoomContestant = string(tiers.Heuristic) + "-" + VariantNoStackDoom
 
+// VariantNoIdlePumps disables only #3615's price of a toughness-only
+// self pump with nothing to stop (Config.PriceIdlePumps false), seated
+// as `heuristic-noidlepumps`.
+const VariantNoIdlePumps = "noidlepumps"
+
+// NoIdlePumpsContestant is an arena name only.
+const NoIdlePumpsContestant = string(tiers.Heuristic) + "-" + VariantNoIdlePumps
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -280,6 +288,7 @@ const NoHasteTapContestant = string(tiers.Heuristic) + "-" + VariantNoHasteTap
 // `heuristic-cantblock` (#4977) is one too.
 // `heuristic-nohastetap` (#4981) is one too.
 // `heuristic-nostackdoom` (#3615) is one too.
+// `heuristic-noidlepumps` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case TriggerManaContestant:
@@ -326,6 +335,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTeamPumps}, nil
 	case NoStackDoomContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackDoom}, nil
+	case NoIdlePumpsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdlePumps}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -333,8 +344,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 	}
 	t, err := tiers.Parse(s)
 	if err != nil {
-		return SeatSpec{}, fmt.Errorf("%w, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q", err, BaselineContestant, NoExertContestant, NoPlanContestant, NoTemporaryContestant, NoGrantsContestant, NoIdleAnswersContestant, NoReconfigureContestant, NoOutnumberContestant, NoLandOrderContestant, NoEntryCountersContestant, NoManaSinkContestant, NoModePicksContestant, SpareTokensContestant, RampCurveContestant, SourceCountersContestant, NoRidersContestant,
-			CantBlockContestant, NoTeamPumpsContestant, NoStackDoomContestant)
+		return SeatSpec{}, fmt.Errorf("%w, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q, or %q", err, BaselineContestant, NoExertContestant, NoPlanContestant, NoTemporaryContestant, NoGrantsContestant, NoIdleAnswersContestant, NoReconfigureContestant, NoOutnumberContestant, NoLandOrderContestant, NoEntryCountersContestant, NoManaSinkContestant, NoModePicksContestant, SpareTokensContestant, RampCurveContestant, SourceCountersContestant, NoRidersContestant,
+			CantBlockContestant, NoTeamPumpsContestant, NoStackDoomContestant, NoIdlePumpsContestant)
 	}
 	return SeatSpec{Tier: t}, nil
 }
@@ -551,7 +562,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoHasteTap:
 		return true
-	case VariantNoStackDoom:
+	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
 	}
 	return false
@@ -1121,6 +1132,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoStackDoom:
 		h := heuristic.DefaultConfig()
 		h.PriceStackDoom = false
+		opt.Heuristic = &h
+	case VariantNoIdlePumps:
+		h := heuristic.DefaultConfig()
+		h.PriceIdlePumps = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

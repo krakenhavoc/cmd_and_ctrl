@@ -37,6 +37,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noteampumps":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoTeamPumps},
 		// #3615.
 		"heuristic-nostackdoom": {Tier: tiers.Heuristic, Variant: botarena.VariantNoStackDoom},
+		"heuristic-noidlepumps": {Tier: tiers.Heuristic, Variant: botarena.VariantNoIdlePumps},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {
@@ -64,7 +65,7 @@ func TestParseContestant(t *testing.T) {
 func TestBaselineIsNotATier(t *testing.T) {
 	for _, name := range []string{botarena.RampCurveContestant,
 		botarena.BaselineContestant, botarena.NoPlanContestant, botarena.NoTemporaryContestant, botarena.NoGrantsContestant, botarena.NoIdleAnswersContestant, botarena.NoReconfigureContestant, botarena.NoOutnumberContestant, botarena.NoLandOrderContestant, botarena.NoEntryCountersContestant, botarena.NoModePicksContestant, botarena.SpareTokensContestant, botarena.NoRidersContestant,
-		botarena.NoStackDoomContestant} {
+		botarena.NoStackDoomContestant, botarena.NoIdlePumpsContestant} {
 		if _, err := tiers.Parse(name); err == nil {
 			t.Fatalf("tiers.Parse accepts %q; it would be offered in the lobby", name)
 		}
