@@ -383,6 +383,9 @@ func TestTheSnapstoneWielderDrawsModes(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[g.Turn.ActiveSeat]
 		effectstest.B12Creature(g, me.ID, "Bystander", "Creature — Bear", 2, 2)
+		// Every mode has a legal target, so any two drawn can be cast.
+		effectstest.B12Permanent(g, me.ID, "Trinket", "Artifact")
+		effectstest.Batch01GraveyardCard(me, "Fallen Bear", "Creature — Bear")
 		_, cmd := snapstoneEnter(t, g, me)
 		if cmd == nil {
 			t.Fatal("Kolaghan's Command was not cast")
