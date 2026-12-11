@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "db557d5e-eecd-4891-90fa-c5bcb8532015",
 		Name:         "Honor the Fallen",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ids := effects.AllGraveyardsCardIDs(ctx, game.Card.IsCreature)
 			if len(ids) == 0 {

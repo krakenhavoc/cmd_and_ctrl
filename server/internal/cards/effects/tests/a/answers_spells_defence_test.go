@@ -92,7 +92,7 @@ func TestDefensiveInstantsDeclare(t *testing.T) {
 		{"March of Swirling Mist", game.AnswerSurvive},
 		{"Mask of the Mimic", game.AnswerSacOutlet},
 		{"Meditate", game.AnswerValue},
-		{"Memory Plunder", game.AnswerValue},
+		{"Memory Plunder", game.AnswerRemove},
 		{"Mental Modulation", game.AnswerRestrict},
 		{"Misinformation", game.AnswerGraveyard},
 		{"Moment of Silence", game.AnswerRestrict},

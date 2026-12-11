@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "acd81d2c-e438-44db-86eb-32fc9cb3fd8f",
 		Name:         "Rampaging Growth",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Lands: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker, Lands: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.GapB171RampagingGrowth(ctx.Game, item)
 		},

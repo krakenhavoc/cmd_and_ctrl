@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "75e9ac31-5993-4039-93b2-9380ced2499a",
 		Name:         "Memory's Journey",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.FromTargetPlayersGraveyard(

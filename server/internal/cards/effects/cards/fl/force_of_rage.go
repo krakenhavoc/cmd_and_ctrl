@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "c019ed4d-33a3-48be-a38e-93e5d6161b1f",
 		Name:         "Force of Rage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		AlternativeCosts: []game.AlternativeCost{
 			{
 				Key:           "pitch",

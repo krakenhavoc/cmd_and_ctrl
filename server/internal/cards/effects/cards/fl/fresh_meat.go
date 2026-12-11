@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "3be6e78f-f9ec-4bf4-b70f-40ba677aaa48",
 		Name:         "Fresh Meat",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.OldB152CreaturesPutIntoYourGraveyardFromTheBattlefieldThisTurn(ctx.Game, ctx.Controller())
 			if n <= 0 {

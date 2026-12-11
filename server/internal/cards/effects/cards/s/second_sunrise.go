@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "15cef63b-903e-4f1b-a128-e59157e07c36",
 		Name:         "Second Sunrise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB607SecondSunrise(ctx.Game, item)
 		},

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "1f27aa69-d17e-4f1f-9aba-cee205036f93",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			lifelink := effects.NeoB08YouControlAnArtifactAndAnEnchantment(ctx.Game, ctx.Controller())

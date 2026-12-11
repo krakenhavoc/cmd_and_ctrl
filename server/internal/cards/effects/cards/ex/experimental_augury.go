@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "2ee08dcd-5558-45be-b619-8a550f3865ad",
 		Name:         "Experimental Augury",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerPump},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := ctx.Controller()
 			return effects.TakeFromLibraryToHand{
