@@ -454,3 +454,130 @@ func writeDeclarationLines(t *testing.T, lines map[string]string) {
 		t.Fatal(err)
 	}
 }
+
+// TestDerivedPrintedGroupingsMatchTheirParagraphs is the proof that the
+// derivation stays exact: for every catalogued creature face whose
+// grouping is derived (no declaration), every row lands on a paragraph
+// of its own kind. A triggered row the catalog marks as a keyword's
+// lands on the paragraph that begins with that keyword, any other on a
+// triggered paragraph; an activated row on an activated paragraph or
+// the paragraph its label prints (the text, a part of it, its cost or
+// its leading keyword: a keyword's row such as cycling's); a
+// mana row on a mana paragraph; a static row (unmarked) or a
+// replacement on a static paragraph.
+func TestDerivedPrintedGroupingsMatchTheirParagraphs(t *testing.T) {
+	fixture := loadOracleFixture(t)
+	n := 0
+	for _, f := range readCreatureFaces(t) {
+		d := effects.Defs[f.key]
+		if d == nil || len(d.PrintedAbilityRows) > 0 {
+			continue
+		}
+		text, _ := faceText(fixture, f.key)
+		abilities, ok := game.PrintedAbilitiesOf(d, text)
+		if !ok {
+			continue
+		}
+		for _, a := range abilities {
+			if a.Keyword != "" {
+				continue
+			}
+			n++
+			class := game.PrintedParagraphClass(a.Text)
+			norm := proposeNorm(a.Text)
+			bad := func(format string, args ...any) {
+				t.Errorf("%s (%s): %q: "+format, append([]any{f.key, f.name, a.Text}, args...)...)
+			}
+			for _, i := range a.Rows.Triggered {
+				if kw := d.Triggered[i].Keyword; kw != "" {
+					if !strings.HasPrefix(norm, strings.ToLower(kw)) {
+						bad("keyword row t%d (%s) on a paragraph that does not begin with it", i, kw)
+					}
+				} else if class != "triggered" {
+					bad("triggered row t%d on a %s paragraph", i, class)
+				}
+			}
+			for _, i := range a.Rows.Activated {
+				if class != "activated" && !labelPrintedBy(d.Activated[i].Label, a.Text) {
+					bad("activated row a%d %q is not printed by it", i, d.Activated[i].Label)
+				}
+			}
+			for _, i := range a.Rows.Mana {
+				if class != "mana" {
+					bad("mana row m%d on a %s paragraph", i, class)
+				}
+			}
+			for _, i := range a.Rows.Static {
+				if kws := d.Static[i].Keywords; len(kws) > 0 {
+					if !strings.HasPrefix(norm, strings.ToLower(kws[0])) {
+						bad("keyword static s%d (%v) on a paragraph that does not begin with it", i, kws)
+					}
+				} else if class != "static" {
+					bad("static row s%d on a %s paragraph", i, class)
+				}
+			}
+			if len(a.Rows.Replacements) > 0 && class != "static" {
+				bad("replacements on a %s paragraph", class)
+			}
+			if len(a.Rows.Slots) > 0 || a.Rows.NoRows || a.Rows.Shared {
+				bad("a derived grouping names %+v", a.Rows)
+			}
+		}
+	}
+	if n < 10000 {
+		t.Errorf("checked %d derived abilities; the derivation should group far more", n)
+	}
+}
+
+// labelPrintedBy reports whether an activated row's label is printed by
+// a paragraph as the derivation reads it: the paragraph's text (or its
+// body after an ability word, or one comma-separated part), its cost,
+// or the keyword it begins with.
+func labelPrintedBy(label, paragraph string) bool {
+	l, p := proposeNorm(label), proposeNorm(paragraph)
+	if l == p || strings.HasSuffix(p, " — "+l) {
+		return true
+	}
+	for _, part := range strings.FieldsFunc(p, func(r rune) bool { return r == ',' || r == ';' }) {
+		if strings.TrimSpace(part) == l {
+			return true
+		}
+	}
+	if lc, ok := costOf(l); ok {
+		pc, ok := costOf(p)
+		return ok && pc == lc
+	}
+	first := strings.Fields(l)[0]
+	return p == l || strings.HasPrefix(p, first+" ") || strings.HasPrefix(p, l)
+}
+
+// TestPrintedAbilityElsewhereListIsUsed: every line of
+// printed_ability_elsewhere.txt names a creature face whose paragraph
+// is declared NoRows on a Full card; a line that no longer applies is
+// removed.
+func TestPrintedAbilityElsewhereListIsUsed(t *testing.T) {
+	fixture := loadOracleFixture(t)
+	for k := range implementedElsewhere() {
+		key, idx, _ := strings.Cut(k, "\t")
+		d := effects.Defs[key]
+		text, ok := faceText(fixture, key)
+		if d == nil || !ok {
+			t.Errorf("printed_ability_elsewhere.txt: %s is no catalogued face", key)
+			continue
+		}
+		abilities, _ := game.PrintedAbilitiesOf(d, text)
+		para, found := -1, false
+		for _, a := range abilities {
+			if a.Keyword != "" {
+				continue
+			}
+			para++
+			if fmt.Sprint(para) == idx {
+				found = a.Rows.NoRows
+			}
+		}
+		if !found || !fullCard(key) {
+			t.Errorf("printed_ability_elsewhere.txt: %s paragraph %s is not a NoRows ability of a Full card; remove the line", key, idx)
+		}
+	}
+}
