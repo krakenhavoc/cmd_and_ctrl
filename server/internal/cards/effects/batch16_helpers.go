@@ -330,7 +330,7 @@ func B16FirstLegalTargetCard(ctx *Context) (uuid.UUID, bool) {
 // too.
 func UntapFirstLegalTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	t, ok := firstLegalCardTargetRef(ctx)
+	t, ok := FirstLegalCardTargetRef(ctx)
 	if !ok {
 		return nil
 	}

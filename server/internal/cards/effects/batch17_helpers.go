@@ -502,7 +502,7 @@ func init() {
 // too.
 func DestroyFirstLegalTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	t, ok := firstLegalCardTargetRef(ctx)
+	t, ok := FirstLegalCardTargetRef(ctx)
 	if !ok {
 		return nil
 	}

@@ -263,7 +263,7 @@ func FirstLegalTarget(ctx *Context) (game.TargetRef, bool) {
 // dealt (the Disintegrate ruling).
 func DamageFirstTargetExileIfItDies(amount func(item *game.StackItem, ctx *Context) int) func(item *game.StackItem, ctx *Context) error {
 	return func(item *game.StackItem, ctx *Context) error {
-		t, ok := firstLegalCardTargetRef(ctx)
+		t, ok := FirstLegalCardTargetRef(ctx)
 		if !ok {
 			return nil
 		}

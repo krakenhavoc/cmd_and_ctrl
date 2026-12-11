@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			target, ok := wildMightTarget(ctx)
+			target, ok := effects.FirstLegalCardTargetRef(ctx)
 			if !ok {
 				return nil
 			}
@@ -42,22 +42,11 @@ func init() {
 	})
 }
 
-// wildMightTarget is the spell's creature while it is still a legal
-// target.
-func wildMightTarget(ctx *effects.Context) (game.TargetRef, bool) {
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetCard {
-			return t, true
-		}
-	}
-	return game.TargetRef{}, false
-}
-
 // wildMightExtra is "if no one does", keyed (#4264): the spell's target rides the asking item.
 var wildMightExtra = effects.AnyPlayerConsequences("any-player/wild-might-extra",
 	nil,
 	func(ctx *effects.Context, _ game.AnyPlayerAnswer) error {
-		target, ok := wildMightTarget(ctx)
+		target, ok := effects.FirstLegalCardTargetRef(ctx)
 		if !ok {
 			return nil
 		}

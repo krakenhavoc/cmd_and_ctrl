@@ -54,9 +54,10 @@ func EachTargetAndLogMate(ctx *Context, t game.TargetRef, f func(id uuid.UUID) e
 	return nil
 }
 
-// firstLegalCardTargetRef is B16FirstLegalTargetCard's pick as the ref it
-// is, so its clause can be read.
-func firstLegalCardTargetRef(ctx *Context) (game.TargetRef, bool) {
+// FirstLegalCardTargetRef is the item's first card target still legal
+// (CR 608.2b) as the ref it is, so its clause can be read:
+// B16FirstLegalTargetCard's pick.
+func FirstLegalCardTargetRef(ctx *Context) (game.TargetRef, bool) {
 	for _, t := range ctx.LegalTargets() {
 		if t.Kind == game.TargetCard {
 			return t, true

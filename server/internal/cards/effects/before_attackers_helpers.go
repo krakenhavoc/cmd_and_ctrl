@@ -19,7 +19,7 @@ import (
 func BoostTargetUntilEOT(label string, power, toughness int) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		t, ok := firstLegalCardTargetRef(ctx)
+		t, ok := FirstLegalCardTargetRef(ctx)
 		if !ok {
 			return nil
 		}

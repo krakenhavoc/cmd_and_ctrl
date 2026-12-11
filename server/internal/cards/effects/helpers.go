@@ -763,7 +763,7 @@ func SourceDealsOneToFirstTarget(g *game.Game, item *game.StackItem) error {
 // too.
 func DestroyFirstLegalCardTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	if ref, ok := firstLegalCardTargetRef(ctx); ok {
+	if ref, ok := FirstLegalCardTargetRef(ctx); ok {
 		return EachTargetAndLogMate(ctx, ref, func(id uuid.UUID) error {
 			return DestroyTarget{Target: id}.Apply(ctx)
 		})
@@ -780,7 +780,7 @@ func DestroyFirstLegalCardTarget(g *game.Game, item *game.StackItem) error {
 // too.
 func ExileFirstLegalCardTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	if ref, ok := firstLegalCardTargetRef(ctx); ok {
+	if ref, ok := FirstLegalCardTargetRef(ctx); ok {
 		return EachTargetAndLogMate(ctx, ref, func(id uuid.UUID) error {
 			return ExileTarget{Target: id}.Apply(ctx)
 		})
@@ -954,7 +954,7 @@ func TapChosenPermanent(g *game.Game, item *game.StackItem) error {
 // too.
 func RegenerateTheTargetPermanent(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	t, ok := firstLegalCardTargetRef(ctx)
+	t, ok := FirstLegalCardTargetRef(ctx)
 	if !ok {
 		return nil
 	}
@@ -1775,7 +1775,7 @@ func replacementSourceController(_ *game.ReplacementEvent, _ *game.Game, src *ga
 // targets too.
 func PlusOneCounterOnTheTarget(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	if t, ok := firstLegalCardTargetRef(ctx); ok {
+	if t, ok := FirstLegalCardTargetRef(ctx); ok {
 		return EachTargetAndLogMate(ctx, t, func(id uuid.UUID) error {
 			return AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
 		})
