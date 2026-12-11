@@ -697,7 +697,7 @@ jobs:
         working-directory: server
         env:
           CMDCTRL_SCRYFALL_DUMP: ${{ github.workspace }}/data/scryfall/default-cards.json
-        run: go test ./internal/decks/ -run RealDumpPurpose -v -count=1
+        run: go test ./internal/decks/ -run 'RealDumpPurpose|RealDumpSpellAnswers' -v -count=1
 
   client:
     needs: changes

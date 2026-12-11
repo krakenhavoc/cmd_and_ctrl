@@ -35,7 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "fa2a275a-a28b-45cd-b8ca-a93247ff59bc",
 		Name:            "Illicit Masquerade",
-		Purpose:         game.Purpose{Answers: game.AnswerValue},
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

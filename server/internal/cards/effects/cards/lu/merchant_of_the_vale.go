@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     merchantOfTheValeOracleID + "#1",
 		Name:         "Haggle",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B39MayDiscardThenDraw(1, false, label, effects.DrawAsManyAsDiscarded)(ctx)

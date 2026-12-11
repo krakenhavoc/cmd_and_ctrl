@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a7fe7621-9bb1-4d0d-8b50-c179c685d79d",
 		Name:         "Proctor's Gaze",
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1),
 		OnResolve: effects.ResolveSteps(

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "2fbb6703-3517-4117-9ca4-45e90a6216ce",
 		Name:         "Faith's Reward",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ReturnFromGraveyardTogether{
 				Targets: effects.GraveyardCardIDs(ctx, ctx.Controller(), func(c game.Card) bool {

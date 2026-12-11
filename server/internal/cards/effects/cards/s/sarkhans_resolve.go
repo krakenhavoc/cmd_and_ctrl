@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "30f058f8-5777-4c25-b881-8f1d0ce17d3a",
 		Name:         "Sarkhan's Resolve",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Target creature gets +3/+3 until end of turn.",
 				effects.TargetCreature("target creature")), effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3))),

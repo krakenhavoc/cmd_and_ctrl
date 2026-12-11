@@ -23,6 +23,7 @@ func init() {
 		OracleID:      "150cefd2-061d-43b2-8470-c17be0144021",
 		Name:          "Crossover Collaboration",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(2)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.ExileTopNUntilYourNextTurn(ctx, 2); err != nil {

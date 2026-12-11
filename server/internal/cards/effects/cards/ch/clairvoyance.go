@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "851333be-d7d5-472a-95cb-0a28da09ce24",
 		Name:         "Clairvoyance",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.LookAtTargetPlayersHand(item, ctx)

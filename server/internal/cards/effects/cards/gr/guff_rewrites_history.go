@@ -47,6 +47,7 @@ func init() {
 		OracleID:     "7ff7af5f-e4e3-40af-8882-756564bfa479",
 		Name:         "Guff Rewrites History",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      guffRewritesHistoryClauses(),
 		OnResolve:    guffRewritesHistoryResolve,
 	})

@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "b368121b-9984-4a01-8d35-d1e4a8a87539",
 		Name:         "Planar Genesis",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PutFromLibraryOntoBattlefield{
 				Player:   item.Controller,

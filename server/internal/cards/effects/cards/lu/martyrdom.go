@@ -46,6 +46,7 @@ func init() {
 		OracleID:     "f6a6da20-52c8-4921-9884-29d3a3051b0d",
 		Name:         "Martyrdom",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		Grants: []effects.AbilityGrant{{
 			Key:       martyrdomGrant,

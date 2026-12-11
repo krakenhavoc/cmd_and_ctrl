@@ -26,7 +26,7 @@ func init() {
 		OracleID:       "4d720849-56cd-4b78-b9a7-7b9484702f0f",
 		Name:           "Surge of Brilliance",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Draws: 1},
+		Purpose:        game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		SpecialActions: []game.SpecialAction{effects.Foretell("{1}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := ctx.Game.CastTallyFor(item.Controller).NotFromHand

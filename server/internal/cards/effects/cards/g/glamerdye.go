@@ -23,6 +23,7 @@ func init() {
 		OracleID:         "570a5e60-ed0f-4c14-8cc3-af819648030b",
 		Name:             "Glamerdye",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		Targets:          effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{1}{U}")},

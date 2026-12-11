@@ -25,6 +25,7 @@ func init() {
 		OracleID:      "1abe8246-d2f9-407b-8c16-83da0a6b7de3",
 		Name:          "We Say Thee Nay!",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerRemove},
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(2)},
 		Targets:       effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "b0182ca0-f353-4012-9121-6f4ac9f7a046",
 		Name:         "Silundi Vision",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.LookAtTopThenMayTakeToHand(6, effects.Or(effects.Instant(), effects.Sorcery()), 1,
 				"Silundi Vision — you may reveal an instant or sorcery card from among them and put it into your hand")(ctx.Game, item)

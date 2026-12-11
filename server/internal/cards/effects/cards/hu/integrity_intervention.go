@@ -23,7 +23,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Integrity",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PumpAndGrantFirstTarget(2, 2, "Integrity — +2/+2")(ctx.Game, item)
@@ -33,7 +33,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Intervention",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 3)), LifeGain: 3},
+		Purpose:      effects.WithAnswers(game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 3)), LifeGain: 3}, game.AnswerRemove),
 		Targets:      effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if legal := ctx.LegalTargets(); len(legal) > 0 {

@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "ce19962d-94f9-4b2b-b668-963c0acce308",
 		Name:         "Borne Upon a Wind",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantCastTiming{
 				Timing: game.TimingFlash,

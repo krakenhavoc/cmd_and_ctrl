@@ -15,6 +15,7 @@ func init() {
 		OracleID:     "d5e67016-1740-42f8-8be2-9eb9d4adb142",
 		Name:         "Bury in Books",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(2, "This spell costs {2} less to cast if it targets an attacking creature.",

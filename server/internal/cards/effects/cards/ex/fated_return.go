@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "0eeab568-9186-4813-87e7-9c1e6a7c76e7",
 		Name:         "Fated Return",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Scry: 2},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker, Scry: 2},
 		Targets:      effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

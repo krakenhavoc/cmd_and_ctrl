@@ -33,6 +33,7 @@ func init() {
 		OracleID:     "7cbdba72-ed33-40c6-a9c0-4d65c280a4d0",
 		Name:         "Lifestream's Blessing",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		CastTimeValues: []game.CastTimeValue{{
 			Key: LifestreamsBlessingX,
 			Value: func(g *game.Game, item *game.StackItem) int {

@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "b2aabfaf-5996-4b41-987a-6bd941f6ae88",
 		Name:         "Bloodscent",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.LureTargetForTheTurn(ctx, "Bloodscent — all creatures able to block it do so")

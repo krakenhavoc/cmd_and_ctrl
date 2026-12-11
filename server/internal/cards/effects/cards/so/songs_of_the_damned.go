@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "39419d29-47e7-4d71-953b-96a2e14ae964",
 		Name:         "Songs of the Damned",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.CreatureCardsInGraveyard(ctx.Game, ctx.Controller())
 			if n == 0 {

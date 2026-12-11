@@ -27,6 +27,7 @@ func init() {
 		OracleID:       "025939a0-424a-41bf-8fc9-2ef9ea5485f7",
 		Name:           "Fire Covenant",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerRemove},
 		XMatters:       true,
 		AdditionalCost: effects.PayXLifeCost(),
 		Targets:        effects.TargetCreature("any number of target creatures").WithCount(0, 0).Dividing(effects.DivideX()),

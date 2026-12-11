@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "445c46d1-b571-4fe9-92cc-2873242d748f",
 		Name:         "Aura Finesse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerPump | game.AnswerRestrict},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target Aura you control", effects.HasSubtype("Aura"), effects.YouControl()),
 			effects.TargetCreature("target creature"),

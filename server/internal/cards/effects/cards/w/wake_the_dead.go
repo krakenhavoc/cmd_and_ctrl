@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "69bf79c3-87d1-4244-8d58-989307c91a12",
 		Name:         "Wake the Dead",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		CastCondition: func(g *game.Game, caster uuid.UUID, _ game.Card) bool {
 			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat &&
 				g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat].ID != caster

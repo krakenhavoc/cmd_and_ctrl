@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "0089acfe-da66-4dd7-b1e5-4d7407f58257",
 		Name:            "Theorist's Proxy",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Theorist's Proxy — empower Jace 3", effects.Do(effects.EmpowerJace{N: 3})),

@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "026b7221-0caf-4c8b-8c1b-e7de836797b7",
 		Name:         "Mirrorweave",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target nonlegendary creature", effects.Not(effects.Legendary())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

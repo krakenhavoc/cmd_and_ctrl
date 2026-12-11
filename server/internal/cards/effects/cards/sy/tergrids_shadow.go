@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "692260bb-e01c-4550-832a-9611856a6ff0",
 		Name:           "Tergrid's Shadow",
-		Purpose:        game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepSacrifice, Partial: true}},
+		Purpose:        game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepSacrifice, Partial: true}, Answers: game.AnswerRemove | game.AnswerSacOutlet},
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Foretell("{2}{B}{B}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "74a7d880-5a49-412b-af4d-0b4cdb8453ee",
 		Name:         "Redirect",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ChooseNewTargets("Redirect — choose new targets")(ctx.Game, item)

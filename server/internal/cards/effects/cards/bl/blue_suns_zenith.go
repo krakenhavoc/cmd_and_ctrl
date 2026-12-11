@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "613a41b8-0b4f-4995-bf1e-ca41f96e6438",
 		Name:         "Blue Sun's Zenith",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		XMatters:     true,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: effects.ResolveSteps(

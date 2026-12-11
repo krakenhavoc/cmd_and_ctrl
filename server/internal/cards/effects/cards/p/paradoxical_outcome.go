@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "2cce7250-f8f9-4c0a-87b1-ba3c5b8ed6b3",
 		Name:         "Paradoxical Outcome",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSurvive},
 		Targets: effects.TargetPermanent("any number of target nonland, nontoken permanents you control",
 			effects.YouControl(), effects.Nonland(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

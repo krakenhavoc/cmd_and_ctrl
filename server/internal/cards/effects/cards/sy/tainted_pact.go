@@ -33,6 +33,7 @@ func init() {
 		OracleID:     "1a85ba2b-ae10-4917-954a-7709b75a9740",
 		Name:         "Tainted Pact",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return taintedPactStep(ctx, nil)
 		},

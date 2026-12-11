@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -32,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     hypnoticSpriteOracleID + "#1",
 		Name:         "Mesmeric Glare",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell with mana value 3 or less", effects.ManaValueLE(3)),
 		OnResolve:    effects.CounterTheTargetSpell,

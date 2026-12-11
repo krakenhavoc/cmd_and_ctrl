@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "78bed291-0ec7-466f-bc7a-9dae7d0b56ae",
 		Name:         "Riddles in the Dark",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.YouSeparateFaceDownPiles(ctx, "Riddles in the Dark", 4)
 		},

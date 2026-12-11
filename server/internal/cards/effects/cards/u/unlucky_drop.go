@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "98ebde8c-b47d-440b-93cb-a1407b807074",
 		Name:         "Unlucky Drop",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OwnerTucksFirstTargetTopOrBottom(ctx, "Unlucky Drop — put it on your choice of the top or bottom of your library")

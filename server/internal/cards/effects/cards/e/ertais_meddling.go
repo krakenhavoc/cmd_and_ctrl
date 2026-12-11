@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "609c529a-b3b3-46d5-b9d0-ae0117507d6e",
 		Name:         "Ertai's Meddling",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		XMatters:     true,
 		XFloor:       1,
 		Targets:      effects.TargetSpell("target spell"),

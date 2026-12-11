@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "a6436330-f35a-4d31-9230-03e0c62f9e7e",
 		Name:         "Calamity's Wake",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerGraveyard},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.B02ExileAllGraveyards(ctx.Game, ctx.Item) }),
 			effects.Instruction(func(ctx *effects.Context) error {

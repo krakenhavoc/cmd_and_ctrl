@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "8b4b677e-3b18-454c-b385-b3ffb65f916e",
 		Name:         "Nightcreep",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.ScopedEffectFor{
 				Match:    effects.Creature(),

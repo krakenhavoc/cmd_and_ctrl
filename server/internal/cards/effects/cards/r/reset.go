@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "4faa5a70-ac0c-4a29-8bec-218a35a29fdf",
 		Name:         "Reset",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)
 			return active != uuid.Nil && active != controller &&

@@ -46,7 +46,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Wild Goose Chase",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 2, 2, "")

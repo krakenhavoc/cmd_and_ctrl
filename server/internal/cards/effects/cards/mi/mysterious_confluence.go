@@ -38,6 +38,7 @@ func init() {
 		OracleID:     "0f16846f-bcae-401a-a275-adb183180bdf",
 		Name:         "Mysterious Confluence",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CopyRandomOneOfAndMayCastFree(ctx, mysteriousConfluenceCards)
 		},

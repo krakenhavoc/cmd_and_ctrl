@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "4246b503-0da8-4de7-9343-9dfb3c3672df",
 		Name:            "Vodalian Hexcatcher",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{
 			effects.TribalAnthem(effects.Cmdr2B05MerfolkFilter(true, true), 1, 1),

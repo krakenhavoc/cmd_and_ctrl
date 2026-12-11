@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "9c002b4d-bb6c-45a5-88e1-1df2958dff9f",
 		Name:         "Return to Action",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{
 			Key: returnToActionReturn,

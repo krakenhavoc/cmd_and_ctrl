@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "3db00947-d568-45d7-82cd-b54b4fcb1312",
 		Name:         "Stunning Reversal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.ReplaceNextLossThisTurnForEffect(ctx.Controller(), item.SourceCardID, 7, 1, "Stunning Reversal — draw seven cards and your life total becomes 1")
 			if effects.SourceIsNewObject(ctx.Game, item) {

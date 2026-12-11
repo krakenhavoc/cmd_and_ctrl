@@ -37,6 +37,7 @@ func init() {
 		OracleID:     "ff0ab867-b710-4b1a-baed-95fc3cf68f79",
 		Name:         "Valakut Awakening",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return ValakutAwakeningPutThenDraw(ctx, item.Controller)
 		},

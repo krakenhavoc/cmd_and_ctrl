@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "0c0ffb66-94db-4ba9-afde-c5b4fbf09578",
 		Name:         "Drag the Canal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.CreateToken{Template: effects.TokenCard("2/2 white and blue Detective"), N: 1},
 			effects.If{Cond: dragTheCanalACreatureDied{}, Then: []effects.Applier{

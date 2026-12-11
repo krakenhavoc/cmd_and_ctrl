@@ -39,7 +39,7 @@ func init() {
 		OracleID:     IntrepidTrufflesnoutOracleID + "#1",
 		Name:         "Go Hog Wild",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(2, 2, "Go Hog Wild — +2/+2"),
 	})

@@ -48,6 +48,7 @@ func init() {
 		OracleID:     "61a1748c-e772-4338-9edd-720cd5d2fc12",
 		Name:         "Surprise Deployment",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return game.PhaseOf(g.Turn.Step) == game.PhaseCombat
 		},

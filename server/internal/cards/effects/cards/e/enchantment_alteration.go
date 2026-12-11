@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "c80935bf-c17f-4940-ad9f-3f4e3e8f71bc",
 		Name:         "Enchantment Alteration",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerRestrict},
 		Targets: effects.BattlefieldSpec("permanent", "target Aura attached to a creature or land",
 			func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 				if !c.IsAura() || c.AttachedTo.Kind != game.TargetCard {

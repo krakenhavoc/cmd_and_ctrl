@@ -42,7 +42,7 @@ func init() {
 		OracleID:     MarangRiverRegentOracleID + "#1",
 		Name:         "Coil and Catch",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3, Discards: 1},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 3, Discards: 1}, game.AnswerValue),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 3, 1, "")
 		},

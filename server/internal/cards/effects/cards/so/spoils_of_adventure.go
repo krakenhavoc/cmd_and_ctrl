@@ -19,7 +19,7 @@ func init() {
 		OracleID:          "c4f3a6c6-a123-43ad-9513-d65fbff10d02",
 		Name:              "Spoils of Adventure",
 		Completeness:      effects.CompletenessFull,
-		Purpose:           game.Purpose{Draws: 3},
+		Purpose:           game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{effects.S82OldB089PartyCostReduction()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GainLife{Amount: 3}).Apply(ctx); err != nil {

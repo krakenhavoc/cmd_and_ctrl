@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "aeca0661-8b71-4085-81e9-bb0884fc9831",
 		Name:         "Restore the Peace",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}, Answers: game.AnswerRemove},
 		OnResolve: effects.ResolveSteps(effects.BounceAllMatching{
 			Match: effects.And(effects.Creature(), effects.MshA6DealtDamageThisTurn()),
 		}),

@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracleID + "#1",
 		Name:         "Aquatic Ingress",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

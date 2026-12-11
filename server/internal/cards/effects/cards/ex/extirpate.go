@@ -30,6 +30,7 @@ func init() {
 		OracleID:        "fa857e9d-dfe4-4348-9c1f-16aa240d69cd",
 		Name:            "Extirpate",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerGraveyard},
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		Targets: effects.TargetCardInGraveyard("target card in a graveyard other than a basic land card",
 			effects.NotABasicLandCard()),

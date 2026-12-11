@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "46cf0e3e-3c3e-4eb8-a71a-4b4b87744ced",
 		Name:         "Something Worth Saving",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RfSpellBMillThenMayTakePermanent(ctx,
 				"Something Worth Saving — put a permanent card milled this way into your hand",

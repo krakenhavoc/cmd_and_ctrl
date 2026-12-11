@@ -32,6 +32,7 @@ func init() {
 		OracleID:      "99eb4f63-841f-4b6b-9794-82bc2ed7b758",
 		Name:          "Spectral Shift",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		OptionalCosts: []game.AdditionalCost{effects.Entwine("{2}")},
 		Modes: effects.Entwining(effects.ChooseOne(
 			effects.ModeDoing("Change the text of target spell or permanent by replacing all instances of one basic land type with another.",

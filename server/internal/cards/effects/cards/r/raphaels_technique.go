@@ -25,6 +25,7 @@ func init() {
 		OracleID:         "f58a5f8b-254c-4206-bdbe-55a23798ed2d",
 		Name:             "Raphael's Technique",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{2}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return raphaelsTechniqueMayWheel.Start(ctx)

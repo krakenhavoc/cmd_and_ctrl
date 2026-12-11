@@ -17,6 +17,7 @@ func init() {
 		OracleID:     "07180afc-5c63-42e0-907b-0ed52f777165",
 		Name:         "Sideswipe",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target Arcane spell", effects.Subtype("Arcane")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

@@ -49,6 +49,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:          SummitfestClosingCeremonyOracle,
 		Name:              "Summitfest Closing Ceremony",
+		Purpose:           game.Purpose{Answers: game.AnswerValue},
 		Completeness:      effects.CompletenessFull,
 		StartingIntensity: effects.Intensity(3),
 		ReadsManaSpent:    game.ReadsYourCasts,

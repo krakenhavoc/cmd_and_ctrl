@@ -38,6 +38,7 @@ func init() {
 		OracleID:     "144d0817-348c-4171-aa7e-3468b23cf97d",
 		Name:         "See Double",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		CantBeCopied: true,
 		Modes: ChooseOne(
 			ModeDoing("Copy target spell. You may choose new targets for the copy.",

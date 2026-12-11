@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "03c47f1c-02a7-428c-a126-9e85325ebc71",
 		Name:         "Heroic Sacrifice",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve:    heroicSacrifice,
 	})

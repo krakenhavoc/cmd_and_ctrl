@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "9243b539-5f9e-4bb3-9973-3d48366aa7cc",
 		Name:         "Perilous Research",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 2},
 			effects.Instruction(func(ctx *effects.Context) error {

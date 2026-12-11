@@ -48,6 +48,7 @@ func init() {
 			Name:            c.name,
 			Completeness:    CompletenessFull,
 			PrintedKeywords: c.keywords,
+			Purpose:         game.Purpose{Answers: FlashBlocker(c.keywords)},
 			Triggered:       []game.TriggeredAbility{MayFetchNamedFromLibraryOrGraveyard(c.name, c.fetches)},
 		})
 	}

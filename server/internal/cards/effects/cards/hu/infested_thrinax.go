@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "860b5e4c-45bd-4ba1-930a-36a1450ebd37",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(name+" — until end of turn, whenever a nontoken creature you control dies, create Saprolings equal to its power",

@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "72a7faa0-cb0c-4841-84f3-e340b19fe045",
 		Name:         "Predict",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player, ok := effects.FirstLegalPlayerTarget(ctx)

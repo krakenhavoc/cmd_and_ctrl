@@ -27,7 +27,7 @@ func init() {
 		Name:         "Tithe",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{Tutors: 2, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			g := ctx.Game
 			you := ctx.Controller()

@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "b20eae3d-d0ff-42c3-a060-d06629506781",
 		Name:            "Inventory Management",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			g := ctx.Game

@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "eddfcf9f-7696-46fb-8589-d8444b438db4",
 		Name:         "The Grand Tour",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

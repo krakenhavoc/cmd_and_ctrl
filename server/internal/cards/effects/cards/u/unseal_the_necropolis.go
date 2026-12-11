@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "b3ea71d2-6298-452a-9c54-7c880b7e9cc0",
 		Name:         "Unseal the Necropolis",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.MillEachPlayerInTurn(ctx, effects.ApnapPlayers(ctx.Game), effects.ConstantMill(3), game.KeyedTail{})

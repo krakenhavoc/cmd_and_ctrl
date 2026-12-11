@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "3098626a-b786-4f54-83df-51833729c1ec",
 		Name:         "Polymorphous Rush",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets:      effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{1}{U}", "Strive — This spell costs {1}{U} more to cast for each target beyond the first."),

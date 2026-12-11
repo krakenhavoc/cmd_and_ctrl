@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "ee8de564-9c46-437e-92e6-829f002e181d",
 		Name:         "Mise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.QueueCardNameChoiceKeyedNonlandForEffect(ctx.Controller(), ctx.Source(),
 				"Mise — choose a nonland card name", ctx.ItemTail(effects.MiseNamed))

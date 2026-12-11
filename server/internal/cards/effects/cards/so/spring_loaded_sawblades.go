@@ -34,6 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        SpringLoadedSawbladesOracleID,
 		Name:            "Spring-Loaded Sawblades",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

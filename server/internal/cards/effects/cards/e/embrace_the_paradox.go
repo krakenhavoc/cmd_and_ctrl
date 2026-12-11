@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "b9110be0-3f0c-449b-8baf-689e92fdb8f0",
 		Name:         "Embrace the Paradox",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 3},
 			effects.MayPutALandFromHandTapped("Embrace the Paradox"),

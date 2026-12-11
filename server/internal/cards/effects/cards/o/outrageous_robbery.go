@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "5b194438-6946-45dd-8d77-c9de8c115d09",
 		Name:         "Outrageous Robbery",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		XMatters:     true,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

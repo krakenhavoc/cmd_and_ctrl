@@ -28,6 +28,7 @@ func init() {
 		OracleID:      "7ebec169-d941-460e-9e3c-ba54b5066b05",
 		Name:          "Imps' Taunt",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerCombatGrant},
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

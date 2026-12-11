@@ -23,6 +23,7 @@ func init() {
 		OracleID:         "7b92ac54-3883-48cf-b01e-be9797dc1649",
 		Name:             "Gnaw to the Bone",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{G}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -1,6 +1,8 @@
 package cardsch
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,6 +29,7 @@ func init() {
 			OracleID:     c.id,
 			Name:         c.name,
 			Completeness: effects.CompletenessFull,
+			Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 			Targets:      effects.TargetSpell("target spell with a single target", effects.HasASingleTarget()),
 			OnResolve:    effects.ChangeTheTarget(c.name + " — change the target"),
 		})

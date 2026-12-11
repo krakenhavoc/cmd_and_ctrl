@@ -1,6 +1,8 @@
 package cardsto
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 		OracleID:     "fe4aa72b-f176-461a-aca0-1519721609b2",
 		Name:         "Truce",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.OldB826DrawUpToTwo("truce", "Truce"),
 	})
 }

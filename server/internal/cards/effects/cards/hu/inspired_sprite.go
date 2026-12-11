@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "c3700173-d23a-4b73-b710-72aae82f0dfd",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WheneverYouCast(effects.Subtype("Wizard"), name+" — untap it", effects.B31UntapSelf), name+" — untap this creature?"),

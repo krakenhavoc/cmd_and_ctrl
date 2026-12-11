@@ -47,7 +47,7 @@ func init() {
 		Name:         "Ancestral Recall",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 3}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 3}), game.AnswerValue),
 		OnResolve:    effects.TargetPlayerDrawsThree,
 	})
 }

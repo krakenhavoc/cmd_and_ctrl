@@ -25,6 +25,7 @@ func init() {
 		OracleID:         "af94fd87-ea37-49eb-b5e6-0b1846f23859",
 		Name:             "Rite of Harmony",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{G}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

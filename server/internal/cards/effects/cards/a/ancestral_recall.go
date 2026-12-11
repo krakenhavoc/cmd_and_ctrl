@@ -16,7 +16,7 @@ func init() {
 		OracleID:     "550c74d4-1fcb-406a-b02a-639a760a4380",
 		Name:         "Ancestral Recall",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.ResolveSteps(effects.TargetPlayerDraws{N: 3}),
 	})

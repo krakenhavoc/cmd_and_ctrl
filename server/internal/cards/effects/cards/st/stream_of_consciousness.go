@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "9013214f-c066-4a09-871f-e9f8396f38a4",
 		Name:         "Stream of Consciousness",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.FromTargetPlayersGraveyard(

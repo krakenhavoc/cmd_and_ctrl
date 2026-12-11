@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "6053a192-fcf9-4b06-9f46-e84eaadaa882",
 		Name:         "Solfatara",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.CantPlayLandsThisTurn{}).Apply(ctx); err != nil {

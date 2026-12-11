@@ -39,7 +39,7 @@ func init() {
 		OracleID:     galvanicGiantOracleID + "#1",
 		Name:         "Storm Reading",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 4},
+		Purpose:      game.Purpose{Draws: 4, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawThenDiscard(ctx.Game, item.Controller, item.SourceCardID, 4, 2, "")
 		},

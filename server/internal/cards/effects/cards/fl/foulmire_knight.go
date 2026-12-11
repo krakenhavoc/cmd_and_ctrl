@@ -1,6 +1,8 @@
 package cardsfl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -69,6 +71,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     FoulmireKnightOracleID + "#1",
 		Name:         "Profane Insight",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		// The life loss waits for a prompt the draw asks (a dredge offer; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

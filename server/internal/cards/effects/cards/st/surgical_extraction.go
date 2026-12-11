@@ -1,6 +1,8 @@
 package cardsst
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -29,6 +31,7 @@ func init() {
 		OracleID:     "3bfa088c-9a47-4123-aee5-4de44e355bef",
 		Name:         "Surgical Extraction",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Targets: effects.TargetCardInGraveyard("target card in a graveyard other than a basic land card",
 			effects.NotABasicLandCard()),
 		OnResolve: effects.ExtractFromGraveyardTarget("Surgical Extraction", false),

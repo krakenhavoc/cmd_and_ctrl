@@ -30,6 +30,7 @@ func init() {
 		OracleID:     "640a7d2c-42c4-4ea7-bd5b-72f12a65785e",
 		Name:         "Synthetic Destiny",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileAllMatching{Match: effects.And(effects.Creature(), effects.YouControl()), ThenTail: ctx.ItemTail(syntheticDestinySchedule)}.Apply(ctx)
 		},

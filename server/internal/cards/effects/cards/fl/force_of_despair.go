@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "0f2d038e-6dab-4352-9ba7-ed9e063bb304",
 		Name:         "Force of Despair",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}, Answers: game.AnswerRemove},
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:           "pitch",
 			Label:         "If it's not your turn, exile a black card from your hand",

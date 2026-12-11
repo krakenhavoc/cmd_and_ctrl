@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "0bbcb563-09b3-499d-a9cc-3a6d7501dd81",
 		Name:         "Collected Company",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			cards := ctx.Game.LookAtTopOfLibraryForEffect(item.Controller, 6)
 			if len(cards) == 0 {

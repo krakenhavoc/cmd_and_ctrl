@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "1fcec3b2-47ba-4c56-9ce1-a4807e8ad262",
 		Name:         "Break Open",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCreature("target face-down creature an opponent controls", effects.FaceDown(), effects.OpponentControls()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TurnFaceUp{Targets: effects.LegalTargetCards(item, ctx.Game)}.Apply(ctx)

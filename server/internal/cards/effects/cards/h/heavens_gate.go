@@ -16,6 +16,7 @@ func init() {
 		OracleID:     "fafdba94-51cd-413c-82f3-eb294825c6ca",
 		Name:         "Heaven's Gate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetCreature("one or more target creatures").WithCount(1, 0),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB877TargetsBecomeColor("Heaven's Gate", "W")(ctx.Game, item)

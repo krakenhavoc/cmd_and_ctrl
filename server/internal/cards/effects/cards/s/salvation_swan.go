@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "0f68ae67-1671-4281-8b6b-3e52fdd4915f",
 		Name:            "Salvation Swan",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

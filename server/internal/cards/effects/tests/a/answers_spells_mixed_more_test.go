@@ -123,7 +123,7 @@ func TestMixedInstantsDeclare(t *testing.T) {
 		{"Vincent's Limit Break", game.AnswerSurvive | game.AnswerPump},
 		{"Vines of Vastwood", game.AnswerProtect | game.AnswerPump},
 		{"Wall Off", game.AnswerMakesBlocker},
-		{"Warm Welcome", game.AnswerValue},
+		{"Warm Welcome", game.AnswerMakesBlocker},
 		{"Waylay", game.AnswerMakesBlocker},
 		{"White Sun's Zenith", game.AnswerMakesBlocker},
 		{"Wicked Reward", game.AnswerPump | game.AnswerSacOutlet},

@@ -17,7 +17,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		TapCost:      effects.Convoke(),
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.DrawXCards)),
 	})
 }

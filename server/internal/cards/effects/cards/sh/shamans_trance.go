@@ -52,6 +52,7 @@ func init() {
 		OracleID:     ShamansTranceOracle,
 		Name:         ShamansTranceName,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			shamansTranceResolve(ctx.Game, ctx.Source(), ctx.Controller())
 			return nil

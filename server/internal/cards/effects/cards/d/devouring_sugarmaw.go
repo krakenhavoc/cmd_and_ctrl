@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     devouringSugarmawOracleID + "#1",
 		Name:         "Have for Dinner",
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 1},

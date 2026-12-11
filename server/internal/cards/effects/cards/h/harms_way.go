@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,6 +26,7 @@ func init() {
 		OracleID:     "4c34a882-3786-4d3c-9ca4-04fa85d5e51b",
 		Name:         "Harm's Way",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets:      effects.TargetAny(),
 		OnResolve:    effects.RedirectSpell(effects.RedirectDamage{Choose: true, Protect: effects.ShieldYouAndPermanentsYouControl, Amount: 2, To: effects.RedirectToClause(0)}),
 	})

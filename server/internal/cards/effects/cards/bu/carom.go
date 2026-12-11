@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "05775dea-d7f0-4e0b-af4d-ba8d320dc4c0",
 		Name:         "Carom",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature"),
 			effects.Distinct(effects.TargetCreature("another target creature")),

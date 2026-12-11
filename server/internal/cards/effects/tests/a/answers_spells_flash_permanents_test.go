@@ -96,7 +96,7 @@ func TestFlashPermanentsDeclare(t *testing.T) {
 		{"Hidden Footblade", game.AnswerPump | game.AnswerCombatGrant},
 		{"High-Speed Hoverbike", game.AnswerRestrict},
 		{"Howlpack Resurgence", game.AnswerPump},
-		{"Illicit Masquerade", game.AnswerValue},
+		{"Illicit Masquerade", game.AnswerSurvive},
 		{"Illvoi Light Jammer", game.AnswerProtect | game.AnswerPump},
 		{"Indomitable Might", game.AnswerPump},
 		{"Indomitable Will", game.AnswerPump},

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "0123b162-0413-4022-acc0-e5bd061d3fb4",
 		Name:         "Divergent Growth",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Grants: []effects.AbilityGrant{{
 			Key:  key,
 			Text: "{T}: Add one mana of any color.",

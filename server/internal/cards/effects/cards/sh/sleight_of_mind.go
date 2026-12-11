@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -26,6 +28,7 @@ func init() {
 		OracleID:     "99dba614-40d3-41c1-a3b2-edc8777b010f",
 		Name:         "Sleight of Mind",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRestrict},
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve:    effects.ChangeTextOfTarget(effects.TextColorWords, false, effects.NothingAfterTheChange),
 	})

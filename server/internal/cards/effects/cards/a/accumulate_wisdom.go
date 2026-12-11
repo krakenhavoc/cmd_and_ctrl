@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "a63eb744-71c4-447d-9372-c3a734f022c5",
 		Name:         "Accumulate Wisdom",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if lessons(item, ctx) < 3 {
 				return impulse(ctx.Game, item)

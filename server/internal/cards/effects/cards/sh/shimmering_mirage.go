@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "d1720ddc-d6ad-4d78-8dd7-29539bbb73da",
 		Name:         "Shimmering Mirage",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetLandBecomesChosenTypeThen(ctx, "Shimmering Mirage", shimmeringMirageDraw)

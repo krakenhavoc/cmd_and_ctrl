@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "1f0883f8-89c9-4620-9837-72a2909e0599",
 		Name:         "Mirror Match",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return g.Turn.Step == game.StepDeclareBlockers
 		},

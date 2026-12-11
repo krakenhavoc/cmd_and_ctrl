@@ -38,6 +38,7 @@ func init() {
 		OracleID:        "11ed8209-2184-4416-a8f0-72de00599574",
 		Name:            "Glen Elendra's Answer",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		CantBeCountered: true,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var objects []*game.StackItem

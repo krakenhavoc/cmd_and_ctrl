@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "fc4c969d-408c-46d1-8dba-fabecc2c30ce",
 		Name:         "False Cure",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DelayedOnEvent{
 				Label:     "False Cure — that player loses 2 life for each 1 life they gained",

@@ -29,6 +29,7 @@ func init() {
 		OracleID:         "c51ed6e3-813b-49c4-b1de-7f92a77f8f6e",
 		Name:             "Galvanic Iteration",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{U}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

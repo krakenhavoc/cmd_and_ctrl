@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "c8ca2523-0511-4415-b85e-7834d3cb1d0c",
 		Name:         "Part the Veil",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{Match: effects.And(effects.Creature(), effects.YouControl())}.Apply(ctx)
 		},

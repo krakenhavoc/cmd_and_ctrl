@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -18,6 +20,7 @@ func init() {
 		OracleID:     "ed1e5d24-c8a8-48fe-a88f-1003ad432477",
 		Name:         "Hurkyl's Recall",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.OldB888HurkylsRecall,
 	})

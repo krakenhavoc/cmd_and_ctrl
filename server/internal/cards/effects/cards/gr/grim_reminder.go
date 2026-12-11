@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "12684e95-2652-4c3c-b2c7-021b62344d77",
 		Name:         "Grim Reminder",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve:    effects.OldB605GrimReminderSearch,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{B}{B}: Return this card from your graveyard to your hand. Activate only during your upkeep.",

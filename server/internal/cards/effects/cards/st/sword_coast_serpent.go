@@ -42,6 +42,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracleID + "#1",
 		Name:         "Capsizing Wave",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BounceTheTarget,

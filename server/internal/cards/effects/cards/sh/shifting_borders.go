@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "b377f717-d0c2-4db5-aba2-fa4bfa35de0f",
 		Name:         "Shifting Borders",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPermanent("two target lands", effects.Land()).WithCount(2, 2),
 		Splice:       effects.SpliceOntoArcane("{3}{U}"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

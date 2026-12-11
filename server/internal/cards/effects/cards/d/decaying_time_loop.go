@@ -28,6 +28,7 @@ func init() {
 		OracleID:         "13e94530-defb-4c9b-9ec7-bb7789ec2630",
 		Name:             "Decaying Time Loop",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{3}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

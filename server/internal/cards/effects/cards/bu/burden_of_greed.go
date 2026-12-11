@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "a80c13db-949d-4784-8177-04aaa22b96b0",
 		Name:         "Burden of Greed",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

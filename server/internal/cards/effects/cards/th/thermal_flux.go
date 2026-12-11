@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "90fe98df-4f87-49ff-b562-0ed51d1d3a1c",
 		Name:         "Thermal Flux",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Modes: effects.ResolvingEveryMode(effects.ChooseOne(
 			effects.Mode("Target nonsnow permanent becomes snow until end of turn.",
 				effects.TargetPermanent("target nonsnow permanent", effects.Not(effects.Snow()))),

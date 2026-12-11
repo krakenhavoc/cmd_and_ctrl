@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "195c6453-e5cc-4b3b-8518-eaccf29bc4a6",
 		Name:             "Canopy Claws",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{G}")},

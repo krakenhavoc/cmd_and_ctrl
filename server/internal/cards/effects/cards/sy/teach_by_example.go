@@ -1,6 +1,8 @@
 package cardssy
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 		OracleID:     "d85ba214-fa05-44ca-a7f9-ab2c5dc07962",
 		Name:         "Teach by Example",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.CopyYourNextInstantOrSorcery("Teach by Example — copy that spell"),
 	})
 }

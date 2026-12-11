@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "a7865331-4c53-46db-b2d7-7e5cb21b6b9d",
 		Name:         "Frantic Inventory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 1},
 			effects.Instruction(func(ctx *effects.Context) error {

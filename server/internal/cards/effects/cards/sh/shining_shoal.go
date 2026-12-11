@@ -37,6 +37,7 @@ func init() {
 		Name:         "Shining Shoal",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets:      effects.TargetAny(),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch(

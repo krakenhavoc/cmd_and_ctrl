@@ -26,6 +26,7 @@ func init() {
 		OracleID:        "0de4171e-5908-408e-9852-25f148d0fb47",
 		Name:            "Spectral Adversary",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Spectral Adversary — pay {1}{U} any number of times; counters, then phase out other permanents", spectralAdversaryEnters),

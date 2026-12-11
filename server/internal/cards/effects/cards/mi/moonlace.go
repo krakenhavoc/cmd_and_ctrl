@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "52d4dc8a-2799-4b4e-9c20-f14bb75c2279",
 		Name:         "Moonlace",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetSpellOrPermanentBecomesColorless(ctx.Game, item)

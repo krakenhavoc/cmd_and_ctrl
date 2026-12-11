@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "7578a192-82e5-43ff-8dee-225f313c484a",
 		Name:         "Run Behind",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(1, "This spell costs {1} less to cast if it targets an attacking creature.",

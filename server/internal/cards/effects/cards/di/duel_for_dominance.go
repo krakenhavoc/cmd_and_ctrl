@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "5064a55a-9692-4a67-9e82-16250b9140d1",
 		Name:         "Duel for Dominance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),

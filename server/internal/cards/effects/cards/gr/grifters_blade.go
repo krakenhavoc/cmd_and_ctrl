@@ -33,6 +33,7 @@ func init() {
 		OracleID:        "fe8b7835-a9b2-4a8d-964a-471430f1d143",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		PrintedKeywords: []string{"flash"},
 		Replacements: []game.ReplacementEffect{
 			effects.AsEntersChoosePermanents(name,

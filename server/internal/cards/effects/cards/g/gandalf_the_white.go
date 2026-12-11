@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "5b3b5f6a-375e-4479-9384-a942eda83f9b",
 		Name:            "Gandalf the White",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{
 			effects.CastKindAsThoughFlash(game.PermissionFilter{LegendaryOnly: true},

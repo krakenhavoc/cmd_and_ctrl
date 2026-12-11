@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "1a33a5c2-5aa1-48e5-95a8-d52cdce980de",
 		Name:         "Rowdy Research",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.CountCreaturesThatAttackedThisTurn,
 				"This spell costs {1} less to cast for each creature that attacked this turn"),

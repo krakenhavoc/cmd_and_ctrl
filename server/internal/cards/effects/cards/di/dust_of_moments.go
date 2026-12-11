@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "41ccd197-aaec-45cb-9e8f-919c0fb54bb0",
 		Name:         "Dust of Moments",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Remove two time counters from each permanent and each suspended card.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {

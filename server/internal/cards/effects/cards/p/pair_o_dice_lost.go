@@ -47,6 +47,7 @@ func init() {
 		OracleID:     "6562ab6b-6f18-42fd-9365-f058a71465cc",
 		Name:         "Pair o' Dice Lost",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RollDice{Sides: 6, N: 2, Then: pairODiceLostRolled}.Apply(ctx)
 		},

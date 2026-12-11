@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"slices"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -57,8 +59,20 @@ func ChkB1Bushido(oracleID, name string, n int, keywords ...string) {
 		Name:            name,
 		Completeness:    CompletenessFull,
 		PrintedKeywords: keywords,
+		Purpose:         game.Purpose{Answers: FlashBlocker(keywords)},
 		Triggered:       []game.TriggeredAbility{Bushido(n, name)},
 	})
+}
+
+// FlashBlocker is what a creature answers by its printed keywords alone
+// (#4734): one with flash is a blocker at instant speed (ADR 0142 sweep
+// ruling 7), and one without declares nothing, since it is never cast
+// while an item waits on the stack.
+func FlashBlocker(keywords []string) game.Answers {
+	if slices.Contains(keywords, "flash") {
+		return game.AnswerMakesBlocker
+	}
+	return 0
 }
 
 // chkB1SnakeDealtCombatDamageToAPlayer is Seshiro's "Whenever a Snake you

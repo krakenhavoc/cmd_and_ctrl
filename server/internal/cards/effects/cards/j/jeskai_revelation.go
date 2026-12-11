@@ -31,12 +31,12 @@ func init() {
 			effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 			effects.TargetAny(),
 		),
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Draws:    2,
 			Tokens:   2,
 			LifeGain: 4,
 			Targets:  game.ForTargets(effects.DamageToTarget(1, 4)),
-		},
+		}, game.AnswerRemove|game.AnswerMakesBlocker),
 		// In printed order: each sentence waits for the prompt the one before asks
 		// (the damage's CR 616 order, a dredge offer on the draws; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

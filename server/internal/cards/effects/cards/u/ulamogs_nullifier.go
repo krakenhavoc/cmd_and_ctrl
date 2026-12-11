@@ -30,6 +30,7 @@ func init() {
 		OracleID:        "bd213210-42d1-49af-9959-08188abe692a",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{game.KeywordDevoid, "flash", "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters(name+" — you may put two cards your opponents own from exile into their owners' graveyards; if you do, counter target spell",

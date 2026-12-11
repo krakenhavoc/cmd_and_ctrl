@@ -21,14 +21,18 @@ import (
 //	CMDCTRL_SCRYFALL_DUMP=data/scryfall/default-cards.json \
 //	  go test ./internal/decks/ -run RealDumpSpellAnswers -v
 //
-// It LISTS, without failing, every catalog card that can be cast at
-// instant speed by its own printed text (an instant, or a card with
-// flash) and declares Purpose.Answers in no spell slot: not on the
-// card, a mode or an alternative cost. Each such cast stops smart
-// autopass on an opponent's stack item, as every instant did before
-// #2877, because an undeclared cast counts as an answer (ADR 0142 owner
-// answer 3). A sweep batch declares a slice of this list and runs it
-// again; the count it prints is the batch's "before" and "after".
+// It lists every catalog card that can be cast at instant speed by its
+// own printed text (an instant, or a card with flash) and declares
+// Purpose.Answers in no spell slot: not on the card, a mode or an
+// alternative cost. Each such cast stops smart autopass on an
+// opponent's stack item, as every instant did before #2877, because an
+// undeclared cast counts as an answer (ADR 0142 owner answer 3).
+//
+// Since #4734's slice 6 finished the sweep, the listing is a ratchet:
+// it FAILS on any undeclared card but those in undeclaredSpells, so a
+// card PR that adds an instant or a flash card must declare what it
+// answers. CI's purpose-audit job runs it on every PR that touches
+// internal/cards/ or internal/decks/, with the dump.
 //
 // It also prints the same count for the curated decks alone (the ones
 // GET /decks serves), the listing ADR 0009's amendment of 2026-10-30
@@ -115,6 +119,21 @@ func TestRealDumpSpellAnswers(t *testing.T) {
 	t.Logf("undeclared flash cards:\n\t%s", strings.Join(flash, "\n\t"))
 	t.Logf("curated decks: %d instant-speed cards declare what they answer; %d do not yet%s",
 		curatedDone, len(curatedLeft), listed(curatedLeft))
+	for _, name := range append(instants, flash...) {
+		if !undeclaredSpells[name] {
+			t.Errorf("%s can be cast at instant speed and declares no Purpose.Answers on the card, a mode or an alternative cost: declare what it answers (ADR 0142's amendment of 2026-10-30, the table and sweep rulings; docs/adding-cards.md, \"Declaring what an ability answers\")", name)
+		}
+	}
+}
+
+// undeclaredSpells are the instant-speed catalog cards that declare
+// nothing on purpose, so the ratchet above passes them. Fog is the
+// undeclared cast internal/legal's tests stand for (ADR 0009's
+// amendment of 2026-10-30, slice 6): it still stops you as every
+// undeclared cast does. Nothing else belongs here; a card that answers
+// nothing declares AnswerValue.
+var undeclaredSpells = map[string]bool{
+	"Fog": true,
 }
 
 // spellAnswers is the union of what a spec declares on the card, its

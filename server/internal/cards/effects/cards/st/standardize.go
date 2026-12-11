@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "2d4e0e0f-7167-40a4-ad76-2d5b45223eaa",
 		Name:         "Standardize",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.QueueCreatureTypeChoiceThenForEffect(game.CreatureTypePrompt{
 				Chooser:  item.Controller,

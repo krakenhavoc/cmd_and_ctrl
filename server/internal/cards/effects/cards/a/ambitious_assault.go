@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "3fb399fa-123f-448e-a473-573a1fab2c78",
 		Name:         "Ambitious Assault",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 2, Label: "Ambitious Assault"}.Apply(ctx)

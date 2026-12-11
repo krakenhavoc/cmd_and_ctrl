@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "aa4ecefa-808e-4706-af16-4ea5af9743fc",
 		Name:         "Renewed Faith",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{LifeGain: 6},
+		Purpose:      game.Purpose{LifeGain: 6, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GainLife{Amount: 6}.Apply(ctx)
 		},

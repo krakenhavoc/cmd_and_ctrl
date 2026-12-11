@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "e69252a6-8c27-4af9-8cbe-11eb416a6a46",
 		Name:         "Krosan Reclamation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.FromTargetPlayersGraveyard(

@@ -40,6 +40,7 @@ func init() {
 		OracleID:     "981b0e21-e5e6-4a1e-bfde-679d56623f7f",
 		Name:         "Ad Nauseam",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(adNauseamPass),
 	})
 }

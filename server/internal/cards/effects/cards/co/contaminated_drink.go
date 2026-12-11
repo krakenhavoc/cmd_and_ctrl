@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 		OracleID:     "ee327c5e-ed29-4de3-bf50-92488f51a3a5",
 		Name:         "Contaminated Drink",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		XMatters:     true,
 		OnResolve: effects.ResolveSteps(
 			// The rad counters wait for a prompt the draws ask (CR 608.2c, #4155).

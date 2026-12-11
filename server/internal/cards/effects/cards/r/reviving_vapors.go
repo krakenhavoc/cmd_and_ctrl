@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "57104a79-cfb6-4330-8ea1-7726534ada56",
 		Name:         "Reviving Vapors",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			revealed := ctx.Game.RevealTopOfLibraryForEffect(ctx.Controller(), ctx.Source(), 3,
 				"Reviving Vapors — reveal the top three cards of your library")

@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        oracle,
 		Name:            "Archangel Avacyn",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker | game.AnswerSurvive},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{

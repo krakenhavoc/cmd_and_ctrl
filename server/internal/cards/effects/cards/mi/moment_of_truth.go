@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "ef61fb5c-2ea6-4f82-92c5-c4713dee45fa",
 		Name:         "Moment of Truth",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			player := ctx.Controller()
 			return effects.TakeFromLibraryToHand{

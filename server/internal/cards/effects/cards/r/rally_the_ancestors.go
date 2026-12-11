@@ -24,7 +24,7 @@ func init() {
 		Name:         "Rally the Ancestors",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			ids := effects.GraveyardCardIDs(ctx, ctx.Controller(), func(c game.Card) bool {

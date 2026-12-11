@@ -51,7 +51,7 @@ func init() {
 		Name:         "Swords to Plowshares",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{LifeEqualToPower: true})),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{LifeEqualToPower: true})), game.AnswerRemove),
 		OnResolve:    effects.SwordsToPlowsharesOnResolve,
 	})
 }

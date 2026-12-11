@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "d55f6c70-321f-4fb4-bd33-0850ae1a7c36",
 		Name:         "Narset's Reversal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			// CR 608.2b: an illegal-target Reversal does not resolve at

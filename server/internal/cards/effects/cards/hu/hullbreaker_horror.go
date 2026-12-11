@@ -48,6 +48,7 @@ func init() {
 		OracleID:        "d4a84e78-d9b9-4c67-8a4b-4329e65f0f15",
 		Name:            "Hullbreaker Horror",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		CantBeCountered: true,
 		Triggered:       []game.TriggeredAbility{hullbreakerHorrorTrigger()},

@@ -23,7 +23,7 @@ func init() {
 		Name:         "Blood Pact",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeLoss: 2}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeLoss: 2}), game.AnswerValue),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B32TargetPlayerDrawsAndLosesLife(item, ctx, 2, 2)
 		},

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "6b0106d1-a2a3-42f8-ae98-c27a7a9493d6",
 		Name:         "Shadowmoor Draw Spell",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		TapCost: &game.TapPermanentsCost{
 			Key:         "convoke",
 			Label:       "Untap Convoke",

@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "13c97cb2-fc77-4d4b-8cfb-747f4d448151",
 		Name:         "Assemble from Parts",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature()),
 		Grants: []effects.AbilityGrant{{
 			Key:  key,

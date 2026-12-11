@@ -27,10 +27,10 @@ func init() {
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		),
-		Purpose: effects.ForTargets(
+		Purpose: effects.WithAnswers(effects.ForTargets(
 			effects.BenefitUntilEOT(0, 1, 1),
 			effects.HarmUntilEOT(1, -1, -1),
-		),
+		), game.AnswerPump|game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if c, ok := ctx.ClauseTarget(0); ok && c.Kind == game.TargetCard {
 				if err := (effects.BoostUntilEOT{Target: c.ID, Power: 1, Toughness: 1, Label: "Skulduggery — +1/+1 until end of turn"}).Apply(ctx); err != nil {

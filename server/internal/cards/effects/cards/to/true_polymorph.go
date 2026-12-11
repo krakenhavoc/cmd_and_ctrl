@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "8d24e181-74c1-4913-a18a-59378ec7d9e7",
 		Name:         "True Polymorph",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 			effects.Distinct(effects.TargetPermanent("another target artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))),

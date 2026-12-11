@@ -1,6 +1,8 @@
 package cardsr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 		OracleID:     "34a2fc4c-ab56-4ecd-95d9-04316046843c",
 		Name:         "Reality Spasm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Tap X target permanents.", tapTargets, effects.S82OldB485TapModeTargets),
 			effects.ModeDoing("Untap X target permanents.", untapTargets, effects.S82OldB485UntapModeTargets),

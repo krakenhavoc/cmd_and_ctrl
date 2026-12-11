@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "184fdd23-8235-4500-b2f5-d3b0b93a8f35",
 		Name:         "Mirror Strike",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target unblocked creature", effects.UnblockedAttacker()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "29d828fa-a813-48f6-8dcb-43f6047b88a3",
 		Name:         "Ray of Erasure",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if p := effects.TargetedPlayerOf(ctx); p != uuid.Nil {

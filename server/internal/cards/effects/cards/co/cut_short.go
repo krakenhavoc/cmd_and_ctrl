@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "428d131c-b0fa-4e96-9c02-e2e6714357b9",
 		Name:         "Cut Short",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		TapCost:      effects.Convoke(),
 		Targets: effects.TargetPermanent("target planeswalker that was activated this turn or tapped creature",
 			effects.ActivatedPlaneswalkerOrTapped()),

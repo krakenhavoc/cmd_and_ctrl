@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "6452b6a6-6235-46a3-a712-a26592450438",
 		Name:         "Thoughtlace",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB898TargetBecomesColor(ctx, "U", "Thoughtlace — becomes blue")

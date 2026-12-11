@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "bdf80a55-b524-4d17-9be8-a0005403a0e7",
 		Name:         "Cunning Wish",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		// The exile waits for the question the take asks (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.TakeFromOutside{

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "d65728cf-e9ce-46d8-a890-e1295b18cfbe",
 		Name:         "Endless Detour",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: &game.TargetSpec{
 			Mode:  "any",
 			Label: "target spell, nonland permanent, or card in a graveyard",

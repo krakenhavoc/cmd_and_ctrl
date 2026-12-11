@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "9e8de3e1-1159-460f-99b7-1043e5814597",
 		Name:         "Whiteout",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 				if !c.IsCreature() {

@@ -41,6 +41,7 @@ func init() {
 		OracleID:          "77ef82e6-16e3-44fa-9542-252060fa6c96",
 		Name:              "Pure Intentions",
 		Completeness:      effects.CompletenessFull,
+		Purpose:           game.Purpose{Answers: game.AnswerValue},
 		DiscardByOpponent: game.DiscardByOpponentTrigger,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DelayedOnEvent{

@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     murderousRiderOracleID + "#1",
 		Name:         "Swift End",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target creature or planeswalker",
 			effects.Or(effects.Creature(), effects.Planeswalker())),

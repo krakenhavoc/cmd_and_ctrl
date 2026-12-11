@@ -856,7 +856,9 @@ func ModeWithPurpose(o game.ModeOption, p game.Purpose) game.ModeOption {
 
 // WithRiders is p with the riders r declares added (#4978): scry,
 // learn, discover, amass and the Ring tempting its controller, for a
-// purpose a constructor builds. Only r's riders are read.
+// purpose a constructor builds, and what r declares the spell answers
+// (#4734: Collateral Damage declared sac_outlet here, and it was dropped).
+// Only r's riders and Answers are read.
 //
 //	Purpose: WithRiders(ForTargets(DamageToTarget(0, 4)), game.Purpose{Scry: 1}),
 func WithRiders(p, r game.Purpose) game.Purpose {
@@ -864,6 +866,7 @@ func WithRiders(p, r game.Purpose) game.Purpose {
 	p.Learn += r.Learn
 	p.Amass += r.Amass
 	p.RingTempts += r.RingTempts
+	p.Answers |= r.Answers
 	if r.Discover != 0 {
 		p.Discover = r.Discover
 	}

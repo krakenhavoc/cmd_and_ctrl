@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "05501e88-d4c3-4474-92a9-c02ab15b107b",
 		Name:         "Afterlife Insurance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Grants: []effects.AbilityGrant{{
 			Key: afterlifeInsuranceAfterlife,
 			Triggered: []game.TriggeredAbility{

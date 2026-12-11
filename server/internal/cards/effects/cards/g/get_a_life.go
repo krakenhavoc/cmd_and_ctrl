@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "2698465c-5171-4710-acb0-4aaceccfcc18",
 		Name:         "Get a Life",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, _ *effects.Context) error {
 			// The target's teammates are OldD088TeammatesOf: nobody, so no life total

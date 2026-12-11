@@ -29,6 +29,7 @@ func init() {
 		OracleID:        "34c8fffd-1b23-4f40-ad29-1f0acb519e7e",
 		Name:            "Cemetery Protector",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerGraveyard | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(CemeteryProtectorExileLabel, func(g *game.Game, item *game.StackItem) error {

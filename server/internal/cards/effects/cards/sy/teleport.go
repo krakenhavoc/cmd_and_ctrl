@@ -24,7 +24,7 @@ func init() {
 		},
 		CastConditionLabel: "Cast this spell only during the declare attackers step.",
 		Targets:            effects.TargetCreature("target creature"),
-		Purpose:            effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
+		Purpose:            effects.WithAnswers(effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetCantBeBlockedThisTurn("Teleport")(ctx.Game, item)
 		},

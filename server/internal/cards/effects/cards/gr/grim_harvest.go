@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "231ca538-b277-4c12-979f-57640a0e87f0",
 		Name:         "Grim Harvest",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCreatureInYourGraveyard(),
 		OnResolve:    effects.ReturnTargetFromGraveyardToHand,
 		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Grim Harvest", "{2}{B}")},

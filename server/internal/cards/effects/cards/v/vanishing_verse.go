@@ -38,6 +38,7 @@ func init() {
 		OracleID:     "5b8f0cdf-572d-4025-b930-79291f7c35be",
 		Name:         "Vanishing Verse",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target monocolored permanent", effects.B41Monocolored()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

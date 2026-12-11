@@ -42,6 +42,7 @@ func init() {
 		OracleID:        "f2a6dc8d-3c98-44ae-aff0-b838d7aee0b7",
 		Name:            "Sandstalker Moloch",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{trig},
 	})

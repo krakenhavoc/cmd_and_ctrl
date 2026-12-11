@@ -39,6 +39,7 @@ func init() {
 		OracleID:     "3d177c04-9aa3-44b8-bbe4-df5de23a4ce6",
 		Name:         "Chef's Kiss",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets: effects.TargetSpell("target spell that targets only a single permanent or player",
 			effects.TargetsOnlyASinglePermanentOrPlayer()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

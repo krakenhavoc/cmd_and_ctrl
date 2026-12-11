@@ -52,6 +52,7 @@ func init() {
 		OracleID:        "5d86a59a-ba1f-45f7-b829-dca6f9f3e624",
 		Name:            "Phelia, Exuberant Shepherd",
 		Completeness:    CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventAttack},

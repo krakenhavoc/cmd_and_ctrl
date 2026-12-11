@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "2b34b361-7b0e-4464-874c-ceb501bc5ecc",
 		Name:         "Careful Consideration",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 4, Discards: 3}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 4, Discards: 3}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

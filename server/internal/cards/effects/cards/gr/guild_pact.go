@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "05df45f1-81b2-46ab-adfc-dd7b8f3cd642",
 		Name:         "Guild Pact",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseColorTail(game.ColorForMana, ctx.Game, item.Controller, item.SourceCardID,
 				"Guild Pact — choose the first color", ctx.Tail(guildPactFirst))

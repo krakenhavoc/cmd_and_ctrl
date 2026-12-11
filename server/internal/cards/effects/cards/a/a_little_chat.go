@@ -11,6 +11,7 @@ func init() {
 		OracleID:      "1167fe30-32b8-4381-8067-a05cd345977b",
 		Name:          "A Little Chat",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerSacOutlet},
 		OptionalCosts: []game.AdditionalCost{effects.Casualty(1)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.LookAtTopThenTakeOneRestOnBottom(2,

@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e4ecd56c-216d-4c3a-9dfa-09ae1be03e4f",
 		Name:         "Niveous Wisps",
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.OldB537WispsResolve("Niveous Wisps", "W", "white",

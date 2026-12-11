@@ -58,6 +58,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     DecadentDragonOracleID + "#1",
 		Name:         "Expensive Taste",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

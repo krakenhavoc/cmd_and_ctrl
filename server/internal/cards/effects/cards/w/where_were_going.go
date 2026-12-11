@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target creature or Vehicle", effects.Or(effects.Creature(),
 			func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.HasSubtype("Vehicle") })),
-		Purpose: game.Purpose{Draws: 1},
+		Purpose: game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range item.Targets {
 				if t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

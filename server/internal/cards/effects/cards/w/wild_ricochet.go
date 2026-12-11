@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "8c35fd11-be45-4984-bd83-6e4f3fbc47a9",
 		Name:         "Wild Ricochet",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

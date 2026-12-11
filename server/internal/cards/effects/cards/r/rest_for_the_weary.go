@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "c7f08962-6c54-4fd5-a55e-7513e758af32",
 		Name:         "Rest for the Weary",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 4}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 4}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			p, ok := effects.FirstLegalPlayerTarget(ctx)

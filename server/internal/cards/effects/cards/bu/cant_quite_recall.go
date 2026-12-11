@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "e6d0e62e-2262-4071-95b3-4ad39a3997f5",
 		Name:         "Can't Quite Recall",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 3}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 3}), game.AnswerValue),
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ClauseTargetPlayerDraws(ctx, 0, 3)

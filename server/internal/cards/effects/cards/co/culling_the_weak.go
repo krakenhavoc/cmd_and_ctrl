@@ -22,6 +22,7 @@ func init() {
 		OracleID:       "6385fd0d-256d-4400-9319-afa8170024db",
 		Name:           "Culling the Weak",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.AddMana{Produced: "{B}{B}{B}{B}"}.Apply(ctx)

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "4f0f32c0-6869-4319-a871-d1f5894d8cc9",
 		Name:         "Tezzeret's Reckoning",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			p := ctx.Game.PlayerByIDForEffect(item.Controller)
 			if p == nil {

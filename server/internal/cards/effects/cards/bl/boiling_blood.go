@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "cd55a003-da0d-4522-b08a-d0731b1050c6",
 		Name:         "Boiling Blood",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := effects.FirstLegalTarget(ctx); ok && t.Kind == game.TargetCard {

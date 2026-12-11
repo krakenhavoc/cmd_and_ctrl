@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "565ba85c-bad8-4cbd-a2ff-b4384b886308",
 		Name:         "Sudden Setback",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpellOrPermanent("target spell or nonland permanent", nil, effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var id uuid.UUID

@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        StandardProcedureOracleID,
 		Name:            "Standard Procedure",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
 		Completeness:    effects.CompletenessFull,
 		CaveatIsReading: true,
 		Caveats:         []string{standardProcedureReading},

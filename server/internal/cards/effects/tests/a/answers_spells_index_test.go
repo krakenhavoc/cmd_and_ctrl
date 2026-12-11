@@ -38,3 +38,30 @@ func declaredAnswers(t *testing.T, name string) game.Answers {
 	}
 	return a
 }
+
+var (
+	answersByOracleOnce sync.Once
+	answersByOracle     map[string]effects.Spec
+)
+
+// declaredAnswersOf returns the Purpose.Answers the catalog spec
+// registered under oracleID (a face's "#n" included) declares, failing
+// the test when there is none or it has another name.
+func declaredAnswersOf(t *testing.T, oracleID, name string) game.Answers {
+	t.Helper()
+	answersByOracleOnce.Do(func() {
+		all := effects.All()
+		answersByOracle = make(map[string]effects.Spec, len(all))
+		for _, s := range all {
+			answersByOracle[s.OracleID] = s
+		}
+	})
+	s, ok := answersByOracle[oracleID]
+	if !ok {
+		t.Fatalf("no catalog spec registered under %s (%s)", oracleID, name)
+	}
+	if s.Name != name {
+		t.Fatalf("the spec registered under %s is %q, not %q", oracleID, s.Name, name)
+	}
+	return s.Purpose.Answers
+}

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "efe7e212-5c91-42f0-9dff-591131b4f6d8",
 		Name:         "Theoretical Duplication",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DelayedOnEvent{
 				Label:     "Theoretical Duplication — create a token that's a copy of that creature",

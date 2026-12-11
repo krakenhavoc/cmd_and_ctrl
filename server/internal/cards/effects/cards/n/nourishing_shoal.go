@@ -24,6 +24,7 @@ func init() {
 		Name:             "Nourishing Shoal",
 		XMatters:         true,
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{effects.BokB1ShoalPitch("green", "G")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GainLife{Amount: ctx.X()}.Apply(ctx)

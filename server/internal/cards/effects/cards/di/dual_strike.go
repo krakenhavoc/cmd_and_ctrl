@@ -27,6 +27,7 @@ func init() {
 		OracleID:       "a498ca5f-7743-47b7-a57a-471efa1a99e8",
 		Name:           "Dual Strike",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerValue},
 		SpecialActions: []game.SpecialAction{effects.Foretell("{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.WhenYouNextCast(

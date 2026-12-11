@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "48d94218-a460-4974-82b9-d3a9cba9998e",
 		Name:         "Very Cryptic Command",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Untap two target permanents.",
 				effects.TargetPermanent("two target permanents").WithCount(2, 2),

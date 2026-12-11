@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "02070488-9203-4304-9392-a111d20218c5",
 		Name:         "Flashback",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets: effects.TargetCardInGraveyard("target instant or sorcery card in your graveyard",
 			effects.YouOwn(), effects.Or(effects.Instant(), effects.Sorcery())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

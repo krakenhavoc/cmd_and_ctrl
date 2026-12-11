@@ -25,6 +25,7 @@ func init() {
 		Name:         "Captain's Maneuver",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetCreaturePlaneswalkerOrPlayer("target creature, planeswalker, or player"),
 			effects.Distinct(effects.TargetCreaturePlaneswalkerOrPlayer("another target creature, planeswalker, or player")),

@@ -32,7 +32,7 @@ func init() {
 		OracleID:      "f60234e4-9b53-47a5-a21a-82c80b5af072",
 		Name:          "Rowan's Grim Search",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Draws: 2},
+		Purpose:       game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if !effects.G2WasBargained(ctx) {

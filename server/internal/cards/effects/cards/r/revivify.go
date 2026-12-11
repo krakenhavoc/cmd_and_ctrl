@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "55eb3c21-6834-4c62-8ab9-54b901531fed",
 		Name:         "Revivify",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RollDice{Sides: 20, N: 1, Modifier: len(revivifyCards(ctx)), Then: revivifyResult}.Apply(ctx)
 		},

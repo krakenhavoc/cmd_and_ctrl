@@ -23,7 +23,7 @@ func init() {
 		Name:         "Vengeant Earth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or land you control", effects.And(effects.Or(effects.Creature(), effects.Land()), effects.YouControl())),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")), game.AnswerPump|game.AnswerCombatGrant|game.AnswerAnimate),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard {

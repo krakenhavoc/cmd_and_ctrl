@@ -29,7 +29,7 @@ func init() {
 		OracleID:     rimrockKnightOracleID + "#1",
 		Name:         "Boulder Rush",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(2, 0, "Boulder Rush — +2/+0 until end of turn"),
 	})

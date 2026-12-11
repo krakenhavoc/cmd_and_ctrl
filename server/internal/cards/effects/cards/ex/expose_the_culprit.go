@@ -33,6 +33,7 @@ func init() {
 		OracleID:     "4f7e4aff-ef68-44fe-a0dc-b9ab0ecd7146",
 		Name:         "Expose the Culprit",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Modes: effects.ChooseOneOrMore(
 			effects.ModeDoing("Turn target face-down creature face up.",
 				effects.TargetCreature("target face-down creature", effects.FaceDown()),

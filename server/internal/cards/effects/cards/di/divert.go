@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "561aed01-322b-4699-b7b0-f4416075aa9b",
 		Name:         "Divert",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell with a single target", effects.HasASingleTarget()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

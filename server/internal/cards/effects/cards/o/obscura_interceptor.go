@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "b0870f91-c544-446a-8f7b-a8d03fdb0a2a",
 		Name:            "Obscura Interceptor",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Obscura Interceptor — it connives", effects.ObscuraInterceptorConnive),

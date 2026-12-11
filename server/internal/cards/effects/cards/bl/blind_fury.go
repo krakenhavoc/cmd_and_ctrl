@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "5dbfd316-a0a9-4caa-99b1-069931d2aaa4",
 		Name:         "Blind Fury",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.ScopedEffectFor{
 				Match:    effects.Creature(),

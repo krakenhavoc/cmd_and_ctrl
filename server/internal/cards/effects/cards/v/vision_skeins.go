@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "6d42dff5-97ec-4768-b112-84a3584d0b87",
 		Name:         "Vision Skeins",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B05EachPlayerDraws(ctx.Game, item, 2)
 		},

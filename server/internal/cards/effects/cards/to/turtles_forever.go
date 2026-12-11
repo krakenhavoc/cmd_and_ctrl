@@ -59,6 +59,7 @@ func init() {
 		OracleID:     "cff5aca2-72c5-4053-a32c-c0bd3174c52d",
 		Name:         "Turtles Forever",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return turtlesForeverResolve(ctx)
 		},

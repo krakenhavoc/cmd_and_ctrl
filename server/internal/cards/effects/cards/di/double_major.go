@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "ece44a82-dcf0-4439-bdd9-a09c99a6f159",
 		Name:         "Double Major",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Targets: effects.TargetSpell("target creature spell you control",
 			effects.Creature(), effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

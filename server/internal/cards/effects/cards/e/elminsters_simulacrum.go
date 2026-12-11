@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "3bb32408-81d3-4d0c-8674-1a1c5e3feb3b",
 		Name:         "Elminster's Simulacrum",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

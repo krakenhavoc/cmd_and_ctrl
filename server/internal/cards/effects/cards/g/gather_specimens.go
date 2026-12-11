@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "e3b8d70b-17aa-4a31-a4f9-319907d088c2",
 		Name:         "Gather Specimens",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ctx.Game.CreaturesEnterUnderYourControlThisTurnForEffect(item.SourceCardID, item.Controller,
 				"Gather Specimens — creatures that would enter under an opponent's control enter under your control instead")

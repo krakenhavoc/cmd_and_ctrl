@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "17e11f0c-4ac7-4060-9e0b-27cd5c151e50",
 		Name:         "Zoyowa's Justice",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Discovers:    true,
 		Targets: effects.TargetPermanent("target artifact or creature with mana value 1 or greater",
 			effects.Or(effects.Artifact(), effects.Creature()), effects.ManaValueGE(1)),

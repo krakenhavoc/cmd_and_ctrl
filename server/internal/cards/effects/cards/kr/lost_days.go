@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "3bc47eae-cf6f-4b5e-96e1-94a4f307f474",
 		Name:         "Lost Days",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target creature or enchantment", effects.Or(effects.Creature(), effects.Enchantment())),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

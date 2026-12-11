@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "a3ee8565-f34c-4073-bc94-3fe9ec6bbe8a",
 		Name:         "Return to the Sewers",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(returnToTheSewersTuck),

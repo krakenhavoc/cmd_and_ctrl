@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "652ef093-06e9-4bf1-b9cf-950fe043b319",
 		Name:         "Argent Mutation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

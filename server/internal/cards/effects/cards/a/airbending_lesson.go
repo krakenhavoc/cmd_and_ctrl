@@ -50,6 +50,7 @@ func init() {
 		OracleID:     "e101b744-9175-4aa5-bf80-d6944359e538",
 		Name:         "Airbending Lesson",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

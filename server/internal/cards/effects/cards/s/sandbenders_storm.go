@@ -1,6 +1,8 @@
 package cardss
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -24,6 +26,7 @@ func init() {
 		OracleID:     "dfc8b8de-be1d-4f7f-bb21-4761a0e7db4e",
 		Name:         "Sandbenders' Storm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerAnimate},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Destroy target creature with power 4 or greater.",
 				effects.TargetCreature("target creature with power 4 or greater", effects.PowerGE(4)),

@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "7346337e-ac12-4dd2-826d-77ec0013e74f",
 		Name:         "Spatial Contortion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostTargetUntilEOT("Spatial Contortion — +3/-3", 3, -3)(ctx.Game, ctx.Item)

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "5a335534-f2de-4c9a-8584-1bb9b301034d",
 		Name:         "Seek New Knowledge",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{Tutors: 2, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Seek{N: 2, Match: effects.SeekNonland},
 			effects.Instruction(func(ctx *effects.Context) error {

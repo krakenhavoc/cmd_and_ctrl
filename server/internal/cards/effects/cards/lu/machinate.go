@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "545399a0-f1f5-40bc-bd40-038946df8ad7",
 		Name:         "Machinate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := effects.S82OldB260ArtifactsYouControl(ctx.Game, item.Controller)
 			if n <= 0 {

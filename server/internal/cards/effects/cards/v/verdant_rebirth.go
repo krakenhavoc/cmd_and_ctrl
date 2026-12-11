@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "c35540ad-9ab1-4be9-b97d-603813394a26",
 		Name:         "Verdant Rebirth",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerSurvive},
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{
 			Key: verdantRebirthGrant,

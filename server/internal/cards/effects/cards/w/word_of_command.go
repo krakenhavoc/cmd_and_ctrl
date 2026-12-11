@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "e8ad3a77-b293-4d69-b080-27ca9f95d443",
 		Name:         "Word of Command",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ChooseFromRevealedHand{

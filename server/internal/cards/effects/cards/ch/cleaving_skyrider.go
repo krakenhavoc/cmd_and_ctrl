@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "eb1ab332-5549-4ff4-8afa-b385a236fb9b",
 		Name:            "Cleaving Skyrider",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash", "flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.Kicker("{2}{R}")},
 		Triggered: []game.TriggeredAbility{

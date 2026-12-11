@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "c39e5fb0-6de3-4105-ad3c-0ecb8951a1d5",
 		Name:         "Misdirection",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell with a single target", effects.HasASingleTarget()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch(

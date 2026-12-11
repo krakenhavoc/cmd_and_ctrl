@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "5c15d9b1-5ec7-4476-a3e6-539d899a9957",
 		Name:         "Sun's Bounty",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.GainLife{Amount: 4}),
 		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Sun's Bounty", "{1}{W}")},
 	})

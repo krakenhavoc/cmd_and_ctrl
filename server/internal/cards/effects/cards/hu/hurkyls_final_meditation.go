@@ -28,7 +28,7 @@ func init() {
 		OracleID:          "a2099033-42d9-47ac-90c7-b41b55b7dadd",
 		Name:              "Hurkyl's Final Meditation",
 		Completeness:      effects.CompletenessFull,
-		Purpose:           game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepBounce}},
+		Purpose:           game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepBounce}, Answers: game.AnswerSurvive | game.AnswerRemove},
 		SelfCostModifiers: []game.CostModifier{tax},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

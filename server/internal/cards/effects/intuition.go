@@ -37,6 +37,7 @@ func init() {
 		OracleID:     "3c9faba7-f2d3-4978-be94-020dc8003dc0",
 		Name:         "Intuition",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      TargetPlayer("target opponent", Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return intuitionResolve(item, ctx)

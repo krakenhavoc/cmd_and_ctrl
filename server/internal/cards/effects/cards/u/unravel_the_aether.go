@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "128e0bd1-ed1d-4f53-8dae-83ee95f6fa2a",
 		Name:         "Unravel the Aether",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB377ShuffleTargetIntoOwnersLibrary(ctx.Game, item)

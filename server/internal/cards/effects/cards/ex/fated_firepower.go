@@ -35,6 +35,7 @@ func init() {
 		OracleID:                   "13daa21c-278d-45bd-9a6e-a77d6a558453",
 		Name:                       "Fated Firepower",
 		Completeness:               effects.CompletenessFull,
+		Purpose:                    game.Purpose{Answers: game.AnswerPump},
 		PrintedKeywords:            []string{"flash"},
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters("fire")},
 		Replacements: []game.ReplacementEffect{

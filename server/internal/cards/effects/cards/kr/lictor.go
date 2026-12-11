@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "3fdf064d-a5be-4925-87b1-3547997f0840",
 		Name:            "Lictor",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered:       []game.TriggeredAbility{lictorTrigger()},
 	})

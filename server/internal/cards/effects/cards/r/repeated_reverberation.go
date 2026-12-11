@@ -33,6 +33,7 @@ func init() {
 		OracleID:     "9a664735-6e38-407f-9d2f-a6d279cd6309",
 		Name:         "Repeated Reverberation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DelayedOnEvent{
 				Label:     "Repeated Reverberation — copy that spell or ability twice",

@@ -1,6 +1,8 @@
 package cardssh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,7 +23,7 @@ func init() {
 		OracleID:     "a6fc0b0c-9ba2-47f2-ab92-26fd20d0f86d",
 		Name:         "Skullcrack",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove|game.AnswerRestrict),
 		Targets:      effects.TargetPlayerOrPlaneswalker(),
 		OnResolve:    effects.SkullcrackShape(3),
 	})

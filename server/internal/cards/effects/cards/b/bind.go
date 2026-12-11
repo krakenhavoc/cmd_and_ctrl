@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "2b9557df-7158-4ada-be77-5c346851a568",
 		Name:         "Bind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets: effects.AbilityOnStack("target activated ability", func(_ *game.Game, _ uuid.UUID, item *game.StackItem) bool {
 			return item.Kind == game.StackItemActivated
 		}),

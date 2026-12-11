@@ -22,6 +22,7 @@ func init() {
 		OracleID:      "74a478c8-7498-43a6-ae0b-3964c5815b3d",
 		Name:          "Timeline Inquiry",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(2)},
 		// The discard waits for a prompt the draws ask (a dredge offer; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

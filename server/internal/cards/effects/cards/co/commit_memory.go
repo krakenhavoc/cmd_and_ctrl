@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle,
 		Name:         "Commit",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrPermanent("target spell or nonland permanent", nil, effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

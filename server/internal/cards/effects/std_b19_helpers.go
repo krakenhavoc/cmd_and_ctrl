@@ -50,6 +50,7 @@ func RegisterReturnWithCounterSpell(oracleID, name, key string) {
 		OracleID:     oracleID,
 		Name:         name,
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Targets:      TargetCreature("target creature"),
 		Grants: []AbilityGrant{{
 			Key: key,

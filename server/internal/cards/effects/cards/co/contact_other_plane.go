@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a352cc67-eae8-4fa5-abba-507821c4cf47",
 		Name:         "Contact Other Plane",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RollDice{Sides: 20, N: 1, Then: contactOtherPlaneTable}.Apply(ctx)
 		},

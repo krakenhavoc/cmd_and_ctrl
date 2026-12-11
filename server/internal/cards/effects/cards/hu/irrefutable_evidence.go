@@ -33,7 +33,7 @@ func init() {
 		OracleID:           "707b30b9-e831-4c3c-b1e9-727ac1955539",
 		Name:               "Irrefutable Evidence",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Draws: 1},
+		Purpose:            game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		GraveyardManaValue: 10,
 		OnResolve:          effects.ResolveSteps(effects.DrawCards{N: 1}),
 		Triggered:          []game.TriggeredAbility{collected},

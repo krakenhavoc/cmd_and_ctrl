@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "e6ad1be9-f13d-4590-b3db-e2d0fff46f03",
 		Name:         "Waterlogged Teachings",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: B06TutorToHand("Waterlogged Teachings — an instant card or a card with flash, revealed, to your hand",
 			WaterloggedTeachingsFinds),
 	})

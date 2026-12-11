@@ -30,6 +30,7 @@ func init() {
 		OracleID:     "431c5b04-7387-4724-adfa-d1eb7874e79e",
 		Name:         "Terrific Team-Up",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Targets: effects.Clauses(
 			effects.TargetCreature("one or two target creatures you control", effects.YouControl()).WithCount(1, 2),
 			effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
