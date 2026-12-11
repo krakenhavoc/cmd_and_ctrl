@@ -36,6 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     id + "#1",
 		Name:         "Molten Tide",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TurnManaTrigger{

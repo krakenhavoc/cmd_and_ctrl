@@ -35,6 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     WoodlandAcolyteOracleID + "#1",
 		Name:         "Mend the Wilds",
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

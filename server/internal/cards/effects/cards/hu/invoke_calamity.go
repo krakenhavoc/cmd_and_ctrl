@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "5b3f041e-ad4a-47ea-bdc4-1be2353f2e18",
 		Name:         "Invoke Calamity",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve:    invokeCalamityResolve,
 	})
 }

@@ -36,6 +36,7 @@ func init() {
 		OracleID:        "573151f0-00d4-4a8a-8a09-745c5f376532",
 		Name:            "Hydroelectric Specimen",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},

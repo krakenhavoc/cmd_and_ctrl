@@ -47,6 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracleID + "#1",
 		Name:         "Pixie Dust",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

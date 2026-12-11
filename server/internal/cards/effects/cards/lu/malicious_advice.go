@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "14c1adf8-950b-4f64-9c84-956a623448f4",
 		Name:         "Malicious Advice",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
 		XMatters:     true,
 		Targets:      targets,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "444dea65-9be7-4b64-afd1-eebe44b285be",
 		Name:         "Moonlight Bargain",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 5},
+		Purpose:      game.Purpose{Draws: 5, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := ctx.Controller()
 			cards := ctx.Game.LookAtTopOfLibraryForEffect(player, 5)

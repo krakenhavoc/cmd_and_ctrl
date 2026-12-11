@@ -36,7 +36,7 @@ func init() {
 		OracleID:     GingerbreadHunterOracleID + "#1",
 		Name:         "Puny Snack",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, -2, -2)), game.AnswerRemove),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(-2, -2, "Puny Snack — -2/-2"),
 	})

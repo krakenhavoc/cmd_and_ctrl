@@ -21,7 +21,7 @@ func init() {
 		Name:         "Opportunity",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 4}),
+		Purpose:      effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 4}), game.AnswerValue),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
 				return nil

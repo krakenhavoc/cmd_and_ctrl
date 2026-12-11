@@ -35,6 +35,7 @@ func init() {
 		OracleID:        "d6911456-42cb-4b23-a560-dc98784530f5",
 		Name:            "Nameless Inversion",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		PrintedKeywords: []string{game.KeywordChangeling},
 		Targets:         effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

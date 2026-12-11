@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "09eec5a2-7835-4b24-9dd1-594612ee9152",
 		Name:         "Misleading Motes",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OwnerTucksFirstTargetTopOrBottom(ctx, "Misleading Motes — put it on your choice of the top or bottom of your library")

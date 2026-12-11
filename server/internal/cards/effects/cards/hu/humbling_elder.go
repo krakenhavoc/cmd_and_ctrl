@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "013bcab8-e527-4700-82c9-4cb9cb8a4807",
 		Name:            "Humbling Elder",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Humbling Elder — target creature an opponent controls gets -2/-0 until end of turn",

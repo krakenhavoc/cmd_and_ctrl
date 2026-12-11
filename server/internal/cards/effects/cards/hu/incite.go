@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "304da0e0-9852-4ba5-a896-3c6bd703a64c",
 		Name:         "Incite",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 			if err := effects.UntilEndOfTurn(ctx, id, nil, "Incite — becomes red until end of turn",

@@ -24,6 +24,7 @@ func init() {
 		OracleID:       "925f11c3-fd32-4aa7-a130-6554b81ad3eb",
 		Name:           "Necrologia",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerValue},
 		XMatters:       true,
 		AdditionalCost: effects.PayXLifeCost(),
 		CastCondition: func(g *game.Game, caster uuid.UUID, _ game.Card) bool {

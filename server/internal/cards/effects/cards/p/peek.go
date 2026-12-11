@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -28,6 +30,7 @@ func init() {
 		OracleID:     "873abbf4-c9b5-4b8f-8cd0-613cf3b9b1d5",
 		Name:         "Peek",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.LookAtTargetPlayersHandThenDraw,
 	})

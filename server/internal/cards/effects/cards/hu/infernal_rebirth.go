@@ -1,6 +1,8 @@
 package cardshu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,6 +22,7 @@ func init() {
 		OracleID:     "05a1e1ee-67f0-4158-a012-01612bc9cc70",
 		Name:         "Infernal Rebirth",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("one or two target creature cards from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(1, 2),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.ReturnLegalGraveyardTargetsToHand)),
 		Activated:    []effects.ActivatedAbility{effects.BasicLandcycling("{2}")},

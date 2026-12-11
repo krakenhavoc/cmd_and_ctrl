@@ -33,7 +33,7 @@ func init() {
 			effects.CostsLessPerExiledFromHand("{2}", "This spell costs {2} less to cast for each card exiled this way"),
 		},
 		Targets: effects.TargetCreature("target creature with mana value less than X").WithManaValueLessThanX(),
-		Purpose: game.Purpose{Tutors: 1},
+		Purpose: game.Purpose{Tutors: 1, Answers: game.AnswerMakesBlocker},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

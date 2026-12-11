@@ -30,7 +30,7 @@ func init() {
 		Name:              "Mangara's Blessing",
 		Completeness:      effects.CompletenessFull,
 		DiscardByOpponent: game.DiscardByOpponentTrigger,
-		Purpose:           game.Purpose{LifeGain: 5},
+		Purpose:           game.Purpose{LifeGain: 5, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GainLife{Amount: 5}.Apply(ctx)
 		},

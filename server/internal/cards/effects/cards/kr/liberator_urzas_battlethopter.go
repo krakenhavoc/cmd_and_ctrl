@@ -46,6 +46,7 @@ func init() {
 		OracleID:        "798a4a6f-7443-4e8e-afcb-0a694fdfcbb3",
 		Name:            "Liberator, Urza's Battlethopter",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		ReadsManaSpent:  game.ReadsYourCasts,
 		PrintedKeywords: []string{"flash", "flying"},
 		CastTimings: []game.CastTimingRule{

@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "f885ee54-3b26-4d61-9783-3930b0e625aa",
 		Name:         "Lat-Nam's Legacy",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			p := ctx.PlayerByID(ctx.Controller())
 			if p == nil || p.Hand == nil || p.Hand.Size() == 0 {

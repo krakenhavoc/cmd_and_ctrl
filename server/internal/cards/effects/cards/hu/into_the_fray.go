@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "3d165dec-1821-4d3f-8407-8ce8bb347f8b",
 		Name:         "Into the Fray",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Splice:       effects.SpliceOntoArcane("{R}"),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

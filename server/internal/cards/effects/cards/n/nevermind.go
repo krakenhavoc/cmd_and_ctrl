@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "d654eb17-816d-45bd-9551-3abc48f38c00",
 		Name:         "Nevermind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Splice:       effects.SpliceOntoAnything("{1}{R}"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{

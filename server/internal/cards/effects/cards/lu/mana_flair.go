@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "e7144395-a68e-4e8b-9daa-a8eeb01f876a",
 		Name:         "Mana Flair",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseArtistThen(ctx, "Mana Flair — choose an artist", ctx.ItemTail(manaFlairArtistChosen))
 			return nil

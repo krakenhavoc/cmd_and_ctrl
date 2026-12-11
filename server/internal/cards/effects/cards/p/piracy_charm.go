@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "dffde884-15bc-4985-90e2-a0888ef4cb48",
 		Name:         "Piracy Charm",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerCombatGrant},
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gains islandwalk until end of turn.",
 				effects.TargetCreature("target creature"),

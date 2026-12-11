@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "57f90b30-bcb0-447e-8788-5c5ded187207",
 		Name:         "Natural Selection",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.NaturalSelectionResolve(ctx.Game, item)

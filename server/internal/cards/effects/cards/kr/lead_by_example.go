@@ -1,6 +1,8 @@
 package cardskr
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,7 @@ func init() {
 		OracleID:     "9a50418c-3cdc-4e3e-b02c-6da646093120",
 		Name:         "Lead by Example",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Targets:      effects.SupportTargets(2, false),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error { return effects.SupportEffect(ctx.Game, ctx.Item) })),
 	})

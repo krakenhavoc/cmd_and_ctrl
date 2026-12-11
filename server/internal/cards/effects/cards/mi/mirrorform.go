@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "81cb888c-c4d3-45a2-a03e-bfd91a2af2be",
 		Name:         "Mirrorform",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerAnimate},
 		Targets:      effects.TargetPermanent("target non-Aura permanent", effects.Not(effects.Subtype("Aura"))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

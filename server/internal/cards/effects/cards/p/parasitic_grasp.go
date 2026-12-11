@@ -21,10 +21,10 @@ func init() {
 		OracleID:     "d9763c75-75f7-4766-8cca-84c899796e3c",
 		Name:         "Parasitic Grasp",
 		Completeness: effects.CompletenessFull,
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			LifeGain: 3,
 			Targets:  game.ForTargets(effects.DamageToTarget(0, 3)),
-		},
+		}, game.AnswerRemove),
 		Targets: effects.TargetCreature("target Human creature", effects.Subtype("Human")),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Cleave("{1}{B}{B}", effects.TargetCreature("target creature")),

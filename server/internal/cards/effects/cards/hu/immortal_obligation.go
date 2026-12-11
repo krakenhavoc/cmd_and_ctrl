@@ -37,6 +37,7 @@ func init() {
 		OracleID:     "b34080fe-69d1-4cc9-9feb-c37762f26a23",
 		Name:         "Immortal Obligation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("target creature card in an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ids := effects.LegalTargetCardIDs(ctx)

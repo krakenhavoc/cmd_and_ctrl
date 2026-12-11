@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "48712d36-5c13-4ded-87a4-68106da4a5cd",
 		Name:         "Mindbreak Trap",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("any number of target spells").WithCount(0, 0),
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "trap",

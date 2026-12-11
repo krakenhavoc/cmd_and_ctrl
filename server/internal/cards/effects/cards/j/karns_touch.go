@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "b5f9920d-7af5-4876-8823-6efbf2b4d9b9",
 		Name:         "Karn's Touch",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerAnimate},
 		Targets:      effects.TargetPermanent("target noncreature artifact", effects.And(effects.Artifact(), effects.Noncreature())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ArtifactBecomesCreatureOfItsManaValue(ctx, effects.DurationUntilEndOfTurn(ctx),

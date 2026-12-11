@@ -44,6 +44,7 @@ func init() {
 		OracleID:     "f9bca7af-29b6-46ba-b847-56715d09d1da",
 		Name:         "Master Warcraft",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 			return !g.BeforeAttackersWindowClosedForEffect()
 		},

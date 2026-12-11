@@ -1,6 +1,8 @@
 package cardsp
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,6 +24,7 @@ func init() {
 		OracleID:     "8fb7ad08-9bb2-49f1-8ed0-8cc8abca4fe0",
 		Name:         "Peer Past the Veil",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		// The draw waits for a prompt a discard asks (a replacement offer
 		// such as Library of Leng's; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

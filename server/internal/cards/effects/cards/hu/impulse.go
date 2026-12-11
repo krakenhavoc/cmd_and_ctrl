@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "f6bd2902-7f8b-419e-bbc7-bcab0c1b7e01",
 		Name:         "Impulse",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.LookAtTopThenTakeOneRestOnBottom(4, "Impulse — put one of them into your hand")(ctx.Game, item)
 		},

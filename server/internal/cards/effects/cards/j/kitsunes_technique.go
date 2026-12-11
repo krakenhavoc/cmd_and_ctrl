@@ -24,6 +24,7 @@ func init() {
 		OracleID:         "3e0f8ab3-75a6-49a2-a228-fa720cbde3d8",
 		Name:             "Kitsune's Technique",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{1}{U}")},
 		Targets:          effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

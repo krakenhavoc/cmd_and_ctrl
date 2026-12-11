@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "f60d0b8c-3086-425f-a53a-769c5badab45",
 		Name:         "One with Death",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.LoseTheGame{Player: item.Controller}.Apply(ctx)
 		},

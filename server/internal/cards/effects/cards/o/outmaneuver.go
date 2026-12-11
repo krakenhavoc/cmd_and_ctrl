@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "42b44108-4a03-4333-bf5a-e42493f4d5e4",
 		Name:         "Outmaneuver",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Targets:      spec,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -27,6 +29,7 @@ func init() {
 		OracleID:     "cba229fa-9035-405b-b091-3798898a37ee",
 		Name:         "Magical Hack",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRestrict | game.AnswerCombatGrant},
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve:    effects.ChangeTextOfTarget(effects.TextLandWords, false, effects.NothingAfterTheChange),
 	})

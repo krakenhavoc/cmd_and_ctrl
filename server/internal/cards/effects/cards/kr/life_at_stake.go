@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "ab493514-adec-4704-8db0-53863cd590fe",
 		Name:         "Life at Stake",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)

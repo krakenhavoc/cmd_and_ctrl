@@ -441,6 +441,7 @@ func KorRedirection(oracleID, name string) Spec {
 		OracleID:     oracleID,
 		Name:         name,
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
 		Targets: Clauses(
 			TargetCreature("target creature you control", YouControl()),
 			Distinct(TargetCreature("another target creature")),

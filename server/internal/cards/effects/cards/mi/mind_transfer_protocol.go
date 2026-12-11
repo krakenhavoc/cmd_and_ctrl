@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "0d80d0f7-a436-431c-a54e-e7dd7dbba8de",
 		Name:         "Mind Transfer Protocol",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerAnimate},
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

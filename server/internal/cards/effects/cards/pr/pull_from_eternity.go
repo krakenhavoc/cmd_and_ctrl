@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "2903bd66-6948-445b-a18a-12e2ce1a86c3",
 		Name:         "Pull from Eternity",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInExile("target face-up exiled card", effects.FaceUp()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

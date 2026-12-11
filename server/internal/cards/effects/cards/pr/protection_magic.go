@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "1380f0cc-e875-46ec-a802-c6684bf3965c",
 		Name:         "Protection Magic",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Targets:      effects.TargetCreature("up to three target creatures").WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

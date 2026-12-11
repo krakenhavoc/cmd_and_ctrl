@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "f325fd7a-dcae-4892-adf5-de9893a23ac5",
 		Name:         "Learn from the Past",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerGraveyard},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetPlayer {

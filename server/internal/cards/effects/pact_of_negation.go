@@ -42,6 +42,7 @@ func init() {
 		OracleID:     "f3e213a4-ba5a-468a-93b3-c0a34e1bd725",
 		Name:         "Pact of Negation",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			if len(item.Targets) > 0 {

@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "6bdbe36f-b46d-4746-baf2-04f0977bb532",
 		Name:         "Nexus Mentality",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Move all counters from target nonland permanent you control onto another target nonland permanent you control.",
 				effects.Clauses(

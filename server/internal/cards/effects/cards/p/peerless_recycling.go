@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "938c03fc-8adf-4c7a-8ae1-eca8401f7a83",
 		Name:         "Peerless Recycling",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("target permanent card from your graveyard", effects.YouOwn(), effects.Permanent()),
 		Gift: effects.GiftACard().Instead(
 			effects.TargetCardInGraveyard("two target permanent cards from your graveyard", effects.YouOwn(), effects.Permanent()).WithCount(2, 2)),

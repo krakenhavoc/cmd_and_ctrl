@@ -46,7 +46,7 @@ func init() {
 		OracleID:       MyPreciousOracleID + "#1",
 		Name:           "Allure of Power",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Draws: 2},
+		Purpose:        game.Purpose{Draws: 2, Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 2}.Apply(ctx)

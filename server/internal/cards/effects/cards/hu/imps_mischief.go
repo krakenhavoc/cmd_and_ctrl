@@ -45,6 +45,7 @@ func init() {
 		OracleID:     "30ec73ad-c7a1-4527-8dc6-44bdd65b9ba6",
 		Name:         "Imp's Mischief",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell with a single target", effects.HasASingleTarget()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

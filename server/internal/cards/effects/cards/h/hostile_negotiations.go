@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "c5cbd852-c42f-4592-a0bb-a8bffa2dd2f4",
 		Name:         "Hostile Negotiations",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			// #6175: two face-down piles. One spell, counted once.
 			effects.NotePileOrGuess(ctx)

@@ -47,7 +47,7 @@ func init() {
 		Name:         "Lightning Bolt",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
 		OnResolve:    effects.DamageToFirstTargetStep(3),
 	})
 }
