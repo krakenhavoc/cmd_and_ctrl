@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "82cb6351-58db-462d-a49b-ad365f19f1ec",
 		Name:         "Circadian Struggle",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			g := ctx.Game
 			colors := effects.ColorsAmongPermanentsYouControl(g, item.Controller)

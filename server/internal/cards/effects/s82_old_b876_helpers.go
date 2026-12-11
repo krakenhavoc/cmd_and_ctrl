@@ -17,6 +17,7 @@ func OldB876ColorAndLandHoser(oracleID, name, color, colorWord, landType string)
 		OracleID:     oracleID,
 		Name:         name,
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: ChooseOne(
 			ModeDoing("Destroy target "+colorWord+" permanent.",
 				TargetPermanent("target "+colorWord+" permanent", OfColor(color)),

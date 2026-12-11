@@ -24,7 +24,7 @@ func init() {
 		Name:         "Carnival",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 1)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)
 			if !ok {

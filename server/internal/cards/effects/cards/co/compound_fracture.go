@@ -25,7 +25,7 @@ func init() {
 		Targets:      effects.TargetCreature("target creature"),
 		Purpose: game.Purpose{Targets: game.ForTargets(game.TargetPurpose{
 			Slot: 0, UntilEndOfTurn: game.TargetHarm, Pump: &game.Pump{Power: -1, Toughness: -1},
-		})},
+		}), Answers: game.AnswerRemove},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

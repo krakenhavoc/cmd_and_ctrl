@@ -35,6 +35,7 @@ func init() {
 		OracleID:       "28b46183-c62f-47b1-9fee-3ba148202cab",
 		Name:           "Crop Rotation",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{Answers: game.AnswerValue},
 		AdditionalCost: effects.SacrificeCost("a land", effects.Land()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

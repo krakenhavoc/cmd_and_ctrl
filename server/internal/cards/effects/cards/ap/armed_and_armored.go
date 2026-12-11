@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "3d5b6151-d985-423b-8ade-f00958bbd3f6",
 		Name:         "Armed and Armored",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerAnimate},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

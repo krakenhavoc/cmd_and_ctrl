@@ -35,6 +35,7 @@ func init() {
 		OracleID:        "66ca8a60-e028-4a5f-8177-860b888cb9d1",
 		Name:            "Angel's Grace",
 		Completeness:    CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent},
 		PrintedKeywords: []string{game.KeywordSplitSecond},
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			if err := (CantLoseAndOpponentsCantWinThisTurn{Label: "Angel's Grace"}).Apply(ctx); err != nil {

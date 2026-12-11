@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "f4aa0f64-d202-42a1-af62-0e53bbe87782",
 		Name:         "Commune with Lava",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		XMatters:     true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()

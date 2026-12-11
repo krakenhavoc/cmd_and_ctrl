@@ -24,10 +24,10 @@ func init() {
 		Name:         "Chandra's Fury",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayerOrPlaneswalker(),
-		Purpose: game.Purpose{
+		Purpose: effects.WithAnswers(game.Purpose{
 			Targets: game.ForTargets(effects.DamageToTarget(0, 4)),
 			Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true},
-		},
+		}, game.AnswerRemove),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()
 			if len(targets) == 0 {

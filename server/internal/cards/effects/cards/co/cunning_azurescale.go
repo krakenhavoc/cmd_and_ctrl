@@ -32,7 +32,7 @@ func init() {
 		Name:            "Cunning Azurescale",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
-		Purpose:         game.Purpose{Tutors: 2},
+		Purpose:         game.Purpose{Tutors: 2, Answers: game.AnswerMakesBlocker},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Cunning Azurescale — secretly choose land or nonland, then seek two cards of the chosen kind",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
@@ -44,7 +44,7 @@ func init() {
 		OracleID:     id + "#1",
 		Name:         "Divining Dive",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.S82F112SecretLandOrNonland(ctx, "Divining Dive — secretly choose land or nonland", diveChosen)
 		},

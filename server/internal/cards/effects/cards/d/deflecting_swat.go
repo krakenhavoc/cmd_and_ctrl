@@ -54,6 +54,7 @@ func init() {
 		OracleID:     "ae120613-97d6-4393-b39d-c3e6c076f5d6",
 		Name:         "Deflecting Swat",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
 		Targets:      effects.TargetSpellOrAbility("target spell or ability"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.FreeIfYouControlCommander("Cast without paying its mana cost (you control a commander)"),

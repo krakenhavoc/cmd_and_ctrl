@@ -30,6 +30,7 @@ func init() {
 		OracleID:     "8ac43884-9f03-4945-98ea-c744d0403f32",
 		Name:         "Contractual Safeguard",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
 				return contractualSafeguardShield(ctx)

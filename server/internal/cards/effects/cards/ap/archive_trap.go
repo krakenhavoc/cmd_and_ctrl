@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "d412b175-2365-4b2c-a8f5-3e4e9d06280d",
 		Name:         "Archive Trap",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:       "free",
 			Label:     "Pay {0} (an opponent searched their library this turn)",

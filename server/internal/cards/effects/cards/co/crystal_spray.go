@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "fe371e3a-976f-41d8-ad58-4b3b61415d71",
 		Name:         "Crystal Spray",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerProtect | game.AnswerRestrict},
 		Targets:      effects.TargetSpellOrPermanent("target spell or permanent", nil, nil),
 		OnResolve:    effects.ChangeTextOfTarget(effects.TextEitherWords, true, crystalSprayDraw),
 	})

@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "54d7d7f8-22cd-4859-b203-924d248b422b",
 		Name:         "Commander's Insight",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		XMatters:     true,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

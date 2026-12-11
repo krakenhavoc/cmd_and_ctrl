@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "e2aeac0b-af74-4c47-9ac1-51fbf869c95f",
 		Name:         "Corpse Churn",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.MillCards{N: 3}.Apply(ctx) }),
 			effects.Instruction(func(ctx *effects.Context) error {

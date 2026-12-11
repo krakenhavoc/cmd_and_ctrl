@@ -30,6 +30,7 @@ func init() {
 		OracleID:         "5b0b6c8f-472a-4ee2-8368-3b17a2df498d",
 		Name:             "Corpse Cobble",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerMakesBlocker},
 		AdditionalCost:   effects.SacrificeAnyNumberCost("any number of creatures", effects.Creature()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}{B}")},

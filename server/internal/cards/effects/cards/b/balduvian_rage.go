@@ -24,7 +24,7 @@ func init() {
 		Name:         "Balduvian Rage",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerPump),
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

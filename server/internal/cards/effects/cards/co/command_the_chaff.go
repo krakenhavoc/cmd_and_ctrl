@@ -40,6 +40,7 @@ func init() {
 		OracleID:     "c1b8145a-7c54-49fb-b1be-9c745a581e56",
 		Name:         "Command the Chaff",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			g, you := ctx.Game, ctx.Controller()

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "087018b6-6355-4534-9a35-9336b4b7fccc",
 		Name:         "Assure",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.PutPlusOneCounterOnTheTarget),
@@ -41,7 +41,7 @@ func init() {
 		OracleID:     "087018b6-6355-4534-9a35-9336b4b7fccc#1",
 		Name:         "Assemble",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
+		Purpose:      effects.WithAnswers(game.Purpose{Tokens: 3, CreatureTokens: 3}, game.AnswerMakesBlocker),
 		OnResolve:    effects.ResolveSteps(effects.CreateToken{Template: effects.TokenCard("2/2 green and white Elf Knight with vigilance"), N: 3}),
 	})
 }

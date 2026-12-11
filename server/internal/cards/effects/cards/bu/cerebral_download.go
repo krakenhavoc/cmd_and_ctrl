@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "f27889b9-40d9-4cc7-b8af-8716c53c44f5",
 		Name:         "Cerebral Download",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := ctx.Controller()
 			x := effects.CountControlled(ctx.Game, player, func(c game.Card) bool { return c.IsArtifact() })

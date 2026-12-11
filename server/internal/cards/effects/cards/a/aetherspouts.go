@@ -40,6 +40,7 @@ func init() {
 		OracleID:     "48369aec-a991-4bef-8554-01c84302b063",
 		Name:         "Aetherspouts",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B26TuckAttackersTopOrBottomByOwnersChoice(ctx)
 		},

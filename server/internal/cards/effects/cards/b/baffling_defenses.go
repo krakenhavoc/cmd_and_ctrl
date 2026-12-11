@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "108c6fc6-6a6a-4f73-ba2b-ac8803f9801c",
 		Name:         "Baffling Defenses",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PerpetuallyModify{Target: 0, Mods: []game.Mod{game.SetBasePowerMod(0)}}.Apply(ctx)

@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bc540259-459d-4561-9268-c4f323ea62d2",
 		Name:         "Order",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
@@ -36,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bc540259-459d-4561-9268-c4f323ea62d2#1",
 		Name:         "Chaos",
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.RestrictUntilEOT{

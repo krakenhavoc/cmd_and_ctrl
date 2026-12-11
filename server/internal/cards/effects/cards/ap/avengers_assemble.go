@@ -33,6 +33,7 @@ func init() {
 		OracleID:        "3477e1cc-46af-46f4-9ea2-bdf0bf1f880e",
 		Name:            "Avengers Assemble!",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerPump},
 		PrintedKeywords: []string{"flash"},
 		Static:          []game.StaticAbility{effects.TribalAnthem(yourHeroes, 2, 2)},
 		Triggered: []game.TriggeredAbility{

@@ -26,7 +26,7 @@ func init() {
 			Label:   "{4}, {T}, Sacrifice a creature: This artifact deals 4 damage to target creature.",
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost(), effects.SacrificeACreature()),
 			Targets: effects.TargetCreature("target creature"),
-			Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 4)), game.Purpose{Answers: game.AnswerSacOutlet}),
+			Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 4)), game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove}),
 			Effect:  effects.DealDamageToTheTarget(4),
 		}},
 	})

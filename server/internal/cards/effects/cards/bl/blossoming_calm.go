@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "489a60f1-83f8-465b-918f-7d63d4f76d14",
 		Name:            "Blossoming Calm",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerProtect},
 		PrintedKeywords: []string{game.KeywordRebound},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			me := ctx.Controller()

@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,6 +23,7 @@ func init() {
 		OracleID:     "77a1958e-ee24-4305-9dad-da8372803be8",
 		Name:         "Crushing Disappointment",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		// The draw waits for the prompts the life losses ask (a CR 616 order; CR
 		// 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

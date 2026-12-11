@@ -42,6 +42,7 @@ func init() {
 		OracleID:     "61495793-b0c7-40a5-ad3e-9df8e2b8096b",
 		Name:         "Choreographed Sparks",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker},
 		CantBeCopied: true,
 		Modes: effects.ChooseN("Choose one or both", 1, 2,
 			effects.ModeDoing("Copy target instant or sorcery spell you control. You may choose new targets for the copy.",

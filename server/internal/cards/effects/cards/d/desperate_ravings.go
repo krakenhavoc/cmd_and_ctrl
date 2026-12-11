@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "8b96c334-82c7-4511-805e-f04c27514d7c",
 		Name:             "Desperate Ravings",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 2, Discards: 1},
+		Purpose:          game.Purpose{Draws: 2, Discards: 1, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

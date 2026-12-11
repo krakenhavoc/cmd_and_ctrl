@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "56309bbe-86aa-4003-a531-0ef1e318ba15",
 		Name:         "Cauldron Haze",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GrantEachLegalTargetUntilEOT(ctx, game.KeywordPersist, "Cauldron Haze — persist until end of turn")

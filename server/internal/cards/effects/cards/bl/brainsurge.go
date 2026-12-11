@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "46c727cb-1f47-4775-8af4-0230ef53966b",
 		Name:         "Brainsurge",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.DrawNThenForEffect(item.Controller, 4, game.DrawThen{
 				Ref: effects.RfReprintABrainsurgePutBack, Player: item.Controller, Source: item.SourceCardID, N: 2,

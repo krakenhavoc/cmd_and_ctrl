@@ -23,6 +23,7 @@ func init() {
 		OracleID:         "d5251d47-11de-41f7-9965-1f921e12d927",
 		Name:             "Arcane Infusion",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

@@ -22,7 +22,7 @@ func init() {
 		Name:         "Collision",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 6)), game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDamageToTheTarget(6)(ctx.Game, item)
 		},
@@ -32,7 +32,7 @@ func init() {
 		Name:         "Colossus",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 4, 2, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 2, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(4, 2, "trample", "Colossus"),
 	})
 }

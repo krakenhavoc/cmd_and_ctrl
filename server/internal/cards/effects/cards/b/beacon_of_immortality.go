@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "bfcdf563-c6e5-4a54-bb63-4aba219b94e2",
 		Name:         "Beacon of Immortality",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: effects.ResolveSteps(
 			// The shuffle into the library waits for a prompt the life change asks

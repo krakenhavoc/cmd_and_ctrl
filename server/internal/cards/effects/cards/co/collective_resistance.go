@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "bffdfe7b-f17a-41b6-a460-80280fe497d4",
 		Name:         "Collective Resistance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerRemove},
 		Modes: effects.Escalating(effects.ChooseOneOrMore(
 			effects.ModeDoing("Destroy target artifact.",
 				effects.TargetPermanent("target artifact", effects.Artifact()),

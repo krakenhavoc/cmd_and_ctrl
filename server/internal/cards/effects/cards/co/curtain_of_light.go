@@ -28,7 +28,7 @@ func init() {
 		OracleID:           "d6efbbf9-1449-45ce-b187-30041eb36d93",
 		Name:               "Curtain of Light",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Draws: 1},
+		Purpose:            game.Purpose{Draws: 1, Answers: game.AnswerPrevent | game.AnswerCombatGrant},
 		CastCondition:      effects.DuringCombatAfterBlockers,
 		CastConditionLabel: "Cast this spell only during combat after blockers are declared.",
 		Targets:            effects.TargetCreature("target unblocked attacking creature", effects.OldB585UnblockedAttacker()),

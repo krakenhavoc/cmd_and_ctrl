@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "705cc928-d6d4-4294-979b-a385d1b07dc6",
 		Name:         "Delightful Discovery",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2, Scry: 2},
+		Purpose:      game.Purpose{Draws: 2, Scry: 2, Answers: game.AnswerValue},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(effects.OpponentSpellsCastThisTurn, "This spell costs {1} less to cast for each spell your opponents have cast this turn."),
 		},

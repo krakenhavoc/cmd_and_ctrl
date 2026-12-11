@@ -50,7 +50,7 @@ func init() {
 		Name:         "Cease",
 		Completeness: effects.CompletenessFull,
 		// Slot 0 is the graveyard cards exiled; slot 1 gains 2 life and draws.
-		Purpose: effects.ForTargets(game.TargetPurpose{Slot: 1, LifeGain: 2, Draws: 1}),
+		Purpose: effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 1, LifeGain: 2, Draws: 1}), game.AnswerGraveyard),
 		Targets: effects.Clauses(
 			effects.UpToNCardsFromASingleGraveyard(2),
 			effects.TargetPlayer("target player"),

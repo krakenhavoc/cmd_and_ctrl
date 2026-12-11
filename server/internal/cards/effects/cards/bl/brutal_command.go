@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "d0fec445-a2fd-4168-b9b9-86084244f005",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Create a Gingerbrute token.", nil, func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 				return effects.CreateToken{Template: effects.GingerbruteToken(), N: 1}.Apply(ctx)

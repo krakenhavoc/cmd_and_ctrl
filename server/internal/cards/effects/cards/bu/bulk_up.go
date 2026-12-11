@@ -26,6 +26,7 @@ func init() {
 		OracleID:         "fade8af0-5fdb-4237-9dd6-48bfd1d62767",
 		Name:             "Bulk Up",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerPump},
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{R}{R}")},

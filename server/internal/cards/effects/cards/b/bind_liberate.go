@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "ff7c12dd-1a1a-417a-b08a-d1346430858e",
 		Name:         "Bind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets: effects.AbilityOnStack("target activated ability", func(_ *game.Game, _ uuid.UUID, item *game.StackItem) bool {
 			return item.Kind == game.StackItemActivated
 		}),
@@ -38,6 +38,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ff7c12dd-1a1a-417a-b08a-d1346430858e#1",
 		Name:         "Liberate",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

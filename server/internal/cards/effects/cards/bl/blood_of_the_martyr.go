@@ -1,6 +1,8 @@
 package cardsbl
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 		OracleID:     "0e69e6c2-fdc5-4c1a-bd96-c4283b82743a",
 		Name:         "Blood of the Martyr",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		OnResolve:    effects.RedirectSpell(effects.RedirectDamage{Protect: effects.ShieldCreatures, To: effects.RedirectToYou, Optional: true}),
 	})
 }

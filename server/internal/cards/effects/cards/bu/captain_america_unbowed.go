@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "4fa2c9cb-106c-482c-9ba7-5bba2ea9e4a3",
 		Name:            "Captain America, Unbowed",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Captain America, Unbowed — Soldiers and Heroes you control gain indestructible until end of turn",

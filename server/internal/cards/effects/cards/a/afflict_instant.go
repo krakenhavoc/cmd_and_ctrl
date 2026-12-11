@@ -22,9 +22,9 @@ func init() {
 		Name:         "Afflict",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose: game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{
+		Purpose: effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(game.TargetPurpose{
 			Slot: 0, UntilEndOfTurn: game.TargetHarm, Pump: &game.Pump{Power: -1, Toughness: -1},
-		})},
+		})}, game.AnswerRemove),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTargetUntilEOT("Afflict — -1/-1 until end of turn", -1, -1)(ctx.Game, item); err != nil {
 				return err

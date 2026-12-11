@@ -42,6 +42,7 @@ func init() {
 		OracleID:     "37c06f89-db36-4937-9404-2b07cd22e1a6",
 		Name:         "Dawn's Truce",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive},
 		Gift:         effects.GiftACard(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GainPlayerKeyword{

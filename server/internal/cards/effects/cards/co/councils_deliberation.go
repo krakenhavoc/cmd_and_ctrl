@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "3280488d-e94b-4d53-b279-c32ed711d4bc",
 		Name:         "Council's Deliberation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.ResolveSteps(effects.DrawCards{N: 1}),
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.Optional(

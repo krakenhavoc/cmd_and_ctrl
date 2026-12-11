@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "9cf44db4-627a-4197-9588-6da72e41f03d",
 		Name:         "Camouflage",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerCombatGrant},
 		CastCondition: func(g *game.Game, you uuid.UUID, _ game.Card) bool {
 			return g.Turn.Step == game.StepDeclareAttackers && g.Seats[g.Turn.ActiveSeat].ID == you
 		},

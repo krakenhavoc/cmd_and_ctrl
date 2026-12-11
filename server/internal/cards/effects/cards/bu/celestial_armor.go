@@ -33,6 +33,7 @@ func init() {
 		OracleID:        "4f1b68d7-7d16-4bb1-af5f-f1708b23ca73",
 		Name:            "Celestial Armor",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerSurvive | game.AnswerPump},
 		PrintedKeywords: []string{"flash"},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 0),

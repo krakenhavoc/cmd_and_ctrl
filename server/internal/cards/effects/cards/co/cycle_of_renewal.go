@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "77eda626-5cef-496d-b291-cfa1ee6fc1fb",
 		Name:         "Cycle of Renewal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SacrificeALandThenFetchTwoTapped(ctx, "Cycle of Renewal", effects.CycleOfRenewalFetch)
 		},

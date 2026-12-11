@@ -48,6 +48,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "df39fbee-6ddc-4733-a32e-cdaf369ecccf",
 		Name:         "Bound",
+		Purpose:      game.Purpose{Answers: game.AnswerSacOutlet},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := ctx.Game.ExileCardForEffect(ctx.Source()); err != nil {
@@ -63,6 +64,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "df39fbee-6ddc-4733-a32e-cdaf369ecccf#1",
 		Name:         "Determined",
+		Purpose:      game.Purpose{Answers: game.AnswerProtect},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GrantCounterShield{From: "Determined", ExceptThis: true, Grant: effects.SpellsCantBeCounteredThisTurn(

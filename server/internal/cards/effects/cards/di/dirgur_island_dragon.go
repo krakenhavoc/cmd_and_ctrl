@@ -37,7 +37,7 @@ func init() {
 		OracleID:     DirgurIslandDragonOracleID + "#1",
 		Name:         "Skimming Strike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Targets:      effects.TargetCreature("up to one target creature").WithCount(0, 1),
 		OnResolve:    effects.EffectThenDrawACard(effects.TapEachLegalTarget),
 	})
