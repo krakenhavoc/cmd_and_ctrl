@@ -860,6 +860,7 @@ var cardFields = plan(
 	"PhaseInBarredThroughTurn", carried, "",
 	// #6095: The Pandorica's "remains tapped" form of the bar.
 	"PhaseInBarredWhileTapped", carried, "",
+	"PhaseInBarredWhileFaceUp", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
 	// S8-07: Unyaro's phase-out until a player planeswalks, and

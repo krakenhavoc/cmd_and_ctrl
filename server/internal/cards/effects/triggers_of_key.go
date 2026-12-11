@@ -53,7 +53,7 @@ func derivedTriggerDef(key string) *game.CardDef {
 		if name := registryName(lender); name != "" {
 			text = "The text box of " + name + "."
 		}
-		d = game.MergedPartDef(Defs[lender], text)
+		d = game.TextBoxPartDef(Defs[lender], text)
 	} else if aug, host, ok := game.AugmentPartLender(key); ok {
 		// S7-09: an augment card combined with a host.
 		augName, hostName := registryName(aug), registryName(host)

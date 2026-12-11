@@ -243,6 +243,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
+  - [A creature with a plane's abilities, and "do its chaos ensues effect" (S82 GAP12, #6479)](#a-creature-with-a-planes-abilities-and-do-its-chaos-ensues-effect-s82-gap12-6479)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
@@ -19024,6 +19025,35 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
   census's planar line ("planes and phenomena … N of M") counts it against
   `coverage/planar_cards.txt`. Generate only your planes' oracle fixtures.
 
+### A creature with a plane's abilities, and "do its chaos ensues effect" (S82 GAP12, #6479)
+
+Polis the Planeshifter (`cards/p/polis_the_planeshifter.go`, engine half
+`game/chaos_in_place.go`) is the card.
+
+- **"Has all abilities of the chosen plane"** is
+  `effects.HasAllAbilitiesOfTheChosenPlane`: a layer-6 `game.GiveTextBoxOf`
+  whose lender is the catalog plane named by the permanent's `ChosenName`
+  (`game.ChooseRandomPlaneForEffect` picks it from `game.CatalogPlaneTemplates`,
+  the catalog's planes, owner answers Q2 (a) and Q39). The text-box part
+  resolves through `game.TextBoxPartDef`: a row with `Zones: {ZoneCommand}`
+  functions on the battlefield, and a whole-text part (mutate component or
+  text box) also carries its lender's rule statics (cast, spend, vote,
+  hand-size, library-top, mana-pool, untap, crime and special-action slots,
+  `mergeWholeTextStatics`). Write a plane so that its rows also work lent:
+  counters "on ~" go through `g.PutCountersOnFaceUpPlanarCardForEffect`
+  and are read with `g.CountersOnPlanarSourceForEffect` (both fall back to
+  the permanent), and "can't phase in while ~ remains face up" through
+  `g.CantPhaseInWhilePlaneFaceUpForEffect`. "Planeswalk" does nothing for
+  a player who is not the planar controller, or outside Planechase (CR
+  701.31a). `tests/p/polis_every_plane_test.go` checks every catalog plane.
+- **"Do <this>'s chaos ensues effect"** is
+  `g.DoChaosEnsuesEffectForEffect(controller, source)`: each chaos row the
+  permanent has is announced with `TriggerContext.InPlace` (modes, targets
+  and a before-the-stack "you may" asked through the ordinary prompts) and
+  then resolved at once instead of queued (`placeAnnouncedTriggerLocked`).
+  No object goes on the stack and nothing triggers; the item names its
+  catalog row, so a pause inside it is a restore point.
+
 ### Phenomenon cards (ADR 0216 slice 5, #6479)
 
 A phenomenon is registered like a plane (one file, one `init()`, keyed by its
@@ -19121,7 +19151,8 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   (The Food Court); a hook when a mana pool empties and "drain target player's
   mana" (Jace's Zendikar); "nonbasic lands are Wastes", Wastes being a card name
   and no land type (Event Horizon); a creature with the abilities of a chosen
-  plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
+  plane and "do its chaos ensues effect" (Polis the Planeshifter, built in
+  S82 GAP12, see above); a library
   card as a Food artifact with an ability activated from the top of the library,
   and playing cards from the top of the library (Stroopwafel Cafe).
 

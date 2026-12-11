@@ -1898,6 +1898,9 @@ type cardSnapshot struct {
 	// #6095: The Pandorica's "for as long as ~ remains tapped" form of
 	// the bar. Additive; absent on every card no such effect names.
 	PhaseInBarredWhileTapped bool `json:"phaseInBarredWhileTapped,omitempty"`
+	// S82 GAP12: "for as long as ~ remains face up" said by a permanent.
+	// Additive; absent on every card no such effect names.
+	PhaseInBarredWhileFaceUp bool `json:"phaseInBarredWhileFaceUp,omitempty"`
 	PhasedOutIndirect        bool `json:"phasedOutIndirect,omitempty"`
 	TapOnPhaseIn             bool `json:"tapOnPhaseIn,omitempty"`
 
@@ -3846,6 +3849,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInBarredWhileFaceUp:   c.PhaseInBarredWhileFaceUp,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
 		PhaseInOnVisitRollBy:       uuidPtrOrNil(c.PhaseInOnVisitRollBy),
 		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
@@ -5176,6 +5180,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInBarredWhileFaceUp:   c.PhaseInBarredWhileFaceUp,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
 		PhaseInOnVisitRollBy:       uuidOrNil(c.PhaseInOnVisitRollBy),
 		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,

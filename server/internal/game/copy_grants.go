@@ -357,6 +357,16 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		if g.MergedComponent && len(g.Replacements) > 0 {
 			merged.Replacements = append(append([]ReplacementEffect(nil), merged.Replacements...), g.Replacements...)
 		}
+		// S82 GAP12 (#6479): a whole-text part (a mutate component, a
+		// lent text box: Polis the Planeshifter's plane) carries every
+		// ability, so the rule statics its lender declares beside its
+		// rows join the recipient too. Each is read live off the
+		// composite key by its reader's battlefield walk
+		// (catalogAbilityKeyOf), so the recipient is the static's
+		// source, "you" is its controller, and it ends with the grant.
+		if g.MergedComponent {
+			mergeWholeTextStatics(&merged, g)
+		}
 		// And its catalog-declared printed keywords, which are read off
 		// the composite key's PrintedKeywords rather than a static row
 		// (#4236). A cumulative keyword (prowess) counts once per
@@ -473,4 +483,46 @@ func concatActivated(base, extra []ActivatedAbilityShape) []ActivatedAbilityShap
 	out := make([]ActivatedAbilityShape, 0, len(base))
 	out = append(out, base...)
 	return append(out, extra...)
+}
+
+// mergeWholeTextStatics appends the rule statics a whole-text part
+// (MergedComponent) carries beside its rows: the cast, spend, vote,
+// hand-size, library-top, mana-pool, untap, crime and special-action
+// slots a plane or any other card may declare. A scalar slot keeps the
+// stronger of the two (a library top revealed beats one its owner may
+// look at, CR 401.5), or the base's when it has one.
+func mergeWholeTextStatics(merged *CardDef, g *CardDef) {
+	merged.AnyColorSpend = concatOwn(merged.AnyColorSpend, g.AnyColorSpend)
+	merged.CastAs = concatOwn(merged.CastAs, g.CastAs)
+	merged.CastRestrictions = concatOwn(merged.CastRestrictions, g.CastRestrictions)
+	merged.CastTimings = concatOwn(merged.CastTimings, g.CastTimings)
+	merged.GatedCastPermissions = concatOwn(merged.GatedCastPermissions, g.GatedCastPermissions)
+	merged.GrantedAlternativeCosts = concatOwn(merged.GrantedAlternativeCosts, g.GrantedAlternativeCosts)
+	merged.GrantedOptionalCosts = concatOwn(merged.GrantedOptionalCosts, g.GrantedOptionalCosts)
+	merged.GrantedTapCosts = concatOwn(merged.GrantedTapCosts, g.GrantedTapCosts)
+	merged.HandSize = concatOwn(merged.HandSize, g.HandSize)
+	merged.ManaPool = concatOwn(merged.ManaPool, g.ManaPool)
+	merged.SpecialActionGrants = concatOwn(merged.SpecialActionGrants, g.SpecialActionGrants)
+	merged.UntapStep = concatOwn(merged.UntapStep, g.UntapStep)
+	if g.LibraryTopVisible > merged.LibraryTopVisible {
+		merged.LibraryTopVisible = g.LibraryTopVisible
+	}
+	if merged.ExtraVote == 0 {
+		merged.ExtraVote = g.ExtraVote
+	}
+	if merged.ConditionalLandPlays == (ConditionalLandPlays{}) {
+		merged.ConditionalLandPlays = g.ConditionalLandPlays
+	}
+	merged.PlayersCantCommitCrimes = merged.PlayersCantCommitCrimes || g.PlayersCantCommitCrimes
+	merged.RevealsEveryPlayersDraws = merged.RevealsEveryPlayersDraws || g.RevealsEveryPlayersDraws
+}
+
+// concatOwn is a fresh slice of a then b, never aliasing either (the
+// catalog's definitions are shared and read-only); nil when both are
+// empty, and a itself when b is.
+func concatOwn[T any](a, b []T) []T {
+	if len(b) == 0 {
+		return a
+	}
+	return append(append([]T(nil), a...), b...)
 }

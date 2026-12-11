@@ -785,6 +785,7 @@ battlefield.cards[].phaseInBarredEpoch	number:int
 battlefield.cards[].phaseInBarredFor	custom(uuid.UUID)
 battlefield.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 battlefield.cards[].phaseInBarredThroughTurn	number:int
+battlefield.cards[].phaseInBarredWhileFaceUp	bool
 battlefield.cards[].phaseInBarredWhileTapped	bool
 battlefield.cards[].phaseInLockedBy	custom(uuid.UUID)
 battlefield.cards[].phaseInOnPlaneswalk	bool
@@ -1886,6 +1887,7 @@ delayedTriggers[].copiesSpell.card.phaseInBarredEpoch	number:int
 delayedTriggers[].copiesSpell.card.phaseInBarredFor	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phaseInBarredThroughPlayer	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phaseInBarredThroughTurn	number:int
+delayedTriggers[].copiesSpell.card.phaseInBarredWhileFaceUp	bool
 delayedTriggers[].copiesSpell.card.phaseInBarredWhileTapped	bool
 delayedTriggers[].copiesSpell.card.phaseInLockedBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phaseInOnPlaneswalk	bool
@@ -2590,6 +2592,7 @@ delayedTriggers[].copiesSpell.item.trigger.Object.Token	bool
 delayedTriggers[].copiesSpell.item.trigger.Object.Types	array
 delayedTriggers[].copiesSpell.item.trigger.Object.Types[]	string
 delayedTriggers[].copiesSpell.item.trigger.colorsAmongYours	number:int
+delayedTriggers[].copiesSpell.item.trigger.inPlace	bool
 delayedTriggers[].copiesSpell.item.uncopyable	bool
 delayedTriggers[].copiesSpell.item.xValue	number:int
 delayedTriggers[].createdSeq	number:int
@@ -3424,6 +3427,7 @@ enteringTokens[].phaseInBarredEpoch	number:int
 enteringTokens[].phaseInBarredFor	custom(uuid.UUID)
 enteringTokens[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 enteringTokens[].phaseInBarredThroughTurn	number:int
+enteringTokens[].phaseInBarredWhileFaceUp	bool
 enteringTokens[].phaseInBarredWhileTapped	bool
 enteringTokens[].phaseInLockedBy	custom(uuid.UUID)
 enteringTokens[].phaseInOnPlaneswalk	bool
@@ -4597,6 +4601,7 @@ exile.cards[].phaseInBarredEpoch	number:int
 exile.cards[].phaseInBarredFor	custom(uuid.UUID)
 exile.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 exile.cards[].phaseInBarredThroughTurn	number:int
+exile.cards[].phaseInBarredWhileFaceUp	bool
 exile.cards[].phaseInBarredWhileTapped	bool
 exile.cards[].phaseInLockedBy	custom(uuid.UUID)
 exile.cards[].phaseInOnPlaneswalk	bool
@@ -5425,6 +5430,7 @@ followUpParks[].then.asked.trigger.Object.Token	bool
 followUpParks[].then.asked.trigger.Object.Types	array
 followUpParks[].then.asked.trigger.Object.Types[]	string
 followUpParks[].then.asked.trigger.colorsAmongYours	number:int
+followUpParks[].then.asked.trigger.inPlace	bool
 followUpParks[].then.asked.xValue	number:int
 followUpParks[].then.carry	array
 followUpParks[].then.carry[]	custom(uuid.UUID)
@@ -6287,6 +6293,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.counterTail.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.counterTail.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.counterTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.counterTail.then.asked.xValue	number:int
 frozenEntries[].event.counterTail.then.carry	array
 frozenEntries[].event.counterTail.then.carry[]	custom(uuid.UUID)
@@ -7122,6 +7129,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Token	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Types	array
 frozenEntries[].event.damageTail.each.each.asked.trigger.Object.Types[]	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.damageTail.each.each.asked.trigger.inPlace	bool
 frozenEntries[].event.damageTail.each.each.asked.xValue	number:int
 frozenEntries[].event.damageTail.each.each.carry	array
 frozenEntries[].event.damageTail.each.each.carry[]	custom(uuid.UUID)
@@ -7948,6 +7956,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Types	array
 frozenEntries[].event.damageTail.each.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.damageTail.each.then.asked.trigger.inPlace	bool
 frozenEntries[].event.damageTail.each.then.asked.xValue	number:int
 frozenEntries[].event.damageTail.each.then.carry	array
 frozenEntries[].event.damageTail.each.then.carry[]	custom(uuid.UUID)
@@ -9187,6 +9196,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.damageTail.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.damageTail.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.damageTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.damageTail.then.asked.xValue	number:int
 frozenEntries[].event.damageTail.then.carry	array
 frozenEntries[].event.damageTail.then.carry[]	custom(uuid.UUID)
@@ -10177,6 +10187,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Tok
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.xValue	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.carry	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.carry[]	custom(uuid.UUID)
@@ -11098,6 +11109,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.entryTail.batch.then.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.batch.then.asked.xValue	number:int
 frozenEntries[].event.entryTail.batch.then.carry	array
 frozenEntries[].event.entryTail.batch.then.carry[]	custom(uuid.UUID)
@@ -11924,6 +11936,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.keyed.asked.trigger.Object.Types[]	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.entryTail.keyed.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.keyed.asked.xValue	number:int
 frozenEntries[].event.entryTail.keyed.carry	array
 frozenEntries[].event.entryTail.keyed.carry[]	custom(uuid.UUID)
@@ -12786,6 +12799,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Token	
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Object.Types[]	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.xValue	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.carry	array
 frozenEntries[].event.entryTail.search.spec.thenTail.carry[]	custom(uuid.UUID)
@@ -13634,6 +13648,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Types	array
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.inPlace	bool
 frozenEntries[].event.entryTail.tokens.then.asked.xValue	number:int
 frozenEntries[].event.entryTail.tokens.then.carry	array
 frozenEntries[].event.entryTail.tokens.then.carry[]	custom(uuid.UUID)
@@ -15036,6 +15051,7 @@ frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredEpoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredThroughTurn	number:int
+frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 frozenEntries[].event.keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phaseInOnPlaneswalk	bool
@@ -15532,6 +15548,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.keywordActionTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.keywordActionTail.then.asked.xValue	number:int
 frozenEntries[].event.keywordActionTail.then.carry	array
 frozenEntries[].event.keywordActionTail.then.carry[]	custom(uuid.UUID)
@@ -16387,6 +16404,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Types	array
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.lifeTail.each.then.asked.trigger.inPlace	bool
 frozenEntries[].event.lifeTail.each.then.asked.xValue	number:int
 frozenEntries[].event.lifeTail.each.then.carry	array
 frozenEntries[].event.lifeTail.each.then.carry[]	custom(uuid.UUID)
@@ -17216,6 +17234,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.lifeTail.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.lifeTail.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.lifeTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.lifeTail.then.asked.xValue	number:int
 frozenEntries[].event.lifeTail.then.carry	array
 frozenEntries[].event.lifeTail.then.carry[]	custom(uuid.UUID)
@@ -18589,6 +18608,7 @@ frozenEntries[].event.millTail.run.planned[].phaseInBarredEpoch	number:int
 frozenEntries[].event.millTail.run.planned[].phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phaseInBarredThroughTurn	number:int
+frozenEntries[].event.millTail.run.planned[].phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.millTail.run.planned[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phaseInOnPlaneswalk	bool
@@ -19620,6 +19640,7 @@ frozenEntries[].event.millTail.run.seen[].phaseInBarredEpoch	number:int
 frozenEntries[].event.millTail.run.seen[].phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phaseInBarredThroughTurn	number:int
+frozenEntries[].event.millTail.run.seen[].phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.millTail.run.seen[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phaseInOnPlaneswalk	bool
@@ -20109,6 +20130,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Object.Types	array
 frozenEntries[].event.millTail.run.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.millTail.run.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.millTail.run.then.asked.trigger.inPlace	bool
 frozenEntries[].event.millTail.run.then.asked.xValue	number:int
 frozenEntries[].event.millTail.run.then.carry	array
 frozenEntries[].event.millTail.run.then.carry[]	custom(uuid.UUID)
@@ -20933,6 +20955,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.millTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.millTail.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.millTail.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.millTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.millTail.then.asked.xValue	number:int
 frozenEntries[].event.millTail.then.carry	array
 frozenEntries[].event.millTail.then.carry[]	custom(uuid.UUID)
@@ -22409,6 +22432,7 @@ frozenEntries[].event.stackItem.trigger.Object.Token	bool
 frozenEntries[].event.stackItem.trigger.Object.Types	array
 frozenEntries[].event.stackItem.trigger.Object.Types[]	string
 frozenEntries[].event.stackItem.trigger.colorsAmongYours	number:int
+frozenEntries[].event.stackItem.trigger.inPlace	bool
 frozenEntries[].event.stackItem.uncopyable	bool
 frozenEntries[].event.stackItem.xValue	number:int
 frozenEntries[].event.startingLoyalty	bool
@@ -23181,6 +23205,7 @@ frozenEntries[].event.tokenGroups[].template.phaseInBarredEpoch	number:int
 frozenEntries[].event.tokenGroups[].template.phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phaseInBarredThroughTurn	number:int
+frozenEntries[].event.tokenGroups[].template.phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.tokenGroups[].template.phaseInBarredWhileTapped	bool
 frozenEntries[].event.tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phaseInOnPlaneswalk	bool
@@ -23671,6 +23696,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Object.Types	array
 frozenEntries[].event.tokenTail.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.tokenTail.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.tokenTail.then.asked.trigger.inPlace	bool
 frozenEntries[].event.tokenTail.then.asked.xValue	number:int
 frozenEntries[].event.tokenTail.then.carry	array
 frozenEntries[].event.tokenTail.then.carry[]	custom(uuid.UUID)
@@ -25058,6 +25084,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredEpoch	num
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredThroughTurn	number:int
+frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredWhileTapped	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInOnPlaneswalk	bool
@@ -26103,6 +26130,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredEpoch	numb
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInOnPlaneswalk	bool
@@ -27134,6 +27162,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredEpoch	number:
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInOnPlaneswalk	bool
@@ -27623,6 +27652,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Token	b
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.xValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.carry	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.carry[]	custom(uuid.UUID)
@@ -28485,6 +28515,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.T
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types[]	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.xValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.carry	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.carry[]	custom(uuid.UUID)
@@ -29309,6 +29340,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.xValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.carry	array
 frozenEntries[].event.zoneRoute.batchLegs.then.carry[]	custom(uuid.UUID)
@@ -30153,6 +30185,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Token	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.xValue	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.carry	array
 frozenEntries[].event.zoneRoute.discardLegs.then.carry[]	custom(uuid.UUID)
@@ -31087,6 +31120,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Token	boo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types[]	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.colorsAmongYours	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.inPlace	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.xValue	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.carry	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.carry[]	custom(uuid.UUID)
@@ -32455,6 +32489,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredEpoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredFor	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredThroughTurn	number:int
+frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredWhileFaceUp	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInOnPlaneswalk	bool
@@ -33609,6 +33644,7 @@ lastKnownAbilities[].item.trigger.Object.Token	bool
 lastKnownAbilities[].item.trigger.Object.Types	array
 lastKnownAbilities[].item.trigger.Object.Types[]	string
 lastKnownAbilities[].item.trigger.colorsAmongYours	number:int
+lastKnownAbilities[].item.trigger.inPlace	bool
 lastKnownAbilities[].item.uncopyable	bool
 lastKnownAbilities[].item.xValue	number:int
 lastKnownAbilities[].key	custom(uuid.UUID)
@@ -35307,6 +35343,7 @@ lastKnownStack[].card.phaseInBarredEpoch	number:int
 lastKnownStack[].card.phaseInBarredFor	custom(uuid.UUID)
 lastKnownStack[].card.phaseInBarredThroughPlayer	custom(uuid.UUID)
 lastKnownStack[].card.phaseInBarredThroughTurn	number:int
+lastKnownStack[].card.phaseInBarredWhileFaceUp	bool
 lastKnownStack[].card.phaseInBarredWhileTapped	bool
 lastKnownStack[].card.phaseInLockedBy	custom(uuid.UUID)
 lastKnownStack[].card.phaseInOnPlaneswalk	bool
@@ -36011,6 +36048,7 @@ lastKnownStack[].item.trigger.Object.Token	bool
 lastKnownStack[].item.trigger.Object.Types	array
 lastKnownStack[].item.trigger.Object.Types[]	string
 lastKnownStack[].item.trigger.colorsAmongYours	number:int
+lastKnownStack[].item.trigger.inPlace	bool
 lastKnownStack[].item.uncopyable	bool
 lastKnownStack[].item.xValue	number:int
 lastKnownTriggerIdentity	map:array
@@ -36894,6 +36932,7 @@ match.decks[].fixed[].phaseInBarredEpoch	number:int
 match.decks[].fixed[].phaseInBarredFor	custom(uuid.UUID)
 match.decks[].fixed[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 match.decks[].fixed[].phaseInBarredThroughTurn	number:int
+match.decks[].fixed[].phaseInBarredWhileFaceUp	bool
 match.decks[].fixed[].phaseInBarredWhileTapped	bool
 match.decks[].fixed[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].fixed[].phaseInOnPlaneswalk	bool
@@ -37923,6 +37962,7 @@ match.decks[].main[].phaseInBarredEpoch	number:int
 match.decks[].main[].phaseInBarredFor	custom(uuid.UUID)
 match.decks[].main[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 match.decks[].main[].phaseInBarredThroughTurn	number:int
+match.decks[].main[].phaseInBarredWhileFaceUp	bool
 match.decks[].main[].phaseInBarredWhileTapped	bool
 match.decks[].main[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].main[].phaseInOnPlaneswalk	bool
@@ -38955,6 +38995,7 @@ match.decks[].side[].phaseInBarredEpoch	number:int
 match.decks[].side[].phaseInBarredFor	custom(uuid.UUID)
 match.decks[].side[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 match.decks[].side[].phaseInBarredThroughTurn	number:int
+match.decks[].side[].phaseInBarredWhileFaceUp	bool
 match.decks[].side[].phaseInBarredWhileTapped	bool
 match.decks[].side[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].side[].phaseInOnPlaneswalk	bool
@@ -39493,6 +39534,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].counterTail.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].counterTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].counterTail.then.asked.xValue	number:int
 movesAwaitingTokens[].counterTail.then.carry	array
 movesAwaitingTokens[].counterTail.then.carry[]	custom(uuid.UUID)
@@ -40328,6 +40370,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Types	array
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.inPlace	bool
 movesAwaitingTokens[].damageTail.each.each.asked.xValue	number:int
 movesAwaitingTokens[].damageTail.each.each.carry	array
 movesAwaitingTokens[].damageTail.each.each.carry[]	custom(uuid.UUID)
@@ -41154,6 +41197,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].damageTail.each.then.asked.xValue	number:int
 movesAwaitingTokens[].damageTail.each.then.carry	array
 movesAwaitingTokens[].damageTail.each.then.carry[]	custom(uuid.UUID)
@@ -42393,6 +42437,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].damageTail.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].damageTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].damageTail.then.asked.xValue	number:int
 movesAwaitingTokens[].damageTail.then.carry	array
 movesAwaitingTokens[].damageTail.then.carry[]	custom(uuid.UUID)
@@ -43383,6 +43428,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Tok
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.xValue	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.carry	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.carry[]	custom(uuid.UUID)
@@ -44304,6 +44350,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.xValue	number:int
 movesAwaitingTokens[].entryTail.batch.then.carry	array
 movesAwaitingTokens[].entryTail.batch.then.carry[]	custom(uuid.UUID)
@@ -45130,6 +45177,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.keyed.asked.xValue	number:int
 movesAwaitingTokens[].entryTail.keyed.carry	array
 movesAwaitingTokens[].entryTail.keyed.carry[]	custom(uuid.UUID)
@@ -45992,6 +46040,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Token	
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.xValue	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.carry	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.carry[]	custom(uuid.UUID)
@@ -46840,6 +46889,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.xValue	number:int
 movesAwaitingTokens[].entryTail.tokens.then.carry	array
 movesAwaitingTokens[].entryTail.tokens.then.carry[]	custom(uuid.UUID)
@@ -48242,6 +48292,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInOnPlaneswalk	bool
@@ -48738,6 +48789,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.xValue	number:int
 movesAwaitingTokens[].keywordActionTail.then.carry	array
 movesAwaitingTokens[].keywordActionTail.then.carry[]	custom(uuid.UUID)
@@ -49593,6 +49645,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.xValue	number:int
 movesAwaitingTokens[].lifeTail.each.then.carry	array
 movesAwaitingTokens[].lifeTail.each.then.carry[]	custom(uuid.UUID)
@@ -50422,6 +50475,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].lifeTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].lifeTail.then.asked.xValue	number:int
 movesAwaitingTokens[].lifeTail.then.carry	array
 movesAwaitingTokens[].lifeTail.then.carry[]	custom(uuid.UUID)
@@ -51795,6 +51849,7 @@ movesAwaitingTokens[].millTail.run.planned[].phaseInBarredEpoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].millTail.run.planned[].phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].millTail.run.planned[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phaseInOnPlaneswalk	bool
@@ -52826,6 +52881,7 @@ movesAwaitingTokens[].millTail.run.seen[].phaseInBarredEpoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].millTail.run.seen[].phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].millTail.run.seen[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phaseInOnPlaneswalk	bool
@@ -53315,6 +53371,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].millTail.run.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].millTail.run.then.asked.xValue	number:int
 movesAwaitingTokens[].millTail.run.then.carry	array
 movesAwaitingTokens[].millTail.run.then.carry[]	custom(uuid.UUID)
@@ -54139,6 +54196,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].millTail.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].millTail.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].millTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].millTail.then.asked.xValue	number:int
 movesAwaitingTokens[].millTail.then.carry	array
 movesAwaitingTokens[].millTail.then.carry[]	custom(uuid.UUID)
@@ -55615,6 +55673,7 @@ movesAwaitingTokens[].stackItem.trigger.Object.Token	bool
 movesAwaitingTokens[].stackItem.trigger.Object.Types	array
 movesAwaitingTokens[].stackItem.trigger.Object.Types[]	string
 movesAwaitingTokens[].stackItem.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].stackItem.trigger.inPlace	bool
 movesAwaitingTokens[].stackItem.uncopyable	bool
 movesAwaitingTokens[].stackItem.xValue	number:int
 movesAwaitingTokens[].startingLoyalty	bool
@@ -56387,6 +56446,7 @@ movesAwaitingTokens[].tokenGroups[].template.phaseInBarredEpoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].tokenGroups[].template.phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].tokenGroups[].template.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phaseInOnPlaneswalk	bool
@@ -56877,6 +56937,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].tokenTail.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].tokenTail.then.asked.xValue	number:int
 movesAwaitingTokens[].tokenTail.then.carry	array
 movesAwaitingTokens[].tokenTail.then.carry[]	custom(uuid.UUID)
@@ -58264,6 +58325,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredEpoch	num
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInOnPlaneswalk	bool
@@ -59309,6 +59371,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredEpoch	numb
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInOnPlaneswalk	bool
@@ -60340,6 +60403,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredEpoch	number:
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInOnPlaneswalk	bool
@@ -60829,6 +60893,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Token	b
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.xValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.carry	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.carry[]	custom(uuid.UUID)
@@ -61691,6 +61756,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.T
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.xValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.carry	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.carry[]	custom(uuid.UUID)
@@ -62515,6 +62581,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.xValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.carry	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.carry[]	custom(uuid.UUID)
@@ -63359,6 +63426,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Token	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.xValue	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.carry	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.carry[]	custom(uuid.UUID)
@@ -64293,6 +64361,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Token	boo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Types	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Object.Types[]	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.colorsAmongYours	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.inPlace	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.xValue	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.carry	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.carry[]	custom(uuid.UUID)
@@ -65661,6 +65730,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredEpoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredFor	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredThroughTurn	number:int
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredWhileFaceUp	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInOnPlaneswalk	bool
@@ -66445,6 +66515,7 @@ pausedModeWalk.item.trigger.Object.Token	bool
 pausedModeWalk.item.trigger.Object.Types	array
 pausedModeWalk.item.trigger.Object.Types[]	string
 pausedModeWalk.item.trigger.colorsAmongYours	number:int
+pausedModeWalk.item.trigger.inPlace	bool
 pausedModeWalk.item.uncopyable	bool
 pausedModeWalk.item.xValue	number:int
 pausedModeWalk.key	string
@@ -66873,6 +66944,7 @@ pausedResolutionTail.item.trigger.Object.Token	bool
 pausedResolutionTail.item.trigger.Object.Types	array
 pausedResolutionTail.item.trigger.Object.Types[]	string
 pausedResolutionTail.item.trigger.colorsAmongYours	number:int
+pausedResolutionTail.item.trigger.inPlace	bool
 pausedResolutionTail.item.uncopyable	bool
 pausedResolutionTail.item.xValue	number:int
 pausedStepWalk	object
@@ -67294,6 +67366,7 @@ pausedStepWalk.item.trigger.Object.Token	bool
 pausedStepWalk.item.trigger.Object.Types	array
 pausedStepWalk.item.trigger.Object.Types[]	string
 pausedStepWalk.item.trigger.colorsAmongYours	number:int
+pausedStepWalk.item.trigger.inPlace	bool
 pausedStepWalk.item.uncopyable	bool
 pausedStepWalk.item.xValue	number:int
 pausedStepWalk.key	string
@@ -67527,6 +67600,7 @@ pendingChoices[].asked.trigger.Object.Token	bool
 pendingChoices[].asked.trigger.Object.Types	array
 pendingChoices[].asked.trigger.Object.Types[]	string
 pendingChoices[].asked.trigger.colorsAmongYours	number:int
+pendingChoices[].asked.trigger.inPlace	bool
 pendingChoices[].asked.xValue	number:int
 pendingChoices[].askedByHand	string
 pendingChoices[].assist	object
@@ -68492,6 +68566,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredEpoch	number
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredThroughTurn	number:int
+pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredWhileFaceUp	bool
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInOnPlaneswalk	bool
@@ -69543,6 +69618,7 @@ pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredEpoch	number
 pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredThroughTurn	number:int
+pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredWhileFaceUp	bool
 pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.settled.groups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phaseInOnPlaneswalk	bool
@@ -70037,6 +70113,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Object.Token	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Object.Types	array
 pendingChoices[].attackSplit.tail.asked.trigger.Object.Types[]	string
 pendingChoices[].attackSplit.tail.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].attackSplit.tail.asked.trigger.inPlace	bool
 pendingChoices[].attackSplit.tail.asked.xValue	number:int
 pendingChoices[].attackSplit.tail.carry	array
 pendingChoices[].attackSplit.tail.carry[]	custom(uuid.UUID)
@@ -71400,6 +71477,7 @@ pendingChoices[].attackSplit.template.phaseInBarredEpoch	number:int
 pendingChoices[].attackSplit.template.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phaseInBarredThroughTurn	number:int
+pendingChoices[].attackSplit.template.phaseInBarredWhileFaceUp	bool
 pendingChoices[].attackSplit.template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phaseInOnPlaneswalk	bool
@@ -72144,6 +72222,7 @@ pendingChoices[].copyWalk.item.trigger.Object.Token	bool
 pendingChoices[].copyWalk.item.trigger.Object.Types	array
 pendingChoices[].copyWalk.item.trigger.Object.Types[]	string
 pendingChoices[].copyWalk.item.trigger.colorsAmongYours	number:int
+pendingChoices[].copyWalk.item.trigger.inPlace	bool
 pendingChoices[].copyWalk.item.uncopyable	bool
 pendingChoices[].copyWalk.item.xValue	number:int
 pendingChoices[].copyWalk.next	array
@@ -72904,6 +72983,7 @@ pendingChoices[].copyWalk.src.phaseInBarredEpoch	number:int
 pendingChoices[].copyWalk.src.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phaseInBarredThroughTurn	number:int
+pendingChoices[].copyWalk.src.phaseInBarredWhileFaceUp	bool
 pendingChoices[].copyWalk.src.phaseInBarredWhileTapped	bool
 pendingChoices[].copyWalk.src.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phaseInOnPlaneswalk	bool
@@ -73906,6 +73986,7 @@ pendingChoices[].diceRoll.coin.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.coin.asked.trigger.Object.Types[]	string
 pendingChoices[].diceRoll.coin.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].diceRoll.coin.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.coin.asked.xValue	number:int
 pendingChoices[].diceRoll.coin.askedUpTo	number:int
 pendingChoices[].diceRoll.coin.byDie	array
@@ -74132,6 +74213,7 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.coin.then.asked.trigger.Object.Types[]	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].diceRoll.coin.then.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.coin.then.asked.xValue	number:int
 pendingChoices[].diceRoll.coin.then.carry	array
 pendingChoices[].diceRoll.coin.then.carry[]	custom(uuid.UUID)
@@ -74984,6 +75066,7 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Object.Types[]	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.resumeCoin.asked.xValue	number:int
 pendingChoices[].diceRoll.resumeCoin.askedUpTo	number:int
 pendingChoices[].diceRoll.resumeCoin.byDie	array
@@ -75210,6 +75293,7 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Object.Types[]	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.xValue	number:int
 pendingChoices[].diceRoll.resumeCoin.then.carry	array
 pendingChoices[].diceRoll.resumeCoin.then.carry[]	custom(uuid.UUID)
@@ -76048,6 +76132,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Object.Token	bool
 pendingChoices[].diceRoll.then.asked.trigger.Object.Types	array
 pendingChoices[].diceRoll.then.asked.trigger.Object.Types[]	string
 pendingChoices[].diceRoll.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].diceRoll.then.asked.trigger.inPlace	bool
 pendingChoices[].diceRoll.then.asked.xValue	number:int
 pendingChoices[].diceRoll.then.carry	array
 pendingChoices[].diceRoll.then.carry[]	custom(uuid.UUID)
@@ -77737,6 +77822,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Object.Token	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Object.Types	array
 pendingChoices[].divideShield.walk.each.asked.trigger.Object.Types[]	string
 pendingChoices[].divideShield.walk.each.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].divideShield.walk.each.asked.trigger.inPlace	bool
 pendingChoices[].divideShield.walk.each.asked.xValue	number:int
 pendingChoices[].divideShield.walk.each.carry	array
 pendingChoices[].divideShield.walk.each.carry[]	custom(uuid.UUID)
@@ -78563,6 +78649,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Object.Token	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Object.Types	array
 pendingChoices[].divideShield.walk.then.asked.trigger.Object.Types[]	string
 pendingChoices[].divideShield.walk.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].divideShield.walk.then.asked.trigger.inPlace	bool
 pendingChoices[].divideShield.walk.then.asked.xValue	number:int
 pendingChoices[].divideShield.walk.then.carry	array
 pendingChoices[].divideShield.walk.then.carry[]	custom(uuid.UUID)
@@ -79396,6 +79483,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Object.Token	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Object.Types	array
 pendingChoices[].libraryOrder.then.asked.trigger.Object.Types[]	string
 pendingChoices[].libraryOrder.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].libraryOrder.then.asked.trigger.inPlace	bool
 pendingChoices[].libraryOrder.then.asked.xValue	number:int
 pendingChoices[].libraryOrder.then.carry	array
 pendingChoices[].libraryOrder.then.carry[]	custom(uuid.UUID)
@@ -80292,6 +80380,7 @@ pendingChoices[].nameThen.asked.trigger.Object.Token	bool
 pendingChoices[].nameThen.asked.trigger.Object.Types	array
 pendingChoices[].nameThen.asked.trigger.Object.Types[]	string
 pendingChoices[].nameThen.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].nameThen.asked.trigger.inPlace	bool
 pendingChoices[].nameThen.asked.xValue	number:int
 pendingChoices[].nameThen.carry	array
 pendingChoices[].nameThen.carry[]	custom(uuid.UUID)
@@ -81128,6 +81217,7 @@ pendingChoices[].ordered.asked.trigger.Object.Token	bool
 pendingChoices[].ordered.asked.trigger.Object.Types	array
 pendingChoices[].ordered.asked.trigger.Object.Types[]	string
 pendingChoices[].ordered.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].ordered.asked.trigger.inPlace	bool
 pendingChoices[].ordered.asked.xValue	number:int
 pendingChoices[].ordered.carry	array
 pendingChoices[].ordered.carry[]	custom(uuid.UUID)
@@ -81682,6 +81772,7 @@ pendingChoices[].pickTail.asked.trigger.Object.Token	bool
 pendingChoices[].pickTail.asked.trigger.Object.Types	array
 pendingChoices[].pickTail.asked.trigger.Object.Types[]	string
 pendingChoices[].pickTail.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].pickTail.asked.trigger.inPlace	bool
 pendingChoices[].pickTail.asked.xValue	number:int
 pendingChoices[].pickTail.carry	array
 pendingChoices[].pickTail.carry[]	custom(uuid.UUID)
@@ -82559,6 +82650,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.T
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.counterTail.then.carry	array
 pendingChoices[].replacementResume.event.counterTail.then.carry[]	custom(uuid.UUID)
@@ -83394,6 +83486,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Obje
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.xValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.carry	array
 pendingChoices[].replacementResume.event.damageTail.each.each.carry[]	custom(uuid.UUID)
@@ -84220,6 +84313,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Obje
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.carry	array
 pendingChoices[].replacementResume.event.damageTail.each.then.carry[]	custom(uuid.UUID)
@@ -85459,6 +85553,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.To
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.damageTail.then.carry	array
 pendingChoices[].replacementResume.event.damageTail.then.carry[]	custom(uuid.UUID)
@@ -86449,6 +86544,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.carry	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.carry[]	custom(uuid.UUID)
@@ -87370,6 +87466,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Obje
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.carry	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.carry[]	custom(uuid.UUID)
@@ -88196,6 +88293,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.To
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.xValue	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.carry	array
 pendingChoices[].replacementResume.event.entryTail.keyed.carry[]	custom(uuid.UUID)
@@ -89058,6 +89156,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.xValue	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.carry	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.carry[]	custom(uuid.UUID)
@@ -89906,6 +90005,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Obj
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.carry	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.carry[]	custom(uuid.UUID)
@@ -91308,6 +91408,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarr
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInOnPlaneswalk	bool
@@ -91804,6 +91905,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ob
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.carry	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.carry[]	custom(uuid.UUID)
@@ -92659,6 +92761,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.carry	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.carry[]	custom(uuid.UUID)
@@ -93488,6 +93591,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Toke
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.carry	array
 pendingChoices[].replacementResume.event.lifeTail.then.carry[]	custom(uuid.UUID)
@@ -94861,6 +94965,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredEpo
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInOnPlaneswalk	bool
@@ -95892,6 +95997,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredEpoch	
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInOnPlaneswalk	bool
@@ -96381,6 +96487,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.carry	array
 pendingChoices[].replacementResume.event.millTail.run.then.carry[]	custom(uuid.UUID)
@@ -97205,6 +97312,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Toke
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.millTail.then.carry	array
 pendingChoices[].replacementResume.event.millTail.then.carry[]	custom(uuid.UUID)
@@ -98681,6 +98789,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Object.Token	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.stackItem.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.stackItem.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.stackItem.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.stackItem.uncopyable	bool
 pendingChoices[].replacementResume.event.stackItem.xValue	number:int
 pendingChoices[].replacementResume.event.startingLoyalty	bool
@@ -99453,6 +99562,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredEpo
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInOnPlaneswalk	bool
@@ -99943,6 +100053,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Tok
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.carry	array
 pendingChoices[].replacementResume.event.tokenTail.then.carry[]	custom(uuid.UUID)
@@ -101330,6 +101441,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pha
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInOnPlaneswalk	bool
@@ -102375,6 +102487,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phas
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInOnPlaneswalk	bool
@@ -103406,6 +103519,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseIn
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInOnPlaneswalk	bool
@@ -103895,6 +104009,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.carry	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.carry[]	custom(uuid.UUID)
@@ -104757,6 +104872,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.xValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.carry	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.carry[]	custom(uuid.UUID)
@@ -105581,6 +105697,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.carry	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.carry[]	custom(uuid.UUID)
@@ -106425,6 +106542,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.carry	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.carry[]	custom(uuid.UUID)
@@ -107359,6 +107477,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Object.Types[]	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.inPlace	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.xValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.carry	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.carry[]	custom(uuid.UUID)
@@ -108727,6 +108846,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBar
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBarredThroughTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBarredWhileFaceUp	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInOnPlaneswalk	bool
@@ -109248,6 +109368,7 @@ pendingChoices[].scryThen.asked.trigger.Object.Token	bool
 pendingChoices[].scryThen.asked.trigger.Object.Types	array
 pendingChoices[].scryThen.asked.trigger.Object.Types[]	string
 pendingChoices[].scryThen.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].scryThen.asked.trigger.inPlace	bool
 pendingChoices[].scryThen.asked.xValue	number:int
 pendingChoices[].scryThen.carry	array
 pendingChoices[].scryThen.carry[]	custom(uuid.UUID)
@@ -110129,6 +110250,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Token	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Types	array
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Object.Types[]	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.colorsAmongYours	number:int
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.inPlace	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.xValue	number:int
 pendingChoices[].searchPrompt.spec.thenTail.carry	array
 pendingChoices[].searchPrompt.spec.thenTail.carry[]	custom(uuid.UUID)
@@ -112342,6 +112464,7 @@ pendingChoices[].targetWalk.frame.source.phaseInBarredEpoch	number:int
 pendingChoices[].targetWalk.frame.source.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phaseInBarredThroughTurn	number:int
+pendingChoices[].targetWalk.frame.source.phaseInBarredWhileFaceUp	bool
 pendingChoices[].targetWalk.frame.source.phaseInBarredWhileTapped	bool
 pendingChoices[].targetWalk.frame.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phaseInOnPlaneswalk	bool
@@ -112798,6 +112921,7 @@ pendingChoices[].targetWalk.frame.trigger.Object.Token	bool
 pendingChoices[].targetWalk.frame.trigger.Object.Types	array
 pendingChoices[].targetWalk.frame.trigger.Object.Types[]	string
 pendingChoices[].targetWalk.frame.trigger.colorsAmongYours	number:int
+pendingChoices[].targetWalk.frame.trigger.inPlace	bool
 pendingChoices[].targetWalk.modes	array
 pendingChoices[].targetWalk.modes[]	number:int
 pendingChoices[].targetWalk.picked	array
@@ -113999,6 +114123,7 @@ pendingChoices[].triggerExtra.source.phaseInBarredEpoch	number:int
 pendingChoices[].triggerExtra.source.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.phaseInBarredThroughTurn	number:int
+pendingChoices[].triggerExtra.source.phaseInBarredWhileFaceUp	bool
 pendingChoices[].triggerExtra.source.phaseInBarredWhileTapped	bool
 pendingChoices[].triggerExtra.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.phaseInOnPlaneswalk	bool
@@ -114455,6 +114580,7 @@ pendingChoices[].triggerExtra.trigger.Object.Token	bool
 pendingChoices[].triggerExtra.trigger.Object.Types	array
 pendingChoices[].triggerExtra.trigger.Object.Types[]	string
 pendingChoices[].triggerExtra.trigger.colorsAmongYours	number:int
+pendingChoices[].triggerExtra.trigger.inPlace	bool
 pendingChoices[].triggerFrame	object
 pendingChoices[].triggerFrame.ability	object
 pendingChoices[].triggerFrame.ability.key	string
@@ -115643,6 +115769,7 @@ pendingChoices[].triggerFrame.source.phaseInBarredEpoch	number:int
 pendingChoices[].triggerFrame.source.phaseInBarredFor	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phaseInBarredThroughPlayer	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phaseInBarredThroughTurn	number:int
+pendingChoices[].triggerFrame.source.phaseInBarredWhileFaceUp	bool
 pendingChoices[].triggerFrame.source.phaseInBarredWhileTapped	bool
 pendingChoices[].triggerFrame.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phaseInOnPlaneswalk	bool
@@ -116099,6 +116226,7 @@ pendingChoices[].triggerFrame.trigger.Object.Token	bool
 pendingChoices[].triggerFrame.trigger.Object.Types	array
 pendingChoices[].triggerFrame.trigger.Object.Types[]	string
 pendingChoices[].triggerFrame.trigger.colorsAmongYours	number:int
+pendingChoices[].triggerFrame.trigger.inPlace	bool
 pendingChoices[].triggerOrderIds	array
 pendingChoices[].triggerOrderIds[]	custom(uuid.UUID)
 pendingChoices[].triggerOrderWhy	string
@@ -116535,6 +116663,7 @@ pendingTriggers[].trigger.Object.Token	bool
 pendingTriggers[].trigger.Object.Types	array
 pendingTriggers[].trigger.Object.Types[]	string
 pendingTriggers[].trigger.colorsAmongYours	number:int
+pendingTriggers[].trigger.inPlace	bool
 pendingTriggers[].uncopyable	bool
 pendingTriggers[].xValue	number:int
 phaseEffects	array
@@ -117607,6 +117736,7 @@ phasedOut.cards[].phaseInBarredEpoch	number:int
 phasedOut.cards[].phaseInBarredFor	custom(uuid.UUID)
 phasedOut.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 phasedOut.cards[].phaseInBarredThroughTurn	number:int
+phasedOut.cards[].phaseInBarredWhileFaceUp	bool
 phasedOut.cards[].phaseInBarredWhileTapped	bool
 phasedOut.cards[].phaseInLockedBy	custom(uuid.UUID)
 phasedOut.cards[].phaseInOnPlaneswalk	bool
@@ -118644,6 +118774,7 @@ planechase.deck.cards[].phaseInBarredEpoch	number:int
 planechase.deck.cards[].phaseInBarredFor	custom(uuid.UUID)
 planechase.deck.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 planechase.deck.cards[].phaseInBarredThroughTurn	number:int
+planechase.deck.cards[].phaseInBarredWhileFaceUp	bool
 planechase.deck.cards[].phaseInBarredWhileTapped	bool
 planechase.deck.cards[].phaseInLockedBy	custom(uuid.UUID)
 planechase.deck.cards[].phaseInOnPlaneswalk	bool
@@ -119678,6 +119809,7 @@ planechase.faceUp.cards[].phaseInBarredEpoch	number:int
 planechase.faceUp.cards[].phaseInBarredFor	custom(uuid.UUID)
 planechase.faceUp.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 planechase.faceUp.cards[].phaseInBarredThroughTurn	number:int
+planechase.faceUp.cards[].phaseInBarredWhileFaceUp	bool
 planechase.faceUp.cards[].phaseInBarredWhileTapped	bool
 planechase.faceUp.cards[].phaseInLockedBy	custom(uuid.UUID)
 planechase.faceUp.cards[].phaseInOnPlaneswalk	bool
@@ -120222,6 +120354,7 @@ promptRuns[].asked.trigger.Object.Token	bool
 promptRuns[].asked.trigger.Object.Types	array
 promptRuns[].asked.trigger.Object.Types[]	string
 promptRuns[].asked.trigger.colorsAmongYours	number:int
+promptRuns[].asked.trigger.inPlace	bool
 promptRuns[].asked.xValue	number:int
 promptRuns[].carry	array
 promptRuns[].carry[]	custom(uuid.UUID)
@@ -120994,6 +121127,7 @@ resolving.card.phaseInBarredEpoch	number:int
 resolving.card.phaseInBarredFor	custom(uuid.UUID)
 resolving.card.phaseInBarredThroughPlayer	custom(uuid.UUID)
 resolving.card.phaseInBarredThroughTurn	number:int
+resolving.card.phaseInBarredWhileFaceUp	bool
 resolving.card.phaseInBarredWhileTapped	bool
 resolving.card.phaseInLockedBy	custom(uuid.UUID)
 resolving.card.phaseInOnPlaneswalk	bool
@@ -121698,6 +121832,7 @@ resolving.item.trigger.Object.Token	bool
 resolving.item.trigger.Object.Types	array
 resolving.item.trigger.Object.Types[]	string
 resolving.item.trigger.colorsAmongYours	number:int
+resolving.item.trigger.inPlace	bool
 resolving.item.uncopyable	bool
 resolving.item.xValue	number:int
 resolving.sourceEpoch	number:int
@@ -122801,6 +122936,7 @@ seats[].attractionDeck.cards[].phaseInBarredEpoch	number:int
 seats[].attractionDeck.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phaseInBarredThroughTurn	number:int
+seats[].attractionDeck.cards[].phaseInBarredWhileFaceUp	bool
 seats[].attractionDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].attractionDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phaseInOnPlaneswalk	bool
@@ -124057,6 +124193,7 @@ seats[].command.cards[].phaseInBarredEpoch	number:int
 seats[].command.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].command.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].command.cards[].phaseInBarredThroughTurn	number:int
+seats[].command.cards[].phaseInBarredWhileFaceUp	bool
 seats[].command.cards[].phaseInBarredWhileTapped	bool
 seats[].command.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].command.cards[].phaseInOnPlaneswalk	bool
@@ -125093,6 +125230,7 @@ seats[].companion.cards[].phaseInBarredEpoch	number:int
 seats[].companion.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].companion.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].companion.cards[].phaseInBarredThroughTurn	number:int
+seats[].companion.cards[].phaseInBarredWhileFaceUp	bool
 seats[].companion.cards[].phaseInBarredWhileTapped	bool
 seats[].companion.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].companion.cards[].phaseInOnPlaneswalk	bool
@@ -126127,6 +126265,7 @@ seats[].contraptionDeck.cards[].phaseInBarredEpoch	number:int
 seats[].contraptionDeck.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].phaseInBarredThroughTurn	number:int
+seats[].contraptionDeck.cards[].phaseInBarredWhileFaceUp	bool
 seats[].contraptionDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].contraptionDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].phaseInOnPlaneswalk	bool
@@ -127164,6 +127303,7 @@ seats[].departedPermanents[].source.phaseInBarredEpoch	number:int
 seats[].departedPermanents[].source.phaseInBarredFor	custom(uuid.UUID)
 seats[].departedPermanents[].source.phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].departedPermanents[].source.phaseInBarredThroughTurn	number:int
+seats[].departedPermanents[].source.phaseInBarredWhileFaceUp	bool
 seats[].departedPermanents[].source.phaseInBarredWhileTapped	bool
 seats[].departedPermanents[].source.phaseInLockedBy	custom(uuid.UUID)
 seats[].departedPermanents[].source.phaseInOnPlaneswalk	bool
@@ -128224,6 +128364,7 @@ seats[].emblems.cards[].phaseInBarredEpoch	number:int
 seats[].emblems.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].emblems.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].emblems.cards[].phaseInBarredThroughTurn	number:int
+seats[].emblems.cards[].phaseInBarredWhileFaceUp	bool
 seats[].emblems.cards[].phaseInBarredWhileTapped	bool
 seats[].emblems.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].emblems.cards[].phaseInOnPlaneswalk	bool
@@ -129360,6 +129501,7 @@ seats[].graveyard.cards[].phaseInBarredEpoch	number:int
 seats[].graveyard.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].graveyard.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].graveyard.cards[].phaseInBarredThroughTurn	number:int
+seats[].graveyard.cards[].phaseInBarredWhileFaceUp	bool
 seats[].graveyard.cards[].phaseInBarredWhileTapped	bool
 seats[].graveyard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].graveyard.cards[].phaseInOnPlaneswalk	bool
@@ -130392,6 +130534,7 @@ seats[].hand.cards[].phaseInBarredEpoch	number:int
 seats[].hand.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].hand.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].hand.cards[].phaseInBarredThroughTurn	number:int
+seats[].hand.cards[].phaseInBarredWhileFaceUp	bool
 seats[].hand.cards[].phaseInBarredWhileTapped	bool
 seats[].hand.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].hand.cards[].phaseInOnPlaneswalk	bool
@@ -131429,6 +131572,7 @@ seats[].junkyard.cards[].phaseInBarredEpoch	number:int
 seats[].junkyard.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].junkyard.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].junkyard.cards[].phaseInBarredThroughTurn	number:int
+seats[].junkyard.cards[].phaseInBarredWhileFaceUp	bool
 seats[].junkyard.cards[].phaseInBarredWhileTapped	bool
 seats[].junkyard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].junkyard.cards[].phaseInOnPlaneswalk	bool
@@ -132496,6 +132640,7 @@ seats[].library.cards[].phaseInBarredEpoch	number:int
 seats[].library.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].library.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].library.cards[].phaseInBarredThroughTurn	number:int
+seats[].library.cards[].phaseInBarredWhileFaceUp	bool
 seats[].library.cards[].phaseInBarredWhileTapped	bool
 seats[].library.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].library.cards[].phaseInOnPlaneswalk	bool
@@ -133584,6 +133729,7 @@ seats[].schemeDeck.cards[].phaseInBarredEpoch	number:int
 seats[].schemeDeck.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].schemeDeck.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].schemeDeck.cards[].phaseInBarredThroughTurn	number:int
+seats[].schemeDeck.cards[].phaseInBarredWhileFaceUp	bool
 seats[].schemeDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].schemeDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].schemeDeck.cards[].phaseInOnPlaneswalk	bool
@@ -134618,6 +134764,7 @@ seats[].scrapheap.cards[].phaseInBarredEpoch	number:int
 seats[].scrapheap.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].scrapheap.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].scrapheap.cards[].phaseInBarredThroughTurn	number:int
+seats[].scrapheap.cards[].phaseInBarredWhileFaceUp	bool
 seats[].scrapheap.cards[].phaseInBarredWhileTapped	bool
 seats[].scrapheap.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].scrapheap.cards[].phaseInOnPlaneswalk	bool
@@ -135651,6 +135798,7 @@ seats[].sideboard.cards[].phaseInBarredEpoch	number:int
 seats[].sideboard.cards[].phaseInBarredFor	custom(uuid.UUID)
 seats[].sideboard.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 seats[].sideboard.cards[].phaseInBarredThroughTurn	number:int
+seats[].sideboard.cards[].phaseInBarredWhileFaceUp	bool
 seats[].sideboard.cards[].phaseInBarredWhileTapped	bool
 seats[].sideboard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].sideboard.cards[].phaseInOnPlaneswalk	bool
@@ -137178,6 +137326,7 @@ stack.cards[].phaseInBarredEpoch	number:int
 stack.cards[].phaseInBarredFor	custom(uuid.UUID)
 stack.cards[].phaseInBarredThroughPlayer	custom(uuid.UUID)
 stack.cards[].phaseInBarredThroughTurn	number:int
+stack.cards[].phaseInBarredWhileFaceUp	bool
 stack.cards[].phaseInBarredWhileTapped	bool
 stack.cards[].phaseInLockedBy	custom(uuid.UUID)
 stack.cards[].phaseInOnPlaneswalk	bool
@@ -137885,6 +138034,7 @@ stackMeta[].trigger.Object.Token	bool
 stackMeta[].trigger.Object.Types	array
 stackMeta[].trigger.Object.Types[]	string
 stackMeta[].trigger.colorsAmongYours	number:int
+stackMeta[].trigger.inPlace	bool
 stackMeta[].uncopyable	bool
 stackMeta[].xValue	number:int
 startingSeat	number:int
