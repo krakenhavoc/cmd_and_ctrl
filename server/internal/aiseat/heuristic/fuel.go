@@ -225,6 +225,11 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 			body = &projected
 		}
 		pv := st.w.permanentValue(body)
+		if p.cfg.PriceUtilityBodies && isCreature(c) {
+			// #3615: never less than the card as a noncreature
+			// permanent of its cost and rows (utility_body.go).
+			pv = max(pv, st.w.utilityBodyFloor(c))
+		}
 		if isCreature(c) {
 			pv *= st.w.SickCreature
 		}
