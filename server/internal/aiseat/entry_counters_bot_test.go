@@ -48,6 +48,9 @@ func TestHeuristicCastsKalonianHydraBeforeBurnishedHart(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
 		cfg := heuristic.DefaultConfig()
 		cfg.PriceEntryCounters = enabled
+		// #3615's floor under a creature with ability rows lifts the
+		// 0/0 Hydra on its rows alone; the off arm is the old price.
+		cfg.PriceUtilityBodies = enabled
 		d, err := heuristic.NewWithConfig(cfg).Decide(context.Background(), in)
 		if err != nil || d.Index < 0 || d.Index >= len(moves) {
 			t.Fatalf("decision %+v: %v", d, err)

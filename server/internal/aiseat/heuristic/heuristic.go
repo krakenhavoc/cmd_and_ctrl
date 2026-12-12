@@ -609,6 +609,15 @@ type Config struct {
 	// bot spent its spare mana on it every turn. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-noidlepumps`.
 	PriceIdlePumps bool
+	// PriceUtilityBodies prices casting a creature with ability rows at
+	// no less than the same card would be worth as a noncreature
+	// permanent (Weights.utilityPermanentValue): Blood Artist's 0/1,
+	// Thermo-Alchemist's 0/3 and Master of Etherium's */* priced their
+	// body alone and sat below holding the card, so the curated decks
+	// never cast their engines (#3615, utility_body.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noutilitybodies`.
+	PriceUtilityBodies bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1123,6 +1132,8 @@ func DefaultConfig() Config {
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
+		// #3615: a utility creature is worth its rows.
+		PriceUtilityBodies: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1384,6 +1395,7 @@ func BaselineConfig() Config {
 	c.PriceTeamPumps = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
+	c.PriceUtilityBodies = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.
