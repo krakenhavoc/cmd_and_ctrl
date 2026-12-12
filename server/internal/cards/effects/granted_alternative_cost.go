@@ -249,6 +249,38 @@ func EmergeForCreatureSpellsYouCast() game.GrantedAlternativeCost {
 	}
 }
 
+// EmergeForSeaMonsterSpellsYouCast is Xeketh, Revenist Faithful's
+// static: "Each sea monster spell you cast has emerge. The emerge cost is
+// equal to its mana cost." Herigast's offer under the same key, so
+// PaidEmerge reads it and two sources make one offer, reaching only a
+// spell with one of the five sea monster creature types the reminder
+// text names (Kraken, Leviathan, Octopus, Serpent, Whale), a changeling
+// included. A Kraken that is not a creature (a Kindred spell) is still a
+// sea monster spell and is reached.
+func EmergeForSeaMonsterSpellsYouCast() game.GrantedAlternativeCost {
+	what := "a creature"
+	anyOf := make([]game.PermissionFilter, 0, len(seaMonsterTypes))
+	for _, t := range seaMonsterTypes {
+		anyOf = append(anyOf, game.PermissionFilter{CreatureType: t})
+	}
+	return game.GrantedAlternativeCost{
+		Offer: game.AlternativeCost{
+			Key:                          GrantedAltCostEmerge,
+			Label:                        "Emerge",
+			Sacrifice:                    SacrificeSpec(what, Creature()).WithCount(1, 1),
+			ReducedBySacrificedManaValue: true,
+			PayLabel:                     what,
+		},
+		SpellsAnyOf:      anyOf,
+		SpellsText:       "sea monster spells",
+		PricedAtManaCost: true,
+	}
+}
+
+// seaMonsterTypes are the creature types a "sea monster" is (the
+// reminder text on The Ignoble Serpent and Xeketh, Revenist Faithful).
+var seaMonsterTypes = []string{"Kraken", "Leviathan", "Octopus", "Serpent", "Whale"}
+
 // PayZeroForZombieCreatureSpellsYouCast is Rooftop Storm's static: "You
 // may pay {0} rather than pay the mana cost for Zombie creature spells
 // you cast." An offer with no mana cost is free, so X is 0 (CR
