@@ -238,13 +238,12 @@ func TestFourRandomBotsPlayToAWinner(t *testing.T) {
 	// applied action marshals and writes a ~100 KB restore point, and
 	// the replay captures a full frame — and -race makes that ~12x
 	// slower: measured 251s / 334s / 343s for seeds 31000-31002 (#3147),
-	// which blew the old flat 300s. So the budget is 3x under -race:
-	// 900s is ~2.6x the slowest measured game, and the three default
-	// games (928s together) still fit the nightly's 30m package timeout.
+	// which blew the old flat 300s. playGameWith gives every whole-game
+	// test three times its budget under -race (gameWall), so this one
+	// gets 900s there: ~2.6x the slowest measured game, and the three
+	// default games (928s together) still fit the nightly's 30m package
+	// timeout.
 	wall := baseWall
-	if raceEnabled {
-		wall = 3 * baseWall
-	}
 	games := 3
 	if n, err := strconv.Atoi(os.Getenv("AISEAT_RANDOM_GAMES")); err == nil && n > 0 {
 		games = n

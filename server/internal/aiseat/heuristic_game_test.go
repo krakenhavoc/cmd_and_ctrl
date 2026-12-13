@@ -215,10 +215,10 @@ func playGameWith(t *testing.T, room *ws.Room, seed uint64, policies []aiseat.Po
 	// decision-log replay — and those numbers say something about the
 	// game being played, so the environment may raise them and must
 	// never cut them. Unset (the default, and PR CI) changes nothing.
+	// A -race build triples every caller's number (gameWall): the
+	// detector's cost is the build's, not the game's.
 	stall := envDuration("AISEAT_STALL", 5*time.Second)
-	if env := envDuration("AISEAT_WALLCLOCK", 0); env > wall {
-		wall = env
-	}
+	wall = gameWall(wall, raceEnabled, envDuration("AISEAT_WALLCLOCK", 0))
 
 	ctx, cancel := context.WithTimeout(context.Background(), wall)
 	defer cancel()
@@ -343,6 +343,45 @@ func playGameWith(t *testing.T, room *ws.Room, seed uint64, policies []aiseat.Po
 		res.stats = append(res.stats, r.Stats())
 	}
 	return res
+}
+
+// raceWallFactor is how much longer a whole game may take when the
+// test binary is built with -race. The detector makes the engine's
+// per-move work about ten times slower, and every caller's wall clock
+// is a number about the GAME (how long that table should take), not
+// about the build it runs under.
+//
+// The nightly's bot-games job is the -race run. 2026-12-13
+// (run 49145077110, twice): TestAFreeTableSpendsNothing's seed 7354 ran
+// out of its 120s at turn 18 and turn 20 of a game that ends at turn
+// 20. It is the same game it always was (2689 applied moves, 2440 of
+// them passes); what changed is the price of a move, which rose
+// across two weeks of engine work rather than in any one commit:
+// 7.9s without -race on f7402a1bc3 (2026-11-28), 9.8s on 71aebf79c7
+// (12-05), 11.3s on c4ab7d116d (12-11) and 11s on develop, and ~105s
+// with -race on an idle 4-core box, against a 120s budget. #3147
+// measured the same ~12x on a random table and gave that one test 3x
+// under -race; this gives every whole-game test the same rule, so the
+// next table to cross the line does not need its own fix.
+//
+// It does not hide a hang: the stall detector (AISEAT_STALL, 5s with
+// no committed move) is unchanged and is what catches a deadlock. The
+// wall clock only catches a table whose moves commit and whose turns
+// do not advance, and three times the budget still catches that.
+const raceWallFactor = 3
+
+// gameWall is the wall clock playGameWith enforces: the caller's
+// budget, three times as long under -race, and never less than
+// AISEAT_WALLCLOCK (a floor for a loaded runner — it may raise the
+// budget and never cut it). env is zero when the knob is unset.
+func gameWall(wall time.Duration, race bool, env time.Duration) time.Duration {
+	if race {
+		wall *= raceWallFactor
+	}
+	if env > wall {
+		wall = env
+	}
+	return wall
 }
 
 // moveLog records a lockstep game move by move, in a form two runs of

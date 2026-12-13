@@ -113,6 +113,12 @@ func TestPerGameSpendIsMeasuredAcrossAWholeGame(t *testing.T) {
 func TestAFreeTableSpendsNothing(t *testing.T) {
 	requireGameTests(t)
 	res := playGame(t, 7354, heuristicSeats(4), 35, 120*time.Second)
+	// Logged so a nightly records the margin: this table ran out of
+	// its wall clock under -race on 2026-12-13 (see gameWall), and the
+	// next drift should show up here as a number before it is a red.
+	total := res.totals()
+	t.Logf("seed 7354: state=%s turns=%d applied=%d passes=%d in %v (race=%v)",
+		res.state, res.turns, total.Applied, total.Passes, res.elapsed.Round(time.Millisecond), raceEnabled)
 	for i, st := range res.stats {
 		if !st.Spend.Empty() {
 			t.Errorf("heuristic seat %d spent %+v", i, st.Spend)
