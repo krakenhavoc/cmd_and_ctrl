@@ -1,12 +1,15 @@
 package aiseat_test
 
 import (
+	"math/rand/v2"
 	"os"
 	"runtime"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 // permove_cost_test.go measures what one applied move costs in a
@@ -26,9 +29,19 @@ import (
 // <path>.<seed>, so an optimisation can show that the same seeds make
 // the same moves before and after it. Add -cpuprofile / -memprofile
 // for profiles.
+//
+// AISEAT_PERF_FIXED_IDS=1 draws every UUID from a seeded stream, so two
+// builds mint the same IDs; with AISEAT_DECISION_LOG=<dir> and
+// AISEAT_DECISION_LOG_MODE=all the recorded windows then carry the very
+// views each seat decided on, comparable byte for byte across builds.
 func TestPerMoveCost(t *testing.T) {
 	if os.Getenv("AISEAT_PERF") == "" {
 		t.Skip("per-move cost measurement: set AISEAT_PERF=1 to run")
+	}
+	if os.Getenv("AISEAT_PERF_FIXED_IDS") != "" {
+		var seed [32]byte
+		uuid.SetRand(rand.NewChaCha8(seed))
+		t.Cleanup(func() { uuid.SetRand(nil) })
 	}
 	seeds := []uint64{7354}
 	if s := os.Getenv("AISEAT_PERF_SEEDS"); s != "" {
