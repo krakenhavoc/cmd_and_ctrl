@@ -272,6 +272,14 @@ const VariantNoLethalTrim = "nolethaltrim"
 // NoLethalTrimContestant is an arena name only.
 const NoLethalTrimContestant = string(tiers.Heuristic) + "-" + VariantNoLethalTrim
 
+// VariantNoCounterRelevance disables only #3615's price of a counter by
+// what the countered spell does to the bot (Config.PriceCounterRelevance
+// false), seated as `heuristic-nocounterrelevance`.
+const VariantNoCounterRelevance = "nocounterrelevance"
+
+// NoCounterRelevanceContestant is an arena name only.
+const NoCounterRelevanceContestant = string(tiers.Heuristic) + "-" + VariantNoCounterRelevance
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -307,6 +315,7 @@ const NoHasteTapContestant = string(tiers.Heuristic) + "-" + VariantNoHasteTap
 // `heuristic-noidlepumps` (#3615) is one too.
 // `heuristic-noutilitybodies` (#3615) is one too.
 // `heuristic-nolethaltrim` (#3615) is one too.
+// `heuristic-nocounterrelevance` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case TriggerManaContestant:
@@ -359,6 +368,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoUtilityBodies}, nil
 	case NoLethalTrimContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalTrim}, nil
+	case NoCounterRelevanceContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCounterRelevance}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -587,6 +598,8 @@ func knownVariant(v string) bool {
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
 	case VariantNoUtilityBodies, VariantNoLethalTrim:
+		return true
+	case VariantNoCounterRelevance:
 		return true
 	}
 	return false
@@ -1168,6 +1181,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLethalTrim:
 		h := heuristic.DefaultConfig()
 		h.TrimLethalPush = false
+		opt.Heuristic = &h
+	case VariantNoCounterRelevance:
+		h := heuristic.DefaultConfig()
+		h.PriceCounterRelevance = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

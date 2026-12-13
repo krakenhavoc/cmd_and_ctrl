@@ -625,6 +625,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolethaltrim`.
 	TrimLethalPush bool
+	// PriceCounterRelevance prices countering an opponent's spell at
+	// nothing when a counter from another seat already targets it, or
+	// when its every target belongs to a seat that is neither the bot
+	// nor its caster (counter_relevance.go, #3615): Mana Drain and then
+	// Counterspell on one Anguished Unmaking at a third seat's creature.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nocounterrelevance`.
+	PriceCounterRelevance bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1143,6 +1151,8 @@ func DefaultConfig() Config {
 		PriceUtilityBodies: true,
 		// #3615: one all-in kill at a time, and no overkill.
 		TrimLethalPush: true,
+		// #3615: no counter for a spell that spares the bot.
+		PriceCounterRelevance: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1406,6 +1416,7 @@ func BaselineConfig() Config {
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
 	c.TrimLethalPush = false
+	c.PriceCounterRelevance = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

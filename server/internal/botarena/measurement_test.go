@@ -36,10 +36,11 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-xpumps":          {Tier: tiers.Heuristic, Variant: botarena.VariantXPumps},
 		"heuristic-noteampumps":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoTeamPumps},
 		// #3615.
-		"heuristic-nostackdoom":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoStackDoom},
-		"heuristic-noidlepumps":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoIdlePumps},
-		"heuristic-noutilitybodies": {Tier: tiers.Heuristic, Variant: botarena.VariantNoUtilityBodies},
-		"heuristic-nolethaltrim":    {Tier: tiers.Heuristic, Variant: botarena.VariantNoLethalTrim},
+		"heuristic-nostackdoom":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoStackDoom},
+		"heuristic-noidlepumps":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoIdlePumps},
+		"heuristic-noutilitybodies":    {Tier: tiers.Heuristic, Variant: botarena.VariantNoUtilityBodies},
+		"heuristic-nolethaltrim":       {Tier: tiers.Heuristic, Variant: botarena.VariantNoLethalTrim},
+		"heuristic-nocounterrelevance": {Tier: tiers.Heuristic, Variant: botarena.VariantNoCounterRelevance},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

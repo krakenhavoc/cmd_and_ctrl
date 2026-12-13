@@ -1366,6 +1366,11 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if c.Controller == st.me {
 			return -cfg.CounterValue * 2
 		}
+		if cfg.PriceCounterRelevance && st.counterIrrelevant(id) {
+			// counter_relevance.go: already countered, or aimed only
+			// at another opponent.
+			return 0
+		}
 		return cfg.CounterValue
 	}
 	// A graveyard or exile target: recursion, reanimation, something
