@@ -128,6 +128,8 @@ type scheduledView struct {
 	GameID string            `json:"game_id,omitempty"`
 	You    *scheduledYou     `json:"you,omitempty"`
 	List   []scheduledPerson `json:"list,omitempty"`
+	// Series is the plan's series, absent for a one-off (slice 8).
+	Series *scheduledSeries `json:"series,omitempty"`
 }
 
 // scheduledListResponse is GET /scheduled.
@@ -151,6 +153,9 @@ type scheduleBody struct {
 	Planechase    bool   `json:"planechase,omitempty"`
 	Setup         string `json:"setup,omitempty"`
 	FillBots      bool   `json:"fill_bots,omitempty"`
+	// EveryWeeks repeats the table (slice 8): 1 weekly, 2 every other
+	// week, 0 or absent for a one-off.
+	EveryWeeks int `json:"every_weeks,omitempty"`
 }
 
 // schedulePatchBody is PATCH /scheduled/{id}: each field present is
@@ -270,6 +275,10 @@ func scheduleError(c Config, w http.ResponseWriter, err error, what string) erro
 		return httpError(http.StatusNotFound, errNotOnPlanList)
 	case errors.Is(err, schedule.ErrNoDiscord):
 		return httpError(http.StatusForbidden, errPlanNoDiscord)
+	case errors.Is(err, schedule.ErrBadRepeat):
+		return httpError(http.StatusBadRequest, errPlanRepeat)
+	case errors.Is(err, schedule.ErrNotSeries):
+		return httpError(http.StatusConflict, "this table does not repeat")
 	}
 	c.logger().Error(what+" failed", "err", err)
 	return httpError(http.StatusInternalServerError, "something went wrong; try again")
@@ -419,7 +428,9 @@ func answerPlan(c Config, w http.ResponseWriter, r *http.Request, p auth.Princip
 		return scheduleError(c, w, err, "reading a scheduled table")
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	return writeJSON(w, status, viewOf(c, plan, rs, p, true, true))
+	v := viewOf(c, plan, rs, p, true, true)
+	v.Series = seriesOf(r.Context(), c, plan, p, true)
+	return writeJSON(w, status, v)
 }
 
 // listScheduled is GET /scheduled.
@@ -491,6 +502,7 @@ func postScheduled(limit *ratelimit.Limiter) lobbyHandler {
 				VoiceRoom: body.VoiceRoom, LFG: body.LFG, Results: body.Results, Planechase: body.Planechase,
 				Setup: strings.TrimSpace(body.Setup), FillBots: body.FillBots,
 			},
+			EveryWeeks: body.EveryWeeks,
 		}, func() bool { return limit.Allow(key) })
 		if err != nil {
 			return scheduleError(c, w, err, "scheduling a table")
@@ -515,7 +527,9 @@ func getScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 	p, ok := optionalSession(c, r)
 	signedIn := ok && isSignedInPerson(p)
 	w.Header().Set("Cache-Control", "no-store")
-	return writeJSON(w, http.StatusOK, viewOf(c, plan, rs, p, signedIn, true))
+	v := viewOf(c, plan, rs, p, signedIn, true)
+	v.Series = seriesOf(r.Context(), c, plan, p, signedIn)
+	return writeJSON(w, http.StatusOK, v)
 }
 
 // patchScheduled is PATCH /scheduled/{id}: the host's change before the
@@ -607,6 +621,8 @@ func deleteScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return scheduleError(c, w, err, "cancelling a scheduled table")
 	}
+	// One occurrence of a series is cancelled; the series goes on.
+	c.Lobby.nextOccurrence(r.Context(), c, plan)
 	if plan.HostUserID != actor {
 		logAdminAction(c.Log, "DELETE /scheduled/{id}", p, "plan_id", plan.ID)
 		if c.ModLog != nil {

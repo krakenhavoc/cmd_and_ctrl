@@ -157,7 +157,13 @@ var Inventory = join(
 	// upcoming ones; the person's RSVPs go by account and by Discord id.
 	cols("scheduled_tables", Deleted, "every plan the person hosts, with its list: the upcoming ones are cancelled by it (owner decision 14), and a table that already opened stays an ordinary table",
 		"id", "host_user_id", "name", "starts_at", "length_minutes", "zone", "players", "options",
-		"status", "moves", "discord_event_id", "game_id", "created_at", "updated_at"),
+		"status", "moves", "discord_event_id", "game_id", "created_at", "updated_at", "series_id"),
+	// ADR 0215 §10 (slice 8, migration 0045): series and regulars.
+	cols("scheduled_series", Deleted, "every weekly series the person hosts, which ends it: its name, weekday, local time, zone and options",
+		"id", "host_user_id", "name", "weekday", "local_time", "zone", "every_weeks", "players", "length_minutes",
+		"options", "created_at"),
+	cols("series_regulars", Deleted, "every standing \"Every week\" RSVP of the person's, and those on the series they host",
+		"series_id", "user_id", "missed", "created_at"),
 	cols("scheduled_rsvps", Deleted, "every seat and waitlist place of the person's, found by their account and by their Discord id; a plan still waiting for its doors deals its seats again",
 		"schedule_id", "discord_id", "user_id", "source", "state", "rsvp_at", "held_until", "updated_at"),
 	cols("user_playmats", Deleted, "the rows; the image files are removed by the caller",

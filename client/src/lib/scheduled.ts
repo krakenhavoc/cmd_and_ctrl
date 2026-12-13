@@ -88,6 +88,7 @@ export interface Plan {
   discord_event?: DiscordEventStatus;
   game_id?: string;
   you?: PlanYou;
+  series?: PlanSeries;
   list?: PlanPerson[];
 }
 
@@ -108,6 +109,22 @@ export interface NewPlan {
   planechase?: boolean;
   setup?: "last";
   fill_bots?: boolean;
+  /** 1 weekly, 2 every other week; absent for a one-off (slice 8). */
+  every_weeks?: 1 | 2;
+}
+
+/** A plan's series (ADR 0215 §10). */
+export interface PlanSeries {
+  every_weeks: number;
+  /** The caller has a standing reservation. */
+  regular?: boolean;
+  /** The host's only. */
+  regulars?: number;
+}
+
+/** repeatText names a series' cadence. */
+export function repeatText(everyWeeks: number): string {
+  return everyWeeks === 2 ? "Every other week" : "Every week";
 }
 
 /** The lengths the server takes (§1), in minutes. */
@@ -133,6 +150,18 @@ export async function fetchPlan(id: string): Promise<Plan> {
 
 export async function createPlan(body: NewPlan): Promise<Plan> {
   const res = await authFetch("/scheduled", { method: "POST", body: JSON.stringify(body) });
+  return (await res.json()) as Plan;
+}
+
+/** setRegular is Every week on a series (on also reserves this one), or its withdrawal. */
+export async function setRegular(id: string, on: boolean): Promise<Plan> {
+  const res = await authFetch(`/scheduled/${enc(id)}/regular`, { method: on ? "PUT" : "DELETE" });
+  return (await res.json()) as Plan;
+}
+
+/** endSeries ends the series, cancelling its upcoming occurrence. */
+export async function endSeries(id: string): Promise<Plan> {
+  const res = await authFetch(`/scheduled/${enc(id)}/series`, { method: "DELETE" });
   return (await res.json()) as Plan;
 }
 

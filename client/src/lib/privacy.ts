@@ -166,8 +166,13 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * 44 (#3321, ADR 0215 §9; 41 to 43 are held by other branches) adds notification_prefs.scheduled, the fourth
  * DM switch, Scheduled games. The "Your Discord notifications" row names
  * it; it is deleted with the row, as the other three.
+ * 45 (#3321, ADR 0215 §10) adds scheduled_series and series_regulars: a
+ * host's weekly series (its name, weekday, local time and zone) and the
+ * people with a standing "Every week" reservation on one. The "Scheduled
+ * tables" row says how long each is kept; account deletion deletes the
+ * series a person hosts and every standing reservation of theirs.
  */
-export const PRIVACY_SCHEMA_VERSION = 44;
+export const PRIVACY_SCHEMA_VERSION = 45;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each

@@ -52,6 +52,7 @@
   let zone = $state(here);
   let players = $state(4);
   let length = $state(180);
+  let repeat = $state<0 | 1 | 2>(0);
   let voiceRoom = $state(false);
   let lfg = $state(false);
   let results = $state(false);
@@ -103,6 +104,7 @@
         ...(planechase && $planechaseOffered ? { planechase: true } : {}),
         ...(useLastSetup && hasSetup ? { setup: "last" as const } : {}),
         ...(fillBots ? { fill_bots: true } : {}),
+        ...(repeat ? { every_weeks: repeat } : {}),
       });
       navigate(scheduledHash(plan.id));
     } catch (err) {
@@ -204,6 +206,19 @@
             </label>
           {/each}
         </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>{L.scheduleRepeat}</legend>
+        <div class="seg" role="radiogroup" aria-label={L.scheduleRepeat}>
+          {#each [[0, "No"], [1, "Every week"], [2, "Every other week"]] as const as [v, text] (v)}
+            <label class="seg-opt">
+              <input type="radio" name="st-repeat" value={v} bind:group={repeat} />
+              <span>{text}</span>
+            </label>
+          {/each}
+        </div>
+        <p class="sub">The next one is scheduled when this one opens.</p>
       </fieldset>
 
       <fieldset class="field opts">

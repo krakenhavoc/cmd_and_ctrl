@@ -10,6 +10,7 @@ import {
   discordEventLine,
   discordSignInURL,
   personName,
+  repeatText,
   lengthText,
   offsetMs,
   previewLine,
@@ -222,5 +223,12 @@ describe("Interested in Discord (ADR 0215 slice 5)", () => {
     expect(personName({ display_name: "Bea" })).toBe("Bea");
     expect(personName({ display_name: "" })).toBe("A Discord member");
     expect(discordSignInURL("a b")).toBe("/auth/discord/start?scheduled=a%20b");
+  });
+});
+
+describe("series (ADR 0215 slice 8)", () => {
+  it("names the cadence", () => {
+    expect(repeatText(1)).toBe("Every week");
+    expect(repeatText(2)).toBe("Every other week");
   });
 });

@@ -288,6 +288,10 @@ registered, or when this file is stale.
 | `scheduleZone` | `Time zone` | combobox | text | `routes/ScheduleTable.svelte` | the form's zone picker: an IANA zone, the browser's own by default (ADR 0215 §2, §8) |
 | `schedulePlayers` | `Players` | radiogroup | text | `routes/ScheduleTable.svelte` | the form's 2, 3 or 4 players, the host included (ADR 0215 §1) |
 | `scheduleLength` | `Length` | radiogroup | text | `routes/ScheduleTable.svelte` | the form's expected length: 2, 3 or 4 hours (ADR 0215 §1) |
+| `scheduleRepeat` | `Repeat` | radiogroup | text | `routes/ScheduleTable.svelte` | the form's repeat: not at all, every week or every other week (ADR 0215 §10) |
+| `everyWeek` | `Every week` | button | text | `routes/Scheduled.svelte` | a standing reservation on a series, put in first on each new occurrence (ADR 0215 §10, Q11) |
+| `stopEveryWeek` | `Stop every week` | button | text | `routes/Scheduled.svelte` | withdraws the standing reservation; this occurrence's place is kept (ADR 0215 §10) |
+| `endSeries` | `End series` | button | text | `routes/Scheduled.svelte` | the host ends a series after a confirm, cancelling its upcoming occurrence (ADR 0215 §10) |
 | `scheduleFillBots` | `Fill empty seats with bots when the holds end` | checkbox | text | `routes/ScheduleTable.svelte` | the plan's fill_bots: seats still empty after the grace get bots from your last setup (ADR 0215 §3) |
 | `scheduleSubmit` | `Schedule table` | button | text | `routes/ScheduleTable.svelte` | the form's one primary: POST /scheduled, then the plan's page (ADR 0215 §2) |
 | `scheduledHeading` | `Scheduled` | heading | text | `lib/components/ScheduledSection.svelte` | Tables' Scheduled section, above Now, when there is a plan to list (ADR 0215 §2) |

@@ -1005,6 +1005,10 @@ func Handler(c Config) http.Handler {
 	mux.Handle("PUT /scheduled/{id}/rsvp", schedWriteRoute(putScheduledRSVP))
 	mux.Handle("DELETE /scheduled/{id}/rsvp", schedWriteRoute(deleteScheduledRSVP))
 	mux.Handle("DELETE /scheduled/{id}/rsvps/{discord_id}", schedWriteRoute(removeScheduledRSVP))
+	// ADR 0215 §10 (slice 8, scheduled_series.go): series and regulars.
+	mux.Handle("PUT /scheduled/{id}/regular", schedWriteRoute(putScheduledRegular))
+	mux.Handle("DELETE /scheduled/{id}/regular", schedWriteRoute(deleteScheduledRegular))
+	mux.Handle("DELETE /scheduled/{id}/series", schedWriteRoute(deleteScheduledSeries))
 	mux.Handle("POST /scheduled/{id}/claim", schedWriteRoute(claimScheduledSeat))
 	mux.Handle("POST /me/games/{id}/session", auth.Middleware(c.Auth)(handlerFunc(c, myGameSession)))
 	// Renewal on use and the saved identity's reinstall (ADR 0110 §1

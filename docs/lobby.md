@@ -5841,6 +5841,29 @@ waiting for its doors cancels it, with a #mod-log line: `{"outcome":
 "cancelled"}`. Any other edit is put back by the mirror's next pass:
 `put_back`. `ignored` otherwise; `404` when no plan owns the event.
 
+### Series and regulars (slice 8)
+
+`POST /scheduled` takes `every_weeks` (1 weekly, 2 every other week)
+to make the plan the first occurrence of a series (migration 0045,
+`schedule/series.go`). The series keeps the weekday and the local time
+in the host's zone, so the start stays put across a daylight-saving
+change. The next occurrence is made when the current one opens, is
+cancelled on its own, or is missed; a series so has one upcoming
+occurrence, the only one counted against the host's three. A plan's view
+carries `series: {every_weeks, regular, regulars}` (`regulars` is the
+host's only).
+
+- `PUT /scheduled/{id}/regular` is **Every week**: a standing
+  reservation, put in first on each new occurrence's list in the order
+  people became regulars, and a reservation on this one too. Two missed
+  occurrences in a row (a hold that lapsed) drop it; an occurrence
+  already made keeps the place as a plain reservation.
+  `DELETE /scheduled/{id}/regular` withdraws it and keeps this
+  occurrence's place. The host gets **409** (`ErrIsHost`), a one-off
+  **409** "this table does not repeat".
+- `DELETE /scheduled/{id}/series` (host) ends the series: its upcoming
+  occurrence is cancelled, and the series and its regulars are deleted.
+
 ### Acting for a Discord member (`/c2-schedule`, slice 7)
 
 `GET /scheduled`, `POST /scheduled` and `DELETE /scheduled/{id}` take

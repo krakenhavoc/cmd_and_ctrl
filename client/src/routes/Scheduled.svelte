@@ -22,6 +22,9 @@
     cancelPlan,
     clockText,
     discordEventLine,
+    endSeries,
+    repeatText,
+    setRegular,
     discordSignInURL,
     fetchPlan,
     lengthText,
@@ -155,6 +158,18 @@
     offerDM = false;
     dismissScheduledNudge();
   }
+  let endingSeries = $state(false);
+  const doRegular = (on: boolean) =>
+    act(
+      () => setRegular(id, on),
+      on
+        ? "You're a regular: you're on every new one first, until you stop or miss two in a row."
+        : "You're no longer a regular. Your place on this one is kept.",
+    );
+  async function doEndSeries(): Promise<void> {
+    await act(() => endSeries(id), "Series ended. This one is cancelled.");
+    endingSeries = false;
+  }
   const doLeave = () =>
     act(() => leavePlan(id), "You've left. Your place went to the next person.");
   const doCancel = () => act(() => cancelPlan(id), "Cancelled. The people on the list can see it.");
@@ -248,6 +263,10 @@
       <p class="meta">
         <span class="tag" class:on={plan.status === "open"}>{statusText(plan.status)}</span>
         <span>Hosted by {plan.host}</span>
+        {#if plan.series}
+          <span aria-hidden="true">·</span>
+          <span>{repeatText(plan.series.every_weeks)}</span>
+        {/if}
         <span aria-hidden="true">·</span>
         <span>{plan.players} players</span>
         <span aria-hidden="true">·</span>
@@ -362,6 +381,23 @@
                 onclick={() => (leaving = true)}>{L.leaveScheduled}</button
               >
             {/if}
+            {#if plan.series && isPerson && !plan.is_host && (plan.status === "scheduled" || plan.status === "open")}
+              {#if plan.series.regular}
+                <button
+                  type="button"
+                  class="btn ghost"
+                  disabled={busy}
+                  onclick={() => void doRegular(false)}>{L.stopEveryWeek}</button
+                >
+              {:else}
+                <button
+                  type="button"
+                  class="btn ghost"
+                  disabled={busy}
+                  onclick={() => void doRegular(true)}>{L.everyWeek}</button
+                >
+              {/if}
+            {/if}
             {#if can.signIn}
               <a
                 class="btn primary"
@@ -451,6 +487,34 @@
           <p class="hint">
             After the doors open it’s a table, closed with the table’s own controls.
           </p>
+        {/if}
+        {#if plan.series}
+          {#if endingSeries}
+            <p class="ask">End the series? This one is cancelled, and no more are scheduled.</p>
+            <div class="acts">
+              <button
+                type="button"
+                class="btn sm danger"
+                disabled={busy}
+                onclick={() => void doEndSeries()}>{L.endSeries}</button
+              >
+              <button
+                type="button"
+                class="btn sm ghost"
+                disabled={busy}
+                onclick={() => (endingSeries = false)}>Keep it</button
+              >
+            </div>
+          {:else}
+            <button type="button" class="btn sm ghost" onclick={() => (endingSeries = true)}
+              >{L.endSeries}</button
+            >
+            <p class="hint">
+              {repeatText(plan.series.every_weeks)}{plan.series.regulars
+                ? ` · ${plan.series.regulars} regular${plan.series.regulars === 1 ? "" : "s"}`
+                : ""}. The next one is scheduled when this one opens.
+            </p>
+          {/if}
         {/if}
       </section>
     {/if}

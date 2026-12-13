@@ -211,6 +211,7 @@ func adminScheduledDiscordChange(c Config, w http.ResponseWriter, r *http.Reques
 		return scheduleError(c, w, err, "cancelling a scheduled table from Discord")
 	}
 	c.logger().Info("scheduled table cancelled in Discord", "plan_id", plan.ID)
+	c.Lobby.nextOccurrence(ctx, c, plan)
 	if c.ModLog != nil {
 		c.ModLog.ScheduledCancelledInDiscord(plan.Name)
 	}

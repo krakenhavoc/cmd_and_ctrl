@@ -189,6 +189,11 @@ var (
 	ErrRemoved = errors.New("schedule: this table can't take your reservation")
 	// ErrNotOnList is a leave or removal of someone not on the list.
 	ErrNotOnList = errors.New("schedule: not on this table's list")
+	// ErrBadRepeat is a repeat other than none, weekly or every other
+	// week.
+	ErrBadRepeat = errors.New("schedule: a table repeats every week, every other week, or not at all")
+	// ErrNotSeries is a series action on a one-off plan.
+	ErrNotSeries = errors.New("schedule: this table does not repeat")
 	// ErrNoDiscord is an account with no Discord identity: every RSVP is
 	// keyed by one.
 	ErrNoDiscord = errors.New("schedule: this account has no Discord identity")
@@ -225,8 +230,11 @@ type Plan struct {
 	// DiscordEventID is the plan's Discord Scheduled Event (ADR 0215 §4,
 	// slice 4), "" for none. Only SetEventID writes it.
 	DiscordEventID string
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
+	// SeriesID is the series the plan is an occurrence of, "" for a
+	// one-off (slice 8).
+	SeriesID  string
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 // DoorsOpenAt is when the plan becomes a table.
@@ -266,6 +274,9 @@ type Draft struct {
 	Zone          string
 	Players       int
 	Options       Options
+	// EveryWeeks makes the plan the first occurrence of a series (slice
+	// 8): 1 for weekly, 2 for every other week, 0 for a one-off.
+	EveryWeeks int
 }
 
 // Patch is the host's change to a plan. A nil field is left alone.
@@ -316,6 +327,9 @@ type AccountCounts struct {
 	PlansDeleted int
 	// RSVPs are the person's rows on other people's plans.
 	RSVPs int
+	// Series and Regulars are the series the person hosted and the
+	// standing RSVPs that went with them or were theirs (slice 8).
+	Series, Regulars int
 	// Games are the tables of the deleted plans that had opened: the
 	// lobby lets go of their holds.
 	Games []string
@@ -428,7 +442,7 @@ func checkShape(p Plan) error {
 
 const planCols = `p.id, p.host_user_id, COALESCE(u.display_name, ''), COALESCE(i.subject, ''),
 	p.name, p.starts_at, p.length_minutes, p.zone, p.players, p.options, p.status, p.moves,
-	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), p.created_at, p.updated_at`
+	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), COALESCE(p.series_id, ''), p.created_at, p.updated_at`
 
 const planFrom = ` FROM scheduled_tables p
 	JOIN users u ON u.id = p.host_user_id
@@ -443,7 +457,7 @@ func scanPlan(sc scanner) (Plan, error) {
 		opts, status          string
 	)
 	if err := sc.Scan(&p.ID, &p.HostUserID, &p.HostName, &p.HostDiscordID, &p.Name, &starts,
-		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &made, &changed); err != nil {
+		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &p.SeriesID, &made, &changed); err != nil {
 		return Plan{}, err
 	}
 	p.StartsAt, p.CreatedAt, p.UpdatedAt = fromMS(starts), fromMS(made), fromMS(changed)
@@ -904,6 +918,9 @@ func (s *Store) Create(ctx context.Context, now time.Time, host string, d Draft,
 	if err := checkStart(now, p.StartsAt); err != nil {
 		return Plan{}, err
 	}
+	if d.EveryWeeks != 0 && d.EveryWeeks != 1 && d.EveryWeeks != 2 {
+		return Plan{}, ErrBadRepeat
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	err = s.inTx(ctx, func(tx *sql.Tx) error {
@@ -930,11 +947,16 @@ func (s *Store) Create(ctx context.Context, now time.Time, host string, d Draft,
 		if err != nil {
 			return err
 		}
+		if d.EveryWeeks > 0 {
+			if p.SeriesID, err = insertSeries(ctx, tx, p, d.EveryWeeks, string(opts)); err != nil {
+				return err
+			}
+		}
 		if _, err := tx.ExecContext(ctx, `INSERT INTO scheduled_tables
-			(id, host_user_id, name, starts_at, length_minutes, zone, players, options, status, moves, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', 0, ?, ?)`,
+			(id, host_user_id, name, starts_at, length_minutes, zone, players, options, status, moves, series_id, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', 0, ?, ?, ?)`,
 			p.ID, host, p.Name, ms(p.StartsAt), p.LengthMinutes, p.Zone, p.Players, string(opts),
-			ms(p.CreatedAt), ms(p.UpdatedAt)); err != nil {
+			nullStr(p.SeriesID), ms(p.CreatedAt), ms(p.UpdatedAt)); err != nil {
 			return err
 		}
 		return saveList(ctx, tx, p.ID, nil, []RSVP{{
@@ -1484,6 +1506,9 @@ func ForgetAccount(ctx context.Context, tx *sql.Tx, user, discordID string, now 
 		}
 	}
 	if err := rows.Close(); err != nil {
+		return c, err
+	}
+	if c.Series, c.Regulars, err = forgetSeries(ctx, tx, user); err != nil {
 		return c, err
 	}
 	res, err := tx.ExecContext(ctx, `DELETE FROM scheduled_tables WHERE host_user_id = ?`, user)

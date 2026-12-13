@@ -366,6 +366,15 @@ Slice 6 (#3321, migration 0044, `notify/scheduled.go`, `lobby/scheduled_notify.g
 - **Doors-open tells the host too**, who holds seat 1.
 - **Deleting a host's account cancels their plans without a DM** to the people on the lists. Account deletion runs in one transaction outside the store's change path. The plan's page, and the Discord event's cancel, still say so.
 
+## Amendment 2026-12-13: calls slice 8 made
+
+Slice 8 (#3321, migration 0045, `schedule/series.go`, `lobby/scheduled_series.go`) is built as written. The calls, each overturnable:
+
+- **`scheduled_series` also keeps the players and the length**, beside the columns §Privacy lists, so each occurrence is made the same. It is deleted when the series ends (the host ends it, or their account goes), not marked ended.
+- **The next occurrence is made when the current one opens, is cancelled on its own, or is missed**, so cancelling one week does not end the series.
+- **A regular dropped by their second miss keeps a place already made** on the next occurrence, as a plain reservation: that occurrence was made at the doors-open before the second miss was counted. They are not told; the plan's page no longer offers them "Stop every week".
+- **A regular is put in at the occurrence's creation**, in the order they became regulars, behind the host.
+
 ## Consequences
 
 - **A pod can book a game ahead,** in Discord or on the site, and C2 keeps the seats for the people who said yes.

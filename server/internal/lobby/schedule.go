@@ -488,6 +488,7 @@ func (l *Lobby) openPlanOp(ctx context.Context, c Config, p schedule.Plan, now t
 	}
 	metrics.GameCreated()
 	l.attachSchedule(meta.ID, opened, rs)
+	l.nextOccurrence(ctx, c, opened)
 	applyPlanOptions(ctx, c, opened, meta.ID)
 	held := 0
 	for _, r := range rs {
@@ -506,6 +507,7 @@ func (l *Lobby) missPlanOp(ctx context.Context, c Config, p schedule.Plan, now t
 		c.logger().Error("marking a scheduled table missed failed", "plan_id", p.ID, "err", err)
 		return
 	}
+	l.nextOccurrence(ctx, c, p)
 	c.logger().Warn("scheduled table missed", "plan_id", p.ID, "why", why)
 }
 
@@ -525,6 +527,11 @@ func (l *Lobby) advancePlanOp(ctx context.Context, c Config, p schedule.Plan, no
 	}
 	l.attachSchedule(id, after, rs)
 	if out.Settled {
+		if dropped, aerr := c.Schedule.RecordAttendance(ctx, after, rs); aerr != nil {
+			c.logger().Error("counting a series' regulars failed", "plan_id", p.ID, "err", aerr)
+		} else if len(dropped) > 0 {
+			c.logger().Info("series regulars dropped after two missed occurrences", "plan_id", p.ID, "dropped", len(dropped))
+		}
 		filled := 0
 		if out.FillBots > 0 {
 			filled = fillScheduledBots(ctx, c, after, id, out.FillBots)

@@ -287,6 +287,8 @@ func finishAccountDeletion(ctx context.Context, c Config, id uuid.UUID, res acco
 		"scheduled_tables", res.Counts.ScheduledPlans,
 		"scheduled_cancelled", res.Counts.ScheduledCancelled,
 		"scheduled_rsvps", res.Counts.ScheduledRSVPs,
+		"scheduled_series", res.Counts.ScheduledSeries,
+		"series_regulars", res.Counts.SeriesRegulars,
 		"identities", res.Counts.Identities,
 		"reports", res.Counts.Reports,
 		"table_blocks", res.Counts.Blocks,
