@@ -41,43 +41,51 @@ permissions: {}
 # need Contents: write here, a long-lived key that can push to any
 # unprotected branch. For the odd security PR, the click is cheaper.
 #
-# pull_request_target runs this file as it is on main, so none of this
-# takes effect until a promotion lands it there. The job holds a write
-# token, so it must never check out or run the PR's code. Every step is
-# a REST call keyed on the PR number. The branch name and SHA reach the
-# shell only through env, never through an expression in the script.
+# This used to run on pull_request_target (opened, reopened into main).
+# Since 2026-12-03 every pull_request_target run in this repository ends
+# in startup_failure (#6532), so it now runs on a schedule and on
+# workflow_dispatch, and sweeps every open Dependabot PR whose base is
+# main. A schedule needs no pull_request_target: GITHUB_TOKEN takes the
+# job's permissions below on a scheduled run. Schedules run only from
+# main, so none of this takes effect until a promotion lands it there.
+# The job holds a write token, so it must never check out or run a PR's
+# code. Every step is a REST call keyed on the PR number. Branch names
+# and SHAs come from the API into shell variables, never into an
+# expression in the script.
 on:
-  pull_request_target:
-    types: [opened, reopened]
-    branches: [main]
+  schedule:
+    # Hourly. Security PRs are rare, and an hour on main costs nothing:
+    # promotion-guard keeps them from merging there.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List the PRs that would move; change nothing"
+        type: boolean
+        default: true
 
+# One sweep at a time, so two runs never race on one PR's branch.
 concurrency:
-  group: dependabot-retarget-${{ github.event.pull_request.number }}
+  group: dependabot-retarget
   cancel-in-progress: false
 
 jobs:
   retarget:
-    # A login ending in [bot] belongs to the app, so nobody else can
-    # match the first line. The other two keep this to Dependabot's own
-    # branches in this repository.
-    if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.event.pull_request.head.ref, 'dependabot/')
     # Never the self-hosted runners: they hold deploy credentials.
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write       # the empty commit on the PR's branch
       pull-requests: write  # the base change and the comment
     steps:
-      - name: Move the PR to develop and start CI there
+      - name: Move Dependabot PRs on main to develop and start CI there
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           REPO_API: ${{ github.api_url }}/repos/${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+          # A schedule is live; a dispatch follows its input. format()
+          # keeps a false input a non-empty string.
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) || 'false' }}
           COMMIT_MESSAGE: |-
             ci: run CI against develop [dependabot skip]
 
@@ -86,14 +94,15 @@ jobs:
             makes pull_request CI run against develop.
           # The PR comments, one paragraph per line (GitHub keeps line
           # breaks in comments). On a failure the error is appended.
+          # {N} becomes the PR number.
           SAY_MOVED: |-
             Moved to `develop`. Dependabot opens security updates against `main`, the default branch, but `main` only takes promotions: this PR fails `promotion-guard` there and can never merge.
 
             An empty commit gave the PR a new head, so CI runs against `develop`. GitHub holds runs started by a workflow's own token until a maintainer approves them: **Awaiting approval** at the top of the PR, then **Approve workflows to run**. See [Dependabot PRs](${{ github.server_url }}/${{ github.repository }}/blob/develop/docs/environments.md#dependabot-prs).
           SAY_NO_CI: |-
-            Moved to `develop`: Dependabot opens security updates against `main`, which only takes promotions. Starting CI against `develop` failed, though. A maintainer can start it with `gh pr update-branch ${{ github.event.pull_request.number }}`, which merges `develop` in.
+            Moved to `develop`: Dependabot opens security updates against `main`, which only takes promotions. Starting CI against `develop` failed, though. A maintainer can start it with `gh pr update-branch {N}`, which merges `develop` in.
           SAY_NOT_MOVED: |-
-            This PR targets `main`, which only takes promotions, so it can never merge there. Moving it to `develop` failed. A maintainer can run `gh pr edit ${{ github.event.pull_request.number }} --base develop`, then `gh pr update-branch ${{ github.event.pull_request.number }}` to start CI.
+            This PR targets `main`, which only takes promotions, so it can never merge there. Moving it to `develop` failed. A maintainer can run `gh pr edit {N} --base develop`, then `gh pr update-branch {N}` to start CI.
         run: |
           set -euo pipefail
 
@@ -115,37 +124,76 @@ jobs:
 
           comment() {
             local code
-            code=$(api POST "/issues/${PR_NUMBER}/comments" "$(jq -nc --arg body "$1" '{body: $body}')")
+            code=$(api POST "/issues/${PR_NUMBER}/comments" "$(jq -nc --arg body "${1//\{N\}/${PR_NUMBER}}" '{body: $body}')")
             if [ "${code}" != 201 ]; then
               echo "::warning::commenting on #${PR_NUMBER} failed with HTTP ${code}: $(message)"
             fi
           }
 
-          # fail TEXT ERROR: log the error, comment, end the job red.
+          # fail TEXT ERROR: log the error, comment, mark the run red and
+          # return 1, so the sweep moves on to the next PR.
+          failed=0
           fail() {
             echo "::error::$2"
             comment "$(printf '%s\n\nError: %s' "$1" "$2")"
-            exit 1
+            failed=1
+            return 1
           }
 
-          code=$(api PATCH "/pulls/${PR_NUMBER}" '{"base":"develop"}')
-          [ "${code}" = 200 ] || fail "${SAY_NOT_MOVED}" "moving #${PR_NUMBER} to develop failed with HTTP ${code}: $(message)"
-          echo "#${PR_NUMBER} now targets develop."
+          retarget() {
+            local code tree commit ref
+            code=$(api PATCH "/pulls/${PR_NUMBER}" '{"base":"develop"}')
+            [ "${code}" = 200 ] || { fail "${SAY_NOT_MOVED}" "moving #${PR_NUMBER} to develop failed with HTTP ${code}: $(message)"; return; }
+            echo "#${PR_NUMBER} now targets develop."
 
-          code=$(api GET "/git/commits/${HEAD_SHA}")
-          [ "${code}" = 200 ] || fail "${SAY_NO_CI}" "reading ${HEAD_SHA} failed with HTTP ${code}: $(message)"
-          tree=$(jq -r '.tree.sha' "${resp}")
+            code=$(api GET "/git/commits/${HEAD_SHA}")
+            [ "${code}" = 200 ] || { fail "${SAY_NO_CI}" "reading ${HEAD_SHA} failed with HTTP ${code}: $(message)"; return; }
+            tree=$(jq -r '.tree.sha' "${resp}")
 
-          code=$(api POST /git/commits "$(jq -nc --arg msg "${COMMIT_MESSAGE}" --arg tree "${tree}" --arg parent "${HEAD_SHA}" \
-            '{message: $msg, tree: $tree, parents: [$parent]}')")
-          [ "${code}" = 201 ] || fail "${SAY_NO_CI}" "creating the empty commit failed with HTTP ${code}: $(message)"
-          commit=$(jq -r '.sha' "${resp}")
+            code=$(api POST /git/commits "$(jq -nc --arg msg "${COMMIT_MESSAGE}" --arg tree "${tree}" --arg parent "${HEAD_SHA}" \
+              '{message: $msg, tree: $tree, parents: [$parent]}')")
+            [ "${code}" = 201 ] || { fail "${SAY_NO_CI}" "creating the empty commit failed with HTTP ${code}: $(message)"; return; }
+            commit=$(jq -r '.sha' "${resp}")
 
-          # force: false, so a push Dependabot made since the event is
-          # never overwritten; this fails instead.
-          ref=$(jq -rn --arg ref "${HEAD_REF}" '$ref | split("/") | map(@uri) | join("/")')
-          code=$(api PATCH "/git/refs/heads/${ref}" "$(jq -nc --arg sha "${commit}" '{sha: $sha, force: false}')")
-          [ "${code}" = 200 ] || fail "${SAY_NO_CI}" "moving ${HEAD_REF} to ${commit} failed with HTTP ${code}: $(message)"
-          echo "${HEAD_REF}: ${HEAD_SHA} -> ${commit}"
+            # force: false, so a push Dependabot made since the listing is
+            # never overwritten; this fails instead.
+            ref=$(jq -rn --arg ref "${HEAD_REF}" '$ref | split("/") | map(@uri) | join("/")')
+            code=$(api PATCH "/git/refs/heads/${ref}" "$(jq -nc --arg sha "${commit}" '{sha: $sha, force: false}')")
+            [ "${code}" = 200 ] || { fail "${SAY_NO_CI}" "moving ${HEAD_REF} to ${commit} failed with HTTP ${code}: $(message)"; return; }
+            echo "${HEAD_REF}: ${HEAD_SHA} -> ${commit}"
 
-          comment "${SAY_MOVED}"
+            comment "${SAY_MOVED}"
+          }
+
+          # Open PRs into main by Dependabot, from its own branches in
+          # this repository. A login ending in [bot] belongs to the app,
+          # so nobody else can match it. Security PRs are few; one page
+          # of 100 is plenty.
+          code=$(api GET "/pulls?state=open&base=main&per_page=100")
+          if [ "${code}" != 200 ]; then
+            echo "::error::listing PRs into main failed with HTTP ${code}: $(message)"
+            exit 1
+          fi
+          mapfile -t prs < <(jq -r --arg repository "${REPOSITORY}" '.[]
+            | select(
+                .user.login == "dependabot[bot]"
+                and .head.repo.full_name == $repository
+                and (.head.ref | startswith("dependabot/"))
+              )
+            | [.number, .head.ref, .head.sha] | @tsv' "${resp}")
+
+          if [ "${#prs[@]}" -eq 0 ]; then
+            echo "No Dependabot PR targets main."
+            exit 0
+          fi
+
+          for row in "${prs[@]}"; do
+            IFS=$'\t' read -r PR_NUMBER HEAD_REF HEAD_SHA <<<"${row}"
+            if [ "${DRY_RUN}" = "true" ]; then
+              echo "Would move #${PR_NUMBER} (${HEAD_REF} @ ${HEAD_SHA}) to develop."
+              continue
+            fi
+            retarget || true
+          done
+
+          exit "${failed}"

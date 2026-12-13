@@ -118,8 +118,8 @@ sets `target-branch`. Security updates for Go and npm ignore that
 setting and always open against the default branch, `main`, where
 `promotion-guard` fails them (#4553).
 
-`dependabot-retarget.yml` moves them (#4661). When Dependabot opens or
-reopens a PR into `main`, the workflow changes its base to `develop`,
+`dependabot-retarget.yml` moves them (#4661). Every hour it sweeps the
+open Dependabot PRs into `main`: it changes each one's base to `develop`,
 pushes an empty commit to the PR's branch and leaves a comment. The
 empty commit gives the PR a new head, and the `synchronize` it fires
 runs `ci-cd.yml` against `develop`. Without it, the only `cmdctrl-ci`
@@ -145,10 +145,15 @@ Two things that look like fixes but aren't:
 - **`gh run rerun`.** It replays the original event, base `main`
   included, so `promotion-guard` fails again.
 
-The workflow runs on `pull_request_target`, which reads the file from
-`main`, so a change to it takes effect at the next promotion. It holds
-a write token, so it never checks out or runs the PR's code. Its
-header lists the other ways of starting CI and why each one fails.
+The workflow runs on a schedule (and on `workflow_dispatch`, a dry run
+by default, to sweep now). It used to run on `pull_request_target`, but
+since 2026-12-03 every `pull_request_target` run here ends in
+`startup_failure` (#6532); a scheduled run's `GITHUB_TOKEN` gets the
+job's `contents: write` and `pull-requests: write` without it. Schedules
+run only from `main`, so a change to it takes effect at the next
+promotion. It holds a write token, so it never checks out or runs the
+PR's code. Its header lists the other ways of starting CI and why each
+one fails.
 
 ## The host is Terraform
 
