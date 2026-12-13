@@ -57,6 +57,7 @@ type strengthOpts struct {
 	noSuite   bool
 	out       string
 	printJSON bool
+	baseline  botarena.SeatSpec
 }
 
 func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
@@ -75,12 +76,21 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 	fs.BoolVar(&o.noSuite, "no-suite", false, "skip the suite; print only the games report")
 	fs.StringVar(&o.out, "out", "", "write strength.json and strength.md into this directory")
 	fs.BoolVar(&o.printJSON, "json", false, "print the JSON report instead of Markdown")
+	base := fs.String("baseline", botarena.PinnedContestant, "the games' opponent: heuristic-pinned (default), or any arena contestant, e.g. heuristic-baseline (the heuristic before S66)")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
 	if fs.NArg() > 0 {
 		return o, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
+	spec, err := botarena.ParseContestant(strings.TrimSpace(*base))
+	if err != nil {
+		return o, fmt.Errorf("--baseline: %w", err)
+	}
+	if spec.Tier.NeedsModel() {
+		return o, fmt.Errorf("--baseline %s needs a model; strength measures heuristic seats only", *base)
+	}
+	o.baseline = spec
 	switch strings.TrimSpace(*tables) {
 	case "curated", "":
 		o.tables = botarena.DefaultStrengthTables
@@ -133,6 +143,7 @@ func runStrength(args []string) int {
 	}
 	if !o.noGames {
 		sc := botarena.StrengthConfig{
+			Baseline: o.baseline,
 			Tables:   o.tables,
 			Seeds:    o.seeds,
 			Seed:     o.seed,
@@ -160,8 +171,8 @@ func runStrength(args []string) int {
 			}
 			sc.Base.Index = idx
 		}
-		fmt.Fprintf(os.Stderr, "strength: %s vs %s (pinned at %s), %d tables × %d deals × 2 seatings\n",
-			tiers.Heuristic, pinned.Name, pinned.Commit, len(o.tables), o.seeds)
+		fmt.Fprintf(os.Stderr, "strength: %s vs %s (the pin is %s), %d tables × %d deals × 2 seatings\n",
+			tiers.Heuristic, o.baseline.Contestant(), pinned.Commit, len(o.tables), o.seeds)
 		rep, err := botarena.RunStrength(ctx, sc)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "boteval strength: %v\n", err)

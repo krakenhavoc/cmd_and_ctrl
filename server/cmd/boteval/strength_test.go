@@ -1,0 +1,61 @@
+package main
+
+import (
+	"context"
+	"io"
+	"strings"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/botarena"
+)
+
+func TestParseStrength(t *testing.T) {
+	o, err := parseStrength([]string{"--tables", "synthetic", "--seeds", "4"}, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(o.tables) != 1 || o.seeds != 4 || o.baseline.Contestant() != botarena.PinnedContestant {
+		t.Errorf("parsed %+v", o)
+	}
+	if needsDump(o.tables) {
+		t.Error("the synthetic table needs no dump")
+	}
+	o, err = parseStrength([]string{"--tables", "a,b,c,d;e,f,g,h", "--baseline", "heuristic-baseline"}, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(o.tables) != 2 || o.tables[1][3] != "h" || o.baseline.Variant != botarena.VariantBaseline {
+		t.Errorf("parsed %+v", o)
+	}
+	if !needsDump(o.tables) || !needsDump(botarena.DefaultStrengthTables) {
+		t.Error("curated decks need a dump")
+	}
+	for _, bad := range [][]string{{"--seeds", "0"}, {"--baseline", "assisted"}, {"--baseline", "nope"}, {"--no-games", "--no-suite"}} {
+		if _, err := parseStrength(bad, io.Discard); err == nil {
+			t.Errorf("%v parsed", bad)
+		}
+	}
+}
+
+func TestStrengthSuiteReportsByArea(t *testing.T) {
+	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, a := range rep.Areas {
+		if a.Area == "other" {
+			t.Errorf("%d positions have no area tag", a.N)
+		}
+		n += a.N
+	}
+	if n != rep.Current.Labelled || n < 100 {
+		t.Errorf("areas cover %d of %d positions", n, rep.Current.Labelled)
+	}
+	md := strengthMarkdown(strengthOutput{Suite: &rep})
+	for _, want := range []string{"| area |", "combat", "targeting", "pinned"} {
+		if !strings.Contains(md, want) {
+			t.Errorf("markdown lacks %q", want)
+		}
+	}
+}

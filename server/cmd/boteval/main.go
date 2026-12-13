@@ -130,6 +130,7 @@ subcommands:
           boteval strength [--tables curated|synthetic|'a,b,c,d;e,f,g,h']
                            [--seeds 24] [--seed 1000] [--parallel N]
                            [--turn-budget 60] [--dump path] [--suite DIR]
-                           [--no-games] [--no-suite] [--out DIR] [--json]
+                           [--baseline heuristic-pinned] [--no-games] [--no-suite]
+                           [--out DIR] [--json]
 `)
 }
