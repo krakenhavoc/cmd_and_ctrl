@@ -26,6 +26,15 @@ export const ADMIN_TOKEN = "dev-admin-token-not-for-production";
 // server it points at the same shared dir the dev loop uses.
 const serverDataDir = path.join(repoRoot, "data");
 
+// CMDCTRL_E2E_SERVER_BIN, when set, is a server binary built beforehand,
+// and the suite runs it instead of `go run ./cmd/server`. The nightly
+// builds it in its own step (#3615): under `go run` the compile counted
+// against the webServer timeout below, and on a hosted runner whose Go
+// build cache is weeks stale it took ~100 s of the 120, so shards 1 and
+// 4 timed out before a test ran on most nights. A built binary is up in
+// about five seconds (the Scryfall index load).
+const serverBin = process.env.CMDCTRL_E2E_SERVER_BIN;
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: false,
@@ -61,7 +70,7 @@ export default defineConfig({
       // points CMDCTRL_DATA_DIR at the shared dev `<repo>/data` dir
       // (same as `make server-dev`) so the Scryfall index is available;
       // e2e leftovers land in data/games and data/replays.
-      command: "go run ./cmd/server",
+      command: serverBin ? JSON.stringify(path.resolve(serverBin)) : "go run ./cmd/server",
       cwd: path.join(repoRoot, "server"),
       url: `${SERVER_ORIGIN}/healthz`,
       reuseExistingServer: !process.env.CI,

@@ -1093,8 +1093,20 @@ jobs:
         working-directory: tests-e2e
         run: npx playwright install --with-deps chromium
 
+      # Build the server before Playwright starts it (#3615). Under
+      # `go run` the compile counted against the config's 120 s webServer
+      # timeout; setup-go's build cache is keyed on go.mod/go.sum, so it
+      # is weeks behind the code and most packages rebuild, ~100-145 s
+      # cold. Shards 1 and 4 timed out before running a test on most
+      # nights from November on. Built here, the server is up in ~5 s.
+      - name: Build the server
+        working-directory: server
+        run: go build -o "$RUNNER_TEMP/cmdctrl-server" ./cmd/server
+
       - name: Run Playwright (shard ${{ matrix.shard }} of 4)
         working-directory: tests-e2e
+        env:
+          CMDCTRL_E2E_SERVER_BIN: ${{ runner.temp }}/cmdctrl-server
         run: npm test -- --shard=${{ matrix.shard }}/4
 
       - name: Upload Playwright report

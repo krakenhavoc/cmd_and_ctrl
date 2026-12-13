@@ -84,7 +84,9 @@ sudo apt-get install -y libnspr4 libnss3 libasound2t64 \
 ```
 
 Go is expected to be on `PATH` — the config runs `go run ./cmd/server`
-rather than a prebuilt binary.
+unless `CMDCTRL_E2E_SERVER_BIN` names a server binary built beforehand
+(the nightly builds one first, so the compile does not count against
+the 120 s webServer timeout).
 
 The `full-game.spec.ts`, `board-layout.spec.ts`, and S19 trigger
 suites import decks against the Scryfall bulk dump. Make sure
