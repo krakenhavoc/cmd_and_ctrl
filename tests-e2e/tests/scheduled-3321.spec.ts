@@ -125,7 +125,11 @@ function plan(who: Who, start: number, reserved = false) {
   return base;
 }
 
-const API = /^\/(me|scheduled|games|community|config|decks|auth)(\/|$)/;
+// Every route Tables asks for on load. One left out reaches the real
+// server, whose 401 for the fake token signs the page out: GET
+// /bot/options (the Add-bot picker's catalog) did, and the lobby test
+// landed on the front page every night from the start (#3615).
+const API = /^\/(me|scheduled|games|community|config|decks|auth|bot)(\/|$)/;
 
 async function stub(
   page: Page,
@@ -154,6 +158,8 @@ async function stub(
         });
       if (p === "/games" && method === "GET")
         return json(route, 200, { games: [] });
+      if (p === "/bot/options")
+        return json(route, 200, { tiers: [], decks: [], enabled: false });
       if (p === "/scheduled" && method === "GET")
         return json(route, 200, {
           plans: [

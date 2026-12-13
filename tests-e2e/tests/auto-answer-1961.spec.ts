@@ -75,7 +75,14 @@ test.describe("ADR 0127 automatic answers", () => {
         (v) => triggerOnStack(v, CARDS.SmotheringTithe) !== null,
         `Tithe trigger on the stack (draw ${n})`,
       );
-      await resolveStack(setup!);
+      // The trigger stays on the stack while its pay prompt is open
+      // (resolution_tail.go, CR 608.2c), so stop passing once the
+      // caster is asked; an automatic answer empties the stack instead.
+      await resolveStack(setup!, 20, (v) =>
+        (v.pending_choices ?? []).some(
+          (c) => c.kind === "pay_unless" && c.chooser === caster.playerID,
+        ),
+      );
     };
 
     // 1. Asked: tick Remember this answer, then Don't pay.

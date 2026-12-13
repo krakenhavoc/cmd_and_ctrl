@@ -164,6 +164,16 @@ async function stub(page: Page): Promise<Seen[]> {
         ? json(route, 200, { games: [] })
         : route.fallback(),
   );
+  // Tables' Scheduled section (ADR 0215 slice 3, #6540) reads GET
+  // /scheduled on mount. It is session-gated too, and its 401 signed
+  // the page out the same way (#3615).
+  await page.route(
+    (url) => url.pathname === "/scheduled",
+    (route) =>
+      route.request().method() === "GET"
+        ? json(route, 200, { plans: [], max_upcoming_per_host: 3 })
+        : route.fallback(),
+  );
   // The lobby reads the Add-bot picker's options and the pre-built decks
   // on mount (Lobby.svelte's onMount). Both are session-gated, so the
   // real server answers the fake token with a 401, and authFetch signs

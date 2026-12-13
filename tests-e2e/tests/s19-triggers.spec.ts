@@ -731,7 +731,12 @@ test.describe("S19 ETB triggers", () => {
     );
     expect(admin.snapshot().pending_choices ?? []).toHaveLength(0);
 
-    await resolveStack(setup);
+    // The trigger stays on the stack while its pay prompt is open
+    // (resolution_tail.go, CR 608.2c), so stop passing once the prompt
+    // is queued: waiting for an empty stack outlives the test.
+    await resolveStack(setup, 20, (v) =>
+      (v.pending_choices ?? []).some((c) => c.kind === "pay_unless" && c.chooser === caster.playerID),
+    );
 
     // Resolution queues the pay prompt for the CASTER.
     const prompted = await admin.waitFor(
