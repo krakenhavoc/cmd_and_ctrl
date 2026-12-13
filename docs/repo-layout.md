@@ -34,6 +34,7 @@ cmd_and_ctrl/
 │   │   ├── aiseat/      # AI bot seats (S31): runner goroutine per bot, tiered policies, curated decks, announced improvisation — see docs/bot.md
 │   │   │   ├── boardtext/ # the board half of the bot prompt as a pure Render(view, seat, opts): shared with the MCP seat (ADR 0122 §5)
 │   │   │   ├── rules/     # Layer A: resolves a decision window outright when the rules already settle it (ADR 0033 §5)
+│   │   │   ├── pinned/    # the heuristic and Layer A frozen at one commit (scripts/pin-heuristic.sh), the fixed opponent of `boteval strength` (#3615); generated, never edited by hand
 │   │   │   ├── heuristic/ # Layer B: the rule-based policy, the `heuristic` tier and the fallback under every model failure; no network, no randomness
 │   │   │   ├── model/     # Layer C: the model-backed policy and the funnel that keeps most windows away from it (ADR 0033 §5)
 │   │   │   ├── deckprofile/ # the model tiers' prompt-cached view of a pre-built deck: decklist with oracle text and archetype plan

@@ -7,6 +7,7 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval suite run [--dir DIR] [--policy heuristic|assisted|strong] [--max-think 20s] [--think] [--max-tokens N] [--note text] [--parallel N] [--out report.json] [--md]` — asks a policy every labelled position in `server/internal/aiseat/suite/testdata/positions/` and reports agreement overall and per tag, plus reject-hits, malformed replies, out-of-range indices and timeouts. Exits non-zero on a gated miss. The `heuristic` run is also an ordinary Go test and runs on every CI run.
 - `boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/ [--escalated] [--disagree] [--fallback a,b] [--layer A,B,C] [--seat 0,1] [--tag block,attack] [--limit N] [--seed N]` — pulls candidate windows out of decision logs into an inbox of UNLABELLED positions. Deterministic under `--seed`.
 - `boteval suite render --pos path/to/position.json [--deck ID]` — prints the exact prompt a model would see for one position and the move list with `<- accept / reject / heuristic / model@capture` markers. This is the labelling screen. See [docs/bot.md](bot.md#position-suite).
+- `boteval strength [--tables curated|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
 ## "Can't block" priced by the attack it opens (#4977, S75)
@@ -1437,6 +1438,103 @@ the earlier passes used: each removes waste you can measure at no
 measurable cost. `heuristic-nocounterrelevance` and
 `heuristic-noattackersweeps` seat today's heuristic with one of them
 off. Reports and decision logs stayed on the cloud machine.
+
+## Strength against the pinned baseline (#3615, S75)
+
+Several routines change the heuristic at once. `boteval strength` is the
+measurement they share: it says whether today's heuristic plays better
+than a FIXED earlier one, and in which area it misses. Results of the
+first runs, and what they found, are in
+[bot-strength-3615.md](bot-strength-3615.md).
+
+**The pinned baseline.** `server/internal/aiseat/pinned/` is a frozen
+copy of `aiseat/heuristic` (Layer B) and `aiseat/rules` (Layer A) at one
+develop commit (`pinned.Commit`, today `7f9090ce8b6f`), written by
+`scripts/pin-heuristic.sh <commit>`. It is the code, not a `Config`, so a
+change to the heuristic's logic moves today's seats and not these. The
+copies import only `aiseat`, `legal` and `protocol`, like the originals,
+so ADR 0033 §3 holds (`TestPolicyPackagesDoNotImportGame` walks them).
+Every copied file is marked generated: never edit one by hand. The arena
+seats it as `heuristic-pinned`; `boteval suite run --policy
+heuristic-pinned` asks it the suite.
+
+Re-pin (one command, from the repository root, then commit the
+directory) when:
+
+- the strength report should measure against a newer bot, for example
+  at the end of a sprint, so the next sprint's gains are counted from
+  there; or
+- a change to `aiseat`, `legal` or `protocol` stops the frozen copy
+  compiling. Pin to the commit that made the change and say so in the PR.
+
+**The games.** `boteval strength` seats two chairs of today's heuristic
+and two of the pinned one, alternating, on each of the nightly's three
+curated tables. Every deal is played twice, with the chairs swapped, so
+each side plays every deck on every deal; chairs rotate one place per
+deal; games are lockstep, so a seed replays move for move. A game is one
+trial with one winner, so the report gives the current side's share of
+decided games against a null of 50%, its Wilson 95% interval, and the
+Elo difference 400·log10(p/(1−p)) with the interval mapped the same way.
+It also breaks the result down by table and by deck, and counts the
+deal-pairs one policy won in both seatings (the deal swung on the
+policy) against the split ones (the deck or chair decided it). Two
+identical policies give exactly 50%, every pair split
+(`TestPinnedAgainstItselfIsAMirror`, a nightly game test).
+
+```
+cd server
+go run ./cmd/boteval strength --dump "$CMDCTRL_SCRYFALL_DUMP" --seeds 24 --out /tmp/strength
+go run ./cmd/boteval strength --tables synthetic --seeds 8        # no dump needed
+go run ./cmd/boteval strength --baseline heuristic-baseline ...   # against the pre-S66 config
+go run ./cmd/boteval strength --no-games                          # the suite only, in a second
+```
+
+`--seeds N` plays 3 × N × 2 games. A four-seat curated game is 6–25 s of
+CPU, and `--parallel` (default: every core) runs games side by side
+without changing a result. `--seeds 8` (48 games) takes about ten
+minutes on four cores and detects only a large change: its interval is
+about ±14 points. Use `--seeds 24` or more before calling a difference
+real. The command exits 1 when the current heuristic is significantly
+weaker (the interval lies wholly below 50%) or passes fewer suite
+positions than the pin.
+
+**The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
+holds 161 positions mined from the decision logs of 32 curated-deck
+games, each a window where one answer is right by a rule nobody at the
+table would argue with: block or die; block a commander's 21st point of
+damage; swing for a kill that no block can stop; don't chump-block at
+high life; don't attack into a free kill; never remove your own
+permanent or burn your own face; don't spend one-for-one removal on a
+token while a commander is a legal target; mulligan a 0-, 1- or 7-land
+seven, keep a three-land curve; make the land drop; take the land a
+search offers; return the commander to the command zone; take free
+cards, lands, tokens and counters; give an edict a token, not the
+commander. Each position's first tag is its area (`combat`,
+`targeting`, `mana`, `multiplayer`, `choice`), and its note is the
+one-line why. They are stored gzipped (`*.json.gz`, which `suite.Load`
+reads) because each frozen board is mostly a face-down library.
+
+The suite is a seeded random sample of each rule's windows plus every
+distinct window the heuristic got wrong when it was mined, so its pass
+rate over-represents the misses on purpose: they are the to-do list.
+`boteval strength` prints the pass rate by area for both policies and
+every miss with its why.
+
+**The CI gate.** `TestStrengthSuite` (`internal/aiseat/suite`, every CI
+run, under a second) fails when today's heuristic misses one of the 30
+gated positions, or passes fewer positions than the pinned heuristic. A
+change may trade one position for another; the suite as a whole may not
+go backwards against the pin. The games are minutes long under `-race`
+and do not fit the CI budget; run `boteval strength` and put its report
+in the PR of any change to the heuristic's behaviour.
+
+**Adding positions.** The miner that produced the suite was a one-off
+script over `boteval arena --decision-log --decision-log-mode all`
+output; the rules it used are the notes above. A new position is an
+ordinary suite file (see [bot.md](bot.md#position-suite)) with an area as
+its first tag, written gzipped into the directory. Label only what is
+unambiguous. If a policy "misses" a position and the label turns out to
+be what is wrong, fix or delete the position, never the gate.
 
 ## Test knobs
 
