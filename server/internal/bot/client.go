@@ -450,6 +450,72 @@ func (c *ServerClient) RevokeDiscordMember(ctx context.Context, discordID, reaso
 	return out, nil
 }
 
+// ErrScheduledEventNotOurs is a 404 from the scheduled-event routes: no
+// scheduled table owns the event. Dropped without a log line.
+var ErrScheduledEventNotOurs = errors.New("not a scheduled table's event")
+
+// ForwardInterested calls POST /admin/scheduled-events/{event_id}/rsvps
+// (ADR 0215 §5): discordID added (interested) or removed Interested on
+// the event, heard at at. It answers the server's outcome.
+func (c *ServerClient) ForwardInterested(ctx context.Context, eventID, discordID string, interested bool, at time.Time) (string, error) {
+	var out struct {
+		Outcome string `json:"outcome"`
+	}
+	err := c.postScheduledEvent(ctx, eventID, "rsvps", map[string]any{
+		"discord_id": discordID, "interested": interested, "at": at.UnixMilli(),
+	}, &out)
+	return out.Outcome, err
+}
+
+// ForwardEventChange calls POST /admin/scheduled-events/{event_id}/discord-change
+// (ADR 0215 §4): our event was edited (status is its status now) or
+// deleted in Discord.
+func (c *ServerClient) ForwardEventChange(ctx context.Context, eventID string, deleted bool, status int) (string, error) {
+	var out struct {
+		Outcome string `json:"outcome"`
+	}
+	err := c.postScheduledEvent(ctx, eventID, "discord-change", map[string]any{"deleted": deleted, "status": status}, &out)
+	return out.Outcome, err
+}
+
+func (c *ServerClient) postScheduledEvent(ctx context.Context, eventID, what string, payload, out any) error {
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return err
+	}
+	resp, err := c.doAuthorized(ctx, func(token string) (*http.Response, error) {
+		u := c.baseURL + "/admin/scheduled-events/" + url.PathEscape(eventID) + "/" + what
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, u, bytes.NewReader(body))
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrServerUnreachable, err)
+		}
+		return resp, nil
+	})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	switch resp.StatusCode {
+	case http.StatusOK:
+	case http.StatusUnauthorized:
+		return ErrUnauthorized
+	case http.StatusNotFound:
+		return ErrScheduledEventNotOurs
+	default:
+		return statusErr(resp)
+	}
+	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		return fmt.Errorf("decode scheduled event answer: %w", err)
+	}
+	return nil
+}
+
 // --- Deck coverage / deck requests (ADR 0095 §4, #1631) ---
 //
 // These types mirror the wire shapes documented in docs/lobby.md's

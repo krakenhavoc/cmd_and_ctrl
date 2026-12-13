@@ -115,6 +115,9 @@ func adminBanSync(c Config, w http.ResponseWriter, r *http.Request) error {
 	if !ok {
 		return httpError(http.StatusBadRequest, `reason must be "banned", "role_removed" or "left"`)
 	}
+	// ADR 0215 §5: a ban or a leave drops the person's reservations,
+	// account or not, gate or not.
+	dropScheduledMember(r.Context(), c, discordID, req.Reason)
 	if !c.Discord.Gate.Enabled() {
 		return writeJSON(w, http.StatusOK, banSyncResponse{Outcome: BanSyncGateOff})
 	}

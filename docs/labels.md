@@ -301,6 +301,8 @@ registered, or when this file is stale.
 | `copyScheduledLink` | `Copy page link` | button | text | `routes/Scheduled.svelte` | copies the plan's page, the link to post for the pod (ADR 0215 §4) |
 | `cancelScheduled` | `Cancel table` | button | text | `routes/Scheduled.svelte` | the host's cancel before the doors open, after a confirm (DELETE /scheduled/{id}, ADR 0215 §10) |
 | `scheduledPeople` | `who's coming` | list | aria | `routes/Scheduled.svelte` | the names on a plan, seats then the waitlist; the host and the people on the list only (ADR 0215 §11) |
+| `reservedInDiscord` | `Reserved in Discord` | status | text | `routes/Scheduled.svelte` | a row on a plan's list whose latest action was Interested on the Discord event (ADR 0215 §5) |
+| `takeSeatWithDiscord` | `Take your seat with Discord` | link | text | `routes/Scheduled.svelte` | a signed-out visitor's way to a seat held through Interested; a member without an account sits as a guest (ADR 0215 Q5) |
 | `removeReservation` | `Remove reservation` | button | text | `routes/Scheduled.svelte` | the host removes a reservation after a confirm; that person can't reserve this one again (ADR 0215 §3) |
 | `navPods` | `Pods` | link | text | `lib/components/SiteHeader.svelte`<br>`routes/Stats.svelte` | the signed-in nav's link to #/pods, after Stats, and the Pods link on #/stats (ADR 0220 §11) |
 | `newPod` | `New pod` | button | text | `routes/Pods.svelte` | #/pods' one primary: asks for a name and makes a pod with you as its owner (ADR 0220 §5) |

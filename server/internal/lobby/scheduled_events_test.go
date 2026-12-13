@@ -32,9 +32,13 @@ type fakeEvents struct {
 	next   int
 	// err, when set, is what every call answers.
 	err error
+	// interested is each event's Interested list, by event id.
+	interested map[string][]string
 }
 
-func newFakeEvents() *fakeEvents { return &fakeEvents{events: map[string]*discord.Event{}} }
+func newFakeEvents() *fakeEvents {
+	return &fakeEvents{events: map[string]*discord.Event{}, interested: map[string][]string{}}
+}
 
 func (f *fakeEvents) record(c string) error {
 	f.mu.Lock()
@@ -143,6 +147,21 @@ func (f *fakeEvents) List(context.Context, *http.Client) ([]discord.Event, error
 		// Discord lists the events still scheduled or active.
 		if e.Status.Live() {
 			out = append(out, *e)
+		}
+	}
+	return out, nil
+}
+
+func (f *fakeEvents) Users(_ context.Context, _ *http.Client, id, after string) ([]string, error) {
+	if err := f.record("users " + id); err != nil {
+		return nil, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []string
+	for _, u := range f.interested[id] {
+		if u > after {
+			out = append(out, u)
 		}
 	}
 	return out, nil

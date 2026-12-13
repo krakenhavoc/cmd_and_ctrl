@@ -5799,6 +5799,9 @@ Every route but `GET /scheduled` answers a plan:
 - `open_seats` and `waitlist` are for everyone. `list` and `game_id` are
   for the host and the people on the list (§11); `discord_id` on each row,
   `moves_left` and the removed rows are the host's only.
+- `source` on a row is `discord` when that person's latest action was
+  Interested on the Discord event (slice 5); the page shows "Reserved in
+  Discord". A member with no account has an empty `display_name`.
 - `discord_event` is the host's only, and only where the Discord event
   mirror is on (`CMDCTRL_DISCORD_SCHEDULED_EVENTS`, slice 4): `pending`
   until the event is made, `posted` once it is, `unavailable` when Discord
@@ -5808,6 +5811,27 @@ Every route but `GET /scheduled` answers a plan:
   [discord-bot.md](discord-bot.md#scheduled-events-adr-0215). `you` is the
   caller's own row, with `position` counted from 1 within the seats or
   within the waitlist.
+
+### `POST /admin/scheduled-events/{event_id}/rsvps` (admin only)
+
+The bot forwards an Interested added or removed on a scheduled table's
+Discord event (ADR 0215 §5, slice 5): `{"discord_id": "…", "interested":
+true, "at": <Unix ms the bot heard it>}`. Answers `{"outcome": …}`:
+`reserved` (on the list, or kept their place), `left`, `unchanged` (not on
+the list, the host, or a newer site action of theirs stands) or `refused`
+(the host removed or blocked them; nothing says so to them). `404` when no
+plan owns the event. One RSVP per person, keyed by Discord id, with source
+`discord`; a member with no account is stored with no `user_id`, until 24
+hours after the start, sooner when they remove Interested, leave or are
+banned.
+
+### `POST /admin/scheduled-events/{event_id}/discord-change` (admin only)
+
+The bot forwards an edit (`{"status": <Discord's status>}`) or a delete
+(`{"deleted": true}`) of our event. A delete or a cancel of a plan still
+waiting for its doors cancels it, with a #mod-log line: `{"outcome":
+"cancelled"}`. Any other edit is put back by the mirror's next pass:
+`put_back`. `ignored` otherwise; `404` when no plan owns the event.
 
 ### `GET /scheduled`
 

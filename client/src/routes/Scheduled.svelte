@@ -22,8 +22,10 @@
     cancelPlan,
     clockText,
     discordEventLine,
+    discordSignInURL,
     fetchPlan,
     lengthText,
+    personName,
     leavePlan,
     planActions,
     removable,
@@ -166,11 +168,12 @@
   <li class:you={r.you}>
     <span class="pos" aria-hidden="true">{n}</span>
     <span class="text">
-      <span class="name">{r.display_name}{r.you ? " (you)" : ""}</span>
+      <span class="name">{personName(r)}{r.you ? " (you)" : ""}</span>
       {#if rowSub(r)}<span class="sub">{rowSub(r)}</span>{/if}
     </span>
     <span class="acts">
       {#if r.host}<span class="tag">Host</span>{/if}
+      {#if r.source === "discord"}<span class="tag">{L.reservedInDiscord}</span>{/if}
       <span class="tag" class:on={r.state === "seated" || r.state === "held"}
         >{stateText(r.state)}</span
       >
@@ -182,7 +185,7 @@
     </span>
     {#if removing && removing.discord_id === r.discord_id}
       <span class="confirm" role="group" aria-label="confirm">
-        <span class="ask">Remove {r.display_name}? They can’t reserve this table again.</span>
+        <span class="ask">Remove {personName(r)}? They can’t reserve this table again.</span>
         <span class="acts">
           <button
             type="button"
@@ -331,6 +334,13 @@
           {#if can.signIn}
             <p class="hint">
               Reserving needs a CMD & CTRL account. You come back here after signing in.
+            </p>
+          {/if}
+          {#if can.signIn && plan.status === "open"}
+            <p class="hint">
+              Reserved with Interested in Discord?
+              <a href={discordSignInURL(id)}>{L.takeSeatWithDiscord}</a>. Without an account you sit
+              as a guest.
             </p>
           {/if}
         {/if}

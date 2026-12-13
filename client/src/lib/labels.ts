@@ -2388,6 +2388,20 @@ export const LABEL_SPECS = {
     owners: ["routes/Scheduled.svelte"],
     doc: "the names on a plan, seats then the waitlist; the host and the people on the list only (ADR 0215 §11)",
   }),
+  reservedInDiscord: label({
+    name: "Reserved in Discord",
+    kind: "text",
+    role: "status",
+    owners: ["routes/Scheduled.svelte"],
+    doc: "a row on a plan's list whose latest action was Interested on the Discord event (ADR 0215 §5)",
+  }),
+  takeSeatWithDiscord: label({
+    name: "Take your seat with Discord",
+    kind: "text",
+    role: "link",
+    owners: ["routes/Scheduled.svelte"],
+    doc: "a signed-out visitor's way to a seat held through Interested; a member without an account sits as a guest (ADR 0215 Q5)",
+  }),
   removeReservation: label({
     name: "Remove reservation",
     kind: "text",

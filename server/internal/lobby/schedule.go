@@ -98,6 +98,9 @@ type scheduleState struct {
 	op  sync.Mutex
 	mu  sync.Mutex
 	now func() time.Time
+	// siteLeft is plan id to the Discord ids who left it on the site
+	// since their last Interested (scheduled_discord.go). Under mu.
+	siteLeft map[string]map[string]bool
 }
 
 // SetScheduleClock replaces the schedule clock. Tests only; nil is
@@ -123,6 +126,9 @@ type entrySchedule struct {
 	start   time.Time
 	players int
 	holds   []seatHold
+	// guests are the guest seats that took a hold through the Discord
+	// sign-in (Q5), seat to the holder's Discord id.
+	guests map[uuid.UUID]string
 }
 
 // seatHold is one seat held for a person until until.
@@ -216,6 +222,9 @@ func seatedLocked(e *gameEntry, userID, discordID string) bool {
 		if (userID != "" && s.UserID == userID) || (discordID != "" && s.DiscordID == discordID) {
 			return true
 		}
+		if discordID != "" && e.sched != nil && e.sched.guests[s.PlayerID] == discordID {
+			return true
+		}
 	}
 	return false
 }
@@ -255,6 +264,11 @@ func (l *Lobby) scheduleTable(id uuid.UUID) schedule.Table {
 		if s.DiscordID != "" {
 			t.Discord[s.DiscordID] = true
 		}
+		if e.sched != nil {
+			if d := e.sched.guests[s.PlayerID]; d != "" {
+				t.Discord[d] = true
+			}
+		}
 	}
 	return t
 }
@@ -270,6 +284,9 @@ func (l *Lobby) attachSchedule(id uuid.UUID, p schedule.Plan, rs []schedule.RSVP
 		return
 	}
 	next := &entrySchedule{planID: p.ID, start: p.StartsAt, players: p.Players}
+	if e.sched != nil && e.sched.planID == p.ID {
+		next.guests = e.sched.guests
+	}
 	if p.Status == schedule.StatusOpen {
 		for _, r := range rs {
 			if r.State == schedule.StateHeld && !seatedLocked(e, r.UserID, r.DiscordID) {
@@ -478,6 +495,8 @@ func (l *Lobby) openPlanOp(ctx context.Context, c Config, p schedule.Plan, now t
 		}
 	}
 	log.Info("scheduled table opened", "plan_id", p.ID, "game_id", meta.ID.String(), "holds", held)
+	// ADR 0215 §5: the event's Interested list is read once at doors-open.
+	l.scheduleRecheck()
 	return meta.ID
 }
 

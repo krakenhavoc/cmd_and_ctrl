@@ -120,6 +120,13 @@ type Config struct {
 	// CMDCTRL_DISCORD_COMMUNITY_GUILD_ID the server's sign-up gate reads.
 	// Ban sync acts only on its events.
 	CommunityGuildID string
+
+	// ScheduledEvents is CMDCTRL_DISCORD_SCHEDULED_EVENTS=1 (ADR 0215 §5,
+	// #3321), the server's switch of the same name: Interested on a
+	// scheduled table's Discord event reserves a seat. The bot asks for
+	// the Guild Scheduled Events intent (not privileged) and forwards
+	// each click in the community server. Needs CommunityGuildID.
+	ScheduledEvents bool
 }
 
 // ConfigFromEnv reads the CMDCTRL_* env vars. Missing optional
@@ -143,7 +150,18 @@ func ConfigFromEnv() Config {
 
 		BanSync:          strings.TrimSpace(os.Getenv(BanSyncEnv)) == "1",
 		CommunityGuildID: strings.TrimSpace(os.Getenv(CommunityGuildEnv)),
+		ScheduledEvents:  strings.TrimSpace(os.Getenv(ScheduledEventsEnv)) == "1",
 	}
+}
+
+// ScheduledEventsEnv turns the Interested intake on with "1" (ADR 0215
+// §5): the server's variable of the same name.
+const ScheduledEventsEnv = "CMDCTRL_DISCORD_SCHEDULED_EVENTS"
+
+// ScheduledEventsEnabled reports whether the bot forwards Interested on
+// the community server's events.
+func (c Config) ScheduledEventsEnabled() bool {
+	return c.ScheduledEvents && c.CommunityGuildID != ""
 }
 
 // BanSyncEnv turns ban sync on with "1". CommunityGuildEnv is the
@@ -188,6 +206,12 @@ func (c Config) Intents() discordgo.Intent {
 	// OpenGateway drops the latter, and keeps bans, if Discord refuses it.
 	if c.BanSyncEnabled() {
 		intents |= discordgo.IntentGuildModeration | discordgo.IntentGuildMembers
+	}
+	// Scheduled tables (ADR 0215 §5): Interested added and removed, and
+	// edits to our events, come with Guild Scheduled Events, which is
+	// not privileged, so no portal switch and no 4014.
+	if c.ScheduledEventsEnabled() {
+		intents |= discordgo.IntentGuildScheduledEvents
 	}
 	return intents
 }
@@ -247,6 +271,9 @@ func (c Config) Validate() error {
 	}
 	if c.AccessRequestChannelID != "" && c.PlayerRoleID == "" {
 		return fmt.Errorf("%s is set but %s is not: Approve grants that role, so name it", AccessRequestChannelEnv, PlayerRoleEnv)
+	}
+	if c.ScheduledEvents && c.CommunityGuildID == "" {
+		return fmt.Errorf("%s=1 needs %s: Interested is read on that server's events", ScheduledEventsEnv, CommunityGuildEnv)
 	}
 	if c.BanSync && (c.CommunityGuildID == "" || c.PlayerRoleID == "") {
 		return fmt.Errorf("%s=1 needs %s and %s: ban sync acts on that server's events and that role", BanSyncEnv, CommunityGuildEnv, PlayerRoleEnv)

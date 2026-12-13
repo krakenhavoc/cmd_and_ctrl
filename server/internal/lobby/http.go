@@ -515,6 +515,8 @@ type GameEvictor interface {
 //	POST /logout/everywhere — withdraw every session the caller's user holds
 //	POST /admin/users/{id}/revoke-sessions — admin: the same, for any user
 //	POST /admin/discord-members/{discord_id}/revoke-sessions — admin: ban sync, the same by Discord id when the C2 server drops a member (ADR 0156)
+//	POST /admin/scheduled-events/{event_id}/rsvps — admin: the bot forwards an Interested added or removed on a scheduled table's event (ADR 0215 §5)
+//	POST /admin/scheduled-events/{event_id}/discord-change — admin: the bot forwards an edit, cancel or delete of our event (ADR 0215 §4)
 //	GET  /admin/users       — admin: every account (ADR 0124 §3.1)
 //	GET  /admin/users/{id}  — admin: one account, its games, decks and deck requests
 //	GET  /admin/games       — admin: tables, newest first, filtered and paginated
@@ -1201,6 +1203,11 @@ func Handler(c Config) http.Handler {
 	// Discord bot reports a ban, a role taken away or a leave on the C2
 	// server, by Discord id, and the account's sessions end at once.
 	mux.Handle("POST /admin/discord-members/{discord_id}/revoke-sessions", requireAdmin(c, handlerFunc(c, adminBanSync)))
+	// Interested on a scheduled table's Discord event (ADR 0215 §5,
+	// scheduled_discord.go): the bot forwards each click and each change
+	// a moderator makes to our event.
+	mux.Handle("POST /admin/scheduled-events/{event_id}/rsvps", requireAdmin(c, handlerFunc(c, adminScheduledRSVP)))
+	mux.Handle("POST /admin/scheduled-events/{event_id}/discord-change", requireAdmin(c, handlerFunc(c, adminScheduledDiscordChange)))
 	// Moderation for a playmat on a shared table (ADR 0128 section 9).
 	mux.Handle("DELETE /admin/users/{id}/playmat", requireAdmin(c, handlerFunc(c, adminRemovePlaymat)))
 	mux.Handle("DELETE /admin/users/{id}/playmats/{slot}", requireAdmin(c, handlerFunc(c, adminRemovePlaymatSlot)))

@@ -88,6 +88,7 @@ type eventsAPI interface {
 	SetStatus(ctx context.Context, client *http.Client, id string, status discord.EventStatus) error
 	Get(ctx context.Context, client *http.Client, id string) (discord.Event, error)
 	List(ctx context.Context, client *http.Client) ([]discord.Event, error)
+	Users(ctx context.Context, client *http.Client, id, after string) ([]string, error)
 	BotUserID(ctx context.Context, client *http.Client) (string, error)
 }
 
@@ -98,6 +99,8 @@ type eventPlans interface {
 	SetGameEventID(ctx context.Context, gameID, eventID string) error
 	GameEventIDs(ctx context.Context) (map[string]string, error)
 	Cancel(ctx context.Context, now time.Time, id, actor string, admin bool) (schedule.Plan, []schedule.RSVP, error)
+	SyncInterested(ctx context.Context, now time.Time, id string, interested []string,
+		skip func(string) bool, blocked func(string) bool) (int, int, error)
 }
 
 // eventState is the manager's own record of one plan's event. Worker
@@ -113,6 +116,8 @@ type eventState struct {
 	attempts   int
 	// forbidden is a 403: tried again only on the full pass.
 	forbidden bool
+	// openSynced is set once the Interested list was read at doors-open.
+	openSynced bool
 }
 
 // ScheduledEventManager mirrors scheduled tables as Discord events.
@@ -129,8 +134,12 @@ type ScheduledEventManager struct {
 	modLog *ModLog
 	lobby  *Lobby
 	// interested is whether Interested on the event reserves a seat
-	// (slice 5): the description's instructions say so only then.
+	// (slice 5): the description's instructions say so, and the full
+	// pass reads each event's Interested list, only then.
 	interested bool
+	// blocks is the social store, for the host's personal blocks; nil
+	// for none.
+	blocks blockChecker
 
 	// Worker only.
 	states          map[string]*eventState
@@ -140,14 +149,32 @@ type ScheduledEventManager struct {
 
 	mu     sync.Mutex
 	status map[string]string
-	kick   chan struct{}
+	// forceFull makes the next pass list the guild's events (recheck).
+	forceFull bool
+	kick      chan struct{}
 }
 
 // NewScheduledEventManager builds the mirror over the configured event
 // calls. base is the public origin; plans is the schedule store; modLog
 // may be nil.
 func NewScheduledEventManager(e discord.Events, plans *schedule.Store, base string, modLog *ModLog, log *slog.Logger) *ScheduledEventManager {
-	return newScheduledEventManager(e, &http.Client{Timeout: eventCallTimeout}, plans, base, modLog, log, time.Now)
+	m := newScheduledEventManager(e, &http.Client{Timeout: eventCallTimeout}, plans, base, modLog, log, time.Now)
+	// The bot reads the same switch and forwards Interested (slice 5).
+	m.interested = true
+	return m
+}
+
+// SetBlocks gives the mirror the social store, so an Interested from
+// someone the host has blocked is refused silently (ADR 0213 §3). Call
+// before Start.
+func (m *ScheduledEventManager) SetBlocks(b blockChecker) { m.blocks = b }
+
+// recheck makes the next pass list the guild's events, and wakes it.
+func (m *ScheduledEventManager) recheck() {
+	m.mu.Lock()
+	m.forceFull = true
+	m.mu.Unlock()
+	m.wake()
 }
 
 func newScheduledEventManager(api eventsAPI, client *http.Client, plans eventPlans, base string, modLog *ModLog,
@@ -282,7 +309,11 @@ func (m *ScheduledEventManager) Start(ctx context.Context) {
 // tests.
 func (m *ScheduledEventManager) Pass(ctx context.Context) {
 	now := m.now()
-	full := m.lastFull.IsZero() || !now.Before(m.lastFull.Add(eventFullEvery))
+	m.mu.Lock()
+	forced := m.forceFull
+	m.forceFull = false
+	m.mu.Unlock()
+	full := forced || m.lastFull.IsZero() || !now.Before(m.lastFull.Add(eventFullEvery))
 	plans, err := m.plans.ForEvents(ctx)
 	if err != nil {
 		m.log.Error("scheduled events: reading the plans failed", "err", err)
@@ -516,6 +547,16 @@ func (m *ScheduledEventManager) reconcilePlan(ctx context.Context, it schedule.L
 			m.endedInDiscord(ctx, p, ev, actual, ok, now)
 			return
 		}
+		if m.interested && (p.Status == schedule.StatusScheduled || !st.openSynced) {
+			// §5: every 5 minutes for an upcoming event, and once at
+			// doors-open. The counts may change, so the spec is read again.
+			if m.syncInterested(ctx, p, ev, now) {
+				st.openSynced = p.Status == schedule.StatusOpen
+				if fresh := m.refetch(ctx, p.ID); fresh != nil {
+					spec = m.spec(fresh.Plan, fresh.RSVPs)
+				}
+			}
+		}
 		if actual.Matches(spec) {
 			st.sent = &spec
 		} else {
@@ -556,6 +597,52 @@ func (m *ScheduledEventManager) reconcilePlan(ctx context.Context, it schedule.L
 	}
 	st.sent, st.lastEdit, st.editDue, st.attempts, st.forbidden = &spec, now, time.Time{}, 0, false
 	m.setStatus(p.ID, EventStatusPosted)
+}
+
+// syncInterested reads event ev's Interested list, page by page, and
+// reconciles plan p's list with it. It answers whether it read the list.
+func (m *ScheduledEventManager) syncInterested(ctx context.Context, p schedule.Plan, ev string, now time.Time) bool {
+	var ids []string
+	after := ""
+	for {
+		cctx, cancel := m.call(ctx)
+		page, err := m.api.Users(cctx, m.client, ev, after)
+		cancel()
+		if err != nil {
+			m.log.Warn("scheduled events: reading an event's Interested list failed", "plan_id", p.ID, "err", err)
+			return false
+		}
+		ids = append(ids, page...)
+		if len(page) < 100 {
+			break
+		}
+		after = page[len(page)-1]
+	}
+	blocked := hostBlocks(ctx, m.blocks, p)
+	skip := func(d string) bool { return m.lobby.leftOnSite(p.ID, d) }
+	added, left, err := m.plans.SyncInterested(ctx, now, p.ID, ids, skip, blocked)
+	if err != nil {
+		m.log.Error("scheduled events: reconciling the Interested list failed", "plan_id", p.ID, "err", err)
+		return false
+	}
+	if added+left > 0 {
+		m.log.Info("scheduled events: Interested reconciled", "plan_id", p.ID, "added", added, "left", left)
+	}
+	return true
+}
+
+// refetch reads plan id and its list again, nil when it is gone.
+func (m *ScheduledEventManager) refetch(ctx context.Context, id string) *schedule.Listing {
+	all, err := m.plans.ForEvents(ctx)
+	if err != nil {
+		return nil
+	}
+	for i := range all {
+		if all[i].Plan.ID == id {
+			return &all[i]
+		}
+	}
+	return nil
 }
 
 // endedInDiscord is plan p's event gone from the guild's list, or no

@@ -8,6 +8,8 @@ import { L } from "./labels";
 import {
   defaultStart,
   discordEventLine,
+  discordSignInURL,
+  personName,
   lengthText,
   offsetMs,
   previewLine,
@@ -212,5 +214,13 @@ describe("discordEventLine", () => {
     expect(discordEventLine("pending")).toContain("being added");
     expect(discordEventLine("unavailable")).toContain("Reserving here still works");
     expect(discordEventLine(undefined)).toBe("");
+  });
+});
+
+describe("Interested in Discord (ADR 0215 slice 5)", () => {
+  it("names a member with no account, and starts a sign-in from the page", () => {
+    expect(personName({ display_name: "Bea" })).toBe("Bea");
+    expect(personName({ display_name: "" })).toBe("A Discord member");
+    expect(discordSignInURL("a b")).toBe("/auth/discord/start?scheduled=a%20b");
   });
 });

@@ -119,6 +119,13 @@ func signInGate(c Config, w http.ResponseWriter, r *http.Request, entry discord.
 	}
 	inviteFlow := !entry.Unbound() && !entry.Link()
 	c.logger().Info("sign-in refused by the sign-up gate", "result", access, "invite_flow", inviteFlow)
+	if entry.SchedulePlanID != "" && entry.Unbound() {
+		// ADR 0215 Q5: a seat held through Interested is taken as a guest,
+		// as the host's invite link seats one.
+		if done, serr := seatRefusedHolder(c, w, r, entry.SchedulePlanID, user); done || serr != nil {
+			return false, true, serr
+		}
+	}
 	if inviteFlow {
 		// The host's link vouches for this one table (owner answer 2).
 		return false, true, seatRefusedAsGuest(c, w, r, entry, user.DisplayName())

@@ -84,6 +84,26 @@ func main() {
 			"guild", cfg.CommunityGuildID)
 	}
 
+	// Scheduled tables (ADR 0215 §5, #3321): Interested on our events in
+	// the community server reserves a seat, and a moderator's edit,
+	// cancel or delete of one goes to the server.
+	if cfg.ScheduledEventsEnabled() {
+		session.AddHandler(func(_ *discordgo.Session, e *discordgo.GuildScheduledEventUserAdd) {
+			handler.HandleScheduledEventUserAdd(e)
+		})
+		session.AddHandler(func(_ *discordgo.Session, e *discordgo.GuildScheduledEventUserRemove) {
+			handler.HandleScheduledEventUserRemove(e)
+		})
+		session.AddHandler(func(_ *discordgo.Session, e *discordgo.GuildScheduledEventUpdate) {
+			handler.HandleScheduledEventUpdate(e)
+		})
+		session.AddHandler(func(_ *discordgo.Session, e *discordgo.GuildScheduledEventDelete) {
+			handler.HandleScheduledEventDelete(e)
+		})
+		log.Info("scheduled events on: Interested on a scheduled table's event in the community server reserves a seat",
+			"guild", cfg.CommunityGuildID)
+	}
+
 	// Guild allow-list enforcement happens in two places:
 	//  1. On Ready, register commands on every guild in the
 	//     allow-list. Commands on non-listed guilds don't exist,

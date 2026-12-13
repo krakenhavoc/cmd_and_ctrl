@@ -1018,6 +1018,22 @@ func (l *Lobby) JoinAgent(id uuid.UUID, invite, playerName string, decl AgentDec
 // credential, so invite is not read, and a person with no hold is
 // ErrNoHeldSeat.
 func (l *Lobby) join(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID, agent *AgentDecl, claim bool) (GameMeta, uuid.UUID, error) {
+	return l.joinHolder(id, invite, playerName, identity, userID, agent, claim, "")
+}
+
+// joinHeldGuest is a claim by holder, a Discord id, who sits down as a
+// guest with no identity (ADR 0215 Q5): the hold is matched by holder,
+// and the seat remembers it for the plan's advance.
+func (l *Lobby) joinHeldGuest(id uuid.UUID, playerName, holder string) (GameMeta, uuid.UUID, error) {
+	if holder == "" {
+		return GameMeta{}, uuid.Nil, ErrNoHeldSeat
+	}
+	return l.joinHolder(id, "", playerName, DiscordIdentity{}, uuid.Nil, nil, true, holder)
+}
+
+// joinHolder is join; holder, when set, is the Discord id whose hold a
+// guest claim uses (joinHeldGuest).
+func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID, agent *AgentDecl, claim bool, holder string) (GameMeta, uuid.UUID, error) {
 	if agent != nil && (identity.Populated() || userID != uuid.Nil) {
 		// Decision 2: an agent seat is a guest. The HTTP layer
 		// already refuses a signed-in agent join; this keeps the rule
@@ -1062,8 +1078,12 @@ func (l *Lobby) join(id uuid.UUID, invite, playerName string, identity DiscordId
 	// The invite IS the credential for this endpoint. A spectator
 	// invite must not seat anyone. A claim's credential is the hold,
 	// checked with the seats below.
+	holdKey := identity.ID
+	if holder != "" {
+		holdKey = holder
+	}
 	if claim {
-		if agent != nil || holdIndexLocked(entry, userID, identity.ID) < 0 {
+		if agent != nil || holdIndexLocked(entry, userID, holdKey) < 0 {
 			return GameMeta{}, uuid.Nil, ErrNoHeldSeat
 		}
 	} else if rec, err := l.resolveInvite(id, invite); err != nil {
@@ -1088,7 +1108,7 @@ func (l *Lobby) join(id uuid.UUID, invite, playerName string, identity DiscordId
 	// ADR 0215 §3: a scheduled table's held seats count as taken for
 	// everyone but their holder, and its seat count is the plan's. An
 	// agent holds nothing.
-	holdUser, holdDiscord := userID, identity.ID
+	holdUser, holdDiscord := userID, holdKey
 	if agent != nil {
 		holdUser, holdDiscord = uuid.Nil, ""
 	}
@@ -1202,6 +1222,9 @@ func (l *Lobby) join(id uuid.UUID, invite, playerName string, identity DiscordId
 	// ADR 0215 §3: the hold is used up; the next advance marks the
 	// person seated on the plan's list.
 	takeHoldLocked(entry, hold)
+	if holder != "" {
+		heldGuestLocked(entry, p.ID, holder)
+	}
 	l.persistSeatsLocked(entry)
 	l.noteFilledLocked(entry, p.ID)
 	l.touchLocked(entry) // ADR 0211 §1

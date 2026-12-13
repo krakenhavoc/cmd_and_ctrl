@@ -1033,6 +1033,9 @@ func main() {
 	switch {
 	case cfg.Events.Enabled() && lobbyCfg.Schedule != nil && publicBaseURL() != "":
 		evm := lobby.NewScheduledEventManager(cfg.Events, lobbyCfg.Schedule, publicBaseURL(), modLog, log)
+		if lobbyCfg.Social != nil {
+			evm.SetBlocks(lobbyCfg.Social)
+		}
 		l.SetScheduledEventManager(evm)
 		evm.Start(ctx)
 		log.Info("scheduled events on: scheduled tables are mirrored as Discord events", "var", discord.ScheduledEventsEnv)

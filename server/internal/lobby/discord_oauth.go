@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -80,7 +81,22 @@ func discordStart(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 
 	store := c.discordStore()
-	state, challenge, err := store.StartWithPrompt(gameID, invite, prompt)
+	var (
+		state, challenge string
+		err              error
+	)
+	if plan := strings.TrimSpace(r.URL.Query().Get("scheduled")); plan != "" {
+		// ADR 0215 Q5: a sign-in from a scheduled table's page.
+		if gameStr != "" {
+			return httpError(http.StatusBadRequest, "scheduled and game cannot be supplied together")
+		}
+		if _, perr := uuid.Parse(plan); perr != nil {
+			return httpError(http.StatusBadRequest, "scheduled must be a uuid")
+		}
+		state, challenge, err = store.StartScheduled(plan, prompt)
+	} else {
+		state, challenge, err = store.StartWithPrompt(gameID, invite, prompt)
+	}
 	if err != nil {
 		return fmt.Errorf("discord start: %w", err)
 	}

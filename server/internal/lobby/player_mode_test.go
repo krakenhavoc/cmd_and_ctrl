@@ -1062,6 +1062,15 @@ func sameAnswerProbes() []sameAnswerProbe {
 		{"POST /admin/discord-members/{discord_id}/revoke-sessions", []string{"route:POST /admin/discord-members/{discord_id}/revoke-sessions"}, true, func(t *testing.T, fx *probeFixture) answer {
 			return fx.call(t, "POST", "/admin/discord-members/123456789012345678/revoke-sessions", map[string]string{"reason": "left"})
 		}},
+		// Interested on a scheduled table's event (ADR 0215 §5): an event
+		// no plan owns, so admin mode answers 404 and nothing changes.
+		{"POST /admin/scheduled-events/{event_id}/rsvps", []string{"route:POST /admin/scheduled-events/{event_id}/rsvps"}, true, func(t *testing.T, fx *probeFixture) answer {
+			return fx.call(t, "POST", "/admin/scheduled-events/123456789012345678/rsvps",
+				map[string]any{"discord_id": "123456789012345678", "interested": true})
+		}},
+		{"POST /admin/scheduled-events/{event_id}/discord-change", []string{"route:POST /admin/scheduled-events/{event_id}/discord-change"}, true, func(t *testing.T, fx *probeFixture) answer {
+			return fx.call(t, "POST", "/admin/scheduled-events/123456789012345678/discord-change", map[string]any{"deleted": true})
+		}},
 		// Playmat moderation (ADR 0128 section 9).
 		{"DELETE /admin/users/{id}/playmat", []string{"route:DELETE /admin/users/{id}/playmat"}, true, func(t *testing.T, fx *probeFixture) answer {
 			return fx.call(t, "DELETE", "/admin/users/"+uuid.New().String()+"/playmat", nil)

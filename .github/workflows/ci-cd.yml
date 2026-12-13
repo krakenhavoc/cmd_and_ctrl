@@ -2185,6 +2185,10 @@ jobs:
       # Checked before anything is written: the flag is empty, 0 or 1, the
       # guild a Discord id, and "1" needs the guild and the player role
       # (bot.Config.Validate refuses to start otherwise).
+      # CMDCTRL_DISCORD_SCHEDULED_EVENTS (ADR 0215 §5, #3321) is the
+      # server's variable of the same name, written the same way: "1" makes
+      # the bot ask for the unprivileged Guild Scheduled Events intent and
+      # forward Interested; it needs the guild.
       - name: Sync bot env
         if: env.IS_DEV != 'true'
         env:
@@ -2199,6 +2203,7 @@ jobs:
           CMDCTRL_DISCORD_MOD_LOG_CHANNEL_ID: ${{ vars.CMDCTRL_DISCORD_MOD_LOG_CHANNEL_ID }}
           CMDCTRL_DISCORD_BAN_SYNC: ${{ vars.CMDCTRL_DISCORD_BAN_SYNC }}
           CMDCTRL_DISCORD_COMMUNITY_GUILD_ID: ${{ vars.CMDCTRL_DISCORD_COMMUNITY_GUILD_ID }}
+          CMDCTRL_DISCORD_SCHEDULED_EVENTS: ${{ vars.CMDCTRL_DISCORD_SCHEDULED_EVENTS }}
         run: |
           if [ "${BOT_TOKEN_SET}" != "true" ]; then
             echo "::notice::CMDCTRL_DISCORD_BOT_TOKEN secret not set; skipping bot env sync (the bot stays unconfigured)."
@@ -2232,6 +2237,18 @@ jobs:
           esac
           if [ "${CMDCTRL_DISCORD_BAN_SYNC}" = "1" ] && { [ -z "${CMDCTRL_DISCORD_COMMUNITY_GUILD_ID}" ] || [ -z "${CMDCTRL_DISCORD_PLAYER_ROLE_ID}" ]; }; then
             echo "::error::CMDCTRL_DISCORD_BAN_SYNC is 1 but CMDCTRL_DISCORD_COMMUNITY_GUILD_ID or CMDCTRL_DISCORD_PLAYER_ROLE_ID is not set; the bot would refuse to start. Set both, or clear the flag, in the '${APP_ENV}' environment (or the repo) and rerun."
+            exit 1
+          fi
+          CMDCTRL_DISCORD_SCHEDULED_EVENTS="${CMDCTRL_DISCORD_SCHEDULED_EVENTS//[[:space:]]/}"
+          case "${CMDCTRL_DISCORD_SCHEDULED_EVENTS}" in
+            ""|0|1) ;;
+            *)
+              echo "::error::CMDCTRL_DISCORD_SCHEDULED_EVENTS must be 1 (on), 0 or empty (off). Fix the variable in the '${APP_ENV}' environment (or the repo) and rerun."
+              exit 1
+              ;;
+          esac
+          if [ "${CMDCTRL_DISCORD_SCHEDULED_EVENTS}" = "1" ] && [ -z "${CMDCTRL_DISCORD_COMMUNITY_GUILD_ID}" ]; then
+            echo "::error::CMDCTRL_DISCORD_SCHEDULED_EVENTS is 1 but CMDCTRL_DISCORD_COMMUNITY_GUILD_ID is not set; the bot would refuse to start. Set the guild too, or clear the flag, in the '${APP_ENV}' environment (or the repo) and rerun."
             exit 1
           fi
 
@@ -2291,7 +2308,8 @@ jobs:
           # no configured admins.
           for KEY in CMDCTRL_DISCORD_ADMIN_USER_IDS CMDCTRL_DISCORD_ADMIN_ROLE_IDS CMDCTRL_DISCORD_CARD_CHANNEL_IDS \
                      CMDCTRL_DISCORD_ACCESS_REQUEST_CHANNEL_ID CMDCTRL_DISCORD_PLAYER_ROLE_ID \
-                     CMDCTRL_DISCORD_MOD_LOG_CHANNEL_ID CMDCTRL_DISCORD_BAN_SYNC CMDCTRL_DISCORD_COMMUNITY_GUILD_ID; do
+                     CMDCTRL_DISCORD_MOD_LOG_CHANNEL_ID CMDCTRL_DISCORD_BAN_SYNC CMDCTRL_DISCORD_COMMUNITY_GUILD_ID \
+                     CMDCTRL_DISCORD_SCHEDULED_EVENTS; do
             VALUE="${!KEY}"
             printf '%s' "${VALUE}" | ssh ${SSH_OPTS} krkn@${CMDCTRL_HOST} \
               "sudo ${DEPLOY_ROOT}/scripts/set-server-env.sh ${KEY} ${BOT_ENV_FILE}"

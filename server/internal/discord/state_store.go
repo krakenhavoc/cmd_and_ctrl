@@ -49,6 +49,10 @@ type StateEntry struct {
 	LinkPlayerID uuid.UUID
 	// RoleConnection marks a Linked Roles round-trip (ADR 0163 §3).
 	RoleConnection bool
+	// SchedulePlanID is the scheduled table a sign-in started from (ADR
+	// 0215 Q5). Otherwise it is a login-page sign-in; only a refusal by
+	// the sign-up gate reads it, to seat a holder as a guest.
+	SchedulePlanID string
 	Prompt         Prompt
 	CodeVerifier   string
 	CreatedAt      time.Time
@@ -128,6 +132,13 @@ func (s *StateStore) StartWithPrompt(game uuid.UUID, inviteToken string, prompt 
 	return s.start(StateEntry{GameID: game, InviteToken: inviteToken, Prompt: prompt})
 }
 
+// StartScheduled is Start from a scheduled table's page (ADR 0215 Q5): a
+// login-page sign-in that remembers the plan, so a member the sign-up
+// gate refuses can still take the seat held for them, as a guest.
+func (s *StateStore) StartScheduled(plan string, prompt Prompt) (state, codeChallenge string, err error) {
+	return s.start(StateEntry{SchedulePlanID: plan, Prompt: prompt})
+}
+
 // StartLink is Start for the link flow: it parks the seat a player is
 // linking Discord to, and no invite. game and player must both be
 // set; a link with no seat would be an unbound sign-in by mistake.
@@ -172,6 +183,7 @@ func (s *StateStore) Retry(entry StateEntry) (state, codeChallenge string, err e
 		InviteToken:    entry.InviteToken,
 		LinkPlayerID:   entry.LinkPlayerID,
 		RoleConnection: entry.RoleConnection,
+		SchedulePlanID: entry.SchedulePlanID,
 		Prompt:         PromptConsent,
 	})
 }

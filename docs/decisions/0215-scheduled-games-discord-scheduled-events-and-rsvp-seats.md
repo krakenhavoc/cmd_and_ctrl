@@ -346,6 +346,17 @@ Slice 4 (#3321, migration 0040, `discord/events.go`, `lobby/scheduled_events.go`
 - **A plan's event missing from the guild's list is checked with a GET** before the plan is cancelled, so a list that left it out by mistake cancels nothing.
 - **A 403 is tried again on each 5-minute list**, so turning Create Events on needs no restart.
 
+## Amendment 2026-12-13: calls slice 5 made
+
+Slice 5 (#3321, `bot/scheduled.go`, `lobby/scheduled_discord.go`, `schedule.DiscordRSVP`, `SyncInterested`, `DropMember`) is built as written, behind the same switch. The calls, each overturnable:
+
+- **A site Leave is remembered in memory** until the person clicks Interested again, so the REST reconcile does not put them back while Discord still lists them. `scheduled_rsvps.state` has a CHECK that would need a table rebuild to hold a "left" row; a restart forgetting it costs, at worst, one person put back on the list until they remove Interested.
+- **The latest action is read from `updated_at`**, which dealing the seats again also moves. A removal heard before a later site reservation does not undo it.
+- **The reconcile lets go only of rows whose latest action was Interested** (source `discord`) and never of a seated person.
+- **A member with no account has no name on the site** ("A Discord member"). Reading their server nickname when the page is opened (§11) waits for a later change; the host still sees the row, its state and "Reserved in Discord".
+- **The Discord privacy paragraph sits in the "Scheduled tables" row**, beside the list it adds to, not in the sign-in row.
+- **The guest claim (Q5) is a sign-in started from the plan's page** (`/auth/discord/start?scheduled={id}`): the gate's refusal seats a holder as a guest in their held seat. The guest seat carries no identity; the table remembers in memory which hold it took, so the advance counts them seated. A restart forgets that, and the hold lapses while the seat stays theirs.
+
 ## Consequences
 
 - **A pod can book a game ahead,** in Discord or on the site, and C2 keeps the seats for the people who said yes.

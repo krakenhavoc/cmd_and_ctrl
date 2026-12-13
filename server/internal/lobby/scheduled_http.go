@@ -84,6 +84,9 @@ type scheduledPerson struct {
 	HeldUntil   int64  `json:"held_until,omitempty"`
 	// DiscordID is the host's only: Remove takes it.
 	DiscordID string `json:"discord_id,omitempty"`
+	// Source is "discord" for a reservation whose latest action was
+	// Interested on the Discord event (ADR 0215 §5), empty otherwise.
+	Source string `json:"source,omitempty"`
 }
 
 // scheduledYou is the caller's own place on the list. Position counts
@@ -319,6 +322,9 @@ func viewOf(c Config, p schedule.Plan, rs []schedule.RSVP, viewer auth.Principal
 			}
 			if isHost {
 				row.DiscordID = r.DiscordID
+			}
+			if r.Source == schedule.SourceDiscord {
+				row.Source = string(schedule.SourceDiscord)
 			}
 			v.List = append(v.List, row)
 		}
@@ -578,6 +584,7 @@ func putScheduledRSVP(c Config, w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return scheduleError(c, w, err, "reserving a seat")
 	}
+	c.Lobby.clearSiteLeave(plan.ID, p.DiscordID)
 	if plan.Status == schedule.StatusOpen {
 		// A free seat at the open table can be held for them at once.
 		c.Lobby.advancePlanNow(r.Context(), c, plan.ID)
@@ -592,10 +599,12 @@ func deleteScheduledRSVP(c Config, w http.ResponseWriter, r *http.Request) error
 	if err != nil {
 		return err
 	}
-	plan, _, _, err := c.Schedule.Leave(r.Context(), c.Lobby.scheduleNow(), r.PathValue("id"), p.UserID.String())
+	plan, _, gone, err := c.Schedule.Leave(r.Context(), c.Lobby.scheduleNow(), r.PathValue("id"), p.UserID.String())
 	if err != nil {
 		return scheduleError(c, w, err, "leaving a scheduled table")
 	}
+	// The Interested reconcile must not put them back (scheduled_discord.go).
+	c.Lobby.noteSiteLeave(plan.ID, gone.DiscordID)
 	if plan.Status == schedule.StatusOpen {
 		c.Lobby.advancePlanNow(r.Context(), c, plan.ID)
 	}

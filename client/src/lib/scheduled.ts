@@ -43,6 +43,18 @@ export interface PlanPerson {
   held_until?: number;
   /** The host's only: Remove takes it. */
   discord_id?: string;
+  /** "discord" when the latest action was Interested on the Discord event. */
+  source?: "discord";
+}
+
+/** personName is a row's name; a member with no account has none on the site. */
+export function personName(r: Pick<PlanPerson, "display_name">): string {
+  return r.display_name.trim() || "A Discord member";
+}
+
+/** discordSignInURL starts a Discord sign-in from a plan's page (ADR 0215 Q5). */
+export function discordSignInURL(id: string): string {
+  return "/auth/discord/start?scheduled=" + encodeURIComponent(id);
 }
 
 /** The caller's own row; `position` counts within the seats or the waitlist. */
