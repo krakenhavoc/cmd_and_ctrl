@@ -789,3 +789,84 @@ func statusErr(resp *http.Response) error {
 	}
 	return fmt.Errorf("server returned %d", resp.StatusCode)
 }
+
+// --- Discord status (ADR 0213 §7, slice 6) ---
+
+// PresenceEntry is one member's status as the bot forwards it: the
+// status, and the name of a Playing activity, never anything else.
+type PresenceEntry struct {
+	DiscordID string `json:"discord_id"`
+	Status    string `json:"status"`
+	Playing   string `json:"playing,omitempty"`
+}
+
+// DiscordPresenceSubjects calls GET /admin/discord-presence/subjects: the
+// Discord ids of the accounts that turned Discord status on. Only those
+// members' statuses ever leave the bot.
+func (c *ServerClient) DiscordPresenceSubjects(ctx context.Context) ([]string, error) {
+	resp, err := c.doAuthorized(ctx, func(token string) (*http.Response, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/admin/discord-presence/subjects", nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrServerUnreachable, err)
+		}
+		return resp, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusUnauthorized {
+		return nil, ErrUnauthorized
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, statusErr(resp)
+	}
+	var out struct {
+		DiscordIDs []string `json:"discord_ids"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, fmt.Errorf("decode discord presence subjects: %w", err)
+	}
+	return out.DiscordIDs, nil
+}
+
+// PutDiscordPresence calls POST /admin/discord-presence with a batch.
+// full is the whole set: the server drops every member it does not name.
+func (c *ServerClient) PutDiscordPresence(ctx context.Context, full bool, batch []PresenceEntry) error {
+	if batch == nil {
+		batch = []PresenceEntry{}
+	}
+	body, err := json.Marshal(map[string]any{"full": full, "presences": batch})
+	if err != nil {
+		return err
+	}
+	resp, err := c.doAuthorized(ctx, func(token string) (*http.Response, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/admin/discord-presence", bytes.NewReader(body))
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrServerUnreachable, err)
+		}
+		return resp, nil
+	})
+	if err != nil {
+		return err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusUnauthorized {
+		return ErrUnauthorized
+	}
+	if resp.StatusCode != http.StatusOK {
+		return statusErr(resp)
+	}
+	return nil
+}

@@ -5,7 +5,7 @@
   // the dot is mint at a table, accent on the site, dim when away or
   // idle, and hollow when offline. The words carry the meaning; the dot
   // never does on its own.
-  import { presenceLine, presenceTone, type Presence } from "../friends";
+  import { discordLine, presenceLine, presenceTone, type Presence } from "../friends";
 
   interface Props {
     presence: Presence;
@@ -18,6 +18,13 @@
   <span class="dot" aria-hidden="true"></span>
   <span class="text">{presenceLine(presence)}</span>
 </span>
+{#if presence.discord}
+  <!-- Slice 6: the Discord status, a second line beside any C2 state. -->
+  <span class="presence discord" data-discord={presence.discord.status}>
+    <span class="dot" aria-hidden="true"></span>
+    <span class="text">{discordLine(presence.discord)}</span>
+  </span>
+{/if}
 
 <style>
   .presence {
@@ -56,5 +63,11 @@
   .off .dot {
     background: transparent;
     box-shadow: inset 0 0 0 1.5px var(--fg-dim);
+  }
+  /* Discord's line: a ring, never filled, so it never reads as being on
+     CMD & CTRL. The words carry the status. */
+  .discord .dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--accent);
   }
 </style>

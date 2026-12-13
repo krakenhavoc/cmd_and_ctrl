@@ -328,7 +328,7 @@ func TestDMInviteReachesAFriendWhoIsNotATablemate(t *testing.T) {
 func TestSocialSettings(t *testing.T) {
 	s := newFriendsStack(t)
 	code, raw := call(t, s, "GET", "/me/social", s.bobTok, nil)
-	if code != http.StatusOK || raw != `{"presence":"friends","requests":"played_with"}`+"\n" {
+	if code != http.StatusOK || raw != `{"discord_status":false,"presence":"friends","requests":"played_with"}`+"\n" {
 		t.Fatalf("defaults: %d %q", code, raw)
 	}
 	if code, raw := call(t, s, "PUT", "/me/social", s.bobTok, map[string]string{"requests": "nobody"}); code != http.StatusOK ||

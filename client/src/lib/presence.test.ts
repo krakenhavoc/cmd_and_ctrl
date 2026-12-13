@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
 
 import {
+  discordLine,
   askLine,
   askSentLine,
   inviteLine,
@@ -159,5 +160,14 @@ describe("in-app invites and asks (slice 5)", () => {
     );
     expect(askSentLine("Ana", "watch", "sent")).toBe("Asked Ana if you can watch");
     expect(askSentLine("Ana", "seat", "pending")).toBe("Your ask is still waiting on Ana");
+  });
+});
+
+describe("the Discord line (slice 6)", () => {
+  it("says the game, or the status", () => {
+    expect(discordLine({ status: "online", playing: "Balatro" })).toBe("Playing Balatro");
+    expect(discordLine({ status: "online" })).toBe("On Discord");
+    expect(discordLine({ status: "idle" })).toBe("On Discord · idle");
+    expect(discordLine({ status: "dnd" })).toBe("On Discord · do not disturb");
   });
 });

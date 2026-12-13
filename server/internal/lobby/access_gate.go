@@ -277,6 +277,11 @@ type communityResponse struct {
 	// Discord profile (ADR 0163): the Linked Roles verification URL,
 	// GET /auth/discord/linked-role, works on this server.
 	LinkedRoles bool `json:"linked_roles"`
+	// DiscordPresence is whether this server shows a person's Discord
+	// status to their friends (ADR 0213 §7, slice 6):
+	// CMDCTRL_DISCORD_PRESENCE=1. Where it is false the client hides
+	// "Show my Discord status".
+	DiscordPresence bool `json:"discord_presence"`
 }
 
 // community is GET /community: public, no session, cacheable for five
@@ -292,5 +297,7 @@ func community(c Config, w http.ResponseWriter, _ *http.Request) error {
 		DMInvites:       c.DiscordBot.Enabled() && c.InviteBaseURL != "",
 		LinkedRoles:     c.LinkedRoles != nil && c.Discord.Enabled(),
 		ScheduledEvents: c.Lobby.ScheduledEventsEnabled(),
+		// Friends need the database too.
+		DiscordPresence: c.DiscordPresence && c.Social != nil,
 	})
 }

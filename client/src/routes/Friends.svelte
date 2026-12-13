@@ -40,6 +40,7 @@
     type SocialSettings,
   } from "../lib/friends";
   import { L } from "../lib/labels";
+  import { community } from "../lib/community";
   import { friendsPoll } from "../lib/friendsPoll";
   import PresenceChip from "../lib/components/PresenceChip.svelte";
   import { signedInUserID } from "../lib/myGames";
@@ -303,6 +304,21 @@
           This is whether you’re on CMD & CTRL, and the table you’re at or watching. Choosing Nobody
           shows you as offline. It never shows your deck, your hand or who else is watching.
         </p>
+        {#if $community.discord_presence}
+          <label class="choice">
+            <input
+              type="checkbox"
+              checked={settings.discord_status === true}
+              onchange={(e) => void choose({ discord_status: e.currentTarget.checked })}
+            />
+            {L.showDiscordStatus}
+          </label>
+          <p class="hint">
+            The same people also see your status in the CMD & CTRL Discord server (online, idle or
+            do not disturb) and the name of a game you are playing there. Never a custom status, or
+            what you listen to or stream.
+          </p>
+        {/if}
         <p class="saved" role="status">{saved}</p>
       </section>
 

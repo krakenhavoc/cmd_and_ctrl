@@ -2673,6 +2673,13 @@ export const LABEL_SPECS = {
     owners: ["lib/components/FriendsAccess.svelte"],
     doc: "the host's table setting: a friend of a seated player may watch from their presence; off by default (ADR 0213 §8)",
   }),
+  showDiscordStatus: label({
+    name: "Show my Discord status",
+    kind: "text",
+    role: "checkbox",
+    owners: ["routes/Friends.svelte"],
+    doc: "the #/friends switch: the people who may see your presence also see your Discord status and a game you are Playing; off by default, offered only where the server reads Discord presence (ADR 0213 §7, slice 6)",
+  }),
   manageFriends: label({
     name: "Requests sent, blocks and settings",
     kind: "text",

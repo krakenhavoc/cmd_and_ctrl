@@ -89,6 +89,10 @@ const socketCopyEvery = time.Second
 type Presence struct {
 	Beats *presence.Beats
 
+	// Discord is slice 6's map of forwarded Discord statuses, by
+	// Discord id (discord_presence.go).
+	Discord *presence.Discord
+
 	// grants is slice 5's in-app invites and asks (friend_grants.go).
 	grants *friendGrants
 
@@ -131,7 +135,18 @@ func (p *Presence) setSource(src LiveSocketSource) {
 }
 
 // NewPresence returns an empty Presence.
-func NewPresence() *Presence { return &Presence{Beats: presence.New(), grants: newFriendGrants()} }
+func NewPresence() *Presence {
+	return &Presence{Beats: presence.New(), Discord: presence.NewDiscord(), grants: newFriendGrants()}
+}
+
+// ForgetDiscord drops a Discord status, by Discord id: account deletion
+// calls it after its commit (ADR 0213 §10).
+func (p *Presence) ForgetDiscord(discordID string) {
+	if p == nil || discordID == "" {
+		return
+	}
+	p.Discord.Forget(discordID)
+}
 
 // Forget drops what is held about user. Account deletion calls it after
 // its commit (ADR 0213 §10).
@@ -174,6 +189,11 @@ type PresenceView struct {
 	// Table is the table of in_game, away and watching. Never for
 	// practice, on_site, idle or offline.
 	Table *PresenceTable `json:"table,omitempty"`
+	// Discord is the person's Discord status, a second line shown with
+	// any state (§7, slice 6): only where they turned Discord status on,
+	// the viewer may see their presence, and the bot has forwarded one
+	// that is not offline.
+	Discord *DiscordView `json:"discord,omitempty"`
 	// Join is whether the viewer may join that table from here: a
 	// lobby table posted to #lfg with an empty seat, or, for a friend,
 	// one whose host turned on "Friends of the players can join" (§8,

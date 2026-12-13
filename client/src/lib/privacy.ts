@@ -178,8 +178,14 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * "What your friends see" says what the two settings let friends do and
  * that in-app invites and asks are held in memory for at most
  * friendInviteMinutes. Account deletion deletes the switch with its row.
+ * 47 (#3313, ADR 0213 slice 6) adds social_prefs.discord_status, "Show
+ * my Discord status", off by default. The "Friends and blocks" row names
+ * the switch; the Discord row says what the bot reads and forwards when
+ * it is on, and that the status is held in memory for at most
+ * discordPresenceMinutes and never written down. Account deletion deletes
+ * it with the row and drops the status from memory.
  */
-export const PRIVACY_SCHEMA_VERSION = 46;
+export const PRIVACY_SCHEMA_VERSION = 47;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each
@@ -224,6 +230,8 @@ export const PRIVACY_FACTS = {
   presenceHeartbeatMinutes: 3,
   /** lobby.GrantTTL, in minutes: the longest an in-app invite (or an ask, which is shorter) is kept in memory. */
   friendInviteMinutes: 30,
+  /** presence.DiscordFor, in minutes: the longest a forwarded Discord status is kept in memory. */
+  discordPresenceMinutes: 15,
   /** pods.InviteTTL, in days: an unanswered pod invite is deleted after this long. */
   podInviteDays: 30,
   /** pods.DismissTTL, in days: how long a Not now on a suggested pod is kept. */

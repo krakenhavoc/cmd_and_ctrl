@@ -27,6 +27,8 @@ export interface Community {
   dm_invites?: boolean;
   /** A person can link CMD & CTRL to their Discord profile (ADR 0163). */
   linked_roles?: boolean;
+  /** Friends can see a person's Discord status, where they turn it on (ADR 0213 §7, slice 6). */
+  discord_presence?: boolean;
 }
 
 /** The initial value, and the value every failure resolves to. */
@@ -38,6 +40,7 @@ export const NO_COMMUNITY: Community = {
   results: false,
   dm_invites: false,
   linked_roles: false,
+  discord_presence: false,
 };
 
 const store = guardedWritable<Community>(NO_COMMUNITY, "community");
@@ -60,6 +63,7 @@ export function parseCommunity(body: unknown): Community {
     results?: unknown;
     dm_invites?: unknown;
     linked_roles?: unknown;
+    discord_presence?: unknown;
   };
   return {
     invite_url: inviteURL(b.invite_url),
@@ -69,6 +73,7 @@ export function parseCommunity(body: unknown): Community {
     results: b.results === true,
     dm_invites: b.dm_invites === true,
     linked_roles: b.linked_roles === true,
+    discord_presence: b.discord_presence === true,
   };
 }
 

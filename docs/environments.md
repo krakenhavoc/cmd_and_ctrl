@@ -266,6 +266,7 @@ There is no `accept-new` fallback any more.
 | this repo, or **environments `prod` and `dev`** | `CMDCTRL_DISCORD_MOD_LOG_CHANNEL_ID` | variable; a Discord snowflake. The private #mod-log channel: the server posts player reports and admin actions there, and the bot adds its approve/decline lines ([ADR 0156](decisions/0156-a-front-door-site-shell-front-page-and-a-discord-gate.md) amendment 2026-10-16). Written to the server by the community step and to `bot.env` by "Sync bot env", empty included; refused unless it is a snowflake; needs no guild. The server also needs `CMDCTRL_DISCORD_BOT_TOKEN` (production only). Unset is supported: nothing is posted |
 | this repo, or **environment `prod`** | `CMDCTRL_DISCORD_ACCESS_REQUEST_CHANNEL_ID` | variable; a Discord snowflake. The #account-requests channel where the bot posts an access request with Approve and Decline buttons. Written to `bot.env` by "Sync bot env" (production only), empty included; refused unless it is a snowflake, or when `CMDCTRL_DISCORD_PLAYER_ROLE_ID` is unset. Unset is supported: no requests are posted |
 | this repo, or **environment `prod`** | `CMDCTRL_DISCORD_PLAYER_ROLE_ID` (bot) | variable, the same one the community step writes for the server's sign-up gate: the role Approve grants. "Sync bot env" also writes it to `bot.env` (production only), empty included |
+| this repo, or **environment `prod`** | `CMDCTRL_DISCORD_PRESENCE` (server and bot) | variable. Discord status ([ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md) §7, slice 6): `1` lets a person show their Discord status to their friends, read by the bot. It needs the privileged **Presence Intent** switched on in the Developer Portal first, and `CMDCTRL_DISCORD_COMMUNITY_GUILD_ID`. "Sync server env (community)" writes it for the server and "Sync bot env" for the bot (production only), empty included; both refuse a value other than empty, `0` or `1`, and the bot step refuses `1` without the guild. Unset is supported and the default: off |
 | this repo, or **environment `prod`** | `CMDCTRL_DISCORD_BAN_SYNC`, `CMDCTRL_DISCORD_COMMUNITY_GUILD_ID` (bot) | variables. Ban sync ([ADR 0156](decisions/0156-a-front-door-site-shell-front-page-and-a-discord-gate.md) amendment 2026-10-29): `1` ends a person's sessions when the C2 server bans them, takes the player role away or sees them leave. It needs the privileged **Server Members intent** switched on in the Developer Portal first. The guild is the same variable the community step writes for the server. "Sync bot env" writes both to `bot.env` (production only), empty included; it refuses a flag other than empty, `0` or `1`, a malformed guild, or `1` without the guild and the player role. Unset is supported and the default: off |
 | this repo, or **environments `prod` and `dev`** | `CMDCTRL_SHOP_TCGPLAYER`, `CMDCTRL_SHOP_CARDKINGDOM` | variables; optional shop links ([ADR 0179](decisions/0179-shop-links-for-real-cards.md)), one URL template per retailer holding `{url}` exactly once: an `https` wrapper with `{url}` after the host (`https://partner.example/c/123?u={url}`), or `{url}` first plus `&name=value` pairs (`{url}&partner=cmdctrl`). Served by `GET /config` as `"shops"`. Written to `/etc/cmd_and_ctrl/env` on every deploy, **empty included**, by "Sync server env (shop links)", which refuses a malformed template before writing (the server would refuse to boot on it). Set each per environment: a dev value only shows links on the preview. **Unset is the default: no shop links anywhere** |
 | this repo, or **environments `prod` and `dev`** | `CMDCTRL_SUPPORT_KOFI`, `CMDCTRL_SUPPORT_PATREON` | variables; optional supporter links for the funding page ([ADR 0179](decisions/0179-shop-links-for-real-cards.md) "Supporter links"), each an `https` URL on that service's own domain (`https://ko-fi.com/yourname`, `https://www.patreon.com/yourname`). Served by `GET /config` as `"support"`. Written to `/etc/cmd_and_ctrl/env` on every deploy, **empty included**, by "Sync server env (support links)", which refuses a malformed value before writing (the server would refuse to boot on it). Set each per environment. **Unset is the default: the link is not shown** |
@@ -1466,6 +1467,23 @@ and invites" DM switch: rolling forward recreates the columns off.
 In-app invites and asks are never written down, so there is nothing else to
 lose. `TestMigration0046RollbackByHand` runs exactly this sequence and then
 rolls forward.
+
+Migration 0047 (ADR 0213 slice 6, Discord status, #3313) adds one on-or-off
+column, `social_prefs.discord_status`. An older binary refuses the v47
+schema. Drop it by hand:
+
+```sh
+sudo systemctl stop cmd-and-ctrl
+sudo sqlite3 /var/lib/cmd_and_ctrl/data/db/cmdctrl.sqlite \
+  "ALTER TABLE social_prefs DROP COLUMN discord_status; DELETE FROM schema_migrations WHERE version = 47;"
+# install the older binary, then:
+sudo systemctl start cmd-and-ctrl
+```
+
+It costs everyone's "Show my Discord status" switch: rolling forward
+recreates the column off. The statuses themselves were never written down.
+`TestMigration0047RollbackByHand` runs exactly this sequence and then rolls
+forward.
 
 Migration 0029 (ADR 0217 §1, game statistics version 2, #4880) adds three
 tables, `seat_turn_stats`, `seat_target_stats` and `seat_card_seen`, and

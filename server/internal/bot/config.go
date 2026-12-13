@@ -118,7 +118,7 @@ type Config struct {
 
 	// CommunityGuildID is the C2 server, the same
 	// CMDCTRL_DISCORD_COMMUNITY_GUILD_ID the server's sign-up gate reads.
-	// Ban sync acts only on its events.
+	// Ban sync and Discord status act only on its events.
 	CommunityGuildID string
 
 	// ScheduledEvents is CMDCTRL_DISCORD_SCHEDULED_EVENTS=1 (ADR 0215 §5,
@@ -127,6 +127,13 @@ type Config struct {
 	// the Guild Scheduled Events intent (not privileged) and forwards
 	// each click in the community server. Needs CommunityGuildID.
 	ScheduledEvents bool
+
+	// Presence is CMDCTRL_DISCORD_PRESENCE=1 (ADR 0213 §7, slice 6): the
+	// bot reads the community server's presences and forwards those of
+	// members who turned Discord status on (presence.go). Off by default,
+	// because it needs the privileged Presence intent, switched on in the
+	// Developer Portal. Needs CommunityGuildID.
+	Presence bool
 }
 
 // ConfigFromEnv reads the CMDCTRL_* env vars. Missing optional
@@ -151,6 +158,8 @@ func ConfigFromEnv() Config {
 		BanSync:          strings.TrimSpace(os.Getenv(BanSyncEnv)) == "1",
 		CommunityGuildID: strings.TrimSpace(os.Getenv(CommunityGuildEnv)),
 		ScheduledEvents:  strings.TrimSpace(os.Getenv(ScheduledEventsEnv)) == "1",
+
+		Presence: strings.TrimSpace(os.Getenv(PresenceEnv)) == "1",
 	}
 }
 
@@ -212,6 +221,12 @@ func (c Config) Intents() discordgo.Intent {
 	// not privileged, so no portal switch and no 4014.
 	if c.ScheduledEventsEnabled() {
 		intents |= discordgo.IntentGuildScheduledEvents
+	}
+	// Discord status (ADR 0213 §7): PRESENCE_UPDATE, and the presences
+	// in Guild Create, need the privileged Presence intent. OpenGateway
+	// drops it if Discord refuses it.
+	if c.PresenceEnabled() {
+		intents |= discordgo.IntentGuildPresences
 	}
 	return intents
 }

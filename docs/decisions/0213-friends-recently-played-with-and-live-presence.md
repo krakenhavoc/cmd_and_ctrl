@@ -353,6 +353,8 @@ Slices 5 and 6 are independent of each other. Every client slice attaches screen
 
 *Slice 5 as built (2026-12-13, `server/internal/lobby/friend_invites.go`, `friend_grants.go`, migration 0046).* In-app invites (`POST /games/{id}/invites/friend`, a seat or watching), joined and watched with `"via": "friend"` on `POST /games/{id}/join` and `/spectate`; Ask to join and Ask to watch (`POST /me/friends/{user_id}/ask`, answered with `/me/friends/asks/{user_id}/accept` or `/ignore`); the host's two settings (`PUT /games/{id}/friends`), which open Join and Watch from a friend's presence; Dismiss on an invite; and the fourth DM switch (`notification_prefs.friends`), sent only while the person is off the site. Grants and asks are memory only; a block or an unfriend drops the ones between the two people, and account deletion every one that names the person. Two numbers chosen here: one person may have 40 invites and 10 asks out at once.
 
+*Slice 6 as built (2026-12-13, `server/internal/bot/presence.go`, `server/internal/lobby/discord_presence.go`, `server/internal/presence/discord.go`, migration 0047).* As §7 says, behind `CMDCTRL_DISCORD_PRESENCE=1` in both the server and the bot, off by default. The 4014 fallback tries dropping Presence alone, then Server Members alone, then both, so the fewest features are lost. The server also stores a batch entry only for a Discord id that turned the switch on, whatever the bot sends. The header's online count stays C2's; the Discord line does not count.
+
 ## Owner decisions
 
 Asked as open questions, each with the recommended option first. On 2026-10-30 the owner accepted option (a) for all twelve.

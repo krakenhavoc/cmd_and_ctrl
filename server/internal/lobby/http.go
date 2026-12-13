@@ -311,6 +311,13 @@ type Config struct {
 	// server sends DM notifications at all. Nil sends none.
 	FriendDMs FriendNotifier
 
+	// DiscordPresence is CMDCTRL_DISCORD_PRESENCE=1 (ADR 0213 §7, slice
+	// 6): the bot forwards the Discord status of members who turned it
+	// on, through the admin routes in discord_presence.go, and friends
+	// see it. Off: those routes answer 503, nobody can turn the switch
+	// on, and no presence carries a Discord line.
+	DiscordPresence bool
+
 	// Pods is ADR 0220's pods (migration 0033, slice 2): /me/pods,
 	// /pods/*, /me/pod-invites/* and the two admin routes. Nil (no
 	// database): those routes answer 503.
@@ -957,6 +964,9 @@ func Handler(c Config) http.Handler {
 	mux.Handle("DELETE /me/friends/invites/{game_id}", socialRoute(declineInvite))
 	mux.Handle("POST /games/{id}/invites/friend", socialRoute(inviteFriend))
 	mux.Handle("PUT /games/{id}/friends", auth.Middleware(c.Auth)(handlerFunc(c, putFriendsAccess)))
+	// ADR 0213 slice 6: the bot's Discord presence forwarding.
+	mux.Handle("GET /admin/discord-presence/subjects", requireAdmin(c, handlerFunc(c, adminDiscordPresenceSubjects)))
+	mux.Handle("POST /admin/discord-presence", requireAdmin(c, handlerFunc(c, adminPutDiscordPresence)))
 	mux.Handle("GET /me/blocks", auth.Middleware(c.Auth)(handlerFunc(c, myBlocks)))
 	mux.Handle("GET /me/blocks/{user_id}", auth.Middleware(c.Auth)(handlerFunc(c, myBlock)))
 	mux.Handle("PUT /me/blocks/{user_id}", socialRoute(putBlock))

@@ -81,9 +81,12 @@ func (r Requests) Valid() bool { return r == RequestsPlayedWith || r == Requests
 // Prefs is one person's social settings. A person with no row has the
 // defaults (DefaultPrefs).
 type Prefs struct {
-	Presence  Presence
-	Requests  Requests
-	UpdatedAt time.Time
+	Presence Presence
+	Requests Requests
+	// DiscordStatus is "Show my Discord status" (ADR 0213 §7, slice 6,
+	// migration 0047): off by default.
+	DiscordStatus bool
+	UpdatedAt     time.Time
 }
 
 // DefaultPrefs is ADR 0213's defaults: friends see your presence, and
@@ -657,18 +660,19 @@ func prefsOf(ctx context.Context, q querier, user string) (Prefs, error) {
 	p := DefaultPrefs()
 	var (
 		presence, requests string
+		discord            bool
 		updated            int64
 	)
 	err := q.QueryRowContext(ctx,
-		`SELECT presence, requests, updated_at FROM social_prefs WHERE user_id = ?`, user).
-		Scan(&presence, &requests, &updated)
+		`SELECT presence, requests, discord_status, updated_at FROM social_prefs WHERE user_id = ?`, user).
+		Scan(&presence, &requests, &discord, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return p, nil
 	}
 	if err != nil {
 		return Prefs{}, err
 	}
-	p.Presence, p.Requests, p.UpdatedAt = Presence(presence), Requests(requests), fromMS(updated)
+	p.Presence, p.Requests, p.DiscordStatus, p.UpdatedAt = Presence(presence), Requests(requests), discord, fromMS(updated)
 	return p, nil
 }
 
@@ -703,9 +707,69 @@ func (s *Store) PresenceSettings(ctx context.Context, users []string) (map[strin
 	return out, rows.Err()
 }
 
+// DiscordSubjects is the Discord id of every account that turned "Show
+// my Discord status" on (ADR 0213 §7): the members the bot may forward.
+// A deleted account has no identity left, so it is never here.
+func (s *Store) DiscordSubjects(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT DISTINCT i.subject FROM social_prefs p
+		 JOIN identities i ON i.user_id = p.user_id AND i.provider = 'discord'
+		 JOIN users u ON u.id = p.user_id AND u.deleted_at IS NULL
+		 WHERE p.discord_status = 1
+		 ORDER BY i.subject`)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	out := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
+// DiscordStatusOf is, for each of users who turned Discord status on,
+// their Discord id: who may carry a Discord line in a presence. One
+// query for a whole list.
+func (s *Store) DiscordStatusOf(ctx context.Context, users []string) (map[string]string, error) {
+	out := make(map[string]string, len(users))
+	if len(users) == 0 {
+		return out, nil
+	}
+	args := make([]any, 0, len(users))
+	for _, u := range users {
+		args = append(args, u)
+	}
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT p.user_id, i.subject FROM social_prefs p
+		 JOIN identities i ON i.user_id = p.user_id AND i.provider = 'discord'
+		 WHERE p.discord_status = 1 AND p.user_id IN (?`+strings.Repeat(", ?", len(users)-1)+`)`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id, subject string
+		if err := rows.Scan(&id, &subject); err != nil {
+			return nil, err
+		}
+		out[id] = subject
+	}
+	return out, rows.Err()
+}
+
 // SetPrefs changes the settings named (a nil one keeps its value) and
 // returns them all.
 func (s *Store) SetPrefs(ctx context.Context, user string, presence *Presence, requests *Requests) (Prefs, error) {
+	return s.SetAllPrefs(ctx, user, presence, requests, nil)
+}
+
+// SetAllPrefs is SetPrefs with the Discord status switch (slice 6) too.
+func (s *Store) SetAllPrefs(ctx context.Context, user string, presence *Presence, requests *Requests, discordStatus *bool) (Prefs, error) {
 	if presence != nil && !presence.Valid() {
 		return Prefs{}, fmt.Errorf("social: presence %q is not a setting", *presence)
 	}
@@ -725,12 +789,15 @@ func (s *Store) SetPrefs(ctx context.Context, user string, presence *Presence, r
 		if requests != nil {
 			cur.Requests = *requests
 		}
+		if discordStatus != nil {
+			cur.DiscordStatus = *discordStatus
+		}
 		cur.UpdatedAt = fromMS(ms(now))
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO social_prefs (user_id, presence, requests, updated_at) VALUES (?, ?, ?, ?)
+			`INSERT INTO social_prefs (user_id, presence, requests, discord_status, updated_at) VALUES (?, ?, ?, ?, ?)
 			 ON CONFLICT (user_id) DO UPDATE SET presence = excluded.presence,
-			   requests = excluded.requests, updated_at = excluded.updated_at`,
-			user, string(cur.Presence), string(cur.Requests), ms(now)); err != nil {
+			   requests = excluded.requests, discord_status = excluded.discord_status, updated_at = excluded.updated_at`,
+			user, string(cur.Presence), string(cur.Requests), cur.DiscordStatus, ms(now)); err != nil {
 			return err
 		}
 		out = cur

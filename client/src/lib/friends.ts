@@ -53,6 +53,28 @@ export interface Presence {
   ask_join?: boolean;
   /** A friend may ask to watch (a table `watch` does not open). */
   ask_watch?: boolean;
+  /** Their Discord status, a second line (slice 6): only where they turned it on. */
+  discord?: DiscordLine;
+}
+
+/** A Discord status as a presence carries it: never offline. */
+export interface DiscordLine {
+  status: "online" | "idle" | "dnd";
+  /** The name of a game they are Playing on Discord. */
+  playing?: string;
+}
+
+/** discordLine is the chip's second line: "Playing Balatro", or "On Discord · idle". */
+export function discordLine(d: DiscordLine): string {
+  if (d.playing) return `Playing ${d.playing}`;
+  switch (d.status) {
+    case "online":
+      return "On Discord";
+    case "idle":
+      return "On Discord · idle";
+    case "dnd":
+      return "On Discord · do not disturb";
+  }
 }
 
 /** What an in-app invite or an ask is for (ADR 0213 §8, slice 5). */
@@ -126,6 +148,8 @@ export type RequestsSetting = "played_with" | "nobody";
 export interface SocialSettings {
   presence: PresenceSetting;
   requests: RequestsSetting;
+  /** "Show my Discord status" (slice 6), off by default. */
+  discord_status?: boolean;
 }
 
 /** The two settings' choices, in the order the page shows them, default first. */

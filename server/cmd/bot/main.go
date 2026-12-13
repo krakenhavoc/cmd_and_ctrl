@@ -16,6 +16,7 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -104,6 +105,21 @@ func main() {
 			"guild", cfg.CommunityGuildID)
 	}
 
+	// Discord status (ADR 0213 §7, slice 6): the community server's
+	// presences, of which only the members who turned it on are forwarded
+	// to the server. Off unless CMDCTRL_DISCORD_PRESENCE=1; it needs the
+	// Presence intent switched on in the Developer Portal.
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()
+	if cfg.PresenceEnabled() {
+		tracker := bot.NewPresenceTracker(cfg.CommunityGuildID, client, log)
+		session.AddHandler(func(_ *discordgo.Session, g *discordgo.GuildCreate) { tracker.HandleGuildCreate(g) })
+		session.AddHandler(func(_ *discordgo.Session, u *discordgo.PresenceUpdate) { tracker.HandlePresenceUpdate(u) })
+		go tracker.Run(ctx)
+		log.Info("discord status on: the community server's presences are read, and those of members who turned it on are forwarded",
+			"guild", cfg.CommunityGuildID)
+	}
+
 	// Guild allow-list enforcement happens in two places:
 	//  1. On Ready, register commands on every guild in the
 	//     allow-list. Commands on non-listed guilds don't exist,
@@ -125,9 +141,10 @@ func main() {
 		bot.RegisterCommands(s, cfg.AppID, []string{g.ID}, log)
 	})
 
-	// OpenGateway retries once without the Server Members intent when
-	// Discord refuses it (4014), so an intent not yet switched on in the
-	// Developer Portal costs ban sync its member events, not the bot.
+	// OpenGateway retries without the Server Members and Presence intents
+	// when Discord refuses them (4014), so an intent not yet switched on in
+	// the Developer Portal costs ban sync its member events, or Discord
+	// status its presences, not the bot.
 	if err := bot.OpenGateway(session, log); err != nil {
 		log.Error("discord session open", "error", err.Error())
 		os.Exit(1)
@@ -140,6 +157,7 @@ func main() {
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	<-sig
 
+	stop()
 	log.Info("shutdown signal; closing discord session")
 	if err := session.Close(); err != nil {
 		log.Warn("discord session close", "error", err.Error())

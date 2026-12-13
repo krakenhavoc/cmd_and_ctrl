@@ -24,6 +24,7 @@ describe("parseCommunity", () => {
       results: false,
       dm_invites: false,
       linked_roles: false,
+      discord_presence: false,
     });
   });
 
@@ -45,6 +46,15 @@ describe("parseCommunity", () => {
       false,
     );
     expect(parseCommunity({ invite_url: INVITE, gate: false }).linked_roles).toBe(false);
+  });
+
+  it("reads whether Discord status is offered, and only a literal true (ADR 0213 §7)", () => {
+    expect(
+      parseCommunity({ invite_url: INVITE, gate: false, discord_presence: true }).discord_presence,
+    ).toBe(true);
+    expect(
+      parseCommunity({ invite_url: INVITE, gate: false, discord_presence: "1" }).discord_presence,
+    ).toBe(false);
   });
 
   it("reads whether the results feed is offered, and only a literal true (ADR 0174 §6)", () => {
@@ -102,6 +112,7 @@ describe("loadCommunity", () => {
       results: false,
       dm_invites: false,
       linked_roles: false,
+      discord_presence: false,
     });
     expect(f).toHaveBeenCalledTimes(1);
     expect(f.mock.calls[0][0]).toBe("/community");

@@ -341,6 +341,7 @@ registered, or when this file is stale.
 | `acceptAsk` | `Send an invite` | button | text | `lib/components/PlayedWithDrawer.svelte` | answers a friend's ask to join or watch with an in-app invite to your table, from the drawer's Asking you (ADR 0213 §8) |
 | `friendsCanJoin` | `Friends of the players can join` | checkbox | text | `lib/components/FriendsAccess.svelte` | the host's table setting: a friend of a seated player may take an empty seat from their presence, while the table is in the lobby; off by default (ADR 0213 §8) |
 | `friendsCanWatch` | `Friends of the players can watch` | checkbox | text | `lib/components/FriendsAccess.svelte` | the host's table setting: a friend of a seated player may watch from their presence; off by default (ADR 0213 §8) |
+| `showDiscordStatus` | `Show my Discord status` | checkbox | text | `routes/Friends.svelte` | the #/friends switch: the people who may see your presence also see your Discord status and a game you are Playing; off by default, offered only where the server reads Discord presence (ADR 0213 §7, slice 6) |
 | `manageFriends` | `Requests sent, blocks and settings` | link | text | `lib/components/PlayedWithDrawer.svelte` | the friends drawer's link to #/friends (ADR 0213 §9) |
 | `cancelFriendRequest` | `Cancel request` | button | text | `routes/Friends.svelte` | withdraws a friend request you sent, on #/friends |
 | `removeFriend` | `Remove friend` | button | text | `routes/Friends.svelte` | ends a friendship from your side, silently (ADR 0213 §2), on #/friends after a confirm |

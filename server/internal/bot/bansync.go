@@ -69,27 +69,75 @@ func IsDisallowedIntents(err error) bool {
 }
 
 // OpenGateway opens the session. If Discord refuses the connection with
-// 4014 while the bot asked for the Server Members intent (ban sync), it
-// says so in an ERROR line naming the fix, drops that one intent and
-// opens again, so the slash commands, the card watcher and the access
-// requests keep working and bans still sync. Any other failure, and a
-// second 4014 (Message Content, for the card watcher), is returned as it
-// is.
+// 4014 while the bot asked for a privileged intent it can do without
+// (Server Members for ban sync, Presence for Discord status), it drops
+// one, then the other, then both, opening again each time, and says
+// which in an ERROR line naming the fix, so the slash commands, the card
+// watcher and the access requests keep working and bans still sync. Any
+// other failure, and a 4014 that dropping both does not cure (Message
+// Content, for the card watcher), is returned as it is.
 func OpenGateway(s *discordgo.Session, log *slog.Logger) error {
 	return openWithIntentFallback(s.Open, &s.Identify.Intents, log)
 }
 
+// droppable are the privileged intents the bot connects without when
+// Discord refuses them, newest first, with what losing each costs.
+var droppable = []struct {
+	intent  discordgo.Intent
+	name    string
+	setting string
+	cost    string
+}{
+	{discordgo.IntentGuildPresences, "Presence Intent", PresenceEnv,
+		"Discord status is not forwarded, so friends see no Discord line; everything else works."},
+	{discordgo.IntentGuildMembers, "Server Members Intent", BanSyncEnv,
+		"ban sync cannot see role removals or leaves; bans still end sessions, and everything else works."},
+}
+
 func openWithIntentFallback(open func() error, intents *discordgo.Intent, log *slog.Logger) error {
 	err := open()
-	if err == nil || !IsDisallowedIntents(err) || *intents&discordgo.IntentGuildMembers == 0 {
+	if err == nil || !IsDisallowedIntents(err) {
 		return err
 	}
-	log.Error("Discord refused the Server Members intent (gateway close 4014), so ban sync cannot see role removals or leaves. "+
-		"Turn on Server Members Intent in the Discord Developer Portal (the application, Bot, Privileged Gateway Intents) and restart the bot. "+
-		"Connecting without it: bans still end sessions, and everything else works.",
-		"setting", BanSyncEnv, "error", err.Error())
-	*intents &^= discordgo.IntentGuildMembers
-	return open()
+	var asked []int
+	for i, d := range droppable {
+		if *intents&d.intent != 0 {
+			asked = append(asked, i)
+		}
+	}
+	if len(asked) == 0 {
+		return err
+	}
+	// Each one alone, then all of them: the fewest features lost.
+	tries := make([][]int, 0, len(asked)+1)
+	for _, i := range asked {
+		tries = append(tries, []int{i})
+	}
+	if len(asked) > 1 {
+		tries = append(tries, asked)
+	}
+	base := *intents
+	for _, drop := range tries {
+		next := base
+		for _, i := range drop {
+			next &^= droppable[i].intent
+		}
+		*intents = next
+		err = open()
+		if err == nil {
+			for _, i := range drop {
+				d := droppable[i]
+				log.Error("Discord refused the "+d.name+" (gateway close 4014): "+d.cost+
+					" Turn on "+d.name+" in the Discord Developer Portal (the application, Bot, Privileged Gateway Intents) and restart the bot.",
+					"setting", d.setting)
+			}
+			return nil
+		}
+		if !IsDisallowedIntents(err) {
+			return err
+		}
+	}
+	return err
 }
 
 // banSyncReasonForBan is the reason a GUILD_BAN_ADD asks for, or "" when

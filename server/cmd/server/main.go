@@ -1030,6 +1030,17 @@ func main() {
 	if notifier != nil {
 		lobbyCfg.FriendDMs = notifier
 	}
+	// ADR 0213 slice 6: friends see the Discord status of a member who
+	// turned it on, forwarded by the bot. Off unless set to 1; the bot
+	// reads the same variable and asks Discord for the Presence intent.
+	lobbyCfg.DiscordPresence = strings.TrimSpace(os.Getenv(lobby.DiscordPresenceEnv)) == "1"
+	if lobbyCfg.DiscordPresence {
+		if database == nil {
+			log.Warn("discord status off: " + lobby.DiscordPresenceEnv + " is set, but there is no database to keep the switch in")
+		} else {
+			log.Info("discord status on: members who turn it on have their Discord status shown to their friends")
+		}
+	}
 	// ADR 0215: the scheduler opens each plan's doors 15 minutes before
 	// its start and runs its held seats. After the restore, so its first
 	// tick puts the holds back on the restored tables; it needs the

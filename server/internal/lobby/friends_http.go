@@ -112,6 +112,10 @@ type blockResponse struct {
 
 // socialResponse is GET and PUT /me/social.
 type socialResponse struct {
+	// DiscordStatus is "Show my Discord status" (ADR 0213 §7, slice 6):
+	// off by default, and only offered where the server reads Discord
+	// presence (GET /community's discord_presence).
+	DiscordStatus bool `json:"discord_status"`
 	// Presence is "Who can see what I'm doing on CMD & CTRL": "friends"
 	// (default), "played_with" or "nobody". Stored now; slice 4 reads it.
 	Presence string `json:"presence"`
@@ -121,8 +125,9 @@ type socialResponse struct {
 }
 
 type putSocialBody struct {
-	Presence *string `json:"presence"`
-	Requests *string `json:"requests"`
+	Presence      *string `json:"presence"`
+	Requests      *string `json:"requests"`
+	DiscordStatus *bool   `json:"discord_status"`
 }
 
 // The words of the refusals.
@@ -288,7 +293,7 @@ func (c Config) fillPresence(ctx context.Context, out *friendsResponse) error {
 		view, _ := snap.of(m.UserID)
 		m.Presence = &view
 	}
-	return nil
+	return c.fillDiscordLines(ctx, out)
 }
 
 // postFriendRequest is POST /me/friends/requests.
@@ -561,7 +566,11 @@ func mySocial(c Config, w http.ResponseWriter, r *http.Request) error {
 		return socialError(c, err, "reading social settings")
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	return writeJSON(w, http.StatusOK, socialResponse{Presence: string(p.Presence), Requests: string(p.Requests)})
+	return writeJSON(w, http.StatusOK, socialResponseOf(p))
+}
+
+func socialResponseOf(p social.Prefs) socialResponse {
+	return socialResponse{Presence: string(p.Presence), Requests: string(p.Requests), DiscordStatus: p.DiscordStatus}
 }
 
 // putMySocial is PUT /me/social. A setting left out keeps its value; at
@@ -575,8 +584,11 @@ func putMySocial(c Config, w http.ResponseWriter, r *http.Request) error {
 	if err := decodeJSON(w, r, &body); err != nil {
 		return err
 	}
-	if body.Presence == nil && body.Requests == nil {
-		return httpError(http.StatusBadRequest, "name a setting: presence or requests")
+	if body.Presence == nil && body.Requests == nil && body.DiscordStatus == nil {
+		return httpError(http.StatusBadRequest, "name a setting: presence, requests or discord_status")
+	}
+	if body.DiscordStatus != nil && *body.DiscordStatus && !c.DiscordPresence {
+		return httpError(http.StatusConflict, errDiscordPresenceOff)
 	}
 	var (
 		presence *social.Presence
@@ -596,9 +608,9 @@ func putMySocial(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 		requests = &v
 	}
-	p, err := c.Social.SetPrefs(r.Context(), me.String(), presence, requests)
+	p, err := c.Social.SetAllPrefs(r.Context(), me.String(), presence, requests, body.DiscordStatus)
 	if err != nil {
 		return socialError(c, err, "saving social settings")
 	}
-	return writeJSON(w, http.StatusOK, socialResponse{Presence: string(p.Presence), Requests: string(p.Requests)})
+	return writeJSON(w, http.StatusOK, socialResponseOf(p))
 }
