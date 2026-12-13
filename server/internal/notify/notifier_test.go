@@ -674,6 +674,7 @@ func TestSocialMessages(t *testing.T) {
 		SocialInviteWatch: "**Ana** invited you to watch **FNM** on CMD & CTRL. L",
 		SocialAskJoin:     "**Ana** asked to join you at **FNM** on CMD & CTRL. L",
 		SocialAskWatch:    "**Ana** asked to watch you at **FNM** on CMD & CTRL. L",
+		SocialSavedSeat:   "**Ana** saved you a seat at **FNM**, a scheduled table on CMD & CTRL. L",
 	} {
 		if got := socialMessage(kind, "Ana", "FNM", "L"); got != want {
 			t.Errorf("kind %d: %q, want %q", kind, got, want)

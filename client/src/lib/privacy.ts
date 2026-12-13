@@ -189,8 +189,14 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * "Friends and blocks" row says anyone given the link can send them a
  * friend request, and that /c2-friend in the C2 Discord does the same;
  * account deletion deletes the row and the link stops working.
+ * 49 (#3321, ADR 0215 slice 9) adds scheduled_saved: a seat a host saved
+ * for a friend on a scheduled table, naming the friend's account and when.
+ * The "Scheduled tables" row says who sees it and that it lasts until the
+ * friend answers, the host takes it back, a block or an unfriend comes
+ * between them, or the doors open; account deletion deletes the friend's
+ * rows, and the host's go with their plans.
  */
-export const PRIVACY_SCHEMA_VERSION = 48;
+export const PRIVACY_SCHEMA_VERSION = 49;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each

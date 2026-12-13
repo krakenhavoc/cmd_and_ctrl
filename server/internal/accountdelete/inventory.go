@@ -170,6 +170,11 @@ var Inventory = join(
 		"series_id", "user_id", "missed", "created_at"),
 	cols("scheduled_rsvps", Deleted, "every seat and waitlist place of the person's, found by their account and by their Discord id; a plan still waiting for its doors deals its seats again",
 		"schedule_id", "discord_id", "user_id", "source", "state", "rsvp_at", "held_until", "updated_at"),
+	// ADR 0215 slice 9 (migration 0049): seats a host saved for a
+	// friend. The host's go with their plans (by cascade); the friend's
+	// go by account, and the plan deals its seats again.
+	cols("scheduled_saved", Deleted, "every seat another host saved for the person on a scheduled table, and those on the plans they host (with the plan); a plan still waiting for its doors deals its seats again",
+		"schedule_id", "user_id", "created_at"),
 	cols("user_playmats", Deleted, "the rows; the image files are removed by the caller",
 		"user_id", "slot", "playmat_id", "width", "height", "created_at"),
 

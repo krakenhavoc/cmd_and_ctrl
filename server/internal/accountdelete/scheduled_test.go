@@ -63,3 +63,41 @@ func TestDeleteRemovesScheduledTablesAndRSVPs(t *testing.T) {
 		t.Errorf("the waiting person on the other plan: %q %v, want moved up to a seat", state, err)
 	}
 }
+
+// TestDeleteRemovesSavedSeats is ADR 0215 slice 9: a seat another host
+// saved for the person goes, the plan deals its seats again, and a seat
+// the person saved for someone else goes with the person's plan.
+func TestDeleteRemovesSavedSeats(t *testing.T) {
+	f := seed(t)
+	u, o := f.user.String(), f.other.String()
+	mine, theirs := uuid.NewString(), uuid.NewString()
+	plan := `INSERT INTO scheduled_tables (id, host_user_id, name, starts_at, length_minutes, zone, players, status, created_at, updated_at)
+		VALUES (?, ?, 'P', 10, 180, 'UTC', 2, 'scheduled', 1, 1)`
+	exec(t, f.d, plan, mine, u)
+	exec(t, f.d, plan, theirs, o)
+	rsvp := `INSERT INTO scheduled_rsvps (schedule_id, discord_id, user_id, source, state, rsvp_at, held_until, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, NULL, 1)`
+	exec(t, f.d, rsvp, mine, userSubject, u, "host", "seat", 1)
+	exec(t, f.d, rsvp, theirs, otherSubject, o, "host", "seat", 1)
+	// The other person's two-seat plan saved the second seat for the
+	// deleted person, so a third person waits.
+	exec(t, f.d, rsvp, theirs, "333333333333333333", nil, "discord", "waiting", 3)
+	saved := `INSERT INTO scheduled_saved (schedule_id, user_id, created_at) VALUES (?, ?, 2)`
+	exec(t, f.d, saved, theirs, u)
+	exec(t, f.d, saved, mine, o)
+
+	res, err := NewSQLStore(f.d).Delete(context.Background(), f.user)
+	if err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if res.Counts.ScheduledSaved != 1 {
+		t.Errorf("ScheduledSaved = %d, want 1", res.Counts.ScheduledSaved)
+	}
+	if n := count(t, f.d, `SELECT COUNT(*) FROM scheduled_saved WHERE user_id = ? OR schedule_id = '`+mine+`'`, u); n != 0 {
+		t.Errorf("saved seats left that name the person: %d", n)
+	}
+	var state string
+	if err := f.d.QueryRow(`SELECT state FROM scheduled_rsvps WHERE schedule_id = ? AND discord_id = '333333333333333333'`, theirs).Scan(&state); err != nil || state != "seat" {
+		t.Errorf("the waiting person: %q %v, want moved up to the freed seat", state, err)
+	}
+}

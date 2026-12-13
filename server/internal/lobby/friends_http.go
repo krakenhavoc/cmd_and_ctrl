@@ -77,6 +77,9 @@ type friendsResponse struct {
 	// the asks to join or watch you (slice 5).
 	Invites []FriendInvite `json:"invites"`
 	Asks    []FriendAsk    `json:"asks"`
+	// ScheduledInvites are the seats friends saved for you on scheduled
+	// tables still waiting for their doors (ADR 0215 slice 9), by start.
+	ScheduledInvites []ScheduledInvite `json:"scheduled_invites"`
 	// MaxFriends and MaxOutgoing are the limits, for the page's copy.
 	MaxFriends  int `json:"max_friends"`
 	MaxOutgoing int `json:"max_outgoing"`
@@ -242,6 +245,9 @@ func myFriends(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	if err := c.fillInvites(r.Context(), me, &out); err != nil {
 		return socialError(c, err, "reading in-app invites")
+	}
+	if err := c.fillScheduledInvites(r.Context(), me, &out); err != nil {
+		return socialError(c, err, "reading saved seats")
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	return writeJSON(w, http.StatusOK, out)
@@ -473,6 +479,7 @@ func removeFriend(c Config, w http.ResponseWriter, r *http.Request) error {
 	if g := c.grants(); g != nil {
 		g.dropPair(me, other)
 	}
+	c.dropSavedBetween(r.Context(), me, other)
 	w.WriteHeader(http.StatusNoContent)
 	return nil
 }
@@ -534,6 +541,7 @@ func putBlock(c Config, w http.ResponseWriter, r *http.Request) error {
 	if g := c.grants(); g != nil {
 		g.dropPair(me, target)
 	}
+	c.dropSavedBetween(r.Context(), me, target)
 	return writeJSON(w, http.StatusOK, blockResponse{Blocked: true})
 }
 

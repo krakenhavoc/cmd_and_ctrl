@@ -12,6 +12,7 @@ import {
   askSentLine,
   inviteLine,
   pendingCount,
+  savedSeatLine,
   FRIENDS_POLL_HIDDEN_MS,
   FRIENDS_POLL_VISIBLE_MS,
   isOnline,
@@ -151,6 +152,21 @@ describe("in-app invites and asks (slice 5)", () => {
         asks: [{ user_id: "c", display_name: "C", kind: "watch", table, since: 1 }],
       }),
     ).toBe(3);
+  });
+
+  it("counts and words a seat a friend saved on a scheduled table (ADR 0215 slice 9)", () => {
+    const inv = {
+      schedule_id: "p",
+      name: "Friday pod",
+      starts_at: 1,
+      host_zone: "UTC",
+      players: 4,
+      from: { user_id: "b", display_name: "Bob", since: 0 },
+    };
+    expect(
+      pendingCount({ friends: [], incoming: [], outgoing: [], scheduled_invites: [inv] }),
+    ).toBe(1);
+    expect(savedSeatLine(inv)).toBe("Bob saved you a seat at «Friday pod»");
   });
 
   it("words an invite, an ask and their answers", () => {

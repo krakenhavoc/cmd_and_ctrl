@@ -9,11 +9,16 @@
   // as an ordinary table 15 minutes before the start, and the people who
   // reserved hold their seats until 10 minutes after it (§1, §3). On
   // success the plan's own page opens, with its link to share.
+  //
+  // Slice 9: the host can save seats for friends, at most one fewer than
+  // the players. Each friend takes or declines theirs from the friends
+  // drawer or the plan's page; until then it counts as taken.
   import { onMount } from "svelte";
   import Page from "../lib/components/Page.svelte";
   import { fetchMySetup } from "../lib/api";
   import { community } from "../lib/community";
   import { devFeature } from "../lib/env";
+  import { fetchFriends, type FriendEntry } from "../lib/friends";
   import { L } from "../lib/labels";
   import { signedInUserID } from "../lib/myGames";
   import { navigate } from "../lib/router";
@@ -22,6 +27,7 @@
     createPlan,
     defaultStart,
     lengthText,
+    maxSaved,
     PLAN_LENGTHS,
     PLAN_PLAYERS,
     scheduledHash,
@@ -63,6 +69,14 @@
   let busy = $state(false);
   let error = $state("");
   let touched = $state(false);
+  // Slice 9: the host's friends, and the ones a seat is saved for.
+  let friends = $state<FriendEntry[]>([]);
+  let saveFor = $state<string[]>([]);
+  const savedCap = $derived(maxSaved(players));
+  // A smaller table keeps the friends ticked first.
+  $effect(() => {
+    if (saveFor.length > savedCap) saveFor = saveFor.slice(0, savedCap);
+  });
 
   const minDate = utcToZoned(now(), here).date;
   const maxDate = utcToZoned(now() + MAX_AHEAD_MS, here).date;
@@ -83,7 +97,14 @@
         hasSetup = !!s && (!s.settings?.format || s.settings.format === "commander");
       })
       .catch(() => (hasSetup = false));
+    void fetchFriends()
+      .then((r) => (friends = r.friends))
+      .catch(() => (friends = []));
   });
+
+  function toggleFriend(id: string, on: boolean): void {
+    saveFor = on ? [...saveFor.filter((f) => f !== id), id] : saveFor.filter((f) => f !== id);
+  }
 
   async function submit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
@@ -105,6 +126,7 @@
         ...(useLastSetup && hasSetup ? { setup: "last" as const } : {}),
         ...(fillBots ? { fill_bots: true } : {}),
         ...(repeat ? { every_weeks: repeat } : {}),
+        ...(saveFor.length > 0 ? { friends: saveFor.slice(0, savedCap) } : {}),
       });
       navigate(scheduledHash(plan.id));
     } catch (err) {
@@ -195,6 +217,30 @@
         </div>
         <p class="sub">You hold one of the seats.</p>
       </fieldset>
+
+      {#if friends.length > 0}
+        <fieldset class="field opts" aria-label={L.saveSeatsForFriends}>
+          <legend>Save seats for friends</legend>
+          <div class="friends">
+            {#each friends as f (f.user_id)}
+              {@const on = saveFor.includes(f.user_id)}
+              <label class="opt">
+                <input
+                  type="checkbox"
+                  checked={on}
+                  disabled={!on && saveFor.length >= savedCap}
+                  onchange={(e) => toggleFriend(f.user_id, e.currentTarget.checked)}
+                />
+                <span>{f.display_name}</span>
+              </label>
+            {/each}
+          </div>
+          <p class="sub">
+            Up to {savedCap}. Each friend gets an invite to take or decline the seat; until they
+            answer, nobody else gets it. Unanswered seats go to the list when the doors open.
+          </p>
+        </fieldset>
+      {/if}
 
       <fieldset class="field">
         <legend>{L.scheduleLength}</legend>
@@ -386,6 +432,11 @@
   }
   .opts {
     gap: 10px;
+  }
+  .friends {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px 16px;
   }
   .opt {
     display: flex;

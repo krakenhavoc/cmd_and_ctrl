@@ -1501,6 +1501,24 @@ each link stops working and people make new ones. Friend requests already
 sent stay. `TestMigration0048RollbackByHand` runs exactly this sequence and
 then rolls forward.
 
+Migration 0049 (ADR 0215 slice 9, seats saved for friends on a scheduled
+table, #3321) adds one table, `scheduled_saved`. An older binary refuses
+the v49 schema. Drop it by hand:
+
+```sh
+sudo systemctl stop cmd-and-ctrl
+sudo sqlite3 /var/lib/cmd_and_ctrl/data/db/cmdctrl.sqlite \
+  "DROP TABLE scheduled_saved; DELETE FROM schema_migrations WHERE version = 49;"
+# install the older binary, then:
+sudo systemctl start cmd-and-ctrl
+```
+
+It costs every seat saved for a friend that was not yet answered: the
+older binary deals those seats to the list. Reservations already made,
+including the ones that took a saved seat, stay.
+`TestMigration0049RollbackByHand` runs exactly this sequence and then
+rolls forward.
+
 Migration 0029 (ADR 0217 §1, game statistics version 2, #4880) adds three
 tables, `seat_turn_stats`, `seat_target_stats` and `seat_card_seen`, and
 new nullable columns on `game_stats` (`frames_complete`, `win_kind`,

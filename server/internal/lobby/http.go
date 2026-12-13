@@ -1041,6 +1041,9 @@ func Handler(c Config) http.Handler {
 	mux.Handle("DELETE /scheduled/{id}/regular", schedWriteRoute(deleteScheduledRegular))
 	mux.Handle("DELETE /scheduled/{id}/series", schedWriteRoute(deleteScheduledSeries))
 	mux.Handle("POST /scheduled/{id}/claim", schedWriteRoute(claimScheduledSeat))
+	// ADR 0215 slice 9 (scheduled_friends.go): seats saved for friends.
+	mux.Handle("POST /scheduled/{id}/saved", schedWriteRoute(postScheduledSaved))
+	mux.Handle("DELETE /scheduled/{id}/saved/{user_id}", schedWriteRoute(deleteScheduledSaved))
 	mux.Handle("POST /me/games/{id}/session", auth.Middleware(c.Auth)(handlerFunc(c, myGameSession)))
 	// Renewal on use and the saved identity's reinstall (ADR 0110 §1
 	// items 5 and 6, session_renew.go). A signed-in person only; the

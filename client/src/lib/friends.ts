@@ -100,6 +100,20 @@ export interface FriendAsk {
   since: number;
 }
 
+/**
+ * A seat a friend saved for you on a scheduled table: GET /me/friends
+ * `scheduled_invites` (ADR 0215 slice 9). Take it with PUT
+ * /scheduled/{id}/rsvp, decline it with DELETE.
+ */
+export interface ScheduledInvite {
+  schedule_id: string;
+  name: string;
+  starts_at: number;
+  host_zone: string;
+  players: number;
+  from: FriendEntry;
+}
+
 /** One person in GET /me/friends or GET /me/blocks. `since` is Unix milliseconds. */
 export interface FriendEntry {
   user_id: string;
@@ -125,6 +139,8 @@ export interface FriendsResponse {
   invites?: FriendInvite[];
   /** Friends asking to join or watch you (slice 5). */
   asks?: FriendAsk[];
+  /** Seats friends saved for you on scheduled tables, by start (ADR 0215 slice 9). */
+  scheduled_invites?: ScheduledInvite[];
 }
 
 /** The poll (§6): every 20 s while the tab is visible, every 2 minutes while hidden. */
@@ -186,6 +202,7 @@ export async function fetchFriends(visible?: boolean): Promise<FriendsResponse> 
     max_outgoing: body.max_outgoing,
     invites: body.invites ?? [],
     asks: body.asks ?? [],
+    scheduled_invites: body.scheduled_invites ?? [],
   };
 }
 
@@ -495,7 +512,17 @@ export function presenceOf(
 /** pendingCount is the header badge's number: invites you hold and asks to answer. */
 export function pendingCount(poll: FriendsResponse | null | undefined): number {
   if (!poll) return 0;
-  return (poll.invites?.length ?? 0) + (poll.asks?.length ?? 0) + poll.incoming.length;
+  return (
+    (poll.invites?.length ?? 0) +
+    (poll.asks?.length ?? 0) +
+    (poll.scheduled_invites?.length ?? 0) +
+    poll.incoming.length
+  );
+}
+
+/** savedSeatLine is a saved seat's words: "Bob saved you a seat at «FNM»". */
+export function savedSeatLine(inv: ScheduledInvite): string {
+  return `${inv.from.display_name} saved you a seat at «${inv.name}»`;
 }
 
 /** inviteLine is an invite's words: "Bob invited you to a seat at «FNM»". */

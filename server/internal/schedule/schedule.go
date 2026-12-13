@@ -194,6 +194,18 @@ var (
 	ErrBadRepeat = errors.New("schedule: a table repeats every week, every other week, or not at all")
 	// ErrNotSeries is a series action on a one-off plan.
 	ErrNotSeries = errors.New("schedule: this table does not repeat")
+	// ErrTooManyFriends is more seats saved at scheduling than the
+	// table has beside the host's (slice 9).
+	ErrTooManyFriends = errors.New("schedule: more friends than seats")
+	// ErrNoSeatToSave is saving a seat when none is free: each is taken
+	// or already saved (slice 9).
+	ErrNoSeatToSave = errors.New("schedule: no seat is free to save")
+	// ErrOnList is saving a seat for someone already on the list.
+	ErrOnList = errors.New("schedule: that person is already on this table's list")
+	// ErrNotSaved is taking back a seat that was not saved for them.
+	ErrNotSaved = errors.New("schedule: no seat is saved for that person")
+	// ErrSavedSeats is fewer players than the host and the saved seats.
+	ErrSavedSeats = errors.New("schedule: take back a saved seat before making the table smaller")
 	// ErrNoDiscord is an account with no Discord identity: every RSVP is
 	// keyed by one.
 	ErrNoDiscord = errors.New("schedule: this account has no Discord identity")
@@ -232,10 +244,18 @@ type Plan struct {
 	DiscordEventID string
 	// SeriesID is the series the plan is an occurrence of, "" for a
 	// one-off (slice 8).
-	SeriesID  string
+	SeriesID string
+	// Saved is how many seats the host saved for friends who have not
+	// answered yet (slice 9, scheduled_saved). Read with the plan; each
+	// counts as a taken seat ahead of the list.
+	Saved     int
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
+
+// listSeats is how many seats the list deals: the players less the
+// seats saved for friends.
+func (p Plan) listSeats() int { return max(0, p.Players-p.Saved) }
 
 // DoorsOpenAt is when the plan becomes a table.
 func (p Plan) DoorsOpenAt() time.Time { return p.StartsAt.Add(-DoorsOpenLead) }
@@ -277,6 +297,9 @@ type Draft struct {
 	// EveryWeeks makes the plan the first occurrence of a series (slice
 	// 8): 1 for weekly, 2 for every other week, 0 for a one-off.
 	EveryWeeks int
+	// Friends are the accounts the host saves a seat for (slice 9), at
+	// most Players-1 of them. The caller has checked each is a friend.
+	Friends []string
 }
 
 // Patch is the host's change to a plan. A nil field is left alone.
@@ -330,6 +353,8 @@ type AccountCounts struct {
 	// Series and Regulars are the series the person hosted and the
 	// standing RSVPs that went with them or were theirs (slice 8).
 	Series, Regulars int
+	// Saved are the seats other hosts saved for the person (slice 9).
+	Saved int
 	// Games are the tables of the deleted plans that had opened: the
 	// lobby lets go of their holds.
 	Games []string
@@ -442,7 +467,8 @@ func checkShape(p Plan) error {
 
 const planCols = `p.id, p.host_user_id, COALESCE(u.display_name, ''), COALESCE(i.subject, ''),
 	p.name, p.starts_at, p.length_minutes, p.zone, p.players, p.options, p.status, p.moves,
-	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), COALESCE(p.series_id, ''), p.created_at, p.updated_at`
+	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), COALESCE(p.series_id, ''), p.created_at, p.updated_at,
+	(SELECT COUNT(*) FROM scheduled_saved s WHERE s.schedule_id = p.id)`
 
 const planFrom = ` FROM scheduled_tables p
 	JOIN users u ON u.id = p.host_user_id
@@ -457,7 +483,7 @@ func scanPlan(sc scanner) (Plan, error) {
 		opts, status          string
 	)
 	if err := sc.Scan(&p.ID, &p.HostUserID, &p.HostName, &p.HostDiscordID, &p.Name, &starts,
-		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &p.SeriesID, &made, &changed); err != nil {
+		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &p.SeriesID, &made, &changed, &p.Saved); err != nil {
 		return Plan{}, err
 	}
 	p.StartsAt, p.CreatedAt, p.UpdatedAt = fromMS(starts), fromMS(made), fromMS(changed)
@@ -921,6 +947,10 @@ func (s *Store) Create(ctx context.Context, now time.Time, host string, d Draft,
 	if d.EveryWeeks != 0 && d.EveryWeeks != 1 && d.EveryWeeks != 2 {
 		return Plan{}, ErrBadRepeat
 	}
+	friends, err := cleanFriends(host, d.Friends, p.Players)
+	if err != nil {
+		return Plan{}, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	err = s.inTx(ctx, func(tx *sql.Tx) error {
@@ -958,6 +988,14 @@ func (s *Store) Create(ctx context.Context, now time.Time, host string, d Draft,
 			p.ID, host, p.Name, ms(p.StartsAt), p.LengthMinutes, p.Zone, p.Players, string(opts),
 			nullStr(p.SeriesID), ms(p.CreatedAt), ms(p.UpdatedAt)); err != nil {
 			return err
+		}
+		for _, f := range friends {
+			if _, err := discordOf(ctx, tx, f); err != nil {
+				return err
+			}
+			if err := insertSaved(ctx, tx, p.ID, f, p.CreatedAt); err != nil {
+				return err
+			}
 		}
 		return saveList(ctx, tx, p.ID, nil, []RSVP{{
 			DiscordID: discordID, UserID: host, Source: SourceHost, State: StateSeat,
@@ -1024,6 +1062,9 @@ func (s *Store) Update(ctx context.Context, now time.Time, id, actor string, pat
 		if err := checkShape(*p); err != nil {
 			return err
 		}
+		if p.Saved >= p.Players {
+			return ErrSavedSeats
+		}
 		if patch.StartsAt != nil {
 			start := patch.StartsAt.UTC().Truncate(time.Millisecond)
 			if !start.Equal(p.StartsAt) {
@@ -1040,7 +1081,7 @@ func (s *Store) Update(ctx context.Context, now time.Time, id, actor string, pat
 			}
 		}
 		p.UpdatedAt = now
-		normalize(p.Players, *rs, now)
+		normalize(p.listSeats(), *rs, now)
 		return nil
 	})
 	return p, rs, moved, err
@@ -1098,12 +1139,24 @@ func (s *Store) Reserve(ctx context.Context, now time.Time, id, user string) (Pl
 			}
 			return nil
 		}
+		at := now
+		// A seat the host saved for them (slice 9): taking it is the
+		// confirmation, and the reservation is dated when it was saved,
+		// ahead of everyone who reserved since.
+		if saved, ok, err := takeSaved(ctx, tx, p, user); err != nil {
+			return err
+		} else if ok {
+			at = saved
+		}
 		*rs = append(*rs, RSVP{
 			DiscordID: discordID, UserID: user, Source: SourceSite, State: StateWaiting,
-			At: now, UpdatedAt: now,
+			At: at, UpdatedAt: now,
 		})
+		// A saved seat's earlier date puts them ahead of people already
+		// on the list, so the order is set before the seats are dealt.
+		sortRSVPs(*rs)
 		if p.Status == StatusScheduled {
-			normalize(p.Players, *rs, now)
+			normalize(p.listSeats(), *rs, now)
 		}
 		return nil
 	})
@@ -1113,19 +1166,28 @@ func (s *Store) Reserve(ctx context.Context, now time.Time, id, user string) (Pl
 // the waitlist moves up at once; after, the lobby passes the seat on.
 func (s *Store) Leave(ctx context.Context, now time.Time, id, user string) (Plan, []RSVP, RSVP, error) {
 	var gone RSVP
-	p, rs, err := s.change(ctx, id, func(_ *sql.Tx, p *Plan, rs *[]RSVP) error {
+	p, rs, err := s.change(ctx, id, func(tx *sql.Tx, p *Plan, rs *[]RSVP) error {
 		if p.Status == StatusCancelled || p.Status == StatusMissed {
 			return ErrClosed
 		}
 		if p.HostUserID == user {
 			return ErrIsHost
 		}
+		// Declining a seat the host saved (slice 9): it passes down the
+		// list.
+		if _, ok, err := takeSaved(ctx, tx, p, user); err != nil {
+			return err
+		} else if ok {
+			gone = RSVP{UserID: user}
+			normalize(p.listSeats(), *rs, now)
+			return nil
+		}
 		for i, r := range *rs {
 			if r.UserID == user && r.OnList() {
 				gone = r
 				*rs = append((*rs)[:i:i], (*rs)[i+1:]...)
 				if p.Status == StatusScheduled {
-					normalize(p.Players, *rs, now)
+					normalize(p.listSeats(), *rs, now)
 				}
 				return nil
 			}
@@ -1159,7 +1221,7 @@ func (s *Store) Remove(ctx context.Context, now time.Time, id, actor, discordID 
 				r.State, r.HeldUntil, r.UpdatedAt = StateRemoved, time.Time{}, now
 			}
 			if p.Status == StatusScheduled {
-				normalize(p.Players, *rs, now)
+				normalize(p.listSeats(), *rs, now)
 			}
 			return nil
 		}
@@ -1171,12 +1233,20 @@ func (s *Store) Remove(ctx context.Context, now time.Time, id, actor, discordID 
 // Open marks a plan's doors open at now (§1): its table is gameID, and
 // every seat becomes a hold until the grace ends.
 func (s *Store) Open(ctx context.Context, now time.Time, id, gameID string) (Plan, []RSVP, error) {
-	return s.change(ctx, id, func(_ *sql.Tx, p *Plan, rs *[]RSVP) error {
+	return s.change(ctx, id, func(tx *sql.Tx, p *Plan, rs *[]RSVP) error {
 		if p.Status != StatusScheduled {
 			return ErrClosed
 		}
+		// A seat saved for a friend who never answered goes back to the
+		// list (slice 9).
+		if p.Saved > 0 {
+			if _, err := tx.ExecContext(ctx, `DELETE FROM scheduled_saved WHERE schedule_id = ?`, p.ID); err != nil {
+				return err
+			}
+			p.Saved = 0
+		}
 		p.Status, p.GameID, p.UpdatedAt = StatusOpen, gameID, now
-		normalize(p.Players, *rs, now)
+		normalize(p.listSeats(), *rs, now)
 		openList(*p, *rs, now)
 		return nil
 	})
@@ -1300,7 +1370,7 @@ func (s *Store) DiscordRSVP(ctx context.Context, now time.Time, id, discordID st
 			*rs = append((*rs)[:idx:idx], (*rs)[idx+1:]...)
 			out = DiscordLeft
 			if p.Status == StatusScheduled {
-				normalize(p.Players, *rs, now)
+				normalize(p.listSeats(), *rs, now)
 			}
 			return nil
 		}
@@ -1332,12 +1402,21 @@ func (s *Store) DiscordRSVP(ctx context.Context, now time.Time, id, discordID st
 			return nil
 		}
 		out = DiscordReserved
+		rsvpAt := at
+		if user != "" {
+			if saved, ok, err := takeSaved(ctx, tx, p, user); err != nil {
+				return err
+			} else if ok {
+				rsvpAt = saved
+			}
+		}
 		*rs = append(*rs, RSVP{
 			DiscordID: discordID, UserID: user, Source: SourceDiscord, State: StateWaiting,
-			At: at, UpdatedAt: at,
+			At: rsvpAt, UpdatedAt: at,
 		})
+		sortRSVPs(*rs)
 		if p.Status == StatusScheduled {
-			normalize(p.Players, *rs, now)
+			normalize(p.listSeats(), *rs, now)
 		}
 		return nil
 	})
@@ -1407,7 +1486,7 @@ func (s *Store) SyncInterested(ctx context.Context, now time.Time, id string, in
 			p.UpdatedAt = now
 			if p.Status == StatusScheduled {
 				sortRSVPs(*rs)
-				normalize(p.Players, *rs, now)
+				normalize(p.listSeats(), *rs, now)
 			}
 		}
 		return nil
@@ -1450,7 +1529,7 @@ func (s *Store) DropMember(ctx context.Context, now time.Time, discordID string)
 				}
 			}
 			if p.Status == StatusScheduled {
-				normalize(p.Players, *rs, now)
+				normalize(p.listSeats(), *rs, now)
 			}
 			return nil
 		})
@@ -1517,14 +1596,17 @@ func ForgetAccount(ctx context.Context, tx *sql.Tx, user, discordID string, now 
 	}
 	c.PlansDeleted = affected(res)
 
-	// The plans still waiting whose lists the person was on: dealt again
-	// once the rows are gone.
+	// The plans still waiting whose lists the person was on, or that
+	// saved them a seat (slice 9): dealt again once the rows are gone.
 	who := `(user_id = ? OR (? <> '' AND discord_id = ?))`
 	var touched []string
-	rows, err = tx.QueryContext(ctx, `SELECT DISTINCT r.schedule_id FROM scheduled_rsvps r
+	rows, err = tx.QueryContext(ctx, `SELECT r.schedule_id FROM scheduled_rsvps r
 		JOIN scheduled_tables p ON p.id = r.schedule_id
-		WHERE p.status = 'scheduled' AND (r.user_id = ? OR (? <> '' AND r.discord_id = ?))`,
-		user, discordID, discordID)
+		WHERE p.status = 'scheduled' AND (r.user_id = ? OR (? <> '' AND r.discord_id = ?))
+		UNION SELECT v.schedule_id FROM scheduled_saved v
+		JOIN scheduled_tables p ON p.id = v.schedule_id
+		WHERE p.status = 'scheduled' AND v.user_id = ?`,
+		user, discordID, discordID, user)
 	if err != nil {
 		return c, err
 	}
@@ -1543,6 +1625,10 @@ func ForgetAccount(ctx context.Context, tx *sql.Tx, user, discordID string, now 
 		return c, err
 	}
 	c.RSVPs = affected(res)
+	if res, err = tx.ExecContext(ctx, `DELETE FROM scheduled_saved WHERE user_id = ?`, user); err != nil {
+		return c, err
+	}
+	c.Saved = affected(res)
 	for _, id := range touched {
 		p, err := readPlan(ctx, tx, id)
 		if err != nil {
@@ -1554,7 +1640,7 @@ func ForgetAccount(ctx context.Context, tx *sql.Tx, user, discordID string, now 
 		}
 		before := lists[id]
 		after := append([]RSVP(nil), before...)
-		normalize(p.Players, after, now)
+		normalize(p.listSeats(), after, now)
 		if err := saveList(ctx, tx, id, before, after); err != nil {
 			return c, err
 		}

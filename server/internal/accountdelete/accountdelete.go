@@ -136,10 +136,12 @@ type Counts struct {
 	// RSVPs that went.
 	ScheduledSeries int
 	SeriesRegulars  int
-	ModelKeyRows    int
-	Identities      int
-	Reports         int
-	Blocks          int
+	// ADR 0215 slice 9: the seats other hosts saved for the person.
+	ScheduledSaved int
+	ModelKeyRows   int
+	Identities     int
+	Reports        int
+	Blocks         int
 }
 
 // Result is what Delete hands back after it commits.
@@ -395,6 +397,7 @@ func (s *SQLStore) delete(ctx context.Context, id uuid.UUID, reapply bool) (Resu
 	}
 	res.Counts.ScheduledPlans, res.Counts.ScheduledCancelled, res.Counts.ScheduledRSVPs = sc.PlansDeleted, sc.PlansCancelled, sc.RSVPs
 	res.Counts.ScheduledSeries, res.Counts.SeriesRegulars = sc.Series, sc.Regulars
+	res.Counts.ScheduledSaved = sc.Saved
 	res.ScheduledGames = sc.Games
 	// Finished drafts (ADR 0222 §9, migration 0038): the person's own
 	// records go, and a round of someone else's record that named them

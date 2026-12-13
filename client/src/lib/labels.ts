@@ -2444,6 +2444,42 @@ export const LABEL_SPECS = {
     owners: ["routes/Scheduled.svelte"],
     doc: "the host removes a reservation after a confirm; that person can't reserve this one again (ADR 0215 §3)",
   }),
+  // -- Seats saved for friends (ADR 0215 slice 9, #3321) --
+  saveSeatsForFriends: label({
+    name: "save seats for friends",
+    kind: "aria",
+    role: "group",
+    owners: ["routes/ScheduleTable.svelte"],
+    doc: "the Schedule a table form's friend picker: a seat is saved for each friend ticked, at most one fewer than the players; each confirms it from their friends drawer or the plan's page (ADR 0215 slice 9)",
+  }),
+  saveSeatForFriend: label({
+    name: "Save a seat for a friend",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte"],
+    doc: "the host's plan page, before the doors open and while a seat is free: POST /scheduled/{id}/saved for the friend picked beside it (ADR 0215 slice 9)",
+  }),
+  takeBackSavedSeat: label({
+    name: "Take the seat back",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte"],
+    doc: "the host's saved row on a plan's page: DELETE /scheduled/{id}/saved/{user_id}; the seat passes down the list and the friend isn't told (ADR 0215 slice 9)",
+  }),
+  takeSavedSeat: label({
+    name: "Take the saved seat",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte", "lib/components/PlayedWithDrawer.svelte"],
+    doc: "a friend takes the seat a host saved for them (PUT /scheduled/{id}/rsvp), dated when it was saved: on the plan's page and in the friends drawer's Saved for you (ADR 0215 slice 9)",
+  }),
+  declineSavedSeat: label({
+    name: "Decline the seat",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte", "lib/components/PlayedWithDrawer.svelte"],
+    doc: "a friend declines a seat a host saved for them (DELETE /scheduled/{id}/rsvp); it passes down the list (ADR 0215 slice 9)",
+  }),
 
   // -- Pods (ADR 0220 §11, slice 3) --
   navPods: label({

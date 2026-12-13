@@ -11,10 +11,15 @@
   // can Remove a reservation and Cancel the table before the doors open.
   // A signed-out visitor gets one Sign in line, and the sign-in comes
   // back here.
+  //
+  // Slice 9: the host saves a seat for a friend while one is free, and
+  // can take it back; the friend sees "saved you a seat" here and takes
+  // or declines it.
   import { onMount } from "svelte";
   import Page from "../lib/components/Page.svelte";
   import { claimScheduledSeat } from "../lib/api";
   import { rememberScheduledReturn } from "../lib/decksPage";
+  import { fetchFriends, type FriendEntry } from "../lib/friends";
   import { L } from "../lib/labels";
   import { signedInUserID } from "../lib/myGames";
   import { navigate } from "../lib/router";
@@ -35,6 +40,7 @@
     removeReservation,
     reserveLabel,
     reserveSeat,
+    saveSeatFor,
     scheduledHash,
     scheduledURL,
     scheduleErrorLine,
@@ -42,9 +48,11 @@
     startLine,
     stateText,
     statusText,
+    takeBackSavedSeat,
     youLine,
     type Plan,
     type PlanPerson,
+    type PlanSaved,
   } from "../lib/scheduled";
   import { LobbyApiError, session } from "../lib/session";
   import {
@@ -78,6 +86,20 @@
   // ADR 0215 §9: after a reservation, a one-line offer of the Scheduled
   // games DM, once, where the server sends DMs at all.
   let offerDM = $state(false);
+  // Slice 9: the host's friends, for Save a seat for a friend.
+  let friends = $state<FriendEntry[] | null>(null);
+  let saveFor = $state("");
+  const saveChoices = $derived(
+    (friends ?? []).filter((f) => !(plan?.saved ?? []).some((s) => s.user_id === f.user_id)),
+  );
+  $effect(() => {
+    if (plan?.is_host && plan.status === "scheduled" && friends === null) {
+      friends = [];
+      void fetchFriends()
+        .then((r) => (friends = r.friends))
+        .catch(() => (friends = []));
+    }
+  });
 
   const can = $derived(plan ? planActions(plan, isPerson) : null);
   const seats = $derived(
@@ -172,6 +194,20 @@
   }
   const doLeave = () =>
     act(() => leavePlan(id), "You've left. Your place went to the next person.");
+  const doTakeSaved = () => act(() => reserveSeat(id), "You have a seat.");
+  const doDeclineSaved = () =>
+    act(() => leavePlan(id), "Declined. The seat went to the next person.");
+  async function doSave(): Promise<void> {
+    const who = saveChoices.find((f) => f.user_id === saveFor);
+    if (!who) return;
+    await act(
+      () => saveSeatFor(id, who.user_id),
+      `Saved a seat for ${who.display_name}. They can take it from their friends list.`,
+    );
+    saveFor = "";
+  }
+  const doTakeBack = (s: PlanSaved) =>
+    act(() => takeBackSavedSeat(id, s.user_id), `Took back ${s.display_name}'s seat.`);
   const doCancel = () => act(() => cancelPlan(id), "Cancelled. The people on the list can see it.");
   const doRemove = (r: PlanPerson) =>
     act(
@@ -365,6 +401,20 @@
             {#if can.toTable}
               <a class="btn primary" href="#/lobby">{L.scheduledToTables}</a>
             {/if}
+            {#if can.answerSaved}
+              <button
+                type="button"
+                class="btn primary"
+                disabled={busy}
+                onclick={() => void doTakeSaved()}>{L.takeSavedSeat}</button
+              >
+              <button
+                type="button"
+                class="btn ghost"
+                disabled={busy}
+                onclick={() => void doDeclineSaved()}>{L.declineSavedSeat}</button
+              >
+            {/if}
             {#if can.reserve}
               <button
                 type="button"
@@ -438,6 +488,46 @@
                 {@render person(r, i + 1)}
               {/each}
             </ol>
+          {/if}
+          {#if plan.saved && plan.saved.length > 0}
+            <h3>Saved for friends</h3>
+            <ul class="rows" data-testid="saved-seats">
+              {#each plan.saved as s (s.user_id)}
+                <li>
+                  <span class="pos" aria-hidden="true">·</span>
+                  <span class="text">
+                    <span class="name">{s.display_name}</span>
+                    <span class="sub">hasn’t answered yet</span>
+                  </span>
+                  <span class="acts">
+                    <span class="tag">Saved</span>
+                    <button
+                      type="button"
+                      class="btn sm ghost"
+                      disabled={busy}
+                      onclick={() => void doTakeBack(s)}>{L.takeBackSavedSeat}</button
+                    >
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+          {#if can.saveSeat && saveChoices.length > 0}
+            <div class="save-row">
+              <label class="visually-hidden" for="sc-save-for">Friend</label>
+              <select id="sc-save-for" bind:value={saveFor} disabled={busy}>
+                <option value="">Pick a friend…</option>
+                {#each saveChoices as f (f.user_id)}
+                  <option value={f.user_id}>{f.display_name}</option>
+                {/each}
+              </select>
+              <button
+                type="button"
+                class="btn sm"
+                disabled={busy || !saveFor}
+                onclick={() => void doSave()}>{L.saveSeatForFriend}</button
+              >
+            </div>
           {/if}
           {#if others.length > 0}
             <h3>No longer on the list</h3>
@@ -535,6 +625,25 @@
   }
   .manage {
     margin-top: 18px;
+  }
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .save-row select {
+    flex: 1 1 180px;
+    min-width: 0;
+    height: 36px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   h2 {
     display: flex;

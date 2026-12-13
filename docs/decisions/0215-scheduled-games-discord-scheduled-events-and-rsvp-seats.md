@@ -375,6 +375,19 @@ Slice 8 (#3321, migration 0045, `schedule/series.go`, `lobby/scheduled_series.go
 - **A regular dropped by their second miss keeps a place already made** on the next occurrence, as a plain reservation: that occurrence was made at the doors-open before the second miss was counted. They are not told; the plan's page no longer offers them "Stop every week".
 - **A regular is put in at the occurrence's creation**, in the order they became regulars, behind the host.
 
+## Amendment 2026-12-13: calls slice 9 made
+
+Slice 9 (#3321, migration 0049, `schedule/saved.go`, `lobby/scheduled_friends.go`) is built as owner decision 16 (a) says: the host saves seats for friends at scheduling, each confirmed by an in-app invite, ahead of the Interested order; and Save a seat for a friend on the plan's page. The calls, each overturnable:
+
+- **A saved seat is a row of its own**, `scheduled_saved(schedule_id, user_id, created_at)`, not an RSVP and not in memory. The slice table said no schema, but a plan waits up to 30 days and ADR 0213 §8's memory grants last 30 minutes, and the friend has not said yes, so they are not put on the list. It is personal data with its own privacy sentence, `Inventory` entry and schema bump.
+- **Friends only**, with no block either way. Played with is not enough: the slice says a friend. A stranger, or someone who blocked the host, reads as "no such friend".
+- **A seat is saved only while one is free**, so saving never moves anyone already holding a seat to the waitlist. At scheduling, at most players − 1.
+- **The friend answers with the plan's own routes:** Reserve takes it, dated when it was saved, so ahead of everyone who reserved since; Interested on the Discord event does the same; Leave declines it. No new answer routes.
+- **Unanswered seats go back to the list at doors-open.** The host can take one back at any time before; the friend is not told. A block or an unfriend between the two drops it.
+- **Only the host saves seats.** "Invite a friend" for the people on the list is the plan's Copy link: they reserve like anyone (owner decision 16 (b) was not taken for the host).
+- **Saved seats are not carried to a series' next occurrence.** A friend who wants every week uses Every week.
+- **The DM** is the fourth switch's, "Friend requests and invites" (ADR 0213 §8), not Scheduled games: it is an invite from a friend, sent only while the person is off the site. The drawer's Saved for you section and the header badge carry it.
+
 ## Consequences
 
 - **A pod can book a game ahead,** in Discord or on the site, and C2 keeps the seats for the people who said yes.

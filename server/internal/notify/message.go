@@ -61,6 +61,8 @@ func socialMessage(kind Social, from, table, link string) string {
 		return fmt.Sprintf("**%s** asked to join you at **%s** on CMD & CTRL. %s", who, at, link)
 	case SocialAskWatch:
 		return fmt.Sprintf("**%s** asked to watch you at **%s** on CMD & CTRL. %s", who, at, link)
+	case SocialSavedSeat:
+		return fmt.Sprintf("**%s** saved you a seat at **%s**, a scheduled table on CMD & CTRL. %s", who, at, link)
 	}
 	return fmt.Sprintf("**%s** sent you a friend request on CMD & CTRL. %s", who, link)
 }

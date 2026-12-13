@@ -57,9 +57,13 @@ export function discordSignInURL(id: string): string {
   return "/auth/discord/start?scheduled=" + encodeURIComponent(id);
 }
 
-/** The caller's own row; `position` counts within the seats or the waitlist. */
+/**
+ * The caller's own row; `position` counts within the seats or the
+ * waitlist. "saved" is a seat the host saved for you that you have not
+ * answered yet (slice 9): not a row on the list.
+ */
 export interface PlanYou {
-  state: RSVPState;
+  state: RSVPState | "saved";
   position?: number;
   held_until?: number;
 }
@@ -90,6 +94,15 @@ export interface Plan {
   you?: PlanYou;
   series?: PlanSeries;
   list?: PlanPerson[];
+  /** The host's only: seats saved for friends who haven't answered (slice 9). */
+  saved?: PlanSaved[];
+}
+
+/** A seat the host saved for a friend (ADR 0215 slice 9). */
+export interface PlanSaved {
+  user_id: string;
+  display_name: string;
+  since: number;
 }
 
 export interface PlanList {
@@ -111,6 +124,8 @@ export interface NewPlan {
   fill_bots?: boolean;
   /** 1 weekly, 2 every other week; absent for a one-off (slice 8). */
   every_weeks?: 1 | 2;
+  /** Friends to save a seat for, at most players − 1 (slice 9). */
+  friends?: string[];
 }
 
 /** A plan's series (ADR 0215 §10). */
@@ -178,6 +193,26 @@ export async function reserveSeat(id: string): Promise<Plan> {
 export async function leavePlan(id: string): Promise<Plan> {
   const res = await authFetch(`/scheduled/${enc(id)}/rsvp`, { method: "DELETE" });
   return (await res.json()) as Plan;
+}
+
+/** saveSeatFor is the host saving a seat for a friend (slice 9). */
+export async function saveSeatFor(id: string, userID: string): Promise<Plan> {
+  const res = await authFetch(`/scheduled/${enc(id)}/saved`, {
+    method: "POST",
+    body: JSON.stringify({ user_id: userID }),
+  });
+  return (await res.json()) as Plan;
+}
+
+/** takeBackSavedSeat is the host taking a saved seat back; the friend isn't told. */
+export async function takeBackSavedSeat(id: string, userID: string): Promise<Plan> {
+  const res = await authFetch(`/scheduled/${enc(id)}/saved/${enc(userID)}`, { method: "DELETE" });
+  return (await res.json()) as Plan;
+}
+
+/** The most friends a plan of `players` can save seats for: the host holds one. */
+export function maxSaved(players: number): number {
+  return Math.max(0, players - 1);
 }
 
 /** The host removes a reservation; that person can't reserve this one again. */
@@ -431,6 +466,7 @@ export function youChip(p: Pick<Plan, "is_host" | "you">): string {
   if (y.state === "waiting") return `Waitlist ${y.position ?? ""}`.trim();
   if (y.state === "seat" || y.state === "held") return "Reserved";
   if (y.state === "seated") return "Seated";
+  if (y.state === "saved") return "Seat saved for you";
   return "";
 }
 
@@ -453,6 +489,8 @@ export function youLine(p: Plan, viewerZone?: string): string {
       return "Your hold ran out. Reserve again to join the back of the waitlist.";
     case "removed":
       return "This table can't take your reservation.";
+    case "saved":
+      return `${p.host} saved you a seat. Take it, or decline it so it goes to the next person.`;
   }
 }
 
@@ -464,6 +502,10 @@ export interface PlanActions {
   toTable: boolean;
   cancel: boolean;
   signIn: boolean;
+  /** Take or decline a seat the host saved for you (slice 9). */
+  answerSaved: boolean;
+  /** The host can save a seat for a friend: before the doors, with a seat free. */
+  saveSeat: boolean;
 }
 
 const LIVE: ReadonlySet<PlanStatus> = new Set(["scheduled", "open"]);
@@ -479,6 +521,8 @@ export function planActions(p: Plan, person: boolean): PlanActions {
     claim: person && p.status === "open" && st === "held",
     toTable: person && st === "seated",
     cancel: person && p.is_host === true && p.status === "scheduled",
+    answerSaved: person && p.status === "scheduled" && st === "saved",
+    saveSeat: person && p.is_host === true && p.status === "scheduled" && p.open_seats > 0,
   };
 }
 

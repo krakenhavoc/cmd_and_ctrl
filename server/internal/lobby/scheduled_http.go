@@ -13,6 +13,8 @@ package lobby
 //	DELETE /scheduled/{id}/rsvps/{discord_id}  host: remove a reservation
 //	POST   /scheduled/{id}/claim               a holder: take your seat
 //
+// Seats a host saves for friends (slice 9) are in scheduled_friends.go.
+//
 // WHO. Scheduling, reserving and claiming need a signed-in person (an
 // account that passed the gate, ADR 0215 §2). A guest, an agent seat and
 // the admin token are credentials, not people, and get 403; an admin may
@@ -130,6 +132,9 @@ type scheduledView struct {
 	List   []scheduledPerson `json:"list,omitempty"`
 	// Series is the plan's series, absent for a one-off (slice 8).
 	Series *scheduledSeries `json:"series,omitempty"`
+	// Saved are the seats the host saved for friends who have not
+	// answered yet, the host's only (slice 9, scheduled_friends.go).
+	Saved []scheduledSaved `json:"saved,omitempty"`
 }
 
 // scheduledListResponse is GET /scheduled.
@@ -156,6 +161,9 @@ type scheduleBody struct {
 	// EveryWeeks repeats the table (slice 8): 1 weekly, 2 every other
 	// week, 0 or absent for a one-off.
 	EveryWeeks int `json:"every_weeks,omitempty"`
+	// Friends saves a seat for each (slice 9): user ids of the host's
+	// friends, at most players-1.
+	Friends []string `json:"friends,omitempty"`
 }
 
 // schedulePatchBody is PATCH /scheduled/{id}: each field present is
@@ -387,7 +395,8 @@ func (l *Lobby) planOpenSeats(p schedule.Plan, seats, held, seated int) int {
 	open := 0
 	switch p.Status {
 	case schedule.StatusScheduled:
-		open = p.Players - seats
+		// A seat saved for a friend counts as taken (slice 9).
+		open = p.Players - seats - p.Saved
 	case schedule.StatusOpen:
 		taken := seated
 		if id, err := uuid.Parse(p.GameID); err == nil {
@@ -430,6 +439,7 @@ func answerPlan(c Config, w http.ResponseWriter, r *http.Request, p auth.Princip
 	w.Header().Set("Cache-Control", "no-store")
 	v := viewOf(c, plan, rs, p, true, true)
 	v.Series = seriesOf(r.Context(), c, plan, p, true)
+	fillSaved(r.Context(), c, &v, plan, p, true)
 	return writeJSON(w, status, v)
 }
 
@@ -452,8 +462,21 @@ func listScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	out := scheduledListResponse{Plans: make([]scheduledView, 0, len(all)), MaxUpcomingPerHost: schedule.MaxUpcomingPerHost}
 	var lastMade time.Time
+	// Seats saved for the caller (slice 9) read as theirs.
+	savedForMe := map[string]bool{}
+	if p.UserID != uuid.Nil {
+		if mine, serr := c.Schedule.SavedFor(r.Context(), p.UserID.String()); serr == nil {
+			for _, it := range mine {
+				savedForMe[it.Plan.ID] = true
+			}
+		}
+	}
 	for _, it := range all {
-		out.Plans = append(out.Plans, viewOf(c, it.Plan, it.RSVPs, p, p.UserID != uuid.Nil, false))
+		v := viewOf(c, it.Plan, it.RSVPs, p, p.UserID != uuid.Nil, false)
+		if v.You == nil && savedForMe[it.Plan.ID] {
+			v.You = &scheduledYou{State: stateSaved}
+		}
+		out.Plans = append(out.Plans, v)
 		// §2: /c2-schedule's zone defaults to the person's last plan's.
 		if p.UserID != uuid.Nil && it.Plan.HostUserID == p.UserID.String() && it.Plan.CreatedAt.After(lastMade) {
 			lastMade, out.LastZone = it.Plan.CreatedAt, it.Plan.Zone
@@ -494,6 +517,10 @@ func postScheduled(limit *ratelimit.Limiter) lobbyHandler {
 			// A blank name is a surprise, as on POST /games (#2630).
 			body.Name = SuggestTableName(p.Name)
 		}
+		friends, err := c.checkSavedFriends(r.Context(), p.UserID, body.Friends)
+		if err != nil {
+			return err
+		}
 		key := "user:" + p.UserID.String()
 		plan, err := c.Schedule.Create(r.Context(), c.Lobby.scheduleNow(), p.UserID.String(), schedule.Draft{
 			Name: body.Name, StartsAt: time.UnixMilli(body.StartsAt), LengthMinutes: body.LengthMinutes,
@@ -503,10 +530,12 @@ func postScheduled(limit *ratelimit.Limiter) lobbyHandler {
 				Setup: strings.TrimSpace(body.Setup), FillBots: body.FillBots,
 			},
 			EveryWeeks: body.EveryWeeks,
+			Friends:    friends,
 		}, func() bool { return limit.Allow(key) })
 		if err != nil {
-			return scheduleError(c, w, err, "scheduling a table")
+			return savedError(c, w, err, "scheduling a table")
 		}
+		c.tellSaved(r.Context(), p.UserID, plan, friends)
 		c.logger().Info("table scheduled", "plan_id", plan.ID, "user_id", p.UserID.String(),
 			"players", plan.Players, "starts_at", plan.StartsAt.Format(time.RFC3339))
 		return answerPlan(c, w, r, p, plan.ID, http.StatusCreated)
@@ -529,6 +558,7 @@ func getScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 	w.Header().Set("Cache-Control", "no-store")
 	v := viewOf(c, plan, rs, p, signedIn, true)
 	v.Series = seriesOf(r.Context(), c, plan, p, signedIn)
+	fillSaved(r.Context(), c, &v, plan, p, signedIn)
 	return writeJSON(w, http.StatusOK, v)
 }
 

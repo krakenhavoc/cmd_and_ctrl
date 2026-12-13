@@ -22,6 +22,7 @@ import {
   startLine,
   startProblem,
   utcToZoned,
+  maxSaved,
   youChip,
   youLine,
   zoneChoices,
@@ -167,6 +168,8 @@ describe("which buttons a viewer gets", () => {
       claim: false,
       toTable: false,
       cancel: false,
+      answerSaved: false,
+      saveSeat: false,
     });
     expect(planActions(plan({ status: "cancelled" }), false).signIn).toBe(false);
   });
@@ -206,6 +209,34 @@ describe("which buttons a viewer gets", () => {
     expect(removable({ display_name: "Cal", state: "removed", discord_id: "3" })).toBe(false);
     expect(removable({ display_name: "Dee", state: "seated", discord_id: "4" })).toBe(false);
     expect(removable({ display_name: "Eve", state: "waiting" })).toBe(false);
+  });
+});
+
+describe("seats saved for friends (ADR 0215 slice 9)", () => {
+  it("gives a friend a seat was saved for Take or Decline, not Reserve, before the doors", () => {
+    const saved = planActions(plan({ you: { state: "saved" } }), true);
+    expect(saved.answerSaved).toBe(true);
+    expect(saved.reserve).toBe(false);
+    expect(saved.leave).toBe(false);
+    expect(planActions(plan({ status: "open", you: { state: "saved" } }), true).answerSaved).toBe(
+      false,
+    );
+    expect(youLine(plan({ host: "Ann", you: { state: "saved" } }))).toContain(
+      "Ann saved you a seat",
+    );
+    expect(youChip({ you: { state: "saved" } })).toBe("Seat saved for you");
+  });
+
+  it("offers the host Save a seat only before the doors and with a seat free", () => {
+    const host = { is_host: true, you: { state: "seat" as const, position: 1 } };
+    expect(planActions(plan({ ...host, open_seats: 2 }), true).saveSeat).toBe(true);
+    expect(planActions(plan({ ...host, open_seats: 0 }), true).saveSeat).toBe(false);
+    expect(planActions(plan({ ...host, open_seats: 2, status: "open" }), true).saveSeat).toBe(
+      false,
+    );
+    expect(planActions(plan({ open_seats: 2 }), true).saveSeat).toBe(false);
+    expect(maxSaved(4)).toBe(3);
+    expect(maxSaved(2)).toBe(1);
   });
 });
 

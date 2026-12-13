@@ -192,6 +192,9 @@ const (
 	SocialAskJoin
 	// SocialAskWatch: a friend asked to watch you at your table.
 	SocialAskWatch
+	// SocialSavedSeat: a friend saved you a seat at a scheduled table
+	// (ADR 0215 slice 9).
+	SocialSavedSeat
 )
 
 // event is a table filling or starting, or a started game warned that it

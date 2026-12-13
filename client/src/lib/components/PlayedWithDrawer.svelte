@@ -58,7 +58,9 @@
     inviteInApp,
     inviteLine,
     inviteSentLine,
+    savedSeatLine,
     watchFromPresence,
+    type ScheduledInvite,
     type FriendAsk,
     type FriendInvite,
     type GrantKind,
@@ -80,6 +82,7 @@
   } from "../friends";
   import { L } from "../labels";
   import { inviteURL, navigate } from "../router";
+  import { leavePlan, reserveSeat, scheduledHash, scheduleErrorLine, whenText } from "../scheduled";
   import { LobbyApiError, session } from "../session";
   import type { Tablemate } from "../tablemates";
   import {
@@ -131,6 +134,11 @@
   let answered = $state<Set<string>>(new Set());
   const shownInvites = $derived(invites.filter((i) => !answered.has(`i:${i.game_id}`)));
   const shownAsks = $derived(asks.filter((a) => !answered.has(`a:${a.user_id}`)));
+  // Seats friends saved for you on scheduled tables (ADR 0215 slice 9).
+  const savedSeats = $derived<ScheduledInvite[]>(
+    $friendsPoll?.scheduled_invites ?? social?.scheduled_invites ?? [],
+  );
+  const shownSaved = $derived(savedSeats.filter((s) => !answered.has(`s:${s.schedule_id}`)));
   // The poll's presence is newer than the drawer's own fetch.
   const friends = $derived(
     onlineFirst(
@@ -387,6 +395,29 @@
     }
   }
 
+  // Take or decline a seat a friend saved on a scheduled table. Taking it
+  // opens the plan's page.
+  async function answerSaved(inv: ScheduledInvite, take: boolean): Promise<void> {
+    if (busy) return;
+    const key = `s:${inv.schedule_id}`;
+    busy = key;
+    result = null;
+    try {
+      if (take) {
+        await reserveSeat(inv.schedule_id);
+        onclose();
+        navigate(scheduledHash(inv.schedule_id));
+        return;
+      }
+      await leavePlan(inv.schedule_id);
+      answered = new Set([...answered, key]);
+    } catch (err) {
+      result = { userID: key, ok: false, text: scheduleErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
   // Answer an ask: yes sends them an in-app invite; Ignore is silent.
   async function answerAsk(a: FriendAsk, yes: boolean): Promise<void> {
     if (busy) return;
@@ -499,6 +530,45 @@
                   </span>
                 </div>
                 {@render outcome(`i:${inv.game_id}`)}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if shownSaved.length > 0}
+        <section class="sect" aria-labelledby="fr-saved">
+          <h3 id="fr-saved">Saved for you <span class="count">{shownSaved.length}</span></h3>
+          <ul class="mates">
+            {#each shownSaved as inv (inv.schedule_id)}
+              <li class="mate asker">
+                <div class="line">
+                  {@render avatar(inv.from)}
+                  <span class="who">
+                    <span class="name">{inv.from.display_name}</span>
+                    <span class="sub"
+                      ><a href={scheduledHash(inv.schedule_id)} onclick={onclose}
+                        >{savedSeatLine(inv)}</a
+                      >
+                      · {whenText(inv.starts_at)}</span
+                    >
+                  </span>
+                  <span class="acts">
+                    <button
+                      type="button"
+                      class="primary"
+                      disabled={busy !== null}
+                      onclick={() => void answerSaved(inv, true)}>{L.takeSavedSeat}</button
+                    >
+                    <button
+                      type="button"
+                      class="ghost"
+                      disabled={busy !== null}
+                      onclick={() => void answerSaved(inv, false)}>{L.declineSavedSeat}</button
+                    >
+                  </span>
+                </div>
+                {@render outcome(`s:${inv.schedule_id}`)}
               </li>
             {/each}
           </ul>
