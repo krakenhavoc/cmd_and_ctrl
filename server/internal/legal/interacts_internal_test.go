@@ -54,6 +54,7 @@ func TestSweepReaches(t *testing.T) {
 		{game.SweepCreatures, false},
 		{game.SweepCreaturesManaValue3OrLess, false},
 		{game.SweepCreaturesManaValue4OrMore, false},
+		{game.SweepAttackingCreatures, false},
 		{game.SweepEnchantments, false},
 		{game.SweepArtifacts, true},
 		{game.SweepArtifactsAndEnchantments, true},
@@ -75,6 +76,14 @@ func TestSweepReaches(t *testing.T) {
 	}
 	if sweepReaches(g, seat, game.SweepCreaturesManaValue4OrMore) {
 		t.Error("a 2-mana creature is not in the 4-or-more class")
+	}
+	// #3615: Aetherize's class is the creatures attacking now.
+	if sweepReaches(g, seat, game.SweepAttackingCreatures) {
+		t.Error("a creature that is not attacking is not in the attacking class")
+	}
+	g.Battlefield.Cards[len(g.Battlefield.Cards)-1].AttackingTarget = opp
+	if !sweepReaches(g, seat, game.SweepAttackingCreatures) {
+		t.Error("sweepReaches(attacking_creatures) = false with an attacking creature of the seat's")
 	}
 }
 

@@ -768,6 +768,12 @@ const (
 	// esper-control deck.
 	SweepCreaturesManaValue3OrLess SweepMatch = "creatures_mana_value_3_or_less"
 	SweepCreaturesManaValue4OrMore SweepMatch = "creatures_mana_value_4_or_greater"
+	// Aetherize: the creatures attacking as it resolves, whoever
+	// controls them. Attacking is combat state (Card.AttackingTarget),
+	// not a characteristic, so outside combat the class is empty.
+	// Added for the curated esper-control, izzet-spellslinger and
+	// mono-blue-artifacts decks (#3615).
+	SweepAttackingCreatures SweepMatch = "attacking_creatures"
 )
 
 // SweepMatches lists every SweepMatch, in declaration order. The
@@ -776,6 +782,7 @@ var SweepMatches = []SweepMatch{
 	SweepCreatures, SweepNonlandPermanents, SweepArtifacts, SweepEnchantments,
 	SweepArtifactsAndEnchantments, SweepAllPermanents,
 	SweepCreaturesManaValue3OrLess, SweepCreaturesManaValue4OrMore,
+	SweepAttackingCreatures,
 }
 
 // SweepHow is how a sweep removes what it matches.

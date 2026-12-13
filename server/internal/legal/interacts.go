@@ -228,6 +228,10 @@ func sweepReaches(g *game.Game, seat uuid.UUID, m game.SweepMatch) bool {
 			if c.IsCreature() && c.ManaValue() >= 4 {
 				return true
 			}
+		case game.SweepAttackingCreatures:
+			if c.IsCreature() && c.AttackingTarget != uuid.Nil {
+				return true
+			}
 		case game.SweepNonlandPermanents:
 			if !c.IsLand() {
 				return true

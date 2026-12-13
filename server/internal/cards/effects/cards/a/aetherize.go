@@ -33,8 +33,10 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID: "7c779721-cd1b-4696-9ae9-68ccc284ed2a",
 		Name:     "Aetherize",
-		// ADR 0126 §6: only the attacking creatures.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, OpponentsOnly: true, Partial: true}, Answers: game.AnswerRemove}, // #4734: bounces the attackers
+		// ADR 0126 §6: only the attacking creatures, every seat's
+		// (#3615: it was every opponent's creature, partial, so a bot
+		// cast it in its own main phase where it bounces nothing).
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepAttackingCreatures, How: game.SweepBounce}, Answers: game.AnswerRemove}, // #4734: bounces the attackers
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var attackers []uuid.UUID

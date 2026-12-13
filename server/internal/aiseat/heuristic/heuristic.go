@@ -633,6 +633,13 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocounterrelevance`.
 	PriceCounterRelevance bool
+	// PriceAttackerSweeps reads an "attacking creatures" sweep
+	// (Aetherize) as the creatures attacking now, which is none outside
+	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
+	// is read as the catalog declared it before: every opposing
+	// creature, partially, so the bot cast Aetherize in its own main
+	// phase. On in DefaultConfig; off in BaselineConfig.
+	PriceAttackerSweeps bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1153,6 +1160,8 @@ func DefaultConfig() Config {
 		TrimLethalPush: true,
 		// #3615: no counter for a spell that spares the bot.
 		PriceCounterRelevance: true,
+		// #3615: Aetherize answers an attack, not a board.
+		PriceAttackerSweeps: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1417,6 +1426,7 @@ func BaselineConfig() Config {
 	c.PriceUtilityBodies = false
 	c.TrimLethalPush = false
 	c.PriceCounterRelevance = false
+	c.PriceAttackerSweeps = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

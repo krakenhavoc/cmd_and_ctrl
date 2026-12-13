@@ -335,6 +335,9 @@ func (p *Policy) sweepValue(st *state, sweeps []protocol.SweepView, x int) float
 	if len(sweeps) == 0 || st.evals[st.me] == nil {
 		return 0
 	}
+	if !p.cfg.PriceAttackerSweeps {
+		sweeps = legacyAttackerSweeps(sweeps)
+	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
 	for i := range cards {
@@ -451,6 +454,8 @@ func sweepMatches(c *protocol.CardView, m string) bool {
 		return isCreature(c) && manaValue(c.ManaCost, 0) <= 3
 	case "creatures_mana_value_4_or_greater":
 		return isCreature(c) && manaValue(c.ManaCost, 0) >= 4
+	case "attacking_creatures":
+		return isCreature(c) && c.AttackingTarget != ""
 	}
 	return false
 }
@@ -537,4 +542,27 @@ func contains(ids []string, id string) bool {
 		}
 	}
 	return false
+}
+
+// legacyAttackerSweeps reads an "attacking creatures" sweep the way the
+// catalog declared Aetherize before #3615: every opposing creature,
+// partially. Only the arena's `heuristic-noattackersweeps` reads it, to
+// measure Config.PriceAttackerSweeps against what it replaced.
+func legacyAttackerSweeps(sweeps []protocol.SweepView) []protocol.SweepView {
+	var out []protocol.SweepView
+	for i, s := range sweeps {
+		if s.Matches != "attacking_creatures" {
+			continue
+		}
+		if out == nil {
+			out = append([]protocol.SweepView(nil), sweeps...)
+		}
+		out[i].Matches = "creatures"
+		out[i].OpponentsOnly = true
+		out[i].Partial = true
+	}
+	if out == nil {
+		return sweeps
+	}
+	return out
 }
