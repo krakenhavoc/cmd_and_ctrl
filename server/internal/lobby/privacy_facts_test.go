@@ -81,6 +81,7 @@ func TestPrivacyNoticeNumbersMatchTheServer(t *testing.T) {
 	check("friendRequestDays", int(social.RequestTTL/day), "social.RequestTTL")
 	check("friendCap", social.MaxFriends, "social.MaxFriends")
 	check("presenceHeartbeatMinutes", int(presence.HiddenFor/time.Minute), "presence.HiddenFor")
+	check("friendInviteMinutes", int(GrantTTL/time.Minute), "lobby.GrantTTL")
 	check("podInviteDays", int(pods.InviteTTL/day), "pods.InviteTTL")
 	check("podDismissDays", int(pods.DismissTTL/day), "pods.DismissTTL")
 	check("podMemberCap", pods.MaxMembers, "pods.MaxMembers")

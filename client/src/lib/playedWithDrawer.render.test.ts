@@ -121,6 +121,14 @@ function stubServer(): void {
       }
       if (input === "/games/g-lobby")
         return reply(200, { ...lobbyTable, invite_token: "lobby-token" });
+      if (input.endsWith("/invites/friend"))
+        return reply(200, { sent: true, user_id: body?.user_id, kind: body?.kind ?? "seat" });
+      if (input.startsWith("/me/friends/asks/") && input.endsWith("/accept"))
+        return reply(200, { sent: true, user_id: "x", kind: "seat" });
+      if (input.startsWith("/me/friends/asks/") || input.startsWith("/me/friends/invites/"))
+        return reply(204, null);
+      if (input.startsWith("/me/friends/") && input.endsWith("/ask"))
+        return reply(200, { outcome: "sent" });
       if (input.endsWith("/invites/dm")) {
         return dmStatus === 200
           ? reply(200, { sent: true })
@@ -422,7 +430,11 @@ describe("friends in the drawer (ADR 0213 slice 3)", () => {
     flushSync();
     click(choice(container, "Friday Pod")!);
     await settle();
-    expect(calls.find((c) => c.path.endsWith("/invites/dm"))?.body).toEqual({ user_id: DEV });
+    // Slice 5: with friends on the server, the invite is in the app.
+    expect(calls.find((c) => c.path.endsWith("/invites/friend"))?.body).toEqual({
+      user_id: DEV,
+      kind: "seat",
+    });
   });
 
   it("Accept answers the request and reads the lists again", async () => {
@@ -476,5 +488,86 @@ describe("friends in the drawer (ADR 0213 slice 3)", () => {
     expect(
       [...container.querySelectorAll("a")].some((a) => a.textContent?.includes(L.manageFriends)),
     ).toBe(false);
+  });
+});
+
+describe("in-app invites and asks in the drawer (ADR 0213 slice 5)", () => {
+  const DEV = "8b2e4f60-1c3d-4e5f-9a7b-6c5d4e3f2a10";
+  const ANA = "1d2e3f40-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
+  const table = { name: "FNM", state: "lobby", seated: 2, seats: 4 };
+
+  beforeEach(() => {
+    friendsBody = {
+      friends: [
+        {
+          user_id: DEV,
+          display_name: "Dev",
+          since: Date.now(),
+          presence: { state: "in_game", table, ask_join: true, ask_watch: true },
+        },
+      ],
+      incoming: [],
+      outgoing: [],
+      invites: [
+        {
+          game_id: "g-fnm",
+          kind: "seat",
+          from: { user_id: DEV, display_name: "Dev", since: Date.now() },
+          table,
+          since: Date.now(),
+          expires: Date.now() + 1_800_000,
+        },
+      ],
+      asks: [{ user_id: ANA, display_name: "Ana", kind: "watch", table, since: Date.now() }],
+    };
+  });
+
+  function section(c: HTMLElement, id: string): HTMLElement {
+    return c.querySelector<HTMLElement>(`#${id}`)!.closest("section")!;
+  }
+  function named(root: HTMLElement, text: string): HTMLButtonElement | undefined {
+    return [...root.querySelectorAll<HTMLButtonElement>("button")].find(
+      (b) => b.textContent?.trim() === text,
+    );
+  }
+
+  it("lists Invites and Asking you above the rest", async () => {
+    const { container } = await open();
+    const heads = [...container.querySelectorAll("h3")].map((h) => h.id);
+    expect(heads.slice(0, 2)).toEqual(["fr-invites", "fr-asks"]);
+    expect(section(container, "fr-invites").textContent).toContain(
+      "Dev invited you to a seat at «FNM»",
+    );
+    expect(section(container, "fr-asks").textContent).toContain("Ana asks to watch you at «FNM»");
+  });
+
+  it("Dismiss drops an invite, silently", async () => {
+    const { container } = await open();
+    click(named(section(container, "fr-invites"), L.declineFriendInvite)!);
+    await settle();
+    expect(calls.some((c) => c.method === "DELETE" && c.path === "/me/friends/invites/g-fnm")).toBe(
+      true,
+    );
+    expect(container.querySelector("#fr-invites")).toBeNull();
+  });
+
+  it("Send an invite answers an ask", async () => {
+    const { container } = await open();
+    click(named(section(container, "fr-asks"), L.acceptAsk)!);
+    await settle();
+    expect(
+      calls.some((c) => c.method === "POST" && c.path === `/me/friends/asks/${ANA}/accept`),
+    ).toBe(true);
+  });
+
+  it("a friend at a table offers Ask to join and Ask to watch", async () => {
+    const { container } = await open();
+    const friends = section(container, "fr-friends");
+    expect(named(friends, L.joinFriendsTable)).toBeUndefined();
+    click(named(friends, L.askToJoin)!);
+    await settle();
+    expect(calls.find((c) => c.path === `/me/friends/${DEV}/ask`)?.body).toEqual({ kind: "seat" });
+    expect(section(container, "fr-friends").textContent).toContain("Asked Dev if you can join");
+    expect(named(section(container, "fr-friends"), L.askToWatch)).toBeDefined();
   });
 });

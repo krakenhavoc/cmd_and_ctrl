@@ -181,6 +181,12 @@ type GameMeta struct {
 	// §1). Public: the table's seats should see that the result of
 	// their game will be posted with their names.
 	Results bool `json:"results,omitempty"`
+	// FriendsJoin and FriendsWatch are the host's "Friends of the
+	// players can join" and "Friends of the players can watch" (ADR 0213
+	// §8, slice 5, migration 0046), both off by default. Public: they
+	// say only who may come in, as the #lfg choice does.
+	FriendsJoin  bool `json:"friends_join,omitempty"`
+	FriendsWatch bool `json:"friends_watch,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default. A cache of the engine's
 	// table settings, which are the authority (syncFormatLocked).
@@ -958,7 +964,7 @@ func (l *Lobby) JoinWithIdentity(id uuid.UUID, invite, playerName string, identi
 // /me/games/{id}/session) finds "the seat whose user_id is theirs",
 // and two of them would make that a guess.
 func (l *Lobby) JoinAs(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID) (GameMeta, uuid.UUID, error) {
-	return l.join(id, invite, playerName, identity, userID, nil, false)
+	return l.join(id, invite, playerName, identity, userID, nil, credInvite)
 }
 
 // AgentDecl is an agent client's declaration at join (ADR 0122 §7):
@@ -1009,16 +1015,31 @@ func NormalizeAgentClient(raw string) string {
 // identity at all, so it cannot give an agent seat one.
 func (l *Lobby) JoinAgent(id uuid.UUID, invite, playerName string, decl AgentDecl) (GameMeta, uuid.UUID, error) {
 	decl.Client = NormalizeAgentClient(decl.Client)
-	return l.join(id, invite, playerName, DiscordIdentity{}, uuid.Nil, &decl, false)
+	return l.join(id, invite, playerName, DiscordIdentity{}, uuid.Nil, &decl, credInvite)
 }
 
-// join is the one seat claim behind JoinAs, JoinAgent and ClaimHeldSeat.
-// agent is nil for every seat but an agent's. claim is a scheduled
-// table's held seat taken with no invite (ADR 0215 §3): the hold is the
-// credential, so invite is not read, and a person with no hold is
-// ErrNoHeldSeat.
-func (l *Lobby) join(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID, agent *AgentDecl, claim bool) (GameMeta, uuid.UUID, error) {
-	return l.joinHolder(id, invite, playerName, identity, userID, agent, claim, "")
+// joinCred is what a seat claim is let in by.
+type joinCred int
+
+const (
+	// credInvite: the table's player invite, which is checked.
+	credInvite joinCred = iota
+	// credHold: a scheduled table's held seat taken with no invite (ADR
+	// 0215 §3). The hold is the credential, so invite is not read, and a
+	// person with no hold is ErrNoHeldSeat.
+	credHold
+	// credGrant: an in-app invite from a friend (ADR 0213 §8, slice 5).
+	// The HTTP layer has checked the grant, which lives outside the
+	// lobby (friend_grants.go); invite is not read. A signed-in person
+	// only.
+	credGrant
+)
+
+// join is the one seat claim behind JoinAs, JoinAgent, ClaimHeldSeat and
+// JoinGranted. agent is nil for every seat but an agent's. cred says what
+// lets the person in.
+func (l *Lobby) join(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID, agent *AgentDecl, cred joinCred) (GameMeta, uuid.UUID, error) {
+	return l.joinHolder(id, invite, playerName, identity, userID, agent, cred, "")
 }
 
 // joinHeldGuest is a claim by holder, a Discord id, who sits down as a
@@ -1028,12 +1049,16 @@ func (l *Lobby) joinHeldGuest(id uuid.UUID, playerName, holder string) (GameMeta
 	if holder == "" {
 		return GameMeta{}, uuid.Nil, ErrNoHeldSeat
 	}
-	return l.joinHolder(id, "", playerName, DiscordIdentity{}, uuid.Nil, nil, true, holder)
+	return l.joinHolder(id, "", playerName, DiscordIdentity{}, uuid.Nil, nil, credHold, holder)
 }
 
 // joinHolder is join; holder, when set, is the Discord id whose hold a
 // guest claim uses (joinHeldGuest).
-func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID, agent *AgentDecl, claim bool, holder string) (GameMeta, uuid.UUID, error) {
+func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity DiscordIdentity, userID uuid.UUID, agent *AgentDecl, cred joinCred, holder string) (GameMeta, uuid.UUID, error) {
+	claim := cred == credHold
+	if cred == credGrant && (agent != nil || userID == uuid.Nil) {
+		return GameMeta{}, uuid.Nil, ErrInvalidInvite
+	}
 	if agent != nil && (identity.Populated() || userID != uuid.Nil) {
 		// Decision 2: an agent seat is a guest. The HTTP layer
 		// already refuses a signed-in agent join; this keeps the rule
@@ -1085,6 +1110,10 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 	if claim {
 		if agent != nil || holdIndexLocked(entry, userID, holdKey) < 0 {
 			return GameMeta{}, uuid.Nil, ErrNoHeldSeat
+		}
+	} else if cred == credGrant {
+		if entry.practice {
+			return GameMeta{}, uuid.Nil, ErrInvalidInvite
 		}
 	} else if rec, err := l.resolveInvite(id, invite); err != nil {
 		return GameMeta{}, uuid.Nil, err
@@ -1238,6 +1267,40 @@ func (l *Lobby) joinHolder(id uuid.UUID, invite, playerName string, identity Dis
 	// returned meta. (json.Marshal would copy anyway, but defense in
 	// depth.)
 	return copyMeta(entry.meta), p.ID, nil
+}
+
+// JoinGranted is JoinAs for a signed-in person holding an in-app invite
+// (ADR 0213 §8): the caller has checked the grant, so no invite is read.
+// Every other refusal of a join applies: an archived or started table, a
+// full one, the table's own block and the host's personal block.
+func (l *Lobby) JoinGranted(id uuid.UUID, playerName string, identity DiscordIdentity, userID uuid.UUID) (GameMeta, uuid.UUID, error) {
+	return l.join(id, "", playerName, identity, userID, nil, credGrant)
+}
+
+// SpectateGranted is SpectateAs for a signed-in person holding a
+// spectator grant, or let in by the host's "Friends of the players can
+// watch" (ADR 0213 §8): no invite is read. A practice table is never
+// watched this way, and the table's own block still applies.
+func (l *Lobby) SpectateGranted(id uuid.UUID, userID uuid.UUID, discordID, name string) (GameMeta, error) {
+	if userID == uuid.Nil {
+		return GameMeta{}, ErrInvalidInvite
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	entry, ok := l.games[id]
+	if !ok {
+		return GameMeta{}, ErrGameNotFound
+	}
+	if entry.practice {
+		return GameMeta{}, ErrInvalidInvite
+	}
+	if entry.meta.Archived() {
+		return GameMeta{}, ErrGameArchived
+	}
+	if entry.blockedLocked(userID, discordID, name) {
+		return GameMeta{}, ErrBlockedFromWatching
+	}
+	return copyMeta(entry.meta), nil
 }
 
 // Spectate validates `invite` against the per-game spectator invite

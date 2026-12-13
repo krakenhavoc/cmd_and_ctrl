@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // notifications.render.test.ts — ADR 0162 §1 and §4 on the client: the
-// Settings "Notifications" tab (three switches, the Discord-refused
+// Settings "Notifications" tab (five switches, the Discord-refused
 // hint) and the one-time nudge at the table, whose answer lives in the
 // synced settings. GET and PUT /me/notifications are a stubbed fetch.
 
@@ -102,11 +102,11 @@ describe("loadNotifications", () => {
 });
 
 describe("the Notifications tab", () => {
-  it("shows the four switches off by default and saves one", async () => {
+  it("shows the five switches off by default and saves one", async () => {
     await loadNotifications();
     const r = render(NotificationSettings, {});
     const boxes = [...r.container.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
-    expect(boxes).toHaveLength(4);
+    expect(boxes).toHaveLength(5);
     expect(boxes.every((b) => !b.checked)).toBe(true);
     expect(r.container.textContent).not.toContain(DM_FAILED_HINT);
 

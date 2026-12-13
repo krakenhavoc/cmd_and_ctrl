@@ -41,6 +41,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/notify"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/social"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/users"
 )
@@ -72,6 +73,10 @@ type friendsResponse struct {
 	PlayedWith []Tablemate `json:"played_with"`
 	// Online is how many friends are not offline: the header's count.
 	Online int `json:"online"`
+	// Invites are the in-app invites you hold, newest first, and Asks
+	// the asks to join or watch you (slice 5).
+	Invites []FriendInvite `json:"invites"`
+	Asks    []FriendAsk    `json:"asks"`
 	// MaxFriends and MaxOutgoing are the limits, for the page's copy.
 	MaxFriends  int `json:"max_friends"`
 	MaxOutgoing int `json:"max_outgoing"`
@@ -230,6 +235,9 @@ func myFriends(c Config, w http.ResponseWriter, r *http.Request) error {
 	if err := c.fillPresence(r.Context(), &out); err != nil {
 		return socialError(c, err, "reading presence")
 	}
+	if err := c.fillInvites(r.Context(), me, &out); err != nil {
+		return socialError(c, err, "reading in-app invites")
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	return writeJSON(w, http.StatusOK, out)
 }
@@ -260,7 +268,9 @@ func (c Config) fillPresence(ctx context.Context, out *friendsResponse) error {
 		f := &out.Friends[i]
 		view := PresenceView{State: PresenceOffline}
 		if id, err := uuid.Parse(f.UserID); err == nil && presenceVisible(settings[f.UserID], true, true) {
-			view, _ = snap.of(id)
+			var at uuid.UUID
+			view, at = snap.of(id)
+			snap.friendOffers(&view, at)
 		}
 		f.Presence = &view
 		if view.State != PresenceOffline {
@@ -334,6 +344,9 @@ func postFriendRequest(c Config, w http.ResponseWriter, r *http.Request) error {
 	outcome, err := c.Social.Request(r.Context(), me.String(), target.String())
 	if err != nil {
 		return socialError(c, err, "sending a friend request")
+	}
+	if outcome == social.OutcomeSent {
+		c.friendDM(target, notify.SocialRequest, c.displayNameOf(r.Context(), me), "")
 	}
 	out := friendRequestResponse{Outcome: string(outcome), DisplayName: c.displayNameOf(r.Context(), target)}
 	if body.UserID != "" {
@@ -452,6 +465,9 @@ func removeFriend(c Config, w http.ResponseWriter, r *http.Request) error {
 	if err := c.Social.Unfriend(r.Context(), me.String(), other.String()); err != nil {
 		return socialError(c, err, "removing a friend")
 	}
+	if g := c.grants(); g != nil {
+		g.dropPair(me, other)
+	}
 	w.WriteHeader(http.StatusNoContent)
 	return nil
 }
@@ -508,6 +524,10 @@ func putBlock(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	if err := c.Social.Block(r.Context(), me.String(), target.String()); err != nil {
 		return socialError(c, err, "blocking someone")
+	}
+	// §3: a block ends any invite or ask between the two, either way.
+	if g := c.grants(); g != nil {
+		g.dropPair(me, target)
 	}
 	return writeJSON(w, http.StatusOK, blockResponse{Blocked: true})
 }

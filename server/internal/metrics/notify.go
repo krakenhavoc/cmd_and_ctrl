@@ -11,8 +11,9 @@ import (
 //
 //	cmdctrl_dm_notifications_total{kind, result}
 
-// Kinds of cmdctrl_dm_notifications_total: the three switches, and the
+// Kinds of cmdctrl_dm_notifications_total: the four switches, and the
 // idle-close warning (ADR 0211 §6), which rides the turn switch.
+// DMKindFriends is ADR 0213 §8's "Friend requests and invites".
 const (
 	DMKindTurn        = "turn"
 	DMKindTableReady  = "table_ready"
@@ -20,6 +21,8 @@ const (
 	DMKindIdleWarning = "idle_warning"
 	// DMKindScheduled is a scheduled table's DM (ADR 0215 §9).
 	DMKindScheduled = "scheduled"
+	// DMKindFriends is ADR 0213 §8's "Friend requests and invites".
+	DMKindFriends = "friends"
 )
 
 // Results of cmdctrl_dm_notifications_total.
@@ -35,7 +38,7 @@ const (
 )
 
 var (
-	dmKindLabels   = []string{DMKindTurn, DMKindTableReady, DMKindTableFilled, DMKindIdleWarning, DMKindScheduled}
+	dmKindLabels   = []string{DMKindTurn, DMKindTableReady, DMKindTableFilled, DMKindIdleWarning, DMKindScheduled, DMKindFriends}
 	dmResultLabels = []string{DMSent, DMRefused, DMError}
 
 	dmNotifications = prometheus.NewCounterVec(prometheus.CounterOpts{

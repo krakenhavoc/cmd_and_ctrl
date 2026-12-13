@@ -106,6 +106,10 @@ type GameRecord struct {
 	// Results is whether the host opted the table in to the Discord
 	// results feed (ADR 0174 §1, migration 0024). Mutable.
 	Results bool
+	// FriendsJoin and FriendsWatch are the host's friends settings (ADR
+	// 0213 §8, migration 0046). Mutable.
+	FriendsJoin  bool
+	FriendsWatch bool
 	// LastActiveAt is when the table was last used, as the idle sweep
 	// last saw it (ADR 0211 §1, migration 0031); nil (NULL) until the
 	// sweep first writes it. Written by SetLastActive, and carried

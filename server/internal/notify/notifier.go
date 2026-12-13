@@ -102,6 +102,13 @@ type Presence interface {
 	SeatAway(game, seat uuid.UUID) (away bool, since time.Time)
 }
 
+// People is the site's half for ADR 0213's fourth switch: whether a
+// person is on CMD & CTRL now (a visible tab polled, or a visible
+// socket). lobby.Presence satisfies it. Nil reads everyone as away.
+type People interface {
+	OnSite(user uuid.UUID) bool
+}
+
 // Recipients turns a user into the Discord snowflake to message.
 // users.Store satisfies it.
 type Recipients interface {
@@ -131,6 +138,9 @@ type Config struct {
 	Store      Store
 	Recipients Recipients
 	Sender     Sender
+	// People says who is on the site, for the "Friend requests and
+	// invites" DMs (ADR 0213 §8). Optional: nil reads everyone as away.
+	People People
 	// BaseURL is the public origin the link is built against
 	// (CMDCTRL_PUBLIC_BASE_URL).
 	BaseURL string
@@ -164,6 +174,24 @@ const (
 	eventFilled eventKind = iota
 	eventStarted
 	eventIdleWarning
+	eventSocial
+)
+
+// Social is what a "Friend requests and invites" DM is about (ADR 0213
+// §8, slice 5).
+type Social int
+
+const (
+	// SocialRequest: someone sent you a friend request.
+	SocialRequest Social = iota
+	// SocialInviteSeat: a friend invited you to a seat at a table.
+	SocialInviteSeat
+	// SocialInviteWatch: a friend invited you to watch a table.
+	SocialInviteWatch
+	// SocialAskJoin: a friend asked to join you at your table.
+	SocialAskJoin
+	// SocialAskWatch: a friend asked to watch you at your table.
+	SocialAskWatch
 )
 
 // event is a table filling or starting, or a started game warned that it
@@ -180,8 +208,14 @@ type event struct {
 	closesAt time.Time
 	hours    int
 	// to narrows an idle warning to one person: the retry of one the
-	// rate window held back. uuid.Nil is everyone it is for.
+	// rate window held back. uuid.Nil is everyone it is for. A social
+	// event's recipient.
 	to uuid.UUID
+	// social, from and table are a social event's kind, the other
+	// person's display name and the table's name ("" for a request).
+	social Social
+	from   string
+	table  string
 }
 
 // Notifier decides who to message and sends it. Safe for concurrent
@@ -273,6 +307,18 @@ func (n *Notifier) TableIdleWarning(game uuid.UUID, closesAt time.Time, hours in
 	n.queue(event{kind: eventIdleWarning, game: game, closesAt: closesAt, hours: hours})
 }
 
+// Friends queues ADR 0213's fourth kind of DM to user: from (a display
+// name) sent a friend request, invited them to a table, or asked to join
+// or watch them there. It waits EventGrace like every event, then goes
+// only if user has "Friend requests and invites" on and is not on the
+// site, at most once per Window across every social DM.
+func (n *Notifier) Friends(user uuid.UUID, kind Social, from, table string) {
+	if n == nil || user == uuid.Nil {
+		return
+	}
+	n.queue(event{kind: eventSocial, to: user, social: kind, from: from, table: table})
+}
+
 func (n *Notifier) queue(ev event) {
 	ev.due = n.cfg.Now().Add(EventGrace)
 	n.enqueue(ev)
@@ -344,6 +390,10 @@ func (n *Notifier) tickEvents(ctx context.Context, now time.Time, active map[uui
 	n.mu.Unlock()
 
 	for _, ev := range due {
+		if ev.kind == eventSocial {
+			n.socialDM(ctx, now, active, ev)
+			continue
+		}
 		t, ok := n.cfg.Tables.Table(ev.game)
 		if !ok {
 			continue
@@ -422,6 +472,24 @@ func (n *Notifier) idleWarning(ctx context.Context, now time.Time, active map[uu
 		n.send(ctx, now, active, s.UserID, t.ID, KindIdleWarning,
 			idleWarningMessage(t.Name, ev.closesAt, ev.hours, n.link(t.ID)))
 	}
+}
+
+// socialDM sends one "Friend requests and invites" DM, when the person
+// wants it, is away from the site, and has had none in the last Window.
+// The window is the person's own across every social DM (keyed with no
+// table), so a burst of requests and invites is one message.
+func (n *Notifier) socialDM(ctx context.Context, now time.Time, active map[uuid.UUID]Prefs, ev event) {
+	p, ok := active[ev.to]
+	if !ok || !p.Wants(KindFriends) {
+		return
+	}
+	if n.cfg.People != nil && n.cfg.People.OnSite(ev.to) {
+		return
+	}
+	if !n.claim(ev.to, uuid.Nil, now) {
+		return
+	}
+	n.send(ctx, now, active, ev.to, uuid.Nil, KindFriends, socialMessage(ev.social, ev.from, ev.table, friendsURL(n.cfg.BaseURL)))
 }
 
 // eventKindFor is which switch an event reaches a seat through. A host

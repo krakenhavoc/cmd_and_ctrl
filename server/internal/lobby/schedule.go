@@ -362,7 +362,7 @@ func (l *Lobby) forgetScheduleOf(userID uuid.UUID, discordID string, games []str
 // authority, keyed by account or Discord id. ErrNoHeldSeat when they
 // hold none.
 func (l *Lobby) ClaimHeldSeat(id uuid.UUID, playerName string, identity DiscordIdentity, userID uuid.UUID) (GameMeta, uuid.UUID, error) {
-	return l.join(id, "", playerName, identity, userID, nil, true)
+	return l.join(id, "", playerName, identity, userID, nil, credHold)
 }
 
 // RunSchedule ticks the scheduler every ScheduleTickEvery until ctx

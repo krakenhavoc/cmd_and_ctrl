@@ -52,6 +52,12 @@ type presenceStack struct {
 
 func newPresenceStack(t *testing.T) presenceStack {
 	t.Helper()
+	return newPresenceStackWith(t, nil)
+}
+
+// newPresenceStackWith is newPresenceStack with more of the Config set.
+func newPresenceStackWith(t *testing.T, more func(*Config)) presenceStack {
+	t.Helper()
 	t.Setenv("CMDCTRL_DEV_RELAX_RATE_LIMITS", "1")
 	now := time.Unix(1_800_000_000, 0)
 	sockets := &fakeSockets{}
@@ -61,6 +67,9 @@ func newPresenceStack(t *testing.T) presenceStack {
 		c.LiveSockets = sockets
 		c.Presence = pres
 		c.Now = func() time.Time { return now }
+		if more != nil {
+			more(c)
+		}
 	})
 	ps := presenceStack{userStack: s, sockets: sockets, pres: pres, now: &now}
 	ps.alice = dmTarget(t, s, "d-alice", "Alice")

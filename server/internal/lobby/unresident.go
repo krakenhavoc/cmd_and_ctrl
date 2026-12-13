@@ -180,6 +180,8 @@ func metaFromRecords(rec GameRecord, seats []SeatRecord) GameMeta {
 		VoiceRoom:     rec.VoiceRoom,
 		LFG:           rec.LFG,
 		Results:       rec.Results,
+		FriendsJoin:   rec.FriendsJoin,
+		FriendsWatch:  rec.FriendsWatch,
 	}
 	for _, s := range seats {
 		meta.Players = append(meta.Players, SeatInfo{

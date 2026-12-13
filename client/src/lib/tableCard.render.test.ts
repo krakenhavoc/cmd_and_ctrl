@@ -380,7 +380,7 @@ describe("the lobby card (ADR 0212)", () => {
     expect(posted).toContainEqual({ url: `/games/${GAME}/start`, body: undefined });
   });
 
-  it("puts both links, Invite by DM and the new links in one Invite menu", async () => {
+  it("puts both links, Invite a friend and the new links in one Invite menu", async () => {
     setSession(seated(HOST));
     hostRoutes();
     stubServer();
@@ -392,7 +392,7 @@ describe("the lobby card (ADR 0212)", () => {
     expect(inviteItems()).toEqual([
       "Copy invite",
       "Copy spectator link",
-      "Invite by DM…",
+      "Invite a friend…",
       "New invite link…",
       "New spectator link…",
     ]);
@@ -527,7 +527,7 @@ describe("the card's right-click menu", () => {
         "New invite link…",
         "Copy spectator link",
         "New spectator link…",
-        "Invite by DM…",
+        "Invite a friend…",
         "Table settings",
       ]),
     );

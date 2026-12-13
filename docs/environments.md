@@ -1448,6 +1448,25 @@ match's games again when it recomputes that table's record from its
 replay. `TestMigration0037RollbackByHand` runs exactly this sequence and
 then rolls forward.
 
+Migration 0046 (ADR 0213 slice 5, friends join or watch, #3313) adds three
+on-or-off columns: `games.friends_join`, `games.friends_watch` and
+`notification_prefs.friends`. An older binary refuses the v46 schema. Drop
+them by hand:
+
+```sh
+sudo systemctl stop cmd-and-ctrl
+sudo sqlite3 /var/lib/cmd_and_ctrl/data/db/cmdctrl.sqlite \
+  "ALTER TABLE games DROP COLUMN friends_join; ALTER TABLE games DROP COLUMN friends_watch; ALTER TABLE notification_prefs DROP COLUMN friends; DELETE FROM schema_migrations WHERE version = 46;"
+# install the older binary, then:
+sudo systemctl start cmd-and-ctrl
+```
+
+It costs each table's two friends settings and everyone's "Friend requests
+and invites" DM switch: rolling forward recreates the columns off.
+In-app invites and asks are never written down, so there is nothing else to
+lose. `TestMigration0046RollbackByHand` runs exactly this sequence and then
+rolls forward.
+
 Migration 0029 (ADR 0217 §1, game statistics version 2, #4880) adds three
 tables, `seat_turn_stats`, `seat_target_stats` and `seat_card_seen`, and
 new nullable columns on `game_stats` (`frames_complete`, `win_kind`,

@@ -103,6 +103,8 @@
   import type { PrebuiltDeck } from "../lib/prebuiltDecks";
   import TableSettingsPanel from "../lib/components/TableSettingsPanel.svelte";
   import TablematePicker from "../lib/components/TablematePicker.svelte";
+  import FriendsAccess from "../lib/components/FriendsAccess.svelte";
+  import { setFriendsAccess } from "../lib/friends";
   import LfgPost from "../lib/components/LfgPost.svelte";
   import { LFG_GUEST_HINT, lfgHeader, setLFG } from "../lib/lfgPost";
   import ResultsPost from "../lib/components/ResultsPost.svelte";
@@ -435,6 +437,25 @@
   function toggleTableSettings(gameID: string): void {
     if (settingsFor === gameID) settingsFor = null;
     else void openTableSettings(gameID);
+  }
+
+  // The host's "Friends of the players can join / watch" (ADR 0213 §8).
+  let friendsAccessBusy = $state(false);
+  let friendsAccessError = $state<string | null>(null);
+  async function toggleFriendsAccess(
+    gameID: string,
+    change: { join?: boolean; watch?: boolean },
+  ): Promise<void> {
+    friendsAccessBusy = true;
+    friendsAccessError = null;
+    try {
+      await setFriendsAccess(gameID, change);
+      await refresh();
+    } catch (e) {
+      friendsAccessError = lobbyErrorMessage(e, "couldn't change the friends settings");
+    } finally {
+      friendsAccessBusy = false;
+    }
   }
 
   // The table's #lfg post (ADR 0161). The answer is the table's meta;
@@ -1032,7 +1053,7 @@
       items.push({ label: deckLabel(seat), onclick: () => void openPicker(g) });
     }
     if (canInvite(g)) {
-      items.push({ label: "Invite by DM…", onclick: () => showPanel(g, "invite") });
+      items.push({ label: L.inviteAFriend, onclick: () => showPanel(g, "invite") });
     }
     if (canReadSettings(g)) {
       items.push({
@@ -1182,9 +1203,9 @@
     }
     if (canInvite(g)) {
       items.push({
-        label: "Invite by DM…",
+        label: L.inviteAFriend,
         icon: "mail",
-        hint: "Someone you've played with, on Discord",
+        hint: "A friend or someone you've played with",
         onclick: back(() => showPanel(g, "invite")),
       });
     }
@@ -2094,6 +2115,15 @@
                       ontoggle={(enabled) => toggleLFG(g.id, enabled)}
                       busy={lfgBusy}
                       error={lfgError}
+                    />
+                  {/if}
+                  {#if signedInUserID($session) !== null && !g.practice}
+                    <FriendsAccess
+                      game={g}
+                      canManage={canManageTableFor(g)}
+                      ontoggle={(change) => toggleFriendsAccess(g.id, change)}
+                      busy={friendsAccessBusy}
+                      error={friendsAccessError}
                     />
                   {/if}
                   {#if $community.results}

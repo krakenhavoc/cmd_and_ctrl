@@ -306,6 +306,11 @@ type Config struct {
 	// when it is nil.
 	Presence *Presence
 
+	// FriendDMs sends ADR 0213's "Friend requests and invites" DMs (the
+	// fourth notification switch, slice 5): the Notifier, when this
+	// server sends DM notifications at all. Nil sends none.
+	FriendDMs FriendNotifier
+
 	// Pods is ADR 0220's pods (migration 0033, slice 2): /me/pods,
 	// /pods/*, /me/pod-invites/* and the two admin routes. Nil (no
 	// database): those routes answer 503.
@@ -538,6 +543,7 @@ func Handler(c Config) http.Handler {
 	if c.Presence == nil {
 		c.Presence = NewPresence()
 	}
+	c.Presence.setSource(c.LiveSockets)
 	mux := metrics.NewServeMux()
 	// ADR 0215 §9: the schedule store tells the lobby its changes, for
 	// the Scheduled games DMs.
@@ -943,6 +949,14 @@ func Handler(c Config) http.Handler {
 	mux.Handle("DELETE /me/friends/requests/{user_id}", socialRoute(cancelFriendRequest))
 	mux.Handle("DELETE /me/friends/{user_id}", socialRoute(removeFriend))
 	mux.Handle("POST /me/friends/{user_id}/join", socialRoute(joinFromPresence))
+	// ADR 0213 slice 5: in-app invites, asks, and the host's settings.
+	mux.Handle("POST /me/friends/{user_id}/watch", socialRoute(watchFromPresence))
+	mux.Handle("POST /me/friends/{user_id}/ask", socialRoute(askFriendToJoin))
+	mux.Handle("POST /me/friends/asks/{user_id}/accept", socialRoute(acceptAsk))
+	mux.Handle("POST /me/friends/asks/{user_id}/ignore", socialRoute(ignoreAsk))
+	mux.Handle("DELETE /me/friends/invites/{game_id}", socialRoute(declineInvite))
+	mux.Handle("POST /games/{id}/invites/friend", socialRoute(inviteFriend))
+	mux.Handle("PUT /games/{id}/friends", auth.Middleware(c.Auth)(handlerFunc(c, putFriendsAccess)))
 	mux.Handle("GET /me/blocks", auth.Middleware(c.Auth)(handlerFunc(c, myBlocks)))
 	mux.Handle("GET /me/blocks/{user_id}", auth.Middleware(c.Auth)(handlerFunc(c, myBlock)))
 	mux.Handle("PUT /me/blocks/{user_id}", socialRoute(putBlock))
@@ -1428,6 +1442,11 @@ type joinRequest struct {
 	// for the whole table for the rest of the game. Absent is every
 	// other join. Accepted on both join routes.
 	Agent *agentJoin `json:"agent,omitempty"`
+	// Via is "friend" for a signed-in person taking a seat by an in-app
+	// invite (ADR 0213 §8, slice 5): the grant is the credential and
+	// invite_token is not read. Empty is every other join. Only on POST
+	// /games/{id}/join.
+	Via string `json:"via,omitempty"`
 }
 
 // agentJoin is the `agent` field of a join body. Client is the MCP
@@ -1484,6 +1503,9 @@ func joinAgent(c Config, w http.ResponseWriter, r *http.Request, id uuid.UUID, b
 type spectateRequest struct {
 	InviteToken string `json:"invite_token"`
 	Name        string `json:"name,omitempty"`
+	// Via is "friend" for a signed-in person watching by a spectator
+	// grant (ADR 0213 §8, slice 5) in place of the invite.
+	Via string `json:"via,omitempty"`
 }
 
 type listResponse struct {
@@ -1955,7 +1977,26 @@ func joinGame(c Config, w http.ResponseWriter, r *http.Request) error {
 	if identity.Populated() {
 		name = ""
 	}
-	meta, playerID, err := c.Lobby.JoinAs(id, body.InviteToken, name, identity, userID)
+	var (
+		meta     GameMeta
+		playerID uuid.UUID
+	)
+	switch body.Via {
+	case "":
+		meta, playerID, err = c.Lobby.JoinAs(id, body.InviteToken, name, identity, userID)
+	case viaFriend:
+		// ADR 0213 §8: an in-app invite is a signed-in person's, and is
+		// used up by the seat it buys.
+		if _, err := c.seatGrant(id, userID); err != nil {
+			return err
+		}
+		meta, playerID, err = c.Lobby.JoinGranted(id, name, identity, userID)
+		if err == nil {
+			c.grants().take(id, userID, GrantSeat)
+		}
+	default:
+		return httpError(http.StatusBadRequest, "via is friend, or left out")
+	}
 	if err != nil {
 		return err
 	}
@@ -2185,7 +2226,23 @@ func spectateGame(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 	// A table that removed-and-blocked this person (as a seat or as a
 	// spectator) does not let them watch either (#3113).
-	meta, err := c.Lobby.SpectateAs(id, body.InviteToken, p.UserID, p.DiscordID, p.Name)
+	var meta GameMeta
+	switch body.Via {
+	case "":
+		meta, err = c.Lobby.SpectateAs(id, body.InviteToken, p.UserID, p.DiscordID, p.Name)
+	case viaFriend:
+		// ADR 0213 §8: a spectator grant, from an in-app invite, an
+		// answered ask, or the host's "Friends of the players can watch".
+		if _, err := c.watchGrant(id, p.UserID); err != nil {
+			return err
+		}
+		meta, err = c.Lobby.SpectateGranted(id, p.UserID, p.DiscordID, p.Name)
+		if err == nil {
+			c.grants().take(id, p.UserID, GrantWatch)
+		}
+	default:
+		return httpError(http.StatusBadRequest, "via is friend, or left out")
+	}
 	if err != nil {
 		return err
 	}

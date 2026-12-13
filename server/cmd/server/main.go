@@ -849,7 +849,10 @@ func main() {
 		log.Warn("discord DM invites cannot send — set CMDCTRL_PUBLIC_BASE_URL (or CMDCTRL_CLIENT_BASE_URL) " +
 			"so the invite link has an origin; POST /games/{id}/invites/dm returns 503 until then")
 	}
-	notifications := startNotifier(ctx, log, discordBot, publicBase, database, l, hub, userStore)
+	// ADR 0213 §6: presence's heartbeats and, from slice 5, its in-app
+	// invites. Made here so the notifier can ask who is on the site.
+	sitePresence := lobby.NewPresence()
+	notifications, notifier := startNotifier(ctx, log, discordBot, publicBase, database, l, hub, userStore, sitePresence)
 	bugStore := bugstore.New(bugDir, publicBase)
 	if bugStore.Enabled() {
 		if bugStore.AttachmentsEnabled() {
@@ -951,6 +954,7 @@ func main() {
 		cubeStore = cubes.NewSQLStore(database)
 	}
 	lobbyCfg := lobby.Config{
+		Presence:     sitePresence,
 		Lobby:        l,
 		DraftSets:    draftSets,
 		DraftHub:     hub,
@@ -1020,6 +1024,11 @@ func main() {
 		BotDecks: botDeckCatalog{},
 		// Scheduled tables (ADR 0215 slice 2), nil with no database.
 		Schedule: newScheduleStore(database),
+	}
+	// ADR 0213 slice 5: the "Friend requests and invites" DMs ride the
+	// notifier, when there is one (never a typed nil in the interface).
+	if notifier != nil {
+		lobbyCfg.FriendDMs = notifier
 	}
 	// ADR 0215: the scheduler opens each plan's doors 15 minutes before
 	// its start and runs its held seats. After the restore, so its first
@@ -1796,17 +1805,17 @@ func newDeckLibraryStore(database *db.DB) decklibrary.Store {
 // which the routes answer with 503 and "available": false. Off is said
 // once here, at boot, like the DM invites.
 func startNotifier(ctx context.Context, log *slog.Logger, bot discord.Bot, publicBase string, database *db.DB,
-	l *lobby.Lobby, hub *ws.Hub, recipients notify.Recipients) notify.Store {
+	l *lobby.Lobby, hub *ws.Hub, recipients notify.Recipients, people notify.People) (notify.Store, *notify.Notifier) {
 	switch {
 	case !bot.Enabled():
 		log.Info("discord DM notifications off: "+discord.BotTokenEnv+" is not set", "env", discord.BotTokenEnv)
-		return nil
+		return nil, nil
 	case publicBase == "":
 		log.Warn("discord DM notifications off: set CMDCTRL_PUBLIC_BASE_URL (or CMDCTRL_CLIENT_BASE_URL) so the link has an origin")
-		return nil
+		return nil, nil
 	case database == nil:
 		log.Info("discord DM notifications off: there is no database to keep the switches in")
-		return nil
+		return nil, nil
 	}
 	store := notify.NewSQLStore(database)
 	n := notify.New(notify.Config{
@@ -1817,11 +1826,12 @@ func startNotifier(ctx context.Context, log *slog.Logger, bot discord.Bot, publi
 		Sender:     notify.BotSender{Bot: bot},
 		BaseURL:    publicBase,
 		Log:        log,
+		People:     people,
 	})
 	l.SetTableEvents(n)
 	go n.Run(ctx)
 	log.Info("discord DM notifications on: players may opt in under Settings, Notifications")
-	return store
+	return store, n
 }
 
 // newUserSettingsStore builds the account settings store (ADR 0110

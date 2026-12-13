@@ -25,15 +25,43 @@
   // without one (every environment but production) the row says Copy
   // invite and puts the table's link on the clipboard.
   //
+  // Slice 5 (§8): where there are friends (a database), Invite sends an
+  // in-app invite (POST /games/{id}/invites/friend), which the person
+  // sees here under Invites and joins with one click; it needs no bot.
+  // Friends ask to join or watch you under Asks, answered with an
+  // invite. A friend at a table offers Join or Watch where its host lets
+  // friends of the players in, and Ask to join or Ask to watch otherwise.
+  //
   // At tablet width and below the drawer covers the page; above it it
   // sits at the right edge with a scrim over the rest.
   import { onMount, tick } from "svelte";
-  import { createGame, fetchTablemates, getGame, listGames, sendInviteDM } from "../api";
+  import {
+    createGame,
+    fetchTablemates,
+    getGame,
+    joinByFriendInvite,
+    listGames,
+    sendInviteDM,
+    watchByFriendInvite,
+  } from "../api";
   import type { GameMeta } from "../api";
   import { community } from "../community";
   import {
+    acceptAsk,
     acceptFriend,
     askFriend,
+    askLine,
+    askSentLine,
+    askToJoin,
+    declineInvite,
+    ignoreAsk,
+    inviteInApp,
+    inviteLine,
+    inviteSentLine,
+    watchFromPresence,
+    type FriendAsk,
+    type FriendInvite,
+    type GrantKind,
     fetchFriends,
     joinFromPresence,
     onlineFirst,
@@ -51,7 +79,7 @@
     type FriendsResponse,
   } from "../friends";
   import { L } from "../labels";
-  import { inviteURL } from "../router";
+  import { inviteURL, navigate } from "../router";
   import { LobbyApiError, session } from "../session";
   import type { Tablemate } from "../tablemates";
   import {
@@ -96,6 +124,13 @@
 
   const offered = $derived(inviteTables(tables, $session));
   const incoming = $derived(social?.incoming ?? []);
+  // In-app invites and asks (slice 5): the poll's are newer.
+  const invites = $derived<FriendInvite[]>($friendsPoll?.invites ?? social?.invites ?? []);
+  const asks = $derived<FriendAsk[]>($friendsPoll?.asks ?? social?.asks ?? []);
+  // Answered here, so hidden until the next poll agrees.
+  let answered = $state<Set<string>>(new Set());
+  const shownInvites = $derived(invites.filter((i) => !answered.has(`i:${i.game_id}`)));
+  const shownAsks = $derived(asks.filter((a) => !answered.has(`a:${a.user_id}`)));
   // The poll's presence is newer than the drawer's own fetch.
   const friends = $derived(
     onlineFirst(
@@ -163,7 +198,15 @@
       } else {
         table = choice;
       }
-      if (dm) {
+      if (social) {
+        // An in-app invite: no bot, no link to copy (slice 5).
+        await inviteInApp(table.id, p.user_id, "seat");
+        result = {
+          userID: p.user_id,
+          ok: true,
+          text: inviteSentLine(p.display_name, table.name),
+        };
+      } else if (dm) {
         await sendInviteDM(table.id, p.user_id);
         result = {
           userID: p.user_id,
@@ -252,17 +295,118 @@
   }
 
   // Join from a friend's presence (§8): the server hands back the link
-  // of the #lfg table they are at, and the join page takes it from there.
+  // of the #lfg table they are at, and the join page takes it from there;
+  // or, where the host lets friends of the players in, a seat to take
+  // straight away (slice 5).
   async function joinFriend(f: FriendEntry): Promise<void> {
     if (busy) return;
     busy = f.user_id;
     result = null;
     try {
       const j = await joinFromPresence(f.user_id);
+      if (j.invite_token) {
+        onclose();
+        window.location.assign(inviteURL(j.game_id, j.invite_token));
+        return;
+      }
+      await joinByFriendInvite(j.game_id);
       onclose();
-      window.location.assign(inviteURL(j.game_id, j.invite_token));
+      navigate(`#/games/${j.game_id}`);
     } catch (err) {
       result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
+  // Watch a friend's table where its host lets friends of the players watch.
+  async function watchFriend(f: FriendEntry): Promise<void> {
+    if (busy) return;
+    busy = f.user_id;
+    result = null;
+    try {
+      const j = await watchFromPresence(f.user_id);
+      await watchByFriendInvite(j.game_id);
+      onclose();
+      navigate(`#/games/${j.game_id}`);
+    } catch (err) {
+      result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
+  // Ask to join or watch: an in-app request the friend answers (§8).
+  async function ask(f: FriendEntry, kind: GrantKind): Promise<void> {
+    if (busy) return;
+    busy = f.user_id;
+    result = null;
+    try {
+      const res = await askToJoin(f.user_id, kind);
+      result = {
+        userID: f.user_id,
+        ok: true,
+        text: askSentLine(f.display_name, kind, res.outcome),
+      };
+    } catch (err) {
+      result = { userID: f.user_id, ok: false, text: friendErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
+  // Take an in-app invite: a seat, or watching.
+  async function takeInvite(inv: FriendInvite): Promise<void> {
+    if (busy) return;
+    const key = `i:${inv.game_id}`;
+    busy = key;
+    result = null;
+    try {
+      if (inv.kind === "watch") await watchByFriendInvite(inv.game_id);
+      else await joinByFriendInvite(inv.game_id);
+      onclose();
+      navigate(`#/games/${inv.game_id}`);
+    } catch (err) {
+      result = { userID: key, ok: false, text: friendErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
+  async function notNow(inv: FriendInvite): Promise<void> {
+    if (busy) return;
+    const key = `i:${inv.game_id}`;
+    busy = key;
+    try {
+      await declineInvite(inv.game_id);
+      answered = new Set([...answered, key]);
+    } catch (err) {
+      result = { userID: key, ok: false, text: friendErrorLine(err) };
+    } finally {
+      busy = null;
+    }
+  }
+
+  // Answer an ask: yes sends them an in-app invite; Ignore is silent.
+  async function answerAsk(a: FriendAsk, yes: boolean): Promise<void> {
+    if (busy) return;
+    const key = `a:${a.user_id}`;
+    busy = key;
+    result = null;
+    try {
+      if (yes) {
+        await acceptAsk(a.user_id);
+        result = {
+          userID: key,
+          ok: true,
+          text: inviteSentLine(a.display_name, a.table.name, a.kind),
+        };
+      } else {
+        await ignoreAsk(a.user_id);
+      }
+      answered = new Set([...answered, key]);
+    } catch (err) {
+      result = { userID: key, ok: false, text: friendErrorLine(err) };
     } finally {
       busy = null;
     }
@@ -326,6 +470,75 @@
         <button type="button" onclick={() => void load()}>Try again</button>
       </div>
     {:else}
+      {#if shownInvites.length > 0}
+        <section class="sect" aria-labelledby="fr-invites">
+          <h3 id="fr-invites">Invites <span class="count">{shownInvites.length}</span></h3>
+          <ul class="mates">
+            {#each shownInvites as inv (inv.game_id + inv.kind)}
+              <li class="mate asker">
+                <div class="line">
+                  {@render avatar(inv.from)}
+                  <span class="who">
+                    <span class="name">{inv.from.display_name}</span>
+                    <span class="sub">{inviteLine(inv)}</span>
+                  </span>
+                  <span class="acts">
+                    <button
+                      type="button"
+                      class="primary"
+                      disabled={busy !== null}
+                      onclick={() => void takeInvite(inv)}
+                      >{inv.kind === "watch" ? L.watchFriendsTable : L.takeFriendInvite}</button
+                    >
+                    <button
+                      type="button"
+                      class="ghost"
+                      disabled={busy !== null}
+                      onclick={() => void notNow(inv)}>{L.declineFriendInvite}</button
+                    >
+                  </span>
+                </div>
+                {@render outcome(`i:${inv.game_id}`)}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if shownAsks.length > 0}
+        <section class="sect" aria-labelledby="fr-asks">
+          <h3 id="fr-asks">Asking you <span class="count">{shownAsks.length}</span></h3>
+          <ul class="mates">
+            {#each shownAsks as a (a.user_id)}
+              <li class="mate asker">
+                <div class="line">
+                  {@render avatar(a)}
+                  <span class="who">
+                    <span class="name">{a.display_name}</span>
+                    <span class="sub">{askLine(a)}</span>
+                  </span>
+                  <span class="acts">
+                    <button
+                      type="button"
+                      class="primary"
+                      disabled={busy !== null}
+                      onclick={() => void answerAsk(a, true)}>{L.acceptAsk}</button
+                    >
+                    <button
+                      type="button"
+                      class="ghost"
+                      disabled={busy !== null}
+                      onclick={() => void answerAsk(a, false)}>{L.ignoreFriend}</button
+                    >
+                  </span>
+                </div>
+                {@render outcome(`a:${a.user_id}`)}
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
       {#if incoming.length > 0}
         <section class="sect" aria-labelledby="fr-requests">
           <h3 id="fr-requests">Requests <span class="count">{incoming.length}</span></h3>
@@ -392,6 +605,27 @@
                           class="primary"
                           disabled={busy !== null}
                           onclick={() => void joinFriend(f)}>{L.joinFriendsTable}</button
+                        >
+                      {:else if f.presence?.ask_join}
+                        <button
+                          type="button"
+                          class="ghost"
+                          disabled={busy !== null}
+                          onclick={() => void ask(f, "seat")}>{L.askToJoin}</button
+                        >
+                      {/if}
+                      {#if f.presence?.watch}
+                        <button
+                          type="button"
+                          disabled={busy !== null}
+                          onclick={() => void watchFriend(f)}>{L.watchFriendsTable}</button
+                        >
+                      {:else if f.presence?.ask_watch}
+                        <button
+                          type="button"
+                          class="ghost"
+                          disabled={busy !== null}
+                          onclick={() => void ask(f, "watch")}>{L.askToWatch}</button
                         >
                       {/if}
                       {@render inviteButton(f)}
@@ -483,7 +717,7 @@
     disabled={busy !== null}
     onclick={() => toggle(p)}
   >
-    {#if dm}Invite{:else}{L.copyInvite}{/if}
+    {#if dm || social}Invite{:else}{L.copyInvite}{/if}
   </button>
 {/snippet}
 
@@ -493,9 +727,11 @@
       class="choose"
       id="choose-{p.user_id}"
       role="group"
-      aria-label={inviteHeading(p.display_name, dm)}
+      aria-label={social ? `Invite ${p.display_name} to` : inviteHeading(p.display_name, dm)}
     >
-      <p class="ask">{inviteHeading(p.display_name, dm)}</p>
+      <p class="ask">
+        {social ? `Invite ${p.display_name} to` : inviteHeading(p.display_name, dm)}
+      </p>
       <ul class="choices">
         {#each offered as g (g.id)}
           <li>

@@ -90,7 +90,7 @@ func (s *memStore) Active(context.Context) (map[uuid.UUID]Prefs, error) {
 	defer s.mu.Unlock()
 	out := make(map[uuid.UUID]Prefs)
 	for u, p := range s.prefs {
-		if p.DMFailedAt.IsZero() && (p.Turn || p.TableReady || p.TableFilled) {
+		if p.DMFailedAt.IsZero() && (p.Turn || p.TableReady || p.TableFilled || p.Friends) {
 			out[u] = p
 		}
 	}
@@ -611,5 +611,72 @@ func TestTurnMessageBeforeTurnOne(t *testing.T) {
 	}
 	if got := flatten("  a\n*b*  @everyone  "); got != "a b everyone" {
 		t.Errorf("flatten = %q", got)
+	}
+}
+
+// onSite is a notify.People where the listed people are on the site.
+type onSite map[uuid.UUID]bool
+
+func (o onSite) OnSite(u uuid.UUID) bool { return o[u] }
+
+func TestFriendsDMGoesOnlyWhenAwayAndSwitchedOn(t *testing.T) {
+	w := newWorld(t)
+	here := onSite{}
+	w.n.cfg.People = here
+	alice := w.alice.UserID
+
+	// Switch off: nothing.
+	w.store.prefs[alice] = Prefs{Turn: true}
+	w.n.Friends(alice, SocialRequest, "Bob", "")
+	w.tickFor(time.Minute)
+	if len(w.sender.sent) != 0 {
+		t.Fatalf("sent %v with the friends switch off", w.sender.sent)
+	}
+
+	// On, but on the site: she sees it in the app.
+	w.store.prefs[alice] = Prefs{Friends: true}
+	here[alice] = true
+	w.n.Friends(alice, SocialInviteSeat, "Bob", "FNM")
+	w.tickFor(time.Minute)
+	if len(w.sender.sent) != 0 {
+		t.Fatalf("sent %v to someone on the site", w.sender.sent)
+	}
+
+	// Away: one DM, after the grace, naming who and where.
+	here[alice] = false
+	w.n.Friends(alice, SocialInviteSeat, "Bob *the* builder", "FNM")
+	w.tickFor(EventGrace - TickEvery)
+	if len(w.sender.sent) != 0 {
+		t.Fatalf("sent before the grace: %v", w.sender.sent)
+	}
+	w.tickFor(TickEvery)
+	want := "**Bob the builder** invited you to a seat at **FNM** on CMD & CTRL. https://cmd.example/#/friends"
+	if len(w.sender.sent) != 1 || w.sender.sent[0].content != want || w.sender.sent[0].to != "snowflake-alice" {
+		t.Fatalf("sent %v, want one %q", w.sender.sent, want)
+	}
+
+	// The window is the person's across every social DM.
+	w.n.Friends(alice, SocialAskJoin, "Carol", "FNM")
+	w.tickFor(time.Minute)
+	if len(w.sender.sent) != 1 {
+		t.Fatalf("a second social DM inside the window: %v", w.sender.sent)
+	}
+	w.tickFor(Window)
+	w.n.Friends(alice, SocialRequest, "Carol", "")
+	w.tickFor(time.Minute)
+	if len(w.sender.sent) != 2 || w.sender.sent[1].content != "**Carol** sent you a friend request on CMD & CTRL. https://cmd.example/#/friends" {
+		t.Fatalf("after the window: %v", w.sender.sent)
+	}
+}
+
+func TestSocialMessages(t *testing.T) {
+	for kind, want := range map[Social]string{
+		SocialInviteWatch: "**Ana** invited you to watch **FNM** on CMD & CTRL. L",
+		SocialAskJoin:     "**Ana** asked to join you at **FNM** on CMD & CTRL. L",
+		SocialAskWatch:    "**Ana** asked to watch you at **FNM** on CMD & CTRL. L",
+	} {
+		if got := socialMessage(kind, "Ana", "FNM", "L"); got != want {
+			t.Errorf("kind %d: %q, want %q", kind, got, want)
+		}
 	}
 }

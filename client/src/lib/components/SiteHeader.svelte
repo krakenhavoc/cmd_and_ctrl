@@ -52,6 +52,7 @@
   import DeleteAccountDialog from "./DeleteAccountDialog.svelte";
   import PlayedWithDrawer from "./PlayedWithDrawer.svelte";
   import { friendsPoll, startFriendsPoll } from "../friendsPoll";
+  import { pendingCount } from "../friends";
   import { PRIVACY_HASH } from "../privacy";
   import { ABOUT_HASH, GUIDE_HASH } from "../about";
   import { isAdmin } from "../admin";
@@ -86,7 +87,8 @@
     return startFriendsPoll();
   });
   const onlineFriends = $derived($friendsPoll?.online ?? 0);
-  const waitingRequests = $derived($friendsPoll?.incoming.length ?? 0);
+  // Slice 5: the dot also means an in-app invite or an ask is waiting.
+  const waitingRequests = $derived(pendingCount($friendsPoll));
   let playedOpen = $state(false);
   let playedBtnEl = $state<HTMLButtonElement | null>(null);
   function closePlayedWith(): void {
@@ -410,9 +412,10 @@
           aria-label={L.friendsButton}
           aria-haspopup="dialog"
           aria-expanded={playedOpen}
-          title={onlineFriends > 0
+          title={(onlineFriends > 0
             ? `${onlineFriends} ${onlineFriends === 1 ? "friend" : "friends"} online`
-            : "Friends and people you've played with"}
+            : "Friends and people you've played with") +
+            (waitingRequests > 0 ? ` · ${waitingRequests} waiting on you` : "")}
           onclick={() => (playedOpen = true)}
         >
           <Icon name="people" size={18} />

@@ -1,8 +1,9 @@
 package lobby
 
 // notifications_http.go is ADR 0162 §5's GET and PUT
-// /me/notifications: a signed-in person's three DM notification
-// switches, over internal/notify.
+// /me/notifications: a signed-in person's DM notification switches,
+// over internal/notify. ADR 0213 §8 (slice 5) adds the fourth,
+// "friends": friend requests and invites.
 //
 // The feature needs the bot token (CMDCTRL_DISCORD_BOT_TOKEN), the
 // public origin the link points at (CMDCTRL_PUBLIC_BASE_URL) and the
@@ -18,7 +19,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/util/ratelimit"
 )
 
-// maxNotificationsRequestBytes caps a PUT body: three booleans.
+// maxNotificationsRequestBytes caps a PUT body: five booleans.
 const maxNotificationsRequestBytes = 1024
 
 // notificationsResponse is the body of both routes. A 503 carries Error
@@ -32,6 +33,8 @@ type notificationsResponse struct {
 	TableFilled bool `json:"table_filled"`
 	// Scheduled is the Scheduled games switch (ADR 0215 §9).
 	Scheduled bool `json:"scheduled"`
+	// Friends is "Friend requests and invites" (ADR 0213 §8).
+	Friends bool `json:"friends"`
 	// DMFailed is whether Discord refused the last DM (code 50007).
 	// Nothing is sent while it is true; turning a switch on clears it.
 	DMFailed bool `json:"dm_failed"`
@@ -44,6 +47,7 @@ func notificationsResponseOf(p notify.Prefs) notificationsResponse {
 		TableReady:  p.TableReady,
 		TableFilled: p.TableFilled,
 		Scheduled:   p.Scheduled,
+		Friends:     p.Friends,
 		DMFailed:    !p.DMFailedAt.IsZero(),
 	}
 }
@@ -55,6 +59,7 @@ type putNotificationsRequest struct {
 	TableReady  *bool `json:"table_ready"`
 	TableFilled *bool `json:"table_filled"`
 	Scheduled   *bool `json:"scheduled"`
+	Friends     *bool `json:"friends"`
 }
 
 // notificationsAvailable is ADR 0162 §4's "no bot token: the feature
@@ -112,9 +117,9 @@ func putMyNotifications(limit *ratelimit.Limiter) lobbyHandler {
 		if err := dec.Decode(&req); err != nil {
 			return httpError(http.StatusBadRequest, "invalid body: "+err.Error())
 		}
-		u := notify.Update{Turn: req.Turn, TableReady: req.TableReady, TableFilled: req.TableFilled, Scheduled: req.Scheduled}
+		u := notify.Update{Turn: req.Turn, TableReady: req.TableReady, TableFilled: req.TableFilled, Scheduled: req.Scheduled, Friends: req.Friends}
 		if u.Empty() {
-			return httpError(http.StatusBadRequest, "name at least one of turn, table_ready, table_filled")
+			return httpError(http.StatusBadRequest, "name at least one of turn, table_ready, table_filled, scheduled, friends")
 		}
 		if !limit.Allow("user:" + p.UserID.String()) {
 			w.Header().Set("Retry-After", "1")

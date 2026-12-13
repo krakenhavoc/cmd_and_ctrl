@@ -171,8 +171,15 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * people with a standing "Every week" reservation on one. The "Scheduled
  * tables" row says how long each is kept; account deletion deletes the
  * series a person hosts and every standing reservation of theirs.
+ * 46 (#3313, ADR 0213 slice 5) adds games.friends_join and
+ * games.friends_watch, a table's two friends settings, which name nobody,
+ * and notification_prefs.friends, the fifth DM switch ("Friend requests
+ * and invites"). The "Your Discord notifications" row names the switch;
+ * "What your friends see" says what the two settings let friends do and
+ * that in-app invites and asks are held in memory for at most
+ * friendInviteMinutes. Account deletion deletes the switch with its row.
  */
-export const PRIVACY_SCHEMA_VERSION = 45;
+export const PRIVACY_SCHEMA_VERSION = 46;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each
@@ -215,6 +222,8 @@ export const PRIVACY_FACTS = {
   friendCap: 200,
   /** presence.HiddenFor, in minutes: the longest a presence heartbeat is kept in memory. */
   presenceHeartbeatMinutes: 3,
+  /** lobby.GrantTTL, in minutes: the longest an in-app invite (or an ask, which is shorter) is kept in memory. */
+  friendInviteMinutes: 30,
   /** pods.InviteTTL, in days: an unanswered pod invite is deleted after this long. */
   podInviteDays: 30,
   /** pods.DismissTTL, in days: how long a Not now on a suggested pod is kept. */

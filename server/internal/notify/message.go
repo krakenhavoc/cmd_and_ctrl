@@ -47,6 +47,29 @@ func idleWarningMessage(table string, closesAt time.Time, hours int, link string
 		flatten(table), at, at, hours, link)
 }
 
+// socialMessage is a "Friend requests and invites" DM (ADR 0213 §8).
+// The link is the friends page, where the request, invite or ask is
+// answered.
+func socialMessage(kind Social, from, table, link string) string {
+	who, at := flatten(from), flatten(table)
+	switch kind {
+	case SocialInviteSeat:
+		return fmt.Sprintf("**%s** invited you to a seat at **%s** on CMD & CTRL. %s", who, at, link)
+	case SocialInviteWatch:
+		return fmt.Sprintf("**%s** invited you to watch **%s** on CMD & CTRL. %s", who, at, link)
+	case SocialAskJoin:
+		return fmt.Sprintf("**%s** asked to join you at **%s** on CMD & CTRL. %s", who, at, link)
+	case SocialAskWatch:
+		return fmt.Sprintf("**%s** asked to watch you at **%s** on CMD & CTRL. %s", who, at, link)
+	}
+	return fmt.Sprintf("**%s** sent you a friend request on CMD & CTRL. %s", who, link)
+}
+
+// friendsURL is the client's friends page.
+func friendsURL(base string) string {
+	return strings.TrimRight(base, "/") + "/#/friends"
+}
+
 // gameURL is the client's route for a table.
 func gameURL(base string, game uuid.UUID) string {
 	return fmt.Sprintf("%s/#/games/%s", strings.TrimRight(base, "/"), game)

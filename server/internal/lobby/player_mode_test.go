@@ -1158,6 +1158,9 @@ func sameAnswerProbes() []sameAnswerProbe {
 		{"PUT /games/{id}/results", []string{"putResults"}, true, httpProbe("PUT", "/games/{id}/results", func(*probeFixture) any {
 			return map[string]any{"enabled": false}
 		})},
+		{"PUT /games/{id}/friends", []string{"putFriendsAccess"}, true, httpProbe("PUT", "/games/{id}/friends", func(*probeFixture) any {
+			return map[string]any{"join": false}
+		})},
 		{"GET /games", []string{"listGames"}, false, httpProbe("GET", "/games", nil)},
 		{"GET /games?archived=1", []string{"listGames"}, false, httpProbe("GET", "/games?archived=1", nil)},
 		{"GET /games/{id}", []string{"getGame"}, true, httpProbe("GET", "/games/{id}", nil)},

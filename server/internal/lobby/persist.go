@@ -141,6 +141,9 @@ func gameRecordLocked(entry *gameEntry) GameRecord {
 		LFGMessageID: entry.lfgMessageID,
 		// ADR 0174 §1.
 		Results: entry.meta.Results,
+		// ADR 0213 §8.
+		FriendsJoin:  entry.meta.FriendsJoin,
+		FriendsWatch: entry.meta.FriendsWatch,
 		// ADR 0211 §1, §4. A nil LastActiveAt leaves the stored one.
 		LastActiveAt: entry.lastActiveStored,
 		ClosedReason: entry.closedReason,
@@ -564,6 +567,9 @@ func (l *Lobby) loadEntry(id uuid.UUID, room *ws.Room) (*gameEntry, error) {
 		LFG: rec.LFG,
 		// ADR 0174 §1: and the results opt-in.
 		Results: rec.Results,
+		// ADR 0213 §8: and the friends settings.
+		FriendsJoin:  rec.FriendsJoin,
+		FriendsWatch: rec.FriendsWatch,
 		// CreatedBy (#1098): rec.CreatedBy is "" for an admin-created
 		// or file-imported game (Nil, matching CreateWith), and a
 		// stored UUID otherwise. A row somehow holding something

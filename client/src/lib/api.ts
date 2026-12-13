@@ -107,6 +107,10 @@ export interface GameMeta {
   // Discord's #game-results channel when its game ends
   // (lib/resultsPost.ts). Absent when the table is not opted in.
   results?: boolean;
+  // ADR 0213 §8 (slice 5): the host's "Friends of the players can join"
+  // and "can watch". Absent when off.
+  friends_join?: boolean;
+  friends_watch?: boolean;
   // The tutorial's practice table (ADR 0076 §2.2): one seat, one
   // `random` bot, never listed and never persisted. Mirrors
   // lobby.GameMeta.Practice.
@@ -475,6 +479,30 @@ export async function joinGame(
   const res = await authFetch(`/games/${gameID}/join`, {
     method: "POST",
     body: JSON.stringify({ invite_token: inviteToken, name }),
+  });
+  const s = sessionFrom((await res.json()) as SessionResponse);
+  setSession(s);
+  return s;
+}
+
+// joinByFriendInvite takes a seat by an in-app invite (ADR 0213 §8,
+// slice 5): `via: "friend"` in place of an invite token, so a signed-in
+// person only. Installed like joinGame's session.
+export async function joinByFriendInvite(gameID: string): Promise<Session> {
+  const res = await authFetch(`/games/${encodeURIComponent(gameID)}/join`, {
+    method: "POST",
+    body: JSON.stringify({ via: "friend" }),
+  });
+  const s = sessionFrom((await res.json()) as SessionResponse);
+  setSession(s);
+  return s;
+}
+
+// watchByFriendInvite is the same for watching: a spectator grant.
+export async function watchByFriendInvite(gameID: string): Promise<Session> {
+  const res = await authFetch(`/games/${encodeURIComponent(gameID)}/spectate`, {
+    method: "POST",
+    body: JSON.stringify({ via: "friend" }),
   });
   const s = sessionFrom((await res.json()) as SessionResponse);
   setSession(s);

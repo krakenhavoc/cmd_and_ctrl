@@ -96,13 +96,13 @@ func insertGame(ctx context.Context, x execer, g GameRecord) error {
 	_, err := x.ExecContext(ctx,
 		`INSERT INTO games (id, name, created_by, state, created_at, started_at, ended_at, archived_at, winner_seat,
 		                    outcome, host_player_id, host_discord_id, voice_room, voice_channel_id, lfg, lfg_message_id, results,
-		                    last_active_at, closed_reason)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		                    last_active_at, closed_reason, friends_join, friends_watch)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		g.ID.String(), g.Name, nullString(g.CreatedBy), g.State, toMillis(g.CreatedAt),
 		nullMillis(g.StartedAt), nullMillis(g.EndedAt), nullMillis(g.ArchivedAt), nullInt(g.WinnerSeat),
 		nullString(g.Outcome), nullUUID(g.HostPlayerID), nullString(g.HostDiscordID),
 		boolInt(g.VoiceRoom), nullString(g.VoiceChannelID), boolInt(g.LFG), nullString(g.LFGMessageID), boolInt(g.Results),
-		nullMillis(g.LastActiveAt), nullString(g.ClosedReason))
+		nullMillis(g.LastActiveAt), nullString(g.ClosedReason), boolInt(g.FriendsJoin), boolInt(g.FriendsWatch))
 	return err
 }
 
@@ -165,12 +165,13 @@ func (s *SQLStore) UpdateGame(ctx context.Context, g GameRecord) error {
 		`UPDATE games SET name = ?, state = ?, started_at = ?, ended_at = ?, archived_at = ?, winner_seat = ?,
 		                  outcome = ?, host_player_id = ?, host_discord_id = ?, voice_room = ?, voice_channel_id = ?,
 		                  lfg = ?, lfg_message_id = ?, results = ?, closed_reason = ?,
+		                  friends_join = ?, friends_watch = ?,
 		                  last_active_at = COALESCE(?, last_active_at)
 		 WHERE id = ?`,
 		g.Name, g.State, nullMillis(g.StartedAt), nullMillis(g.EndedAt), nullMillis(g.ArchivedAt),
 		nullInt(g.WinnerSeat), nullString(g.Outcome), nullUUID(g.HostPlayerID), nullString(g.HostDiscordID),
 		boolInt(g.VoiceRoom), nullString(g.VoiceChannelID), boolInt(g.LFG), nullString(g.LFGMessageID), boolInt(g.Results),
-		nullString(g.ClosedReason), nullMillis(g.LastActiveAt), g.ID.String())
+		nullString(g.ClosedReason), boolInt(g.FriendsJoin), boolInt(g.FriendsWatch), nullMillis(g.LastActiveAt), g.ID.String())
 	if err != nil {
 		return err
 	}
@@ -234,15 +235,16 @@ func (s *SQLStore) LoadGame(ctx context.Context, id uuid.UUID) (GameRecord, []Se
 		results                        int
 		lastActive                     sql.NullInt64
 		closedReason                   sql.NullString
+		friendsJoin, friendsWatch      int
 	)
 	err := s.db.QueryRowContext(ctx,
 		`SELECT name, created_by, state, created_at, started_at, ended_at, archived_at, winner_seat,
 		        outcome, host_player_id, host_discord_id, voice_room, voice_channel_id, lfg, lfg_message_id, results,
-		        last_active_at, closed_reason
+		        last_active_at, closed_reason, friends_join, friends_watch
 		 FROM games WHERE id = ?`, id.String()).
 		Scan(&g.Name, &createdBy, &g.State, &createdAt, &startedAt, &endedAt, &archivedAt, &winner,
 			&outcome, &hostPlayer, &hostDiscord, &voiceRoom, &voiceChannel, &lfg, &lfgMessage, &results,
-			&lastActive, &closedReason)
+			&lastActive, &closedReason, &friendsJoin, &friendsWatch)
 	if errors.Is(err, sql.ErrNoRows) {
 		return GameRecord{}, nil, ErrStoreNotFound
 	}
@@ -270,6 +272,8 @@ func (s *SQLStore) LoadGame(ctx context.Context, id uuid.UUID) (GameRecord, []Se
 	g.Results = results == 1
 	g.LastActiveAt = timePtr(lastActive)
 	g.ClosedReason = closedReason.String
+	g.FriendsJoin = friendsJoin == 1
+	g.FriendsWatch = friendsWatch == 1
 
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT s.seat, s.player_id, s.user_id, s.guest_name, s.bot_tier, s.deck_id, s.deck_name, s.pending_discord_id, s.agent_client,

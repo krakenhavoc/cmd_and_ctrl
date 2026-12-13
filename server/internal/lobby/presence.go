@@ -89,13 +89,49 @@ const socketCopyEvery = time.Second
 type Presence struct {
 	Beats *presence.Beats
 
+	// grants is slice 5's in-app invites and asks (friend_grants.go).
+	grants *friendGrants
+
 	mu       sync.Mutex
 	copiedAt time.Time
 	sockets  []ws.LiveSocket
+	// src is the hub, for OnSite; Handler sets it.
+	src LiveSocketSource
+}
+
+// OnSite reports whether user is on CMD & CTRL now: a visible heartbeat
+// within presence.VisibleFor, or a visible socket. It is what the
+// "Friend requests and invites" DM asks before it is sent (notify.People):
+// someone who is here sees the request or invite in the app.
+func (p *Presence) OnSite(user uuid.UUID) bool {
+	if p == nil || user == uuid.Nil {
+		return false
+	}
+	if p.Beats.Seen(user.String()) == presence.OnSite {
+		return true
+	}
+	p.mu.Lock()
+	src := p.src
+	p.mu.Unlock()
+	for _, s := range p.liveSockets(src, time.Now()) {
+		if s.UserID == user && !s.Hidden {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Presence) setSource(src LiveSocketSource) {
+	if p == nil || src == nil {
+		return
+	}
+	p.mu.Lock()
+	p.src = src
+	p.mu.Unlock()
 }
 
 // NewPresence returns an empty Presence.
-func NewPresence() *Presence { return &Presence{Beats: presence.New()} }
+func NewPresence() *Presence { return &Presence{Beats: presence.New(), grants: newFriendGrants()} }
 
 // Forget drops what is held about user. Account deletion calls it after
 // its commit (ADR 0213 §10).
@@ -104,6 +140,9 @@ func (p *Presence) Forget(user string) {
 		return
 	}
 	p.Beats.Forget(user)
+	if id, err := uuid.Parse(user); err == nil && p.grants != nil {
+		p.grants.forget(id)
+	}
 }
 
 // liveSockets is the hub's sockets, copied at most once per
@@ -136,9 +175,19 @@ type PresenceView struct {
 	// practice, on_site, idle or offline.
 	Table *PresenceTable `json:"table,omitempty"`
 	// Join is whether the viewer may join that table from here: a
-	// lobby table posted to #lfg with an empty seat (§8). Only for
-	// in_game and away.
+	// lobby table posted to #lfg with an empty seat, or, for a friend,
+	// one whose host turned on "Friends of the players can join" (§8,
+	// slice 5). Only for in_game and away.
 	Join bool `json:"join,omitempty"`
+	// Watch is whether a friend may watch that table from here: its
+	// host turned on "Friends of the players can watch" (slice 5).
+	Watch bool `json:"watch,omitempty"`
+	// AskJoin and AskWatch are whether a friend may ask to join (a
+	// lobby table with an empty seat that Join does not open) or to
+	// watch (a table Watch does not open). The answer is an in-app
+	// invite or a spectator grant (slice 5).
+	AskJoin  bool `json:"ask_join,omitempty"`
+	AskWatch bool `json:"ask_watch,omitempty"`
 }
 
 // PresenceTable is the table a presence names: what GET /games already
@@ -167,6 +216,14 @@ type presenceTable struct {
 	// LFGJoin is a lobby table posted to #lfg whose invite link this
 	// process holds.
 	LFGJoin bool
+	// OpenSeat is a lobby table, not practice or archived, with an
+	// empty seat; Watchable is a lobby or active table, not practice or
+	// archived. FriendsJoin and FriendsWatch are those with the host's
+	// friends setting on (slice 5).
+	OpenSeat     bool
+	Watchable    bool
+	FriendsJoin  bool
+	FriendsWatch bool
 	// owner is each seat's account, "" for a seat with none.
 	owner map[uuid.UUID]string
 }
@@ -196,6 +253,10 @@ func (l *Lobby) presenceTables() map[uuid.UUID]presenceTable {
 		}
 		t.LFGJoin = t.State == string(game.StateLobby) && !t.Archived && !t.Practice &&
 			e.meta.LFG && e.meta.LFGStatus == LFGStatusPosted && e.meta.InviteToken != "" && t.Seated < t.Seats
+		t.OpenSeat = t.State == string(game.StateLobby) && !t.Archived && !t.Practice && t.Seated < t.Seats
+		t.Watchable = (t.State == string(game.StateLobby) || t.State == string(game.StateActive)) && !t.Archived && !t.Practice
+		t.FriendsJoin = t.OpenSeat && e.meta.FriendsJoin
+		t.FriendsWatch = t.Watchable && e.meta.FriendsWatch
 		out[id] = t
 		if t.State == string(game.StateActive) && e.room != nil && e.room.Game != nil {
 			active = append(active, e)
@@ -368,6 +429,26 @@ func (snap presenceSnapshot) of(user uuid.UUID) (PresenceView, uuid.UUID) {
 	return PresenceView{State: PresenceOffline}, uuid.Nil
 }
 
+// friendOffers adds to a friend's view what a friend may do about the
+// table it names (§8, slice 5): Join where the host lets friends in,
+// Watch where the host lets friends watch, and Ask to join or Ask to
+// watch where neither does. Only a seat counts: a friend who is
+// watching offers nothing, since the host's settings are for "friends
+// of the players".
+func (snap presenceSnapshot) friendOffers(view *PresenceView, gameID uuid.UUID) {
+	if gameID == uuid.Nil || (view.State != PresenceInGame && view.State != PresenceAway) {
+		return
+	}
+	t, ok := snap.tables[gameID]
+	if !ok {
+		return
+	}
+	view.Join = view.Join || t.FriendsJoin
+	view.Watch = t.FriendsWatch
+	view.AskJoin = t.OpenSeat && !view.Join
+	view.AskWatch = t.Watchable && !view.Watch
+}
+
 // presenceVisible is §5's rule: may a viewer who is (friend, tablemate)
 // to a person with this setting see their presence?
 func presenceVisible(setting social.Presence, friend, tablemate bool) bool {
@@ -424,11 +505,18 @@ func joinFromPresence(c Config, w http.ResponseWriter, r *http.Request) error {
 		return refuse
 	}
 	view, gameID := c.presenceSnapshot([]string{target.String()}).of(target)
-	if !view.Join || gameID == uuid.Nil {
-		return refuse
+	token, ok := "", false
+	if view.Join && gameID != uuid.Nil {
+		token, ok = c.Lobby.lfgJoinInvite(gameID)
 	}
-	token, ok := c.Lobby.lfgJoinInvite(gameID)
 	if !ok {
+		// Slice 5: a table whose host lets friends of the players in
+		// answers with a seat grant instead of a link.
+		if c.grants() != nil {
+			if done, err := c.joinFromFriendsSetting(r.Context(), w, me, target); err != nil || done {
+				return err
+			}
+		}
 		return refuse
 	}
 	w.Header().Set("Cache-Control", "no-store")

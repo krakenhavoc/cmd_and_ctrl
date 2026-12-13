@@ -118,3 +118,19 @@ func TestStoreRefusalStopsAndASwitchTurnedOnClearsIt(t *testing.T) {
 		t.Errorf("after clearing, Active = %v, want the person back", active)
 	}
 }
+
+func TestSQLStoreKeepsTheFriendsSwitch(t *testing.T) {
+	s, d := openStore(t)
+	user := mustUser(t, d)
+	got, err := s.Put(context.Background(), user, Update{Friends: on()})
+	if err != nil || !got.Friends || got.Turn {
+		t.Fatalf("Put friends on: %+v %v", got, err)
+	}
+	active, err := s.Active(context.Background())
+	if err != nil || !active[user].Friends {
+		t.Fatalf("Active with only the friends switch on: %+v %v", active, err)
+	}
+	if again, _ := s.Get(context.Background(), user); !again.Friends {
+		t.Errorf("Get lost the friends switch: %+v", again)
+	}
+}
