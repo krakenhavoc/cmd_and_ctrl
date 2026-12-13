@@ -14,6 +14,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/model"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/pinned"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/suite"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 )
@@ -58,7 +59,7 @@ func suiteUsage() {
 	fmt.Fprint(os.Stderr, `boteval suite — the labelled position suite
 
   suite run      ask a policy every labelled position and report agreement.
-                 boteval suite run [--dir DIR] [--policy heuristic|assisted|strong]
+                 boteval suite run [--dir DIR] [--policy heuristic|heuristic-pinned|assisted|strong]
                                    [--deck ID] [--max-think 20s] [--parallel 1]
                                    [--think] [--max-tokens N] [--note text]
                                    [--out report.json] [--md]
@@ -102,7 +103,7 @@ func parseSuiteRun(args []string) (suiteRunOpts, error) {
 	fs := flag.NewFlagSet("suite run", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	fs.StringVar(&o.Dir, "dir", defaultPositionsDir, "directory of position files")
-	fs.StringVar(&o.Policy, "policy", "heuristic", "policy to ask: heuristic, assisted or strong")
+	fs.StringVar(&o.Policy, "policy", "heuristic", "policy to ask: heuristic, heuristic-pinned (the heuristic frozen at the pinned commit), assisted or strong")
 	fs.StringVar(&o.Deck, "deck", "mono-red-aggro", "curated deck whose list becomes the static prompt block (model tiers only)")
 	fs.StringVar(&o.Dump, "dump", "", "Scryfall bulk dump for oracle text (default: $CMDCTRL_SCRYFALL_DUMP)")
 	fs.DurationVar(&o.MaxThink, "max-think", 0, "hard deadline per position (default: $CMDCTRL_BOT_MAX_THINK, else the suite's own 60s, or 120s with --think)")
@@ -118,8 +119,10 @@ func parseSuiteRun(args []string) (suiteRunOpts, error) {
 	if o.Parallel < 1 {
 		return o, fmt.Errorf("--parallel must be at least 1, got %d", o.Parallel)
 	}
-	if _, err := tiers.Parse(o.Policy); err != nil {
-		return o, err
+	if o.Policy != pinned.Name {
+		if _, err := tiers.Parse(o.Policy); err != nil {
+			return o, err
+		}
 	}
 	think, maxTokens, err := thinkingFlags(o.Think, o.MaxTokens)
 	if err != nil {
@@ -207,6 +210,10 @@ func runSuiteRun(args []string) int {
 // same reason: a report labelled `assisted` that measured the
 // heuristic is a false measurement.
 func buildSuitePolicy(out *os.File, o suiteRunOpts) (aiseat.Policy, string, error) {
+	if o.Policy == pinned.Name {
+		// The heuristic frozen at pinned.Commit (#3615).
+		return pinned.New().Policy, "pinned at " + pinned.Commit, nil
+	}
 	tier, err := tiers.Parse(o.Policy)
 	if err != nil {
 		return nil, "", err

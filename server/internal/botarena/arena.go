@@ -35,6 +35,7 @@ package botarena
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -53,6 +54,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/deckprofile"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/model"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/pinned"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/rules"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
@@ -304,6 +306,18 @@ const VariantNoHasteTap = "nohastetap"
 // NoHasteTapContestant is an arena name only.
 const NoHasteTapContestant = string(tiers.Heuristic) + "-" + VariantNoHasteTap
 
+// VariantPinned seats the heuristic FROZEN at pinned.Commit
+// (internal/aiseat/pinned, scripts/pin-heuristic.sh): not a Config of
+// today's code but a copy of the code itself, so a change to the
+// heuristic's logic moves today's seats and leaves these where they
+// were. `boteval strength` measures today's heuristic against it
+// (#3615).
+const VariantPinned = "pinned"
+
+// PinnedContestant is an arena name only, and the pinned seat's
+// policy name.
+const PinnedContestant = pinned.Name
+
 // ParseContestant reads one `--seats` entry: a tier,
 // `heuristic-baseline`, `heuristic-noexert`, `heuristic-noplan`,
 // `heuristic-notemporary`, `heuristic-nogrants`, `heuristic-noidleanswers`,
@@ -327,6 +341,8 @@ const NoHasteTapContestant = string(tiers.Heuristic) + "-" + VariantNoHasteTap
 // `heuristic-noattackersweeps` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
+	case PinnedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPinned}, nil
 	case TriggerManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTriggerMana}, nil
 	case XPumpsContestant:
@@ -611,6 +627,8 @@ func knownVariant(v string) bool {
 	case VariantNoUtilityBodies, VariantNoLethalTrim:
 		return true
 	case VariantNoCounterRelevance, VariantNoAttackerSweeps:
+		return true
+	case VariantPinned:
 		return true
 	}
 	return false
@@ -996,7 +1014,7 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	})
 	for i := range seats {
 		seats[i].Runner = runners[i].Stats()
-		seats[i].Meter = metersAndFunnels[i].meter.Stats()
+		seats[i].Meter = metersAndFunnels[i].meterStats()
 		if f := metersAndFunnels[i].funnel; f != nil {
 			s := f.Stats()
 			seats[i].Funnel = &s
@@ -1056,6 +1074,22 @@ func isNilObserver(o aiseat.DecisionObserver) bool {
 type seatInstruments struct {
 	meter  *rules.Meter
 	funnel *model.Policy
+	// pinnedMeter is a pinned seat's Layer A tally, as JSON of the
+	// frozen package's MeterStats (pinned.Seat.MeterJSON). Nil for every
+	// other seat.
+	pinnedMeter func() []byte
+}
+
+// meterStats is the seat's Layer A tally in today's type.
+func (inst seatInstruments) meterStats() rules.MeterStats {
+	if inst.pinnedMeter != nil {
+		var st rules.MeterStats
+		if b := inst.pinnedMeter(); len(b) > 0 {
+			_ = json.Unmarshal(b, &st) // a field only one side has is dropped, not fatal
+		}
+		return st
+	}
+	return inst.meter.Stats()
 }
 
 // newSeat builds one seat's policy and the instruments that will be
@@ -1084,6 +1118,13 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		Rand: rand.NewPCG(seed, uint64(pos)+1),
 	}
 	switch spec.Variant {
+	case VariantPinned:
+		// The frozen copy is assembled by its own package, because
+		// tiers.New only knows today's heuristic. Its Layer A meter is
+		// its own type and is read back through JSON.
+		ps := pinned.New()
+		inst.pinnedMeter = ps.MeterJSON
+		return ps.Policy, inst, nil
 	case VariantBaseline:
 		h := heuristic.BaselineConfig()
 		opt.Heuristic = &h

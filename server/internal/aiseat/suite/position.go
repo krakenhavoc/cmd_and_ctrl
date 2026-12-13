@@ -33,7 +33,10 @@
 package suite
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
+	"io"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -320,7 +323,7 @@ func (p Position) AcceptLabels() []string {
 	return out
 }
 
-// Load reads every *.json file in dir as a position, derives the
+// Load reads every *.json (or *.json.gz) file in dir as a position, derives the
 // accept and reject indices, and returns them sorted by id.
 //
 // It is strict on purpose. A position that will not load is a
@@ -338,7 +341,7 @@ func Load(dir string) ([]Position, error) {
 		seen = map[string]string{}
 	)
 	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
+		if e.IsDir() || !(strings.HasSuffix(e.Name(), ".json") || strings.HasSuffix(e.Name(), ".json.gz")) {
 			continue
 		}
 		path := filepath.Join(dir, e.Name())
@@ -361,6 +364,19 @@ func LoadFile(path string) (Position, error) {
 	raw, err := os.ReadFile(path) //nolint:gosec // the suite reads the directory it was pointed at
 	if err != nil {
 		return Position{}, fmt.Errorf("suite: read %s: %w", path, err)
+	}
+	// A position may be stored gzipped (*.json.gz): the strength suite
+	// keeps a hundred-odd frozen boards, each mostly a library of
+	// face-down card ids, and compressed they are a tenth the size.
+	if strings.HasSuffix(path, ".gz") {
+		zr, zerr := gzip.NewReader(bytes.NewReader(raw))
+		if zerr != nil {
+			return Position{}, fmt.Errorf("suite: %s: %w", path, zerr)
+		}
+		raw, err = io.ReadAll(zr)
+		if err != nil {
+			return Position{}, fmt.Errorf("suite: %s: %w", path, err)
+		}
 	}
 	var p Position
 	dec := json.NewDecoder(strings.NewReader(string(raw)))

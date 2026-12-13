@@ -18,6 +18,11 @@
 //	                candidate windows out of decision logs, or render one
 //	                position as the exact prompt a model would see.
 //
+//	boteval strength  today's heuristic against the one pinned at
+//	                pinned.Commit: win share, Elo and their intervals over
+//	                the curated tables, and the strength suite's pass
+//	                rate by area for both (#3615).
+//
 //	boteval arena   N headless bot-vs-bot games, with win rates and
 //	                Wilson intervals, the funnel's own counters and
 //	                the decision-latency tails, written out as a
@@ -53,6 +58,8 @@ func main() {
 		os.Exit(runArena(os.Args[2:]))
 	case "suite":
 		os.Exit(runSuite(os.Args[2:]))
+	case "strength":
+		os.Exit(runStrength(os.Args[2:]))
 	case "-h", "--help", "help":
 		usage()
 		os.Exit(0)
@@ -109,9 +116,20 @@ subcommands:
           candidate windows out of decision logs, render one position as
           the prompt a model would see.
 
-          boteval suite run     [--dir DIR] [--policy heuristic|assisted|strong]
+          boteval suite run     [--dir DIR] [--policy heuristic|heuristic-pinned|assisted|strong]
                                 [--think] [--max-tokens N] [--note text]
           boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/
           boteval suite render  --pos path/to/position.json
+
+  strength  today's heuristic against the heuristic pinned at a named
+          commit (internal/aiseat/pinned): win share, Elo and their 95%
+          intervals over the curated tables, every deal played twice
+          with the chairs swapped; then the strength suite's pass rate
+          by area for both. Exits 1 on a significant regression.
+
+          boteval strength [--tables curated|synthetic|'a,b,c,d;e,f,g,h']
+                           [--seeds 24] [--seed 1000] [--parallel N]
+                           [--turn-budget 60] [--dump path] [--suite DIR]
+                           [--no-games] [--no-suite] [--out DIR] [--json]
 `)
 }
