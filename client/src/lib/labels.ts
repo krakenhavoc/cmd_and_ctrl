@@ -2402,6 +2402,13 @@ export const LABEL_SPECS = {
     owners: ["routes/Scheduled.svelte"],
     doc: "a signed-out visitor's way to a seat held through Interested; a member without an account sits as a guest (ADR 0215 Q5)",
   }),
+  scheduledDMOn: label({
+    name: "Turn on Scheduled games",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Scheduled.svelte"],
+    doc: "the one-line offer after a reservation: turns on the Scheduled games DM switch (ADR 0215 §9)",
+  }),
   removeReservation: label({
     name: "Remove reservation",
     kind: "text",

@@ -395,6 +395,7 @@ func (l *Lobby) TickSchedule(c Config) {
 	if c.Schedule == nil {
 		return
 	}
+	l.watchSchedule(c)
 	log := c.logger()
 	now := l.scheduleNow()
 	l.sched.op.Lock()

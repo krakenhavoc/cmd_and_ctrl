@@ -47,6 +47,9 @@ const (
 	// had no move (ADR 0211 §6). Not a switch of its own: it rides
 	// KindTurn's (owner decision 3).
 	KindIdleWarning Kind = metrics.DMKindIdleWarning
+	// KindScheduled: a scheduled table you reserved changed for you (ADR
+	// 0215 §9): a seat, off the waitlist, doors open, moved, cancelled.
+	KindScheduled Kind = metrics.DMKindScheduled
 )
 
 // ErrNoStore is what NoStore's writes answer.
@@ -58,6 +61,7 @@ type Prefs struct {
 	Turn        bool
 	TableReady  bool
 	TableFilled bool
+	Scheduled   bool
 	// DMFailedAt is when Discord last answered 50007 for this person,
 	// zero for never. While it is set nothing is sent.
 	DMFailedAt time.Time
@@ -76,6 +80,8 @@ func (p Prefs) Wants(k Kind) bool {
 		return p.TableReady
 	case KindTableFilled:
 		return p.TableFilled
+	case KindScheduled:
+		return p.Scheduled
 	}
 	return false
 }
@@ -85,10 +91,13 @@ type Update struct {
 	Turn        *bool
 	TableReady  *bool
 	TableFilled *bool
+	Scheduled   *bool
 }
 
 // Empty reports whether u changes nothing.
-func (u Update) Empty() bool { return u.Turn == nil && u.TableReady == nil && u.TableFilled == nil }
+func (u Update) Empty() bool {
+	return u.Turn == nil && u.TableReady == nil && u.TableFilled == nil && u.Scheduled == nil
+}
 
 // Store reads and writes the preferences. Safe for concurrent use.
 type Store interface {

@@ -77,6 +77,10 @@ The link opens the table; a signed-in player's seat is rejoined the usual way (`
 
 The notice gains a short paragraph: if you turn on notifications, CMD & CTRL asks Discord's bot to send you direct messages naming the table and its turn number; the setting is stored with your account and deleted with it; Discord holds the messages under its own policy.
 
+## Amendment 2026-12-13: Scheduled games
+
+[ADR 0215](0215-scheduled-games-discord-scheduled-events-and-rsvp-seats.md) §9 adds a fourth switch, **Scheduled games** (`notification_prefs.scheduled`, migration 0044, #3321). It is off by default, like these three, and sent whether or not the person is away. The 10-minute window applies, keyed by the scheduled table.
+
 ## Consequences
 
 - **Slow tables keep moving,** and asynchronous play becomes possible for people who opt in.

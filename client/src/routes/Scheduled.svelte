@@ -44,6 +44,14 @@
     type PlanPerson,
   } from "../lib/scheduled";
   import { LobbyApiError, session } from "../lib/session";
+  import {
+    dismissScheduledNudge,
+    loadNotifications,
+    notificationPrefs,
+    setNotification,
+    shouldNudgeScheduled,
+  } from "../lib/notifications";
+  import { settings } from "../lib/settings";
 
   interface Props {
     id: string;
@@ -64,6 +72,9 @@
   let cancelling = $state(false);
   let removing = $state<PlanPerson | null>(null);
   let copied = $state(false);
+  // ADR 0215 §9: after a reservation, a one-line offer of the Scheduled
+  // games DM, once, where the server sends DMs at all.
+  let offerDM = $state(false);
 
   const can = $derived(plan ? planActions(plan, isPerson) : null);
   const seats = $derived(
@@ -120,11 +131,30 @@
     }
   }
 
-  const doReserve = () =>
-    act(
+  const doReserve = async () => {
+    await act(
       () => reserveSeat(id),
       plan && plan.open_seats > 0 ? "You have a seat." : "You're on the waitlist.",
     );
+    if (note?.ok) {
+      const prefs = await loadNotifications();
+      offerDM = shouldNudgeScheduled(prefs, $settings.help.seen);
+    }
+  };
+  async function turnOnDM(): Promise<void> {
+    offerDM = false;
+    dismissScheduledNudge();
+    try {
+      await setNotification("scheduled", true);
+      note = { ok: true, text: "You'll get a Discord message when your seat changes." };
+    } catch {
+      note = { ok: false, text: "Couldn't turn it on. Try Settings, Notifications." };
+    }
+  }
+  function declineDM(): void {
+    offerDM = false;
+    dismissScheduledNudge();
+  }
   const doLeave = () =>
     act(() => leavePlan(id), "You've left. Your place went to the next person.");
   const doCancel = () => act(() => cancelPlan(id), "Cancelled. The people on the list can see it.");
@@ -248,6 +278,15 @@
   {:else if plan && can}
     {#if note}
       <p class="flash" class:bad={!note.ok} role={note.ok ? "status" : "alert"}>{note.text}</p>
+    {/if}
+    {#if offerDM && $notificationPrefs.available}
+      <p class="flash" role="status">
+        Get a Discord message when your seat changes?
+        <button type="button" class="btn sm" onclick={() => void turnOnDM()}
+          >{L.scheduledDMOn}</button
+        >
+        <button type="button" class="btn sm ghost" onclick={declineDM}>No thanks</button>
+      </p>
     {/if}
 
     <div class="grid">

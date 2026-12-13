@@ -549,7 +549,12 @@ func (n *Notifier) send(ctx context.Context, now time.Time, active map[uuid.UUID
 		metrics.DMNotification(string(kind), metrics.DMError)
 		return
 	}
-	err = n.cfg.Sender.SendDM(ctx, recipient, content)
+	n.deliver(ctx, now, active, user, game, kind, recipient, content)
+}
+
+// deliver is send once the recipient is known.
+func (n *Notifier) deliver(ctx context.Context, now time.Time, active map[uuid.UUID]Prefs, user, game uuid.UUID, kind Kind, recipient, content string) {
+	err := n.cfg.Sender.SendDM(ctx, recipient, content)
 	if errors.Is(err, discord.ErrDMRateLimited) {
 		wait := discord.RetryAfter(err)
 		if wait <= 0 {

@@ -15,7 +15,7 @@ import { authFetch, LobbyApiError, session } from "./session";
 import { settings } from "./settings";
 
 /** One switch: the body field and what the Settings row says. */
-export type NotificationKind = "turn" | "table_ready" | "table_filled";
+export type NotificationKind = "turn" | "table_ready" | "table_filled" | "scheduled";
 
 /** The body of GET and PUT /me/notifications. */
 export interface NotificationPrefs {
@@ -23,6 +23,8 @@ export interface NotificationPrefs {
   turn: boolean;
   table_ready: boolean;
   table_filled: boolean;
+  /** Scheduled games (ADR 0215 §9). */
+  scheduled: boolean;
   /** Discord refused the last DM (code 50007); nothing is sent until a switch is turned on. */
   dm_failed: boolean;
 }
@@ -33,6 +35,7 @@ export const NOTIFICATIONS_OFF: NotificationPrefs = Object.freeze({
   turn: false,
   table_ready: false,
   table_filled: false,
+  scheduled: false,
   dm_failed: false,
 });
 
@@ -56,6 +59,11 @@ export const NOTIFICATION_SWITCHES: readonly {
     kind: "table_filled",
     label: "Table filled",
     help: "When a table you host fills up while you are away.",
+  },
+  {
+    kind: "scheduled",
+    label: "Scheduled games",
+    help: "When a scheduled table you reserved gives you a seat, opens, moves or is cancelled.",
   },
 ];
 
@@ -85,6 +93,7 @@ function normalize(raw: unknown): NotificationPrefs {
     turn: r.turn === true,
     table_ready: r.table_ready === true,
     table_filled: r.table_filled === true,
+    scheduled: r.scheduled === true,
     dm_failed: r.dm_failed === true,
   };
 }
@@ -133,7 +142,27 @@ export async function setNotification(
 
 /** allOff reports whether no switch is on. */
 export function allOff(p: NotificationPrefs): boolean {
-  return !p.turn && !p.table_ready && !p.table_filled;
+  return !p.turn && !p.table_ready && !p.table_filled && !p.scheduled;
+}
+
+/** The Reserve nudge's id in `settings.help.seen` (ADR 0215 §9). */
+export const SCHEDULED_NUDGE_ID = "notify.scheduled-nudge";
+
+/**
+ * shouldNudgeScheduled is the one-line offer on Reserve: the feature is
+ * on here, the Scheduled games switch is off, and the person has not
+ * answered it before.
+ */
+export function shouldNudgeScheduled(p: NotificationPrefs, seen: Record<string, number>): boolean {
+  return p.available && !p.scheduled && (seen[SCHEDULED_NUDGE_ID] ?? 0) < 1;
+}
+
+/** dismissScheduledNudge remembers the answer, for good. */
+export function dismissScheduledNudge(): void {
+  settings.update((prev) => {
+    const seen = withSeen(prev.help.seen, SCHEDULED_NUDGE_ID, 1);
+    return seen === prev.help.seen ? prev : { ...prev, help: { ...prev.help, seen } };
+  });
 }
 
 /** nudgeDismissed reports whether this person has answered the nudge. */

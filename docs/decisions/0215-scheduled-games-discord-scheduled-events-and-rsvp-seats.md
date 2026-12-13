@@ -357,6 +357,15 @@ Slice 5 (#3321, `bot/scheduled.go`, `lobby/scheduled_discord.go`, `schedule.Disc
 - **The Discord privacy paragraph sits in the "Scheduled tables" row**, beside the list it adds to, not in the sign-in row.
 - **The guest claim (Q5) is a sign-in started from the plan's page** (`/auth/discord/start?scheduled={id}`): the gate's refusal seats a holder as a guest in their held seat. The guest seat carries no identity; the table remembers in memory which hold it took, so the advance counts them seated. A restart forgets that, and the hold lapses while the seat stays theirs.
 
+## Amendment 2026-12-13: calls slice 6 made
+
+Slice 6 (#3321, migration 0044, `notify/scheduled.go`, `lobby/scheduled_notify.go`) is built as written: the fourth switch, Scheduled games, off by default. The calls, each overturnable:
+
+- **The schedule store reports every change it commits** (`SetOnChange`), and the lobby works out who it changed something for. So every path that moves a seat (a site or Discord reservation, a leave, a removal, a resize, the waitlist, the holds) tells the person the same way.
+- **"You have a seat" goes only to a reservation that got a seat at once.** A reservation that waits says nothing until it is promoted.
+- **Doors-open tells the host too**, who holds seat 1.
+- **Deleting a host's account cancels their plans without a DM** to the people on the lists. Account deletion runs in one transaction outside the store's change path. The plan's page, and the Discord event's cancel, still say so.
+
 ## Consequences
 
 - **A pod can book a game ahead,** in Discord or on the site, and C2 keeps the seats for the people who said yes.

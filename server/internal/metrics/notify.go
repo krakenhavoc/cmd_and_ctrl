@@ -18,6 +18,8 @@ const (
 	DMKindTableReady  = "table_ready"
 	DMKindTableFilled = "table_filled"
 	DMKindIdleWarning = "idle_warning"
+	// DMKindScheduled is a scheduled table's DM (ADR 0215 §9).
+	DMKindScheduled = "scheduled"
 )
 
 // Results of cmdctrl_dm_notifications_total.
@@ -33,7 +35,7 @@ const (
 )
 
 var (
-	dmKindLabels   = []string{DMKindTurn, DMKindTableReady, DMKindTableFilled, DMKindIdleWarning}
+	dmKindLabels   = []string{DMKindTurn, DMKindTableReady, DMKindTableFilled, DMKindIdleWarning, DMKindScheduled}
 	dmResultLabels = []string{DMSent, DMRefused, DMError}
 
 	dmNotifications = prometheus.NewCounterVec(prometheus.CounterOpts{

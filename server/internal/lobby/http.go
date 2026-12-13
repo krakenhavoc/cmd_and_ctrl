@@ -539,6 +539,11 @@ func Handler(c Config) http.Handler {
 		c.Presence = NewPresence()
 	}
 	mux := metrics.NewServeMux()
+	// ADR 0215 §9: the schedule store tells the lobby its changes, for
+	// the Scheduled games DMs.
+	if c.Lobby != nil {
+		c.Lobby.watchSchedule(c)
+	}
 
 	// ADR 0213 §3: a host's personal block keeps the blocked person out
 	// of the host's tables. Wired here because Config.Social is a

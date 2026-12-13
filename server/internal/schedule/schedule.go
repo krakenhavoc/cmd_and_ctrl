@@ -327,6 +327,30 @@ type Store struct {
 	// mu serialises every change, so a read-modify-write of a plan and
 	// its list never interleaves with another.
 	mu sync.Mutex
+	// onChange is told every change a transaction committed (slice 6's
+	// reminders). Under hookMu; called under mu, so it must not call the
+	// store.
+	hookMu   sync.Mutex
+	onChange func(before, after Plan, was, now []RSVP)
+}
+
+// SetOnChange registers fn to be told, after each committed change to a
+// plan or its list, the plan and its list before and after. fn runs with
+// the store's lock held: it must not call the store, and should hand any
+// slow work to a goroutine. nil stops it.
+func (s *Store) SetOnChange(fn func(before, after Plan, was, now []RSVP)) {
+	s.hookMu.Lock()
+	defer s.hookMu.Unlock()
+	s.onChange = fn
+}
+
+func (s *Store) changed(before, after Plan, was, now []RSVP) {
+	s.hookMu.Lock()
+	fn := s.onChange
+	s.hookMu.Unlock()
+	if fn != nil {
+		fn(before, after, was, now)
+	}
 }
 
 // NewStore wraps an opened, migrated database.
@@ -821,8 +845,8 @@ func (s *Store) change(ctx context.Context, id string, fn func(tx *sql.Tx, p *Pl
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var (
-		p  Plan
-		rs []RSVP
+		p, orig    Plan
+		rs, before []RSVP
 	)
 	err := s.inTx(ctx, func(tx *sql.Tx) error {
 		var err error
@@ -833,9 +857,9 @@ func (s *Store) change(ctx context.Context, id string, fn func(tx *sql.Tx, p *Pl
 		if err != nil {
 			return err
 		}
-		before := lists[id]
+		before = lists[id]
 		rs = append([]RSVP(nil), before...)
-		orig := p
+		orig = p
 		if err := fn(tx, &p, &rs); err != nil {
 			return err
 		}
@@ -850,6 +874,7 @@ func (s *Store) change(ctx context.Context, id string, fn func(tx *sql.Tx, p *Pl
 	if err != nil {
 		return Plan{}, nil, err
 	}
+	s.changed(orig, p, before, rs)
 	return p, rs, nil
 }
 

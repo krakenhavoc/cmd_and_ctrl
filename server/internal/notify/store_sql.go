@@ -34,8 +34,8 @@ func get(ctx context.Context, q queryRower, user uuid.UUID) (Prefs, error) {
 		failed sql.NullInt64
 	)
 	err := q.QueryRowContext(ctx,
-		`SELECT turn, table_ready, table_filled, dm_failed_at FROM notification_prefs WHERE user_id = ?`, user.String()).
-		Scan(&out.Turn, &out.TableReady, &out.TableFilled, &failed)
+		`SELECT turn, table_ready, table_filled, scheduled, dm_failed_at FROM notification_prefs WHERE user_id = ?`, user.String()).
+		Scan(&out.Turn, &out.TableReady, &out.TableFilled, &out.Scheduled, &failed)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Prefs{}, nil
 	}
@@ -83,6 +83,7 @@ func (s *SQLStore) Put(ctx context.Context, user uuid.UUID, u Update) (Prefs, er
 	apply(&next.Turn, u.Turn)
 	apply(&next.TableReady, u.TableReady)
 	apply(&next.TableFilled, u.TableFilled)
+	apply(&next.Scheduled, u.Scheduled)
 	var failed any
 	if !cur.DMFailedAt.IsZero() && !turnedOn {
 		failed = cur.DMFailedAt.UnixMilli()
@@ -90,11 +91,12 @@ func (s *SQLStore) Put(ctx context.Context, user uuid.UUID, u Update) (Prefs, er
 		next.DMFailedAt = time.Time{}
 	}
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO notification_prefs (user_id, turn, table_ready, table_filled, dm_failed_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?)
+		`INSERT INTO notification_prefs (user_id, turn, table_ready, table_filled, scheduled, dm_failed_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?)
 		 ON CONFLICT (user_id) DO UPDATE SET turn = excluded.turn, table_ready = excluded.table_ready,
-		   table_filled = excluded.table_filled, dm_failed_at = excluded.dm_failed_at, updated_at = excluded.updated_at`,
-		user.String(), next.Turn, next.TableReady, next.TableFilled, failed, s.now().UnixMilli()); err != nil {
+		   table_filled = excluded.table_filled, scheduled = excluded.scheduled, dm_failed_at = excluded.dm_failed_at,
+		   updated_at = excluded.updated_at`,
+		user.String(), next.Turn, next.TableReady, next.TableFilled, next.Scheduled, failed, s.now().UnixMilli()); err != nil {
 		return Prefs{}, fmt.Errorf("notify: put: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
@@ -106,8 +108,8 @@ func (s *SQLStore) Put(ctx context.Context, user uuid.UUID, u Update) (Prefs, er
 // Active implements Store.
 func (s *SQLStore) Active(ctx context.Context) (map[uuid.UUID]Prefs, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT user_id, turn, table_ready, table_filled FROM notification_prefs
-		 WHERE dm_failed_at IS NULL AND (turn = 1 OR table_ready = 1 OR table_filled = 1)`)
+		`SELECT user_id, turn, table_ready, table_filled, scheduled FROM notification_prefs
+		 WHERE dm_failed_at IS NULL AND (turn = 1 OR table_ready = 1 OR table_filled = 1 OR scheduled = 1)`)
 	if err != nil {
 		return nil, fmt.Errorf("notify: active: %w", err)
 	}
@@ -118,7 +120,7 @@ func (s *SQLStore) Active(ctx context.Context) (map[uuid.UUID]Prefs, error) {
 			raw string
 			p   Prefs
 		)
-		if err := rows.Scan(&raw, &p.Turn, &p.TableReady, &p.TableFilled); err != nil {
+		if err := rows.Scan(&raw, &p.Turn, &p.TableReady, &p.TableFilled, &p.Scheduled); err != nil {
 			return nil, fmt.Errorf("notify: active: %w", err)
 		}
 		id, err := uuid.Parse(raw)

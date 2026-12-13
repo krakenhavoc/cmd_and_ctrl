@@ -30,6 +30,8 @@ type notificationsResponse struct {
 	Turn        bool `json:"turn"`
 	TableReady  bool `json:"table_ready"`
 	TableFilled bool `json:"table_filled"`
+	// Scheduled is the Scheduled games switch (ADR 0215 §9).
+	Scheduled bool `json:"scheduled"`
 	// DMFailed is whether Discord refused the last DM (code 50007).
 	// Nothing is sent while it is true; turning a switch on clears it.
 	DMFailed bool `json:"dm_failed"`
@@ -41,6 +43,7 @@ func notificationsResponseOf(p notify.Prefs) notificationsResponse {
 		Turn:        p.Turn,
 		TableReady:  p.TableReady,
 		TableFilled: p.TableFilled,
+		Scheduled:   p.Scheduled,
 		DMFailed:    !p.DMFailedAt.IsZero(),
 	}
 }
@@ -51,6 +54,7 @@ type putNotificationsRequest struct {
 	Turn        *bool `json:"turn"`
 	TableReady  *bool `json:"table_ready"`
 	TableFilled *bool `json:"table_filled"`
+	Scheduled   *bool `json:"scheduled"`
 }
 
 // notificationsAvailable is ADR 0162 §4's "no bot token: the feature
@@ -108,7 +112,7 @@ func putMyNotifications(limit *ratelimit.Limiter) lobbyHandler {
 		if err := dec.Decode(&req); err != nil {
 			return httpError(http.StatusBadRequest, "invalid body: "+err.Error())
 		}
-		u := notify.Update{Turn: req.Turn, TableReady: req.TableReady, TableFilled: req.TableFilled}
+		u := notify.Update{Turn: req.Turn, TableReady: req.TableReady, TableFilled: req.TableFilled, Scheduled: req.Scheduled}
 		if u.Empty() {
 			return httpError(http.StatusBadRequest, "name at least one of turn, table_ready, table_filled")
 		}

@@ -66,7 +66,7 @@
     {
       what: "Your Discord notifications",
       details:
-        "Whether each of the three Discord direct-message notifications is on (your turn, table ready, table filled), all off until you turn one on, and the time Discord last refused a message to you, if it has. While you play, the server also keeps in memory whether your table’s browser tab is in front, when you last acted, and when it last sent you a message; none of that is written down.",
+        "Whether each of the four Discord direct-message notifications is on (your turn, table ready, table filled, scheduled games), all off until you turn one on, and the time Discord last refused a message to you, if it has. While you play, the server also keeps in memory whether your table’s browser tab is in front, when you last acted, and when it last sent you a message; none of that is written down.",
       why: "So the server only messages you when you asked it to, stops when Discord says it cannot reach you, and sends at most one message per table every ten minutes.",
       howLong:
         "Until you delete your account. What is kept in memory is gone when the server restarts.",

@@ -4969,7 +4969,7 @@ token are **403**.
 **`GET /me/notifications` → 200**
 
 ```json
-{ "available": true, "turn": true, "table_ready": false, "table_filled": false, "dm_failed": false }
+{ "available": true, "turn": true, "table_ready": false, "table_filled": false, "scheduled": false, "dm_failed": false }
 ```
 
 - `available` is whether this server sends notifications at all. It
@@ -4977,6 +4977,14 @@ token are **403**.
   `CMDCTRL_PUBLIC_BASE_URL` and the database. Without them both routes
   answer **503** with `{"error": "…", "available": false}`, and the
   client hides the section.
+- `scheduled` is the fourth switch, **Scheduled games** (ADR 0215 §9,
+  migration 0044), off by default. It sends a DM, whether or not the
+  person is away, when a scheduled table they reserved gives them a seat
+  ("You have a seat at «FNM», <t:…:F>."), takes them off the waitlist,
+  opens (with when their seat is held until), moves, or is cancelled.
+  One DM per person per plan per 10 minutes, the same window. A member
+  with no account has no switches and gets none. The plan's page offers
+  it once, in one line, after a reservation.
 - `dm_failed` is true when Discord refused the last DM (its code 50007:
   DMs from server members switched off, the bot blocked, or the person
   left the server). Nothing is sent while it is set. Turning any switch
@@ -4990,7 +4998,7 @@ Responses carry `Cache-Control: no-store`.
 { "turn": true }
 ```
 
-Any of the three booleans; a switch left out keeps its value. The body
+Any of the four booleans; a switch left out keeps its value. The body
 must name at least one, and unknown fields are refused.
 
 | Status | When | Body |

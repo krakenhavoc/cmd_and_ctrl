@@ -163,8 +163,11 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * 40 (#3321, ADR 0215 §4) adds games.discord_event_id: the id of the
  * Discord Scheduled Event a scheduled table made, kept on the table once
  * its doors open. It names no one, so the notice does not change.
+ * 44 (#3321, ADR 0215 §9; 41 to 43 are held by other branches) adds notification_prefs.scheduled, the fourth
+ * DM switch, Scheduled games. The "Your Discord notifications" row names
+ * it; it is deleted with the row, as the other three.
  */
-export const PRIVACY_SCHEMA_VERSION = 40;
+export const PRIVACY_SCHEMA_VERSION = 44;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each
