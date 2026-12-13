@@ -1006,6 +1006,15 @@ func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, w
 
 // gatherSourcesRaw is gatherSources before #3604 stamps each candidate
 // with the colours the rest of the hand needs.
+// sourceFrozenLocked is #1242's Frozen: the untap step would not untap
+// c. A function of its own, taking c by value, because the restriction
+// check keeps the pointer it is handed: `&c` inline moved the loop's copy
+// of every battlefield card to the heap on every gather, whether or not
+// it taps (#3615).
+func sourceFrozenLocked(g *Game, c Card, restrictions []boundUntapRestriction, controller uuid.UUID) bool {
+	return untapStepRestrictedBy(&c, g, restrictions, false) || g.untapSkippedForLocked(&c, controller)
+}
+
 func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
 	if g.Battlefield == nil {
 		return nil
@@ -1191,7 +1200,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #1242: Frozen is a claim about an UNTAP the source would
 				// miss, so it is asked only of a source this plan taps. A
 				// sacrifice-only source is gone, not tapped.
-				Frozen:             picked.TapCost && (untapStepRestrictedBy(&c, g, restrictions, false) || g.untapSkippedForLocked(&c, controller)),
+				Frozen:             picked.TapCost && sourceFrozenLocked(g, c, restrictions, controller),
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),

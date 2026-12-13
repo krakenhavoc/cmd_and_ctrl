@@ -393,9 +393,13 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 	// S8-02: last, the offers the card's own perpetual grants make to
 	// itself ("It perpetually gains 'You may pay {0} rather than pay this
 	// spell's mana cost'"), whoever casts it and from wherever.
-	self := card
-	for _, key := range perpetualSelfGrantKeys(&card) {
-		sources = append(sources, offerSource{src: &self, key: key, self: true})
+	// The copy is made only for a card that has such a grant (#3615):
+	// declared unconditionally, it moved to the heap on every call.
+	if keys := perpetualSelfGrantKeys(&card); len(keys) > 0 {
+		self := card
+		for _, key := range keys {
+			sources = append(sources, offerSource{src: &self, key: key, self: true})
+		}
 	}
 	for _, os := range sources {
 		src, key := os.src, os.key

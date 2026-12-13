@@ -427,8 +427,17 @@ func (g *Game) castAsOffersLocked(actor uuid.UUID, card Card, zone ZoneKind) []S
 		return nil
 	}
 	own := printedValuesOf(card)
+	// castAsGrantsForCardLocked(actor, &card), with the card copied only
+	// when one of its own permissions keeps a pointer to it (#3615):
+	// taking `&card` for every call moved every hand card's 2.8 KB value
+	// to the heap, once per card per enumeration and per view.
+	grants := g.castAsGrantsLocked(actor)
+	if g.castAsHasSelfGrantLocked(actor, &card) {
+		c := card
+		grants = append(grants, g.castAsSelfGrantsLocked(actor, &c, catalogAbilityKeyOf(&c))...)
+	}
 	var out []SpecialAction
-	for _, gr := range g.castAsGrantsForCardLocked(actor, &card) {
+	for _, gr := range grants {
 		kind := castAsKindFor(gr.perm.To)
 		if kind == "" || !g.castAsReaches(gr, own, zone) {
 			continue

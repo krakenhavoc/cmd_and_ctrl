@@ -43,7 +43,10 @@ func (g *Game) libraryTopCastsItselfLocked(playerID uuid.UUID) *Card {
 	if key := CatalogKey(top); key == "" || !CatalogCastableFromLibraryTop(key) {
 		return nil
 	}
-	return &top
+	// The copy the caller gets is made here, after the check, so a top
+	// card that says nothing costs no heap copy (#3615).
+	out := top
+	return &out
 }
 
 // libraryTopSelfPermissionLocked is the derived permission the top card of

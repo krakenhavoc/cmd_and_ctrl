@@ -35,6 +35,24 @@ func (g *Game) castAsGrantsForCardLocked(player uuid.UUID, card *Card) []castAsG
 	return append(out, g.castAsSelfGrantsLocked(player, card, catalogAbilityKeyOf(card))...)
 }
 
+// castAsHasSelfGrantLocked is whether castAsSelfGrantsLocked would
+// return anything for `card`, without keeping `card` (#3615).
+func (g *Game) castAsHasSelfGrantLocked(player uuid.UUID, card *Card) bool {
+	if CatalogCastAs == nil || card == nil || card.Owner != player || card.IsCommander || card.IsToken() {
+		return false
+	}
+	key := catalogAbilityKeyOf(card)
+	if key == "" {
+		return false
+	}
+	for _, perm := range CatalogCastAs(key) {
+		if perm.Self {
+			return true
+		}
+	}
+	return false
+}
+
 // castAsSelfGrantsLocked are the Self permissions the catalog key `key`
 // declares, for `card` and `player`: its owner, while it is not a commander.
 func (g *Game) castAsSelfGrantsLocked(player uuid.UUID, card *Card, key string) []castAsGrant {

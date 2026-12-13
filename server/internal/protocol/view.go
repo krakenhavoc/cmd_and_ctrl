@@ -15983,6 +15983,14 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	if len(raw) == 0 {
 		return nil
 	}
+	return viewOfActivatedAbilityRows(g, c, raw, origins, caster, zone, restricted)
+}
+
+// viewOfActivatedAbilityRows is viewOfActivatedAbilities for a card that
+// has rows. It is a function of its own so that the heap copy `&c` below
+// costs (the source of each row's target clauses) is paid only by a card
+// with an ability to show, not by every card the view walks (#3615).
+func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedAbilityShape, origins game.AbilityOrigins, caster uuid.UUID, zone game.ZoneKind, restricted bool) []ActivatedAbilityView {
 	// #662: every target clause below is chosen BY this object — the
 	// permanent, or since #660 the hand card whose cycling ability
 	// this is — so the protection check has the source it needs.

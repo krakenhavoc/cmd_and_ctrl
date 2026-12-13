@@ -142,8 +142,18 @@ func (g *Game) cardOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	// S82 seam S9-16: a card whose abilities a static removed where it
 	// is (Yixlid Jailer's graveyards) has no text to open that zone with
 	// (CR 613.1f). The hand needs no text.
-	if zone != ZoneHand && g.zoneAbilitiesRemovedLocked(&card, zone) {
-		return false
+	//
+	// The copy is taken only where a removal can apply (#3615): the card
+	// is a 2.8 KB value whose address leaks through the check's closure,
+	// so `&card` moved every call's copy to the heap, a third of a move's
+	// allocation in a bot game, for a check that is false at almost every
+	// table. zoneAbilitiesRemovedLocked answers false itself on the
+	// battlefield and when no removal is declared.
+	if zone != ZoneHand && zone != ZoneBattlefield && anyZoneRemovalDeclared() {
+		c := card
+		if g.zoneAbilitiesRemovedLocked(&c, zone) {
+			return false
+		}
 	}
 	// #6216: "While you're searching your library, you may cast this card
 	// from your library" (Panglacial Wurm, search_cast.go).
