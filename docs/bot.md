@@ -2133,12 +2133,13 @@ view and the `SeatEval`s, and gets a `TableThreat`:
 | `Archenemy()` | The bot itself leads every opponent by `TableWeights.ArchenemyMargin` |
 
 `Score` is the seat's `Board` plus, per `TableWeights`, its cards in
-hand, its power, its evasive power again, its commander damage and its
-life. Life counts for a seat, as staying power. That is the difference
-from `Weights.Threat`, which ranks a seat as a place to point damage
-and adds a premium for life already lost: a seat on 8 with nothing on
-the battlefield ranks above a seat on 40 with a flier there, and last
-here. Eliminated seats have no read. Nothing outside the view reaches
+hand, its power, its evasive power again and its commander damage. Life
+has a weight too, zero by default: a seat the bot is damaging must not
+drop down the ranking for the life it lost, or the attack focus moves
+every turn and kills nobody. That is the difference from
+`Weights.Threat`, which ranks a seat as a place to point damage and adds
+a premium for life already lost: a seat on 8 with nothing on the
+battlefield ranks above a seat on 40 with a flier there, and last here. Eliminated seats have no read. Nothing outside the view reaches
 it.
 
 ### Declared answers (ADR 0142)

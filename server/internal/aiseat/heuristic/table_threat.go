@@ -19,8 +19,8 @@ import (
 //     already prices engines, planeswalkers and mana), its cards in
 //     hand, the power it can swing with and how much of that power
 //     flies or tramples over blockers, the commander damage it has
-//     already dealt, and its life as staying power. Ranked lists the
-//     opponents by it.
+//     already dealt, and (with TableWeights.Life, zero by default) its
+//     life. Ranked lists the opponents by it.
 //   - How far ahead? Margin is a seat's Score less the best other
 //     seat's, and Share its part of the whole table's. A seat far ahead
 //     of the rest is the one to pressure; a seat level with two others
@@ -32,11 +32,11 @@ import (
 //
 // It is deliberately not Weights.Threat. That function ranks a seat as
 // a place to point damage, and adds a premium for life already lost, so
-// a seat at 8 with an empty board ranks above a seat at 40 with a 30
-// power board. The model here is about who wins, and a seat's life is
-// its staying power: the seat at 8 is the one LEAST likely to win.
-// "Who can I kill" is a separate question with its own answers (the
-// lethal push, the finishing bonus for damage at a player).
+// a seat on 8 with nothing but a hand ranks above a seat on 40 with a
+// flier. The model here is about what a seat can do to the table, and
+// the seat on 8 with nothing on the battlefield can do the least. "Who
+// can I kill" is a separate question with its own answers (the lethal
+// push, the finishing bonus for damage at a player).
 //
 // Everything comes off protocol.GameView and the SeatEvals the policy
 // already computed; it never reads internal/game (ADR 0033 §3). Seat
@@ -61,8 +61,11 @@ type TableWeights struct {
 	// commanders and their victims). At 21 that opponent is dead
 	// (CR 903.10a), whatever its life.
 	CommanderDamage float64
-	// Life is per point of life: staying power. Small, because 40 life
-	// without a board wins nothing.
+	// Life is per point of life, as staying power. Zero by default: a
+	// decision that pressures the leader must not see the seat it is
+	// damaging drop down the ranking for the life it just lost and move
+	// its focus elsewhere every turn, which spreads the damage over the
+	// table and kills nobody. Life is still on each SeatThreat.
 	Life float64
 	// ArchenemyMargin is how far the bot's own Score must lead every
 	// opponent's before Archenemy reports true.
@@ -76,7 +79,7 @@ func DefaultTableWeights() TableWeights {
 		Power:           0.50,
 		Evasive:         0.50,
 		CommanderDamage: 0.40,
-		Life:            0.10,
+		Life:            0,
 		ArchenemyMargin: 8,
 	}
 }
