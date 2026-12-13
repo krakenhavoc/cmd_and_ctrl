@@ -210,6 +210,20 @@ func (m *ModLog) ScheduledCancelled(p auth.Principal, name string) {
 	})
 }
 
+// ScheduledCancelledInDiscord logs a scheduled table cancelled because
+// its Discord event was deleted or cancelled there (ADR 0215 §4): a
+// moderator with Manage Events did it, and the site follows.
+func (m *ModLog) ScheduledCancelledInDiscord(name string) {
+	if m == nil {
+		return
+	}
+	m.post(discord.ModLogEntry{
+		Title:  "Scheduled table cancelled in Discord",
+		Fields: []discord.ModLogField{{Name: "Table", Value: name}},
+		Footer: "Its Discord event was deleted or cancelled",
+	})
+}
+
 // SeatRemoved logs an admin removing a seat, or a spectator, from a
 // table. who is the name the seat or spectator had there.
 func (m *ModLog) SeatRemoved(p auth.Principal, id uuid.UUID, table, who string, spectator, blocked bool) {

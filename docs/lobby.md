@@ -5782,7 +5782,7 @@ Every route but `GET /scheduled` answers a plan:
   "length_minutes": 180, "players": 4, "status": "scheduled",
   "open_seats": 1, "waitlist": 2,
   "options": { "voice_room": true, "lfg": true, "fill_bots": true },
-  "is_host": true, "moves_left": 3,
+  "is_host": true, "moves_left": 3, "discord_event": "posted",
   "game_id": "<uuid, once the doors opened>",
   "you": { "state": "seat", "position": 1 },
   "list": [
@@ -5798,7 +5798,14 @@ Every route but `GET /scheduled` answers a plan:
   `lapsed` or `removed`.
 - `open_seats` and `waitlist` are for everyone. `list` and `game_id` are
   for the host and the people on the list (§11); `discord_id` on each row,
-  `moves_left` and the removed rows are the host's only. `you` is the
+  `moves_left` and the removed rows are the host's only.
+- `discord_event` is the host's only, and only where the Discord event
+  mirror is on (`CMDCTRL_DISCORD_SCHEDULED_EVENTS`, slice 4): `pending`
+  until the event is made, `posted` once it is, `unavailable` when Discord
+  refused it (the bot's role lacks Create Events, or Discord kept failing).
+  A plan whose doors have opened keeps its event; a settled, cancelled or
+  missed plan has none to report. How the event follows the plan:
+  [discord-bot.md](discord-bot.md#scheduled-events-adr-0215). `you` is the
   caller's own row, with `position` counted from 1 within the seats or
   within the waitlist.
 
@@ -6884,14 +6891,14 @@ The re-check at renewal is under
 Public, no credential. The client's source for every Discord placement:
 
 ```json
-{ "invite_url": "https://discord.gg/…", "gate": true, "voice": true, "lfg": true, "results": true, "dm_invites": true, "linked_roles": false }
+{ "invite_url": "https://discord.gg/…", "gate": true, "voice": true, "lfg": true, "results": true, "dm_invites": true, "linked_roles": false, "scheduled_events": false }
 ```
 
 `invite_url` is `CMDCTRL_DISCORD_INVITE_URL`, `""` when unset (the client
 then hides every Discord link). `gate` is whether sign-up needs the
 admitting role. `voice` is whether a host may give a table a voice room
 (ADR 0159), and `lfg` whether a host may post a table to #lfg (ADR 0161,
-[`PUT /games/{id}/lfg`](#put-gamesidlfg)), and `results` whether a host may opt a table in to a results post in #game-results (ADR 0174, [`PUT /games/{id}/results`](#put-gamesidresults)), and `dm_invites` whether this server can DM a table's invite link through the bot (`POST /games/{id}/invites/dm`: the bot token and a public origin, so production only); where it is false the Played with list offers Copy invite instead (ADR 0213 §1). `linked_roles` is whether Discord Linked Roles is on ([`GET /auth/discord/linked-role`](#get-authdiscordlinked-role-adr-0163)). No guild, role or user id is ever in it. Answered with
+[`PUT /games/{id}/lfg`](#put-gamesidlfg)), and `results` whether a host may opt a table in to a results post in #game-results (ADR 0174, [`PUT /games/{id}/results`](#put-gamesidresults)), and `dm_invites` whether this server can DM a table's invite link through the bot (`POST /games/{id}/invites/dm`: the bot token and a public origin, so production only); where it is false the Played with list offers Copy invite instead (ADR 0213 §1). `linked_roles` is whether Discord Linked Roles is on ([`GET /auth/discord/linked-role`](#get-authdiscordlinked-role-adr-0163)). `scheduled_events` is whether scheduled tables are mirrored as Discord Scheduled Events (ADR 0215 §4, [Scheduled tables](#scheduled-tables-adr-0215-slice-2)). No guild, role or user id is ever in it. Answered with
 `Cache-Control: public, max-age=300`; it changes only on a deploy.
 
 ### `GET /auth/discord/config`

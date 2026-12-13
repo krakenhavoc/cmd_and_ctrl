@@ -115,6 +115,10 @@ type scheduledView struct {
 	IsHost        bool             `json:"is_host,omitempty"`
 	// MovesLeft is the host's only.
 	MovesLeft *int `json:"moves_left,omitempty"`
+	// DiscordEvent is the host's only, and only where the Discord event
+	// mirror is on (ADR 0215 §4): "pending" until the event is made,
+	// "posted" once it is, "unavailable" when Discord refused it.
+	DiscordEvent string `json:"discord_event,omitempty"`
 	// GameID is the table the plan became, for the host and the people
 	// on the list.
 	GameID string            `json:"game_id,omitempty"`
@@ -294,24 +298,13 @@ func viewOf(c Config, p schedule.Plan, rs []schedule.RSVP, viewer auth.Principal
 			v.You = you
 		}
 	}
-	switch p.Status {
-	case schedule.StatusScheduled:
-		v.OpenSeats = p.Players - seats
-	case schedule.StatusOpen:
-		taken := seated
-		if id, err := uuid.Parse(p.GameID); err == nil {
-			if t := c.Lobby.scheduleTable(id); t.Live {
-				taken = t.Taken
-			}
-		}
-		v.OpenSeats = p.Players - taken - held
-	}
-	v.OpenSeats = max(0, v.OpenSeats)
+	v.OpenSeats = c.Lobby.planOpenSeats(p, seats, held, seated)
 	onList := mine != nil && mine.OnList()
 	if isHost {
 		v.IsHost = true
 		left := max(0, schedule.MaxMoves-p.Moves)
 		v.MovesLeft = &left
+		v.DiscordEvent = c.Lobby.ScheduledEventStatus(p)
 	}
 	if names && (isHost || onList) {
 		v.GameID = p.GameID
@@ -333,8 +326,49 @@ func viewOf(c Config, p schedule.Plan, rs []schedule.RSVP, viewer auth.Principal
 	return v
 }
 
+// planOpenSeats is how many of plan p's seats nobody has: none of the
+// seats on its list before the doors open (seats counts the host's), and
+// neither taken at its table nor held after.
+func (l *Lobby) planOpenSeats(p schedule.Plan, seats, held, seated int) int {
+	open := 0
+	switch p.Status {
+	case schedule.StatusScheduled:
+		open = p.Players - seats
+	case schedule.StatusOpen:
+		taken := seated
+		if id, err := uuid.Parse(p.GameID); err == nil {
+			if t := l.scheduleTable(id); t.Live {
+				taken = t.Taken
+			}
+		}
+		open = p.Players - taken - held
+	}
+	return max(0, open)
+}
+
+// planCounts is plan p's open seats and its waitlist, as its view and
+// its Discord event say them.
+func (l *Lobby) planCounts(p schedule.Plan, rs []schedule.RSVP) (open, waiting int) {
+	seats, held, seated := 0, 0, 0
+	for _, r := range rs {
+		switch r.State {
+		case schedule.StateSeat:
+			seats++
+		case schedule.StateHeld:
+			held++
+		case schedule.StateSeated:
+			seated++
+		case schedule.StateWaiting:
+			waiting++
+		}
+	}
+	return l.planOpenSeats(p, seats, held, seated), waiting
+}
+
 // answerPlan reads plan id again and answers it for p.
 func answerPlan(c Config, w http.ResponseWriter, r *http.Request, p auth.Principal, id string, status int) error {
+	// Every write answers through here: the Discord event follows it.
+	c.Lobby.scheduleChanged()
 	plan, rs, err := c.Schedule.Get(r.Context(), id)
 	if err != nil {
 		return scheduleError(c, w, err, "reading a scheduled table")

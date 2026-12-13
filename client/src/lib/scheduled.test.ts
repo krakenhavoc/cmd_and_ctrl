@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { L } from "./labels";
 import {
   defaultStart,
+  discordEventLine,
   lengthText,
   offsetMs,
   previewLine,
@@ -202,5 +203,14 @@ describe("which buttons a viewer gets", () => {
     expect(removable({ display_name: "Cal", state: "removed", discord_id: "3" })).toBe(false);
     expect(removable({ display_name: "Dee", state: "seated", discord_id: "4" })).toBe(false);
     expect(removable({ display_name: "Eve", state: "waiting" })).toBe(false);
+  });
+});
+
+describe("discordEventLine", () => {
+  it("tells the host where the Discord event stands, and nothing when off", () => {
+    expect(discordEventLine("posted")).toContain("in the Discord server’s events");
+    expect(discordEventLine("pending")).toContain("being added");
+    expect(discordEventLine("unavailable")).toContain("Reserving here still works");
+    expect(discordEventLine(undefined)).toBe("");
   });
 });

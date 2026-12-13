@@ -336,6 +336,16 @@ Slice 2 (#3321, migration 0034, `server/internal/schedule`, `lobby/schedule.go`,
 - **Admins** cancel any plan with the host's `DELETE /scheduled/{id}`; moving and removing stay the host's.
 - **Retention** runs in the scheduler's tick, every minute.
 
+## Amendment 2026-12-13: calls slice 4 made
+
+Slice 4 (#3321, migration 0040, `discord/events.go`, `lobby/scheduled_events.go`) is built as written, off unless `CMDCTRL_DISCORD_SCHEDULED_EVENTS=1`. The code needed these calls, each overturnable:
+
+- **The description says to reserve at the link** until slice 5 makes Interested a reservation; "Click Interested to reserve a seat" comes with it.
+- **An event is made only for a plan still waiting for its doors**, and at least a minute before its start. A plan that opened before the mirror was on, or before the bot's role had Create Events, gets no event: its table is announced by #lfg.
+- **Orphans are ended on every 5-minute list, not only at boot**, so a plan deleted with its host's account, or swept, loses its event within minutes without a call from the deletion's transaction.
+- **A plan's event missing from the guild's list is checked with a GET** before the plan is cancelled, so a list that left it out by mistake cancels nothing.
+- **A 403 is tried again on each 5-minute list**, so turning Create Events on needs no restart.
+
 ## Consequences
 
 - **A pod can book a game ahead,** in Discord or on the site, and C2 keeps the seats for the people who said yes.

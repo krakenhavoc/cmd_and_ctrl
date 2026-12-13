@@ -66,6 +66,8 @@ var Inventory = join(
 		"lfg", "lfg_message_id"),
 	cols("games", NotPersonal, "the host's choice of a results post in the Discord #game-results channel (ADR 0174); the column names no one. The post itself is in Discord, outside this database (see the privacy notice)",
 		"results"),
+	cols("games", NotPersonal, "the Discord Scheduled Event a scheduled table made, kept on its table after the doors open (ADR 0215 §4); an id in the community server that names no one",
+		"discord_event_id"),
 	cols("games", NotPersonal, "when the table was last used and why the server closed it for being idle (ADR 0211); neither names a person",
 		"last_active_at", "closed_reason"),
 

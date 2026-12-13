@@ -160,8 +160,11 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * with the caps, and says the cube's name is shown at a draft dealt
  * from it and kept in the other drafters' records; account deletion
  * deletes the person's cubes.
+ * 40 (#3321, ADR 0215 §4) adds games.discord_event_id: the id of the
+ * Discord Scheduled Event a scheduled table made, kept on the table once
+ * its doors open. It names no one, so the notice does not change.
  */
-export const PRIVACY_SCHEMA_VERSION = 39;
+export const PRIVACY_SCHEMA_VERSION = 40;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each

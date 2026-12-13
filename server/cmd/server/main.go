@@ -1026,6 +1026,24 @@ func main() {
 	// tick puts the holds back on the restored tables; it needs the
 	// Config for the bots and the last setup.
 	go l.RunSchedule(ctx, lobbyCfg)
+	// ADR 0215 §4: each scheduled table mirrored as a Discord Scheduled
+	// Event. It needs the plans (a database), the bot token and the
+	// public origin the event links to; its boot pass lists the guild's
+	// events and ends the bot's orphans.
+	switch {
+	case cfg.Events.Enabled() && lobbyCfg.Schedule != nil && publicBaseURL() != "":
+		evm := lobby.NewScheduledEventManager(cfg.Events, lobbyCfg.Schedule, publicBaseURL(), modLog, log)
+		l.SetScheduledEventManager(evm)
+		evm.Start(ctx)
+		log.Info("scheduled events on: scheduled tables are mirrored as Discord events", "var", discord.ScheduledEventsEnv)
+	case cfg.Events.Enabled():
+		log.Info("scheduled events off: they need a database and CMDCTRL_PUBLIC_BASE_URL for the event's link", "var", discord.ScheduledEventsEnv)
+	case cfg.Events.MissingToken():
+		log.Info("scheduled events off: "+discord.ScheduledEventsEnv+" is set but "+discord.BotTokenEnv+
+			" is not (it is provisioned on production only)", "var", discord.BotTokenEnv)
+	default:
+		log.Info("scheduled events off; set "+discord.ScheduledEventsEnv+"=1 to enable", "var", discord.ScheduledEventsEnv)
+	}
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
@@ -1279,6 +1297,11 @@ type config struct {
 	// guild, or the role without the channel fails the boot; no bot
 	// token leaves it off.
 	LFG discord.LFG
+	// Events is ADR 0215 §4's Discord Scheduled Events:
+	// CMDCTRL_DISCORD_SCHEDULED_EVENTS=1 in the community guild, with the
+	// bot token. The switch without the guild, or anything but 1/0, fails
+	// the boot; no bot token leaves it off.
+	Events discord.Events
 	// Results is ADR 0174 §6's results feed:
 	// CMDCTRL_DISCORD_RESULTS_CHANNEL_ID in the community guild, with the
 	// bot token. A malformed id, or the channel without the guild, fails
@@ -1590,6 +1613,12 @@ func loadConfig(log *slog.Logger) config {
 		os.Exit(1)
 	}
 	c.LFG = lfgBoard
+	events, everr := discord.EventsFromEnv(os.Getenv)
+	if everr != nil {
+		log.Error("scheduled events config invalid", "err", everr)
+		os.Exit(1)
+	}
+	c.Events = events
 	resultsFeed, rerr := discord.ResultsFromEnv(os.Getenv)
 	if rerr != nil {
 		log.Error("results feed config invalid", "err", rerr)

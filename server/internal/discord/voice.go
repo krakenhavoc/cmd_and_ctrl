@@ -531,6 +531,15 @@ func botRESTLimit(ctx context.Context, client *http.Client, token, reason, metho
 	case resp.StatusCode >= 500:
 		return fmt.Errorf("%w: status %d", ErrVoiceUnavailable, resp.StatusCode)
 	default:
-		return fmt.Errorf("discord: bot call failed: status %d", resp.StatusCode)
+		return &restStatusError{status: resp.StatusCode, code: ae.Code}
 	}
+}
+
+// restStatusError is any other answer outside 2xx: a 400 with Discord's
+// error code, for the callers that tell one refusal from another
+// (events.go reads "this event has already ended").
+type restStatusError struct{ status, code int }
+
+func (e *restStatusError) Error() string {
+	return fmt.Sprintf("discord: bot call failed: status %d", e.status)
 }

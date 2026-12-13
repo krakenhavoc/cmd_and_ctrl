@@ -221,9 +221,12 @@ type Plan struct {
 	Moves         int
 	// GameID is the table the plan became at doors-open, "" before then
 	// and if that table was deleted.
-	GameID    string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	GameID string
+	// DiscordEventID is the plan's Discord Scheduled Event (ADR 0215 §4,
+	// slice 4), "" for none. Only SetEventID writes it.
+	DiscordEventID string
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
 }
 
 // DoorsOpenAt is when the plan becomes a table.
@@ -401,7 +404,7 @@ func checkShape(p Plan) error {
 
 const planCols = `p.id, p.host_user_id, COALESCE(u.display_name, ''), COALESCE(i.subject, ''),
 	p.name, p.starts_at, p.length_minutes, p.zone, p.players, p.options, p.status, p.moves,
-	COALESCE(p.game_id, ''), p.created_at, p.updated_at`
+	COALESCE(p.game_id, ''), COALESCE(p.discord_event_id, ''), p.created_at, p.updated_at`
 
 const planFrom = ` FROM scheduled_tables p
 	JOIN users u ON u.id = p.host_user_id
@@ -416,7 +419,7 @@ func scanPlan(sc scanner) (Plan, error) {
 		opts, status          string
 	)
 	if err := sc.Scan(&p.ID, &p.HostUserID, &p.HostName, &p.HostDiscordID, &p.Name, &starts,
-		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &made, &changed); err != nil {
+		&p.LengthMinutes, &p.Zone, &p.Players, &opts, &status, &p.Moves, &p.GameID, &p.DiscordEventID, &made, &changed); err != nil {
 		return Plan{}, err
 	}
 	p.StartsAt, p.CreatedAt, p.UpdatedAt = fromMS(starts), fromMS(made), fromMS(changed)
@@ -574,6 +577,52 @@ func (s *Store) listWhere(ctx context.Context, where string, args ...any) ([]Lis
 		out[i] = Listing{Plan: p, RSVPs: lists[p.ID]}
 	}
 	return out, nil
+}
+
+// ForEvents reads the plans the Discord event mirror acts on (ADR 0215
+// §4): every plan still waiting for its doors, and every plan that has
+// an event, whatever its status.
+func (s *Store) ForEvents(ctx context.Context) ([]Listing, error) {
+	return s.listWhere(ctx, `p.status = 'scheduled' OR p.discord_event_id IS NOT NULL`)
+}
+
+// SetEventID records plan id's Discord Scheduled Event, "" for none. It
+// touches nothing else, so it never races a change to the plan's list.
+// A plan that is gone is not an error: its event is an orphan, which
+// the next reconcile cancels.
+func (s *Store) SetEventID(ctx context.Context, id, eventID string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.db.ExecContext(ctx, `UPDATE scheduled_tables SET discord_event_id = ? WHERE id = ?`, nullStr(eventID), id)
+	return err
+}
+
+// SetGameEventID records table gameID's Discord Scheduled Event
+// (games.discord_event_id, migration 0040), "" for none: the event moves
+// to the table at doors-open, so the game's end can complete it after
+// the plan is swept.
+func (s *Store) SetGameEventID(ctx context.Context, gameID, eventID string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE games SET discord_event_id = ? WHERE id = ?`, nullStr(eventID), gameID)
+	return err
+}
+
+// GameEventIDs reads every table that holds an event: game id to event
+// id.
+func (s *Store) GameEventIDs(ctx context.Context) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, discord_event_id FROM games WHERE discord_event_id IS NOT NULL`)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, ev string
+		if err := rows.Scan(&id, &ev); err != nil {
+			return nil, err
+		}
+		out[id] = ev
+	}
+	return out, rows.Err()
 }
 
 // discordOf is an account's Discord id.

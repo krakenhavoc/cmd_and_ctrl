@@ -452,6 +452,8 @@ type Lobby struct {
 	// lfg is the #lfg manager (ADR 0161 §5), nil when the board is
 	// off. Set once at boot by SetLFGManager.
 	lfg *LFGManager
+	// schedEvents is ADR 0215 §4's Discord event mirror, nil when it is off.
+	schedEvents *ScheduledEventManager
 	// results is the results feed (ADR 0174), nil when it is off. Set
 	// once at boot by SetResultsFeed.
 	results *ResultsFeed

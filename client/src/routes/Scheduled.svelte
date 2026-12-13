@@ -21,6 +21,7 @@
   import {
     cancelPlan,
     clockText,
+    discordEventLine,
     fetchPlan,
     lengthText,
     leavePlan,
@@ -269,6 +270,9 @@
 
         {#if isPerson && youLine(plan)}
           <p class="you-line">{youLine(plan)}</p>
+        {/if}
+        {#if plan.is_host && discordEventLine(plan.discord_event)}
+          <p class="hint" data-testid="discord-event">{discordEventLine(plan.discord_event)}</p>
         {/if}
 
         {#if leaving}

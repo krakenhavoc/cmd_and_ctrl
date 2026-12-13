@@ -52,6 +52,9 @@ export interface PlanYou {
   held_until?: number;
 }
 
+/** A plan's Discord Scheduled Event, as its host sees it. */
+export type DiscordEventStatus = "pending" | "posted" | "unavailable";
+
 export interface Plan {
   id: string;
   name: string;
@@ -69,6 +72,8 @@ export interface Plan {
   options: PlanOptions;
   is_host?: boolean;
   moves_left?: number;
+  /** The host's only, where the Discord event mirror is on (ADR 0215 §4). */
+  discord_event?: DiscordEventStatus;
   game_id?: string;
   you?: PlanYou;
   list?: PlanPerson[];
@@ -325,6 +330,22 @@ export function seatsLine(p: Pick<Plan, "open_seats" | "players" | "waitlist">):
       ? `All ${p.players} seats taken`
       : `${p.open_seats} of ${p.players} seats open`;
   return p.waitlist > 0 ? `${open} · ${p.waitlist} on the waitlist` : open;
+}
+
+/**
+ * discordEventLine tells the host where the plan's Discord event stands
+ * (ADR 0215 §4), "" when there is none to tell.
+ */
+export function discordEventLine(s: DiscordEventStatus | undefined): string {
+  switch (s) {
+    case "posted":
+      return "It’s in the Discord server’s events, and it follows your changes here.";
+    case "pending":
+      return "It’s being added to the Discord server’s events.";
+    case "unavailable":
+      return "It couldn’t be added to the Discord server’s events. Reserving here still works.";
+  }
+  return "";
 }
 
 /** statusText is a plan's status as a tag. */

@@ -417,6 +417,8 @@ func (l *Lobby) TickSchedule(c Config) {
 		}
 	}
 	l.detachSchedulesExcept(keep)
+	// Doors opened, holds lapsed: the Discord event's counts follow.
+	l.scheduleChanged()
 }
 
 // advancePlanNow runs plan id's holds forward at once, after a route
