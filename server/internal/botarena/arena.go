@@ -264,6 +264,14 @@ const VariantNoUtilityBodies = "noutilitybodies"
 // NoUtilityBodiesContestant is an arena name only.
 const NoUtilityBodiesContestant = string(tiers.Heuristic) + "-" + VariantNoUtilityBodies
 
+// VariantNoLethalTrim disables only #3615's trim of an all-in swing to
+// one seat and no overkill (Config.TrimLethalPush false), seated as
+// `heuristic-nolethaltrim`.
+const VariantNoLethalTrim = "nolethaltrim"
+
+// NoLethalTrimContestant is an arena name only.
+const NoLethalTrimContestant = string(tiers.Heuristic) + "-" + VariantNoLethalTrim
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -298,6 +306,7 @@ const NoHasteTapContestant = string(tiers.Heuristic) + "-" + VariantNoHasteTap
 // `heuristic-nostackdoom` (#3615) is one too.
 // `heuristic-noidlepumps` (#3615) is one too.
 // `heuristic-noutilitybodies` (#3615) is one too.
+// `heuristic-nolethaltrim` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case TriggerManaContestant:
@@ -348,6 +357,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdlePumps}, nil
 	case NoUtilityBodiesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoUtilityBodies}, nil
+	case NoLethalTrimContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalTrim}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -575,7 +586,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
-	case VariantNoUtilityBodies:
+	case VariantNoUtilityBodies, VariantNoLethalTrim:
 		return true
 	}
 	return false
@@ -1153,6 +1164,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoUtilityBodies:
 		h := heuristic.DefaultConfig()
 		h.PriceUtilityBodies = false
+		opt.Heuristic = &h
+	case VariantNoLethalTrim:
+		h := heuristic.DefaultConfig()
+		h.TrimLethalPush = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

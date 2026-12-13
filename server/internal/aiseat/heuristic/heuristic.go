@@ -618,6 +618,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noutilitybodies`.
 	PriceUtilityBodies bool
+	// TrimLethalPush aims an all-in swing at one seat and stops adding
+	// attackers once the ones declared at it kill it on their own
+	// (lethal_push.go, #3615): the bot sent its whole team at a seat
+	// its fliers already killed, and died to the crack-back. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolethaltrim`.
+	TrimLethalPush bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1134,6 +1141,8 @@ func DefaultConfig() Config {
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
 		PriceUtilityBodies: true,
+		// #3615: one all-in kill at a time, and no overkill.
+		TrimLethalPush: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1396,6 +1405,7 @@ func BaselineConfig() Config {
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
+	c.TrimLethalPush = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

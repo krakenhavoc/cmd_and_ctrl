@@ -66,12 +66,21 @@ func TestOutnumberLossDoesNotUseRawPowerForLethal(t *testing.T) {
 				creature(cardID(20), 1, "Giant", 4, 4),
 			), withTurn(8, 0, "declare_attackers"))
 		in := input(0, v, passMove(0), attackMove(t, 0, cardID(11), 1))
-		ok, got := attacksIn(t, heuristic.New(), in)
+		// #3615's TrimLethalPush is off here: at 4 life the declared
+		// Flier already kills, so with it on the Bear stays home (below).
+		cfg := heuristic.DefaultConfig()
+		cfg.TrimLethalPush = false
+		ok, got := attacksIn(t, heuristic.NewWithConfig(cfg), in)
 		if ok != (life == 4) {
 			t.Fatalf("defender life %d: attack = %v, %s", life, ok, got)
 		}
 		if life == 4 && !strings.Contains(got, "all-in for the kill") {
 			t.Fatalf("exact lethal push should override the loss: %s", got)
+		}
+		if life == 4 {
+			if ok, got := attacksIn(t, heuristic.New(), in); ok {
+				t.Fatalf("the declared Flier already kills the seat on 4; the Bear should stay home: %s", got)
+			}
 		}
 	}
 }

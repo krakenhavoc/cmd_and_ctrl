@@ -312,12 +312,15 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			push[o.ID] = true
 		}
 	}
+	// #3615: one kill at a time, and nothing more at a seat that is
+	// already dead (lethal_push.go).
+	secured := p.trimLethalPush(st, push)
 
 	// #1409: no kill this turn, but maybe one next turn that nothing
 	// can stop in between. A committed race decides the whole attack —
 	// who swings, at whom, and that everyone else stays home — because
 	// its crack-back check counted on exactly that reserve (race.go).
-	if len(push) == 0 {
+	if len(push) == 0 && len(secured) == 0 {
 		if plan := p.planRace(st, moves, focus); plan != nil {
 			return p.raceAttack(st, moves, plan)
 		}
@@ -338,6 +341,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		atk := st.bf[ap.Attacker]
 		def := st.evals[ap.Target]
 		if atk == nil || def == nil {
+			continue
+		}
+		if secured[ap.Target] {
 			continue
 		}
 		if keepHome > 0 && len(available) <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
