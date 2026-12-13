@@ -175,6 +175,10 @@ type Weights struct {
 	// weighed against the turn they cost. Zero prices turns at nothing,
 	// which is the heuristic before the ADR.
 	Turn float64
+
+	// Table is the shared multiplayer threat model's tuning
+	// (table_threat.go, #3615).
+	Table TableWeights
 }
 
 // StartingLife is the Commander starting total the threat ranking
@@ -235,6 +239,8 @@ func DefaultWeights() Weights {
 		Energy: 0.30,
 
 		Turn: 6.00,
+
+		Table: DefaultTableWeights(),
 	}
 }
 

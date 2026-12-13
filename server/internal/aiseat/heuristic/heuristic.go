@@ -1529,6 +1529,9 @@ type state struct {
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
 	leader string
+	// threat is the shared multiplayer threat model, built on first
+	// use by table() (table_threat.go).
+	threat *TableThreat
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only
