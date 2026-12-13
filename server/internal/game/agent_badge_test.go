@@ -140,7 +140,7 @@ var agentBadgeWriters = map[string]int{
 	"internal/game/snapshot.go:snapshotPlayer": 2, // restore point capture
 	"internal/game/snapshot.go:restorePlayer":  2, // restore point read
 	"internal/protocol/view.go:viewOfPlayer":   2, // PlayerView projection
-	"internal/lobby/lobby.go:join":             2, // SeatInfo at join, from the same declaration
+	"internal/lobby/lobby.go:joinHolder":       2, // SeatInfo at join, from the same declaration
 	// SeatInfo on restore: read from game.Player, or, only when the
 	// engine has no such player, from seats.agent_client when it is
 	// set (ADR 0124 §6). Both onto a fresh SeatInfo, both true / a
