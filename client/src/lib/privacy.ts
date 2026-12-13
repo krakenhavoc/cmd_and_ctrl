@@ -184,8 +184,13 @@ export const CONTACT_TEXT = LEGAL_CONTACT_EMAIL;
  * it is on, and that the status is held in memory for at most
  * discordPresenceMinutes and never written down. Account deletion deletes
  * it with the row and drops the status from memory.
+ * 48 (#3313, ADR 0213 slice 7) adds friend_codes: the fingerprint of a
+ * person's friend link (never the link) and when they made it. The
+ * "Friends and blocks" row says anyone given the link can send them a
+ * friend request, and that /c2-friend in the C2 Discord does the same;
+ * account deletion deletes the row and the link stops working.
  */
-export const PRIVACY_SCHEMA_VERSION = 47;
+export const PRIVACY_SCHEMA_VERSION = 48;
 
 /**
  * The numbers the notice states. privacy_facts_test.go (Go) checks each

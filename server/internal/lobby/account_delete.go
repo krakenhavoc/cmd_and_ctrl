@@ -280,6 +280,7 @@ func finishAccountDeletion(ctx context.Context, c Config, id uuid.UUID, res acco
 		"friend_requests", res.Counts.FriendRequests,
 		"user_blocks", res.Counts.UserBlocks,
 		"social_prefs_rows", res.Counts.SocialPrefRows,
+		"friend_codes", res.Counts.FriendCodes,
 		"pods_passed_on", res.Counts.PodsPassedOn,
 		"pods_deleted", res.Counts.PodsDeleted,
 		"pod_members", res.Counts.PodMembers,

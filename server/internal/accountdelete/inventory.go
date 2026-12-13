@@ -140,6 +140,8 @@ var Inventory = join(
 		"from_user", "to_user", "created_at", "ignored_at"),
 	cols("user_blocks", Deleted, "every block the person made, and every block made against them (ADR 0213 §3)",
 		"user_id", "blocked_user_id", "created_at"),
+	cols("friend_codes", Deleted, "the fingerprint of the person's friend link (never the link) and when they made it (ADR 0213 slice 7, migration 0048); the link stops working in the same transaction",
+		"user_id", "code_hash", "created_at"),
 	cols("social_prefs", Deleted, "the person's social settings: who sees what they are doing, who can send them friend requests (ADR 0213 §5), and whether their Discord status is shown (§7, migration 0047)",
 		"user_id", "presence", "requests", "discord_status", "updated_at"),
 	// ADR 0220 §12 (slice 2, migration 0033): pods. The pod belongs to

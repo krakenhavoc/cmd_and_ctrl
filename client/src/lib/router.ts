@@ -100,6 +100,10 @@ export type Route =
   // Friends (ADR 0213 §9, slice 3): requests sent, blocks and the two
   // social settings, beyond what the header's drawer shows. Signed-in only.
   | { name: "friends" }
+  // A friend link (ADR 0213 slice 7): #/friends/add/<token>. Public, like
+  // a pod's link: a signed-out visitor is told to sign in and nothing
+  // about the link's owner is shown.
+  | { name: "friendAdd"; token: string }
   // Pods (ADR 0220 §11, slice 3): #/pods, a pod at #/pods/<id>, and the
   // invite link at #/pods/join/<token>. The list and a pod are signed-in
   // only; the link page is public, because a signed-out visitor is told
@@ -261,6 +265,7 @@ export function parseHash(hash: string): Route {
       if (parts[1] === "deck" && parts[2]) return { name: "statsDeck", id: parts[2] };
       return { name: "stats" };
     case "friends":
+      if (parts[1] === "add" && parts[2]) return { name: "friendAdd", token: parts[2] };
       return { name: "friends" };
     case "pods":
       if (parts[1] === "join")

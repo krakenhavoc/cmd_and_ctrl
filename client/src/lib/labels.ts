@@ -2680,6 +2680,20 @@ export const LABEL_SPECS = {
     owners: ["routes/Friends.svelte"],
     doc: "the #/friends switch: the people who may see your presence also see your Discord status and a game you are Playing; off by default, offered only where the server reads Discord presence (ADR 0213 §7, slice 6)",
   }),
+  copyFriendLink: label({
+    name: "Copy my friend link",
+    kind: "text",
+    role: "button",
+    owners: ["lib/components/FriendLinkCard.svelte"],
+    doc: "copies your friend link on #/friends, making one the first time: anyone with it can send you a friend request without having shared a table (ADR 0213 slice 7)",
+  }),
+  addByFriendLink: label({
+    name: "Send a friend request",
+    kind: "text",
+    role: "button",
+    owners: ["routes/FriendAdd.svelte"],
+    doc: "the friend link page's yes (#/friends/add/<token>): a friend request to the link's owner, who chooses whether to accept (ADR 0213 slice 7)",
+  }),
   manageFriends: label({
     name: "Requests sent, blocks and settings",
     kind: "text",

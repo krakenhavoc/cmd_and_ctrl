@@ -1062,6 +1062,9 @@ func sameAnswerProbes() []sameAnswerProbe {
 		}},
 		// Ban sync (ADR 0156, amendment 2026-10-29): an unknown member, so
 		// admin mode answers "gate_off" or "no_account" and nothing is revoked.
+		{"POST /admin/discord-friend-requests", []string{"route:POST /admin/discord-friend-requests"}, false, func(t *testing.T, fx *probeFixture) answer {
+			return fx.call(t, "POST", "/admin/discord-friend-requests", map[string]string{"from_discord_id": "111111111111111111", "to_discord_id": "222222222222222222"})
+		}},
 		{"GET /admin/discord-presence/subjects", []string{"route:GET /admin/discord-presence/subjects"}, false, func(t *testing.T, fx *probeFixture) answer {
 			return fx.call(t, "GET", "/admin/discord-presence/subjects", nil)
 		}},

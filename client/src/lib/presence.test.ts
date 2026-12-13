@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { get } from "svelte/store";
 
 import {
+  friendLinkURL,
+  rememberLink,
+  rememberedLink,
   discordLine,
   askLine,
   askSentLine,
@@ -169,5 +172,28 @@ describe("the Discord line (slice 6)", () => {
     expect(discordLine({ status: "online" })).toBe("On Discord");
     expect(discordLine({ status: "idle" })).toBe("On Discord · idle");
     expect(discordLine({ status: "dnd" })).toBe("On Discord · do not disturb");
+  });
+});
+
+describe("the friend link (slice 7)", () => {
+  it("builds the address on this origin", () => {
+    expect(friendLinkURL("abc", "https://cmd.example/")).toBe(
+      "https://cmd.example/#/friends/add/abc",
+    );
+  });
+
+  it("remembers the last link only while the server's link is the same one", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    });
+    rememberLink("tok", 5);
+    expect(rememberedLink(5)).toBe("tok");
+    expect(rememberedLink(6)).toBeNull();
+    expect(rememberedLink(undefined)).toBeNull();
+    rememberLink(null);
+    expect(rememberedLink(5)).toBeNull();
   });
 });

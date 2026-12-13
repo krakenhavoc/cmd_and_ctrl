@@ -153,6 +153,8 @@ describe("pods routes (ADR 0220 §11)", () => {
     expect(parseHash("#/pods/abc-123")).toEqual({ name: "pod", id: "abc-123" });
     expect(parseHash("#/pods/abc-123/stats")).toEqual({ name: "podStats", id: "abc-123" });
     expect(parseHash("#/pods/join/tok_en-1")).toEqual({ name: "podJoin", token: "tok_en-1" });
+    expect(parseHash("#/friends/add/tok_en-1")).toEqual({ name: "friendAdd", token: "tok_en-1" });
+    expect(parseHash("#/friends/add")).toEqual({ name: "friends" });
     expect(parseHash("#/pods/join")).toEqual({ name: "pods" });
   });
 });

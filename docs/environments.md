@@ -1485,6 +1485,22 @@ recreates the column off. The statuses themselves were never written down.
 `TestMigration0047RollbackByHand` runs exactly this sequence and then rolls
 forward.
 
+Migration 0048 (ADR 0213 slice 7, the friend link, #3313) adds one table,
+`friend_codes`. An older binary refuses the v48 schema. Drop it by hand:
+
+```sh
+sudo systemctl stop cmd-and-ctrl
+sudo sqlite3 /var/lib/cmd_and_ctrl/data/db/cmdctrl.sqlite \
+  "DROP TABLE friend_codes; DELETE FROM schema_migrations WHERE version = 48;"
+# install the older binary, then:
+sudo systemctl start cmd-and-ctrl
+```
+
+It costs every friend link: rolling forward recreates the table empty, so
+each link stops working and people make new ones. Friend requests already
+sent stay. `TestMigration0048RollbackByHand` runs exactly this sequence and
+then rolls forward.
+
 Migration 0029 (ADR 0217 §1, game statistics version 2, #4880) adds three
 tables, `seat_turn_stats`, `seat_target_stats` and `seat_card_seen`, and
 new nullable columns on `game_stats` (`frames_complete`, `win_kind`,

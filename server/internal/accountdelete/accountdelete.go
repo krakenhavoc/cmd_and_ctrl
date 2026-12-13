@@ -117,6 +117,8 @@ type Counts struct {
 	FriendRequests int
 	UserBlocks     int
 	SocialPrefRows int
+	// ADR 0213 slice 7: the person's friend link.
+	FriendCodes int
 	// ADR 0220 §12: pods the person owned that passed to another member
 	// or were deleted, and their member, invite and dismissal rows.
 	PodsPassedOn  int
@@ -368,6 +370,9 @@ func (s *SQLStore) delete(ctx context.Context, id uuid.UUID, reapply bool) (Resu
 		return Result{}, err
 	}
 	if err := exec(&res.Counts.SocialPrefRows, `DELETE FROM social_prefs WHERE user_id = ?`, uid); err != nil {
+		return Result{}, err
+	}
+	if err := exec(&res.Counts.FriendCodes, `DELETE FROM friend_codes WHERE user_id = ?`, uid); err != nil {
 		return Result{}, err
 	}
 	// Pods (ADR 0220 §12, migration 0033): a pod the person owns passes

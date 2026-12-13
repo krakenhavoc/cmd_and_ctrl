@@ -22,6 +22,7 @@
   import Pod from "./routes/Pod.svelte";
   import PodStats from "./routes/PodStats.svelte";
   import PodJoin from "./routes/PodJoin.svelte";
+  import FriendAdd from "./routes/FriendAdd.svelte";
   import ScheduleTable from "./routes/ScheduleTable.svelte";
   import Scheduled from "./routes/Scheduled.svelte";
   import SharedStats from "./routes/SharedStats.svelte";
@@ -264,6 +265,10 @@
   <PodStats id={$route.id} />
 {:else if $route.name === "podJoin"}
   <PodJoin token={$route.token} />
+{:else if $route.name === "friendAdd"}
+  {#key $route.token}
+    <FriendAdd token={$route.token} />
+  {/key}
 {:else if $route.name === "scheduleNew"}
   <ScheduleTable />
 {:else if $route.name === "scheduled"}

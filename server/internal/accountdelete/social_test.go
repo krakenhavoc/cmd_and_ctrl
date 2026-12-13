@@ -33,6 +33,7 @@ func TestDeleteClearsFriendsAndBlocksOnBothSides(t *testing.T) {
 		u, c, o, u, c, o)
 	exec(t, f.d, `INSERT INTO social_prefs (user_id, presence, requests, updated_at)
 		VALUES (?, 'nobody', 'nobody', 1), (?, 'played_with', 'played_with', 1)`, u, o)
+	exec(t, f.d, `INSERT INTO friend_codes (user_id, code_hash, created_at) VALUES (?, 'mine', 1), (?, 'theirs', 1)`, u, o)
 
 	res, err := NewSQLStore(f.d).Delete(context.Background(), f.user)
 	if err != nil {
@@ -50,6 +51,12 @@ func TestDeleteClearsFriendsAndBlocksOnBothSides(t *testing.T) {
 		if n := count(t, f.d, q, u, u); n != want {
 			t.Errorf("%s = %d, want %d", q, n, want)
 		}
+	}
+	if n := count(t, f.d, `SELECT COUNT(*) FROM friend_codes WHERE user_id = ?`, u); n != 0 || res.Counts.FriendCodes != 1 {
+		t.Errorf("the person's friend link: %d rows left, %d counted", n, res.Counts.FriendCodes)
+	}
+	if n := count(t, f.d, `SELECT COUNT(*) FROM friend_codes WHERE user_id = ?`, o); n != 1 {
+		t.Errorf("the other person's friend link went: %d", n)
 	}
 	if n := count(t, f.d, `SELECT COUNT(*) FROM social_prefs WHERE user_id = ?`, o); n != 1 {
 		t.Errorf("the other person's settings went: %d", n)

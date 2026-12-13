@@ -355,6 +355,8 @@ Slices 5 and 6 are independent of each other. Every client slice attaches screen
 
 *Slice 6 as built (2026-12-13, `server/internal/bot/presence.go`, `server/internal/lobby/discord_presence.go`, `server/internal/presence/discord.go`, migration 0047).* As §7 says, behind `CMDCTRL_DISCORD_PRESENCE=1` in both the server and the bot, off by default. The 4014 fallback tries dropping Presence alone, then Server Members alone, then both, so the fewest features are lost. The server also stores a batch entry only for a Discord id that turned the switch on, whatever the bot sends. The header's online count stays C2's; the Discord line does not count.
 
+*Slice 7 as built (2026-12-13, `server/internal/lobby/friend_link.go`, `server/internal/social/links.go`, `server/internal/bot/friend.go`, migration 0048).* The friend link (`/me/friends/link`, made and rotated by its owner, shown once, kept hashed, used at `#/friends/add/<token>`) and `/c2-friend @user` (through `POST /admin/discord-friend-requests`) each send a friend REQUEST that needs no shared table; the other person still accepts or ignores it, and their "Who can send me friend requests: nobody" still refuses it. The browser that made a link remembers it, so Copy my friend link does not rotate it each time.
+
 ## Owner decisions
 
 Asked as open questions, each with the recommended option first. On 2026-10-30 the owner accepted option (a) for all twelve.

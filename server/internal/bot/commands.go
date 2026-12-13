@@ -122,6 +122,7 @@ func commandDefinitions() []*discordgo.ApplicationCommand {
 				},
 			},
 		},
+		friendCommand(),
 		{
 			Name:        CmdCard,
 			Description: "Show a card and whether CMD & CTRL supports it.",
@@ -242,7 +243,7 @@ const deckInteractionTimeout = 20 * time.Second
 // budget; every other command keeps the tight, non-deferred one.
 func commandTimeout(name string) time.Duration {
 	switch name {
-	case CmdDeckCheck, CmdDeckReq, CmdInviteDM:
+	case CmdDeckCheck, CmdDeckReq, CmdInviteDM, CmdFriend:
 		return deckInteractionTimeout
 	default:
 		return defaultInteractionTimeout
@@ -326,6 +327,8 @@ func (h *Handler) Dispatch(s *discordgo.Session, i *discordgo.InteractionCreate)
 		h.handleCard(ctx, s, i, data)
 	case CmdSchedule:
 		h.handleSchedule(ctx, s, i, data)
+	case CmdFriend:
+		h.handleFriend(ctx, s, i, data)
 	default:
 		h.log.Warn("unknown command", "name", data.Name)
 		_ = s.InteractionRespond(i.Interaction, ephemeralResponse("Unknown command."))

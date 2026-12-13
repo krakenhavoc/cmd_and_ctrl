@@ -957,6 +957,13 @@ func Handler(c Config) http.Handler {
 	mux.Handle("DELETE /me/friends/{user_id}", socialRoute(removeFriend))
 	mux.Handle("POST /me/friends/{user_id}/join", socialRoute(joinFromPresence))
 	// ADR 0213 slice 5: in-app invites, asks, and the host's settings.
+	// ADR 0213 slice 7: the friend link, and the bot's /c2-friend.
+	mux.Handle("GET /me/friends/link", auth.Middleware(c.Auth)(handlerFunc(c, myFriendLink)))
+	mux.Handle("POST /me/friends/link", socialRoute(postMyFriendLink))
+	mux.Handle("DELETE /me/friends/link", socialRoute(deleteMyFriendLink))
+	mux.Handle("GET /friends/add/{token}", socialRoute(previewFriendLink))
+	mux.Handle("POST /friends/add/{token}", socialRoute(addByFriendLink))
+	mux.Handle("POST /admin/discord-friend-requests", requireAdmin(c, handlerFunc(c, adminDiscordFriendRequest)))
 	mux.Handle("POST /me/friends/{user_id}/watch", socialRoute(watchFromPresence))
 	mux.Handle("POST /me/friends/{user_id}/ask", socialRoute(askFriendToJoin))
 	mux.Handle("POST /me/friends/asks/{user_id}/accept", socialRoute(acceptAsk))

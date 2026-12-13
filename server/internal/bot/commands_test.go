@@ -54,14 +54,14 @@ func TestStringOption(t *testing.T) {
 
 func TestCommandDefinitions(t *testing.T) {
 	defs := commandDefinitions()
-	if len(defs) != 8 {
-		t.Fatalf("want 8 definitions, got %d", len(defs))
+	if len(defs) != 9 {
+		t.Fatalf("want 9 definitions, got %d", len(defs))
 	}
 	names := make([]string, len(defs))
 	for i, d := range defs {
 		names[i] = d.Name
 	}
-	for _, want := range []string{CmdInvite, CmdInviteDM, CmdGames, CmdEnd, CmdDeckCheck, CmdDeckReq, CmdCard, CmdSchedule} {
+	for _, want := range []string{CmdInvite, CmdInviteDM, CmdGames, CmdEnd, CmdDeckCheck, CmdDeckReq, CmdCard, CmdSchedule, CmdFriend} {
 		if !contains(names, want) {
 			t.Errorf("missing expected command name %q: %v", want, names)
 		}

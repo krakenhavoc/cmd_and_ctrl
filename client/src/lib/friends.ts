@@ -331,6 +331,83 @@ export async function putSocialSettings(change: Partial<SocialSettings>): Promis
   return (await res.json()) as SocialSettings;
 }
 
+// --- the friend link (slice 7) ----------------------------------------
+
+/** GET /me/friends/link, and POST's answer, which alone carries the token. */
+export interface FriendLink {
+  link: boolean;
+  created_at?: number;
+  token?: string;
+  /** The client route, to put after the origin: "/#/friends/add/<token>". */
+  path?: string;
+}
+
+/** GET /friends/add/{token}: whose link it is, and where you stand with them. */
+export interface FriendLinkPreview {
+  user_id: string;
+  display_name: string;
+  avatar_url?: string;
+  state: "none" | "outgoing" | "incoming" | "friend";
+}
+
+export async function fetchFriendLink(): Promise<FriendLink> {
+  const res = await authFetch("/me/friends/link");
+  return (await res.json()) as FriendLink;
+}
+
+/** makeFriendLink makes a new link; the old one stops working. */
+export async function makeFriendLink(): Promise<FriendLink> {
+  const res = await authFetch("/me/friends/link", { method: "POST" });
+  return (await res.json()) as FriendLink;
+}
+
+export async function clearFriendLink(): Promise<void> {
+  await authFetch("/me/friends/link", { method: "DELETE" });
+}
+
+export async function previewFriendLink(token: string): Promise<FriendLinkPreview> {
+  const res = await authFetch(`/friends/add/${enc(token)}`);
+  return (await res.json()) as FriendLinkPreview;
+}
+
+export async function addByFriendLink(token: string): Promise<FriendRequestResponse> {
+  const res = await authFetch(`/friends/add/${enc(token)}`, { method: "POST" });
+  return (await res.json()) as FriendRequestResponse;
+}
+
+/** friendLinkURL is a link's full address on this origin. */
+export function friendLinkURL(token: string, origin: string = window.location.origin): string {
+  return `${origin.replace(/\/$/, "")}/#/friends/add/${token}`;
+}
+
+// The last link this browser made, so Copy does not have to make a new
+// one each time: a per-viewer convenience only (the server keeps a hash
+// and never the token). It is used only while the server says a link
+// made at that same moment is live.
+const LINK_KEY = "c2.friendLink";
+
+export function rememberedLink(createdAt: number | undefined): string | null {
+  if (!createdAt) return null;
+  try {
+    const raw = localStorage.getItem(LINK_KEY);
+    if (!raw) return null;
+    const got = JSON.parse(raw) as { token?: string; created_at?: number };
+    return got.created_at === createdAt && got.token ? got.token : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberLink(token: string | null, createdAt?: number): void {
+  try {
+    if (token && createdAt)
+      localStorage.setItem(LINK_KEY, JSON.stringify({ token, created_at: createdAt }));
+    else localStorage.removeItem(LINK_KEY);
+  } catch {
+    // Private mode or blocked storage: Copy makes a new link next time.
+  }
+}
+
 // --- words -------------------------------------------------------------
 
 /** isOnline: anything but offline. */

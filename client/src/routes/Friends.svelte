@@ -43,6 +43,7 @@
   import { community } from "../lib/community";
   import { friendsPoll } from "../lib/friendsPoll";
   import PresenceChip from "../lib/components/PresenceChip.svelte";
+  import FriendLinkCard from "../lib/components/FriendLinkCard.svelte";
   import { signedInUserID } from "../lib/myGames";
   import { togetherLine } from "../lib/playedWith";
   import { LobbyApiError, session } from "../lib/session";
@@ -267,6 +268,8 @@
           </ul>
         {/if}
       </section>
+
+      <FriendLinkCard />
 
       <section class="card" aria-labelledby="f-settings">
         <h2 id="f-settings">Settings</h2>
