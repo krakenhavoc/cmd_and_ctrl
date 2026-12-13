@@ -27,10 +27,16 @@ func TestParseStrength(t *testing.T) {
 	if len(o.tables) != 2 || o.tables[1][3] != "h" || o.baseline.Variant != botarena.VariantBaseline {
 		t.Errorf("parsed %+v", o)
 	}
+	if o.failElo != 0 {
+		t.Errorf("--fail-elo defaults to %v, want 0", o.failElo)
+	}
+	if o, err = parseStrength([]string{"--fail-elo", "100"}, io.Discard); err != nil || o.failElo != 100 {
+		t.Errorf("--fail-elo 100: %v, %v", o.failElo, err)
+	}
 	if !needsDump(o.tables) || !needsDump(botarena.DefaultStrengthTables) {
 		t.Error("curated decks need a dump")
 	}
-	for _, bad := range [][]string{{"--seeds", "0"}, {"--baseline", "assisted"}, {"--baseline", "nope"}, {"--no-games", "--no-suite"}} {
+	for _, bad := range [][]string{{"--seeds", "0"}, {"--baseline", "assisted"}, {"--baseline", "nope"}, {"--no-games", "--no-suite"}, {"--fail-elo", "-5"}} {
 		if _, err := parseStrength(bad, io.Discard); err == nil {
 			t.Errorf("%v parsed", bad)
 		}

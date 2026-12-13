@@ -104,6 +104,19 @@ func TestStrengthEloAndVerdict(t *testing.T) {
 	if (StrengthReport{Total: even}).Regressed() {
 		t.Error("50/50 is not a regression")
 	}
+	// 20/80 is −241 Elo: past a 100-point threshold, short of a 300-point one.
+	if !weak.RegressedBy(0) || !weak.RegressedBy(100) || weak.RegressedBy(300) {
+		t.Error("20/80 against thresholds 0, 100 and 300")
+	}
+	// 40/60 over 300 games is significant (the interval tops out near
+	// 45.6%) but only −70 Elo: a regression, not past a 100-point floor.
+	mild := StrengthReport{Total: Side{Games: 300, Current: 120, Baseline: 180}}
+	if !mild.Regressed() || mild.RegressedBy(100) {
+		t.Errorf("120/180: Regressed %v, RegressedBy(100) %v", mild.Regressed(), mild.RegressedBy(100))
+	}
+	if (StrengthReport{Total: even}).RegressedBy(0) {
+		t.Error("50/50 is not a regression at any threshold")
+	}
 	if d, _, _ := (Side{Current: 5}).Elo(); !math.IsInf(d, 1) {
 		t.Errorf("all wins should be +Inf Elo, got %v", d)
 	}

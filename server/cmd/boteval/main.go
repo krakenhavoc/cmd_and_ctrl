@@ -125,12 +125,13 @@ subcommands:
           commit (internal/aiseat/pinned): win share, Elo and their 95%
           intervals over the curated tables, every deal played twice
           with the chairs swapped; then the strength suite's pass rate
-          by area for both. Exits 1 on a significant regression.
+          by area for both. Exits 1 on a significant regression
+          (with --fail-elo N, only one at least N Elo deep).
 
           boteval strength [--tables curated|synthetic|'a,b,c,d;e,f,g,h']
                            [--seeds 24] [--seed 1000] [--parallel N]
                            [--turn-budget 60] [--dump path] [--suite DIR]
                            [--baseline heuristic-pinned] [--no-games] [--no-suite]
-                           [--out DIR] [--json]
+                           [--fail-elo N] [--out DIR] [--json]
 `)
 }

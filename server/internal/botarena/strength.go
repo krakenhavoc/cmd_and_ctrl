@@ -228,6 +228,23 @@ func (r StrengthReport) Regressed() bool {
 	return r.Total.Decided() > 0 && r.Total.Verdict() == "weaker"
 }
 
+// RegressedBy reports a regression big enough to act on: Regressed, and
+// the Elo point estimate at least minElo below the baseline. A minElo of
+// 0 or less is Regressed alone. The nightly (#6571) fails on this with
+// the threshold docs/bot-testing.md names, so that a significant but
+// small shift on one fixed set of deals does not turn every later night
+// red.
+func (r StrengthReport) RegressedBy(minElo float64) bool {
+	if !r.Regressed() {
+		return false
+	}
+	if minElo <= 0 {
+		return true
+	}
+	d, _, _ := r.Total.Elo()
+	return d <= -minElo
+}
+
 type strengthJob struct {
 	table   int
 	seed    uint64

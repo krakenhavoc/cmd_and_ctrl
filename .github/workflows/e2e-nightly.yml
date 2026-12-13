@@ -63,6 +63,10 @@ on:
         description: "What fills the catalog soak's seats: random | heuristic | mixed"
         required: false
         default: "heuristic"
+      strength_seeds:
+        description: "boteval strength deals per curated table (#6571); each is played twice"
+        required: false
+        default: "24"
 
 # One e2e run per ref; a newer merge supersedes an in-flight run.
 # Safe to cancel (unlike ci-cd.yml's deploy) — nothing here mutates
@@ -464,6 +468,111 @@ jobs:
             ${{ runner.temp }}/arena-c/summary.json
           if-no-files-found: ignore
           retention-days: 14
+
+  # boteval strength (#6571, docs/bot-testing.md "Strength against the
+  # pinned baseline"): today's heuristic against the one frozen in
+  # internal/aiseat/pinned, two chairs each, on the curated tables above,
+  # every deal played twice with the chairs swapped; then the strength
+  # suite asked of both. Its own job so it runs beside curated-decks
+  # rather than after it.
+  #
+  # Seeds are fixed (1000 up) and games lockstep, so one commit gives
+  # the same result every night: a change in the numbers is a change in
+  # the code, and the nightly strength.json files read as a series as the
+  # bot routines land. They are kept 90 days.
+  #
+  # It fails only on the documented regression threshold: the games'
+  # 95% interval wholly below even AND the Elo point estimate 100 or
+  # more below the pin (--fail-elo 100), or today's heuristic passing
+  # fewer suite positions than the pin. A significant but shallower
+  # dip is reported in the summary, not failed on, since with fixed
+  # deals it would stay red on every later night.
+  #
+  # Budget: 24 deals per table is 144 games, the sample bot-testing.md
+  # asks for before a difference is called real. Since #6564's per-move
+  # cut, 48 games take a little over 3 minutes on four idle cores, so the
+  # run is about 10 minutes there and under 25 on a hosted runner; the
+  # 45-minute timeout leaves room for a slow one. The binary is built
+  # once, so the compile is not inside the run. A test job: it holds no
+  # secrets.
+  bot-strength:
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      CMDCTRL_DATA_DIR: ${{ github.workspace }}/data
+      CMDCTRL_SCRYFALL_DUMP: ${{ github.workspace }}/data/scryfall/default-cards.json
+      STRENGTH_SEEDS: ${{ inputs.strength_seeds || '24' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TESTED_REF }}
+
+      - *setup-go
+      - *go-mod-download
+
+      - name: Compute Scryfall cache key
+        id: scryfall-stamp
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Scryfall bulk data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/scryfall
+          # The same versioned key as curated-decks (#6350).
+          key: scryfall-default-cards-v2-${{ steps.scryfall-stamp.outputs.date }}
+          restore-keys: |
+            scryfall-default-cards-v2-
+
+      - name: Refresh Scryfall bulk data
+        run: scripts/scryfall-refresh.sh
+
+      - name: Build boteval
+        working-directory: server
+        run: go build -o "$RUNNER_TEMP/boteval" ./cmd/boteval
+
+      # Exit 1 is the regression threshold above; the report is written
+      # before the exit, so the summary and upload steps still have it.
+      - name: Strength against the pinned heuristic (${{ env.STRENGTH_SEEDS }} deals per table)
+        working-directory: server
+        run: >-
+          "$RUNNER_TEMP/boteval" strength
+          --seeds "$STRENGTH_SEEDS"
+          --fail-elo 100
+          --out "$RUNNER_TEMP/strength"
+
+      - name: Job summary
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/strength/strength.json"
+          if [ ! -f "$f" ]; then
+            echo "boteval strength wrote no report; see the step log." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "## Bot strength: today's heuristic vs the pin"
+            echo
+            jq -r '.games | "- **revision** `\(.revision // "?")`, pin `\(.pin // "?")`, \(.total.games) games, \(.stalls) stalls, \((.elapsed_ns / 1e9) | floor)s"' "$f"
+            # The Markdown report's own headline: verdict, share, interval and Elo.
+            echo
+            grep -m 1 -E '^\*\*.*Elo' "$RUNNER_TEMP/strength/strength.md" || true
+            echo
+            jq -r '.suite | "- **strength suite**: today \(.current.agree) of \(.current.labelled), pinned \(.baseline.agree) of \(.baseline.labelled)"' "$f"
+            jq -r '.suite.areas[] | "  - \(.area): \(.current) of \(.positions) (pinned \(.baseline))"' "$f"
+            echo
+            echo "Full report and JSON: the \`bot-strength\` artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the strength report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bot-strength
+          path: |
+            ${{ runner.temp }}/strength/strength.md
+            ${{ runner.temp }}/strength/strength.json
+          if-no-files-found: ignore
+          retention-days: 90
 
   # The three checks that compare checked-in data with the real
   # Scryfall dump. They used to be the playwright job's first steps,

@@ -34,8 +34,9 @@ import (
 //     (internal/aiseat/suite/testdata/strength).
 //
 // It exits 1 when either says the current heuristic regressed: the
-// strength interval lies wholly below even, or the current policy
-// passes fewer suite positions than the pin does.
+// strength interval lies wholly below even (and, with --fail-elo N, the
+// Elo point estimate is at least N below the baseline), or the current
+// policy passes fewer suite positions than the pin does.
 
 // defaultStrengthSuiteDir is the strength suite, relative to server/.
 const defaultStrengthSuiteDir = "internal/aiseat/suite/testdata/strength"
@@ -58,6 +59,7 @@ type strengthOpts struct {
 	out       string
 	printJSON bool
 	baseline  botarena.SeatSpec
+	failElo   float64
 }
 
 func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
@@ -76,6 +78,7 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 	fs.BoolVar(&o.noSuite, "no-suite", false, "skip the suite; print only the games report")
 	fs.StringVar(&o.out, "out", "", "write strength.json and strength.md into this directory")
 	fs.BoolVar(&o.printJSON, "json", false, "print the JSON report instead of Markdown")
+	fs.Float64Var(&o.failElo, "fail-elo", 0, "exit 1 on the games only when the regression is significant AND the Elo point estimate is at least this many points below the baseline; 0 fails on significance alone (the nightly passes 100, see docs/bot-testing.md)")
 	base := fs.String("baseline", botarena.PinnedContestant, "the games' opponent: heuristic-pinned (default), or any arena contestant, e.g. heuristic-baseline (the heuristic before S66)")
 	if err := fs.Parse(args); err != nil {
 		return o, err
@@ -108,6 +111,9 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 		o.parallel = 1
 	}
 	o.dump = firstNonEmpty(o.dump, os.Getenv("CMDCTRL_SCRYFALL_DUMP"))
+	if o.failElo < 0 {
+		return o, fmt.Errorf("--fail-elo must be 0 or more, got %v", o.failElo)
+	}
 	if o.noGames && o.noSuite {
 		return o, fmt.Errorf("--no-games and --no-suite leave nothing to run")
 	}
@@ -204,9 +210,13 @@ func runStrength(args []string) int {
 		}
 	}
 	code := 0
-	if res.Games != nil && res.Games.Regressed() {
-		fmt.Fprintln(os.Stderr, "boteval strength: REGRESSION: the current heuristic wins significantly less than the pinned one")
+	if res.Games != nil && res.Games.RegressedBy(o.failElo) {
+		d, _, _ := res.Games.Total.Elo()
+		fmt.Fprintf(os.Stderr, "boteval strength: REGRESSION: the current heuristic wins significantly less than the baseline (%+.0f Elo)\n", d)
 		code = 1
+	} else if res.Games != nil && res.Games.Regressed() {
+		d, _, _ := res.Games.Total.Elo()
+		fmt.Fprintf(os.Stderr, "boteval strength: the current heuristic is significantly weaker (%+.0f Elo) but within --fail-elo %.0f; not failing\n", d, o.failElo)
 	}
 	if res.Suite != nil && res.Suite.Current.Agree < res.Suite.Baseline.Agree {
 		fmt.Fprintf(os.Stderr, "boteval strength: REGRESSION: the current heuristic passes %d suite positions, the pinned one %d\n", res.Suite.Current.Agree, res.Suite.Baseline.Agree)

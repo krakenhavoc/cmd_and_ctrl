@@ -7,7 +7,7 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval suite run [--dir DIR] [--policy heuristic|assisted|strong] [--max-think 20s] [--think] [--max-tokens N] [--note text] [--parallel N] [--out report.json] [--md]` — asks a policy every labelled position in `server/internal/aiseat/suite/testdata/positions/` and reports agreement overall and per tag, plus reject-hits, malformed replies, out-of-range indices and timeouts. Exits non-zero on a gated miss. The `heuristic` run is also an ordinary Go test and runs on every CI run.
 - `boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/ [--escalated] [--disagree] [--fallback a,b] [--layer A,B,C] [--seat 0,1] [--tag block,attack] [--limit N] [--seed N]` — pulls candidate windows out of decision logs into an inbox of UNLABELLED positions. Deterministic under `--seed`.
 - `boteval suite render --pos path/to/position.json [--deck ID]` — prints the exact prompt a model would see for one position and the move list with `<- accept / reject / heuristic / model@capture` markers. This is the labelling screen. See [docs/bot.md](bot.md#position-suite).
-- `boteval strength [--tables curated|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
+- `boteval strength [--tables curated|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
 ## "Can't block" priced by the attack it opens (#4977, S75)
@@ -1489,14 +1489,53 @@ go run ./cmd/boteval strength --baseline heuristic-baseline ...   # against the 
 go run ./cmd/boteval strength --no-games                          # the suite only, in a second
 ```
 
-`--seeds N` plays 3 × N × 2 games. A four-seat curated game is 6–25 s of
-CPU, and `--parallel` (default: every core) runs games side by side
-without changing a result. `--seeds 8` (48 games) takes about ten
-minutes on four cores and detects only a large change: its interval is
-about ±14 points. Use `--seeds 24` or more before calling a difference
-real. The command exits 1 when the current heuristic is significantly
-weaker (the interval lies wholly below 50%) or passes fewer suite
-positions than the pin.
+`--seeds N` plays 3 × N × 2 games. A four-seat curated game is a few
+seconds of CPU since #6564, and `--parallel` (default: every core) runs
+games side by side without changing a result. `--seeds 8` (48 games)
+took 3m09s on four idle cores on 2026-12-13 and detects only a large
+change: its interval is about ±14 points. Use `--seeds 24` or more before
+calling a difference real. The command exits 1 when the current
+heuristic is significantly weaker (the interval lies wholly below 50%)
+or passes fewer suite positions than the pin. `--fail-elo N` narrows the
+first half: the games fail only when the interval lies below 50% AND the
+Elo point estimate is N or more below the baseline.
+
+**Every night (#6571).** The `bot-strength` job in
+`.github/workflows/e2e-nightly.yml` runs
+
+```
+boteval strength --seeds 24 --fail-elo 100 --out "$RUNNER_TEMP/strength"
+```
+
+on the curated tables against `heuristic-pinned` (144 games, about 10
+minutes of four cores, inside a 45-minute timeout), writes the headline
+and the suite's pass rate by area to the job summary, and uploads
+`strength.md` and `strength.json` as the `bot-strength` artifact, kept 90
+days. The seeds are fixed and the games lockstep, so one commit gives
+the same numbers every night: the nightly JSON files are a series in
+which a move is a code change, never luck of the draw. A hand run takes
+the deal count as the `strength_seeds` input.
+
+The nightly's regression threshold, and the only things that turn it red:
+
+- **games**: the current side's 95% interval lies wholly below 50% AND
+  the Elo point estimate is at least 100 below the pin. At 144 games
+  that is a share of about 36% or less. A neutral change crosses it by
+  chance well under 1% of the time; a real loss of 100 Elo crosses it
+  about half the time and one of 150 Elo (a 30% share) nearly always. A significant but shallower dip (the
+  interval below 50%, the estimate between 0 and −100) is printed in the
+  log and the report but does not fail: with the deals fixed it would
+  stay red on every later night, and a routine that trades a little game
+  strength for a fixed position should be argued in its PR, not blocked
+  by the nightly.
+- **suite**: today's heuristic passes fewer strength-suite positions than
+  the pin. This is deterministic, and `TestStrengthSuite` already fails
+  PR CI on it, so on the nightly it can only mean the pin moved.
+- an error: the dump failed to load, a deck failed to resolve, a game
+  could not be played.
+
+A red night replays exactly with the same command on the tested commit.
+Re-pinning (above) resets the series: say so in the PR that re-pins.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
 holds 161 positions mined from the decision logs of 32 curated-deck
