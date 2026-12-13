@@ -135,6 +135,7 @@ func commandDefinitions() []*discordgo.ApplicationCommand {
 				},
 			},
 		},
+		scheduleCommand(),
 	}
 }
 
@@ -323,6 +324,8 @@ func (h *Handler) Dispatch(s *discordgo.Session, i *discordgo.InteractionCreate)
 		h.handleDeckReq(ctx, s, i, data)
 	case CmdCard:
 		h.handleCard(ctx, s, i, data)
+	case CmdSchedule:
+		h.handleSchedule(ctx, s, i, data)
 	default:
 		h.log.Warn("unknown command", "name", data.Name)
 		_ = s.InteractionRespond(i.Interaction, ephemeralResponse("Unknown command."))
@@ -380,7 +383,13 @@ func (h *Handler) handleGames(ctx context.Context, s *discordgo.Session, i *disc
 		_ = s.InteractionRespond(i.Interaction, ephemeralResponse(inviteErrorMessage(err)))
 		return
 	}
-	_ = s.InteractionRespond(i.Interaction, gamesListResponse(games))
+	resp := gamesListResponse(games)
+	// ADR 0215 §2: the scheduled tables, under the live ones. A server
+	// without them (no database) answers 503, which adds nothing.
+	if l, lerr := h.client.ListSchedule(ctx, ""); lerr == nil {
+		resp = withScheduled(resp, l.Plans, h.cfg.ClientBaseURL)
+	}
+	_ = s.InteractionRespond(i.Interaction, resp)
 }
 
 // buildInviteURL composes the join URL the web client expects.

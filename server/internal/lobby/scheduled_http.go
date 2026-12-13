@@ -41,6 +41,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/capacity"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/discord"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/moderation"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/schedule"
@@ -133,6 +134,8 @@ type scheduledView struct {
 type scheduledListResponse struct {
 	Plans              []scheduledView `json:"plans"`
 	MaxUpcomingPerHost int             `json:"max_upcoming_per_host"`
+	// LastZone is the zone of the caller's most recent plan, "" for none.
+	LastZone string `json:"last_zone,omitempty"`
 }
 
 // scheduleBody is POST /scheduled.
@@ -180,10 +183,46 @@ func scheduleCaller(c Config, r *http.Request) (auth.Principal, error) {
 	if c.Schedule == nil {
 		return auth.Principal{}, httpError(http.StatusServiceUnavailable, errScheduleOff)
 	}
+	if d := strings.TrimSpace(r.URL.Query().Get("as_discord_id")); d != "" && isServerCredential(p) {
+		return actingFor(c, r, d)
+	}
 	if !isSignedInPerson(p) {
 		return auth.Principal{}, httpError(http.StatusForbidden, errScheduleNeedAccount)
 	}
 	return p, nil
+}
+
+// errScheduleBotNoAccount is /c2-schedule's refusal of a member with no
+// account, or one the sign-up gate does not admit (ADR 0215 §2, gap 4).
+const errScheduleBotNoAccount = "Scheduling needs a CMD & CTRL account: sign in on the site with Discord once."
+
+// actingFor is /c2-schedule (slice 7): the bot's admin session acts as
+// the Discord member discordID, who must have an account that passes the
+// sign-up gate. Everything after is exactly as if that person had used
+// the site: their caps, their rate bucket, their plans.
+func actingFor(c Config, r *http.Request, discordID string) (auth.Principal, error) {
+	if !isSnowflake(discordID) {
+		return auth.Principal{}, httpError(http.StatusBadRequest, "as_discord_id is not a Discord id")
+	}
+	ctx := r.Context()
+	userID, err := c.userStore().UserIDForDiscord(ctx, discordID)
+	if err != nil {
+		return auth.Principal{}, httpError(http.StatusForbidden, errScheduleBotNoAccount)
+	}
+	if c.gateApplies(discordID) {
+		store, ok := c.userStore().(accessReader)
+		if !ok {
+			return auth.Principal{}, httpError(http.StatusForbidden, errScheduleBotNoAccount)
+		}
+		if _, last, aerr := store.AccessCheck(ctx, userID); aerr != nil || last != discord.AccessAdmitted {
+			return auth.Principal{}, httpError(http.StatusForbidden, errScheduleBotNoAccount)
+		}
+	}
+	name := ""
+	if u, uerr := c.userStore().Get(ctx, userID); uerr == nil {
+		name = u.DisplayName
+	}
+	return auth.Principal{Role: auth.RoleIdentified, UserID: userID, DiscordID: discordID, Name: name}, nil
 }
 
 // scheduleError maps a schedule error onto the route's answer.
@@ -385,17 +424,29 @@ func answerPlan(c Config, w http.ResponseWriter, r *http.Request, p auth.Princip
 
 // listScheduled is GET /scheduled.
 func listScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
-	p, err := scheduleCaller(c, r)
-	if err != nil {
-		return err
+	var p auth.Principal
+	if cred, ok := auth.PrincipalFromContext(r.Context()); ok && isServerCredential(cred) &&
+		r.URL.Query().Get("as_discord_id") == "" && c.Schedule != nil {
+		// /c2-games: the bot lists the upcoming tables, counts only.
+		p = auth.Principal{}
+	} else {
+		var err error
+		if p, err = scheduleCaller(c, r); err != nil {
+			return err
+		}
 	}
 	all, err := c.Schedule.List(r.Context())
 	if err != nil {
 		return scheduleError(c, w, err, "listing scheduled tables")
 	}
 	out := scheduledListResponse{Plans: make([]scheduledView, 0, len(all)), MaxUpcomingPerHost: schedule.MaxUpcomingPerHost}
+	var lastMade time.Time
 	for _, it := range all {
-		out.Plans = append(out.Plans, viewOf(c, it.Plan, it.RSVPs, p, true, false))
+		out.Plans = append(out.Plans, viewOf(c, it.Plan, it.RSVPs, p, p.UserID != uuid.Nil, false))
+		// §2: /c2-schedule's zone defaults to the person's last plan's.
+		if p.UserID != uuid.Nil && it.Plan.HostUserID == p.UserID.String() && it.Plan.CreatedAt.After(lastMade) {
+			lastMade, out.LastZone = it.Plan.CreatedAt, it.Plan.Zone
+		}
 	}
 	// Your own plans and reservations first (§11), each part by start.
 	sort.SliceStable(out.Plans, func(i, j int) bool {
@@ -432,7 +483,7 @@ func postScheduled(limit *ratelimit.Limiter) lobbyHandler {
 			// A blank name is a surprise, as on POST /games (#2630).
 			body.Name = SuggestTableName(p.Name)
 		}
-		key := callerKey(r)
+		key := "user:" + p.UserID.String()
 		plan, err := c.Schedule.Create(r.Context(), c.Lobby.scheduleNow(), p.UserID.String(), schedule.Draft{
 			Name: body.Name, StartsAt: time.UnixMilli(body.StartsAt), LengthMinutes: body.LengthMinutes,
 			Zone: body.Zone, Players: body.Players,
@@ -536,6 +587,15 @@ func deleteScheduled(c Config, w http.ResponseWriter, r *http.Request) error {
 		return httpError(http.StatusServiceUnavailable, errScheduleOff)
 	}
 	admin := c.isAdmin(p)
+	if d := strings.TrimSpace(r.URL.Query().Get("as_discord_id")); d != "" && isServerCredential(p) {
+		// /c2-schedule cancel: the bot acts as the member, who cancels
+		// only their own plans.
+		acting, aerr := actingFor(c, r, d)
+		if aerr != nil {
+			return aerr
+		}
+		p, admin = acting, false
+	}
 	if !admin && !isSignedInPerson(p) {
 		return httpError(http.StatusForbidden, errScheduleNeedAccount)
 	}

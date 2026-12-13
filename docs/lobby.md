@@ -5841,6 +5841,19 @@ waiting for its doors cancels it, with a #mod-log line: `{"outcome":
 "cancelled"}`. Any other edit is put back by the mirror's next pass:
 `put_back`. `ignored` otherwise; `404` when no plan owns the event.
 
+### Acting for a Discord member (`/c2-schedule`, slice 7)
+
+`GET /scheduled`, `POST /scheduled` and `DELETE /scheduled/{id}` take
+`?as_discord_id=<snowflake>` from the admin credential (the bot's
+session) only: the route then runs as that member's account, exactly as
+if they had used the site, with their caps and their create bucket. No
+account, or an account whose last sign-up gate answer was not
+"admitted" while the gate is on: **403**. `GET /scheduled` answers
+`last_zone`, the zone of the member's most recent plan, which
+`/c2-schedule` uses when no zone is given. The admin credential with no
+`as_discord_id` may read `GET /scheduled` (counts only, for
+`/c2-games`).
+
 ### `GET /scheduled`
 
 Signed in. `{"plans": [...], "max_upcoming_per_host": 3}`: the plans that

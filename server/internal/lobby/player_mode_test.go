@@ -609,6 +609,9 @@ var keptServerCredentialSites = map[string]int{
 	"practiceOwner":      1, // the token's practice table
 	"inviteDM":           1, // naming a raw Discord snowflake
 	"AuthorizeUpgrade":   1, // the token never has an own binding
+	"scheduleCaller":     1, // /c2-schedule: the token acts as a named member (ADR 0215 slice 7)
+	"listScheduled":      1, // /c2-games: the token reads the scheduled tables, counts only
+	"deleteScheduled":    1, // /c2-schedule cancel: the token acts as the member, never as an admin
 }
 
 // TestServerCredentialSitesAreAllKept: every isServerCredential site is
