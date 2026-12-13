@@ -13809,7 +13809,16 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// Hand + library still get their wholesale-hide (S04
 		// zone-default heuristic) for opponents, but the per-card
 		// pass below covers all visible zones uniformly.
-		out.Library = applyCastStampsFor(redactZone(p.Library, isKnower), viewerID, playingFor...)
+		//
+		// #3615: another seat's library leaves this function holding
+		// its top card at most (the block at the end of this loop), so
+		// only that card is redacted and stamped. Redacting all of it to
+		// keep one was a sixth of a bot game's allocation.
+		if p.ID == "" || p.ID != viewerID {
+			out.Library = applyCastStampsFor(redactZone(libraryTopOnly(p.Library), isKnower), viewerID, playingFor...)
+		} else {
+			out.Library = applyCastStampsFor(redactZone(p.Library, isKnower), viewerID, playingFor...)
+		}
 		// S82 GAP12: the owner's library cards with rows of their own.
 		out.LibraryAbilities = libraryAbilitiesFor(p.LibraryAbilities, p.ID, viewerID, playingFor)
 		// #1166: and the hand, for the reason the graveyard is
@@ -15049,6 +15058,16 @@ func hideZoneContents(z ZoneView) ZoneView {
 		Count: z.Count,
 		Cards: []CardView{},
 	}
+}
+
+// libraryTopOnly is z with its cards cut to the last one, the top of a
+// library, which is all keepKnownTopInLibraryZone ever keeps (#3615).
+// Count is z's own. The slice is z's, so it is only read.
+func libraryTopOnly(z ZoneView) ZoneView {
+	if n := len(z.Cards); n > 1 {
+		z.Cards = z.Cards[n-1:]
+	}
+	return z
 }
 
 // keepKnownTopInLibraryZone hides an opponent's library except for
