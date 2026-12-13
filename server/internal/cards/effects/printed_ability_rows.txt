@@ -751,7 +751,6 @@
 25eaa977-ca85-4f8d-8be5-9297a3edb14f	x | t0	Gyruda, Doom of Depths
 25fb0396-7355-4ff1-8ad3-d5a82adf6cc1	fTapCost	Will-Forged Golem
 2608f905-a678-4e40-9e73-cf1c42ec880d	s0.s1	Rageblood Shaman
-260ddd54-715f-4bbe-8065-466d1f825a76	fPrintedKeywords~0.fPrintedKeywords~1 | t0	Raddic, Tal Zealot
 2631130e-63e2-43a3-914a-648e76722203	t0 | t1	Fire Lord Azula
 263408e6-b315-4af5-8cb8-3fd1aa88e48c	s0 | s1	Archetype of Aggression
 26445dc7-8363-4205-aee8-1cafeb4ba4c0	fManaPool | t0	Omnath, Locus of All
@@ -1018,7 +1017,7 @@
 3231ce2e-d4f8-44fc-872d-aeafa59aed4b	t0 | a0	Zuko, Exiled Prince
 3233af43-7826-4895-b67e-03c6102c2cd5	fCastRestrictions | t0	Kutzil, Malamet Exemplar
 323437f5-cc6c-4579-b591-499476dffb3c#1	t0.t1 | s0	Gargantuan Slabhorn
-323b642e-d709-4768-a130-30b4389c66e2	fHasIntensity | t0	Chittering Skullspeaker
+323b642e-d709-4768-a130-30b4389c66e2	t0.fHasIntensity	Chittering Skullspeaker
 3246eff5-8739-469f-a401-e5de927dd6bb	s0.s1 | t0.t1 | r0	Khârn the Betrayer
 32476743-c9d4-49ca-bec2-0669c215841b	t0	Anrakyr the Traveller
 3247fca3-7458-47ee-875b-c55f2a3e2962	r0	Desert Nomads
@@ -1665,6 +1664,7 @@
 502230fb-3a7a-439c-adfa-f7820deacf87	t0 | t1	Momentum Rumbler
 502575f4-7c56-44bc-a77f-ae28d66c8e1f	s0.s1	Angelic Field Marshal
 50261b9d-48f2-4bad-a35b-14f13b3cdd32	fSelfCostModifiers | t0	Salt Road Packbeast
+502849a6-8e65-40f3-b348-a41c4f939768	t0 | t1 | t2	Zndrsplt, Eye of Wisdom
 503094aa-6f8f-42c1-ad5a-9305934e5f0c	fCastRestrictions.fActivationRestrictions | t0	Myrel, Shield of Argive
 503ddd47-4b0c-4a2a-b77a-fb321044b438	a0.fReturnedAura | s0.s1.s2	Corrupting Licid
 5045cfc3-ea63-4e0d-bf6a-bdeaf841ae3c	a0 | s0.s1 | s2.s3.s4	Knight of Cliffhaven
@@ -1841,7 +1841,7 @@
 58582fac-4c42-4a1c-9ab1-4a892b500da4	t0 | r0 | fAlternativeCosts	Quantum Riddler
 585c9671-7451-4506-8b21-0d64106c4cd7	t0 | t1	Wall of Mourning
 586aebf2-4653-49fa-8425-13bd1f511bf0	fBlockRules | s0	Aura Gnarlid
-587fb8c0-ba33-4c5e-9ab3-dc75eb30da5f	fHasIntensity | s0 | t0	Minthara of the Absolute
+587fb8c0-ba33-4c5e-9ab3-dc75eb30da5f	t0 | s0.fHasIntensity	Minthara of the Absolute
 588a5bac-dcad-410e-8878-0230500c2e3a	fCantBeCountered	Blurred Mongoose
 588eecbf-dcfc-4b97-b81c-8b9f3d39e08f	t0	Mortarion, Daemon Primarch
 589abb40-04b4-4dbe-9c2a-446b6c3075d1	t0	Warchief Giant
@@ -2079,8 +2079,9 @@
 64fddd5e-06e4-4d54-9ea6-0c9b82f3b153	a0 | fAlternativeCosts	Goblin Taskmaster
 64ffe529-ba53-48ec-8af1-b046fbd1f0cc	fSelfCostModifiers | a0	Metalwork Colossus
 65114758-9a75-43a7-96e8-0aa68faa6b24	fTriggerDoublers	Isshin, Two Heavens as One
+6511f317-bd38-46d0-b800-7125a3f420da	fAdditionalLandPlays | t0	Aesi, Tyrant of Gyre Strait
 6517edb3-30e2-40ba-b6e4-4554b4bbb342	fPlayerLifeFloorOne	Ali from Cairo
-65213e52-3f49-42d9-92b2-a97b3943d6c7	fHasIntensity | t0 | s0 | t1	Teysa of the Ghost Council
+65213e52-3f49-42d9-92b2-a97b3943d6c7	t0 | s0.fHasIntensity | t1	Teysa of the Ghost Council
 652e87af-7cf0-407f-9fb7-1a630fb8dd47	t1.s0.fAlternativeCosts | t0	Overlord of the Balemurk
 653217b1-1e92-49a7-81d9-fc4d70d4f27f	fEntersWithCountersFromCast | a0	Haldir, Lórien Lieutenant
 653f0452-5802-4639-86c2-1500c3964fcb	t0 | t1	Cloud, Ex-SOLDIER
@@ -2587,6 +2588,7 @@
 7dc02e86-eb1a-4364-95b3-503b021cad30	t0 | fUnearthCostAlternatives	Highway Reaver
 7dd189f8-a23f-4b43-b0ef-fb174a9664ba	fSpellsCantBeCountered | a0	Destiny Spinner
 7ddc0b0a-75f6-413c-8bcc-c7a1bccb1c2f	fAugmentActivated | a0	Steam-Powered	hand
+7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6	t0 | t1 | t2	Okaun, Eye of Chaos
 7df43670-c948-464d-9bb9-db672e755f0c	t0 | fCastTimings	Singer of Swift Rivers
 7df82bf8-b232-48e1-858b-1571c48b6f46	fAlternativeCosts | t0	Necropanther
 7e0cdba8-45e0-4fe5-b440-2d8fcf4d6b2b	fAsEnters | fCastRestrictions	Sanctum Prelate
@@ -2731,7 +2733,7 @@
 8524a6a9-4d4c-4796-aad3-0f08f825a239	a0 | t0	Moonlit Strider
 85255c26-4e74-4cf0-91a6-78ddba5abdc6	r0 | t0 | t1	Tetravus
 8531b38a-8cc9-452b-8373-3febc733a95b	fOptionalCosts | s0.fEntersWithCountersFromCast	Prison Barricade
-8562a27c-f858-460c-a57e-2a45edb668b3	fHasIntensity | t0 | s0.s1.s2	Awestruck Cygnet
+8562a27c-f858-460c-a57e-2a45edb668b3	t0 | s0.s1.s2.fHasIntensity	Awestruck Cygnet
 857392fe-1ce6-4d53-b039-98339d292ebb	fAlternativeCosts | t0	Wingbeat Warrior
 857d94f7-113c-45a4-a88a-5d087347d57f	fActivationTimings	Leonin Shikari
 858067f9-eb1f-4569-9831-30441cba5f90	t0 | t1	Annie Flash, the Veteran
@@ -3004,6 +3006,7 @@
 9250eb9e-690f-4563-8132-d737f6d22883	t0.fDiscardByOpponent	Quagnoth
 925ce68e-9323-4985-8fef-0d3f36e0d74c	fUntapStepRestrictions	Bombur, Gentle Dreamer
 926d52a5-4db1-46ce-9567-17c28bf56ae7	t0 | fAlternativeCosts	Weftstalker Ardent
+927fb139-0493-48be-8cc4-2c7d854d6a55	s0 | fCastPermissions.fLibraryTopVisible | a0	Radha, Heart of Keld
 92a0aa44-0ef7-4e6f-8288-7c33067c5fd1	r0 | s0.s1	Theorix Metamage
 92ac307e-6531-4465-8870-07988458f5d4	t0 | t1	Hatut Zeraze Strike Force
 92cda790-7907-47d1-8e5a-d3364c1e881f	t0 | s0	Danny Pink
@@ -3833,6 +3836,7 @@ bbe41a21-f8ad-4e5c-88d8-2a41dfd32d13	fCantGainLife | t0.t1 | fSpecialActions	Qua
 bbf183bc-d502-4432-8202-f29f60c08396	fBlockRules | r0	Argothian Pixies
 bbfd0de0-3558-4833-bae4-8efae44b7fff	t0 | s0.s1	Dreadwing Scavenger
 bc0fc535-357a-4d83-8d64-34337222cc4b	a0.s0.s1.s2.s3 | a0.s0.s1.s2.s3.u | a0.s0.s1.s2.s3.u	Enclave Cryptologist
+bc14356c-3a1a-47af-9a6e-2b449de0331f	t0 | t1	Kardur, Doomscourge
 bc1c9ca8-2f00-4761-bd85-1329287ae7ac	fSelfCostModifiers	Siren Reaver
 bc2d0702-b140-4b78-8a8f-3a6d19073b59	t0 | t1	Poppet Stitcher
 bc5a7015-c13b-4d92-8afe-50b7956c14dd	r0 | fUntapStepRestrictions | t0	Dormant Gomazoa
@@ -4774,7 +4778,7 @@ e9b403db-8981-440f-a451-aa77ae3cf006	fAlternativeCosts	Spikewheel Acrobat
 e9c6e4e6-0c3f-4048-93e6-161a1221ea36	t0 | t1	Byrke, Long Ear of the Law
 e9ced5d8-8337-403f-86a3-bddb9c77d658	fSpendOnlySources	Imperiosaur
 ea0dde32-1638-47f1-bef6-0813794ba35b	s0 | s1	Cliffrunner Behemoth
-ea1130c0-0bf1-47e6-a475-c5eaeddbbba1	fHasIntensity | t0 | a0	Arek, False Goldwarden
+ea1130c0-0bf1-47e6-a475-c5eaeddbbba1	t0 | a0.fHasIntensity	Arek, False Goldwarden
 ea31c9a4-af4f-4cab-b53c-77ef4241d4a6	t0 | t1	Hired Muscle
 ea3401a9-76db-4f38-b973-2b7754087b97	s0 | fSelfCostModifiers	Veteran Adventurer
 ea34ec71-2f3b-4119-937d-4629cbf7ac5e	t0 | t1	Glint-Sleeve Siphoner

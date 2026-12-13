@@ -752,6 +752,7 @@
 0994d596-0b15-4156-8e94-5b566dcad6cd	Forest Bear
 099a5835-da6c-4e03-ad3e-aeb448897fed	Owl Familiar
 099ae8f2-5c84-43ab-aaa1-ea69f2bba784	Elrond, Lord of Rivendell
+099b8d2c-b482-48dd-b6bc-dedf546d66c5	Marang River Regent
 099fd4b3-92fd-4b5f-bb4f-eefa6f09700c	Agent of Stromgald
 09b71c95-7b5d-4cee-a505-e0dda72715b7	Gran Pulse Ochu
 09b7ea91-2620-4c45-af3c-60bbeab89966	Eiganjo Dynastorian
@@ -1950,6 +1951,7 @@
 18da85d4-2a51-45c0-a18c-bce9bc39fa64	Gnarlroot Pallbearer
 18dcf3db-d6c6-4780-a931-546e71a3ae3f	Gravity Negator
 18dd694f-e239-4603-85fd-b34b028ff6a4	Fell Stinger
+18e421c0-2879-4ad8-b027-397f168dfbc2	Krark, the Thumbless
 18e7ba0d-88a5-466b-9228-d3f5aae8f83e	Basal Sliver
 18e856b5-aab7-4802-8cec-1d44dd95d9f7	Hoarding Broodlord
 18ed0c8a-db8f-4247-87c4-544b833f01bd	Master of Ceremonies
@@ -3238,6 +3240,7 @@
 2a249c4b-beaa-4e7f-b4f7-496d282327bd	Voracious Wurm
 2a263e61-303f-449d-a431-c26cabdc68e0	Constable of the Realm
 2a3712f9-6bed-4068-9064-2b5240fc7b28	Gluttonous Troll
+2a3b29c3-f69d-4671-8907-600d21528153	Magmatic Hellkite
 2a41f61b-a419-4b79-a25f-2506eaf05f55	Hate Weaver
 2a4b42b3-6a95-41e1-9741-b35723d8da73	Giant Beaver
 2a521811-7106-4531-b69c-631e207b8988	Chancellor of the Tangle
@@ -5203,6 +5206,7 @@
 44443716-8356-40cd-a879-35264b29108c	Scheming Silvertongue
 444648d5-1109-4a10-b8a4-ceb09e8cab86	Yuma, Plant Parent
 4446e59c-29f7-4722-92be-2625c1d3dab9	Eagle of Deliverance
+44581d4f-746b-43b8-a34d-16dc383ab70e	Dragonlord Silumgar
 44594004-52e7-4ce6-8eb0-61f72fd9c73b	Irreverent Gremlin
 445ad01c-c899-424d-8666-ee7bb2a6e535	Moira and Teshar
 445bb343-9758-459b-970f-47f1705f1e55	Armored Cancrix
@@ -5924,6 +5928,7 @@
 4da49285-e577-487f-9997-ba49f2b5753e	Haradrim Spearmaster
 4da64806-8a1d-4926-a168-695df43309cf	Silver Raven
 4daa7b7d-e410-4bcf-b3e2-2751774bef47	Prava of the Steel Legion
+4dab6a96-4376-4aea-983d-406167993214	Anje Falkenrath
 4dac142a-c8f8-45c8-85d3-40e170dee112	Mogg Squad
 4db00a5e-7dbe-4387-90e9-c21ec1daa448	Sun Sentinel
 4db96d32-b4c2-44e9-a73f-aca7dad279b6	Twinblade Geist
@@ -6109,6 +6114,7 @@
 502230fb-3a7a-439c-adfa-f7820deacf87	Momentum Rumbler
 502575f4-7c56-44bc-a77f-ae28d66c8e1f	Angelic Field Marshal
 50261b9d-48f2-4bad-a35b-14f13b3cdd32	Salt Road Packbeast
+502849a6-8e65-40f3-b348-a41c4f939768	Zndrsplt, Eye of Wisdom
 502e991c-f4de-4095-adac-cb0c25e44a7c	Salvage Scout
 502f8beb-0132-492f-bbfb-acf1ea532967	Placid Rottentail
 503094aa-6f8f-42c1-ad5a-9305934e5f0c	Myrel, Shield of Argive
@@ -7294,6 +7300,7 @@
 5ff0c25f-4593-460b-9d7f-d9c37f135a18	Electryte
 5ff34179-8697-4075-9f6f-4f97ff7781d0	Skyshroud Lookout
 5ff4ef34-acb9-46c3-8530-f4b093807066	Erdwal Illuminator
+5ff89859-ddfd-48e5-8423-57b3956173ac	Dragonlord Kolaghan
 5ff9d055-c7e4-4015-8403-9801516a2605	Steady Tortoise
 5ffbbce1-fe38-40dc-a7c3-2055ae86c6c5	Arwen Undómiel
 5ffca600-5286-4086-9efe-c398babeb6ae	Polluted Dead
@@ -7455,6 +7462,7 @@
 61f55e39-4028-4c91-910e-16b88c73beb5	Archon of Coronation
 61f68cf6-e083-4264-89b4-cc17749b2a8b	Ruthless Winnower
 61f84dbb-e9bb-45b1-a30e-c631be6ad25c	Goblin Fire Fiend
+61fbaaf2-4286-4e9a-b9cb-aa31262b596a	Jinnie Fay, Jetmir's Second
 62007675-8a0d-4211-83b2-0daf3641dedc	Enigma Drake
 62009b63-ca6c-4fb0-8c9a-eccdec51cb18	Avenger en-Dal
 6202d1cf-5359-4783-846d-7f35460e42b4	Momir Vig, Simic Visionary
@@ -7678,6 +7686,7 @@
 650949ca-609b-46c5-bc6b-6f782cdcb6d2	Rakdos Guildmage
 650ed75c-20b0-45b8-a4d4-813e0369aaf1	Elesh Norn
 65114758-9a75-43a7-96e8-0aa68faa6b24	Isshin, Two Heavens as One
+6511f317-bd38-46d0-b800-7125a3f420da	Aesi, Tyrant of Gyre Strait
 651220f7-223a-49b3-995d-32f08eb3a16a	Leonin Den-Guard
 6517edb3-30e2-40ba-b6e4-4554b4bbb342	Ali from Cairo
 6519dc16-4960-4220-aaa8-7e4279743714	Pia, Aether Ascetic
@@ -7699,6 +7708,7 @@
 654bcf7f-9325-4a4b-8a50-41fdd2b7e514	Devoted Caretaker
 654ce8c5-b329-4046-9728-7fa276bc8695	Grand Nagus Zek
 654d84bb-f801-4d03-898c-78952f1c5a73	Desmond Miles
+654ff673-4630-4068-9bcf-e88a7877eb58	Dragonlord Ojutai
 6556a15b-be4b-45ea-867d-3a8e26202b42	Fume Spitter
 6556c4c0-b10d-4208-821b-0c0a49abd188	Wandering Archaic
 6557813b-4ee7-4881-a37c-10c8ea097360	Wartime Protestors
@@ -8151,6 +8161,7 @@
 6a78b0bb-968c-42c5-b36e-09a8eab85963	The Knight of Weeks
 6a7a5e93-fea8-4aa0-a2b1-73d466220cfb	Eyetwitch
 6a82d247-749f-48ff-acad-414553f02fcd	The Cosplayzer
+6a83d976-8087-48d7-b6f5-63efb8329e99	Tuvasa the Sunlit
 6a84a8a4-c8b0-45ce-af6f-605fcffc395b	Diligent Zookeeper
 6a871d70-a46d-4357-8c7d-876f7a004eb7	Mirror-Style Master
 6a88784c-d3be-4076-83eb-895cc1b50947	Roving Keep
@@ -8640,7 +8651,7 @@
 710dc9b1-7d32-4330-95a8-3e91a668202a	Ghirapur Gearcrafter
 710e6d6a-caaa-4b76-82c8-e363e9438bec	Eviscerator
 710f1f8a-e5f7-4889-9f12-2611f42d5c73	Rune-Tail, Kitsune Ascendant
-71112e61-a9af-47a9-9798-5bace5b2886c	"The Ignoble Serpent"
+71112e61-a9af-47a9-9798-5bace5b2886c	The Noble Serpent
 7116da4a-96c1-4183-b123-29c6b70ef543	Geist Trappers
 7116db6d-82ea-4675-a0cd-73aaf94be43f	Arachnoid
 71186adb-cb2a-489d-aef8-b4e60942b9fe	Slimefoot, Thallid Transplant
@@ -9651,6 +9662,7 @@
 7de34763-6d81-4bec-92cf-61a0d15ad45f	Sapphire Collector
 7de464e3-fae3-44cc-8233-776fc727c00a	Dazzling Angel
 7deae378-9291-487e-9f0b-1deaf37218a8	Inquisitor Exarch
+7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6	Okaun, Eye of Chaos
 7df43670-c948-464d-9bb9-db672e755f0c	Singer of Swift Rivers
 7df45a2a-75bc-4343-8dad-3a642efd13ee	Metalhead
 7df82bf8-b232-48e1-858b-1571c48b6f46	Necropanther
@@ -11195,6 +11207,7 @@
 926d52a5-4db1-46ce-9567-17c28bf56ae7	Weftstalker Ardent
 9275108c-7eaf-4edd-aa6d-e5263d5ac7fd	Ardent Recruit
 9277b680-a146-4d4f-9649-39cddafdb585	Arashi, the Sky Asunder
+927fb139-0493-48be-8cc4-2c7d854d6a55	Radha, Heart of Keld
 9285cdf1-ad25-4aee-a865-1bf0cc905183	Fear of the Dark
 928a7fbc-ba34-42a9-947e-0f3bf1cba152	Balshan Beguiler
 928c62fe-9c4d-4e89-bd7a-0d3b6a81f393	Misery's Shadow
@@ -14058,6 +14071,7 @@ b8a627a1-d6d7-45d1-aeea-ff7b834cbb29	Professor Hulk
 b8a65e49-2379-42bf-823e-c208c2550aeb	Makindi Shieldmate
 b8aac8e8-4588-4cb9-8b95-5c4abab1c48b	Sol'kanar the Swamp King
 b8ae71b3-8ee7-49a0-87ea-7e938166ccb3	Ravenous Skirge
+b8b51a29-a2be-4b97-a73c-ea512d3d5622	Norin the Wary
 b8c0c102-f0ef-4ab6-9b1a-ee82ee159c54	Keymaster Rogue
 b8c35a80-2c72-49ff-af5c-e8885c97f6fc	Fetid Gargantua
 b8c3cb84-0a30-420d-8fc3-bb85ce69b5e8	Ukkima, Stalking Shadow
@@ -14317,6 +14331,7 @@ bc0518fc-d34b-474a-92c5-2cb013828396	Benthic Explorers
 bc08ac66-969c-4905-a2d6-16ff565be475	Eldrazi Devastator
 bc0daba2-c51c-44b0-a4a3-806f2acd9aa6	Displaced Dinosaurs
 bc0fc535-357a-4d83-8d64-34337222cc4b	Enclave Cryptologist
+bc14356c-3a1a-47af-9a6e-2b449de0331f	Kardur, Doomscourge
 bc163b5a-0b1a-4257-8c07-5c7d5284015f	Casey Jones, Vigilante
 bc1c9ca8-2f00-4761-bd85-1329287ae7ac	Siren Reaver
 bc2d0702-b140-4b78-8a8f-3a6d19073b59	Poppet Stitcher
@@ -16650,6 +16665,7 @@ da1035c4-bafe-434e-b1bd-5b08960d4c91	Rug of Smothering
 da17da9b-f300-4613-978b-ba3026d4e275	Evil Twin
 da18d97c-85f3-4395-9af5-bca72e33ebfc	Fourth Bridge Prowler
 da1c1c70-c2fa-4ba7-89fe-d9af3fb353b9	General Kreat, the Boltbringer
+da1e019c-2ffb-412d-90d7-f2e5e5c44c4b	Bloomvine Regent
 da1ec215-eb37-4b80-99aa-79a1f02dea2a	Dirty Rat
 da21c21c-88d8-4a93-b2b4-6d7bb28959c9	Dread Specter
 da21f1a7-65d0-46d0-8ad1-f84a387ba753	The Peregrine Dynamo
@@ -17894,6 +17910,7 @@ ea5e3401-bd6c-47bb-a52a-8eec5f09455d	Lord of Extinction
 ea5e8920-1343-4335-b516-6db43c3bfeb0	Inner-Chamber Guard
 ea5fd21a-c23a-49ee-aab8-0a9618d65c11	Reckless Stormseeker
 ea5fd21a-c23a-49ee-aab8-0a9618d65c11#1	Storm-Charged Slasher
+ea658352-abef-4201-b20c-f5c5809d1d3e	Lu Xun, Scholar General
 ea6616e4-db8d-4905-80f8-cb0162906850	Emeria Angel
 ea66ffa3-d084-434f-91a6-fdff49806285	Lavabrink Venturer
 ea684e78-483c-4b89-b184-b2aeede83cc7	L'Rell, Fierce Visionary
@@ -18033,6 +18050,7 @@ ebef6d84-b724-4a84-bcde-8eb6dc06717d	Deadeye Navigator
 ebf2974a-963e-425a-8f8c-55f0a36984c3	Nyxborn Rollicker
 ebf3fd80-9574-489b-9428-f4251834bdc4	Nikya of the Old Ways
 ebf6ef9f-97b2-48cf-855e-d68dc7b11de4	Waker of the Wilds
+ebf7ce9b-9e5e-4557-9e28-76556997f0ee	Chulane, Teller of Tales
 ebf8d006-2997-431b-b4cb-9692741b45ca	Spider-UK
 ebfafabc-5255-4024-be59-7403bdb16ee4	Anafenza, the Foremost
 ec076f5b-b0e3-4b6f-9293-a8fc42f20bd8	Bard the Bowman
