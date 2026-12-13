@@ -57,8 +57,9 @@ import (
 // g.mu already held. Both modes are listed because both deadlock: the
 // read one only once a writer is queued, the write one always.
 var snapshotBodies = map[string]bool{
-	"ReadSnapshot":  true,
-	"WithWriteLock": true,
+	"ReadSnapshot":    true,
+	"ReadSnapshotGen": true,
+	"WithWriteLock":   true,
 }
 
 // snapshotLockAllowlist exempts one "<file>:<line>" call, keyed by the

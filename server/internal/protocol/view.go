@@ -7170,7 +7170,36 @@ func ViewOfGameFor(g *game.Game, viewerID string) GameView {
 // needs in one consistent pass. Safe to call from any goroutine.
 func ViewOfGame(g *game.Game) GameView {
 	var view GameView
-	g.ReadSnapshot(func() {
+	g.ReadSnapshot(func() { view = viewOfGameLocked(g) })
+	return view
+}
+
+// ViewOfGameSince is ViewOfGame for a caller that keeps the last view it
+// built (#3615): have says it has one, built at write generation gen of
+// this same game. When g has not been written since, and its view does
+// not read the wall clock (game.ViewTimeDependentLocked), nothing is
+// built and built is false: the kept view is still this instant's.
+// Otherwise view is a fresh build. cur is the generation view describes.
+//
+// A kept view is shared by everyone it is handed to, which is safe only
+// because a GameView is read-only once built (see StampHostOnLog, which
+// copies before it writes, and FilterViewFor, which builds new zones).
+func ViewOfGameSince(g *game.Game, gen uint64, have bool) (view GameView, cur uint64, built bool) {
+	g.ReadSnapshotGen(func(now uint64) {
+		cur = now
+		if have && now == gen && !g.ViewTimeDependentLocked() {
+			return
+		}
+		view, built = viewOfGameLocked(g), true
+	})
+	return view, cur, built
+}
+
+// viewOfGameLocked is ViewOfGame's projection. Caller holds g's read lock
+// with the layers current (Game.ReadSnapshot).
+func viewOfGameLocked(g *game.Game) GameView {
+	var view GameView
+	func() {
 		// #3823: one memo of the seat IDs' strings for every card of
 		// the frame, whose owner, controller and knowers are all seats.
 		ids := newIDStrings(g.Seats)
@@ -7314,7 +7343,7 @@ func ViewOfGame(g *game.Game) GameView {
 		if g.State != game.StateBetweenGames {
 			view.Outcome = viewOfOutcome(g.Outcome, &view)
 		}
-	})
+	}()
 	return view
 }
 

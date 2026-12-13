@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -44,6 +45,16 @@ type Room struct {
 	// in Apply and Snapshot. Taken before any game lock.
 	mu  sync.Mutex
 	seq uint64
+
+	// rawView is the last projection of the game this room built, before
+	// the room's own stamps, with the game and the write generation it
+	// describes (#3615). Every commit's broadcast builds one, and the
+	// bot seat that decides next asks for the same instant through
+	// ViewFor: building it twice was half the cost of a move in a bot
+	// game. Guarded by mu. See viewLocked.
+	rawView     protocol.GameView
+	rawViewGame *game.Game
+	rawViewGen  uint64
 
 	// generation is this room's restore generation (#523, ADR 0044
 	// decision 5): the zero value for a room that has never been
@@ -974,7 +985,31 @@ func (r *Room) Snapshot() (protocol.GameView, uint64, error) {
 // writes nothing to disk and leaves the pending annotation alone.
 func (r *Room) ViewFor(viewerID string) protocol.GameView {
 	r.mu.Lock()
-	view := protocol.ViewOfGame(r.Game)
+	view := r.viewLocked()
+	r.mu.Unlock()
+	return protocol.FilterViewFor(view, viewerID)
+}
+
+// viewLocked is the full projection with the room's own stamps (host,
+// undo, playmats, ...), as Apply, Snapshot and ViewFor all hand it out.
+//
+// The projection is rebuilt only when the game has been written since
+// the last one (protocol.ViewOfGameSince, #3615); otherwise the kept one
+// is reused. The stamps read room state that changes without a game
+// write (who is idle, the voice channel), so they are applied every
+// time, to a copy: the GameView value and its Seats, the one slice they
+// write into. Everything else in a view is read-only once built and is
+// shared, as the hub already shares one frame between every client.
+// Caller MUST hold r.mu.
+func (r *Room) viewLocked() protocol.GameView {
+	g := r.Game
+	view, gen, built := protocol.ViewOfGameSince(g, r.rawViewGen, r.rawViewGame == g)
+	if built {
+		r.rawView, r.rawViewGame, r.rawViewGen = view, g, gen
+	} else {
+		view = r.rawView
+	}
+	view.Seats = slices.Clone(view.Seats)
 	r.stampHostLocked(&view)
 	r.stampUndoAutoAnswerLocked(&view)
 	r.stampUndoBlockedLocked(&view)
@@ -984,8 +1019,7 @@ func (r *Room) ViewFor(viewerID string) protocol.GameView {
 	r.stampIdleLocked(&view)
 	r.stampStackPositionsLocked(&view)
 	r.stampStandInsLocked(&view)
-	r.mu.Unlock()
-	return protocol.FilterViewFor(view, viewerID)
+	return view
 }
 
 // Seq returns the current sequence counter without capturing a view.
@@ -1024,16 +1058,7 @@ func (r *Room) captureLocked(advanceSeq bool) (protocol.GameView, uint64, error)
 	if advanceSeq {
 		nextSeq = r.seq + 1
 	}
-	view := protocol.ViewOfGame(r.Game)
-	r.stampHostLocked(&view)
-	r.stampUndoAutoAnswerLocked(&view)
-	r.stampUndoBlockedLocked(&view)
-	r.stampPlaymatsLocked(&view)
-	r.stampVoiceLocked(&view)
-	r.stampRematchLocked(&view)
-	r.stampIdleLocked(&view)
-	r.stampStackPositionsLocked(&view)
-	r.stampStandInsLocked(&view)
+	view := r.viewLocked()
 
 	// Consume any annotation the committing caller left for this
 	// capture. Cleared unconditionally — including on the Snapshot

@@ -1454,13 +1454,21 @@ type Game struct {
 // the caller is the writer. That is what lets an effect-API reader bring
 // stale layers current (a recompute is a write) without ever doing so
 // under a read lock.
+//
+// It also counts its write-lock acquisitions (#3615). Every mutation of a
+// game takes the write lock, so two reads that see the same count, with
+// no write lock between them, read the same state: ReadSnapshotGen hands
+// the count to a reader that keeps a projection and wants to know whether
+// it is still current.
 type gameMutex struct {
 	sync.RWMutex
 	writer atomic.Bool
+	gen    atomic.Uint64
 }
 
 func (m *gameMutex) Lock() {
 	m.RWMutex.Lock()
+	m.gen.Add(1)
 	m.writer.Store(true)
 }
 
@@ -3481,6 +3489,39 @@ func (g *Game) WithWriteLock(fn func()) {
 // built from game types).
 func (g *Game) ReadSnapshot(fn func()) {
 	g.mu.RLock()
+	g.freshenUnderReadLock()
+	defer g.mu.RUnlock()
+	fn()
+}
+
+// ReadSnapshotGen is ReadSnapshot for a reader that keeps what it reads
+// (#3615): fn is also handed the game's write generation, a count that
+// changes whenever anything may have written the game (every write lock
+// bumps it, the layer refresh above included). The same generation on
+// two reads of the same *Game means the same state, so a projection
+// built at one is the projection of the other — except for a clause
+// that reads the wall clock itself, which ViewTimeDependentLocked names.
+func (g *Game) ReadSnapshotGen(fn func(gen uint64)) {
+	g.mu.RLock()
+	g.freshenUnderReadLock()
+	defer g.mu.RUnlock()
+	fn(g.mu.gen.Load())
+}
+
+// ViewTimeDependentLocked reports whether a projection of g depends on
+// the wall clock as well as on g's state: a running real-time timer
+// (S8-20) shows the time it has left. A reader keeping a projection by
+// ReadSnapshotGen's generation rebuilds it while this is true.
+//
+// Caller must hold g.mu.
+func (g *Game) ViewTimeDependentLocked() bool {
+	return len(g.WallTimers) > 0
+}
+
+// freshenUnderReadLock brings the layers, the library-top watch and the
+// calendar hour current for a caller holding the read lock, which it
+// holds again on return: ReadSnapshot's loop, below.
+func (g *Game) freshenUnderReadLock() {
 	for g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() || g.calendarHourMovedLocked() {
 		g.mu.RUnlock()
 		g.mu.Lock()
@@ -3488,8 +3529,6 @@ func (g *Game) ReadSnapshot(fn func()) {
 		g.mu.Unlock()
 		g.mu.RLock()
 	}
-	defer g.mu.RUnlock()
-	fn()
 }
 
 // Snapshot returns a shallow copy of the top-level game state suitable
