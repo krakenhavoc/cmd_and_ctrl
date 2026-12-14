@@ -1445,6 +1445,24 @@ is today's heuristic with the switch off. Shadowspear's strip declares
 only `restrict`, which #4318 already holds until the stack has something
 to answer.
 
+**A team pump waits for the blocks**
+([#6598](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6598),
+`HoldTeamPumps`, `pump_timing.go`). Priced before attackers, a +1/+0 is
+an estimate of an attack nobody has declared, and pumping then shows the
+pump to the defender before it blocks: in 30 four-seat curated-deck
+games the bot pumped 13 times in its first main phase and 7 times after
+declaring attackers. On the bot's own turn, a team pump that grants no
+haste or evasion (flying, trample, menace and the like, or "can't be
+blocked") is now worth, before attackers, only the kill it makes
+(`LethalBonus`: the attack decision cannot see a pump it would make
+later); in the declare attackers step nothing while an attacker could
+still be blocked; and in the declare blockers step what it changes in
+the blocks on the battlefield (`pumpAfterBlocks`): an unblocked
+attacker's extra damage, a blocked one's blockers it now kills and its
+own survival, and the kill when the damage through now reaches a seat's
+life. A pump that grants haste or evasion keeps #4320's price.
+`heuristic-pumpsearly` is today's heuristic with the switch off.
+
 **Spells declare it too**
 ([#4312](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4312)).
 Giant Growth's "+3/+3 until end of turn", Dismember's -5/-5, Blossoming
