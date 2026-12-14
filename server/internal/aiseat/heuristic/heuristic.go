@@ -1012,6 +1012,13 @@ type Config struct {
 	// cannot avoid (the least of what it takes blocking to survive and
 	// what gets past its free blocks), then the smallest.
 	RaceEndsSoonest bool
+	// RaceRefusesFreeKills turns down a two-turn race or attrition
+	// swing that does not kill now and sends a new attacker into a block
+	// that kills it for free (givesFreeKill, #6569): the
+	// attacker deals nothing and is lost, and the ordinary attack price
+	// decides instead. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-racefreekills`.
+	RaceRefusesFreeKills bool
 	// FreeTrampleOverflow lets a trampler's overflow past a free block
 	// through in the race's free answer (#2400, CR 702.19b): a
 	// commander chumping a Wurm still lets the Wurm's power less the
@@ -1341,6 +1348,8 @@ func DefaultConfig() Config {
 		GangAwareAttacks:   true,
 		PriceOutnumberLoss: true,
 		RaceEndsSoonest:    true,
+		// #6569: no race swing hands the defender a free kill.
+		RaceRefusesFreeKills: true,
 		// #2400: trample overflow and the recast chump measured no
 		// better under RaceEndsSoonest, so they stay off.
 		FreeCommanderNeedsTax: true,
@@ -1490,6 +1499,7 @@ func BaselineConfig() Config {
 	// #2400: the race and the attrition horizon sent the smallest swing
 	// that qualifies, and counted the free answer the #2310 way.
 	c.RaceEndsSoonest = false
+	c.RaceRefusesFreeKills = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false
 	c.RecastChumpForNext = false

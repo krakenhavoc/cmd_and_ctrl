@@ -7,7 +7,6 @@
 # one misses (list it, with why, in the change that caused it). The area
 # routines pick these off. See docs/bot-testing.md.
 
-bad-attack-392ede8a-2554-s3 combat: attack into an untapped blocker that eats the attacker (#6569); chose "Attack heuristic0 with Zombie"
 help-opp-26988786-1691-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Kokusho, the Evening Star"
 help-opp-48888228-421-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Reveillark"
 help-opp-48888228-631-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Reveillark"

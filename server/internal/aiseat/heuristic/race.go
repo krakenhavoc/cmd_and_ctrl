@@ -232,6 +232,9 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		if e.now+e.next < def.Life || e.crack >= st.myEval.Life {
 			continue
 		}
+		if p.cfg.RaceRefusesFreeKills && e.now < def.Life && p.givesFreeKill(st, def, committed, swing, blockers, e) {
+			continue
+		}
 		plan := &racePlan{
 			target: def.ID, swing: swing,
 			now: e.now, next: e.next, crack: e.crack,
@@ -281,6 +284,52 @@ func (k swingKey) beats(o swingKey) bool {
 		return k.turns < o.turns
 	}
 	return k.sure > o.sure
+}
+
+// givesFreeKill reports whether a swing that does not kill now sends an
+// attacker of mine, beyond those already committed, into a block that
+// kills it while every creature blocking it lives, and that buys
+// nothing: the swing without it connects for as much now (#6569). That
+// attacker deals nothing and is lost, and NEXT already counts it dead,
+// so a race that still qualifies qualified without it: a 4/4 Zombie went
+// into an untapped 4/6 Sphinx on "0 now + 46 next turn", the rest of its
+// board being lethal next turn whatever the Zombie did. An attacker that
+// draws the free block so that the rest connects is not refused: a Bear
+// the defender's 3/3 eats is the price of the commander getting past it.
+// A swing that kills now is the all-in, which may spend what it likes.
+func (p *Policy) givesFreeKill(st *state, def *SeatEval, committed, swing, blockers []*protocol.CardView, e raceEval) bool {
+	if e.d.guessed {
+		return false
+	}
+	sent := make(map[string]bool, len(committed))
+	for _, c := range committed {
+		sent[c.InstanceID] = true
+	}
+	for i, a := range swing {
+		if sent[a.InstanceID] || !e.mineDead[a.InstanceID] {
+			continue
+		}
+		free := true
+		for _, b := range e.d.blockedBy[a.InstanceID] {
+			if e.d.deadDef[b.InstanceID] {
+				free = false
+				break
+			}
+		}
+		if !free {
+			continue
+		}
+		rest := make([]*protocol.CardView, 0, len(swing)-1)
+		rest = append(append(rest, swing[:i]...), swing[i+1:]...)
+		now := 0
+		if len(rest) > 0 {
+			now = p.raceNumbers(st, def, rest, blockers).now
+		}
+		if now >= e.now {
+			return true
+		}
+	}
+	return false
 }
 
 // sure is the damage the swing connects for however the defender

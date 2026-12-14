@@ -405,6 +405,12 @@ const VariantNoGiftPrice = "nogiftprice"
 // NoGiftPriceContestant is an arena name only.
 const NoGiftPriceContestant = string(tiers.Heuristic) + "-" + VariantNoGiftPrice
 
+// VariantRaceFreeKills is today's heuristic with the race's refusal of a swing that hands the defender a free kill off (Config.RaceRefusesFreeKills false) (#6569), seated as `heuristic-racefreekills`.
+const VariantRaceFreeKills = "racefreekills"
+
+// RaceFreeKillsContestant is an arena name only.
+const RaceFreeKillsContestant = string(tiers.Heuristic) + "-" + VariantRaceFreeKills
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -466,6 +472,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocommanderfirst` (#3615) is one too.
 // `heuristic-nostrikeorder` (#3615) is one too.
 // `heuristic-nogiftprice` (#3615) is one too.
+// `heuristic-racefreekills` (#6569) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -554,6 +561,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStrikeOrder}, nil
 	case NoGiftPriceContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGiftPrice}, nil
+	case RaceFreeKillsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceFreeKills}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -810,6 +819,8 @@ func knownVariant(v string) bool {
 	case VariantNoStrikeOrder:
 		return true
 	case VariantNoGiftPrice:
+		return true
+	case VariantRaceFreeKills:
 		return true
 	}
 	return false
@@ -1486,6 +1497,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoGiftPrice:
 		h := heuristic.DefaultConfig()
 		h.PriceGifts = false
+		opt.Heuristic = &h
+	case VariantRaceFreeKills:
+		h := heuristic.DefaultConfig()
+		h.RaceRefusesFreeKills = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

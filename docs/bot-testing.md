@@ -2142,6 +2142,56 @@ heuristic misses it. Strength suite on this branch: 219 of 241 today against 202
 
 The round-2 decision logs and reports stayed on the cloud machine.
 
+## Defence in four-player games (#6570, S75)
+
+A pass on blocks and on what an attacking seat leaves home, run beside
+the combat pass (#6579, attack pricing). The dump and the three tables
+are the second pass's. All runs: develop `d143c7423` (before #6579 and
+#6584 merged), four seats,
+`--rotate --lockstep`, turn budget 60, 2026-12-14 UTC.
+
+**How seats die.** I reconstructed every elimination in 36 logged
+games (seeds 1000–1011 on each table, all four seats `heuristic`) from
+the decision logs' game log and boards: 70 deaths, 11 of them
+noncombat (drains, Kokusho, Syr Konrad). For each of the 59 combat
+deaths I matched the swing that killed the seat against its blockers,
+once with what it had untapped and once with the creatures it had
+attacked with on its own turn before kept home as well:
+
+| What the seat had against the killing swing | Deaths |
+|---|---:|
+| no creature at all (most had never had more than one; two lost their board to a wipe or removal between turns) | 10 |
+| creatures, but no set of blocks survives, even with its attackers home | 28 |
+| a set of blocks that survives only if its last attackers had stayed home | 16 |
+| a set of blocks that survives with what it had | 5 |
+
+Of the last five, one was a real misblock (below); the others died to
+an unblockable grant (Rogue's Passage) or to life loss after combat
+that the count does not see. The bot never declined a block that would
+have saved it. The 16 are the crack-back: by deck, izzet-spellslinger
+4, orzhov-aristocrats 2, simic-ramp 2, gruul-counters 2, boros-voltron
+2, and one each for mono-red-aggro, mono-black-aristocrats,
+wubrg-dragons and mono-blue-artifacts. In most of them the board that
+killed the seat was bigger on the turn it died than on the turn it
+attacked: a haste creature, an anthem or a token maker arrived in
+between.
+
+**Measurement.** Each change ran head to head against the same build
+with it off (`boteval strength --baseline <variant>`): two chairs each,
+every deal played in both seatings, chairs rotating, seeds 2000–2023 on
+each table, 144 games. Intervals are Wilson 95% over decided games.
+
+| Change | Games | Wins on / off | Direct measure |
+|---|---:|---|---|
+| `RaceRefusesFreeKills` (kept, #6569) | 144 | 71 / 73: 49.3% (41.3–57.4) | The strength position `bad-attack-392ede8a-2554-s3` now passes. Replayed over the 1,720 attack windows of the 36 logged games, it changes none. A first version that refused every free kill changed 18 (12 turns) and broke the #2310 and #2400 race tests: there the attacker the free block eats is what lets the rest connect, so the refusal now asks whether the swing without it connects for as much now. |
+
+`boteval strength --seeds 24` against the pin (`7f9090ce8`) with the
+refusal on: 69 of 144, 47.9% (39.9–56.0), as develop's last measured 69;
+the suite 215 of 236, the pin 202.
+
+`heuristic-racefreekills` seats today's heuristic with the refusal off.
+Reports and decision logs stayed on the cloud machine.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):
