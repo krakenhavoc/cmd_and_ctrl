@@ -43,7 +43,7 @@ const defaultStrengthSuiteDir = "internal/aiseat/suite/testdata/strength"
 
 // suiteAreas are the strength suite's areas, in report order. Every
 // position's FIRST tag is its area.
-var suiteAreas = []string{"combat", "targeting", "mana", "multiplayer", "choice"}
+var suiteAreas = []string{"combat", "targeting", "mana", "multiplayer", "choice", "judged"}
 
 type strengthOpts struct {
 	tables    [][]string

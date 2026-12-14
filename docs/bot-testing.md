@@ -1539,8 +1539,8 @@ A red night replays exactly with the same command on the tested commit.
 Re-pinning (above) resets the series: say so in the PR that re-pins.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
-holds 257 positions: 161 mined from the decision logs of 32 curated-deck
-games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below), 3 hand-built for the choices pass's second round (#3615, below), 1 for counted draws (#6593, below), 3 from the race pass (#6597), 3 team pumps before blocks (#6598, below), 4 finishers that make the kill (#6594, below) and 3 multi-card discards to hand size (#6592, below), each a window where one answer is right by a rule nobody at the
+holds 309 positions: 161 mined from the decision logs of 32 curated-deck
+games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below), 3 hand-built for the choices pass's second round (#3615, below), 1 for counted draws (#6593, below), 3 from the race pass (#6597), 3 team pumps before blocks (#6598, below), 4 finishers that make the kill (#6594, below) 3 multi-card discards to hand size (#6592, below) and 52 judged positions (#3615, [below](#judged-positions-3615-s75)). All but the judged ones are a window where one answer is right by a rule nobody at the
 table would argue with: block or die; block a commander's 21st point of
 damage; swing for a kill that no block can stop; don't chump-block at
 high life; don't attack into a free kill; never remove your own
@@ -1561,7 +1561,7 @@ and an edict that keeps the commander; all eight are gated on
 gift goes to the opponent with no board, not the leader; a "choose an
 opponent" for a harm goes to the leader, and one for a benefit to the
 opponent with no board. Each position's first tag is its area (`combat`,
-`targeting`, `mana`, `multiplayer`, `choice`), and its note is the
+`targeting`, `mana`, `multiplayer`, `choice`, `judged`), and its note is the
 one-line why. They are stored gzipped (`*.json.gz`, which `suite.Load`
 reads) because each frozen board is mostly a face-down library.
 
@@ -2623,6 +2623,109 @@ removes a wrong pick rather than winning more. Against the pin,
 `boteval strength --seeds 24`: 71 of 144, 49.3% (41.3–57.4), Elo −5,
 against develop's 72 of 144, 50.0% (41.9–58.1), on the same deals; the
 suite 229 of 246 for both, the pin 204.
+
+## Judged positions (#3615, S75)
+
+By the end of round 3 the strength suite was saturated: today's heuristic
+passed 226 of 243, and the 17 misses were frozen views older than a fix.
+Win rates stay noisy even on fixed deals, because two policies' games
+branch at their first different move. Judged positions measure the bot
+the other way, one decision at a time: would a strong Commander player
+make this move?
+
+**How they are made.** Play all-heuristic games with decision logs, sample
+non-trivial windows across seven areas, and have an expert judge each one
+**blind**. The judge sees the board, the seat's own hand, the stack, the
+attack targets and commander damage, and every legal move except the
+mana taps. The judge never sees the heuristic's pick or its scores. The
+judge writes down the best move, or every move that is equally good, with
+a one-line reason. A window is dropped as **trivial** when only one move
+is sensible, and as **ambiguous** when strong players would reasonably
+disagree. Only after that are both policies asked the judged windows,
+which are ordinary labelled positions, with `boteval suite run --policy
+heuristic|heuristic-pinned`.
+
+The first set, 2026-12-14 UTC: 42 four-seat games on develop `d5faa85a8`,
+14 on each curated table (seeds 9500–9513, 9600–9613, 9700–9713,
+`--rotate --lockstep`, no stalls). 335 windows were sampled and judged by
+five blind judging passes, then every disagreement with the heuristic was
+reviewed again against its window. 46 were trivial and 116 arguable (12
+of them dropped at that review, mostly move-order questions such as land
+before spell), which left **173 judged windows**. Wilson 95% intervals:
+
+| area | judged | heuristic | heuristic-pinned |
+|---|---:|---|---|
+| attack | 31 | 25 (81%, 64–91) | 25 (81%, 64–91) |
+| block | 26 | 22 (85%, 66–94) | 22 (85%, 66–94) |
+| cast / sequencing | 30 | 24 (80%, 63–90) | 23 (77%, 59–88) |
+| targeting | 24 | 18 (75%, 55–88) | 13 (54%, 35–72) |
+| instant speed / response | 20 | 19 (95%, 76–99) | 15 (75%, 53–89) |
+| choices | 20 | 18 (90%, 70–97) | 18 (90%, 70–97) |
+| multiplayer politics | 22 | 13 (59%, 39–77) | 13 (59%, 39–77) |
+| **all** | **173** | **139 (80%, 74–86)** | **129 (75%, 68–80)** |
+
+The S75 passes since the pin show up in targeting and instant-speed play
+(+5 and +4 windows) and nowhere else. The weakest area is the choice of
+whom to attack. The 34 clear disagreements fall into five clusters, each
+filed with its windows:
+
+- #6608: attacks with the creatures it needs as blockers next turn (5).
+- #6609: attacks into a seat that blocks for free while another seat is
+  open (7; across the 42 games, 338 of 1,650 attack declarations went at a
+  seat with an untapped creature while another legal seat had none).
+- #6610: misses kills that take two or more cards: burn with cast
+  triggers, drains, double strike, an extra attacker (6).
+- #6611: declines blocks where a token or Doomed Traveler trades up (3).
+- #6612: All That Glitters declares no `AuraBenefit`, so every one of
+  its 4 casts went on an opponent's creature (2 judged).
+
+**In the suite.** The 34 disagreements, the 11 windows the pin misses
+and today's heuristic gets right, and one window both get right from each
+area (7) are strength-suite positions in the area `judged`:
+`judged-<game>-<seq>-s<seat>.json.gz`. Their second tag is the sampled
+area and their third the mistake class the judge named. The note is the
+judge's reason. Each disagreement also rejects the move the heuristic
+made, and is listed in `known-misses.txt`. None is gated: a judged
+position is an expert's call, and a strong player can argue the
+reasoning. If a fix makes one pass, delete its known-miss line. If a
+label turns out wrong, fix or delete the position.
+
+**The help-opp re-capture.** The 17 `help-opp-*` positions (#6572) froze
+a `pick_target` prompt from before #6590 added `pick_target.beneficial`.
+All three sources, Bristly Bill, Ivy Lane Denizen and Duskshell Crawler,
+declare `effects.Beneficial` on that target, so a live view of the same
+prompt carries `beneficial: true`. The flag is now set in those 17 frozen
+views. The suite's position files are not snapshot fixtures (#522), and
+the change is additive. All 17 pass, and their known-miss lines are gone.
+
+With both changes the suite is 309 positions: today's heuristic passes
+275 (all 34 misses are the judged ones), and the pin passes 214.
+
+**Strength on the same commit.** `boteval strength --seeds 64` against
+the pin (384 games, seeds 1000–1063, `--parallel 3`, 38m31s, no stalls)
+on develop `d5faa85a8`, which includes round 3's PRs #6599–#6605:
+
+| run | games | current / pinned wins | current share (95% CI) | Elo (95% CI) |
+|---|---:|---|---|---|
+| round 3, develop `ad5fc7925` (#3615) | 384 | 198 / 185 | 51.7% (46.7–56.7) | +12 (−23 to +47) |
+| **develop `d5faa85a8`** | **384** | **212 / 172** | **55.2% (50.2–60.1)** | **+36 (+1 to +71)** |
+
+By table, Elo +5 (A), +44 (B), +60 (C). The two seatings of one deal make
+a paired sign test that ignores the deals the deck or the chair decided.
+The same policy won both seatings in 74 deals, 47 for today's heuristic
+and 27 for the pin. A two-sided binomial test against 50% gives p = 0.027.
+This is the first run whose interval clears 50%. Round 3's interval did
+not, on the same deals with round 3's PRs not yet merged.
+
+**Doing it again.** The sampler and the judging sheets were one-off
+scripts over `boteval arena --decision-log --decision-log-mode all`
+output. A sheet is the board text of `boteval suite render`, without the
+rule-based-fallback marker, the mana taps or the decklist block, plus the
+attack targets and commander damage that the board text leaves out.
+Render with `--deck` set to the seat's own deck. Without it the plan line
+names a default deck, which the first set's judges noticed and ignored.
+Sample at least twice the windows you want to keep. About half were
+trivial or arguable.
 
 ## Test knobs
 

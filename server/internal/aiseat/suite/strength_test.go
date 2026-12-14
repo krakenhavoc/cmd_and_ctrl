@@ -18,7 +18,8 @@ import (
 // player would not argue with (block or die, swing for the kill, never
 // remove your own permanent, take the land a search offers). Each
 // position's first tag is its area: combat, targeting, mana,
-// multiplayer or choice.
+// multiplayer, choice or judged (an expert's call on a sampled window,
+// docs/bot-testing.md "Judged positions").
 //
 // Two things fail the build, both in milliseconds:
 //   - a GATED position missed by today's heuristic (a small subset, the
@@ -37,7 +38,7 @@ import (
 
 const strengthDir = "testdata/strength"
 
-var strengthAreas = map[string]bool{"combat": true, "targeting": true, "mana": true, "multiplayer": true, "choice": true}
+var strengthAreas = map[string]bool{"combat": true, "targeting": true, "mana": true, "multiplayer": true, "choice": true, "judged": true}
 
 func TestStrengthSuite(t *testing.T) {
 	positions, err := Load(strengthDir)
@@ -53,7 +54,7 @@ func TestStrengthSuite(t *testing.T) {
 			t.Errorf("%s: unlabelled; the strength suite holds answered positions only", p.ID)
 		}
 		if len(p.Tags) == 0 || !strengthAreas[p.Tags[0]] {
-			t.Errorf("%s: first tag %v is not an area (combat, targeting, mana, multiplayer, choice)", p.ID, p.Tags)
+			t.Errorf("%s: first tag %v is not an area (combat, targeting, mana, multiplayer, choice, judged)", p.ID, p.Tags)
 		}
 		if strings.TrimSpace(p.Note) == "" || p.Source.Reviewer == "" || p.Source.GameID == "" {
 			t.Errorf("%s: needs a note (the one-line why), a reviewer and the game it came from", p.ID)
