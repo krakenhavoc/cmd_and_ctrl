@@ -44,6 +44,8 @@ func init() {
 		OracleID:     "204f9afe-c20b-4933-b5cd-aa572784762a",
 		Name:         "Overrun",
 		Completeness: effects.CompletenessFull,
+		// #6594: the team pump, so the bot prices the attack it makes.
+		Purpose: game.Purpose{TeamPump: &game.Pump{Power: 3, Toughness: 3, Keywords: []string{"trample"}}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			yours := effects.And(effects.Creature(), effects.YouControl())
 			if err := (effects.BoostUntilEOT{

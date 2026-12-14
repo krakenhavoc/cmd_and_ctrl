@@ -215,6 +215,11 @@ type Purpose struct {
 	DamageEachOpponent int
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
+	// LoseLifeEachOpponentX is set on a spell whose each opponent loses
+	// X life, X the announced X (#6594): Exsanguinate. The amount is no
+	// printed number, so it is a flag the reader multiplies by the cast's
+	// X. Refused off the card.
+	LoseLifeEachOpponentX bool
 
 	// AwakenLand is the N of "Awaken N—[cost]" (CR 702.113a, ADR 0135
 	// §3, owner decision 6): the +1/+1 counters the cast puts on a land
@@ -281,7 +286,18 @@ type Purpose struct {
 	// it. Pump is what a row gives its own source; this is what it gives
 	// the team. Refused off an activated row of its controller's own: an
 	// any-player row pumps whoever controls the source.
+	//
+	// #6594: also on the card, for a spell whose whole effect it is
+	// (Overrun's +3/+3 and trample) or a permanent's enters effect
+	// (Craterhoof Behemoth's, with TeamPumpPerCreature).
 	TeamPump *Pump
+	// TeamPumpPerCreature makes TeamPump's power and toughness amounts
+	// PER creature its controller controls as it resolves (#6594):
+	// Craterhoof Behemoth's "+X/+X, where X is the number of creatures
+	// you control" is TeamPump {Power: 1, Toughness: 1, Keywords:
+	// [trample]} with this set. The reader counts from the view, as it
+	// does TokensPerControlled's. Refused without a TeamPump.
+	TeamPumpPerCreature bool
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has

@@ -5308,15 +5308,22 @@ export interface PurposeView {
   // #5083: on an activated row of its controller's own, the +1/+1
   // counters it puts on its own source, to stay (Hangarback Walker 1).
   source_counters?: number;
-  // #4320: on an activated row of its controller's own, what it gives
-  // each creature its controller controls until end of turn, with no
-  // target (Purphoros, God of the Forge's {2}{R} row: power 1).
+  // #4320: on an activated row of its controller's own, or (#6594) on the
+  // card, what it gives each creature its controller controls until end
+  // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:
+  // power 1; Overrun: +3/+3 and trample).
   team_pump?: {
     power?: number;
     toughness?: number;
     keywords?: string[];
     cant_be_blocked?: boolean;
   };
+  // #6594: team_pump's power and toughness are per creature its
+  // controller controls as it resolves (Craterhoof Behemoth's +X/+X).
+  team_pump_per_creature?: boolean;
+  // #6594: on a spell, each opponent loses X life, X the announced X
+  // (Exsanguinate).
+  lose_life_each_opponent_x?: boolean;
   // #4980: on an activated row of its controller's own, the mana it adds
   // on one numbered resolution of it this turn (Soulbright Seeker: the
   // third, "{R}{R}{R}{R}"). The row carries resolved_this_turn.

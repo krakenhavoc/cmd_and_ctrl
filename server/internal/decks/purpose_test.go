@@ -119,10 +119,8 @@ var valueIsTheirTarget = map[string]string{
 // the generic floors.
 var noPrintedAmount = map[string]string{
 	"Dread Summons":           "each player mills X; the Zombies are counted at resolution",
-	"Exsanguinate":            "drains X",
 	"Living Death":            "a symmetric mass reanimation: a sweep purpose would price the sacrifice and miss the return",
 	"Rise of the Dark Realms": "mass reanimation from every graveyard",
-	"Overrun":                 "a combat pump: its value is the attack (ADR 0126 Out of scope)",
 	"Call the Coppercoats":    "makes one token per creature the chosen opponents control, counted at resolution",
 	"Secure the Wastes":       "makes X tokens",
 	"Flawless Maneuver":       "a protection spell: indestructible for the team, no fixed amount",

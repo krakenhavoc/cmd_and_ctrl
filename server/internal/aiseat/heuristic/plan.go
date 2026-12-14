@@ -1364,6 +1364,11 @@ func (p *Policy) decidePlan(ctx context.Context, st *state, moves []legal.Move, 
 	if !p.cfg.PlanTurnMana || !st.sorcerySpeed || best < 0 || moves[best].Kind == legal.KindLand || ctx.Err() != nil {
 		return aiseat.Decision{}, nil, turnPlan{}, false, false
 	}
+	// #6594: a finisher that makes the kill this turn is cast now; two
+	// developing casts that sum past it are not worth more than a seat.
+	if p.castMakesKill(st, moves[best]) {
+		return aiseat.Decision{}, nil, turnPlan{}, false, false
+	}
 	pl, ok := p.planTurn(ctx, st, moves, vals)
 	if !ok || len(pl.members) < 2 || pl.value <= bestVal+planEpsilon {
 		return aiseat.Decision{}, nil, pl, true, false

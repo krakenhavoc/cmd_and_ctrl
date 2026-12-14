@@ -24,6 +24,8 @@ func init() {
 		XMatters:     true,
 		Completeness: CompletenessFull,
 		OnResolve:    ExsanguinateResolve(),
+		// #6594: the drain, so the bot prices the kill an X makes.
+		Purpose: game.Purpose{LoseLifeEachOpponentX: true},
 	})
 }
 

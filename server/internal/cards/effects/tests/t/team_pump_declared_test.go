@@ -30,7 +30,12 @@ func TestTeamPumpGuard(t *testing.T) {
 	}{
 		{"on an activated row", effects.Spec{Activated: row(game.Purpose{TeamPump: pump})}, ""},
 		{"a keyword grant", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{Keywords: []string{"haste"}}})}, ""},
-		{"on the card", effects.Spec{Purpose: game.Purpose{TeamPump: pump}}, "off an activated row"},
+		// #6594: a spell's effect (Overrun) or an enters effect (Craterhoof).
+		{"on the card", effects.Spec{Purpose: game.Purpose{TeamPump: pump}}, ""},
+		{"per creature on the card", effects.Spec{Purpose: game.Purpose{TeamPump: pump, TeamPumpPerCreature: true}}, ""},
+		{"per creature with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpPerCreature: true}}, "without a TeamPump"},
+		{"an X drain on the card", effects.Spec{Purpose: game.Purpose{LoseLifeEachOpponentX: true}}, ""},
+		{"an X drain on a row", effects.Spec{Activated: row(game.Purpose{LoseLifeEachOpponentX: true})}, "off the card"},
 		{"on a triggered row", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		{"on an any-player row", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), AnyPlayer: true,
 			Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
@@ -181,5 +186,34 @@ func TestPurphorosDeclaresItsTeamPump(t *testing.T) {
 	}
 	if got := s.Activated[0].Purpose.TeamPump; got == nil || got.Power != 1 || got.Toughness != 0 || len(got.Keywords) != 0 {
 		t.Errorf("Purphoros's row declares TeamPump %+v, want +1/+0", got)
+	}
+}
+
+// TestFinishersDeclareWhatTheyDo (#6594): Overrun's team pump, Craterhoof
+// Behemoth's per-creature one, and Exsanguinate's X drain, so the bot
+// prices the kill each makes.
+func TestFinishersDeclareWhatTheyDo(t *testing.T) {
+	for _, c := range []struct {
+		name, oracle string
+		want         game.Purpose
+	}{
+		{"Overrun", "204f9afe-c20b-4933-b5cd-aa572784762a",
+			game.Purpose{TeamPump: &game.Pump{Power: 3, Toughness: 3, Keywords: []string{"trample"}}}},
+		{"Craterhoof Behemoth", "8c52bd39-0586-48ca-b263-17210cf9feb6",
+			game.Purpose{TeamPump: &game.Pump{Power: 1, Toughness: 1, Keywords: []string{"trample"}}, TeamPumpPerCreature: true}},
+		{"Exsanguinate", "8164b1e8-3350-465e-8a17-75f57d326344", game.Purpose{LoseLifeEachOpponentX: true}},
+	} {
+		s, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s is not registered", c.name)
+			continue
+		}
+		got := s.Purpose
+		if got.LoseLifeEachOpponentX != c.want.LoseLifeEachOpponentX || got.TeamPumpPerCreature != c.want.TeamPumpPerCreature ||
+			(got.TeamPump == nil) != (c.want.TeamPump == nil) ||
+			(got.TeamPump != nil && (got.TeamPump.Power != c.want.TeamPump.Power || got.TeamPump.Toughness != c.want.TeamPump.Toughness ||
+				!slices.Equal(got.TeamPump.Keywords, c.want.TeamPump.Keywords))) {
+			t.Errorf("%s declares %+v, want %+v", c.name, got, c.want)
+		}
 	}
 }

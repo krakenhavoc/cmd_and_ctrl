@@ -1438,6 +1438,17 @@ bot passes. In combat it
 clears `LeftoverThreshold` with spare mana, as `spareCombatGrant` does for
 a targeted grant. A keyword grant adds nothing to a creature that has the
 keyword, nor a second time while the first is on the stack.
+A team pump on a cast is priced too (#6594, `PriceFinishers`,
+`finisher.go`): Overrun declares `team_pump` on the card and Craterhoof
+Behemoth's enters effect `team_pump` with `team_pump_per_creature`, and
+in the bot's own main phase before combat such a cast is worth the
+attack the pump adds to each creature that can still swing and
+`LethalBonus` once when the whole team pumped (with a hasty Craterhoof
+among it) makes an all-in swing at some opponent lethal that was not.
+Exsanguinate declares `lose_life_each_opponent_x`: its cast is worth X
+at `DamageToOpponent` for each opponent and `LethalBonus` for each
+opponent X kills. The arena's `heuristic-nofinishers` is today's
+heuristic with the switch off.
 `TestTeamPumpRowsDeclareTheirPump` holds 21 catalog rows to their words;
 Sauron, the Lidless Eye's drain besides, loyalty abilities and
 `survive`/`protect` rows declare none. The arena's `heuristic-noteampumps`

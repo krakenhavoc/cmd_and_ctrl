@@ -480,6 +480,14 @@ const VariantNoEngines = "noengines"
 // NoEnginesContestant is an arena name only.
 const NoEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoEngines
 
+// VariantNoFinishers disables only #6594's price of a team pump on a
+// cast (Overrun, Craterhoof Behemoth) by the attack and the kill it makes
+// (Config.PriceFinishers false), seated as `heuristic-nofinishers`.
+const VariantNoFinishers = "nofinishers"
+
+// NoFinishersContestant is an arena name only.
+const NoFinishersContestant = string(tiers.Heuristic) + "-" + VariantNoFinishers
+
 // VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
 const VariantNoBlockCurve = "noblockcurve"
 
@@ -554,6 +562,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
 // `heuristic-noengines` (#6595) is one too.
+// `heuristic-nofinishers` (#6594) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -662,6 +671,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawCount}, nil
 	case NoEnginesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines}, nil
+	case NoFinishersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -934,6 +945,8 @@ func knownVariant(v string) bool {
 	case VariantNoDrawCount:
 		return true
 	case VariantNoEngines:
+		return true
+	case VariantNoFinishers:
 		return true
 	}
 	return false
@@ -1652,6 +1665,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PricePlaneswalkerLoyalty = false
 		h.PriceSacOutlets = false
+		opt.Heuristic = &h
+	case VariantNoFinishers:
+		h := heuristic.DefaultConfig()
+		h.PriceFinishers = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

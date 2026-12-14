@@ -609,6 +609,15 @@ type Config struct {
 	// (BaselineConfig and the arena's `heuristic-noteampumps`) keeps
 	// ActivateBase in every window.
 	PriceTeamPumps bool
+	// PriceFinishers prices a cast whose card declares a team pump
+	// (Overrun, Craterhoof Behemoth's enters effect) by the attack it
+	// makes this turn and by LethalBonus when the whole team pumped makes
+	// an all-in swing lethal, and an X drain (Exsanguinate) by the life
+	// it drains and LethalBonus for each seat it kills (finisher.go,
+	// #6594). Off, Overrun and Exsanguinate were the mana-value proxy and
+	// Craterhoof a 5/5 body. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nofinishers`.
+	PriceFinishers bool
 	// PriceStackDoom prices removal at a permanent the stack already
 	// removes at nothing, and counts damage already on its way toward a
 	// damage pick's kill (stack_doom.go, #3615): the second Lightning
@@ -1334,6 +1343,8 @@ func DefaultConfig() Config {
 		// arena); `heuristic-sourcecounters` turns it on.
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
+		// #6594: Overrun and Craterhoof are priced by the kill they make.
+		PriceFinishers: true,
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
@@ -1658,6 +1669,7 @@ func BaselineConfig() Config {
 	c.PriceSourceCounters = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
+	c.PriceFinishers = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false

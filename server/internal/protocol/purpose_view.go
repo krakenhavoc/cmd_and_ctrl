@@ -150,6 +150,13 @@ type PurposeView struct {
 	// target (#4320): Purphoros, God of the Forge's {2}{R} row
 	// {power: 1}. Pump is what a row gives its own source.
 	TeamPump *PumpView `json:"team_pump,omitempty"`
+	// TeamPumpPerCreature: TeamPump's power and toughness are per
+	// creature the controller controls as it resolves (#6594): Craterhoof
+	// Behemoth's +X/+X is team_pump {power: 1, toughness: 1} with this.
+	TeamPumpPerCreature bool `json:"team_pump_per_creature,omitempty"`
+	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
+	// the cast's announced X (#6594): Exsanguinate.
+	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
 	// ResolutionMana is the mana an activated row of the controller's
 	// own adds on one numbered resolution of it this turn (#4980):
 	// Soulbright Seeker's {Resolution: 3, Mana: "{R}{R}{R}{R}"}. Such a
@@ -455,6 +462,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PreventCombatDamageToSelf: p.PreventCombatDamageToSelf,
 		DamageToCreature:          p.DamageToCreature,
 		DamageEachOpponent:        p.DamageEachOpponent,
+		LoseLifeEachOpponentX:     p.LoseLifeEachOpponentX,
 		LifeGain:                  p.LifeGain,
 		AwakenLand:                p.AwakenLand,
 		ExtraLandDrops:            p.ExtraLandDrops,
@@ -483,6 +491,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
+		v.TeamPumpPerCreature = p.TeamPumpPerCreature
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{

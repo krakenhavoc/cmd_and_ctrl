@@ -52,9 +52,11 @@ import (
 //     row of the controller's own (#4191);
 //   - SourceCounters anywhere but an activated row of the controller's
 //     own (#5083);
-//   - TeamPump anywhere but an activated row of the controller's own,
+//   - TeamPump anywhere but an activated row of the controller's own or
+//     the card (a spell's effect or a permanent's enters effect, #6594),
 //     one that gives nothing, or one that takes power or toughness away
-//     (#4320);
+//     (#4320); TeamPumpPerCreature without a TeamPump;
+//   - LoseLifeEachOpponentX anywhere but the card (#6594);
 //   - ResolutionMana anywhere but an activated row of the controller's
 //     own, or one with no resolution or no fixed mana (#4980);
 //   - a Sweep with an unknown class or verb, an amount on a verb that
@@ -208,6 +210,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p.TeamPump, slot, fail)
+	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
+		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
+	}
+	if p.TeamPumpPerCreature && p.TeamPump == nil {
+		fail("sets TeamPumpPerCreature without a TeamPump — it says the TeamPump's amounts are per creature (#6594)")
+	}
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
 	checkLandfallPayoff(p.LandfallPayoff, fail)
@@ -322,15 +330,17 @@ func checkPump(pm *game.Pump, fail func(string)) {
 }
 
 // checkTeamPump is checkPurpose's half for a declared TeamPump (#4320):
-// on an activated row of the controller's own, a pump that gives
-// something (checkPump) and takes nothing away. A row that shrinks the
-// team is not the benefit the bot prices it as.
+// on an activated row of the controller's own or on the card (#6594: a
+// spell's effect, Overrun, or a permanent's enters effect, Craterhoof
+// Behemoth), a pump that gives something (checkPump) and takes nothing
+// away. A row that shrinks the team is not the benefit the bot prices
+// it as.
 func checkTeamPump(pm *game.Pump, slot PurposeSlot, fail func(string)) {
 	if pm == nil {
 		return
 	}
-	if slot != PurposeOnActivated {
-		fail("sets TeamPump off an activated row of its controller's own — it is what a row gives the creatures its controller controls, and an any-player row pumps another player's (#4320)")
+	if slot != PurposeOnActivated && slot != PurposeOnCard {
+		fail("sets TeamPump off an activated row of its controller's own or the card — it is what a row, a spell or an enters effect gives the creatures its controller controls, and an any-player row pumps another player's (#4320, #6594)")
 	}
 	if pm.Power < 0 || pm.Toughness < 0 {
 		fail("sets a TeamPump that takes power or toughness away — it is a benefit (#4320)")

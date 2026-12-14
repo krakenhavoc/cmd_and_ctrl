@@ -63,6 +63,12 @@ func init() {
 		Name:            "Craterhoof Behemoth",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
+		// #6594: the enters effect, so the bot prices the attack it
+		// makes; X is counted from the view.
+		Purpose: game.Purpose{
+			TeamPump:            &game.Pump{Power: 1, Toughness: 1, Keywords: []string{"trample"}},
+			TeamPumpPerCreature: true,
+		},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Craterhoof Behemoth — trample and +X/+X", effects.SocB9TeamKeywordAndPump("Craterhoof Behemoth", "trample")),
 		},

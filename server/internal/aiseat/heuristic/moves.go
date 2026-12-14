@@ -861,6 +861,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += st.w.ManaSource * float64(n)
 		}
 		v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+		// #6594: a team pump on the card is worth the attack it makes
+		// this turn, and the kill (finisher.go).
+		finisherV, finisherWhy := p.finisherCastValue(st, card)
+		v += finisherV
+		// #6594: and an X drain the X it drains, and each kill.
+		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
+		v += drainV
+		finisherWhy += drainWhy
 		if idleProxy > 0 && !p.purposePriced(ps) {
 			// wasted_targets.go: the picks that remove nothing take
 			// their share of the proxy for what the spell does.
@@ -898,6 +906,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if tempKind != "" {
 			reason += " (" + tempKind + ": a body that leaves this turn)"
 		}
+		reason += finisherWhy
 	}
 	// A card leaves HAND: one fewer resource. #673 — a cast out of the
 	// graveyard, exile or the top of the library costs no card in
