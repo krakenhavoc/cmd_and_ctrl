@@ -1,0 +1,119 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// draw_value.go prices the cards a spell puts into its controller's
+// hand by how many it will put there on this board (#6593).
+//
+// A draw whose amount was not a printed number had no declared purpose,
+// so the heuristic priced it by its mana value: Pull from Tomorrow for
+// X=5 and for X=1 the same, Shamanic Revelation with no creatures as
+// readily as with six, Fact or Fiction below a creature of its cost. The
+// catalog now declares what each one counts (DrawsIsX, DrawsCounted,
+// PileSplit), and this file turns that into cards:
+//
+//   - DrawsIsX: the X the move announces;
+//   - DrawsCounted "creatures": the creatures the bot controls;
+//   - DrawsCounted "greatest_power_non_human": the greatest power among
+//     its non-Human creatures;
+//   - PileSplit n: the pile the bot keeps of an opponent's split, which
+//     the splitter makes as small as it can: (n−1)/2 cards, 2 of 5.
+//
+// Config.PriceDrawRoom: a card past the hand the bot can hold through
+// its next cleanup is discarded there (CR 514.1), so it is worth only
+// DrawOverflowShare of a card (the bot keeps the best of them). The room
+// is the hand-size cap less the cards held after the cast, plus one
+// card the bot plays before that cleanup on its own turn (the land drop
+// or a cast) and two on an opponent's (it draws one and plays a land and
+// a spell before its own cleanup).
+
+// drawOverflowShare is what a card drawn past the hand-size room is
+// worth, as a share of a card in hand: the choice of what to discard.
+const drawOverflowShare = 0.25
+
+// drawnCards is how many cards a purpose puts into the bot's hand on
+// this board, with `x` the announced X.
+func (st *state) drawnCards(ps purposeSet, x int) float64 {
+	n := float64(ps.draws)
+	if ps.drawsX {
+		n += float64(max(x, 0))
+	}
+	switch ps.drawsCounted {
+	case "creatures":
+		n += float64(st.controlledCreatures(false))
+	case "greatest_power_non_human":
+		n += float64(st.greatestPower(true))
+	}
+	if ps.pileSplit > 1 {
+		n += float64(ps.pileSplit-1) / 2
+	}
+	return n
+}
+
+// controlledCreatures counts the creatures the bot controls, leaving out
+// Humans when nonHuman is set.
+func (st *state) controlledCreatures(nonHuman bool) int {
+	n := 0
+	st.eachOwnCreature(nonHuman, func(*protocol.CardView) { n++ })
+	return n
+}
+
+// greatestPower is the greatest power among the creatures the bot
+// controls (non-Human ones when nonHuman is set), zero with none.
+func (st *state) greatestPower(nonHuman bool) int {
+	best := 0
+	st.eachOwnCreature(nonHuman, func(c *protocol.CardView) { best = max(best, c.Power) })
+	return best
+}
+
+func (st *state) eachOwnCreature(nonHuman bool, f func(*protocol.CardView)) {
+	if st.view == nil {
+		return
+	}
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		c := &cards[i]
+		if c.Controller != st.me || !isCreature(c) || (nonHuman && isType(c, "human")) {
+			continue
+		}
+		f(c)
+	}
+}
+
+// drawsValue is what `n` cards put into the bot's hand are worth: Hand
+// each, and drawOverflowShare of that for the ones past the room under
+// Config.PriceDrawRoom. `self` is the card being cast, which leaves the
+// hand.
+func (p *Policy) drawsValue(st *state, n float64, self *protocol.CardView) float64 {
+	if n <= 0 {
+		return 0
+	}
+	if !p.cfg.PriceDrawRoom {
+		return st.w.Hand * n
+	}
+	room := st.drawRoom(self)
+	if n <= room {
+		return st.w.Hand * n
+	}
+	kept := max(room, 0)
+	return st.w.Hand * (kept + drawOverflowShare*(n-kept))
+}
+
+// drawRoom is how many more cards the bot can hold through its next
+// cleanup step: a very large number with no maximum hand size.
+func (st *state) drawRoom(self *protocol.CardView) float64 {
+	if st.seat == nil || st.seat.MaxHandSize < 0 {
+		return 1 << 20
+	}
+	held := st.seat.Hand.Count
+	if self != nil && st.mine[self.InstanceID] != nil && held > 0 {
+		held--
+	}
+	plays := 2
+	if st.myTurn {
+		plays = 1
+	}
+	return float64(st.seat.MaxHandSize - held + plays)
+}

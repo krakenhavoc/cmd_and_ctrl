@@ -40,9 +40,11 @@ import (
 // splitter first and the split is queued from that answer.
 func init() {
 	Register(Spec{
-		OracleID:     "437b2dab-15e0-4b9a-a204-58622d37a3b3",
-		Name:         "Fact or Fiction",
-		Purpose:      game.Purpose{Answers: game.AnswerValue}, // #2877: card advantage answers nothing on the stack
+		OracleID: "437b2dab-15e0-4b9a-a204-58622d37a3b3",
+		Name:     "Fact or Fiction",
+		// #2877: card advantage answers nothing on the stack. #6593: the
+		// five cards it splits are what the bot prices it by.
+		Purpose:      game.Purpose{Answers: game.AnswerValue, PileSplit: 5},
 		Completeness: CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return FactOrFictionReveal(ctx)

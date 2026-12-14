@@ -444,6 +444,16 @@ const VariantNoPlayerChoices = "noplayerchoices"
 // NoPlayerChoicesContestant is an arena name only.
 const NoPlayerChoicesContestant = string(tiers.Heuristic) + "-" + VariantNoPlayerChoices
 
+// VariantNoDrawCount is today's heuristic pricing a draw of X, of a
+// count or of Fact or Fiction's piles by its mana value, and every drawn
+// card at a full card whatever the hand size (Config.PriceCountedDraws
+// and Config.PriceDrawRoom false) (#6593), seated as
+// `heuristic-nodrawcount`.
+const VariantNoDrawCount = "nodrawcount"
+
+// NoDrawCountContestant is an arena name only.
+const NoDrawCountContestant = string(tiers.Heuristic) + "-" + VariantNoDrawCount
+
 // VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
 const VariantNoBlockCurve = "noblockcurve"
 
@@ -514,6 +524,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nogiftprice` (#3615) is one too.
 // `heuristic-racefreekills` (#6569) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
+// `heuristic-nodrawcount` (#6593) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -614,6 +625,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceFreeKills}, nil
 	case NoPlayerChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
+	case NoDrawCountContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawCount}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -878,6 +891,8 @@ func knownVariant(v string) bool {
 	case VariantRaceFreeKills:
 		return true
 	case VariantNoPlayerChoices:
+		return true
+	case VariantNoDrawCount:
 		return true
 	}
 	return false
@@ -1578,6 +1593,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()
 		h.PricePlayerChoices = false
+		opt.Heuristic = &h
+	case VariantNoDrawCount:
+		h := heuristic.DefaultConfig()
+		h.PriceCountedDraws = false
+		h.PriceDrawRoom = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

@@ -745,6 +745,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noplayerchoices`.
 	PricePlayerChoices bool
+	// PriceCountedDraws prices a draw the catalog declares as the
+	// announced X, a count taken at resolution or Fact or Fiction's pile
+	// split by the cards it puts into the hand on this board
+	// (draw_value.go, #6593). Off, such a spell keeps the mana-value
+	// proxy it had when it declared nothing. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nodrawcount`.
+	PriceCountedDraws bool
+	// PriceDrawRoom prices a card drawn past the hand the bot can hold
+	// through its next cleanup at a quarter of a card (draw_value.go,
+	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodrawcount`.
+	PriceDrawRoom bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -1332,6 +1344,10 @@ func DefaultConfig() Config {
 		PriceGifts: true,
 		// #3615: a harm goes to the leader, a benefit to the weakest.
 		PricePlayerChoices: true,
+		// #6593: a draw of X, of a count or of a pile is priced by its
+		// cards, and a card past the hand-size room by a quarter.
+		PriceCountedDraws: true,
+		PriceDrawRoom:     true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1623,6 +1639,8 @@ func BaselineConfig() Config {
 	c.PriceTaxBeforeMain = false
 	c.PriceGifts = false
 	c.PricePlayerChoices = false
+	c.PriceCountedDraws = false
+	c.PriceDrawRoom = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false

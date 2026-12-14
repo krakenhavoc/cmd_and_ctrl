@@ -14,9 +14,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // No simplification.
 func init() {
 	Register(Spec{
-		OracleID:     "b1a23235-3076-475c-a68a-db29cf2a9dba",
-		Name:         "Pull from Tomorrow",
-		Purpose:      game.Purpose{Answers: game.AnswerValue}, // #2877: a draw answers nothing on the stack
+		OracleID: "b1a23235-3076-475c-a68a-db29cf2a9dba",
+		Name:     "Pull from Tomorrow",
+		// #2877: a draw answers nothing on the stack. #6593: it draws
+		// the X the cast announces, then discards one.
+		Purpose:      game.Purpose{Answers: game.AnswerValue, DrawsIsX: true, Discards: 1},
 		Completeness: CompletenessFull,
 		OnResolve: ResolveSteps(
 			// The discard is asked after the draw's own prompts (CR 608.2c, #4155).

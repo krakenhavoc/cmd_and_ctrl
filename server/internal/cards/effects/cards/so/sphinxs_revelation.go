@@ -18,9 +18,12 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "71d83fca-e40e-4d0e-956d-d0d6da9cc472",
-		Name:         "Sphinx's Revelation",
-		Purpose:      game.Purpose{Answers: game.AnswerValue}, // #2877: life and cards answer nothing on the stack
+		OracleID: "71d83fca-e40e-4d0e-956d-d0d6da9cc472",
+		Name:     "Sphinx's Revelation",
+		// #2877: life and cards answer nothing on the stack. #6593: it
+		// draws the X the cast announces; the life is not declared (no
+		// field holds an X life gain).
+		Purpose:      game.Purpose{Answers: game.AnswerValue, DrawsIsX: true},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -118,21 +118,16 @@ var valueIsTheirTarget = map[string]string{
 // it is a class ADR 0126 leaves out (rituals, pumps). Each is priced by
 // the generic floors.
 var noPrintedAmount = map[string]string{
-	"Pull from Tomorrow":        "draws X",
-	"Sphinx's Revelation":       "draws X",
-	"Fact or Fiction":           "an opponent splits five cards; how many reach the hand is theirs to decide",
-	"Dread Summons":             "each player mills X; the Zombies are counted at resolution",
-	"Exsanguinate":              "drains X",
-	"Living Death":              "a symmetric mass reanimation: a sweep purpose would price the sacrifice and miss the return",
-	"Rise of the Dark Realms":   "mass reanimation from every graveyard",
-	"Overrun":                   "a combat pump: its value is the attack (ADR 0126 Out of scope)",
-	"Return of the Wildspeaker": "draws as many as the greatest power, or a pump",
-	"Shamanic Revelation":       "draws one per creature, counted at resolution",
-	"Call the Coppercoats":      "makes one token per creature the chosen opponents control, counted at resolution",
-	"Secure the Wastes":         "makes X tokens",
-	"Flawless Maneuver":         "a protection spell: indestructible for the team, no fixed amount",
-	"Teferi's Protection":       "a protection spell: phases out the controller's permanents, no fixed amount",
-	"Akroma's Will":             "a team keyword grant or protection, by mode: no fixed amount",
+	"Dread Summons":           "each player mills X; the Zombies are counted at resolution",
+	"Exsanguinate":            "drains X",
+	"Living Death":            "a symmetric mass reanimation: a sweep purpose would price the sacrifice and miss the return",
+	"Rise of the Dark Realms": "mass reanimation from every graveyard",
+	"Overrun":                 "a combat pump: its value is the attack (ADR 0126 Out of scope)",
+	"Call the Coppercoats":    "makes one token per creature the chosen opponents control, counted at resolution",
+	"Secure the Wastes":       "makes X tokens",
+	"Flawless Maneuver":       "a protection spell: indestructible for the team, no fixed amount",
+	"Teferi's Protection":     "a protection spell: phases out the controller's permanents, no fixed amount",
+	"Akroma's Will":           "a team keyword grant or protection, by mode: no fixed amount",
 }
 
 // curatedTargetPurposes is every curated spell whose value depends on

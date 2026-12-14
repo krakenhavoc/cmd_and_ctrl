@@ -4488,6 +4488,9 @@ Every field is omitted when zero.
 | Field | Meaning | Example |
 |---|---|---|
 | `draws` | cards its controller draws (on an `any_player` row, the activator) | Night's Whisper 2 |
+| `draws_is_x` | on a card or a spell's mode: its controller draws the X the cast announces, so `draws` stays absent (#6593) | Pull from Tomorrow, Sphinx's Revelation |
+| `draws_counted` | on a card or a spell's mode: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls) or `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) | Shamanic Revelation `creatures` |
+| `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `discards` | cards its controller discards on resolution (a discard paid as a cost is `additional_cost`'s) | Faithless Looting 2 |
 | `entry_counters` | reliable own-entry clauses as `{kind, amount?, amount_is_x?}`; fixed `amount` or the announced X when `amount_is_x` is true. Projected from shared unconditional constructors; absent for board-dependent/conditional counts. Describes printed entry only, without other replacement effects (#4322) | Kalonian Hydra: `[{"kind":"+1/+1","amount":4}]`; Mikaeus, the Lunarch and Hydroid Krasis: `[{"kind":"+1/+1","amount_is_x":true}]` |

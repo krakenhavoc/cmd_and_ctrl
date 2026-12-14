@@ -37,6 +37,19 @@ type PurposeView struct {
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
 	Draws int `json:"draws,omitempty"`
+	// DrawsIsX: its controller draws the X the move announces ("draw X
+	// cards": Pull from Tomorrow) (#6593). Draws is then zero.
+	DrawsIsX bool `json:"draws_is_x,omitempty"`
+	// DrawsCounted names what a draw counted at resolution counts
+	// (#6593): "creatures" (a card for each creature its controller
+	// controls) or "greatest_power_non_human" (the greatest power among
+	// the non-Human creatures its controller controls). Draws is then
+	// zero.
+	DrawsCounted string `json:"draws_counted,omitempty"`
+	// PileSplit is how many cards it reveals for an opponent to split
+	// into two piles, one of which goes to its controller's hand: Fact
+	// or Fiction 5 (#6593).
+	PileSplit int `json:"pile_split,omitempty"`
 	// ControllerLosesLife is the life the SOURCE'S controller loses.
 	// Any-player activated rows only (ADR 0106 §1 decision 8).
 	ControllerLosesLife int `json:"controller_loses_life,omitempty"`
@@ -422,6 +435,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Kicked:                    viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:              viewOfPurpose(derefPurpose(p.FaceUp)),
 		Draws:                     p.Draws,
+		DrawsIsX:                  p.DrawsIsX,
+		DrawsCounted:              string(p.DrawsCounted),
+		PileSplit:                 p.PileSplit,
 		ControllerLosesLife:       p.ControllerLosesLife,
 		Discards:                  p.Discards,
 		Lands:                     p.Lands,

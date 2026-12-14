@@ -5248,6 +5248,12 @@ export interface PurposeView {
   kicked?: PurposeView;
   turned_face_up?: PurposeView;
   draws?: number;
+  // #6593: a draw of the announced X, a draw counted at resolution
+  // ("creatures" | "greatest_power_non_human"), and the cards of a
+  // pile split (Fact or Fiction 5).
+  draws_is_x?: boolean;
+  draws_counted?: string;
+  pile_split?: number;
   controller_loses_life?: number;
   discards?: number;
   lands?: number;

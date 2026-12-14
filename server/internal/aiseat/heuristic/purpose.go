@@ -48,6 +48,15 @@ import (
 // apart, because two modes that each remove a class remove their union.
 type purposeSet struct {
 	draws, discards, lands, tutors, selfMill, tokens, energy int
+	// drawsX, drawsCounted and pileSplit are the draws whose amount is
+	// not a printed number (#6593, draw_value.go): the announced X, a
+	// count taken at resolution, and the cards of a pile split. counted
+	// is set when any is declared, so Config.PriceCountedDraws off can
+	// leave the whole purpose unpriced, as it was before they were.
+	drawsX       bool
+	drawsCounted string
+	pileSplit    int
+	counted      bool
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -93,6 +102,14 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		return
 	}
 	ps.draws += p.Draws
+	if p.DrawsIsX || p.DrawsCounted != "" || p.PileSplit != 0 {
+		ps.counted = true
+		ps.drawsX = ps.drawsX || p.DrawsIsX
+		if p.DrawsCounted != "" {
+			ps.drawsCounted = p.DrawsCounted
+		}
+		ps.pileSplit += p.PileSplit
+	}
 	ps.discards += p.Discards
 	ps.lands += p.Lands
 	ps.landsUntapped += p.LandsUntapped
@@ -116,7 +133,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 
 // hasAmounts reports whether any §6 amount is declared.
 func (ps purposeSet) hasAmounts() bool {
-	return ps.draws != 0 || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
+	return ps.draws != 0 || ps.counted || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
 		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0
 }
 
@@ -210,6 +227,10 @@ func rowAt(src *protocol.CardView, index int) *protocol.ActivatedAbilityView {
 // its amounts under PricePurposes, its sweeps under PriceSweeps. When it
 // does not, the caller keeps the price it had before ADR 0126.
 func (p *Policy) purposePriced(ps purposeSet) bool {
+	if ps.counted && !p.cfg.PriceCountedDraws {
+		// #6593: priced as it was before the draw was declared.
+		return false
+	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
@@ -225,7 +246,10 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.CardView, clampSweep bool) float64 {
 	var v float64
 	if p.cfg.PricePurposes && ps.hasAmounts() {
-		v += st.w.Hand * (float64(ps.draws) + p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))
+		v += st.w.Hand * (p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))
+		// #6593: the cards drawn, counted on this board, and those past
+		// the hand-size room at a quarter (draw_value.go).
+		v += p.drawsValue(st, st.drawnCards(ps, x), self)
 		v -= p.cfg.DiscardWeight * float64(ps.discards)
 		// The discards may trigger the bot's own discard payoffs
 		// (discard_payoff.go): Mary Read's loot with an Island in hand

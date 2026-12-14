@@ -47,6 +47,27 @@ type Purpose struct {
 	// card", CR 109.5: "you" is the player who cast or activated it).
 	// On an any-player row that is the activator (ADR 0106).
 	Draws int
+	// DrawsIsX is set when its controller draws the spell's X ("draw X
+	// cards": Pull from Tomorrow) (#6593). Draws is then zero, and a
+	// reader takes the X the move names, as Sweep.AmountIsX does.
+	// Declared on the card or a spell's mode only.
+	DrawsIsX bool
+	// DrawsCounted is set when the cards its controller draws are a
+	// count taken at resolution, and names what is counted (#6593):
+	// DrawCountCreatures for "draw a card for each creature you control"
+	// (Shamanic Revelation), DrawCountGreatestPowerNonHuman for "draw
+	// cards equal to the greatest power among non-Human creatures you
+	// control" (Return of the Wildspeaker). Draws is then zero, since no
+	// printed number would be true; the reader counts from the view, as
+	// it does for TokensPerControlled. Declared on the card or a spell's
+	// mode only.
+	DrawsCounted DrawCount
+	// PileSplit is how many cards it reveals for an opponent to separate
+	// into two piles, one of which its controller puts into their hand
+	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
+	// the hand from a pile its controller picks. Declared on the card or
+	// a spell's mode only.
+	PileSplit int
 	// ControllerLosesLife is how much life the SOURCE'S CONTROLLER
 	// loses ("Xantcha's controller loses 2 life"). Only on an
 	// any-player activated row, where the activator and the
@@ -389,6 +410,18 @@ func (p Purpose) DeclaresSweep() bool {
 	}
 	return (p.Kicked != nil && p.Kicked.DeclaresSweep()) || (p.FaceUp != nil && p.FaceUp.DeclaresSweep())
 }
+
+// DrawCount is Purpose.DrawsCounted: what a counted draw counts
+// (#6593).
+type DrawCount string
+
+const (
+	// DrawCountCreatures counts the creatures its controller controls.
+	DrawCountCreatures DrawCount = "creatures"
+	// DrawCountGreatestPowerNonHuman is the greatest power among the
+	// non-Human creatures its controller controls.
+	DrawCountGreatestPowerNonHuman DrawCount = "greatest_power_non_human"
+)
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
 type AuraPurpose string
@@ -871,6 +904,9 @@ func CardPurposeOfPtr(c *Card) Purpose {
 func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out := Purpose{
 		Draws:                     p.Draws + o.Draws,
+		DrawsIsX:                  p.DrawsIsX || o.DrawsIsX,
+		DrawsCounted:              p.DrawsCounted,
+		PileSplit:                 p.PileSplit + o.PileSplit,
 		ControllerLosesLife:       p.ControllerLosesLife + o.ControllerLosesLife,
 		Discards:                  p.Discards + o.Discards,
 		Lands:                     p.Lands + o.Lands,
@@ -938,6 +974,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	if out.TokensPerControlled == "" {
 		out.TokensPerControlled = o.TokensPerControlled
+	}
+	if out.DrawsCounted == "" {
+		out.DrawsCounted = o.DrawsCounted
 	}
 	if out.CreatureEnterPayoff == nil {
 		out.CreatureEnterPayoff = o.CreatureEnterPayoff

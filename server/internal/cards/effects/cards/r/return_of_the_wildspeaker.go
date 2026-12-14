@@ -39,7 +39,7 @@ func init() {
 		Modes: effects.ChooseOne(
 			// #4734: a draw answers nothing.
 			effects.ModeWithPurpose(effects.Mode("Draw cards equal to the greatest power among non-Human creatures you control."),
-				game.Purpose{Answers: game.AnswerValue}),
+				game.Purpose{Answers: game.AnswerValue, DrawsCounted: game.DrawCountGreatestPowerNonHuman}), // #6593
 			// #4734: +3/+3 is a pump.
 			effects.ModeWithPurpose(effects.Mode("Non-Human creatures you control get +3/+3 until end of turn."),
 				game.Purpose{Answers: game.AnswerPump}),

@@ -2,6 +2,7 @@ package cardssh
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Shamanic Revelation — Sorcery {3}{G}{G} (EDHREC rank 368):
@@ -21,8 +22,12 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "d1d171de-1c6d-4fb9-817a-9c689c709f3d",
-		Name:         "Shamanic Revelation",
+		OracleID: "d1d171de-1c6d-4fb9-817a-9c689c709f3d",
+		Name:     "Shamanic Revelation",
+		// #6593: the draw is counted at resolution, so the bot prices it
+		// by the creatures it controls. The ferocious life is not
+		// declared: it is counted by power, which no field names.
+		Purpose:      game.Purpose{Answers: game.AnswerValue, DrawsCounted: game.DrawCountCreatures},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The life gain waits for a prompt the draw asks (CR 608.2c, #4155).
