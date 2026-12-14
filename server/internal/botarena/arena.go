@@ -428,6 +428,12 @@ const VariantNoPlayerChoices = "noplayerchoices"
 // NoPlayerChoicesContestant is an arena name only.
 const NoPlayerChoicesContestant = string(tiers.Heuristic) + "-" + VariantNoPlayerChoices
 
+// VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
+const VariantNoBlockCurve = "noblockcurve"
+
+// NoBlockCurveContestant is an arena name only.
+const NoBlockCurveContestant = string(tiers.Heuristic) + "-" + VariantNoBlockCurve
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -487,6 +493,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nountappicks` (#3615) is one too.
 // `heuristic-nothreatdamage` (#3615) is one too.
 // `heuristic-nocommanderfirst` (#3615) is one too.
+// `heuristic-noblockcurve` (#6570) is one too.
 // `heuristic-nostrikeorder` (#3615) is one too.
 // `heuristic-nogiftprice` (#3615) is one too.
 // `heuristic-racefreekills` (#6569) is one too.
@@ -577,6 +584,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoThreatDamage}, nil
 	case NoCommanderFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderFirst}, nil
+	case NoBlockCurveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockCurve}, nil
 	case NoStrikeOrderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStrikeOrder}, nil
 	case NoGiftPriceContestant:
@@ -839,6 +848,8 @@ func knownVariant(v string) bool {
 	case VariantNoUntapPicks:
 		return true
 	case VariantNoCommanderFirst:
+		return true
+	case VariantNoBlockCurve:
 		return true
 	case VariantNoStrikeOrder:
 		return true
@@ -1519,6 +1530,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCommanderFirst:
 		h := heuristic.DefaultConfig()
 		h.CommanderFirstCastBonus = 0
+		opt.Heuristic = &h
+	case VariantNoBlockCurve:
+		h := heuristic.DefaultConfig()
+		h.BlockLifeCurve = false
 		opt.Heuristic = &h
 	case VariantNoStrikeOrder:
 		h := heuristic.DefaultConfig()

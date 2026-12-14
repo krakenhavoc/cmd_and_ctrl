@@ -37,10 +37,16 @@ func blockBoard(t *testing.T, me protocol.PlayerView, mine, atks []protocol.Card
 }
 
 // blockedWith decides the board with the switch as given, and reports
-// which attacker the bot blocked ("" for none) and why.
+// which attacker the bot blocked ("" for none) and why. The saved damage
+// is priced flat (Config.BlockLifeCurve off): with #6570's curve the
+// best-scored block on several of these boards is already the one that
+// survives, and these tests pin the set check that catches it when not.
 func blockedWith(t *testing.T, in aiseat.Input, on bool) (string, string) {
 	t.Helper()
-	d := decideWith(t, in, func(c *heuristic.Config) { c.BlockSetSurvives = on })
+	d := decideWith(t, in, func(c *heuristic.Config) {
+		c.BlockSetSurvives = on
+		c.BlockLifeCurve = false
+	})
 	if d.Index < 0 || in.Moves[d.Index].Kind != legal.KindBlock {
 		return "", d.Reason
 	}

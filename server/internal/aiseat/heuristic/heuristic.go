@@ -991,6 +991,12 @@ type Config struct {
 	// DesperateDamage replaces DamageValue once a hit would put the
 	// bot at or below BlockChumpLife: this is what buys chump blocks.
 	DesperateDamage float64
+	// BlockLifeCurve prices a desperate block's saved damage at no less
+	// than its worth on the life curve at the total the combat leaves
+	// (desperateSaved, #6570), so a chump keeps the most life it can
+	// rather than the cheapest point. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockcurve`.
+	BlockLifeCurve bool
 	// FocusBonus is the extra value of attacking the seat the
 	// aggression rotation has settled on, so the bot applies
 	// sustained pressure instead of poking whoever is momentarily
@@ -1394,6 +1400,8 @@ func DefaultConfig() Config {
 		BlockChumpLife: 8,
 		AttackReserve:  1,
 		ReserveLife:    25,
+		// #6570: a desperate block's points priced on the life curve.
+		BlockLifeCurve: true,
 		// One point of tax ≈ one point of power through: at
 		// DamageToOpponent 0.30 a {2} tax cancels a 2-power attacker
 		// outright and leaves a 7/7 trampler comfortably worth it.
@@ -1520,6 +1528,7 @@ func BaselineConfig() Config {
 	// that qualifies, and counted the free answer the #2310 way.
 	c.RaceEndsSoonest = false
 	c.RaceRefusesFreeKills = false
+	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false
 	c.RecastChumpForNext = false

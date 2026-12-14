@@ -981,7 +981,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 		}
 		if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
 			if desperate {
-				v += float64(saved) * p.cfg.DesperateDamage
+				v += p.desperateSaved(st, life, through, saved)
 				if len(have) == 0 {
 					reason = "chump to survive"
 				}
@@ -1033,6 +1033,24 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 		}, true
 	}
 	return aiseat.Decision{}, false
+}
+
+// desperateSaved prices the damage a desperate block saves: a flat
+// DesperateDamage a point, or with Config.BlockLifeCurve (#6570) at
+// least what those points are worth on the evaluation's own life curve
+// (Weights.LifeCostValue) at the total this combat leaves. The flat
+// price made every point alike, so at 10 life facing exactly 10, a
+// 2/2 flier chumping a 1/1 Spirit (saving 1, killing the Spirit) tied
+// with chumping Kokusho (saving 5): it took the Spirit, ended on 1 life
+// and died to a one-point drain. On the curve the first is 3.9 and the
+// second 15.6, because the points that keep a seat off 1 life are worth
+// more than the points that keep it off 6.
+func (p *Policy) desperateSaved(st *state, life, through, saved int) float64 {
+	v := float64(saved) * p.cfg.DesperateDamage
+	if p.cfg.BlockLifeCurve {
+		v = max(v, st.w.LifeCostValue(life, through)-st.w.LifeCostValue(life, through-saved))
+	}
+	return v
 }
 
 // combatPower is the combat damage a creature assigns (CR 510.1a): its
