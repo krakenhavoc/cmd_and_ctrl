@@ -1,0 +1,121 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+)
+
+// beneficial_pick.go is #6572's Config.PriceBeneficialPicks: a trigger's
+// target that the effect helps.
+//
+// A pick_target prompt says nothing of what the trigger does to its
+// pick, so targetsValue priced it as removal: an opponent's creature at
+// its full value, the bot's own at the flat OwnPermanentTarget. Bristly
+// Bill's landfall, Duskshell Crawler's and Ivy Lane Denizen's +1/+1
+// counter then went on an opponent's Reveillark or Kokusho in 17 strength
+// positions. A clause declared Beneficial (game.TargetSpec.Beneficial)
+// helps what it picks, so the bot gives it to its own permanent, the best
+// creature first (a counter on a creature that can attack is worth more
+// than one on a 0/1), and an opponent's is priced below nothing: it is
+// taken only when nothing of the bot's is legal, which the prompt does
+// not allow it to decline.
+//
+// A beneficial trigger can feed itself: Ivy Lane Denizen's counter on
+// the bot's own Scurry Oak makes a Squirrel, whose entering triggers the
+// Denizen again, and a bot that always picks its best creature and
+// always takes the Squirrel never stops (the first arena run with this
+// price sat in that loop until the wall clock). So the policy remembers
+// how often each source gave its pick to each target this turn, and a
+// target picked beneficialRepeatLimit times already ranks below every
+// other permanent of the bot's own: the counter moves to a Squirrel, and
+// the loop ends. Like free_repeat.go's memory, it is keyed by seat and
+// turn and written only for the move the policy chose.
+
+// beneficialRepeatLimit is how many times in a turn one source's
+// beneficial pick goes to the same target before the bot moves it.
+const beneficialRepeatLimit = 2
+
+// turnPickCounts counts the beneficial picks the policy made this turn,
+// keyed by source and target.
+type turnPickCounts struct {
+	seat   string
+	turn   int
+	counts map[string]int
+}
+
+func benefitKey(source, target string) string { return source + ">" + target }
+
+// beneficialRepeats is, for a pick_target from source, how often this
+// turn the policy already gave that source's pick to each target.
+func (p *Policy) beneficialRepeats(st *state, source string) map[string]int {
+	h := p.benefitsThisTurn
+	if h == nil || h.seat != st.me || h.turn != st.turn {
+		return nil
+	}
+	out := map[string]int{}
+	for k, n := range h.counts {
+		if len(k) > len(source) && k[:len(source)] == source && k[len(source)] == '>' {
+			out[k[len(source)+1:]] = n
+		}
+	}
+	return out
+}
+
+// noteBeneficialPick remembers the decision's pick when it answers a
+// beneficial pick_target. A new turn forgets the last one's.
+func (p *Policy) noteBeneficialPick(st *state, moves []legal.Move, d aiseat.Decision) {
+	if h := p.benefitsThisTurn; h != nil && (h.seat != st.me || h.turn != st.turn) {
+		p.benefitsThisTurn = nil
+	}
+	if !p.cfg.PriceBeneficialPicks || d.Index < 0 || d.Index >= len(moves) {
+		return
+	}
+	cp := decode[choiceParams](moves[d.Index].Params)
+	ch := st.choices[cp.ChoiceID]
+	if ch == nil || ch.Kind != choicePickTarget || ch.PickTarget == nil || !ch.PickTarget.Beneficial || cp.Target == nil {
+		return
+	}
+	if p.benefitsThisTurn == nil {
+		p.benefitsThisTurn = &turnPickCounts{seat: st.me, turn: st.turn, counts: map[string]int{}}
+	}
+	p.benefitsThisTurn.counts[benefitKey(ch.Source, cp.Target.ID)]++
+}
+
+// beneficialPickValue prices the picks of a Beneficial clause.
+// repeats is how often this turn the same source already gave its pick
+// to each target (beneficialRepeats).
+func (st *state) beneficialPickValue(cfg Config, targets []targetRef, repeats map[string]int) float64 {
+	var v float64
+	for _, t := range targets {
+		if t.Kind != "card" {
+			if t.ID == st.me {
+				v += cfg.OwnPermanentTarget
+			} else {
+				v -= cfg.OwnPermanentTarget
+			}
+			continue
+		}
+		c := st.bf[t.ID]
+		if c == nil {
+			continue
+		}
+		// A small tiebreak by what the creature already is, so the
+		// counter goes where it fights: a fraction of its value, kept
+		// below OwnPermanentTarget so ownership always decides first.
+		tie := 0.0
+		if isCreature(c) {
+			tie = min(st.w.CreatureValue(c), 10) * cfg.OwnPermanentTarget / 20
+		}
+		if c.Controller == st.me {
+			if repeats[t.ID] >= beneficialRepeatLimit {
+				// Fed enough this turn: below every other of its own.
+				v += cfg.OwnPermanentTarget / 4
+				continue
+			}
+			v += cfg.OwnPermanentTarget + tie
+		} else {
+			v -= cfg.OwnPermanentTarget + tie
+		}
+	}
+	return v
+}

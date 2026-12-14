@@ -315,6 +315,14 @@ const VariantNoTokenRemoval = "notokenremoval"
 // NoTokenRemovalContestant is an arena name only.
 const NoTokenRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoTokenRemoval
 
+// VariantNoBeneficialPicks prices a trigger's beneficial pick_target as
+// any other pick, as before #6572 (Config.PriceBeneficialPicks false),
+// seated as `heuristic-nobeneficialpicks`.
+const VariantNoBeneficialPicks = "nobeneficialpicks"
+
+// NoBeneficialPicksContestant is an arena name only.
+const NoBeneficialPicksContestant = string(tiers.Heuristic) + "-" + VariantNoBeneficialPicks
+
 // VariantNoStackRemoval reads only declared damage and exiles on the
 // stack as removal on removal (Config.PriceStackRemoval false), seated
 // as `heuristic-nostackremoval` (#3615).
@@ -565,6 +573,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOwnRemoval}, nil
 	case NoTokenRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTokenRemoval}, nil
+	case NoBeneficialPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialPicks}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -832,7 +842,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks:
 		return true
 	case VariantNoTaxBeforeMain:
 		return true
@@ -1485,6 +1495,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTokenRemoval:
 		h := heuristic.DefaultConfig()
 		h.TokenRemovalShare = 1
+		opt.Heuristic = &h
+	case VariantNoBeneficialPicks:
+		h := heuristic.DefaultConfig()
+		h.PriceBeneficialPicks = false
 		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()

@@ -36,7 +36,7 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsLand()
 			},
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Key:     "Bristly Bill, Spine Sower — a +1/+1 counter on target creature",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

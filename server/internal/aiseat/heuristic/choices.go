@@ -324,6 +324,12 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if ch != nil && ch.PickTarget != nil && ch.PickTarget.Harmful {
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #6572: the clause helps what it picks (Bristly Bill's +1/+1
+		// counter), so it goes to the bot's own permanent
+		// (beneficial_pick.go).
+		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && ch.PickTarget.Beneficial {
+			return st.beneficialPickValue(p.cfg, targets, p.beneficialRepeats(st, ch.Source)), "pick target: give it to our own"
+		}
 		return st.targetsValue(p.cfg, targets), "pick target"
 
 	case choiceSacrifice:

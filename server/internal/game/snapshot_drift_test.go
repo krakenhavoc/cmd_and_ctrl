@@ -1628,6 +1628,7 @@ var pendingChoiceFields = plan(
 	// #4361 S14b: carried since a trigger's target walk is written.
 	"PickTargetFor", carried, "",
 	"PickTargetHarmful", carried, "",
+	"PickTargetBeneficial", carried, "",
 	"modePickResume", dropped, "continuation frame: written as data with its ability as a catalog row ref (#4361 S14a, pendingChoices[].triggerFrame, trigger_frame_keyed.go); a trigger with no catalog row is counted in ContinuationCensus.ChoiceResumeFrames",
 	"pickTargetResume", dropped, "continuation frame: written as data with its ability as a catalog row ref and the walk's answers and fixed amounts (#4361 S14b, pendingChoices[].targetWalk, trigger_frame_keyed.go); a trigger with no catalog row, or whose TargetsFrom reads the board, is counted in ContinuationCensus.ChoiceResumeFrames",
 	"copyResume", dropped, "continuation frame: written as data with its item through the stack-item mirror and its steps listed again from the item (#4361 S15, pendingChoices[].copyWalk, copy_walk_keyed.go); an item the mirror cannot write whole is counted in ContinuationCensus.ChoiceResumeFrames",

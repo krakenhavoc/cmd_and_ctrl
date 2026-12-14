@@ -676,6 +676,14 @@ type Config struct {
 	// permanent, as before. DefaultConfig 0.5; BaselineConfig and the
 	// arena's `heuristic-notokenremoval` 1.
 	TokenRemovalShare float64
+	// PriceBeneficialPicks prices a trigger's pick_target that declares
+	// it helps what it picks (LegalTargetsView.Beneficial, #6572) by
+	// whose permanent it is: the bot's own first, an opponent's below
+	// nothing (beneficial_pick.go). Off, the arena's
+	// `heuristic-nobeneficialpicks`, the pick is priced as any other and
+	// an opponent's creature wins as a removal target. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceBeneficialPicks bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -1297,6 +1305,8 @@ func DefaultConfig() Config {
 		PriceOwnRemoval: true,
 		// #6568: one-for-one removal at a token keeps half its price.
 		TokenRemovalShare: 0.5,
+		// #6572: a +1/+1 counter trigger goes on its own creature.
+		PriceBeneficialPicks: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -1594,6 +1604,7 @@ func BaselineConfig() Config {
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1
+	c.PriceBeneficialPicks = false
 	c.PriceStackRemoval = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false
@@ -1654,6 +1665,10 @@ type Policy struct {
 	// policy chose this turn, per row and target (#4302,
 	// temporary_effect.go).
 	grantsThisTurn *turnFreeActivations
+	// benefitsThisTurn is how often each trigger source gave its
+	// beneficial pick to each target this turn (#6572,
+	// beneficial_pick.go).
+	benefitsThisTurn *turnPickCounts
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -1686,6 +1701,7 @@ func (p *Policy) Reset() {
 	p.heldThisTurn = nil
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
+	p.benefitsThisTurn = nil
 }
 
 // state is everything one decision needs, computed once. Building it
@@ -1942,7 +1958,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	case allKind(in.Moves, legal.KindMulligan):
 		return p.decideMulligan(st, in.Moves), nil, nil
 	case allKind(in.Moves, legal.KindChoice):
-		return p.decideChoice(ctx, st, in.Moves), nil, nil
+		d := p.decideChoice(ctx, st, in.Moves)
+		p.noteBeneficialPick(st, in.Moves, d)
+		return d, nil, nil
 	}
 
 	// Combat first: a block that saves eight damage beats any cast on

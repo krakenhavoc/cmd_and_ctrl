@@ -32,7 +32,7 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B23AnotherGreenCreatureYouControlEntered(ev, source, g)
 			},
-			Targets: effects.TargetCreature("target creature"),
+			Targets: effects.Beneficial(effects.TargetCreature("target creature")),
 			Key:     "Ivy Lane Denizen — put a +1/+1 counter on target creature",
 			Effect:  effects.PlusOneCounterOnChosenTargets,
 		}},

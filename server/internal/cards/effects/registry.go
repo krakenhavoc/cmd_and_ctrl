@@ -2420,6 +2420,9 @@ func checkOpponentChoice(name string, i int, c *game.TargetClause) {
 	if c.Harmful && !slices.Contains(c.Zones, game.ZoneBattlefield) {
 		panic(fmt.Sprintf("effects.Register: %q target clause %d is marked Harmful but cannot pick a permanent (#4249)", name, i))
 	}
+	if c.Beneficial && (c.Harmful || !slices.Contains(c.Zones, game.ZoneBattlefield)) {
+		panic(fmt.Sprintf("effects.Register: %q target clause %d is marked Beneficial but is Harmful or cannot pick a permanent (#6572)", name, i))
+	}
 	if c.ChosenByDefendingPlayer {
 		// S82 OLD b698: the defending player's choice is one plain clause.
 		switch {

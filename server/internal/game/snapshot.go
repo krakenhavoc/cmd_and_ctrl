@@ -2486,6 +2486,9 @@ type pendingChoiceSnapshot struct {
 	// written (#4361 S14b). Additive within the version.
 	PickTargetFor     uuid.UUID `json:"pickTargetFor,omitempty"`
 	PickTargetHarmful bool      `json:"pickTargetHarmful,omitempty"`
+	// PickTargetBeneficial is #6572's mirror of PickTargetHarmful.
+	// Additive within the version.
+	PickTargetBeneficial bool `json:"pickTargetBeneficial,omitempty"`
 	// #1196's CR 115.7 retarget prompt. Carried rather than counted
 	// as a continuation because it IS the prompt: the item whose
 	// targets are being changed, the printed sentence being applied,
@@ -4301,6 +4304,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		PickTargetMax:         c.PickTargetMax,
 		PickTargetFor:         c.PickTargetFor,
 		PickTargetHarmful:     c.PickTargetHarmful,
+		PickTargetBeneficial:  c.PickTargetBeneficial,
 		RetargetItem:          c.RetargetItem,
 		RetargetPolicy:        c.RetargetPolicy,
 		RetargetOptional:      c.RetargetOptional,
@@ -5613,6 +5617,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		PickTargetMax:         c.PickTargetMax,
 		PickTargetFor:         c.PickTargetFor,
 		PickTargetHarmful:     c.PickTargetHarmful,
+		PickTargetBeneficial:  c.PickTargetBeneficial,
 		RetargetItem:          c.RetargetItem,
 		RetargetPolicy:        c.RetargetPolicy,
 		RetargetOptional:      c.RetargetOptional,

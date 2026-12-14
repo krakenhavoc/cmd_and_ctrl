@@ -1439,6 +1439,13 @@ type LegalTargetsView struct {
 	// pick of its own permanent by what losing it costs. Absent otherwise.
 	Harmful bool `json:"harmful,omitempty"`
 
+	// Beneficial is the mirror of Harmful (#6572): the clause's effect
+	// helps the permanent picked, as Bristly Bill's +1/+1 counter does.
+	// On a pick_target prompt it is game.PendingChoice.PickTargetBeneficial;
+	// on a cast-path clause view the clause's own flag. A bot gives such a
+	// pick to its own permanent. Absent otherwise.
+	Beneficial bool `json:"beneficial,omitempty"`
+
 	// Different is the clause's rule over the chosen SET (#1559, CR
 	// 601.2c): no two picks may share a key — "that each have a
 	// different mana value", "controlled by different players". The
@@ -9657,7 +9664,7 @@ func stampTargetSetRule(g *game.Game, v *LegalTargetsView, cards []uuid.UUID, sp
 }
 
 func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTargetsView {
-	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, CountFromOptionalPayments: spec.CountFromOptionalPayments, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
+	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, CountFromOptionalPayments: spec.CountFromOptionalPayments, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful, Beneficial: spec.Beneficial}
 	// #5514, #5602: "twice X" and "X, the counters removed".
 	if spec.CountFromX && game.XFactorOf(spec) > 1 {
 		view.XFactor = game.XFactorOf(spec)
@@ -12874,6 +12881,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				pt.ChosenFor = c.PickTargetFor.String()
 			}
 			pt.Harmful = c.PickTargetHarmful
+			pt.Beneficial = c.PickTargetBeneficial
 			v.PickTarget = pt
 		}
 		// PendingChoiceTriggerOrder — S19 sub-PR 8. Resolve each
@@ -16884,7 +16892,7 @@ func abilityClauseView(lt game.LegalTargets, spec *game.TargetSpec) *LegalTarget
 	// (Nova Pentacle, #2055) or the engine draws at random (Goblin Test
 	// Pilot, #4051) is one the client's walk skips. Without them the
 	// picker opened and the announcement it sent was refused.
-	out := &LegalTargetsView{Min: spec.Min, Max: spec.Max, ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
+	out := &LegalTargetsView{Min: spec.Min, Max: spec.Max, ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful, Beneficial: spec.Beneficial}
 	for _, id := range lt.Players {
 		out.Players = append(out.Players, id.String())
 	}

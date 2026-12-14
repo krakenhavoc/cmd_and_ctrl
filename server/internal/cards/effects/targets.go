@@ -819,6 +819,19 @@ func Harmful(spec *game.TargetSpec) *game.TargetSpec {
 	return spec
 }
 
+// Beneficial marks a clause whose effect helps the permanent it picks
+// (game.TargetSpec.Beneficial, #6572): Bristly Bill's "put a +1/+1
+// counter on target creature". A bot then gives the pick to its own
+// permanent rather than pricing an opponent's as a removal target. A
+// clause that picks a permanent only, and never a Harmful one; Register
+// refuses either.
+//
+//	Beneficial(TargetCreature("target creature"))
+func Beneficial(spec *game.TargetSpec) *game.TargetSpec {
+	spec.Beneficial = true
+	return spec
+}
+
 // TheyControl is the "they control" of "target creature of an opponent's
 // choice they control" (Evangelize, Preacher, Arena): the candidate must
 // be controlled by the opponent who chooses it (game.TargetSpec.

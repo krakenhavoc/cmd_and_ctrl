@@ -678,6 +678,11 @@ type PendingChoice struct {
 	// among its own gives up the least valuable. Read by the wire only.
 	PickTargetHarmful bool
 
+	// PickTargetBeneficial is, on a pick_target, the clause's Beneficial
+	// flag (#6572): the effect helps the permanent picked, so a bot
+	// gives it to its own. Read by the wire only.
+	PickTargetBeneficial bool
+
 	// opponentTargetResume is the parked announcement behind an "of an
 	// opponent's choice" clause (#2055, opponent_target.go): on the
 	// opponent's pick_target it is what the answer makes again; on the
@@ -4366,6 +4371,8 @@ func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
 			PickTargetFor:     forPlayer,
 			PickTargetHarmful: clause.Harmful,
 			pickTargetResume:  f,
+			// #6572.
+			PickTargetBeneficial: clause.Beneficial,
 		})
 		return
 	}
