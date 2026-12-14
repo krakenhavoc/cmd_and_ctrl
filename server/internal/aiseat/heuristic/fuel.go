@@ -277,6 +277,9 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 	}
 	if c.IsCommander {
 		v += p.cfg.CommanderBonus
+		if st.firstCommanderCast(c) {
+			v += p.cfg.CommanderFirstCastBonus
+		}
 	}
 	if c.Unimplemented {
 		// The engine will run none of this card's printed rules
@@ -284,4 +287,13 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v -= p.cfg.SpellPerMana * float64(manaValue(c.ManaCost, x))
 	}
 	return v
+}
+
+// firstCommanderCast reports whether c is the bot's own commander and
+// has never been cast (Config.CommanderFirstCastBonus, #3615).
+func (st *state) firstCommanderCast(c *protocol.CardView) bool {
+	if st == nil || st.seat == nil || !c.IsCommander || c.Owner != st.me {
+		return false
+	}
+	return st.seat.CommanderCasts[c.InstanceID] == 0
 }

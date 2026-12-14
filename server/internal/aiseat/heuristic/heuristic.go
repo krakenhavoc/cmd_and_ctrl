@@ -121,6 +121,14 @@ type Config struct {
 	// CommanderBonus is the extra value of casting the commander:
 	// it is the deck's best card and it comes back when it dies.
 	CommanderBonus float64
+	// CommanderFirstCastBonus is added to CommanderBonus while the
+	// bot's commander has never been cast (#3615, fuel.go). In the
+	// curated-deck baseline the commander went uncast in a fifth of
+	// seat-games and waited a turn or more in another third, outbid
+	// every main phase by cheaper cards. A recast pays tax and keeps
+	// CommanderBonus alone. Zero (the arena's
+	// `heuristic-nocommanderfirst`) prices a first cast like a recast.
+	CommanderFirstCastBonus float64
 	// ActivateBase is the flat value of using an activated ability.
 	ActivateBase float64
 
@@ -1127,9 +1135,11 @@ func DefaultConfig() Config {
 		LandValue:      8.00,
 		SpellPerMana:   0.60,
 		CommanderBonus: 1.50,
-		ActivateBase:   0.50,
-		RampPerMana:    1.00,
-		RampWantCap:    7,
+		// #3615: the first cast is worth more than a recast.
+		CommanderFirstCastBonus: 1.50,
+		ActivateBase:            0.50,
+		RampPerMana:             1.00,
+		RampWantCap:             7,
 		// #5084: the curve for a self-sacrificing land search stays off
 		// (it won no more in the arena); two turns' lead when it is on.
 		RampCurveLead: 2,
@@ -1363,6 +1373,7 @@ func DefaultConfig() Config {
 func BaselineConfig() Config {
 	c := DefaultConfig()
 	c.OrderLandDrops = false
+	c.CommanderFirstCastBonus = 0
 	// §2, mana sources (PR 3).
 	c.Weights.ManaPerExtra = 0
 	c.RampPerMana = 0

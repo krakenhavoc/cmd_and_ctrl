@@ -128,6 +128,17 @@ import (
 // 399. Checked by diffing the move logs with PriceStackDoom off, which
 // still gives the digest above it: the first 187 lines are identical.
 //
+// #3615 (CommanderFirstCastBonus): a commander never cast is worth more
+// than a recast. In seed 31, move 88, seat 0 casts its Commander Bear
+// from the command zone instead of a Drake ("cast permanent (+5.21)"
+// over +4.06), and seat 1 does the same at move 108; seed 31 now takes
+// 346 moves to the same turn 9 (it was 353), with no winner as before.
+// In seed 107 the first move that differs is 350, seat 1's Commander
+// Bear over a Drake (move 312 is the same cast at a higher price), and
+// its first declared attack now comes after 644 moves instead of 481.
+// Seed 1503 is unchanged. Checked by diffing the move logs with
+// CommanderFirstCastBonus at 0, which still gives the digests above it.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -169,7 +180,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 353, turns: 9, winner: -1, digest: "2a62be6e7cebd25fa72140fe23d762569818b871b4fac9028a3ce03f2b4d2754",
+			moves: 346, turns: 9, winner: -1, digest: "c166f33b12d5db58a21fcfd9b02d5ed75161b0502fbf46c31252a4fe9cf76f8e",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -182,7 +193,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 481, digest: "d2b7ed831d7da57278f892b6eceb0400ac4bf6b0e91ffe32f34ebbf923b0a581",
+			opening: true, moves: 644, digest: "f44b1f6fedf91d5e62e8845626453785500611123d4fd9b4b1a9d0e5bb8dee44",
 		},
 	}
 	for _, c := range cases {

@@ -381,6 +381,14 @@ const VariantNoThreatDamage = "nothreatdamage"
 // NoThreatDamageContestant is an arena name only.
 const NoThreatDamageContestant = string(tiers.Heuristic) + "-" + VariantNoThreatDamage
 
+// VariantNoCommanderFirst prices the commander's first cast like a
+// recast, as before #3615 (Config.CommanderFirstCastBonus 0), seated as
+// `heuristic-nocommanderfirst`.
+const VariantNoCommanderFirst = "nocommanderfirst"
+
+// NoCommanderFirstContestant is an arena name only.
+const NoCommanderFirstContestant = string(tiers.Heuristic) + "-" + VariantNoCommanderFirst
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -439,6 +447,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopiles` (#3615) is one too.
 // `heuristic-nountappicks` (#3615) is one too.
 // `heuristic-nothreatdamage` (#3615) is one too.
+// `heuristic-nocommanderfirst` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -521,6 +530,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoUntapPicks}, nil
 	case NoThreatDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoThreatDamage}, nil
+	case NoCommanderFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderFirst}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -771,6 +782,8 @@ func knownVariant(v string) bool {
 	case VariantNoPiles:
 		return true
 	case VariantNoUntapPicks:
+		return true
+	case VariantNoCommanderFirst:
 		return true
 	}
 	return false
@@ -1434,6 +1447,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoThreatDamage:
 		h := heuristic.DefaultConfig()
 		h.ThreatWeightedAttacks = false
+	case VariantNoCommanderFirst:
+		h := heuristic.DefaultConfig()
+		h.CommanderFirstCastBonus = 0
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {
