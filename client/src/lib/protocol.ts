@@ -6079,6 +6079,9 @@ export interface CardView extends CastSurfaceView {
   // and for cards with non-numeric printed stats. S08.
   power?: number;
   toughness?: number;
+  // #6595: the loyalty a planeswalker card enters with (CR 306.5b), in
+  // every zone; absent on any other card.
+  starting_loyalty?: number;
   tapped?: boolean;
   // Untap-step restriction / one-shot marker state. `static` is omitted
   // for face-down cards; `next` contains player IDs and is public state.
@@ -6842,6 +6845,10 @@ export interface ManaAbilityView {
   // validates the zone and pays the exile.
   exile_self?: boolean;
   produced?: string;
+  // #6595: the cost sacrifices another permanent, read off the catalog
+  // in every zone (the hand too); sacrifice_label below is set on the
+  // battlefield only.
+  sacrifices_other?: boolean;
   // S21: "Sacrifice a creature: Add {C}{C}" (Ashnod's Altar) — a
   // mana ability whose cost sacrifices ANOTHER permanent. Mirrors
   // the identically-named fields on ActivatedAbilityView: the label

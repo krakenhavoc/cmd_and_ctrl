@@ -224,7 +224,13 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 			}
 			body = &projected
 		}
+		// #6595: a planeswalker enters with its printed loyalty, and a
+		// sacrifice-outlet Altar is not a mana source (engine_value.go).
+		body = p.planeswalkerBody(body)
 		pv := st.w.permanentValue(body)
+		if ov, ok := p.outletCastValue(st, c); ok {
+			pv = ov
+		}
 		if p.cfg.PriceUtilityBodies && isCreature(c) {
 			// #3615: never less than the card as a noncreature
 			// permanent of its cost and rows (utility_body.go).

@@ -176,7 +176,7 @@ var manaRowScopes = map[string]rowScope{
 	"ChosenPlayer": rowPublic,
 	// #1864: the printed "Any player may activate this ability".
 	"AnyPlayer":     rowPublic,
-	"SacrificeCost": rowPublic, "ExileSelf": rowPublic, "LifeCost": rowPublic,
+	"SacrificeCost": rowPublic, "ExileSelf": rowPublic, "SacrificesOther": rowPublic, "LifeCost": rowPublic,
 	// ADR 0129 §5: the printed energy component (a player's energy is
 	// public).
 	"EnergyCost": rowPublic, "Exert": rowPublic,

@@ -757,6 +757,18 @@ type Config struct {
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodrawcount`.
 	PriceDrawRoom bool
+	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
+	// printed loyalty as counters, as the board prices it once it
+	// resolves (engine_value.go, #6595). Off, the card in hand had no
+	// loyalty. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noengines`.
+	PricePlaneswalkerLoyalty bool
+	// PriceSacOutlets prices a permanent whose only mana abilities
+	// sacrifice another permanent (Ashnod's Altar) as a utility permanent
+	// and a sacrifice outlet for the bot's death payoffs, not as a mana
+	// source (engine_value.go, #6595). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines`.
+	PriceSacOutlets bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -1364,6 +1376,9 @@ func DefaultConfig() Config {
 		// cards, and a card past the hand-size room by a quarter.
 		PriceCountedDraws: true,
 		PriceDrawRoom:     true,
+		// #6595: a planeswalker's loyalty and an Altar's outlet.
+		PricePlaneswalkerLoyalty: true,
+		PriceSacOutlets:          true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1664,6 +1679,8 @@ func BaselineConfig() Config {
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
 	c.PriceDrawRoom = false
+	c.PricePlaneswalkerLoyalty = false
+	c.PriceSacOutlets = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false

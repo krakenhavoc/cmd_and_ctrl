@@ -3970,9 +3970,15 @@ type CardView struct {
 	Power int `json:"power,omitempty"`
 	// NegativePower preserves signed power for comparisons such as skulk.
 	// Present only below zero; Power retains its combat-damage zero clamp.
-	NegativePower int  `json:"negative_power,omitempty"`
-	Toughness     int  `json:"toughness,omitempty"`
-	Tapped        bool `json:"tapped,omitempty"`
+	NegativePower int `json:"negative_power,omitempty"`
+	Toughness     int `json:"toughness,omitempty"`
+	// StartingLoyalty is the loyalty a planeswalker card enters the
+	// battlefield with (CR 306.5b), printed like Power (#6595). On a
+	// planeswalker only, in every zone: a cast's price reads it from the
+	// hand, where the card has no loyalty counters yet. Cleared with the
+	// rest of the printed data for a viewer who may not see the card.
+	StartingLoyalty int  `json:"starting_loyalty,omitempty"`
+	Tapped          bool `json:"tapped,omitempty"`
 	// NoUntap describes an untap-step restriction or one-shot marker on
 	// this battlefield permanent. Static is hidden for face-down cards;
 	// Next is public state and survives the face-down identity redaction.
@@ -6576,6 +6582,12 @@ type ManaAbilityView struct {
 	// Advisory, like every other cost flag on this view: the server
 	// validates the zone and pays the exile.
 	ExileSelf bool `json:"exile_self,omitempty"`
+	// SacrificesOther is set when the cost sacrifices another permanent
+	// (Ashnod's Altar's "Sacrifice a creature", #6595). Read off the
+	// catalog in every zone, so a card in hand says it too; the
+	// battlefield's SacrificeLabel and SacrificeOptions below are the
+	// legal picks, which need the board.
+	SacrificesOther bool `json:"sacrifices_other,omitempty"`
 	// SacrificeLabel / SacrificeOptions describe a sacrifice-ANOTHER
 	// cost — Ashnod's Altar's "Sacrifice a creature" — exactly as
 	// ActivatedAbilityView carries them, so the client reuses one
@@ -14725,6 +14737,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Power = 0
 	out.NegativePower = 0
 	out.Toughness = 0
+	out.StartingLoyalty = 0
 	out.Counters = nil
 	out.IsCommander = false
 	out.IsCompanion = false
@@ -15254,8 +15267,10 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Toughness:     toughness,
 		Tapped:        c.Tapped,
 		Counters:      counters,
-		IsCommander:   c.IsCommander,
-		IsCompanion:   c.IsCompanion,
+		// #6595: printed loyalty, on a planeswalker only.
+		StartingLoyalty: viewStartingLoyalty(c, eff),
+		IsCommander:     c.IsCommander,
+		IsCompanion:     c.IsCompanion,
 		// ADR 0207: printed, like the name.
 		AttractionLights: append([]int(nil), c.AttractionLights...),
 		// The Contraption's sprocket, public where it is.
@@ -17132,14 +17147,16 @@ func viewOfManaAbilitiesFromZone(c *game.Card, zone game.ZoneKind) []ManaAbility
 			UntapCost:     a.UntapCost,
 			SacrificeCost: a.SacrificeCost,
 			ExileSelf:     a.ExileSelf,
-			LifeCost:      a.LifeCost,
-			EnergyCost:    a.EnergyCost,
-			Exert:         a.ExertCost,
-			ManaCost:      a.ManaCost,
-			Restrictions:  a.Restrictions,
-			Produced:      a.Produced,
-			AnyPlayer:     a.AnyPlayer,
-			ChosenPlayer:  a.ChosenPlayerAdds,
+			// #6595: from the catalog, in every zone.
+			SacrificesOther: a.SacrificeOther != nil,
+			LifeCost:        a.LifeCost,
+			EnergyCost:      a.EnergyCost,
+			Exert:           a.ExertCost,
+			ManaCost:        a.ManaCost,
+			Restrictions:    a.Restrictions,
+			Produced:        a.Produced,
+			AnyPlayer:       a.AnyPlayer,
+			ChosenPlayer:    a.ChosenPlayerAdds,
 		})
 	}
 	return out

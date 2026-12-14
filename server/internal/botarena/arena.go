@@ -471,6 +471,15 @@ const VariantNoDrawCount = "nodrawcount"
 // NoDrawCountContestant is an arena name only.
 const NoDrawCountContestant = string(tiers.Heuristic) + "-" + VariantNoDrawCount
 
+// VariantNoEngines is today's heuristic pricing a planeswalker's cast
+// with no loyalty and a sacrifice-outlet Altar as a mana source
+// (Config.PricePlaneswalkerLoyalty and Config.PriceSacOutlets false)
+// (#6595), seated as `heuristic-noengines`.
+const VariantNoEngines = "noengines"
+
+// NoEnginesContestant is an arena name only.
+const NoEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoEngines
+
 // VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
 const VariantNoBlockCurve = "noblockcurve"
 
@@ -544,6 +553,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-pumpsearly` (#6598) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
+// `heuristic-noengines` (#6595) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -650,6 +660,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
 	case NoDrawCountContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawCount}, nil
+	case NoEnginesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -920,6 +932,8 @@ func knownVariant(v string) bool {
 	case VariantNoPlayerChoices:
 		return true
 	case VariantNoDrawCount:
+		return true
+	case VariantNoEngines:
 		return true
 	}
 	return false
@@ -1633,6 +1647,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceCountedDraws = false
 		h.PriceDrawRoom = false
+		opt.Heuristic = &h
+	case VariantNoEngines:
+		h := heuristic.DefaultConfig()
+		h.PricePlaneswalkerLoyalty = false
+		h.PriceSacOutlets = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

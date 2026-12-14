@@ -262,6 +262,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		NegativePower:         -2,
 		Power:                 3,
 		Toughness:             3,
+		StartingLoyalty:       4,
 		Tapped:                true,
 		Counters:              map[string]int{"+1/+1": 1},
 		IsCommander:           true,
