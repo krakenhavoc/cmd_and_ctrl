@@ -44,6 +44,7 @@ func init() {
 					return effects.ChoosePlayer{
 						Only:     tied,
 						Question: "Your Inescapable Doom — choose the opponent tied for the highest life total",
+						Purpose:  game.ControlForHarm,
 						ThenKey:  yourInescapableDoomChosen,
 					}.Apply(ctx)
 				}),

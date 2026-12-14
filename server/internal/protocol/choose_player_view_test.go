@@ -57,3 +57,27 @@ func TestChoosePlayerPromptShowsEverySeatToEveryViewer(t *testing.T) {
 		}
 	}
 }
+
+// #3615: what the card does to the chosen seat rides the prompt as
+// control_purpose, for every viewer (it is the card's printed text), and
+// a prompt that names none carries none.
+func TestChoosePlayerPromptCarriesItsPurpose(t *testing.T) {
+	for _, purpose := range []game.ControlPurpose{game.ControlForHarm, game.ControlForBenefit, ""} {
+		g := buildThreeSeatGame(t)
+		g.WithWriteLock(func() {
+			g.QueueChoosePlayerForEffect(game.ChoosePlayerPrompt{
+				Chooser:  g.Seats[0].ID,
+				Among:    []uuid.UUID{g.Seats[1].ID, g.Seats[2].ID},
+				Question: "Myrkul's Edict — choose an opponent; that player sacrifices a creature",
+				Purpose:  purpose,
+				ThenKey:  testProtocolChoosePlayerThen,
+			})
+		})
+		for _, viewer := range g.Seats {
+			c := choiceFor(t, FilterViewFor(ViewOfGame(g), viewer.ID.String()), string(game.PendingChoiceOptionPick))
+			if c.ControlPurpose != string(purpose) {
+				t.Errorf("purpose %q: viewer %s sees control_purpose %q", purpose, viewer.Name, c.ControlPurpose)
+			}
+		}
+	}
+}

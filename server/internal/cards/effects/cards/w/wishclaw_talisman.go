@@ -70,6 +70,7 @@ var wishclawTalismanHandOver = effects.CardTail("wishclaw-talisman/hand-it-over"
 		Chooser:  o.Tail.Player,
 		Only:     ctx.Opponents(),
 		Question: "Wishclaw Talisman — choose an opponent to gain control of it",
+		Purpose:  game.ControlForBenefit,
 		ThenKey:  wishclawTalismanChosen,
 	}.Apply(ctx)
 })

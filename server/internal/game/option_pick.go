@@ -377,6 +377,14 @@ type OptionPickPrompt struct {
 	// must be a branch that can always be taken.
 	Options []ChoiceOption
 
+	// Purpose is what the choice does to the player it names, for a
+	// "choose a player / an opponent" (ChoosePlayerPrompt.Purpose):
+	// ControlForHarm or ControlForBenefit, the card's own reading, as
+	// ADR 0102 gives one for the entry_controller prompt. Projected as
+	// `control_purpose`. Empty when the card gave none, and on every
+	// other option pick.
+	Purpose ControlPurpose
+
 	// walk and parked are #2055's markers, set only by the "which
 	// opponent chooses" question of an "of an opponent's choice" clause
 	// (opponent_target.go): walk is the trigger's CR 603.3d target walk
@@ -464,6 +472,8 @@ func (g *Game) QueueOptionPickForEffect(p OptionPickPrompt) uuid.UUID {
 		Source:      p.Source,
 		Reason:      p.Question,
 		PickOptions: options,
+		// #3615: what a "choose a player" does to the seat it names.
+		ControlPurpose: p.Purpose,
 	}
 	// #2055's markers: an opponent-target chooser's (#4361 slice 6) and a
 	// trigger walk's (S14b), both keyed.

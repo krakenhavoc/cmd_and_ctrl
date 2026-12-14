@@ -13549,10 +13549,18 @@ a zone that is not theirs, and protocol's `redactChoiceCards` shows
 them only what is public, so an unrevealed pool reaches them as an
 empty prompt.
 
-**`ChoosePlayer{Chooser, Among, Except, Question, ThenKey, Carry}`**
+**`ChoosePlayer{Chooser, Among, Except, Question, Purpose, ThenKey, Carry}`**
 ([choose_player.go](../server/internal/cards/effects/choose_player.go))
 is "choose a player" / "choose an opponent", also on `option_pick` —
 one option per eligible seat, labelled with that seat's name.
+`Purpose` (#3615) says what the rest of the card does to the seat
+chosen: `game.ControlForHarm` ("that player sacrifices a creature"),
+`game.ControlForBenefit` ("that player gains control of it", "an
+opponent draws a card"), or nothing when it does neither or both, or
+when the chosen seat decides something rather than suffers or gains it
+(separating piles). It rides the prompt as `control_purpose`, and the
+heuristic gives a harm to the opponent closest to winning and a benefit
+to itself or the opponent furthest from it.
 `Among` is `Players`, `Opponents` or `OpponentsOf(id)`; `Except` is
 how "choose a SECOND player" is spelled, fed from
 `ctx.ChosenPlayers()`. `ThenKey` reads the answer with

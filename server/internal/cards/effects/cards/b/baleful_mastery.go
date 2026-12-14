@@ -49,6 +49,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Baleful Mastery — an opponent draws a card",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  balefulMasteryDrawThenExile,
 			}.Apply(ctx)
 		},

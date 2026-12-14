@@ -49,6 +49,7 @@ func init() {
 				return effects.ChoosePlayer{
 					Except:   []uuid.UUID{ctx.Controller()},
 					Question: "Discerning Financier — choose another player to gain control of the Treasure",
+					Purpose:  game.ControlForBenefit,
 					ThenKey:  discerningFinancierChosen,
 				}.Apply(ctx)
 			},

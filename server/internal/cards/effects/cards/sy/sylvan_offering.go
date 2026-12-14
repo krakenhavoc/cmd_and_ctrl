@@ -34,6 +34,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Sylvan Offering — choose an opponent; you and that player each create an X/X green Treefolk creature token",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  sylvanOfferingTreefolk,
 			}.Apply(ctx)
 		},
@@ -57,6 +58,7 @@ var sylvanOfferingTreefolk = effects.ChoosePlayerThen("option-pick/sylvan-offeri
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Sylvan Offering — choose an opponent; you and that player each create X 1/1 green Elf Warrior creature tokens",
+		Purpose:  game.ControlForBenefit,
 		ThenKey:  sylvanOfferingElves,
 	}.Apply(ctx)
 })

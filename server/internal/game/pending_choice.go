@@ -361,9 +361,11 @@ type PendingChoice struct {
 	ColorMulti bool
 
 	// ControlPurpose is what giving the entering permanent away does to
-	// its recipient, for a PendingChoiceEntryController (ADR 0102).
-	// Unused for every other kind. Carried for ColorPurpose's reason —
-	// only the card knows — and projected as `control_purpose`.
+	// its recipient, for a PendingChoiceEntryController (ADR 0102), and
+	// what a "choose a player / an opponent" option pick does to the
+	// seat it names (OptionPickPrompt.Purpose, #3615). Unused for every
+	// other kind. Carried for ColorPurpose's reason — only the card
+	// knows — and projected as `control_purpose`.
 	ControlPurpose ControlPurpose
 
 	// ManaRestrictions are the spend restrictions the token minted

@@ -35,6 +35,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Fateful Handoff — choose an opponent to gain control of that permanent",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  fatefulHandoffChosen,
 				Carry:    []uuid.UUID{id},
 			}.Apply(ctx)

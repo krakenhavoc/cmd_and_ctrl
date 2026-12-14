@@ -62,6 +62,7 @@ func demonstrateSpell(ctx *effects.Context, spell uuid.UUID) error {
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Demonstrate — choose an opponent to also copy the spell",
+		Purpose:  game.ControlForBenefit,
 		ThenKey:  effects.DemonstrateOpponentCopies,
 		Carry:    []uuid.UUID{spell},
 	}.Apply(ctx)

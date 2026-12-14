@@ -45,6 +45,7 @@ func init() {
 						Chooser:  ev.Actor,
 						Except:   []uuid.UUID{ev.Actor},
 						Question: "Gutmorn — choose another player; they conjure a duplicate of the card you discarded",
+						Purpose:  game.ControlForBenefit,
 						ThenKey:  gutmornChosenConjures,
 						Carry:    []uuid.UUID{ev.CardID},
 					}.Apply(ctx)

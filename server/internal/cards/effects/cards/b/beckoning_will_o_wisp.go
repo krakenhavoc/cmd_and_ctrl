@@ -43,6 +43,7 @@ func init() {
 				return effects.ChoosePlayer{
 					Among:    effects.Opponents,
 					Question: "Beckoning Will-o'-Wisp — choose an opponent: creatures attacking them get +1/+0",
+					Purpose:  game.ControlForHarm,
 					ThenKey:  beckoningWillOWispChosen,
 				}.Apply(effects.NewContext(g, item))
 			}),

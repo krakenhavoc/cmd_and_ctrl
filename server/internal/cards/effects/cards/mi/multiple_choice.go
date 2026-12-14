@@ -70,6 +70,7 @@ var multipleChoiceMay = effects.MayYesNo("multiple-choice/may-choose-player",
 	func(ctx *effects.Context, _ game.ConfirmAnswer) error {
 		return effects.ChoosePlayer{
 			Question: "Multiple Choice — choose a player; they return a creature they control to its owner's hand",
+			Purpose:  game.ControlForHarm,
 			ThenKey:  multipleChoicePlayer,
 		}.Apply(ctx)
 	},

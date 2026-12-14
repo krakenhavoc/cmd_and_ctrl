@@ -535,7 +535,10 @@ type PendingChoiceView struct {
 	// whether to pay its tribute. Public for ColorPurpose's
 	// reason: it is a reading of the card's own printed text. The
 	// seats themselves ride PickOptions, each with its Player set.
-	// Absent on every other kind.
+	// Also on an "option_pick" whose options are players ("choose an
+	// opponent", #3615): what the rest of the card does to the seat
+	// chosen, "harm" (Myrkul's Edict) or "benefit" (Wishclaw
+	// Talisman), when the card says. Absent on every other kind.
 	ControlPurpose string `json:"control_purpose,omitempty"`
 
 	// AuraPurpose populates the "aura_host" kind (#3309): what the
@@ -12634,7 +12637,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				Generic:   a.Generic,
 			}
 		}
-		if c.Kind == game.PendingChoiceEntryController {
+		if c.Kind == game.PendingChoiceEntryController || c.Kind == game.PendingChoiceOptionPick {
 			v.ControlPurpose = string(c.ControlPurpose)
 		}
 		if c.Kind == game.PendingChoiceAuraHost {

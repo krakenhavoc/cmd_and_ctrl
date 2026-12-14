@@ -30,6 +30,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ChoosePlayer{
 						Question: "Stadium Vendors — choose a player to add two mana of any one color",
+						Purpose:  game.ControlForBenefit,
 						ThenKey:  stadiumVendorsChosen,
 					}.Apply(effects.NewContext(g, item))
 				}),

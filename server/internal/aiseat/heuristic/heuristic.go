@@ -714,6 +714,14 @@ type Config struct {
 	// opponent listed. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nogiftprice`.
 	PriceGifts bool
+	// PricePlayerChoices answers a "choose a player / an opponent" whose
+	// card says what it does to the seat chosen (control_purpose): a
+	// harm goes to the opponent closest to winning, a benefit to the bot
+	// or the opponent furthest from it (choose_player.go, #3615). Off,
+	// every seat scored the same and the first offered was chosen. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noplayerchoices`.
+	PricePlayerChoices bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -1287,6 +1295,8 @@ func DefaultConfig() Config {
 		// #3615: a promised gift costs what it gives, and goes to the
 		// opponent it helps least.
 		PriceGifts: true,
+		// #3615: a harm goes to the leader, a benefit to the weakest.
+		PricePlayerChoices: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1571,6 +1581,7 @@ func BaselineConfig() Config {
 	c.ScryBySources = false
 	c.PriceTaxBeforeMain = false
 	c.PriceGifts = false
+	c.PricePlayerChoices = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false

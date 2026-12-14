@@ -40,6 +40,7 @@ func init() {
 				return effects.ChoosePlayer{
 					Among:    effects.Opponents,
 					Question: "Triarch Stalker — choose an opponent: creatures attacking them have menace",
+					Purpose:  game.ControlForHarm,
 					ThenKey:  triarchStalkerChosen,
 				}.Apply(effects.NewContext(g, item))
 			}),

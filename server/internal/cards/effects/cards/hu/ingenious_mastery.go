@@ -42,6 +42,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Ingenious Mastery — an opponent creates two Treasure tokens and scries 2",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  ingeniousMasteryOpponent,
 			}.Apply(ctx)
 		},

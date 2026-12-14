@@ -43,6 +43,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Fervent Mastery — an opponent discards any number of cards, then draws that many cards",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  ferventMasteryOpponent,
 			}.Apply(ctx)
 		},

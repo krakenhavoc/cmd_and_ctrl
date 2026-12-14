@@ -27,6 +27,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Intellectual Offering — choose an opponent; you and that player each draw three cards",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  intellectualOfferingDraw,
 			}.Apply(ctx)
 		},
@@ -45,6 +46,7 @@ var intellectualOfferingDraw = effects.ChoosePlayerThen("option-pick/intellectua
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Intellectual Offering — choose an opponent; untap all nonland permanents you and that player control",
+		Purpose:  game.ControlForBenefit,
 		ThenKey:  intellectualOfferingUntap,
 	}.Apply(ctx)
 })

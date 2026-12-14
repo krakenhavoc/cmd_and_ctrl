@@ -106,6 +106,7 @@ func masterMakeThemPay(g *game.Game, item *game.StackItem) error {
 	return effects.ChoosePlayer{
 		Only:     most,
 		Question: "The Master — choose an opponent with the most life",
+		Purpose:  game.ControlForHarm,
 		ThenKey:  masterOpponentChosen,
 		Carry:    []uuid.UUID{deadID},
 	}.Apply(ctx)

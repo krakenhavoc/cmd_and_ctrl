@@ -2262,7 +2262,9 @@ export interface PendingChoiceView {
   color_purpose?: "mana" | "benefit" | "harm" | "filter" | "protect" | string;
   // ADR 0102: populated for kind "entry_controller" — what giving the
   // entering permanent away does to the seat that receives it. The
-  // picker reads it only for its wording.
+  // picker reads it only for its wording. #3615: also on a player-choosing
+  // "option_pick" (what the card does to the seat chosen), read by the bot
+  // only.
   control_purpose?: "harm" | "benefit" | "tribute" | string;
   // #3309: populated for kind "aura_host" — what the entering Aura does
   // to the permanent it enchants. Absent when the card declares none.

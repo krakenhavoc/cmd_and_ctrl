@@ -121,6 +121,17 @@ type ChoosePlayer struct {
 	// Question is the prompt's header, written the way the card is.
 	Question string
 
+	// Purpose is what the choice does to the chosen player, read off
+	// the card (#3615): game.ControlForHarm when the rest of the card
+	// hurts them ("that player sacrifices a creature"),
+	// game.ControlForBenefit when it gives them something ("that player
+	// gains control of it", "an opponent draws a card"). A bot then
+	// picks the strongest opponent for a harm and the weakest for a
+	// benefit. Leave it empty when the card does neither, or both, or
+	// when who decides something matters more than who it happens to
+	// (an opponent who separates piles).
+	Purpose game.ControlPurpose
+
 	// ThenKey is the rest of the card, a registered continuation
 	// (ChoosePlayerThen, #4253), and Carry the IDs it is handed. It runs
 	// once the answer is in (or once it is settled that there is none),
@@ -171,6 +182,7 @@ func (c ChoosePlayer) Apply(ctx *Context) error {
 		Among:    exceptPlayers(pool, c.Except),
 		Source:   ctx.Source(),
 		Question: c.Question,
+		Purpose:  c.Purpose,
 		ThenKey:  c.ThenKey,
 		Carry:    carry,
 		Asked:    asked,

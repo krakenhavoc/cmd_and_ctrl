@@ -2291,6 +2291,27 @@ cast scored no worse (Wear Down's second target), and gave it to the
 first opponent listed, whoever was winning. `heuristic-nogiftprice`
 turns it off in the arena; `BaselineConfig` leaves it off.
 
+### Choosing a player (#3615, S75)
+
+`Config.PricePlayerChoices` answers a "choose a player / an opponent"
+option pick by what the card says the rest of it does to the seat
+chosen (`choose_player.go`, the prompt's `control_purpose`, set from
+`effects.ChoosePlayer.Purpose`):
+
+- a **harm** (Myrkul's Edict, The Mighty Will Fall, Triarch Stalker's
+  menace against the chosen opponent) goes to the opponent the threat
+  model reads as closest to winning, and never to the bot;
+- a **benefit** (Wishclaw Talisman, the Masteries' "an opponent", the
+  Offerings, Stadium Vendors) goes to the bot when the card lets it
+  choose itself, otherwise to the opponent furthest from winning.
+
+Before it, every seat scored the same and the bot took the enumerator's
+first, the opponent with the most life, whoever was winning. A prompt
+with no purpose (an opponent who separates piles), a ballot (`vote.go`)
+and a choice made for another player's effect keep their old answers.
+`heuristic-noplayerchoices` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 ### Declared answers (ADR 0142)
 
 Every catalog activated row in scope declares what it can do in

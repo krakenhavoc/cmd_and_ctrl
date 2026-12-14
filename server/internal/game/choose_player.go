@@ -95,6 +95,13 @@ type ChoosePlayerPrompt struct {
 	// Question is the prompt's header — the card's own sentence.
 	Question string
 
+	// Purpose is what the choice does to the chosen player, harm or
+	// benefit, when the card says (#3615): Myrkul's Edict makes them
+	// sacrifice a creature, Wishclaw Talisman gives them the Talisman.
+	// A policy reads it to pick the seat; empty when the card gave
+	// none.
+	Purpose ControlPurpose
+
 	// ThenKey is the rest of the card, a REGISTERED option-pick
 	// continuation, with Carry the plain data it is handed (#2040,
 	// option_pick_keyed.go): a table waiting on the answer stays a restore
@@ -145,6 +152,7 @@ func (g *Game) QueueChoosePlayerForEffect(p ChoosePlayerPrompt) uuid.UUID {
 		Source:   p.Source,
 		Question: p.Question,
 		Options:  g.seatChoiceOptionsLocked(eligible),
+		Purpose:  p.Purpose,
 		ThenKey:  p.ThenKey,
 		Carry:    p.Carry,
 		Asked:    p.Asked,

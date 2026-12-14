@@ -57,6 +57,7 @@ var myrkulsEdictRolled = effects.DiceTail("dice/myrkuls-edict-rolled", func(ctx 
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Myrkul's Edict — choose an opponent; that player sacrifices a creature",
+		Purpose:  game.ControlForHarm,
 		ThenKey:  myrkulsEdictChosen,
 	}.Apply(ctx)
 })

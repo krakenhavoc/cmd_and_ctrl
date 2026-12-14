@@ -32,6 +32,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Benevolent Offering — choose an opponent; you and that player each create three 1/1 white Spirit creature tokens with flying",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  benevolentOfferingTokens,
 			}.Apply(ctx)
 		},
@@ -50,6 +51,7 @@ var benevolentOfferingTokens = effects.ChoosePlayerThen("option-pick/benevolent-
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Benevolent Offering — choose an opponent; you gain 2 life for each creature you control and that player gains 2 life for each creature they control",
+		Purpose:  game.ControlForBenefit,
 		ThenKey:  benevolentOfferingLife,
 	}.Apply(ctx)
 })

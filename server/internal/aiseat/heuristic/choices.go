@@ -212,6 +212,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.ventureRoomValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #3615: "choose a player / an opponent" (choose_player.go).
+		if v, why, ok := st.choosePlayerValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 	case choiceEntryRiot:
 		return st.riotValue(ch, cp.Apply)
 	case choiceTurnSkipOrder:

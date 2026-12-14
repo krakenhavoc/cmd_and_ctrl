@@ -37,6 +37,7 @@ func init() {
 					return effects.ChoosePlayer{
 						Only:     most,
 						Question: "The Mighty Will Fall — choose an opponent with the highest life total; they lose 7 life",
+						Purpose:  game.ControlForHarm,
 						ThenKey:  theMightyWillFallChosen,
 					}.Apply(ctx)
 				}),

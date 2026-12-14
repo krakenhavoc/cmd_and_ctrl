@@ -44,6 +44,7 @@ func init() {
 			return effects.ChoosePlayer{
 				Among:    effects.Opponents,
 				Question: "Devastating Mastery — an opponent returns up to two of their nonland permanents",
+				Purpose:  game.ControlForBenefit,
 				ThenKey:  devastatingMasteryOpponent,
 			}.Apply(ctx)
 		},

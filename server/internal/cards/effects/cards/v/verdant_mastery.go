@@ -105,6 +105,7 @@ var verdantMasteryOpponentsLand = effects.RegisterRevealPick("choose-cards/verda
 	return effects.ChoosePlayer{
 		Among:    effects.Opponents,
 		Question: "Verdant Mastery — choose an opponent; that land enters tapped under their control",
+		Purpose:  game.ControlForBenefit,
 		ThenKey:  verdantMasteryOpponent,
 		Carry:    append(append([]uuid.UUID(nil), picked[0]), left...),
 	}.Apply(ctx)
