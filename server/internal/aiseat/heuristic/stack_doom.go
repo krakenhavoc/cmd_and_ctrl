@@ -16,7 +16,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 // A pending item counts against a target when a seat other than the
 // target's controller controls it and its declared entry for that pick
-// is damage or an exile. Damage is summed over every such item, so two
+// is damage or an exile, or (PriceStackRemoval) it is an instant or a
+// sorcery that declares it removes and its pick declares nothing else. Damage is summed over every such item, so two
 // Bolts already at a 4/4 doom it and a third is a waste, and one Bolt
 // at it leaves a Shock that finishes it priced as the kill it now is.
 // A countered spell or a fizzle would leave the permanent where it was,
@@ -29,14 +30,19 @@ type stackHarm struct {
 	damage int
 	// exiled is true when an item exiles c.
 	exiled bool
+	// removed is true when an instant or a sorcery that declares it
+	// removes (AnswerRemove) picks c with nothing else declared for the
+	// pick (Config.PriceStackRemoval).
+	removed bool
 	// source is the first damaging item's source, for the kill test's
 	// protection and deathtouch reads.
 	source *protocol.CardView
 }
 
 // stackHarmTo sums the pending items that target c from a seat other
-// than c's controller. ok is false when there are none.
-func (st *state) stackHarmTo(c *protocol.CardView) (stackHarm, bool) {
+// than c's controller. ok is false when there are none. With removals
+// (Config.PriceStackRemoval) a declared removal's plain pick counts too.
+func (st *state) stackHarmTo(c *protocol.CardView, removals bool) (stackHarm, bool) {
 	var h stackHarm
 	found := false
 	if c == nil {
@@ -57,6 +63,10 @@ func (st *state) stackHarmTo(c *protocol.CardView) (stackHarm, bool) {
 			}
 			cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
 			e := castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
+			if removals && plainPick(e) && declaresRemoval(card) && !hasKeyword(c, "indestructible") {
+				h.removed, found = true, true
+				continue
+			}
 			if e == nil {
 				continue
 			}
@@ -76,14 +86,36 @@ func (st *state) stackHarmTo(c *protocol.CardView) (stackHarm, bool) {
 }
 
 // doomedOnStack reports whether the stack already removes permanent c:
-// an exile, or damage enough to kill it.
-func (st *state) doomedOnStack(c *protocol.CardView) bool {
-	h, ok := st.stackHarmTo(c)
+// an exile, damage enough to kill it, or with removals a declared
+// removal's pick.
+func (st *state) doomedOnStack(c *protocol.CardView, removals bool) bool {
+	h, ok := st.stackHarmTo(c, removals)
 	if !ok {
 		return false
 	}
-	if h.exiled {
+	if h.exiled || h.removed {
 		return true
 	}
 	return isCreature(c) && damageKills(h.source, c, h.damage)
+}
+
+// declaresRemoval reports whether a spell card on the stack is an
+// instant or a sorcery whose own purpose declares AnswerRemove: Doom
+// Blade, Anguished Unmaking, Beast Within (#3615, PriceStackRemoval).
+// The pass-5 logs had the bot cast Anguished Unmaking, Doom Blade and
+// Beast Within at one Thunderfoot Baloth, each while the one before was
+// still on the stack, because only a declared damage or exile entry was
+// read as removal. A pick its entry declares something for (damage, a
+// pump) is read by the entry instead, and an indestructible permanent
+// is not counted removed, since the spell may only destroy it.
+func declaresRemoval(c *protocol.CardView) bool {
+	if c == nil || isPermanentSpell(c) || c.Purpose == nil || c.Purpose.Answers == nil {
+		return false
+	}
+	for _, a := range *c.Purpose.Answers {
+		if a == "remove" {
+			return true
+		}
+	}
+	return false
 }

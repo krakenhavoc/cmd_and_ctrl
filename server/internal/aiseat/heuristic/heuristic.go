@@ -255,6 +255,11 @@ type Config struct {
 	NetRemoval bool
 	// TutorWeight is a card searched out to hand or the top of the
 	// library, in cards drawn: above one, because the bot picks it.
+	// 1.50 since #3615's pass 5: at 1.00 a tutor was worth exactly the
+	// card it costs, Diabolic Tutor priced at +0.10 and was cast in none
+	// of the six curated-deck seat-games it was offered in, and Dig
+	// Through Time priced at nothing. The arena's
+	// `heuristic-tutorweight1` seats the old 1.00.
 	TutorWeight float64
 	// SelfMillWeight is a card searched out into the graveyard (Entomb),
 	// in cards drawn: below one, because only a graveyard plan the
@@ -640,6 +645,21 @@ type Config struct {
 	// creature, partially, so the bot cast Aetherize in its own main
 	// phase. On in DefaultConfig; off in BaselineConfig.
 	PriceAttackerSweeps bool
+	// PriceWastedTargets prices an instant's or a sorcery's pick of an
+	// indestructible opposing permanent at a quarter of its removal
+	// price, and a second pick of the same opposing permanent or spell
+	// at nothing (wasted_targets.go, #3615): Krosan Grip at Purphoros,
+	// and Mystic Confluence returning one creature three times. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nowastedtargets`.
+	PriceWastedTargets bool
+	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
+	// pending instant or sorcery that declares it removes
+	// (AnswerRemove) and declares nothing else for its pick takes that
+	// permanent (stack_doom.go, #3615), so the bot adds no Doom Blade
+	// to its own Anguished Unmaking. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nostackremoval`.
+	PriceStackRemoval bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1068,7 +1088,7 @@ func DefaultConfig() Config {
 		DamageByLethality:   true,
 		DamageChip:          0.00,
 		NetRemoval:          true,
-		TutorWeight:         1.00,
+		TutorWeight:         1.50,
 		SelfMillWeight:      0.50,
 		DiscardWeight:       0.60,
 		TokenWeight:         0.50,
@@ -1162,6 +1182,10 @@ func DefaultConfig() Config {
 		PriceCounterRelevance: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
+		// #3615: no removal at what it cannot remove.
+		PriceWastedTargets: true,
+		// #3615: undeclared removal on the stack counts.
+		PriceStackRemoval: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1427,6 +1451,8 @@ func BaselineConfig() Config {
 	c.TrimLethalPush = false
 	c.PriceCounterRelevance = false
 	c.PriceAttackerSweeps = false
+	c.PriceWastedTargets = false
+	c.PriceStackRemoval = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

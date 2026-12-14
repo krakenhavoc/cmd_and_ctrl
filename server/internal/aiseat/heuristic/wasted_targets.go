@@ -1,0 +1,106 @@
+package heuristic
+
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
+// wasted_targets.go is #3615's Config.PriceWastedTargets: two picks an
+// instant or a sorcery makes that its target price counted as removal
+// but that remove nothing, or nothing more.
+//
+// cardTargetValue prices every opposing permanent a spell points at as
+// removed, because the wire does not say what the spell does to it. Two
+// picks break that reading on sight, whatever the spell does:
+//
+//   - AN INDESTRUCTIBLE PERMANENT. Most removal destroys, and destroy
+//     does nothing to an indestructible permanent (CR 702.12b). The
+//     pass-5 curated-deck logs had Krosan Grip, Feed the Swarm and
+//     Withering Torment at Purphoros, God of the Forge, six casts in
+//     four games of one table, every one a card for nothing. An exile or
+//     a bounce does work, but the view cannot tell which this spell is,
+//     so the pick keeps IndestructibleShare of its price: the spell
+//     prefers a target it can remove, and is still cast at the
+//     indestructible one when nothing else is worth it.
+//     When every pick of the cast is one, the mana-value proxy that
+//     stands for what an undeclared spell does goes too, so the card
+//     is kept unless the indestructible pick alone is worth it.
+//   - THE SAME PERMANENT OR SPELL TWICE. Mystic Confluence's three modes
+//     may each pick the same creature, and the logs had it return one
+//     2/2 three times at +14.44, three removals' price for one bounce,
+//     over drawing three. After the first, the target is gone and the
+//     rest do nothing (CR 608.2b), so each later pick of an opposing
+//     permanent or spell is priced at nothing, and the cast loses the
+//     proxy.
+//
+// Only a pick its clause declares nothing for is read this way (an
+// entry with no amount, pump or reanimation, like Path to Exile's
+// return): a declared damage pick is priced by whether it kills
+// (damageKills already reads indestructible), and a pick of the bot's
+// own permanent is a benefit, which may be given twice.
+
+// IndestructibleShare is how much of a removal price an indestructible
+// opposing permanent keeps when the spell may only destroy it.
+const indestructibleShare = 0.25
+
+// plainPick reports whether e declares nothing that prices its pick
+// apart from removal: no damage, gift, pump, reanimation, graveyard
+// exile or change until end of turn. A nil entry is plain.
+func plainPick(e *protocol.TargetPurposeView) bool {
+	if e == nil {
+		return true
+	}
+	return e.Damage == 0 && !e.DamageIsX && e.DamagePerTapped == 0 && !givesPlayer(e) &&
+		e.Pump == nil && !e.PumpPowerIsX && !e.PumpToughnessIsX && !e.Reanimates && !e.Exiles &&
+		e.UntilEndOfTurn == ""
+}
+
+// wastedTargetsValue is how much of a cast's target price the picks
+// above did not earn, for the caller to subtract. Zero with the switch
+// off and for a permanent spell (an Aura's or a bestow's pick is its
+// host). The second result is the share of the mana-value proxy that
+// stood for what the spell does and that the caller drops: all of it
+// when every pick of the cast is one of them, since the spell then does
+// nothing the bot can count on, and all of it when any pick repeats one
+// before it. A modal cast that names a mode with a declared purpose
+// (Mystic Confluence's draw) is priced by that purpose and gets no
+// proxy, so a proxy left on the cast that repeats a pick instead would
+// outbid the honest one for the mode that does nothing.
+func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView) (float64, float64) {
+	if !p.cfg.PriceWastedTargets || card == nil || isPermanentSpell(card) || len(targets) == 0 {
+		return 0, 0
+	}
+	var waste float64
+	all := true
+	repeats := 0
+	seen := make(map[string]bool, len(targets))
+	for _, t := range targets {
+		if t.Kind == "player" || !plainPick(entryOf(t)) {
+			all = false
+			continue
+		}
+		opposing := false
+		if c := st.bf[t.ID]; c != nil {
+			opposing = c.Controller != st.me
+		} else if c := st.stack[t.ID]; c != nil {
+			opposing = c.Controller != st.me
+		}
+		if !opposing {
+			all = false
+			continue
+		}
+		v := st.cardTargetValue(p.cfg, t.ID)
+		if seen[t.ID] {
+			waste += v
+			repeats++
+			continue
+		}
+		seen[t.ID] = true
+		if c := st.bf[t.ID]; c != nil && hasKeyword(c, "indestructible") {
+			waste += (1 - indestructibleShare) * v
+			continue
+		}
+		all = false
+	}
+	if all || repeats > 0 {
+		return waste, 1
+	}
+	return waste, 0
+}

@@ -810,11 +810,16 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// ADR 0126's amendment of 2026-10-08: a pick the cast's purpose
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
+	castEntry := func(t targetRef) *protocol.TargetPurposeView {
+		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
+	}
 	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
 		return castHarmful(card, cp, t)
-	}, func(t targetRef) *protocol.TargetPurposeView {
-		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
-	}, card, card)
+	}, castEntry, card, card)
+	// #3615: an indestructible permanent, or one picked twice, is not
+	// removed by the pick (wasted_targets.go).
+	waste, idleProxy := p.wastedTargetsValue(st, card, targets, castEntry)
+	targetV -= waste
 	// #4977: an "up to" can't-block cast that names no creature is
 	// priced by its purpose (cant_block.go), not the mana-value proxy.
 	if !targetsPriced && len(targets) == 0 && p.declaresCantBlock(castEntryFor(card, cp, targetRef{})) {
@@ -853,6 +858,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += st.w.ManaSource * float64(n)
 		}
 		v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+		if idleProxy > 0 && !p.purposePriced(ps) {
+			// wasted_targets.go: the picks that remove nothing take
+			// their share of the proxy for what the spell does.
+			v -= idleProxy * p.cfg.SpellPerMana * float64(manaValue(card.ManaCost, cp.XValue))
+		}
 		// #3802: evoke, warp, dash and blitz put a body that leaves
 		// (temporary_body.go), not the permanent resolvedValueFor priced.
 		tempKind := ""
@@ -1350,7 +1360,7 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if c.Controller == st.me {
 			return cfg.OwnPermanentTarget
 		}
-		if cfg.PriceStackDoom && st.doomedOnStack(c) {
+		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval) {
 			// stack_doom.go: the stack already removes it.
 			return 0
 		}
