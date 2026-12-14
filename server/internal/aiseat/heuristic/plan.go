@@ -429,7 +429,8 @@ func (p *Policy) eligibleCasts(st *state, moves []legal.Move, vals []float64) []
 	var order []string
 	for i := range moves {
 		m := moves[i]
-		if !p.planEligibleIn(st, m) {
+		if !p.planEligibleIn(st, m) || p.holdsRemoval(st, m) {
+			// #6596: held removal is no member of this turn's plan.
 			continue
 		}
 		cp := decode[castParams](m.Params)

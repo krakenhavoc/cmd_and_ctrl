@@ -61,7 +61,9 @@ func TestRemovalStillGoesAtAnOpposingCreature(t *testing.T) {
 	in := input(0, v, passMove(0),
 		castMove(t, 0, mine, "Throat the Sphinx", cardTarget(sphinx.InstanceID)),
 		castMove(t, 0, mine, "Throat the Ogre", cardTarget(ogre.InstanceID)))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Throat the Ogre" {
+	// #6596: the choice of target, not its timing; instant removal is
+	// otherwise held for an opponent's turn in the bot's own main phase.
+	if got := chose(t, in, decide(t, noHoldRemoval(), in)); got != "Throat the Ogre" {
 		t.Errorf("the heuristic chose %q, want the Ogre", got)
 	}
 	on := rankValue(t, heuristic.New(), in, "Throat the Ogre")

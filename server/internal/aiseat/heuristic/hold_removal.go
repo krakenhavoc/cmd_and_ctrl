@@ -1,0 +1,116 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// hold_removal.go is #6596's Config.HoldInstantRemoval: instant removal
+// kept for an opponent's turn.
+//
+// In 30 all-heuristic games the bot cast 92 instant creature-removal
+// spells in its own first main phase with an empty stack, and in 72 of
+// them it then did not attack the target's controller: Cyclonic Rift at
+// Stonecoil Serpent, Lightning Bolt at Liesa, Swords to Plowshares at
+// whatever priced highest. Only 20 were cast on an opponent's turn. An
+// instant cast in the bot's own turn spends the mana it would hold up,
+// and the card, before the opponents have shown what they will do.
+//
+// So an instant whose every pick is an opposing creature it removes waits
+// while nothing of an opponent's is on the stack, unless one of these
+// holds:
+//
+//   - the window is the end step before the bot's turn (ADR 0126 §5):
+//     the mana untaps next, so the cast spends nothing the bot keeps;
+//   - a pick is in combat against the bot: attacking it or one of its
+//     permanents, or blocking one of its attackers;
+//   - it is the bot's own turn before its attack, and removing the pick
+//     opens that attack: the swing cant_block.go prices (swingAt) gains
+//     more than PassThreshold at the pick's controller when the pick
+//     cannot block. That is the one reason to cast removal at sorcery
+//     speed.
+//
+// With an opponent's spell or ability on the stack the cast is not held:
+// it may answer what is there. The bot's own trigger is no such reason.
+// A flash creature, a sweep, a burn spell at a face and removal at a
+// noncreature permanent are not held. Nor is anything in the bot's
+// upkeep or draw step, where WaitForMain already holds it.
+//
+// A held cast is not the window's best move and no member of the turn
+// plan (plan.go), so the mana goes to what the bot develops; it passes
+// when nothing else clears the bar. The card stays in hand, and the end
+// step before the bot's turn casts it with whatever mana is left.
+
+// holdsRemoval reports whether m is instant removal held for an
+// opponent's turn (Config.HoldInstantRemoval).
+func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
+	if !p.cfg.HoldInstantRemoval || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain {
+		return false
+	}
+	if st.opponentOnStack() {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
+		return false
+	}
+	targets := spellTargets(card, cp)
+	if len(targets) == 0 {
+		return false
+	}
+	opensAttack := st.myTurn && attackAhead(st.step)
+	for _, t := range targets {
+		if t.Kind != "card" {
+			return false
+		}
+		bc := st.bf[t.ID]
+		if bc == nil || bc.Controller == st.me || !isCreature(bc) || !removalPick(card, cp, t) {
+			return false
+		}
+		if st.inCombatWithMe(bc.InstanceID) {
+			return false
+		}
+		if opensAttack && p.cantBlockValue(st, []*protocol.CardView{bc}) > p.cfg.PassThreshold {
+			return false
+		}
+	}
+	return true
+}
+
+// opponentOnStack reports whether anything on the stack is an opponent's:
+// a spell or ability the removal may answer. The bot's own triggers are
+// no reason to cast it.
+func (st *state) opponentOnStack() bool {
+	for i := range st.view.StackItems {
+		if st.view.StackItems[i].Controller != st.me {
+			return true
+		}
+	}
+	for i := range st.view.Stack.Cards {
+		if st.view.Stack.Cards[i].Controller != st.me {
+			return true
+		}
+	}
+	return false
+}
+
+// removalPick reports whether pick t of a cast removes the creature it
+// picks: its statement declares "remove" and nothing that helps the
+// pick (own_removal.go), or its entry deals damage to it or exiles it.
+func removalPick(c *protocol.CardView, cp castParams, t targetRef) bool {
+	if e := castEntryFor(c, cp, t); e != nil && (e.Damage > 0 || e.DamageIsX || e.Exiles) {
+		return true
+	}
+	return removesOwn(castStatementPurpose(c, cp, t))
+}
+
+// attackAhead reports whether a step of the bot's own turn comes before
+// its attackers are declared.
+func attackAhead(step string) bool {
+	switch step {
+	case "precombat_main", "begin_combat":
+		return true
+	}
+	return false
+}

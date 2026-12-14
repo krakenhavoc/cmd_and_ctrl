@@ -12,6 +12,7 @@ import (
 
 func noTokenRemoval() *heuristic.Policy {
 	c := heuristic.DefaultConfig()
+	c.HoldInstantRemoval = false
 	c.TokenRemovalShare = 1
 	return heuristic.NewWithConfig(c)
 }
@@ -44,7 +45,9 @@ func TestOneForOneRemovalPrefersTheCommanderOverAThopterToken(t *testing.T) {
 	in := input(0, v, passMove(0),
 		castMove(t, 0, mine, "Mortify the Thopter", cardTarget(thopter.InstanceID)),
 		castMove(t, 0, mine, "Mortify Veyran", cardTarget(veyran.InstanceID)))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Mortify Veyran" {
+	// #6596: the choice of target, not its timing; instant removal is
+	// otherwise held for an opponent's turn in the bot's own main phase.
+	if got := chose(t, in, decide(t, noHoldRemoval(), in)); got != "Mortify Veyran" {
 		t.Errorf("the heuristic chose %q, want the commander", got)
 	}
 	if got := chose(t, in, decide(t, noTokenRemoval(), in)); got != "Mortify the Thopter" {

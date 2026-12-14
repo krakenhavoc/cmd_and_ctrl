@@ -488,6 +488,14 @@ const VariantNoFinishers = "nofinishers"
 // NoFinishersContestant is an arena name only.
 const NoFinishersContestant = string(tiers.Heuristic) + "-" + VariantNoFinishers
 
+// VariantNoHoldRemoval is today's heuristic casting instant removal
+// whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
+// false), seated as `heuristic-noholdremoval`.
+const VariantNoHoldRemoval = "noholdremoval"
+
+// NoHoldRemovalContestant is an arena name only.
+const NoHoldRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoHoldRemoval
+
 // VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
 const VariantNoBlockCurve = "noblockcurve"
 
@@ -563,6 +571,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nodrawcount` (#6593) is one too.
 // `heuristic-noengines` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
+// `heuristic-noholdremoval` (#6596) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -673,6 +682,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines}, nil
 	case NoFinishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
+	case NoHoldRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -942,7 +953,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPlayerChoices:
 		return true
-	case VariantNoDrawCount:
+	case VariantNoDrawCount, VariantNoHoldRemoval:
 		return true
 	case VariantNoEngines:
 		return true
@@ -1669,6 +1680,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFinishers:
 		h := heuristic.DefaultConfig()
 		h.PriceFinishers = false
+		opt.Heuristic = &h
+	case VariantNoHoldRemoval:
+		h := heuristic.DefaultConfig()
+		h.HoldInstantRemoval = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

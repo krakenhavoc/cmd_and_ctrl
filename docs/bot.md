@@ -2690,7 +2690,10 @@ A held spell keeps its mana set aside, and no other spell in the plan
 may spend it. When every spell left in the plan is held, the bot passes.
 ADR 0126 §5's end-step window then casts the held spell
 ([The two leftover windows](#the-two-leftover-windows)). Removal, burn
-and flash creatures are never held.
+and flash creatures are never held by the plan. Instant creature removal
+has its own hold since #6596 ([Instant removal waits for an opponent's
+turn](#instant-removal-waits-for-an-opponents-turn-6596-s75)): while it
+applies, the removal is no plan member at all.
 
 The policy remembers the cards a plan held until the turn ends. In a
 later main-phase window, a lone instant that a plan held earlier this
@@ -2704,6 +2707,41 @@ counts its lands net of the one it sacrifices.
 In practice the end-step cast is rare. Most Harrows go into a
 first-main-phase plan, because the spell after Harrow uses Harrow's
 lands. The ADR's PR 5 measurements give the breakdown.
+
+### Instant removal waits for an opponent's turn (#6596, S75)
+
+In 30 all-heuristic games on the curated tables the bot cast 87 of its
+157 instant creature-removal spells in its own first main phase with an
+empty stack, and only 18 on an opponent's turn: Cyclonic Rift, Chaos
+Warp and Swords to Plowshares at whatever priced highest, mostly with no
+attack after them. With `Config.HoldInstantRemoval` (on), an instant
+whose every pick is an opposing creature it removes (its statement
+declares `remove`, or its entry deals damage or exiles) waits, and the
+bot passes when nothing else clears the bar, with the reason `hold for
+an opponent's turn: <move> (+x.xx)`. It is cast when one of these holds
+(`hold_removal.go`):
+
+- the window is the end step before the bot's turn, where the mana
+  untaps next (ADR 0126 §5's leftover window);
+- a pick attacks the bot or one of its permanents, or blocks;
+- an opponent's spell or ability is on the stack (the bot's own trigger
+  is no reason);
+- it is the bot's own turn before its attack, and removing the pick
+  opens that attack: the swing `cant_block.go` prices (`swingAt`, plus
+  `LethalBonus` when it turns into a kill) gains more than
+  `PassThreshold` at the pick's controller.
+
+A held cast is neither the window's best move nor a member of the turn
+plan, so the mana goes to what the bot develops and the card waits with
+whatever is left. The bot's upkeep and draw step keep `WaitForMain`. A
+flash creature, a sweep, burn at a face and removal at a noncreature
+permanent are not held. `BaselineConfig()` turns it off;
+`heuristic-noholdremoval` seats today's heuristic without it. This
+narrows the [held-instants
+amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-instants)'s
+"removal is cast as a member like any other" for this one case, as
+#6596 asked. The measurement is in
+[bot-testing.md](bot-testing.md#instant-speed-interaction-6596-s75).
 
 ### What you see in the reasons and the trace
 

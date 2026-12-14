@@ -13,6 +13,9 @@ import (
 func noStackRemoval() *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.PriceStackRemoval = false
+	// #6596: the removal is weighed against what the stack already
+	// removes, so it is not also held for an opponent's turn.
+	c.HoldInstantRemoval = false
 	return heuristic.NewWithConfig(c)
 }
 

@@ -13,6 +13,7 @@ import (
 
 func noWastedTargets() *heuristic.Policy {
 	c := heuristic.DefaultConfig()
+	c.HoldInstantRemoval = false
 	c.PriceWastedTargets = false
 	return heuristic.NewWithConfig(c)
 }
@@ -42,7 +43,9 @@ func TestRemovalPrefersWhatItCanRemoveOverAnIndestructibleGod(t *testing.T) {
 	in := input(0, v, passMove(0),
 		castMove(t, 0, mine, "Grip the God", cardTarget(god.InstanceID)),
 		castMove(t, 0, mine, "Grip the Bear", cardTarget(bear.InstanceID)))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Grip the Bear" {
+	// #6596: the choice of target, not its timing; instant removal is
+	// otherwise held for an opponent's turn in the bot's own main phase.
+	if got := chose(t, in, decide(t, noHoldRemoval(), in)); got != "Grip the Bear" {
 		t.Errorf("the heuristic chose %q, want the Bear it can remove", got)
 	}
 	if got := chose(t, in, decide(t, noWastedTargets(), in)); got != "Grip the God" {

@@ -87,7 +87,12 @@ func decideGutShot(t *testing.T, g *game.Game, me *game.Player, shot uuid.UUID) 
 			offered[castPhyrexianLife(t, m)] = true
 		}
 	}
-	d, err := heuristic.New().Decide(context.Background(), aiseat.Input{
+	// #6596: how the Gut Shot is paid, not when it is cast. In the bot's
+	// own main phase instant removal is otherwise held for an opponent's
+	// turn.
+	cfg := heuristic.DefaultConfig()
+	cfg.HoldInstantRemoval = false
+	d, err := heuristic.NewWithConfig(cfg).Decide(context.Background(), aiseat.Input{
 		View:  protocol.ViewOfGameFor(g, me.ID.String()),
 		Seat:  me.ID,
 		Moves: moves,

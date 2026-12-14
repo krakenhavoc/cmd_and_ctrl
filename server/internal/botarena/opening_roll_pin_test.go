@@ -139,6 +139,18 @@ import (
 // Seed 1503 is unchanged. Checked by diffing the move logs with
 // CommanderFirstCastBonus at 0, which still gives the digests above it.
 //
+// #6596 (HoldInstantRemoval): instant removal that opens no attack waits
+// for an opponent's turn. In seed 31, move 68, seat 1 casts its Bear in
+// its main phase instead of Bolting seat 0's Bear ("cast permanent
+// (+1.41)"), and seed 31 now takes 376 moves to the same turn 9, with no
+// winner as before. In seed 107 the first move that differs is 185:
+// seat 2 passes, "hold for an opponent's turn: Cast Lightning Bolt
+// targeting Bear (+1.93)", where it used to cast it; its first declared
+// attack now comes after 519 moves instead of 644. Seed 1503 is
+// unchanged. Checked by diffing the move logs with the arena's
+// `heuristic-noholdremoval` seats, which still give the digests above
+// it.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -180,7 +192,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 346, turns: 9, winner: -1, digest: "c166f33b12d5db58a21fcfd9b02d5ed75161b0502fbf46c31252a4fe9cf76f8e",
+			moves: 376, turns: 9, winner: -1, digest: "8dbb261c990e994e3017e52c80115a05ea690b7e081e07fe85cc9efcdd533196",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -193,7 +205,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 644, digest: "f44b1f6fedf91d5e62e8845626453785500611123d4fd9b4b1a9d0e5bb8dee44",
+			opening: true, moves: 519, digest: "ccedf2db47aff7254e47e197c25e0d2b49fcce8561f871e19b4fe2cdb672354f",
 		},
 	}
 	for _, c := range cases {

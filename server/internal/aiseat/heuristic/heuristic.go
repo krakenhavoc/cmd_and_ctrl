@@ -111,6 +111,13 @@ type Config struct {
 	// sorcery-speed use of that mana. Off (the zero value) casts it there
 	// whenever it clears InstantThreshold.
 	WaitForMain bool
+	// HoldInstantRemoval keeps an instant that removes an opposing
+	// creature for an opponent's turn when casting it now clears no
+	// blocker for this turn's attack (hold_removal.go, #6596): it waits
+	// for the end step before the bot's turn, an attack at the bot, or
+	// something on the stack. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noholdremoval`.
+	HoldInstantRemoval bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -1390,6 +1397,8 @@ func DefaultConfig() Config {
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
+		// #6596: instant removal waits for an opponent's turn.
+		HoldInstantRemoval: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1693,6 +1702,7 @@ func BaselineConfig() Config {
 	c.PriceDrawRoom = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
+	c.HoldInstantRemoval = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
@@ -2088,6 +2098,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	take, takeVal, takeReason := -1, 0.0, ""
 	// waited is the best cast held for the main phase (waitmain.go).
 	waited, waitedVal, waitedReason := -1, 0.0, ""
+	// heldRem is the best instant removal held for an opponent's turn
+	// (hold_removal.go).
+	heldRem, heldRemVal := -1, 0.0
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -2104,6 +2117,15 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		v, reason := p.valueOf(st, moves[i])
 		vals[i] = v
 		isSink := p.cfg.SinkManaLast && p.manaSink(st, moves[i])
+		if p.holdsRemoval(st, moves[i]) {
+			// #6596 (hold_removal.go): instant removal that clears no
+			// blocker now waits for an opponent's turn. It is not this
+			// window's best move either, so no plan is weighed against it.
+			if v > threshold && (heldRem < 0 || v > heldRemVal) {
+				heldRem, heldRemVal = i, v
+			}
+			continue
+		}
 		if !isSink && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
@@ -2205,6 +2227,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take >= 0 {
 		return aiseat.Decision{Index: take, Reason: fmt.Sprintf("%s (+%.2f)", takeReason, takeVal)}, nil
+	}
+	if passIdx >= 0 && heldRem >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldRem].Label, heldRemVal)}, nil
 	}
 	if passIdx >= 0 && waited >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("wait for the main phase: %s %s (+%.2f)", waitedReason, moves[waited].Label, waitedVal)}, nil
