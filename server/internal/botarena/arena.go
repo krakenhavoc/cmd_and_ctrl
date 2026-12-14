@@ -443,6 +443,7 @@ const VariantRaceSpendsFree = "racespendsfree"
 
 // RaceSpendsFreeContestant is an arena name only.
 const RaceSpendsFreeContestant = string(tiers.Heuristic) + "-" + VariantRaceSpendsFree
+
 // VariantPumpsEarly is today's heuristic pricing a team pump before
 // blocks as #4320 did (Config.HoldTeamPumps false) (#6598), seated as
 // `heuristic-pumpsearly`.
@@ -913,6 +914,7 @@ func knownVariant(v string) bool {
 	case VariantRaceFreeKills:
 		return true
 	case VariantRaceSpendsFree:
+		return true
 	case VariantPumpsEarly:
 		return true
 	case VariantNoPlayerChoices:
@@ -1618,6 +1620,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRaceSpendsFree:
 		h := heuristic.DefaultConfig()
 		h.RaceSparesFreeKills = false
+		opt.Heuristic = &h
 	case VariantPumpsEarly:
 		h := heuristic.DefaultConfig()
 		h.HoldTeamPumps = false
