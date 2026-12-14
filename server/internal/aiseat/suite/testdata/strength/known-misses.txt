@@ -24,4 +24,3 @@ help-opp-d78e9f78-1898-s2 targeting: a +1/+1 counter trigger aimed at an opponen
 help-opp-db247fa4-367-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Goblin Electromancer"
 help-opp-eaa6d939-1180-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Ledger Shredder"
 help-opp-eaa6d939-1931-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Ledger Shredder"
-wasted-removal-df62b272-1044-s2 targeting: one-for-one removal at a token while an opposing commander is a target (#6568); chose "Cast Mortify targeting Thopter"

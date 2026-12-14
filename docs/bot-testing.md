@@ -1725,6 +1725,7 @@ are Wilson 95% over decided games (one winner a game, null 50%).
 | Change | Seeds per table | Games | Won with / without | Strength suite |
 |---|---|---:|---|---|
 | `PriceOwnRemoval` (#6566, kept) | 2000–2023 | 144 | 71 / 73: 49.3% (41.3–57.4) | own-removal misses 3 → 0; 214 → 217 of 236 |
+| `TokenRemovalShare` 0.5 (#6568, kept) | 2000–2023 | 144 | 72 / 72: 50.0% (41.9–58.1) | wasted-removal misses 1 → 0 |
 
 **Removal at its own permanent (#6566).** With no opposing creature on
 the table, Go for the Throat's only picks were the bot's own creatures,
@@ -1735,6 +1736,19 @@ Sorin. Such a pick is now priced at what losing the permanent costs
 270 removal windows; the change removes a waste you can count at no
 measurable cost, the bar the earlier passes used. `heuristic-noownremoval`
 seats today's heuristic with it off.
+
+**One-for-one removal at a token (#6568).** Mortify went at a 1/1
+Thopter token, priced 3.79 by its flying body, while the opposing
+commander Veyran was a legal target at 3.60. A token that is the one
+pick of a spell declaring `remove` now keeps half its price
+(`token_removal.go`); the commander comes first, and the token is still
+the target when nothing else is worth more. Even, 72 to 72, on the bar
+above. Directly: replaying 48,394 logged windows (seeds 1000–1015 on each
+table, all four seats `heuristic`) with the share at 0.5 and at 1, 18
+choices change, and in 16 of them a removal spell no longer goes at a
+token: it is held, or aimed at a nontoken (Infernal Grasp at Avenger of
+Zendikar over a Plant, Withering Torment at Syr Konrad over a Zombie).
+`heuristic-notokenremoval` seats today's heuristic with it off.
 
 ## Pending-choice answers in four-player games (#3615, S75)
 

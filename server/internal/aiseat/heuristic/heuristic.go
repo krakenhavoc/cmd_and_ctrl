@@ -669,6 +669,13 @@ type Config struct {
 	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noownremoval`.
 	PriceOwnRemoval bool
+	// TokenRemovalShare is the share of its removal price an opposing
+	// token keeps when it is the only pick of a spell that declares it
+	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
+	// the opposing commander was a target. 1 prices a token as any other
+	// permanent, as before. DefaultConfig 0.5; BaselineConfig and the
+	// arena's `heuristic-notokenremoval` 1.
+	TokenRemovalShare float64
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -1288,6 +1295,8 @@ func DefaultConfig() Config {
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
+		// #6568: one-for-one removal at a token keeps half its price.
+		TokenRemovalShare: 0.5,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -1584,6 +1593,7 @@ func BaselineConfig() Config {
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
+	c.TokenRemovalShare = 1
 	c.PriceStackRemoval = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false
