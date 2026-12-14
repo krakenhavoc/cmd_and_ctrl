@@ -249,7 +249,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		}
 		key := swingKey{turns: turns, sure: e.sure()}
 		if p.cfg.RaceSparesFreeKills {
-			key.lost = freeLosses(committed, swing, e)
+			key.lost = p.freeLosses(st, def, swing, blockers)
 		}
 		if best == nil || key.beats(bestKey) {
 			best, bestKey = plan, key
@@ -303,31 +303,24 @@ func (k swingKey) beats(o swingKey) bool {
 	return k.sure > o.sure
 }
 
-// freeLosses counts the attackers of swing, beyond those already
-// committed, that the defender's blocks (blockToSurvive's) kill while
-// every creature blocking them lives (#6597). Where the model only
-// guessed at the blocks it names none.
-func freeLosses(committed, swing []*protocol.CardView, e raceEval) int {
-	if e.d.guessed {
-		return 0
-	}
-	sent := make(map[string]bool, len(committed))
-	for _, c := range committed {
-		sent[c.InstanceID] = true
-	}
+// freeLosses is how many attackers of swing the defender can kill for
+// free (#6597): the most of them it can block at once, each with an
+// untapped creature that kills it and lives (soloExchange), counted as
+// a matching so that one blocker eats one attacker. It asks what the
+// defender can do, not what blockToSurvive guessed it would: the
+// defender's own block decision takes every free kill it is offered,
+// and the guess often traded a 3/1 for the creature a 2/4 then ate.
+func (p *Policy) freeLosses(st *state, def *SeatEval, swing, blockers []*protocol.CardView) int {
+	_, by := matchBlocks(swing, blockers, func(a, b *protocol.CardView) bool {
+		if !couldBlock(st, def.ID, a, b) {
+			return false
+		}
+		bk, ak := st.soloExchange(a, b, p.cfg.AttackStrikeOrder)
+		return bk && !ak
+	})
 	n := 0
-	for _, a := range swing {
-		if sent[a.InstanceID] || !e.mineDead[a.InstanceID] {
-			continue
-		}
-		free := true
-		for _, b := range e.d.blockedBy[a.InstanceID] {
-			if e.d.deadDef[b.InstanceID] {
-				free = false
-				break
-			}
-		}
-		if free {
+	for _, bi := range by {
+		if bi >= 0 {
 			n++
 		}
 	}
