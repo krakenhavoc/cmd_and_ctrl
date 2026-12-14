@@ -48,6 +48,9 @@ type castParams struct {
 	// kicker means the kicker is paid: what the card's `purpose.kicked`
 	// declares then happens too (castPurpose, #3762).
 	OptionalCosts []int `json:"optional_costs"`
+	// GiftOpponent is the opponent this cast promises its gift to (CR
+	// 702.174a, ADR 0089), "" when it promises none (gift_price.go).
+	GiftOpponent string `json:"gift_opponent"`
 	// AltCostIDs are the cards paid to the NON-MANA half of that
 	// price: escape's exiled graveyard, Force of Will's pitched blue
 	// card, Daze's returned Island. Real resources, priced below.

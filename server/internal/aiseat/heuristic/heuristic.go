@@ -707,6 +707,13 @@ type Config struct {
 	// tax it could pay was paid. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-notaxbeforemain`.
 	PriceTaxBeforeMain bool
+	// PriceGifts charges a cast that promises a gift (CR 702.174) what
+	// the gift gives its recipient, so the bot promises one only when
+	// the promise buys more, and gives it to the opponent it helps least
+	// (gift_price.go, #3615). Off, a gift was free and went to the first
+	// opponent listed. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nogiftprice`.
+	PriceGifts bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -1270,6 +1277,9 @@ func DefaultConfig() Config {
 		ScryBySources: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
+		// #3615: a promised gift costs what it gives, and goes to the
+		// opponent it helps least.
+		PriceGifts: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1550,6 +1560,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
 	c.PriceTaxBeforeMain = false
+	c.PriceGifts = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false

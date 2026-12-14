@@ -54,6 +54,9 @@ type giftAmounts struct {
 	draws, discards, tokens, lifeGain, lifeLoss, damage int
 	// turns is the extra turns the seat takes (ADR 0188 Decision 10).
 	turns int
+	// strength is board value the seat gains outright: a gift's Fish or
+	// Octopus (gift_price.go).
+	strength float64
 }
 
 // givesPlayer reports whether an entry names an amount only a player
@@ -328,7 +331,7 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		}
 		x := st.w.Hand*float64(g.draws) - p.cfg.DiscardWeight*float64(g.discards) +
 			p.cfg.TokenWeight*float64(g.tokens) + st.w.lifeChange(e, g.lifeGain-g.lifeLoss) +
-			st.w.Turn*float64(g.turns)
+			st.w.Turn*float64(g.turns) + g.strength
 		if seat == st.me {
 			// Mary Read's Treasure for the Island the loot pitches, as
 			// purposeValue counts it for an untargeted loot.

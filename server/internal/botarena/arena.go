@@ -397,6 +397,14 @@ const VariantNoStrikeOrder = "nostrikeorder"
 // NoStrikeOrderContestant is an arena name only.
 const NoStrikeOrderContestant = string(tiers.Heuristic) + "-" + VariantNoStrikeOrder
 
+// VariantNoGiftPrice disables only #3615's price of a promised gift by
+// what it gives its recipient (Config.PriceGifts false), seated as
+// `heuristic-nogiftprice`.
+const VariantNoGiftPrice = "nogiftprice"
+
+// NoGiftPriceContestant is an arena name only.
+const NoGiftPriceContestant = string(tiers.Heuristic) + "-" + VariantNoGiftPrice
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -457,6 +465,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nothreatdamage` (#3615) is one too.
 // `heuristic-nocommanderfirst` (#3615) is one too.
 // `heuristic-nostrikeorder` (#3615) is one too.
+// `heuristic-nogiftprice` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -543,6 +552,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderFirst}, nil
 	case NoStrikeOrderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStrikeOrder}, nil
+	case NoGiftPriceContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGiftPrice}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -797,6 +808,8 @@ func knownVariant(v string) bool {
 	case VariantNoCommanderFirst:
 		return true
 	case VariantNoStrikeOrder:
+		return true
+	case VariantNoGiftPrice:
 		return true
 	}
 	return false
@@ -1421,6 +1434,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()
 		h.TutorWeight = 1.00
+		opt.Heuristic = &h
 	case VariantNoDiscardSources:
 		h := heuristic.DefaultConfig()
 		h.DiscardBySources = false
@@ -1467,6 +1481,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoStrikeOrder:
 		h := heuristic.DefaultConfig()
 		h.AttackStrikeOrder = false
+		opt.Heuristic = &h
+	case VariantNoGiftPrice:
+		h := heuristic.DefaultConfig()
+		h.PriceGifts = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

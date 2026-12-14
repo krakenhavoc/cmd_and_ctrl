@@ -1539,8 +1539,8 @@ A red night replays exactly with the same command on the tested commit.
 Re-pinning (above) resets the series: say so in the PR that re-pins.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
-holds 240 positions: 161 mined from the decision logs of 32 curated-deck
-games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615) and 4 from the combat pass (#3615, below), each a window where one answer is right by a rule nobody at the
+holds 241 positions: 161 mined from the decision logs of 32 curated-deck
+games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below) and 1 hand-built for the choices pass's second round (#3615, below), each a window where one answer is right by a rule nobody at the
 table would argue with: block or die; block a commander's 21st point of
 damage; swing for a kill that no block can stop; don't chump-block at
 high life; don't attack into a free kill; never remove your own
@@ -1557,7 +1557,8 @@ discard the dead extra land at seven or more lands, not a spell. Eight
 more, hand-labelled from the pending-choice pass's logs (#3615), pin
 Fact or Fiction's split and pick, a free untap of the bot's own lands,
 and an edict that keeps the commander; all eight are gated on
-`heuristic`. Each position's first tag is its area (`combat`,
+`heuristic`. The second round adds a constructed board, gated too: a
+gift goes to the opponent with no board, not the leader. Each position's first tag is its area (`combat`,
 `targeting`, `mana`, `multiplayer`, `choice`), and its note is the
 one-line why. They are stored gzipped (`*.json.gz`, which `suite.Load`
 reads) because each frozen board is mostly a face-down library.
@@ -2096,6 +2097,50 @@ of 144, 47.2% (39.2–55.3), and develop with the fifth pass alone 69 of
 
 `heuristic-nocommanderfirst` seats today's heuristic with the first-cast
 bonus off. Reports and decision logs stayed on the cloud machine.
+
+## Pending choices and politics, round 2 (#3615, S75)
+
+A second pass over the pending-choice answers and the political choices
+(votes, gifts, goad, "choose an opponent", "target opponent"). The
+dump, the tables and the arena settings are the first pass's.
+
+**What was left.** #6577's audit was re-run on develop `d143c7423`:
+12 baseline games, seeds 1000–1003 on each table, all four seats on the
+heuristic, decision logs in `all` mode. It grouped every choice window
+with two or more answers by kind and by the reason the bot gave. Only
+two windows still fell through to "unrecognised choice": Tireless
+Provisioner's Food or Treasure, and the opponent who separates Fact or
+Fiction's piles. Neither has a wrong answer worth a rule. Arcane
+Bombardment's six "don't cast" windows were each a free Counterspell
+whose only target was the bot's own spell, so declining was right.
+Every strength-suite position in the choice and multiplayer areas
+already passed (65/65 and 19/19), and #6567's two Sai edicts were
+fixed by #6577 (pinned in #6581).
+
+Two political choices have no rule at all, and neither comes up in the
+curated decks, so the audit could not see them:
+
+- **Gifts** (CR 702.174). Nothing priced the promise or its recipient.
+- **"Choose a player / an opponent"**. Every seat scored the same.
+
+**Gifts** (`Config.PriceGifts`, `gift_price.go`). A cast that promises
+a gift is charged what the gift gives its recipient, through
+`giftsValue`, the price of a card or token an opponent's tax gives
+them. Before, a gift was free: Wear Down promised its gift whenever the
+second target scored anything, and gave the card to the first opponent
+listed, here the leader with three Dragons.
+
+Head to head, `heuristic` against `heuristic-nogiftprice`, two seats
+each, both seat orders on all three tables, seeds 2000–2023 (144
+games): 72 / 72 of 288 seat-games, 25.0% (20.4–30.3) each. All 72
+deal pairs mirrored exactly, the same number of turns with the winner
+swapping with the seating, because no curated deck holds a gift card.
+So the change costs nothing where it does not apply. The
+`gift-weakest-wear-down-s0` position (a constructed four-seat board
+with the real Wear Down and the real enumerator) passes, and the pinned
+heuristic misses it. Strength suite on this branch: 219 of 241 today against 202 for the pin (218 without the new position).
+
+The round-2 decision logs and reports stayed on the cloud machine.
 
 ## Test knobs
 
