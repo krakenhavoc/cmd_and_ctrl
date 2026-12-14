@@ -52,8 +52,20 @@ func TestStrengthSuiteReportsByArea(t *testing.T) {
 	if n != rep.Current.Labelled || n < 100 {
 		t.Errorf("areas cover %d of %d positions", n, rep.Current.Labelled)
 	}
+	known := 0
+	for _, a := range rep.Areas {
+		known += a.Known
+	}
+	for _, m := range rep.Misses {
+		if !m.Known {
+			t.Errorf("%s is missed but not in known-misses.txt", m.ID)
+		}
+	}
+	if known != len(rep.Misses) {
+		t.Errorf("areas count %d known misses, the report lists %d misses", known, len(rep.Misses))
+	}
 	md := strengthMarkdown(strengthOutput{Suite: &rep})
-	for _, want := range []string{"| area |", "combat", "targeting", "pinned"} {
+	for _, want := range []string{"| area |", "combat", "targeting", "pinned", "known misses"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("markdown lacks %q", want)
 		}

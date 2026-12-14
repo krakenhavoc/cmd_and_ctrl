@@ -58,6 +58,9 @@ resolve, which is consistent with the passes reporting "noise" one at a time.
 
 ## 2. The strength suite
 
+(Since grown to 228 by #6572, with windows the heuristic has no rule for
+and a ledger of known misses; see [bot-testing.md](bot-testing.md#strength-against-the-pinned-baseline-3615-s75).)
+
 161 positions mined from the decision logs of 32 games: the three tables
 above, 8 games each (seeds 8100–8107, 8200–8207, 8300–8307), and 8 games
 of the synthetic tricks and answers decks (8400–8407). Each is a window where one answer is

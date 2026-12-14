@@ -243,6 +243,9 @@ type areaRow struct {
 	N        int    `json:"positions"`
 	Current  int    `json:"current"`
 	Baseline int    `json:"baseline"`
+	// Known is how many of the area's current misses the suite's
+	// known-misses.txt lists (#6572); the rest are new.
+	Known int `json:"known_misses"`
 }
 
 type missRow struct {
@@ -251,6 +254,8 @@ type missRow struct {
 	Chose  string `json:"chose"`
 	Why    string `json:"why"`
 	Pinned bool   `json:"pinned_passes"`
+	// Known: the suite's known-misses.txt lists it.
+	Known bool `json:"known"`
 }
 
 func strengthSuite(ctx context.Context, dir string) (suiteAreaReport, error) {
@@ -268,7 +273,11 @@ func strengthSuite(ctx context.Context, dir string) (suiteAreaReport, error) {
 	rep := suiteAreaReport{Dir: dir}
 	rep.Current = suite.Run(ctx, positions, cur, suite.RunOptions{})
 	rep.Baseline = suite.Run(ctx, positions, pinned.New().Policy, suite.RunOptions{})
-	rep.Areas, rep.Misses = byArea(positions, rep.Current, rep.Baseline)
+	known, err := suite.KnownMisses(dir)
+	if err != nil {
+		return suiteAreaReport{}, err
+	}
+	rep.Areas, rep.Misses = byArea(positions, rep.Current, rep.Baseline, known)
 	return rep, nil
 }
 
@@ -285,7 +294,7 @@ func areaOf(p suite.Position) string {
 	return "other"
 }
 
-func byArea(positions []suite.Position, cur, base suite.Report) ([]areaRow, []missRow) {
+func byArea(positions []suite.Position, cur, base suite.Report, known map[string]string) ([]areaRow, []missRow) {
 	byID := map[string]suite.Position{}
 	for _, p := range positions {
 		byID[p.ID] = p
@@ -309,7 +318,11 @@ func byArea(positions []suite.Position, cur, base suite.Report) ([]areaRow, []mi
 		if r.Outcome == suite.OutcomeAgree {
 			rows[a].Current++
 		} else {
-			misses = append(misses, missRow{ID: r.ID, Area: a, Chose: r.Label, Why: p.Note, Pinned: basePass[r.ID]})
+			_, k := known[r.ID]
+			if k {
+				rows[a].Known++
+			}
+			misses = append(misses, missRow{ID: r.ID, Area: a, Chose: r.Label, Why: p.Note, Pinned: basePass[r.ID], Known: k})
 		}
 		if basePass[r.ID] {
 			rows[a].Baseline++
@@ -335,14 +348,14 @@ func strengthMarkdown(res strengthOutput) string {
 		fmt.Fprintf(&b, "## Strength suite — %d positions\n\n", s.Current.Labelled)
 		fmt.Fprintf(&b, "- **current** (%s): %d of %d (%.0f%%)\n", tiers.Heuristic, s.Current.Agree, s.Current.Labelled, s.Current.AgreeRate()*100)
 		fmt.Fprintf(&b, "- **pinned** (%s at `%s`): %d of %d (%.0f%%)\n\n", pinned.Name, pinned.Commit, s.Baseline.Agree, s.Baseline.Labelled, s.Baseline.AgreeRate()*100)
-		b.WriteString("| area | positions | current | pinned |\n|---|---:|---:|---:|\n")
+		b.WriteString("| area | positions | current | pinned | known misses | new misses |\n|---|---:|---:|---:|---:|---:|\n")
 		for _, r := range s.Areas {
-			fmt.Fprintf(&b, "| %s | %d | %d (%.0f%%) | %d (%.0f%%) |\n", r.Area, r.N, r.Current, ratio(r.Current, r.N), r.Baseline, ratio(r.Baseline, r.N))
+			fmt.Fprintf(&b, "| %s | %d | %d (%.0f%%) | %d (%.0f%%) | %d | %d |\n", r.Area, r.N, r.Current, ratio(r.Current, r.N), r.Baseline, ratio(r.Baseline, r.N), r.Known, r.N-r.Current-r.Known)
 		}
 		if len(s.Misses) > 0 {
-			b.WriteString("\n**Positions the current heuristic misses**\n\n| position | area | chose | why the label is right | pinned passes |\n|---|---|---|---|:--:|\n")
+			b.WriteString("\n**Positions the current heuristic misses** (known: listed in the suite's known-misses.txt)\n\n| position | area | chose | why the label is right | pinned passes | known |\n|---|---|---|---|:--:|:--:|\n")
 			for _, m := range s.Misses {
-				fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %s |\n", m.ID, m.Area, mdCell(m.Chose), mdCell(m.Why), yesNoMark(m.Pinned))
+				fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %s | %s |\n", m.ID, m.Area, mdCell(m.Chose), mdCell(m.Why), yesNoMark(m.Pinned), yesNoMark(m.Known))
 			}
 		}
 	}

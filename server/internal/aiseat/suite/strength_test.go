@@ -13,7 +13,7 @@ import (
 // strength_test.go is the fast gate of the strength measurement (#3615,
 // docs/bot-testing.md "Strength against the pinned baseline").
 //
-// testdata/strength holds a hundred-odd positions mined from curated-deck
+// testdata/strength holds two hundred-odd positions mined from curated-deck
 // decision logs, each a window where one answer is right by a rule a
 // player would not argue with (block or die, swing for the kill, never
 // remove your own permanent, take the land a search offers). Each
@@ -26,7 +26,11 @@ import (
 //   - today's heuristic passing FEWER positions than the heuristic
 //     pinned at pinned.Commit. A change may trade one position for
 //     another, but the suite as a whole must not go backwards against
-//     the pin.
+//     the pin;
+//   - a miss that testdata/strength/known-misses.txt does not list, or
+//     a listed position that now passes (#6572). The ledger is the
+//     to-do list the area routines pick off; it hides nothing from the
+//     pass rate.
 //
 // The full game measurement is `boteval strength`, minutes of wall
 // clock, and is not run here.
@@ -72,6 +76,30 @@ func TestStrengthSuite(t *testing.T) {
 
 	for _, f := range now.GateFailures(gatePolicy) {
 		t.Errorf("gated strength position failed: %s", f)
+	}
+	// The ledger of known misses must be exactly today's misses: nothing
+	// is hidden from the pass rate, and every miss is accounted for.
+	known, err := KnownMisses(strengthDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := map[string]bool{}
+	for _, p := range positions {
+		ids[p.ID] = true
+	}
+	for id := range known {
+		if !ids[id] {
+			t.Errorf("%s lists %s, which is not a position in %s", KnownMissesFile, id, strengthDir)
+		}
+	}
+	for _, r := range now.Results {
+		_, listed := known[r.ID]
+		switch missed := r.Outcome != OutcomeAgree; {
+		case missed && !listed:
+			t.Errorf("today's heuristic misses %s (chose %q), which %s does not list: add it there with why, or fix the miss", r.ID, r.Label, KnownMissesFile)
+		case !missed && listed:
+			t.Errorf("today's heuristic passes %s, a known miss: delete its line from %s", r.ID, KnownMissesFile)
+		}
 	}
 	if now.Agree < pin.Agree {
 		t.Errorf("today's heuristic passes %d of %d strength positions, the one pinned at %s passes %d: the change goes backwards against the pin",

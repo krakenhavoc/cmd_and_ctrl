@@ -1499,8 +1499,8 @@ weaker (the interval lies wholly below 50%) or passes fewer suite
 positions than the pin.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
-holds 161 positions mined from the decision logs of 32 curated-deck
-games, each a window where one answer is right by a rule nobody at the
+holds 228 positions: 161 mined from the decision logs of 32 curated-deck
+games (#3615) and 67 from 84 more (#6572, below), each a window where one answer is right by a rule nobody at the
 table would argue with: block or die; block a commander's 21st point of
 damage; swing for a kill that no block can stop; don't chump-block at
 high life; don't attack into a free kill; never remove your own
@@ -1509,7 +1509,12 @@ token while a commander is a legal target; mulligan a 0-, 1- or 7-land
 seven, keep a three-land curve; make the land drop; take the land a
 search offers; return the commander to the command zone; take free
 cards, lands, tokens and counters; give an edict a token, not the
-commander. Each position's first tag is its area (`combat`,
+commander; and, since #6572, put a +1/+1-counter trigger on your own
+creature, aim a harmful trigger (Oblivion Ring, Incinerate, Bojuka Bog)
+at an opponent, never counter your own spell, pay an opponent's tax
+(Rhystic Study, Smothering Tithe) with idle mana on their turn, and
+discard the dead extra land at seven or more lands, not a spell. Each
+position's first tag is its area (`combat`,
 `targeting`, `mana`, `multiplayer`, `choice`), and its note is the
 one-line why. They are stored gzipped (`*.json.gz`, which `suite.Load`
 reads) because each frozen board is mostly a face-down library.
@@ -1520,21 +1525,69 @@ rate over-represents the misses on purpose: they are the to-do list.
 `boteval strength` prints the pass rate by area for both policies and
 every miss with its why.
 
+**Known misses (#6572).** `testdata/strength/known-misses.txt` lists every
+position today's heuristic misses, one line each: the id, the area and
+what the miss is. It is the to-do list the area routines pick off, and it
+hides nothing: a known miss counts as a miss in every pass rate. The
+report splits each area's misses into known and new, and marks each miss.
+`TestStrengthSuite` holds the ledger to the truth both ways. A listed
+position that passes fails the test (delete its line in the change that
+fixed it), and so does a miss the ledger does not list (list it, with
+why, in the change that caused it, or fix it). So a change that trades
+one position for another says so in its diff.
+
+**The #6572 positions.** The first 161 were mined with rules the heuristic
+already follows, so the suite could guard against regressions but could
+not show most improvements. The 67 added by #6572 come from windows where
+the heuristic has no hand-written rule. They were mined from the decision
+logs of 84 heuristic games: the three curated tables twice (seeds
+8600–8611, 8700–8711, 8800–8811 and 8900–8911, 9000–9011, 9100–9111, the
+second time with the decks in another chair order) and 12 games of the
+synthetic tricks and answers decks (9200–9211). Every distinct window
+each rule matched, with the heuristic's choice in play:
+
+| rule | area | windows | misses | positions |
+|---|---|---:|---:|---:|
+| a +1/+1-counter trigger (Bristly Bill, Ivy Lane Denizen, Duskshell Crawler) goes on your own creature | targeting | 27 | 27 | 17 |
+| a harmful trigger (Oblivion Ring, Incinerate) is aimed at an opponent's permanent or face | targeting | 12 | 0 | 7 |
+| Bojuka Bog exiles an opponent's graveyard, not yours | targeting | 11 | 0 | 4 |
+| never counter your own spell (Counterspell, Negate, Force of Negation, Fierce Guardianship) | targeting | 401 | 0 | 14 (gated) |
+| pay an opponent's {1}/{2} tax on their turn with idle lands, no instant or flash in hand and no other ability to spend it on | multiplayer | 3 | 0 | 3 |
+| at seven or more lands, a single discard throws a mana-only land, not a spell | choice | 28 | 2 | 22 |
+
+Left out on purpose, because a player could argue them: Rapid
+Hybridization and Pashalik Mons at your own creature (a 3/3 for a small
+creature, a death-trigger chain); counters that pay their caster
+(An Offer You Can't Refuse, Mana Drain, Swan Song); a tax with a mana rock
+or a land ability waiting; a discard of a mana rock or utility land
+against a land; and multi-card discards, whose options the enumerator
+does not always list in full. Two other classes the issue proposed found
+too few unambiguous windows to label: a counterspell choosing between two
+opposing spells, and removal choosing the creature that kills the seat
+next turn.
+
+With them the suite passes 202 of 228 (89%) for both today's heuristic
+and the pin: combat 49 of 50, targeting 53 of 74, mana 28 of 28,
+multiplayer 19 of 19, choice 53 of 57. The 26 misses are the ledger.
+
 **The CI gate.** `TestStrengthSuite` (`internal/aiseat/suite`, every CI
-run, under a second) fails when today's heuristic misses one of the 30
-gated positions, or passes fewer positions than the pinned heuristic. A
-change may trade one position for another; the suite as a whole may not
+run, under a second) fails when today's heuristic misses one of the 44
+gated positions, passes fewer positions than the pinned heuristic, or
+disagrees with the known-miss ledger. A change may trade one position for
+another, recording the trade in the ledger; the suite as a whole may not
 go backwards against the pin. The games are minutes long under `-race`
 and do not fit the CI budget; run `boteval strength` and put its report
 in the PR of any change to the heuristic's behaviour.
 
 **Adding positions.** The miner that produced the suite was a one-off
 script over `boteval arena --decision-log --decision-log-mode all`
-output; the rules it used are the notes above. A new position is an
+output; the rules it used are the notes above. #6572's miner was another
+such script, with the rules in the table above. A new position is an
 ordinary suite file (see [bot.md](bot.md#position-suite)) with an area as
 its first tag, written gzipped into the directory. Label only what is
 unambiguous. If a policy "misses" a position and the label turns out to
-be what is wrong, fix or delete the position, never the gate.
+be what is wrong, fix or delete the position, never the gate. A new
+position the heuristic misses gets a line in `known-misses.txt`.
 
 ## Test knobs
 

@@ -1,0 +1,35 @@
+# Strength-suite positions today's heuristic is known to miss (#6572).
+#
+# One line per position: its id, then its area and what the miss is. The
+# pass rate counts every one of these as a miss; this file only says which
+# misses are expected. TestStrengthSuite fails when a listed position
+# passes (delete the line in the change that fixed it) and when an unlisted
+# one misses (list it, with why, in the change that caused it). The area
+# routines pick these off. See docs/bot-testing.md.
+
+bad-attack-392ede8a-2554-s3 combat: attack into an untapped blocker that eats the attacker (#6569); chose "Attack heuristic0 with Zombie"
+discard-dead-6faa9418-2178-s3 choice: discards a spell while a dead extra land is in hand (#6572); chose "Discard to hand size: Swan Song"
+discard-dead-7f47a0da-2183-s3 choice: discards a spell while a dead extra land is in hand (#6572); chose "Pull from Tomorrow — discard a card: choose Rapid Hybridization"
+help-opp-26988786-1691-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Kokusho, the Evening Star"
+help-opp-48888228-421-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Reveillark"
+help-opp-48888228-631-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Reveillark"
+help-opp-48888228-850-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Reveillark"
+help-opp-4b278635-1529-s0 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Construct"
+help-opp-6c04bab6-872-s1 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Liesa, Forgotten Archangel"
+help-opp-7f91660f-295-s1 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Spirit"
+help-opp-81ade5e9-298-s1 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Firebrand Archer"
+help-opp-8f390384-1036-s0 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Mentor of the Meek"
+help-opp-9709529e-1389-s0 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Archmage of Runes"
+help-opp-aa9ef0ca-1169-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Kokusho, the Evening Star"
+help-opp-d78e9f78-1422-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Reveillark"
+help-opp-d78e9f78-1795-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Elas il-Kor, Sadistic Pilgrim"
+help-opp-d78e9f78-1898-s2 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Padeem, Consul of Innovation"
+help-opp-db247fa4-367-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Goblin Electromancer"
+help-opp-eaa6d939-1180-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Ledger Shredder"
+help-opp-eaa6d939-1931-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Ledger Shredder"
+own-removal-167a1bb7-1142-s2 targeting: removal at the seat's own permanent with no opposing target (#6566); chose "Cast Despark targeting Sorin, Lord of Innistrad"
+own-removal-d5c44239-1229-s2 targeting: removal at the seat's own permanent with no opposing target (#6566); chose "Cast Go for the Throat targeting Consecrated Sphinx"
+own-removal-e13bb4f5-1655-s0 targeting: removal at the seat's own permanent with no opposing target (#6566); chose "Cast Go for the Throat targeting Miirym, Sentinel Wyrm"
+sacrifice-token-579c770a-2197-s2 choice: an edict takes the commander over a token (#6567); chose "Sacrifice a creature: choose Sai, Master Thopterist"
+sacrifice-token-579c770a-2280-s2 choice: an edict takes the commander over a token (#6567); chose "Sacrifice a creature: choose Sai, Master Thopterist"
+wasted-removal-df62b272-1044-s2 targeting: one-for-one removal at a token while an opposing commander is a target (#6568); chose "Cast Mortify targeting Thopter"
