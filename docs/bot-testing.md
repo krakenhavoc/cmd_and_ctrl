@@ -1507,8 +1507,9 @@ Elo point estimate is N or more below the baseline.
 boteval strength --seeds 24 --fail-elo 100 --out "$RUNNER_TEMP/strength"
 ```
 
-on the curated tables against `heuristic-pinned` (144 games, about 10
-minutes of four cores, inside a 45-minute timeout), writes the headline
+on the curated tables against `heuristic-pinned` (144 games: 14m54s of
+the hosted runner's four cores on the first run, 18 minutes for the whole
+job, inside a 45-minute timeout), writes the headline
 and the suite's pass rate by area to the job summary, and uploads
 `strength.md` and `strength.json` as the `bot-strength` artifact, kept 90
 days. The seeds are fixed and the games lockstep, so one commit gives

@@ -490,9 +490,9 @@ jobs:
   #
   # Budget: 24 deals per table is 144 games, the sample bot-testing.md
   # asks for before a difference is called real. Since #6564's per-move
-  # cut, 48 games take a little over 3 minutes on four idle cores, so the
-  # run is about 10 minutes there and under 25 on a hosted runner; the
-  # 45-minute timeout leaves room for a slow one. The binary is built
+  # cut, the 144 games took 14m54s on a hosted runner (run 49181078360;
+  # 18 minutes for the job), so the 45-minute timeout leaves room for a
+  # slow one. The binary is built
   # once, so the compile is not inside the run. A test job: it holds no
   # secrets.
   bot-strength:
