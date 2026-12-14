@@ -4189,6 +4189,17 @@ goes last. The same price orders the pool before the enumerator's cap
 forwarded through every wrapper like the two above), so on a wide board
 the best candidates are the ones offered.
 
+The cleanup discard to hand size has the same kind of hook (#6592):
+`aiseat.DiscardPricer`, threaded in as `legal.Options.OrderDiscard`,
+prices each card in hand and the enumerator orders the hand cheapest to
+keep first before it spends its twelve subsets. Without it a discard of
+three from ten held the hand's first two cards in every subset offered,
+whatever they were. The heuristic's price is the one its discard score
+already used (`handKeepValue` less `discardPayoff`,
+`heuristic/discard_order.go`), so the first subset offered is the one it
+scores highest. `Config.OrderDiscards`, off in the arena's
+`heuristic-nodiscardorder`.
+
 The model tiers see the Ring in the board text: one `emblem:` line per
 emblem, the Ring with its count ("The Ring (tempted 3 times): …"), and
 a `Ring-bearer` tag on the creature. Legendary and the evasion reach the

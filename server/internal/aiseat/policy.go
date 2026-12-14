@@ -136,6 +136,23 @@ type RingBearerOrderer interface {
 	RingBearerOrder(in Input) legal.RingBearerOrder
 }
 
+// DiscardPricer is an optional Policy extension (#6592). A policy that
+// implements it prices the cards in its hand for the cleanup-step
+// discard to hand size, and the enumerator offers the subset of the
+// cards it would miss least first; one that does not gets the hand
+// order, exactly as before.
+//
+// It exists for TargetOrderer's reason: the enumerator caps a discard
+// of three from ten at twelve subsets, spent in hand order, so the
+// subset the policy wants could be absent from the move list.
+//
+// `in` carries the View and the Seat and NOT the moves: it is called to
+// build the move list. The returned function is called once per card
+// during that one enumeration and must not retain anything.
+type DiscardPricer interface {
+	DiscardPrice(in Input) legal.DiscardOrder
+}
+
 // Policy decides. Decide must respect ctx — the runner imposes a
 // hard deadline and falls back when it expires — and must be safe to
 // call from one goroutine at a time per seat.

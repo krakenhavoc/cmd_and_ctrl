@@ -2,6 +2,7 @@ package legal
 
 import (
 	"fmt"
+	"sort"
 
 	"github.com/google/uuid"
 )
@@ -122,6 +123,7 @@ func (e *enumerator) cleanupDiscardMoves() bool {
 	for _, c := range e.p.Hand.Cards {
 		pool = append(pool, c.InstanceID)
 	}
+	pool = e.cheapestDiscardFirst(pool)
 	for _, set := range e.combos(pool, n, n, e.opts.MaxExpansionPerSource, CapPerSource) {
 		label := "Discard to hand size:"
 		for _, id := range set {
@@ -136,4 +138,20 @@ func (e *enumerator) cleanupDiscardMoves() bool {
 		})
 	}
 	return true
+}
+
+// cheapestDiscardFirst orders the hand by the seat's Options.OrderDiscard,
+// cheapest to keep first, so the first subset combos returns is the one
+// made of the cards the seat would miss least (#6592). A no-op without
+// the hook. The pool is this function's own slice, so it sorts in place.
+func (e *enumerator) cheapestDiscardFirst(pool []uuid.UUID) []uuid.UUID {
+	if e.opts.OrderDiscard == nil || len(pool) < 2 {
+		return pool
+	}
+	price := make(map[uuid.UUID]float64, len(pool))
+	for _, id := range pool {
+		price[id] = e.opts.OrderDiscard(TargetCandidate{ID: id})
+	}
+	sort.SliceStable(pool, func(i, j int) bool { return price[pool[i]] < price[pool[j]] })
+	return pool
 }

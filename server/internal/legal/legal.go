@@ -758,6 +758,24 @@ type Options struct {
 	// earlier, like OrderTargets.
 	OrderRingBearer RingBearerOrder
 
+	// OrderDiscard prices the cards in the seat's hand for the
+	// cleanup-step discard to hand size (CR 514.1), so the enumerator
+	// offers the subset made of the cards the seat would miss least
+	// first (#6592). Without it a discard of three from ten offered
+	// only subsets holding the hand's first two cards: the 12-move cap
+	// is spent in hand order, and a bot at ten lands that wanted to
+	// pitch three lands was never offered them.
+	//
+	// Nil — the default, and what every non-bot caller passes — keeps
+	// the hand order.
+	//
+	// A fourth hook rather than OrderCostFuel because a discard is not
+	// a cost: the seat that owes it pays nothing for it, and a policy
+	// that priced its own cleanup discard as fuel would change every
+	// enumeration that already reads OrderCostFuel. Lower sorts
+	// earlier, like OrderCostFuel.
+	OrderDiscard DiscardOrder
+
 	// Source asks for one card's moves only (ADR 0122 §6.2): every move
 	// whose card is this instance, and every block on or by it. Naming
 	// a card also lifts every count cap — MaxExpansionPerSource, MaxX
@@ -782,6 +800,13 @@ type Options struct {
 // An ordering rather than a filter: nothing it returns can make a
 // candidate legal or illegal.
 type RingBearerOrder func(c TargetCandidate) float64
+
+// DiscardOrder prices one card in the seat's hand for its cleanup-step
+// discard: HIGHER is more valuable to KEEP, and the enumerator offers
+// the cheapest first. The sort is stable, so equal prices keep the hand
+// order. An ordering rather than a filter: every subset of the owed
+// size stays legal.
+type DiscardOrder func(c TargetCandidate) float64
 
 // TargetCandidate is one object a target clause could be pointed at,
 // as the ordering hook sees it: an identity and nothing else.

@@ -496,6 +496,14 @@ const VariantNoHoldRemoval = "noholdremoval"
 // NoHoldRemovalContestant is an arena name only.
 const NoHoldRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoHoldRemoval
 
+// VariantNoDiscardOrder disables only #6592's ordering of the hand for
+// the cleanup discard to hand size (Config.OrderDiscards false), seated
+// as `heuristic-nodiscardorder`.
+const VariantNoDiscardOrder = "nodiscardorder"
+
+// NoDiscardOrderContestant is an arena name only.
+const NoDiscardOrderContestant = string(tiers.Heuristic) + "-" + VariantNoDiscardOrder
+
 // VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
 const VariantNoBlockCurve = "noblockcurve"
 
@@ -572,6 +580,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noengines` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
+// `heuristic-nodiscardorder` (#6592) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -684,6 +693,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
+	case NoDiscardOrderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -958,6 +969,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines:
 		return true
 	case VariantNoFinishers:
+		return true
+	case VariantNoDiscardOrder:
 		return true
 	}
 	return false
@@ -1684,6 +1697,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()
 		h.HoldInstantRemoval = false
+		opt.Heuristic = &h
+	case VariantNoDiscardOrder:
+		h := heuristic.DefaultConfig()
+		h.OrderDiscards = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

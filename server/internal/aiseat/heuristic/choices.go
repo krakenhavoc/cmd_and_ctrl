@@ -141,8 +141,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 	if m.Type == legal.TypeDiscardSelection {
 		var v float64
 		for _, id := range decode[discardSelectionParams](m.Params).CardIDs {
-			c := st.mine[id]
-			v -= st.handKeepValue(p.cfg, c) - st.discardPayoff(p.cfg, c)
+			// discard_order.go orders the hand by the same price, so
+			// the subset scored highest here is offered first (#6592).
+			v -= st.discardKeepPrice(p.cfg, id)
 		}
 		return v, "discard to hand size"
 	}

@@ -785,6 +785,13 @@ type Config struct {
 	// source (engine_value.go, #6595). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noengines`.
 	PriceSacOutlets bool
+	// OrderDiscards prices the hand for the cleanup discard to hand size
+	// (aiseat.DiscardPricer, discard_order.go, #6592), so the enumerator's
+	// twelve subsets start with the cards the bot would miss least. Off,
+	// the subsets came in hand order and a discard of three from ten held
+	// the hand's first two cards whatever they were. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nodiscardorder`.
+	OrderDiscards bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -1399,6 +1406,8 @@ func DefaultConfig() Config {
 		PriceSacOutlets:          true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
+		// #6592: the cleanup discard is offered cheapest-to-keep first.
+		OrderDiscards: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1703,6 +1712,7 @@ func BaselineConfig() Config {
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.HoldInstantRemoval = false
+	c.OrderDiscards = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
