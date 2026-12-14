@@ -664,7 +664,7 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 	exposed := false
 	if free <= 0 && p.cfg.PriceOutnumberLoss {
 		for _, b := range blockers {
-			if kills(b, atk) && !kills(atk, b) {
+			if bk, ak := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder); bk && !ak {
 				exposed = true
 				break
 			}
@@ -687,10 +687,11 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 	worst := 0.0
 	for _, b := range blockers {
 		gain := 0.0
-		if kills(b, atk) {
+		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		if blockerKills {
 			gain += killed
 		}
-		if kills(atk, b) {
+		if attackerKills {
 			gain -= st.w.CombatValue(b)
 		}
 		// …and the damage the block saves them.

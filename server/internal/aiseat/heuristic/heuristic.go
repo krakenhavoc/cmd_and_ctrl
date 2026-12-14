@@ -723,6 +723,13 @@ type Config struct {
 	// is not scaled. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nothreatdamage`.
 	ThreatWeightedAttacks bool
+	// AttackStrikeOrder reads each blocker an attack could meet the way
+	// combat damage is dealt, first strike, double strike and deathtouch
+	// included (strike_order.go, #3615), where attackValue read power
+	// against toughness as though both struck at once. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nostrikeorder`.
+	AttackStrikeOrder bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1267,6 +1274,8 @@ func DefaultConfig() Config {
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
 		ThreatWeightedAttacks: true,
+		// #3615: an attack meets its blockers in damage-step order.
+		AttackStrikeOrder: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1543,6 +1552,7 @@ func BaselineConfig() Config {
 	c.PriceTaxBeforeMain = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
+	c.AttackStrikeOrder = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

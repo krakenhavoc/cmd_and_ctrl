@@ -389,6 +389,14 @@ const VariantNoCommanderFirst = "nocommanderfirst"
 // NoCommanderFirstContestant is an arena name only.
 const NoCommanderFirstContestant = string(tiers.Heuristic) + "-" + VariantNoCommanderFirst
 
+// VariantNoStrikeOrder reads an attack's blockers as striking at once,
+// as before #3615 (Config.AttackStrikeOrder false), seated as
+// `heuristic-nostrikeorder`.
+const VariantNoStrikeOrder = "nostrikeorder"
+
+// NoStrikeOrderContestant is an arena name only.
+const NoStrikeOrderContestant = string(tiers.Heuristic) + "-" + VariantNoStrikeOrder
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -448,6 +456,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nountappicks` (#3615) is one too.
 // `heuristic-nothreatdamage` (#3615) is one too.
 // `heuristic-nocommanderfirst` (#3615) is one too.
+// `heuristic-nostrikeorder` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -532,6 +541,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoThreatDamage}, nil
 	case NoCommanderFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderFirst}, nil
+	case NoStrikeOrderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStrikeOrder}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -784,6 +795,8 @@ func knownVariant(v string) bool {
 	case VariantNoUntapPicks:
 		return true
 	case VariantNoCommanderFirst:
+		return true
+	case VariantNoStrikeOrder:
 		return true
 	}
 	return false
@@ -1450,6 +1463,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCommanderFirst:
 		h := heuristic.DefaultConfig()
 		h.CommanderFirstCastBonus = 0
+		opt.Heuristic = &h
+	case VariantNoStrikeOrder:
+		h := heuristic.DefaultConfig()
+		h.AttackStrikeOrder = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {
