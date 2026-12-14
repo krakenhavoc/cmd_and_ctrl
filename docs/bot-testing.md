@@ -2447,8 +2447,8 @@ Three strength positions (`pump-before-blocks-*`, tags `combat`,
 `attack`) are first-main-phase Purphoros pumps from the develop logs
 (+0.90 and two at +1.50), none of which made a kill. Each rejects the
 pump and accepts every other move. Today's heuristic passes all three
-and the pin none: the suite is 229 of 246 (243 plus the three), the pin
-202. The issue's +26.50 window is not among them. That pump made an
+and the pin none: the suite was 229 of 246 on `ad5fc7925` with them,
+and is 233 of 250 after #6597's three; the pin passes 202. The issue's +26.50 window is not among them. That pump made an
 all-in lethal by the model's count, and the attack decision cannot
 plan around a pump it would make later. The change is kept on the bar
 earlier passes used: it removes a misplay you can measure (13 to 2)
