@@ -1539,8 +1539,8 @@ A red night replays exactly with the same command on the tested commit.
 Re-pinning (above) resets the series: say so in the PR that re-pins.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
-holds 241 positions: 161 mined from the decision logs of 32 curated-deck
-games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below) and 1 hand-built for the choices pass's second round (#3615, below), each a window where one answer is right by a rule nobody at the
+holds 243 positions: 161 mined from the decision logs of 32 curated-deck
+games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below) and 3 hand-built for the choices pass's second round (#3615, below), each a window where one answer is right by a rule nobody at the
 table would argue with: block or die; block a commander's 21st point of
 damage; swing for a kill that no block can stop; don't chump-block at
 high life; don't attack into a free kill; never remove your own
@@ -1557,8 +1557,10 @@ discard the dead extra land at seven or more lands, not a spell. Eight
 more, hand-labelled from the pending-choice pass's logs (#3615), pin
 Fact or Fiction's split and pick, a free untap of the bot's own lands,
 and an edict that keeps the commander; all eight are gated on
-`heuristic`. The second round adds a constructed board, gated too: a
-gift goes to the opponent with no board, not the leader. Each position's first tag is its area (`combat`,
+`heuristic`. The second round adds three constructed boards, gated too: a
+gift goes to the opponent with no board, not the leader; a "choose an
+opponent" for a harm goes to the leader, and one for a benefit to the
+opponent with no board. Each position's first tag is its area (`combat`,
 `targeting`, `mana`, `multiplayer`, `choice`), and its note is the
 one-line why. They are stored gzipped (`*.json.gz`, which `suite.Load`
 reads) because each frozen board is mostly a face-down library.
@@ -2139,6 +2141,26 @@ So the change costs nothing where it does not apply. The
 `gift-weakest-wear-down-s0` position (a constructed four-seat board
 with the real Wear Down and the real enumerator) passes, and the pinned
 heuristic misses it. Strength suite on this branch: 219 of 241 today against 202 for the pin (218 without the new position).
+
+**Choosing a player** (`Config.PricePlayerChoices`,
+`choose_player.go`). `effects.ChoosePlayer` takes a `Purpose`, harm or
+benefit, carried on the prompt as `control_purpose` (ADR 0102's field).
+Twenty-one cards whose clause clearly harms or helps the chosen seat
+declare one. The heuristic then picks:
+
+- for a harm, the opponent the threat model reads as closest to
+  winning, never itself;
+- for a benefit, itself when the card offers it, otherwise the
+  opponent furthest from winning.
+
+Before, it took the enumerator's first seat, the one with the most
+life. Head to head, `heuristic` against `heuristic-noplayerchoices`,
+the same 144 games: 72 / 72 of 288 seat-games, 25.0% (20.4–30.3) each.
+All 72 deal pairs mirrored, because no curated deck holds one of the
+twenty-one cards. The `choose-player-harm-s0` and
+`choose-player-benefit-s0` positions (the real engine prompt, the
+enumerator and the seat's view) pass; the pinned heuristic misses
+both.
 
 The round-2 decision logs and reports stayed on the cloud machine.
 
