@@ -53,8 +53,21 @@ func newDurableLobby(t *testing.T, dir string) (*Lobby, *ws.RoomManager) {
 	// each room's restore gate, which waits out a write in flight and
 	// refuses every later one, so t.TempDir's RemoveAll (registered
 	// before this, so it runs after) never races a writer (#5693).
+	//
+	// The gate covers only the restore point. The same commit also
+	// writes the crash snapshot and appends the replay under r.mu,
+	// which Delete does not take, and a test can see the commit's new
+	// state (the game number reads the engine's own lock) before that
+	// commit has written either file. So after Delete, Seq takes r.mu
+	// to wait out the commit in flight, and a second Delete removes
+	// whatever it wrote after the first.
 	t.Cleanup(func() {
-		for _, r := range mgr.List() {
+		rooms := mgr.List()
+		for _, r := range rooms {
+			mgr.Delete(r.Game.ID)
+		}
+		for _, r := range rooms {
+			_ = r.Seq()
 			mgr.Delete(r.Game.ID)
 		}
 	})
@@ -393,5 +406,53 @@ func waitFor(t *testing.T, cond func() bool) {
 			t.Fatal("condition not met within 5s")
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// A commit still in flight when the test body returns must not leave
+// its crash snapshot or replay line behind newDurableLobby's cleanup:
+// t.TempDir's RemoveAll then fails with "directory not empty", which is
+// how TestTheTimerBeginsTheNextGame flaked after #5693. The subtest
+// holds a commit open across its own cleanup, so the cleanup's Delete
+// runs before that commit writes; once the commit lands, neither of
+// its files may remain.
+func TestDurableLobbyCleanupWaitsOutACommitInFlight(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "data")
+	var id string
+	committed := make(chan struct{})
+	t.Run("table", func(t *testing.T) {
+		l, _ := newDurableLobby(t, dir)
+		meta, err := l.Create("In flight")
+		if err != nil {
+			t.Fatalf("Create: %v", err)
+		}
+		id = meta.ID.String()
+		room := l.RoomOf(meta.ID)
+		if room == nil {
+			t.Fatal("no room for the new table")
+		}
+		entered := make(chan struct{})
+		release := make(chan struct{})
+		go func() {
+			defer close(committed)
+			_, _, _ = room.ApplyExternal(func() error {
+				close(entered)
+				<-release
+				return nil
+			})
+		}()
+		<-entered
+		// Let the commit go only once the cleanup's Delete has run:
+		// its writes then land after the files were removed.
+		time.AfterFunc(100*time.Millisecond, func() { close(release) })
+	})
+	<-committed
+	for _, path := range []string{
+		filepath.Join(dir, "games", id+".json"),
+		filepath.Join(dir, "replays", id+".jsonl"),
+	} {
+		if _, err := os.Stat(path); err == nil {
+			t.Errorf("%s survived the cleanup", path)
+		}
 	}
 }
