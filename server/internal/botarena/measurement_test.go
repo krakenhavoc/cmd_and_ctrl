@@ -64,6 +64,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nogiftprice":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoGiftPrice},
 		"heuristic-racefreekills":      {Tier: tiers.Heuristic, Variant: botarena.VariantRaceFreeKills},
 		"heuristic-racespendsfree":     {Tier: tiers.Heuristic, Variant: botarena.VariantRaceSpendsFree},
+		"heuristic-pumpsearly":         {Tier: tiers.Heuristic, Variant: botarena.VariantPumpsEarly},
 		"heuristic-noplayerchoices":    {Tier: tiers.Heuristic, Variant: botarena.VariantNoPlayerChoices},
 		"heuristic-nodrawcount":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoDrawCount},
 	} {

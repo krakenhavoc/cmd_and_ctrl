@@ -63,6 +63,11 @@ func (p *Policy) teamPumpValue(st *state, src *protocol.CardView, row *protocol.
 		v += gain + st.blockGain(c, pump)
 		combat = combat || inCombatNow(st, c)
 	}
+	// #6598: a pump that changes nothing until blocks waits for them
+	// (pump_timing.go).
+	if hv, ok := p.heldTeamPump(st, pump, lethal); ok {
+		return hv, true
+	}
 	if lethal {
 		v += p.cfg.LethalBonus
 	}

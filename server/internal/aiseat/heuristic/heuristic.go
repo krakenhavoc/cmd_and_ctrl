@@ -1076,6 +1076,14 @@ type Config struct {
 	// kill them and live. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-racespendsfree`.
 	RaceSparesFreeKills bool
+	// HoldTeamPumps keeps a team pump that grants no haste or evasion
+	// for after blockers are declared (pump_timing.go, #6598): before
+	// attackers it is worth only the kill it makes, in the declare
+	// attackers step nothing while a block is still possible, and in the
+	// declare blockers step what it changes in the blocks on the table.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-pumpsearly`.
+	HoldTeamPumps bool
 	// FreeTrampleOverflow lets a trampler's overflow past a free block
 	// through in the race's free answer (#2400, CR 702.19b): a
 	// commander chumping a Wurm still lets the Wurm's power less the
@@ -1422,6 +1430,8 @@ func DefaultConfig() Config {
 		// #6597: of the swings that end the game as soon, the one that
 		// gives away the fewest free kills.
 		RaceSparesFreeKills: true,
+		// #6598: a team pump waits for the blocks.
+		HoldTeamPumps: true,
 		// #2400: trample overflow and the recast chump measured no
 		// better under RaceEndsSoonest, so they stay off.
 		FreeCommanderNeedsTax: true,
@@ -1575,6 +1585,7 @@ func BaselineConfig() Config {
 	c.RaceEndsSoonest = false
 	c.RaceRefusesFreeKills = false
 	c.RaceSparesFreeKills = false
+	c.HoldTeamPumps = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false
