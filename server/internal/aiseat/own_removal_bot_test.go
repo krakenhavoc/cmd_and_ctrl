@@ -58,6 +58,9 @@ func TestHeuristicHoldsGenerousGiftRatherThanDestroyItsSolRing(t *testing.T) {
 	for _, enabled := range []bool{true, false} {
 		cfg := heuristic.DefaultConfig()
 		cfg.NetRemoval = enabled
+		// #6566's PriceOwnRemoval holds the Gift on its own; this test
+		// isolates the declared return.
+		cfg.PriceOwnRemoval = false
 		d, err := heuristic.NewWithConfig(cfg).Decide(context.Background(), in)
 		if err != nil {
 			t.Fatal(err)

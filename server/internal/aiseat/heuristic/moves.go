@@ -814,7 +814,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
 	}
 	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
-		return castHarmful(card, cp, t)
+		// #6566: removal at its own permanent (own_removal.go).
+		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
 	// #3615: an indestructible permanent, or one picked twice, is not
 	// removed by the pick (wasted_targets.go).

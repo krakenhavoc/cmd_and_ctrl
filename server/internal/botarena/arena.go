@@ -299,6 +299,14 @@ const VariantNoWastedTargets = "nowastedtargets"
 // NoWastedTargetsContestant is an arena name only.
 const NoWastedTargetsContestant = string(tiers.Heuristic) + "-" + VariantNoWastedTargets
 
+// VariantNoOwnRemoval prices a removal spell's pick of the seat's own
+// permanent at the flat OwnPermanentTarget, as before #6566
+// (Config.PriceOwnRemoval false), seated as `heuristic-noownremoval`.
+const VariantNoOwnRemoval = "noownremoval"
+
+// NoOwnRemovalContestant is an arena name only.
+const NoOwnRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoOwnRemoval
+
 // VariantNoStackRemoval reads only declared damage and exiles on the
 // stack as removal on removal (Config.PriceStackRemoval false), seated
 // as `heuristic-nostackremoval` (#3615).
@@ -535,6 +543,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackRemoval}, nil
+	case NoOwnRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOwnRemoval}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -799,6 +809,8 @@ func knownVariant(v string) bool {
 	case VariantPinned:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
+		return true
+	case VariantNoOwnRemoval:
 		return true
 	case VariantNoTaxBeforeMain:
 		return true
@@ -1441,6 +1453,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoStackRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceStackRemoval = false
+		opt.Heuristic = &h
+	case VariantNoOwnRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceOwnRemoval = false
 		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()

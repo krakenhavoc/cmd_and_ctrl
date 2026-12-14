@@ -24,7 +24,4 @@ help-opp-d78e9f78-1898-s2 targeting: a +1/+1 counter trigger aimed at an opponen
 help-opp-db247fa4-367-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Goblin Electromancer"
 help-opp-eaa6d939-1180-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Ledger Shredder"
 help-opp-eaa6d939-1931-s3 targeting: a +1/+1 counter trigger aimed at an opponent's creature (#6572); chose "target creature targeting Ledger Shredder"
-own-removal-167a1bb7-1142-s2 targeting: removal at the seat's own permanent with no opposing target (#6566); chose "Cast Despark targeting Sorin, Lord of Innistrad"
-own-removal-d5c44239-1229-s2 targeting: removal at the seat's own permanent with no opposing target (#6566); chose "Cast Go for the Throat targeting Consecrated Sphinx"
-own-removal-e13bb4f5-1655-s0 targeting: removal at the seat's own permanent with no opposing target (#6566); chose "Cast Go for the Throat targeting Miirym, Sentinel Wyrm"
 wasted-removal-df62b272-1044-s2 targeting: one-for-one removal at a token while an opposing commander is a target (#6568); chose "Cast Mortify targeting Thopter"

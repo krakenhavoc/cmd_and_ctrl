@@ -1708,6 +1708,32 @@ removal price is capped at its tax and a turn of its power, so Swords to
 Plowshares went at Courser of Kruphix over a 4/4 voltron Aurelia.
 Reports and decision logs stayed on the cloud machine.
 
+## Spell and target choice, round 2 (#6566, #6568, S75)
+
+The second targeting pass took the strength suite's removal misses one
+at a time. Each change is a `Config` switch with an arena name that
+turns it off alone, and each was measured head to head: two seats with
+the change against two without, `boteval arena --rotate --lockstep
+--block-grace 0`, turn budget 60, on the nightly's three curated tables
+(A, B and C as in the sections above), every deal played in both seat
+orders. The Scryfall dump is from `work/s82-cards`, its 35
+`reversible_card` printings flattened to their front face. Intervals
+are Wilson 95% over decided games (one winner a game, null 50%).
+
+| Change | Seeds per table | Games | Won with / without | Strength suite |
+|---|---|---:|---|---|
+| `PriceOwnRemoval` (#6566, kept) | 2000–2023 | 144 | 71 / 73: 49.3% (41.3–57.4) | own-removal misses 3 → 0; 214 → 217 of 236 |
+
+**Removal at its own permanent (#6566).** With no opposing creature on
+the table, Go for the Throat's only picks were the bot's own creatures,
+each priced at the flat `OwnPermanentTarget`, so it destroyed its own
+Consecrated Sphinx and its own 42/42 Miirym, and Despark exiled its own
+Sorin. Such a pick is now priced at what losing the permanent costs
+(`own_removal.go`). The game result does not move, as expected for 3 of
+270 removal windows; the change removes a waste you can count at no
+measurable cost, the bar the earlier passes used. `heuristic-noownremoval`
+seats today's heuristic with it off.
+
 ## Pending-choice answers in four-player games (#3615, S75)
 
 A sixth baseline-and-diagnose pass on the curated decks, aimed at every

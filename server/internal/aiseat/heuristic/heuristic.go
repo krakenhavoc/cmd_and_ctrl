@@ -661,6 +661,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool
+	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
+	// that declares it removes ("remove" in its answers) and nothing that
+	// helps (protect, survive, pump) at what losing the permanent costs,
+	// not at the flat OwnPermanentTarget (own_removal.go, #6566): Go for
+	// the Throat at its own Consecrated Sphinx when no opponent had a
+	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noownremoval`.
+	PriceOwnRemoval bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -1270,6 +1278,8 @@ func DefaultConfig() Config {
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
+		// #6566: no removal at its own permanent.
+		PriceOwnRemoval: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -1563,6 +1573,7 @@ func BaselineConfig() Config {
 	c.PriceCounterRelevance = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
+	c.PriceOwnRemoval = false
 	c.PriceStackRemoval = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false
