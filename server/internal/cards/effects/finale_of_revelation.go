@@ -74,25 +74,34 @@ func init() {
 // UntapUpToLands asks the same question with a closure. With no tapped land
 // nothing is asked and the rest follows at once.
 func finaleUntapLands(ctx *Context) error {
-	var tapped []uuid.UUID
+	// #3615: the controller's own lands first. Every tapped land is a
+	// legal pick, but a move list built under an expansion budget reaches
+	// the first candidates, and a bot untapping its own lands needs them.
+	var tapped, theirs []uuid.UUID
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.IsLand() && c.Tapped {
+		switch {
+		case !c.IsLand() || !c.Tapped:
+		case c.Controller == ctx.Controller():
 			tapped = append(tapped, c.InstanceID)
+		default:
+			theirs = append(theirs, c.InstanceID)
 		}
 	}
+	tapped = append(tapped, theirs...)
 	if len(tapped) == 0 {
 		return finaleAfterUntap(ctx)
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Finale of Revelation — untap up to five lands",
-		Cards:    tapped,
-		Min:      0,
-		Max:      5,
-		LiveZone: game.ZoneBattlefield,
-		ThenKey:  finaleLandsChosen,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Finale of Revelation — untap up to five lands",
+		Cards:       tapped,
+		Min:         0,
+		Max:         5,
+		LiveZone:    game.ZoneBattlefield,
+		Destination: game.ChooseUntap,
+		ThenKey:     finaleLandsChosen,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

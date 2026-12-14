@@ -660,6 +660,52 @@ type Config struct {
 	// to its own Anguished Unmaking. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nostackremoval`.
 	PriceStackRemoval bool
+	// PriceUntapPicks prices a free untap pick ("untap up to five
+	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
+	// worth taking, another seat's are not (untap_pick.go, #3615).
+	// Before, the prompt kept the enumerator's first answer, "choose
+	// nothing". On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nountappicks`.
+	PriceUntapPicks bool
+	// PricePiles prices a pile split and the pick of a pile (Fact or
+	// Fiction) by what the piles' cards are worth to who gets them
+	// (piles.go, #3615). Before, both prompts kept the enumerator's first
+	// answer: an opponent split five cards into nothing and five, and
+	// the caster took the empty pile. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nopiles`.
+	PricePiles bool
+	// PriceSurveil prices a surveil as a scry into the graveyard
+	// (surveil.go, #3615). Before, it had no rule and kept every card on
+	// top. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosurveil`.
+	PriceSurveil bool
+	// PriceSacrificeLoss prices a permanent the bot must sacrifice by
+	// what losing it for good costs: no discount for being tapped or
+	// summoning sick this turn, a card more than a token, and its own
+	// commander's recast (sacrifice_loss.go, #3615). Off, it is the board
+	// value, and the bot gave up a commander or a creature it had just
+	// cast to keep a token. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nosacrificeloss`.
+	PriceSacrificeLoss bool
+	// ScryBySources prices a card a scry or a surveil leaves on top by
+	// the bot's mana sources, tapped or not, rather than its untapped
+	// mana (scry_value.go, #3615): a scry after tapping out bottomed
+	// two-mana removal and kept every land. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noscrysources`.
+	ScryBySources bool
+	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
+	// own upkeep or draw step (Smothering Tithe) against the casts the
+	// mana buys this turn (tax_before_main.go, #3615). Off, every such
+	// tax it could pay was paid. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-notaxbeforemain`.
+	PriceTaxBeforeMain bool
+	// DiscardBySources prices a land the bot might discard (the cleanup
+	// discard, a loot, a rummage) by its mana sources, tapped or not,
+	// rather than its untapped mana (card_choices.go, #3615): tapped out
+	// at the end of its turn, it discarded Swan Song to keep a 25th land.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodiscardsources`.
+	DiscardBySources bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1186,6 +1232,20 @@ func DefaultConfig() Config {
 		PriceWastedTargets: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
+		// #3615: Peregrine Drake untaps the bot's own lands.
+		PriceUntapPicks: true,
+		// #3615: Fact or Fiction's piles, split and picked.
+		PricePiles: true,
+		// #3615: a surveil bins what a scry would bottom.
+		PriceSurveil: true,
+		// #3615: a sacrifice gives up the token, not the commander.
+		PriceSacrificeLoss: true,
+		// #3615: a scry reads the mana the bot will have when it draws.
+		ScryBySources: true,
+		// #3615: Smothering Tithe is not paid out of this turn's casts.
+		PriceTaxBeforeMain: true,
+		// #3615: a dead extra land is discarded before a spell.
+		DiscardBySources: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1453,6 +1513,13 @@ func BaselineConfig() Config {
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceStackRemoval = false
+	c.PriceUntapPicks = false
+	c.PricePiles = false
+	c.PriceSurveil = false
+	c.PriceSacrificeLoss = false
+	c.ScryBySources = false
+	c.PriceTaxBeforeMain = false
+	c.DiscardBySources = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

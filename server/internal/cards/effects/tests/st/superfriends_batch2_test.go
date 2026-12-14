@@ -315,6 +315,13 @@ func TestTeferiHeroPlusOneDrawsAndUntapsAtTheNextEndStep(t *testing.T) {
 	owner := g.Seats[seat]
 	teferi := effectstest.PushWalkerForTest(g, owner.ID, "Teferi, Hero of Dominaria", effectstest.TeferiHeroOfDominariaOracle, 4)
 
+	// #3615: an opponent's tapped land first on the battlefield; the
+	// prompt still lists the controller's own lands first.
+	theirs := uuid.New()
+	g.Battlefield.PushTop(game.Card{
+		InstanceID: theirs, Name: "Swamp", TypeLine: "Basic Land — Swamp",
+		Owner: g.Seats[(seat+1)%len(g.Seats)].ID, Controller: g.Seats[(seat+1)%len(g.Seats)].ID, Tapped: true,
+	})
 	var lands []uuid.UUID
 	for i := 0; i < 3; i++ {
 		id := uuid.New()
@@ -344,6 +351,12 @@ func TestTeferiHeroPlusOneDrawsAndUntapsAtTheNextEndStep(t *testing.T) {
 
 	effectstest.AdvanceToStepOnThisTurn(t, g, game.StepEnd)
 	effectstest.PassPriorityAroundTable(t, g)
+	// #3615: the prompt says the named lands untap, so the bot names its own.
+	if pick := effectstest.ChooseCardsChoiceFor(g, owner.ID); pick == nil || pick.ChooseDestination != game.ChooseUntap {
+		t.Fatalf("the untap prompt does not declare the untap destination: %+v", pick)
+	} else if n := len(pick.ChooseCards); n != 4 || pick.ChooseCards[n-1] != theirs {
+		t.Errorf("the untap prompt's candidates %v do not list the controller's lands first", pick.ChooseCards)
+	}
 	effectstest.AnswerChooseCards(t, g, owner.ID, lands[:2]...) // "untap up to two lands", 3 tapped offered
 
 	if got := untappedCount(g, lands); got != 2 {

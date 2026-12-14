@@ -43,6 +43,8 @@ const (
 	choicePickTarget          = "pick_target"
 	choiceSacrifice           = "sacrifice_choice"
 	choiceScry                = "scry"
+	choiceSurveil             = "surveil"
+	choiceRevealPick          = "reveal_pick"
 	choicePutInLibrary        = "put_in_library"
 	choiceSearchLibrary       = "search_library"
 	choiceEntryPayLife        = "entry_pay_life"
@@ -185,6 +187,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 	case choiceEntryCounterKind:
 		return entryCounterKindValue(ch, cp.OptionIndex)
 	case choiceOptionPick:
+		// #3615: the pick of a pile (piles.go).
+		if v, why, ok := st.pilePickValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// ADR 0146: a ballot (vote.go).
 		if v, why, ok := st.voteValue(ch, cp.OptionIndex); ok {
 			return v, why
@@ -320,7 +326,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		var v float64
 		for _, id := range cp.CardIDs {
 			if c := lookup(id); c != nil {
-				v -= st.permanentValue(c)
+				// #3615: what giving it up for good costs
+				// (sacrifice_loss.go).
+				v -= st.sacrificeLoss(p.cfg, c)
 			}
 		}
 		return v, "sacrifice the least"
@@ -362,6 +370,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		}
 		return v, "search: take the best"
 
+	case choiceRevealPick:
+		// #3615: an opponent's Fact or Fiction asks the bot to split
+		// (piles.go). Any other reveal pick keeps the first answer.
+		if v, why, ok := st.pileSplitValue(p.cfg, ch, cp.CardIDs); ok {
+			return v, why
+		}
+
 	case choiceDiscardFromHand, choiceRevealedHandPick:
 		// #2115: the variant pick (exile instead, "you may choose", a
 		// graveyard card) is priced the same way. Choosing nothing is
@@ -395,12 +410,20 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		}
 		return v, reason
 
+	case choiceSurveil:
+		// #3615: a surveil is a scry whose bottom is the graveyard
+		// (surveil.go).
+		if p.cfg.PriceSurveil {
+			return st.surveilValue(p.cfg, cp.Graveyard, lookup), "surveil"
+		}
+
 	case choiceScry:
 		// Bottom what the bot does not want. Everything not named in
 		// Bottom stays on top in the order offered.
 		var v float64
 		for _, id := range cp.Bottom {
-			v += p.cfg.ScryKeep - st.cardValue(p.cfg, lookup(id))
+			// #3615: priced as the next draw (scry_value.go).
+			v += p.cfg.ScryKeep - st.drawValue(p.cfg, lookup(id))
 		}
 		return v, "scry"
 
@@ -484,7 +507,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			var v float64
 			for _, id := range cp.CardIDs {
 				if c := lookup(id); c != nil {
-					v -= st.permanentValue(c)
+					v -= st.sacrificeLoss(p.cfg, c)
 				}
 			}
 			return v, "sacrifice the least"
@@ -493,6 +516,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// creature. Give them to the creature they cost least.
 		if ch != nil && ch.ChooseDestination == chooseBlight {
 			return st.blightPickValue(cp.CardIDs, lookup), "blight the creature it costs least"
+		}
+		// #3615: a free untap ("untap up to five lands") names the
+		// bot's own lands (untap_pick.go).
+		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
+			return st.untapPickValue(cp.CardIDs, lookup), "untap our own lands"
 		}
 		// #2680: a prompt that says the named card goes onto the
 		// battlefield is not a discard (puts.go).
@@ -768,6 +796,15 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return 1, "any player: not my combat"
 		}
 		if kind == choicePayUnless {
+			// #3615: Smothering Tithe in the bot's own draw step, before
+			// any plan (tax_before_main.go).
+			if decline, why, ok := p.taxBeforeMain(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			if decline, why, ok := p.taxAgainstPlan(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply
 				if yes == decline {

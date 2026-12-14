@@ -184,7 +184,9 @@ type choiceParams struct {
 	Targets  []targetRef `json:"targets"`
 	Bottom   []string    `json:"bottom"`
 	TopOrder []string    `json:"top_order"`
-	Call     string      `json:"call"`
+	// Graveyard answers a surveil: the cards put into the graveyard.
+	Graveyard []string `json:"graveyard"`
+	Call      string   `json:"call"`
 	// LifeFrom answers a redistribute_life (#5537): the player whose life
 	// total each of the prompt's players receives.
 	LifeFrom []string `json:"life_from"`

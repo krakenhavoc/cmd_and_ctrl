@@ -21,15 +21,16 @@ func GapB34UntapUpToYourLands(ctx *Context, n int, question string) error {
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: question,
-		Cards:    tapped,
-		Min:      0,
-		Max:      n,
-		ThenKey:  untapLandsChosen,
-		LiveZone: game.ZoneBattlefield,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    question,
+		Cards:       tapped,
+		Min:         0,
+		Max:         n,
+		ThenKey:     untapLandsChosen,
+		LiveZone:    game.ZoneBattlefield,
+		Destination: game.ChooseUntap,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

@@ -176,7 +176,15 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		return st.cardValue(cfg, c)
 	}
 	sources := st.manaSources()
-	v := max(st.cardValue(cfg, c), st.landKeepValue(cfg, c, sources))
+	base := st.cardValue(cfg, c)
+	if cfg.DiscardBySources {
+		// #3615: a land is wanted by the mana sources the bot has, tapped
+		// or not, not by its untapped mana: the cleanup discard comes
+		// after the bot has tapped out, and kept a 25th land over a
+		// spell (scry_value.go reads the next draw the same way).
+		base = st.landWantedValue(cfg, sources)
+	}
+	v := max(base, st.landKeepValue(cfg, c, sources))
 	if sources < cfg.RampWantCap {
 		// A Commander deck wants its seventh mana: below it, a land is a
 		// future land drop whatever the hand holds now.

@@ -754,4 +754,9 @@ const (
 	// order has chosen (CR 101.4, 608.2e; #3664). The client says so;
 	// the bot prices the pick as the permanents it gives up.
 	ChooseSacrifice ChooseDestination = "sacrifice"
+	// ChooseUntap: the named permanents untap, and nothing else happens
+	// to them ("untap up to five lands", Peregrine Drake). The bot
+	// prices the pick as what it untaps: its own lands are mana, an
+	// opponent's are mana for that opponent (#3615).
+	ChooseUntap ChooseDestination = "untap"
 )

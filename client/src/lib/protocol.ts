@@ -2666,7 +2666,8 @@ export interface PendingChoiceView {
   // come in from the chooser's sideboard), "cast_free_outside" / "play_outside" (#3955: the named
   // sideboard cards are cast free, or played this turn, from outside the game; the pick opens the
   // sideboard tab), or "manifest" (ADR 0189: the named hand
-  // cards are put onto the battlefield face down as 2/2 creatures).
+  // cards are put onto the battlefield face down as 2/2 creatures), or
+  // "untap" (#3615: "untap up to N lands", the named permanents untap).
   // Absent on a plain discard or look.
   choose_destination?: string;
   // #2525: kind "proliferate" (and ADR 0170's "entry_choose_permanents",

@@ -36,25 +36,34 @@ type UntapUpToLands struct {
 }
 
 func (u UntapUpToLands) Apply(ctx *Context) error {
-	var tapped []uuid.UUID
+	// #3615: the controller's own lands first. Every tapped land is a
+	// legal pick, but a move list built under an expansion budget reaches
+	// the first candidates, and a bot untapping its own lands needs them.
+	var tapped, theirs []uuid.UUID
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
-		if c.IsLand() && c.Tapped {
+		switch {
+		case !c.IsLand() || !c.Tapped:
+		case c.Controller == ctx.Controller():
 			tapped = append(tapped, c.InstanceID)
+		default:
+			theirs = append(theirs, c.InstanceID)
 		}
 	}
+	tapped = append(tapped, theirs...)
 	if len(tapped) == 0 || u.N <= 0 {
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: u.Question,
-		Cards:    tapped,
-		Min:      0,
-		Max:      u.N,
-		ThenKey:  untapLandsChosen,
-		LiveZone: game.ZoneBattlefield,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    u.Question,
+		Cards:       tapped,
+		Min:         0,
+		Max:         u.N,
+		ThenKey:     untapLandsChosen,
+		LiveZone:    game.ZoneBattlefield,
+		Destination: game.ChooseUntap,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }
