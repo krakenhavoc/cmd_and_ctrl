@@ -367,6 +367,12 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
+		} else if p.cfg.ThreatWeightedAttacks && !strings.HasPrefix(reason, "lethal") {
+			// #3615: the damage is worth what it does to the table.
+			if f := st.threatDamageScale(ap.Target); f != 1 {
+				v += float64(combatPower(atk)) * p.cfg.DamageToOpponent * (f - 1)
+				reason += fmt.Sprintf(" (threat ×%.2f)", f)
+			}
 		}
 		if ap.Target == focus && p.focusApplies(v) {
 			v += p.cfg.FocusBonus

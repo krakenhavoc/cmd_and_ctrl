@@ -195,6 +195,12 @@ func TestTheHeuristicPrefersTheUntaxedSeat(t *testing.T) {
 	push(me, "Ogre", "Creature — Ogre", "", 4, 4)
 	push(taxed, "Propaganda", "Enchantment", botPropagandaOracle, 0, 0)
 	push(taxed, "Ghostly Prison", "Enchantment", botGhostlyPrisonOracle, 0, 0)
+	// #3615: the free seat has two enchantments of its own, so the two
+	// boards are the same size and the threat model's damage weighting
+	// (Config.ThreatWeightedAttacks) does not make the taxed seat the
+	// leader. Only the tax tells the seats apart.
+	push(free, "Enchantment", "Enchantment", "", 0, 0)
+	push(free, "Enchantment", "Enchantment", "", 0, 0)
 	for i := 0; i < 4; i++ {
 		push(me, "Mountain", "Basic Land — Mountain", "", 0, 0)
 	}

@@ -706,6 +706,15 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodiscardsources`.
 	DiscardBySources bool
+	// ThreatWeightedAttacks prices an ordinary attack's damage by the
+	// defender's part of the opponents' total threat (table_threat.go,
+	// #3615): a point at the leader is worth up to 1.5 of the flat
+	// DamageToOpponent, a point at a seat that threatens nobody as
+	// little as half, so free damage at the weakest board no longer
+	// outbids pressure on the seat running away with the game. A kill
+	// is not scaled. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nothreatdamage`.
+	ThreatWeightedAttacks bool
 	// PriceResolutionMana prices an activation of a row of the bot's own
 	// that declares the mana it adds on one numbered resolution this turn
 	// (Purpose.ResolutionMana, #4980, resolution_mana.go): Soulbright
@@ -1246,6 +1255,8 @@ func DefaultConfig() Config {
 		PriceTaxBeforeMain: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
+		// #3615: damage at the leader is worth more than at the weakest.
+		ThreatWeightedAttacks: true,
 		// #4980: Soulbright Seeker's third resolution, priced by the
 		// mana it returns when the hand can spend it.
 		PriceResolutionMana: true,
@@ -1520,6 +1531,7 @@ func BaselineConfig() Config {
 	c.ScryBySources = false
 	c.PriceTaxBeforeMain = false
 	c.DiscardBySources = false
+	c.ThreatWeightedAttacks = false
 	// #4980: a row's mana on its nth resolution was not priced.
 	c.PriceResolutionMana = false
 	// #5085: every sacrificed mana rock cost its board value.

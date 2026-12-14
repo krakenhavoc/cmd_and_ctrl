@@ -152,3 +152,54 @@ func TestTableThreatTiesBreakBySeat(t *testing.T) {
 		t.Error("a nil model answers")
 	}
 }
+
+// TestThreatWeightedAttacksPressureTheLeader: the bot's Bear can hit
+// seat 1, on 30 with nothing on the battlefield, for free, or seat 2,
+// whose two Dragons are tapped from attacking, also for free. Both are
+// "undefended" at the flat price, and seat 1, first in seat order, was
+// taken. Weighted by the threat model, the damage at the seat with the
+// Dragons is worth more, and the Bear goes there.
+func TestThreatWeightedAttacksPressureTheLeader(t *testing.T) {
+	v := newView(
+		[]protocol.PlayerView{newSeat(0), newSeat(1, withLife(30)), newSeat(2, withLife(30)), newSeat(3, withLife(30))},
+		withBattlefield(
+			creature(cardID(10), 0, "Bear", 2, 2),
+			creature(cardID(20), 2, "Dragon", 5, 5, keywords("flying"), tapped()),
+			creature(cardID(21), 2, "Dragon", 5, 5, keywords("flying"), tapped()),
+			creature(cardID(30), 3, "Wall", 0, 6),
+		),
+		withTurn(20, 0, "declare_attackers"),
+	)
+	in := input(0, v, passMove(0),
+		attackMove(t, 0, cardID(10), 1), attackMove(t, 0, cardID(10), 2), attackMove(t, 0, cardID(10), 3),
+	)
+	pick := func(on bool) string {
+		cfg := heuristic.DefaultConfig()
+		cfg.ThreatWeightedAttacks = on
+		cfg.FocusBonus = 0
+		return chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
+	}
+	if got := pick(false); got != "Attack Seat1 with "+cardID(10) {
+		t.Fatalf("knob off: chose %q; want seat 1, the first free damage", got)
+	}
+	if got := pick(true); got != "Attack Seat2 with "+cardID(10) {
+		t.Fatalf("knob on: chose %q; want seat 2, the leader", got)
+	}
+}
+
+// TestTableThreatNoArchenemyInADuel: two Dragons against one opponent's
+// Bear is far ahead, but with one opponent left there is no table to
+// gang up on the bot, so it is not the archenemy.
+func TestTableThreatNoArchenemyInADuel(t *testing.T) {
+	duel := assess(newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2, withEliminated()), newSeat(3, withEliminated())}, withBattlefield(
+		creature(cardID(10), 0, "Dragon", 6, 6, keywords("flying")),
+		creature(cardID(11), 0, "Dragon", 6, 6, keywords("flying")),
+		creature(cardID(20), 1, "Bear", 2, 2),
+	)), 0)
+	if duel.Margin(seatID(0).String()) < 8 {
+		t.Fatalf("margin %.2f; the fixture should be far ahead", duel.Margin(seatID(0).String()))
+	}
+	if duel.Archenemy() {
+		t.Fatal("archenemy in a duel")
+	}
+}

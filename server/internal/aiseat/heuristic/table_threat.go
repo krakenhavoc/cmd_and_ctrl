@@ -191,10 +191,11 @@ func (t *TableThreat) Share(seat string) float64 {
 }
 
 // Archenemy reports whether the bot itself leads every live opponent
-// by at least TableWeights.ArchenemyMargin. With no opponent left it is
-// false: there is nobody to defend against.
+// by at least TableWeights.ArchenemyMargin, with two or more opponents
+// left. With one it is false: in a duel the seat ahead has nobody to
+// be ganged up on by, and should press its lead.
 func (t *TableThreat) Archenemy() bool {
-	if t == nil || len(t.Ranked) == 0 || t.Of(t.Me) == nil {
+	if t == nil || len(t.Ranked) < 2 || t.Of(t.Me) == nil {
 		return false
 	}
 	return t.Margin(t.Me) >= t.margin
@@ -218,6 +219,29 @@ func (st *state) table() *TableThreat {
 		st.threat = st.w.Table.AssessTable(st.view, st.evals, st.me)
 	}
 	return st.threat
+}
+
+// threatDamageScale is what a point of damage at opponent `def` is
+// worth, as a multiple of the flat DamageToOpponent
+// (Config.ThreatWeightedAttacks): the opponents' count times def's part
+// of their total Score, from 0.5 to 1.5. Three level opponents are 1
+// each; a leader with half the opponents' threat is 1.5, and a seat
+// with a tenth of it 0.5. With one opponent left, or nothing scored,
+// it is 1.
+func (st *state) threatDamageScale(def string) float64 {
+	t := st.table()
+	if len(t.Ranked) < 2 {
+		return 1
+	}
+	var sum float64
+	for _, o := range t.Ranked {
+		sum += max(o.Score, 0)
+	}
+	if sum <= 0 {
+		return 1
+	}
+	f := float64(len(t.Ranked)) * max(t.Score(def), 0) / sum
+	return min(max(f, 0.5), 1.5)
 }
 
 // evasiveKeywords are the keywords that get power past a board of

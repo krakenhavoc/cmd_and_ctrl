@@ -2130,7 +2130,7 @@ view and the `SeatEval`s, and gets a `TableThreat`:
 | `Ranked`, `Leader()` | The live opponents by `Score`, seat order breaking ties |
 | `Margin(seat)` | A seat's `Score` less the best other seat's, the bot's own included |
 | `Share(seat)` | Its part of the table's total `Score` |
-| `Archenemy()` | The bot itself leads every opponent by `TableWeights.ArchenemyMargin` |
+| `Archenemy()` | The bot itself leads every opponent by `TableWeights.ArchenemyMargin`, with two or more opponents left (in a duel, never) |
 
 `Score` is the seat's `Board` plus, per `TableWeights`, its cards in
 hand, its power, its evasive power again, its commander damage and its
@@ -2240,6 +2240,22 @@ together.
   as the scry's, so tapped out at the end of its turn with 25 lands it
   discarded Swan Song to keep an Island. A land is now wanted by the
   bot's mana sources. `heuristic-nodiscardsources`.
+
+### Attack damage by what it does to the table (#3615, S75)
+
+`Config.ThreatWeightedAttacks` prices an ordinary attack's damage by the
+defender's part of the opponents' total threat (`threatDamageScale` in
+`table_threat.go`): the number of opponents times the defender's share
+of their `Score`, from 0.5 to 1.5. Three level opponents are 1 each. A
+point at a leader holding half the threat is worth 1.5 of
+`DamageToOpponent`, and a point at a seat with a tenth of it 0.5. Before
+it, free damage at the seat with the emptiest board outbid an attack on
+the seat running away with the game, and the eventual winner took a
+small part of the other seats' damage. An all-in kill and an
+unblockable lethal attack are not scaled, and races and attrition plans
+keep their own pricing. The reason shows `(threat ×1.50)`.
+`heuristic-nothreatdamage` turns it off in the arena; `BaselineConfig`
+leaves it off.
 
 ### Declared answers (ADR 0142)
 

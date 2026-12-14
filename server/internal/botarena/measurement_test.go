@@ -54,6 +54,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nochoicepicks":      {Tier: tiers.Heuristic, Variant: botarena.VariantNoChoicePicks},
 		"heuristic-notaxbeforemain":    {Tier: tiers.Heuristic, Variant: botarena.VariantNoTaxBeforeMain},
 		"heuristic-nodiscardsources":   {Tier: tiers.Heuristic, Variant: botarena.VariantNoDiscardSources},
+		"heuristic-nothreatdamage":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoThreatDamage},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

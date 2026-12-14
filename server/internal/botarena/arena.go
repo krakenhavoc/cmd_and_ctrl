@@ -372,6 +372,15 @@ const VariantNoUntapPicks = "nountappicks"
 // NoUntapPicksContestant is an arena name only.
 const NoUntapPicksContestant = string(tiers.Heuristic) + "-" + VariantNoUntapPicks
 
+// VariantNoThreatDamage prices an ordinary attack's damage at the flat
+// DamageToOpponent whoever it hits, as before #3615
+// (Config.ThreatWeightedAttacks false), seated as
+// `heuristic-nothreatdamage`.
+const VariantNoThreatDamage = "nothreatdamage"
+
+// NoThreatDamageContestant is an arena name only.
+const NoThreatDamageContestant = string(tiers.Heuristic) + "-" + VariantNoThreatDamage
+
 // VariantCantBlock turns on #4977's price of "can't block this turn" by
 // the attack it opens (Config.PriceCantBlock), which DefaultConfig leaves
 // off: there such a pick is priced as removal.
@@ -429,6 +438,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nosurveil` (#3615) is one too.
 // `heuristic-nopiles` (#3615) is one too.
 // `heuristic-nountappicks` (#3615) is one too.
+// `heuristic-nothreatdamage` (#3615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -509,6 +519,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPiles}, nil
 	case NoUntapPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoUntapPicks}, nil
+	case NoThreatDamageContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoThreatDamage}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -744,7 +756,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1:
+	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
 	case VariantNoTaxBeforeMain:
 		return true
@@ -1418,6 +1430,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoUntapPicks:
 		h := heuristic.DefaultConfig()
 		h.PriceUntapPicks = false
+		opt.Heuristic = &h
+	case VariantNoThreatDamage:
+		h := heuristic.DefaultConfig()
+		h.ThreatWeightedAttacks = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {
