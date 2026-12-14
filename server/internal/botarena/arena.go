@@ -435,6 +435,15 @@ const VariantRaceFreeKills = "racefreekills"
 // RaceFreeKillsContestant is an arena name only.
 const RaceFreeKillsContestant = string(tiers.Heuristic) + "-" + VariantRaceFreeKills
 
+// VariantRaceSpendsFree is today's heuristic with the race's preference
+// for the swing that gives away the fewest free kills off
+// (Config.RaceSparesFreeKills false) (#6597), seated as
+// `heuristic-racespendsfree`.
+const VariantRaceSpendsFree = "racespendsfree"
+
+// RaceSpendsFreeContestant is an arena name only.
+const RaceSpendsFreeContestant = string(tiers.Heuristic) + "-" + VariantRaceSpendsFree
+
 // VariantNoPlayerChoices disables only #3615's answer to a "choose a
 // player / an opponent" by what it does to the seat chosen
 // (Config.PricePlayerChoices false), seated as
@@ -523,6 +532,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nostrikeorder` (#3615) is one too.
 // `heuristic-nogiftprice` (#3615) is one too.
 // `heuristic-racefreekills` (#6569) is one too.
+// `heuristic-racespendsfree` (#6597) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
@@ -623,6 +633,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGiftPrice}, nil
 	case RaceFreeKillsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceFreeKills}, nil
+	case RaceSpendsFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceSpendsFree}, nil
 	case NoPlayerChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
 	case NoDrawCountContestant:
@@ -889,6 +901,8 @@ func knownVariant(v string) bool {
 	case VariantNoGiftPrice:
 		return true
 	case VariantRaceFreeKills:
+		return true
+	case VariantRaceSpendsFree:
 		return true
 	case VariantNoPlayerChoices:
 		return true
@@ -1589,6 +1603,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRaceFreeKills:
 		h := heuristic.DefaultConfig()
 		h.RaceRefusesFreeKills = false
+		opt.Heuristic = &h
+	case VariantRaceSpendsFree:
+		h := heuristic.DefaultConfig()
+		h.RaceSparesFreeKills = false
 		opt.Heuristic = &h
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()

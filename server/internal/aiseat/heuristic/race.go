@@ -247,7 +247,11 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		if e.now >= def.Life {
 			turns = 1
 		}
-		if key := (swingKey{turns: turns, sure: e.sure()}); best == nil || key.beats(bestKey) {
+		key := swingKey{turns: turns, sure: e.sure()}
+		if p.cfg.RaceSparesFreeKills {
+			key.lost = freeLosses(committed, swing, e)
+		}
+		if best == nil || key.beats(bestKey) {
 			best, bestKey = plan, key
 		}
 	}
@@ -274,8 +278,18 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 // mirror, preferring the exchange that killed more sent both Wurms
 // into theirs and an Ogre, and the edge left was an Ogre the defender's
 // commander could trade away for free.
+//
+// With Config.RaceSparesFreeKills (#6597) a third key sits between the
+// two: lost, the attackers the swing hands the defender as free kills
+// (freeLosses). Of two swings that end the game as soon, the one that
+// gives away fewer creatures is sent, whatever more damage the other
+// deals now. Ranking by sure alone made the race spend its spare
+// creatures to make NOW bigger: eight 1/1 Soldiers went along with a
+// Sphinx and Y'shtola at a seat on 14 behind three 2/2s, and three of
+// them died for nothing, when the Sphinx and Y'shtola raced on their
+// own (6 now + 8 next). Next turn's kill is the same either way.
 type swingKey struct {
-	turns, sure int
+	turns, lost, sure int
 }
 
 // beats reports whether k ranks strictly ahead of o.
@@ -283,7 +297,41 @@ func (k swingKey) beats(o swingKey) bool {
 	if k.turns != o.turns {
 		return k.turns < o.turns
 	}
+	if k.lost != o.lost {
+		return k.lost < o.lost
+	}
 	return k.sure > o.sure
+}
+
+// freeLosses counts the attackers of swing, beyond those already
+// committed, that the defender's blocks (blockToSurvive's) kill while
+// every creature blocking them lives (#6597). Where the model only
+// guessed at the blocks it names none.
+func freeLosses(committed, swing []*protocol.CardView, e raceEval) int {
+	if e.d.guessed {
+		return 0
+	}
+	sent := make(map[string]bool, len(committed))
+	for _, c := range committed {
+		sent[c.InstanceID] = true
+	}
+	n := 0
+	for _, a := range swing {
+		if sent[a.InstanceID] || !e.mineDead[a.InstanceID] {
+			continue
+		}
+		free := true
+		for _, b := range e.d.blockedBy[a.InstanceID] {
+			if e.d.deadDef[b.InstanceID] {
+				free = false
+				break
+			}
+		}
+		if free {
+			n++
+		}
+	}
+	return n
 }
 
 // givesFreeKill reports whether a swing that does not kill now sends an

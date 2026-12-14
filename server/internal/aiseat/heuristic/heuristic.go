@@ -1068,6 +1068,14 @@ type Config struct {
 	// decides instead. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-racefreekills`.
 	RaceRefusesFreeKills bool
+	// RaceSparesFreeKills ranks the swings Config.RaceEndsSoonest
+	// chooses between by the attackers each hands the defender as free
+	// kills, after the turns to the kill and before the damage now
+	// (swingKey, #6597): the race stops adding attackers once it
+	// qualifies, rather than sending small creatures into blockers that
+	// kill them and live. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-racespendsfree`.
+	RaceSparesFreeKills bool
 	// FreeTrampleOverflow lets a trampler's overflow past a free block
 	// through in the race's free answer (#2400, CR 702.19b): a
 	// commander chumping a Wurm still lets the Wurm's power less the
@@ -1411,6 +1419,9 @@ func DefaultConfig() Config {
 		RaceEndsSoonest:    true,
 		// #6569: no race swing hands the defender a free kill.
 		RaceRefusesFreeKills: true,
+		// #6597: of the swings that end the game as soon, the one that
+		// gives away the fewest free kills.
+		RaceSparesFreeKills: true,
 		// #2400: trample overflow and the recast chump measured no
 		// better under RaceEndsSoonest, so they stay off.
 		FreeCommanderNeedsTax: true,
@@ -1563,6 +1574,7 @@ func BaselineConfig() Config {
 	// that qualifies, and counted the free answer the #2310 way.
 	c.RaceEndsSoonest = false
 	c.RaceRefusesFreeKills = false
+	c.RaceSparesFreeKills = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false
