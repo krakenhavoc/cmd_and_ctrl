@@ -37,16 +37,19 @@ func init() {
 		Name:         "Thopter Spy Network",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #6595: a Thopter each upkeep, a card each player the
+			// artifact creatures connect with.
+			effects.TriggerWithPurpose(effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && effects.B03ArtifactsControlled(g, source.Controller) > 0
 			}, "Thopter Spy Network — create a 1/1 Thopter", func(g *game.Game, item *game.StackItem) error {
 				if effects.B03ArtifactsControlled(g, item.Controller) == 0 {
 					return nil
 				}
 				return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1}.Apply(effects.NewContext(g, item))
-			}),
-			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.Artifact(),
+			}), game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1}),
+			effects.TriggerWithPurpose(effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.Artifact(),
 				"Thopter Spy Network — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Draws: 1}),
 		},
 	})
 }

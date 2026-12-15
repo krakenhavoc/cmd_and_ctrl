@@ -785,6 +785,13 @@ type Config struct {
 	// source (engine_value.go, #6595). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noengines`.
 	PriceSacOutlets bool
+	// PriceEngineYield prices an engine permanent's cast by what its
+	// declared rows yield over the bot's next turns: a row's `fires`
+	// times what one firing does, a +1/+1 counter doubler and a riot
+	// grant by the counters the bot expects to put (engine_yield.go,
+	// #6595). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noyield`.
+	PriceEngineYield bool
 	// OrderDiscards prices the hand for the cleanup discard to hand size
 	// (aiseat.DiscardPricer, discard_order.go, #6592), so the enumerator's
 	// twelve subsets start with the cards the bot would miss least. Off,
@@ -1404,6 +1411,7 @@ func DefaultConfig() Config {
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
+		PriceEngineYield:         true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
@@ -1711,6 +1719,7 @@ func BaselineConfig() Config {
 	c.PriceDrawRoom = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
+	c.PriceEngineYield = false
 	c.HoldInstantRemoval = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false

@@ -102,6 +102,28 @@ type PurposeView struct {
 	// whenever its controller gains life, and says what it pays for each
 	// life-gain event (#4979).
 	LifeGainPayoff *LifeGainPayoffView `json:"life_gain_payoff,omitempty"`
+	// Fires is how often a triggered row fires (#6595): "your_upkeep",
+	// "opponent_draw", "combat_damage_to_player", "creature_enters" or
+	// "life_gain", once per event. The row's other amounts are what one
+	// firing does. Not an amount: Priced ignores it.
+	Fires string `json:"fires,omitempty"`
+	// EnteringCounters is the +1/+1 counters a creature_enters row puts
+	// on the creature that fired it (#6595).
+	EnteringCounters int `json:"entering_counters,omitempty"`
+	// DrawsAtPower: a creature_enters row draws its Draws for a creature
+	// with at least this power and puts its EnteringCounters on any
+	// other (#6595).
+	DrawsAtPower int `json:"draws_at_power,omitempty"`
+	// LoseLifeThatMuch: a life_gain row's target opponent loses as much
+	// life as its controller gained (#6595).
+	LoseLifeThatMuch bool `json:"lose_life_that_much,omitempty"`
+	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
+	// controller's creatures are doubled (#6595).
+	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
+	// CreatureEntryCounters: on a card, the +1/+1 counters each nontoken
+	// creature its controller casts can enter with because of it
+	// (#6595): Rhythm of the Wild's riot 1.
+	CreatureEntryCounters int `json:"creature_entry_counters,omitempty"`
 	// Pump is what the row gives its own source until end of turn
 	// (ADR 0130's amendment of 2026-10-07).
 	Pump *PumpView `json:"pump,omitempty"`
@@ -237,6 +259,9 @@ func (p *PurposeView) Priced() bool {
 	// cast that pays the kicker and the special action that turns it up
 	// (#3762). On the unkicked cast it is nothing it does.
 	q.Kicked, q.TurnedFaceUp = nil, nil
+	// How often a row fires is not what it does, and a card's counter
+	// statics are read by the permanent's cast price alone (#6595).
+	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	return q != PurposeView{}
 }
 
@@ -477,6 +502,12 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		RingTempts:                p.RingTempts,
 		Aura:                      string(p.Aura),
 		FlashCleanupSacrifice:     p.FlashCleanupSacrifice,
+		Fires:                     string(p.Fires),
+		EnteringCounters:          p.EnteringCounters,
+		DrawsAtPower:              p.DrawsAtPower,
+		LoseLifeThatMuch:          p.LoseLifeThatMuch,
+		DoublesPlusOneCounters:    p.DoublesPlusOneCounters,
+		CreatureEntryCounters:     p.CreatureEntryCounters,
 	}
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))

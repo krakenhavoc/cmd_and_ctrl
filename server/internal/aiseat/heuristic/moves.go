@@ -883,6 +883,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #3146: a landfall payoff or doubler is also worth what it will
 		// pay for the lands the bot puts down next (landfall.go).
 		v += p.landfallCastValue(st, card)
+		// #6595: an engine is also worth what its declared rows and
+		// counter statics yield over the next turns (engine_yield.go).
+		v += p.engineYieldValue(st, card)
 		// ADR 0126 §2: the ramp premium is a CAST price only. It is
 		// what one more source is worth to a seat that is short of
 		// mana now, which a card being pitched to a cost is not.

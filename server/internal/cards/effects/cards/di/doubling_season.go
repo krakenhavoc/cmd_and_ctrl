@@ -65,6 +65,9 @@ func init() {
 		OracleID:     "01546b7d-a233-4176-8843-d732074dc5b6",
 		Name:         "Doubling Season",
 		Completeness: effects.CompletenessFull,
+		// #6595: its counter half on +1/+1 counters, for the bot. The
+		// token half and other counters and permanents are not declared.
+		Purpose: game.Purpose{DoublesPlusOneCounters: true},
 		Replacements: []game.ReplacementEffect{
 			effects.TokensDoubled("Doubling Season: double tokens"),
 			{

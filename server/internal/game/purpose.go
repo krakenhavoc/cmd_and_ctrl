@@ -168,6 +168,35 @@ type Purpose struct {
 	// Refused on every other slot, and one that itself gains life.
 	// A pointer so Purpose stays comparable.
 	LifeGainPayoff *LifeGainPayoff
+	// Fires is how often a TRIGGERED row fires, on a row whose other
+	// amounts say what ONE firing does (#6595): Thopter Spy Network's
+	// upkeep Thopter is {Fires: your_upkeep, Tokens: 1, CreatureTokens:
+	// 1}, Smothering Tithe's Treasure {Fires: opponent_draw, Tokens: 1}.
+	// The heuristic prices the permanent's cast as what one firing does
+	// times the firings it expects over its next turns, as it prices a
+	// landfall payoff by the lands it expects to put down. Empty is "not
+	// declared". Refused off a triggered row, beside a payoff that
+	// already says when it pays (DeathPayoff, DiscardPayoff,
+	// LandfallPayoff, CreatureEnterPayoff, LifeGainPayoff), and on a row
+	// that declares nothing one firing does.
+	Fires TriggerFrequency
+	// EnteringCounters is the +1/+1 counters a creature_enters row puts
+	// on the creature whose entering fired it (#6595): Tribute to the
+	// World Tree 2. Refused unless Fires is creature_enters.
+	EnteringCounters int
+	// DrawsAtPower splits a creature_enters row into two branches by the
+	// entering creature's power (#6595): its Draws are drawn for a
+	// creature with at least this power, and its EnteringCounters are
+	// put on any other. Tribute to the World Tree 3 ("draw a card if its
+	// power is 3 or greater. Otherwise, put two +1/+1 counters on it").
+	// Refused unless Fires is creature_enters and both Draws and
+	// EnteringCounters are declared.
+	DrawsAtPower int
+	// LoseLifeThatMuch: on a life_gain row, the opponent it targets
+	// loses as much life as its controller gained (#6595): Sanguine
+	// Bond. No printed number would be true. Refused unless Fires is
+	// life_gain.
+	LoseLifeThatMuch bool
 
 	// The fields below were added for exert (ADR 0130 §9 and its
 	// amendment of 2026-10-07). The heuristic reads them on a row the
@@ -248,6 +277,20 @@ type Purpose struct {
 	// field for the static; the heuristic multiplies the bot's landfall
 	// payoffs by it.
 	LandfallExtraTriggers int
+
+	// DoublesPlusOneCounters: whenever one or more +1/+1 counters would
+	// be put on a creature its controller controls, twice that many are
+	// put on it instead (#6595): Branching Evolution, Doubling Season.
+	// Declared on the card slot only, of a card whose Spec has a
+	// Replacement, which is the engine's own field for the effect; the
+	// heuristic prices the card by the counters the bot expects to put.
+	DoublesPlusOneCounters bool
+	// CreatureEntryCounters is the +1/+1 counters each nontoken creature
+	// its controller casts can enter with because of this permanent
+	// (#6595): Rhythm of the Wild's riot 1 (the creature may take haste
+	// instead, which the heuristic does not price). Declared on the card
+	// slot only, of a card whose Spec has a Static.
+	CreatureEntryCounters int
 
 	// ExtraLoyaltyActivations is how many more times this turn each
 	// planeswalker its controller controls may activate a loyalty
@@ -429,6 +472,37 @@ func (p Purpose) DeclaresSweep() bool {
 
 // DrawCount is Purpose.DrawsCounted: what a counted draw counts
 // (#6593).
+// TriggerFrequency is Purpose.Fires: the event a triggered row fires
+// on, once per event (#6595).
+type TriggerFrequency string
+
+const (
+	// FiresYourUpkeep: once at the beginning of each of its
+	// controller's upkeeps (Thopter Spy Network's Thopter).
+	FiresYourUpkeep TriggerFrequency = "your_upkeep"
+	// FiresOpponentDraw: once for each card an opponent of its
+	// controller draws (Smothering Tithe).
+	FiresOpponentDraw TriggerFrequency = "opponent_draw"
+	// FiresCombatDamageToPlayer: once for each player its controller's
+	// creatures deal combat damage to (Thopter Spy Network's card).
+	FiresCombatDamageToPlayer TriggerFrequency = "combat_damage_to_player"
+	// FiresCreatureEnters: once for each creature that enters under its
+	// controller's control (Tribute to the World Tree).
+	FiresCreatureEnters TriggerFrequency = "creature_enters"
+	// FiresLifeGain: once for each life-gain event of its controller's
+	// (CR 119.9; Sanguine Bond).
+	FiresLifeGain TriggerFrequency = "life_gain"
+)
+
+// Known reports whether f is one of the declared frequencies.
+func (f TriggerFrequency) Known() bool {
+	switch f {
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain:
+		return true
+	}
+	return false
+}
+
 type DrawCount string
 
 const (
@@ -953,6 +1027,14 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraLoyaltyActivations:   p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
 		Impulse:                   p.Impulse + o.Impulse,
 	}
+	// #6595: a split card has no triggered rows and no statics; the
+	// first half's declaration, else the second's.
+	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch
+	if out.Fires == "" {
+		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch
+	}
+	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.CreatureEntryCounters = p.CreatureEntryCounters + o.CreatureEntryCounters
 	// #4978: the riders. A discover's N is one discover's, so a fused
 	// spell keeps the half that declares one rather than adding them.
 	out.Scry, out.Learn, out.Amass, out.RingTempts = p.Scry+o.Scry, p.Learn+o.Learn, p.Amass+o.Amass, p.RingTempts+o.RingTempts

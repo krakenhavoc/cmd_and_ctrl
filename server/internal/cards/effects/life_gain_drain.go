@@ -23,6 +23,8 @@ func WheneverYouGainLifeTargetOpponentLosesThatMuch(label string) game.Triggered
 		},
 		Targets: TargetPlayer("target opponent", Opponent()),
 		Key:     label,
+		// #6595: once per life-gain event, the amount gained.
+		Purpose: game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true},
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			item := game.NewTriggeredItem(source, label)
 			item.Params.Amount = ev.Amount

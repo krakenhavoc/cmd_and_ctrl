@@ -28,6 +28,8 @@ func init() {
 		OracleID:     "28fe909b-06e0-424c-9f75-c824a25f5865",
 		Name:         "Branching Evolution",
 		Completeness: effects.CompletenessFull,
+		// #6595: what the replacement does, for the bot.
+		Purpose: game.Purpose{DoublesPlusOneCounters: true},
 		Replacements: []game.ReplacementEffect{
 			{
 				Watches:   []game.EventKind{game.EventCounterPlaced},

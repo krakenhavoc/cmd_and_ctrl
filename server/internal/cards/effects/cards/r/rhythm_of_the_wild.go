@@ -26,6 +26,8 @@ func init() {
 		OracleID:     "acfa77fd-3610-4f12-9c3c-bd860ce91700",
 		Name:         "Rhythm of the Wild",
 		Completeness: effects.CompletenessFull,
+		// #6595: riot's counter, for the bot (haste is the other choice).
+		Purpose: game.Purpose{CreatureEntryCounters: 1},
 		SpellsCantBeCountered: []game.CounterShieldStatic{
 			effects.SpellsYouControlCantBeCountered("Creature spells you control can't be countered.", effects.Creature()),
 		},

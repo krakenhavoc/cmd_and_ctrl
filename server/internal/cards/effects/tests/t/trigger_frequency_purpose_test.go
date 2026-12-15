@@ -1,0 +1,116 @@
+package testst
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// trigger_frequency_purpose_test.go — #6595: a triggered row declares how
+// often it fires, and an engine's counter statics are declared on the
+// card.
+
+func TestTriggerFrequencyDeclarations(t *testing.T) {
+	rows := func(oracle, name string) []game.Purpose {
+		spec, ok := effects.Lookup(oracle)
+		if !ok {
+			t.Fatalf("%s is not registered", name)
+		}
+		var out []game.Purpose
+		for _, tr := range spec.Triggered {
+			if tr.Purpose.Fires != "" {
+				out = append(out, tr.Purpose)
+			}
+		}
+		return out
+	}
+	for _, c := range []struct {
+		oracle, name string
+		want         []game.Purpose
+	}{
+		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
+		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
+			{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1},
+			{Fires: game.FiresCombatDamageToPlayer, Draws: 1},
+		}},
+		{"72deedab-7c17-4505-aeca-4bc8596d80a5", "Tribute to the World Tree", []game.Purpose{
+			{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 2, DrawsAtPower: 3},
+		}},
+		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
+	} {
+		got := rows(c.oracle, c.name)
+		if len(got) != len(c.want) {
+			t.Errorf("%s declares %d firing rows, want %d", c.name, len(got), len(c.want))
+			continue
+		}
+		for i := range got {
+			if got[i] != c.want[i] {
+				t.Errorf("%s row %d declares %+v, want %+v", c.name, i, got[i], c.want[i])
+			}
+		}
+	}
+	for _, c := range []struct {
+		oracle, name string
+		want         game.Purpose
+	}{
+		{"28fe909b-06e0-424c-9f75-c824a25f5865", "Branching Evolution", game.Purpose{DoublesPlusOneCounters: true}},
+		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true}},
+		{"acfa77fd-3610-4f12-9c3c-bd860ce91700", "Rhythm of the Wild", game.Purpose{CreatureEntryCounters: 1}},
+	} {
+		spec, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s is not registered", c.name)
+			continue
+		}
+		if spec.Purpose != c.want {
+			t.Errorf("%s declares %+v, want %+v", c.name, spec.Purpose, c.want)
+		}
+	}
+}
+
+func TestTriggerFrequencyGuard(t *testing.T) {
+	cases := []struct {
+		name string
+		slot effects.PurposeSlot
+		p    game.Purpose
+		want string // "" = accepted
+	}{
+		{"an upkeep token", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1}, ""},
+		{"on an activated row", effects.PurposeOnActivated, game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1}, "off a triggered row"},
+		{"on the card", effects.PurposeOnCard, game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1}, "off a triggered row"},
+		{"unknown", effects.PurposeOnTriggered, game.Purpose{Fires: "each_full_moon", Tokens: 1}, "not a known frequency"},
+		{"does nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep}, "declares nothing one firing does"},
+		{"beside a payoff", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LifeGainPayoff: &game.LifeGainPayoff{Counters: 1}}, "already says when"},
+		{"entering counters", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 1}, ""},
+		{"entering counters on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringCounters: 1}, "does not fire on a creature entering"},
+		{"entering counters without fires", effects.PurposeOnTriggered, game.Purpose{EnteringCounters: 1}, "without Fires"},
+		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "without both Draws"},
+		{"that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}, ""},
+		{"that much on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, LoseLifeThatMuch: true}, "does not fire on its controller gaining life"},
+		{"doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesPlusOneCounters: true}, ""},
+		{"doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesPlusOneCounters: true}, "off the card"},
+		{"riot on a row", effects.PurposeOnActivated, game.Purpose{CreatureEntryCounters: 1}, "off the card"},
+		{"negative riot", effects.PurposeOnCard, game.Purpose{CreatureEntryCounters: -1}, "negative"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var msg string
+			func() {
+				defer func() {
+					if r := recover(); r != nil {
+						msg, _ = r.(string)
+					}
+				}()
+				effects.CheckPurpose("Test Card", "ability 0", c.slot, c.p)
+			}()
+			switch {
+			case c.want == "" && msg != "":
+				t.Errorf("refused: %s", msg)
+			case c.want != "" && !strings.Contains(msg, c.want):
+				t.Errorf("got %q, want a refusal containing %q", msg, c.want)
+			}
+		})
+	}
+}

@@ -32,6 +32,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			Key:     "Tribute to the World Tree — draw, or two +1/+1 counters",
+			// #6595: each creature that enters draws a card at power 3 or
+			// more and takes two +1/+1 counters below it.
+			Purpose: game.Purpose{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 2, DrawsAtPower: 3},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()

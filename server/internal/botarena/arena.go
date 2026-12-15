@@ -480,6 +480,15 @@ const VariantNoEngines = "noengines"
 // NoEnginesContestant is an arena name only.
 const NoEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoEngines
 
+// VariantNoYield is today's heuristic pricing an engine permanent's cast
+// without what its declared rows and counter statics yield over the next
+// turns (Config.PriceEngineYield false) (#6595), seated as
+// `heuristic-noyield`.
+const VariantNoYield = "noyield"
+
+// NoYieldContestant is an arena name only.
+const NoYieldContestant = string(tiers.Heuristic) + "-" + VariantNoYield
+
 // VariantNoFinishers disables only #6594's price of a team pump on a
 // cast (Overrun, Craterhoof Behemoth) by the attack and the kill it makes
 // (Config.PriceFinishers false), seated as `heuristic-nofinishers`.
@@ -578,6 +587,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
 // `heuristic-noengines` (#6595) is one too.
+// `heuristic-noyield` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
@@ -689,6 +699,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawCount}, nil
 	case NoEnginesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines}, nil
+	case NoYieldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoYield}, nil
 	case NoFinishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
 	case NoHoldRemovalContestant:
@@ -966,7 +978,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval:
 		return true
-	case VariantNoEngines:
+	case VariantNoEngines, VariantNoYield:
 		return true
 	case VariantNoFinishers:
 		return true
@@ -1689,6 +1701,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PricePlaneswalkerLoyalty = false
 		h.PriceSacOutlets = false
+		opt.Heuristic = &h
+	case VariantNoYield:
+		h := heuristic.DefaultConfig()
+		h.PriceEngineYield = false
 		opt.Heuristic = &h
 	case VariantNoFinishers:
 		h := heuristic.DefaultConfig()
