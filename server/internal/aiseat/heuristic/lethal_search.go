@@ -69,6 +69,7 @@ const (
 // killPiece is one cast move in the search.
 type killPiece struct {
 	index int
+	move  legal.Move
 	card  *protocol.CardView
 	cost  manaCost
 	// face is the damage or life loss it deals each opponent it
@@ -91,6 +92,12 @@ type killPiece struct {
 	body *protocol.CardView
 	// rank orders the casts in a line (lethalRank).
 	rank int
+	// wipesOwn is a sweep that removes the bot's creatures too: a line
+	// with it attacks with nothing.
+	wipesOwn bool
+	// value is the move's own price (valueOf), read only once the search
+	// runs.
+	value float64
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -185,7 +192,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 	if b.precomb {
 		b.baseHits = map[string]int{}
 		for _, o := range b.opps {
-			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil)
+			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil)
 		}
 	}
 	return b
@@ -210,7 +217,7 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 		if !ok {
 			continue
 		}
-		k := p.killPieceOf(st, i, card, cp, cost, b)
+		k := p.killPieceOf(st, i, m, card, cp, cost, b)
 		if k == nil {
 			continue
 		}
@@ -261,9 +268,10 @@ func pieceReach(k *killPiece, b lethalBoard) int {
 }
 
 // killPieceOf reads one cast move, nil when it adds nothing to a kill.
-func (p *Policy) killPieceOf(st *state, index int, card *protocol.CardView, cp castParams, cost manaCost, b lethalBoard) *killPiece {
+func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.CardView, cp castParams, cost manaCost, b lethalBoard) *killPiece {
 	k := &killPiece{
 		index:    index,
+		move:     m,
 		card:     card,
 		cost:     cost,
 		creature: isCreature(card),
@@ -275,6 +283,9 @@ func (p *Policy) killPieceOf(st *state, index int, card *protocol.CardView, cp c
 		if pv.LoseLifeEachOpponentX {
 			k.eachOpp += max(cp.XValue, 0)
 		}
+		if sw := pv.Sweep; sw != nil && !sw.OpponentsOnly {
+			k.wipesOwn = true
+		}
 		if tp := pv.TeamPump; tp != nil {
 			k.pump = mergePump(k.pump, tp)
 			k.perCreature = k.perCreature || pv.TeamPumpPerCreature
@@ -282,6 +293,11 @@ func (p *Policy) killPieceOf(st *state, index int, card *protocol.CardView, cp c
 	}
 	for _, t := range cp.Targets {
 		e := entryAtX(castEntryFor(card, cp, t), cp.XValue, false)
+		if e == nil && t.Kind != "player" {
+			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
+				return nil
+			}
+		}
 		if e == nil {
 			continue
 		}
@@ -293,6 +309,11 @@ func (p *Policy) killPieceOf(st *state, index int, card *protocol.CardView, cp c
 				k.face[t.ID] += e.Damage + e.LifeLoss
 			}
 			continue
+		}
+		if c := st.bf[t.ID]; c != nil && c.Controller == st.me && (e == nil || e.Pump == nil) {
+			// A pick of the bot's own permanent that is no pump (Mystic
+			// Confluence bouncing its own Titan) is no piece of a kill.
+			return nil
 		}
 		if c := st.bf[t.ID]; c != nil && c.Controller == st.me && isCreature(c) && e.Pump != nil {
 			if k.targetPump == nil {
@@ -415,18 +436,70 @@ func castPays(pay protocol.CastPayoffView, k *killPiece) bool {
 }
 
 // searchKill tries the sets of pieces, one move per card, for the best
-// line (see the file comment).
+// line (see the file comment). Every piece but a sweep of the bot's own
+// creatures only adds damage, so the line is searched only when the
+// bound (every piece at once, mana aside) kills some seat.
 func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (lethalPlan, bool) {
 	// Everything at once, mana aside: if even that kills nobody, no set
 	// does, since no piece takes damage away.
+	// A sweep of the bot's own creatures is the one piece that takes
+	// damage away (the attack), so the bound is asked with and without
+	// the sweeps.
 	all := make([]*killPiece, 0, len(cards))
+	var noWipe []*killPiece
 	for _, opts := range cards {
 		all = append(all, opts...)
+		for _, k := range opts {
+			if !k.wipesOwn {
+				noWipe = append(noWipe, k)
+			}
+		}
 	}
-	if !p.anyKill(st, b, all, true) {
+	if !p.anyKill(st, b, noWipe, true) && (len(noWipe) == len(all) || !p.anyKill(st, b, all, true)) {
 		return lethalPlan{}, false
 	}
-	base := st.manaAvailable(p.manaModel(st))
+	// Only now, with a kill in reach, is each move priced: a move the
+	// scorer prices below nothing (Generous Gift at the bot's own
+	// creature, a spell aimed at its own face) is no piece, unless it
+	// is the damage itself, and among a card's moves that add the same
+	// the one the scorer likes best is tried first.
+	kept := cards[:0]
+	for _, opts := range cards {
+		var ok []*killPiece
+		for _, k := range opts {
+			k.value, _ = p.valueOf(st, k.move)
+			if k.value >= 0 || len(k.face) > 0 || k.eachOpp > 0 {
+				ok = append(ok, k)
+			}
+		}
+		sort.SliceStable(ok, func(i, j int) bool {
+			ri, rj := pieceReach(ok[i], b), pieceReach(ok[j], b)
+			if ri != rj {
+				return ri > rj
+			}
+			return ok[i].value > ok[j].value
+		})
+		if len(ok) > 0 {
+			kept = append(kept, ok)
+		}
+	}
+	cards = kept
+	mm := p.manaModel(st)
+	base := st.manaAvailable(mm)
+	// A line that attacks pays without the bot's mana creatures where it
+	// can; one that needs them is priced with them tapped, not swinging
+	// (a Craterhoof paid for by the Halfling the Hoof then counted).
+	mm.noCreatures = true
+	lands := st.manaAvailable(mm)
+	dorks := map[string]bool{}
+	if b.precomb && len(lands) < len(base) {
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == st.me && isCreature(c) && !c.Tapped && !c.ActivationSick() && len(c.ManaAbilities) > 0 {
+				dorks[c.InstanceID] = true
+			}
+		}
+	}
 	scratch := make([]manaUnit, 0, len(base)+8)
 	var best lethalPlan
 	found := false
@@ -446,8 +519,14 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 				nodes++
 				set = append(set, k)
 				ordered := orderLine(set)
-				plan, kills := p.lineKills(st, b, ordered)
-				if kills && lineFeasible(base, ordered, scratch) {
+				plan, kills := p.lineKills(st, b, ordered, nil)
+				if kills && !lineFeasible(lands, ordered, scratch) {
+					kills = false
+					if len(dorks) > 0 && lineFeasible(base, ordered, scratch) {
+						plan, kills = p.lineKills(st, b, ordered, dorks)
+					}
+				}
+				if kills {
 					if !found || betterLine(plan, best) {
 						best = plan
 						best.pieces = slices.Clone(ordered)
@@ -496,13 +575,14 @@ func lineFeasible(base []manaUnit, line []*killPiece, scratch []manaUnit) bool {
 // anyKill reports whether the pieces, cast in their order, kill some
 // seat the attack alone does not.
 func (p *Policy) anyKill(st *state, b lethalBoard, pieces []*killPiece, _ bool) bool {
-	_, ok := p.lineKills(st, b, orderLine(pieces))
+	_, ok := p.lineKills(st, b, orderLine(pieces), nil)
 	return ok
 }
 
 // lineKills prices one ordered line: the seats it kills, the best
 // seat's margin, and whether it kills one the attack alone does not.
-func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece) (lethalPlan, bool) {
+// tapped is the creatures the line's mana taps, which do not attack.
+func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped map[string]bool) (lethalPlan, bool) {
 	eachOpp := 0
 	face := map[string]int{}
 	payoffs := slices.Clone(b.payoffs)
@@ -554,16 +634,20 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece) (lethalP
 		pm.Toughness *= n
 		pump = &pm
 	}
-	combatChanged := pump != nil || targetPump != nil || bodies != nil
+	wiped := false
+	for _, k := range line {
+		wiped = wiped || k.wipesOwn
+	}
+	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil
 	var plan lethalPlan
 	newKill := false
 	for _, o := range b.opps {
 		hit := eachOpp + face[o.ID]
 		combat := 0
-		if b.precomb {
+		if b.precomb && !wiped {
 			combat = b.baseHits[o.ID]
 			if combatChanged {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped)
 			}
 		}
 		total := hit + combat
@@ -586,9 +670,12 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece) (lethalP
 // teamDamage is what an all-in swing of the bot's whole team at def
 // connects for, each creature given pump and its own targetPump, with
 // bodies beside them, against def's best blocks (lethalCombat).
-func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView) int {
+func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool) int {
 	var attackers []*protocol.CardView
 	add := func(c *protocol.CardView) {
+		if tapped[c.InstanceID] {
+			return
+		}
 		if pm := targetPump[c.InstanceID]; pm != nil {
 			c = pumped(c, []*protocol.PurposeView{{Pump: pm}})
 		}
@@ -623,7 +710,13 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 func lethalCombat(st *state, defender string, attackers, blockers []*protocol.CardView) int {
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {
-		if hasKeyword(a, "double strike") {
+		switch {
+		case hasKeyword(a, "infect"):
+			// Poison, not life (CR 702.90b): it still draws a block.
+			c := *a
+			c.Power = 0
+			a = &c
+		case hasKeyword(a, "double strike"):
 			c := *a
 			c.Power = combatDamage(a)
 			a = &c

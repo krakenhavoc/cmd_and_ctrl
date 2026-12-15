@@ -710,6 +710,9 @@ type manaModel struct {
 	// triggerMana is Config.PlanTriggerMana: a row's tap also makes the
 	// mana its trigger_adds names (manaSourceOf, #4770).
 	triggerMana bool
+	// noCreatures leaves the bot's creatures out of the sources: the
+	// kill search's mana when the line also attacks (#6610).
+	noCreatures bool
 }
 
 // manaModel is the mana model p plans with in st.
@@ -862,7 +865,7 @@ func (st *state) manaAvailable(mm manaModel) []manaUnit {
 	var filters []manaSource
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.Tapped || (isCreature(c) && c.ActivationSick()) {
+		if c.Controller != st.me || c.Tapped || (isCreature(c) && (c.ActivationSick() || mm.noCreatures)) {
 			continue
 		}
 		src, ok := manaSourceOf(c, mm)

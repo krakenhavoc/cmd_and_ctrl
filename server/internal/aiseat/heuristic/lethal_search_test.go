@@ -242,3 +242,82 @@ func TestWinningSwingSendsTheSpares(t *testing.T) {
 		t.Errorf("SearchLethal off: %s", got)
 	}
 }
+
+// A sweep is fodder for Y'shtola's trigger, but it destroys the
+// attackers the line counted on: Damnation's 2 and 5 power into a seat
+// at 6 is no kill, since the 5 power is in the graveyard. Found in the
+// first games with the search.
+func TestASweepIsNoLineWithTheAttack(t *testing.T) {
+	damnation := spell(cardID(1), 0, "Damnation", "{2}{B}{B}")
+	damnation.TypeLine = "Sorcery"
+	damnation.Purpose = &protocol.PurposeView{Sweep: &protocol.SweepView{Matches: "creatures", How: "destroy"}}
+	yshtola := creature(cardID(20), 0, "Y'shtola, Night's Blessed", 2, 4)
+	yshtola.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "2 damage to each opponent",
+		Purpose: &protocol.PurposeView{CastPayoff: &protocol.CastPayoffView{Spells: "noncreature", MinManaValue: 3, DamageEachOpponent: 2}}}}
+	board := append(swamps(5, 40), yshtola, creature(cardID(21), 0, "Ogre", 3, 3))
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(damnation)), newSeat(1, withLife(6))},
+		withBattlefield(board...), withTurn(9, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Damnation")}
+	if _, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "lethal line") {
+		t.Errorf("Damnation kills the attackers the line counts: %s", why)
+	}
+}
+
+// A line paid for by tapping a mana creature does not count that
+// creature in the attack. Found in the first games with the search: a
+// Craterhoof was "lethal by 1" counting the Halfling and the
+// Ornithopter that paid for it.
+func TestTheManaCreaturesThatPayDoNotAttack(t *testing.T) {
+	over := overrunCard(cardID(1))
+	elf := creature(cardID(21), 0, "Llanowar Elves", 1, 1)
+	elf.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{G}"}}
+	board := func(lands int) []protocol.CardView {
+		return append(finisherForests(lands, 40), creature(cardID(20), 0, "Bear", 2, 2), elf)
+	}
+	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Overrun")}
+	// Four Forests and the Elf pay for Overrun: the Bear's 5 is not 7.
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(over)), newSeat(1, withLife(7))},
+		withBattlefield(board(4)...), withTurn(9, 0, "precombat_main"))
+	if _, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "lethal line") {
+		t.Errorf("the Elf pays for Overrun and cannot swing too: %s", why)
+	}
+	// Five Forests pay for it alone: 5 + 4 is the kill.
+	v = newView([]protocol.PlayerView{newSeat(0, withHand(over)), newSeat(1, withLife(7))},
+		withBattlefield(board(5)...), withTurn(9, 0, "precombat_main"))
+	if _, why := decideOn(t, heuristic.New(), v, moves...); !strings.Contains(why, "lethal line") {
+		t.Errorf("five Forests pay and both swing for 9: %s", why)
+	}
+}
+
+// Infect deals poison, not damage: a Phyrexian Hydra's power is no life
+// toward a kill.
+func TestInfectIsNoLifeTowardTheKill(t *testing.T) {
+	over := overrunCard(cardID(1))
+	board := append(finisherForests(5, 40), creature(cardID(20), 0, "Phyrexian Hydra", 5, 5, keywords("infect")), creature(cardID(21), 0, "Bear", 2, 2))
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(over)), newSeat(1, withLife(7))},
+		withBattlefield(board...), withTurn(9, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Overrun")}
+	if _, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "lethal line") {
+		t.Errorf("the Hydra's 8 is poison; the Bear's 5 is not 7: %s", why)
+	}
+}
+
+// Mystic Confluence bouncing the bot's own creatures is no piece of a
+// kill, though it would trigger Y'shtola.
+func TestOwnBounceIsNoPiece(t *testing.T) {
+	conf := spell(cardID(1), 0, "Mystic Confluence", "{3}{U}{U}")
+	conf.Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0}}}
+	yshtola := creature(cardID(20), 0, "Y'shtola, Night's Blessed", 2, 4)
+	yshtola.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "2 damage to each opponent",
+		Purpose: &protocol.PurposeView{CastPayoff: &protocol.CastPayoffView{Spells: "noncreature", MinManaValue: 3, DamageEachOpponent: 2}}}}
+	islands := make([]protocol.CardView, 0, 5)
+	for i := 0; i < 5; i++ {
+		islands = append(islands, manaLand(cardID(40+i), 0, "Island", "Basic Land — Island", "{U}"))
+	}
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(conf)), newSeat(1, withLife(9))},
+		withBattlefield(append(islands, yshtola, creature(cardID(21), 0, "Titan", 6, 6))...), withTurn(9, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Mystic Confluence targeting Titan", cardTarget(cardID(21)))}
+	if _, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "lethal line") {
+		t.Errorf("bouncing the Titan is no kill: %s", why)
+	}
+}
