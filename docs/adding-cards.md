@@ -3442,6 +3442,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   subtype, counts its amount at resolution, does something else besides,
   or is a loyalty ability or a `survive`/`protect` answer declares none.
   `TestTeamPumpRowsDeclareTheirPump` holds the catalog to its words.
+  An attack trigger whose whole effect is a team pump declares it on the
+  triggered row with `Fires: game.FiresSelfAttacks`, and
+  `TeamPumpMinPower` for "with power N or greater": Goreclaw, Terror of
+  Qal Sisma's "Whenever Goreclaw attacks, each creature you control with
+  power 4 or greater gets +1/+1 and gains trample until end of turn." is
+  `game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: &game.Pump{Power: 1,
+  Toughness: 1, Keywords: []string{"trample"}}, TeamPumpMinPower: 4}`
+  ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)). The
+  bot reads an opponent's into the attack it expects back.
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

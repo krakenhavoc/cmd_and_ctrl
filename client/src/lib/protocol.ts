@@ -5325,6 +5325,9 @@ export interface PurposeView {
   // #6594: team_pump's power and toughness are per creature its
   // controller controls as it resolves (Craterhoof Behemoth's +X/+X).
   team_pump_per_creature?: boolean;
+  // #6608: team_pump reaches only the creatures with at least this power
+  // as it resolves (Goreclaw, Terror of Qal Sisma's attack trigger: 4).
+  team_pump_min_power?: number;
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;

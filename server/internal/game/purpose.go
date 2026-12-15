@@ -357,6 +357,13 @@ type Purpose struct {
 	// [trample]} with this set. The reader counts from the view, as it
 	// does TokensPerControlled's. Refused without a TeamPump.
 	TeamPumpPerCreature bool
+	// TeamPumpMinPower limits TeamPump to the creatures its controller
+	// controls with at least this power as it resolves (#6608, CR
+	// 611.2c): Goreclaw, Terror of Qal Sisma's "each creature you
+	// control with power 4 or greater gets +1/+1 and gains trample" is
+	// TeamPump {Power: 1, Toughness: 1, Keywords: [trample]} with 4.
+	// Zero is every creature. Refused without a TeamPump.
+	TeamPumpMinPower int
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has
@@ -508,12 +515,17 @@ const (
 	// FiresLifeGain: once for each life-gain event of its controller's
 	// (CR 119.9; Sanguine Bond).
 	FiresLifeGain TriggerFrequency = "life_gain"
+	// FiresSelfAttacks: once each time its source attacks (#6608;
+	// Goreclaw, Terror of Qal Sisma's "whenever Goreclaw attacks").
+	// The row's TeamPump is what its controller's attackers get, and
+	// the bot reads an opponent's into the attack it expects back.
+	FiresSelfAttacks TriggerFrequency = "self_attacks"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks:
 		return true
 	}
 	return false

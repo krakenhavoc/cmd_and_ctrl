@@ -36,8 +36,14 @@ func init() {
 				effects.YourSpell(), effects.CreatureSpell(), goreclawSpellPowerAtLeast4()),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Goreclaw, Terror of Qal Sisma — pump and trample for power-4 creatures",
-				goreclawAttackEffect),
+			// #6608: declared, so a bot that expects Goreclaw's attack
+			// sees the Hydra it pumps as an 8/8 trampler.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Goreclaw, Terror of Qal Sisma — pump and trample for power-4 creatures",
+				goreclawAttackEffect), game.Purpose{
+				Fires:            game.FiresSelfAttacks,
+				TeamPump:         &game.Pump{Power: 1, Toughness: 1, Keywords: []string{"trample"}},
+				TeamPumpMinPower: 4,
+			}),
 		},
 	})
 }

@@ -4974,6 +4974,31 @@ worth, not its 1/1 body). `BaselineConfig()` turns it off;
 measurement is in
 [bot-testing.md](bot-testing.md#attackers-kept-home-6608-s75).
 
+Two switches make that crack-back see what the board does not show
+(`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
+the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but
+Goreclaw's attack trigger makes it an 8/8 trampler.
+
+- `Config.CrackBackAttackPumps` (on) reads each opponent's attack
+  triggers into its attackers (`attackPumped`): a triggered row that
+  declares `fires: self_attacks` and a `team_pump` (Goreclaw, with
+  `team_pump_min_power` 4) pumps every attacker of that opponent at the
+  power floor, one row after another (CR 611.2c). The crack-back has
+  every opponent swing everything, so the row's source attacks too.
+  `heuristic-noattackpumps` turns it off.
+- `Config.CrackBackTrample` (on) lets a blocker at home soak up what it
+  absorbs of a trampler (`crackThrough`). Before, a trampler was
+  through in full unless one blocker held all of it, so a chump in
+  front of an 8/8 counted for nothing. Now the blocks are the
+  maximum-weight matching of `trample.go`'s slots: one blocker to an
+  attacker without trample, a slot each on a trampler, each point priced
+  at the trampler's weight (an infect point at its share of the poison
+  budget). Menace still counts as unblockable. Whether an opponent alone
+  kills the bot is still read the pessimistic way. `heuristic-nocrackbacktrample`
+  turns it off.
+
+`BaselineConfig()` turns both off.
+
 ### An attack meets its blockers in damage-step order (#3615, S75)
 
 `attackValue` priced an attack against each blocker the defender could

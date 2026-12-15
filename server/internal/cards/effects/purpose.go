@@ -59,9 +59,10 @@ import (
 //     with no TriggerDoubler (#6610);
 //   - TeamPump anywhere but an activated row of the controller's own,
 //     the card (a spell's effect or a permanent's enters effect, #6594)
-//     or a spell's mode (Akroma's Will, #6610),
+//     or a spell's mode (Akroma's Will, #6610), or a triggered row that
+//     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
-//     (#4320); TeamPumpPerCreature without a TeamPump;
+//     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
 //   - LoseLifeEachOpponentX anywhere but the card (#6594);
 //   - ResolutionMana anywhere but an activated row of the controller's
 //     own, or one with no resolution or no fixed mana (#4980);
@@ -229,12 +230,18 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		fail("sets AwakenLand off an alternative cost — it is what an awaken offer adds (ADR 0135 §3)")
 	}
 	checkPump(p.Pump, fail)
-	checkTeamPump(p.TeamPump, slot, fail)
+	checkTeamPump(p, slot, fail)
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
 	}
 	if p.TeamPumpPerCreature && p.TeamPump == nil {
 		fail("sets TeamPumpPerCreature without a TeamPump — it says the TeamPump's amounts are per creature (#6594)")
+	}
+	if p.TeamPumpMinPower != 0 && p.TeamPump == nil {
+		fail("sets TeamPumpMinPower without a TeamPump — it says which creatures the TeamPump reaches (#6608)")
+	}
+	if p.TeamPumpMinPower < 0 {
+		fail("has a negative amount")
 	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
@@ -398,14 +405,20 @@ func checkPump(pm *game.Pump, fail func(string)) {
 // checkTeamPump is checkPurpose's half for a declared TeamPump (#4320):
 // on an activated row of the controller's own or on the card (#6594: a
 // spell's effect, Overrun, or a permanent's enters effect, Craterhoof
-// Behemoth), a pump that gives something (checkPump) and takes nothing
-// away. A row that shrinks the team is not the benefit the bot prices
+// Behemoth), or on a triggered row that fires as its source attacks
+// (#6608: Goreclaw), a pump that gives something (checkPump) and takes
+// nothing away. A row that shrinks the team is not the benefit the bot prices
 // it as.
-func checkTeamPump(pm *game.Pump, slot PurposeSlot, fail func(string)) {
+func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
+	pm := p.TeamPump
 	if pm == nil {
 		return
 	}
-	if slot != PurposeOnActivated && slot != PurposeOnCard && slot != PurposeOnSpellMode {
+	// #6608: an attack trigger's pump ("whenever Goreclaw attacks, each
+	// creature you control with power 4 or greater gets +1/+1") rides on
+	// its triggered row, which says it fires on the attack.
+	attackRow := slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks
+	if slot != PurposeOnActivated && slot != PurposeOnCard && slot != PurposeOnSpellMode && !attackRow {
 		fail("sets TeamPump off an activated row of its controller's own, the card or a spell's mode — it is what a row, a spell or an enters effect gives the creatures its controller controls, and an any-player row pumps another player's (#4320, #6594, #6610)")
 	}
 	if pm.Power < 0 || pm.Toughness < 0 {

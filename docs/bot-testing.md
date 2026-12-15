@@ -2442,6 +2442,30 @@ worth less than a Goblin's attack at the focus seat.
 The games are noise. The change is kept because it removes judged
 mistakes with no regression.
 
+**Second slice: attack pumps and trample in the crack-back.**
+`Config.CrackBackAttackPumps` and `Config.CrackBackTrample` (see
+[bot.md](bot.md#an-attacker-is-charged-what-it-is-worth-at-home-6608-s75)),
+with Goreclaw's attack trigger declared (`fires: self_attacks`,
+`team_pump`, `team_pump_min_power` 4). The 34 strength positions whose
+frozen views show Goreclaw now carry that declaration, as a live view
+of the same window does (additive). All runs: develop `45c7c1bab` plus
+the change, four seats, `--rotate --lockstep`, turn budget 60,
+2026-12-15 UTC, the dump from `work/s82-cards` with its 35
+`reversible_card` printings flattened.
+
+| run | seeds | result |
+|---|---|---|
+| head to head, both switches on against both off | 2000–2023 | 73 / 71, 50.7% (42.6–58.7), Elo +5 (−52 to +61); same policy won both seatings in 3 deals (2 current, 1 baseline), 69 split |
+| `heuristic` vs `heuristic-pinned`, the change | 1000–1023 | 77 / 67, 53.5% (45.3–61.4), Elo +24 (−32 to +81); both seatings in 29 deals (17 current, 12 pinned) |
+
+`judged-df04bd5c-917-s1` now passes: with the pumped Hydra an 8/8
+infect trampler, Neriv at home soaks 4 of its 8 poison, and the
+Goblins one each. The suite is 297 of 310 (judged 38 of 52), the pin
+214. `judged-df04bd5c-692-s1` still misses: at 31 life and no poison a
+Goblin at home saves one poison of the pumped Hydra's 8, worth less
+than the focus bonus on a Goblin's attack. The games are noise; the
+change is kept for the judged mistake it removes, with no regression.
+
 ## Team pumps before blocks (#6598, S75)
 
 The bot activated Purphoros, God of the Forge's team pump in its first

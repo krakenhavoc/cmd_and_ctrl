@@ -19,7 +19,6 @@ judged-c592e9ab-1878-s1 judged (cast): With an empty hand, Geier Reach just mill
 judged-d6dc0fba-638-s1 judged (targeting): Play the untapped Swamp first to enable Teysa Scion + Celebrant this turn; chose "Play Bojuka Bog"
 judged-d9191e48-369-s0 judged (targeting): Put the -1/-1 counters on Undead Butler: it dies, which drains via Plague Belcher and returns a creature card from the graveyard; chose "target creature you control targeting Viscera Seer"
 judged-df04bd5c-692-s1 judged (attack): Keep the Goblins untapped as chump blockers vs the infect Hydra on heuristic2's next turn; chose "Attack heuristic2 with Goblin"
-judged-df04bd5c-917-s1 judged (politics): At 8 poison with a Goreclaw-pumped infect trampler attacking next turn; keep Neriv and the Goblins home as blockers; chose "Attack heuristic2 with Neriv, Crackling Vanguard"
 judged-e073b258-1246-s1 judged (choice): h0 is mono-green with open Forests: protection from green stops green blockers and removal; chose "Mother of Runes — choose a color: blue"
 judged-e073b258-240-s1 judged (cast): Develop Mother of Runes with the one open mana rather than equip; chose "Bonesplitter: Equip {1} targeting Usher of the Fallen"
 judged-ebe19919-1252-s0 judged (politics): Paying 4 to Remora eats the whole turn's mana; let them draw and develop; chose "Mystic Remora — pay {4}?: pay {4}"

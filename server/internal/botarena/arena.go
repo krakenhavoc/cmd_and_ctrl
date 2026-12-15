@@ -559,6 +559,24 @@ const VariantNoIdleCrew = "noidlecrew"
 // NoIdleCrewContestant is an arena name only.
 const NoIdleCrewContestant = string(tiers.Heuristic) + "-" + VariantNoIdleCrew
 
+// VariantNoAttackPumps is today's heuristic with the crack-back blind to
+// an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
+// second slice (Config.CrackBackAttackPumps false), seated as
+// `heuristic-noattackpumps`.
+const VariantNoAttackPumps = "noattackpumps"
+
+// NoAttackPumpsContestant is an arena name only.
+const NoAttackPumpsContestant = string(tiers.Heuristic) + "-" + VariantNoAttackPumps
+
+// VariantNoCrackBackTrample is today's heuristic counting a trampler in
+// the crack-back through in full unless one blocker holds all of it, as
+// before #6608's second slice (Config.CrackBackTrample false), seated as
+// `heuristic-nocrackbacktrample`.
+const VariantNoCrackBackTrample = "nocrackbacktrample"
+
+// NoCrackBackTrampleContestant is an arena name only.
+const NoCrackBackTrampleContestant = string(tiers.Heuristic) + "-" + VariantNoCrackBackTrample
+
 // VariantNoDiscardOrder disables only #6592's ordering of the hand for
 // the cleanup discard to hand size (Config.OrderDiscards false), seated
 // as `heuristic-nodiscardorder`.
@@ -652,6 +670,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
 // `heuristic-noidlecrew` (#6615) is one too.
+// `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -782,6 +801,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
+	case NoAttackPumpsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
+	case NoCrackBackTrampleContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrackBackTrample}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -1068,6 +1091,8 @@ func knownVariant(v string) bool {
 	case VariantNoDiscardOrder:
 		return true
 	case VariantNoIdleCrew:
+		return true
+	case VariantNoAttackPumps, VariantNoCrackBackTrample:
 		return true
 	}
 	return false
@@ -1831,6 +1856,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoIdleCrew:
 		h := heuristic.DefaultConfig()
 		h.PriceIdleCrew = false
+		opt.Heuristic = &h
+	case VariantNoAttackPumps:
+		h := heuristic.DefaultConfig()
+		h.CrackBackAttackPumps = false
+		opt.Heuristic = &h
+	case VariantNoCrackBackTrample:
+		h := heuristic.DefaultConfig()
+		h.CrackBackTrample = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

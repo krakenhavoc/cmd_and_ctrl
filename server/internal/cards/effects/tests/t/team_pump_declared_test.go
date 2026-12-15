@@ -37,6 +37,10 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"an X drain on the card", effects.Spec{Purpose: game.Purpose{LoseLifeEachOpponentX: true}}, ""},
 		{"an X drain on a row", effects.Spec{Activated: row(game.Purpose{LoseLifeEachOpponentX: true})}, "off the card"},
 		{"on a triggered row", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
+		// #6608: an attack trigger's pump (Goreclaw).
+		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
+		{"on another trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresYourUpkeep, TeamPump: pump}}}}, "off an activated row"},
+		{"a power floor with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpMinPower: 4}}, "without a TeamPump"},
 		{"on an any-player row", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), AnyPlayer: true,
 			Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		{"a shrink", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{Power: -1}})}, "takes power or toughness away"},

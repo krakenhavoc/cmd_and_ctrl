@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -45,7 +46,7 @@ import (
 // weighs what the bot's whole life total does. killers is the number
 // of opponents whose swing alone, against every blocker at home, would
 // kill the bot.
-func (st *state) crackBackThreat(home []*protocol.CardView) (eq float64, killers int) {
+func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float64, killers int) {
 	life, poison := StartingLife, 0
 	if st.myEval != nil {
 		life = st.myEval.Life
@@ -77,6 +78,9 @@ func (st *state) crackBackThreat(home []*protocol.CardView) (eq float64, killers
 			}
 			theirs = append(theirs, c)
 		}
+		if p.cfg.CrackBackAttackPumps {
+			theirs = attackPumped(theirs)
+		}
 		pool = append(pool, theirs...)
 		lost, poisoned := 0, 0
 		for _, a := range crackUnblocked(st, theirs, home, weight) {
@@ -91,10 +95,123 @@ func (st *state) crackBackThreat(home []*protocol.CardView) (eq float64, killers
 			killers++
 		}
 	}
+	if p.cfg.CrackBackTrample {
+		return crackThrough(st, pool, home, weight) * share, killers
+	}
 	for _, a := range crackUnblocked(st, pool, home, weight) {
 		eq += weight(a) * share
 	}
 	return eq, killers
+}
+
+// attackPumped is one opponent's attackers as their own attack triggers
+// leave them (#6608, Config.CrackBackAttackPumps): each triggered row
+// that fires as its source attacks and declares a TeamPump (Goreclaw,
+// Terror of Qal Sisma's +1/+1 and trample for power 4 or greater) is
+// added to every attacker it reaches. The crack-back has each opponent
+// swing everything, so the row's source attacks too. The rows resolve
+// one after another and each reads power as it resolves (CR 611.2c), so
+// a creature one pump lifts to the floor gets the next one. Copies: the
+// view is not touched.
+func attackPumped(theirs []*protocol.CardView) []*protocol.CardView {
+	var pumps []*protocol.PurposeView
+	for _, c := range theirs {
+		for i := range c.AbilityRows {
+			r := &c.AbilityRows[i]
+			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "self_attacks" && r.Purpose.TeamPump != nil {
+				pumps = append(pumps, r.Purpose)
+			}
+		}
+	}
+	if len(pumps) == 0 {
+		return theirs
+	}
+	out := make([]*protocol.CardView, len(theirs))
+	for i, c := range theirs {
+		cp := *c
+		cp.Abilities = slices.Clone(c.Abilities)
+		out[i] = &cp
+	}
+	for _, pp := range pumps {
+		pm := pp.TeamPump
+		for _, c := range out {
+			if pp.TeamPumpMinPower > 0 && c.Power < pp.TeamPumpMinPower {
+				continue
+			}
+			c.Power += pm.Power
+			c.Toughness += pm.Toughness
+			c.Abilities = append(c.Abilities, pm.Keywords...)
+		}
+	}
+	return out
+}
+
+// crackThrough is the life-equivalent damage the bot cannot block away
+// when it blocks `attackers` as well as it can with `blockers` (#6608,
+// Config.CrackBackTrample). crackUnblocked lets a trampler through in
+// full unless one blocker absorbs all of it, so a chump blocker in front
+// of an 8/8 infect trampler counted for nothing and the bot sent it into
+// an attack. Here a blocked trampler loses what its blockers absorb
+// (trampleAbsorb), each blocker's share priced at the trampler's weight
+// per point, and the blocks are the maximum-weight matching of
+// trample.go's slots (trampleBoundBy): one blocker to an attacker
+// without trample, a slot each on a trampler. Menace still counts as
+// unblockable, as the rest of the crack-back has it.
+func crackThrough(st *state, attackers, blockers []*protocol.CardView, weight func(*protocol.CardView) float64) float64 {
+	const scale = 1000.0
+	profit := make([][]int, len(blockers))
+	targets := 0
+	addTarget := func(worth func(bi int) int) {
+		for bi := range blockers {
+			profit[bi] = append(profit[bi], worth(bi))
+		}
+		targets++
+	}
+	blockable := func(a, b *protocol.CardView) bool {
+		return couldBlock(st, st.me, a, b) && !hasKeyword(a, "menace")
+	}
+	var total float64
+	for _, a := range attackers {
+		w := weight(a)
+		total += w
+		if w <= 0 {
+			continue
+		}
+		pw := combatPower(a)
+		if !hasKeyword(a, "trample") || pw <= 0 {
+			addTarget(func(bi int) int {
+				if blockable(a, blockers[bi]) {
+					return int(w * scale)
+				}
+				return 0
+			})
+			continue
+		}
+		perPoint := w / float64(pw)
+		credit := make([]int, len(blockers))
+		least, able := 0, 0
+		for bi, b := range blockers {
+			if !blockable(a, b) {
+				continue
+			}
+			credit[bi] = min(pw, trampleAbsorb(a, b))
+			if able == 0 || credit[bi] < least {
+				least = credit[bi]
+			}
+			able++
+		}
+		if able == 0 {
+			continue
+		}
+		slots := min((pw+least-1)/least, able)
+		for j := 1; j <= slots; j++ {
+			addTarget(func(bi int) int {
+				c := credit[bi]
+				return int(float64(max(min(c, pw-(j-1)*c), 0)) * perPoint * scale)
+			})
+		}
+	}
+	return max(total-float64(maxWeightMatching(profit, targets))/scale, 0)
 }
 
 // crackUnblocked is the attackers a defender with `blockers` cannot
@@ -209,7 +326,7 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !found {
 		return 0
 	}
-	eqIn, killIn := st.crackBackThreat(home)
-	eqOut, killOut := st.crackBackThreat(without)
+	eqIn, killIn := p.crackBackThreat(st, home)
+	eqOut, killOut := p.crackBackThreat(st, without)
 	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
 }

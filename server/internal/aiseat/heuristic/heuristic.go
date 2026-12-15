@@ -1177,6 +1177,19 @@ type Config struct {
 	AttackKeepsBlockers bool
 	// CrackBackDeath is what a lethal crack-back costs over its life.
 	CrackBackDeath float64
+	// CrackBackAttackPumps reads each opponent's attack-trigger team
+	// pumps (a triggered row that fires as its source attacks and
+	// declares a TeamPump: Goreclaw, Terror of Qal Sisma) into the
+	// crack-back AttackKeepsBlockers prices (crack_back.go, #6608). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noattackpumps`.
+	CrackBackAttackPumps bool
+	// CrackBackTrample lets a blocker the bot keeps home soak up what it
+	// absorbs of a trampler in that crack-back, in place of counting the
+	// trampler through in full unless one blocker holds all of it
+	// (crackThrough, #6608). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-crackbacktrample`.
+	CrackBackTrample bool
 	// BlockTradesByCard prices a block by what its cards are worth
 	// (block_value.go, #6611): the attacker it kills at the larger of
 	// its body and its board value, a nontoken blocker lost the same
@@ -1560,6 +1573,10 @@ func DefaultConfig() Config {
 		// #6608: an attacker is worth what it blocks next turn.
 		AttackKeepsBlockers: true,
 		CrackBackDeath:      8.0,
+		// #6608: the crack-back sees attack-trigger pumps and the
+		// trample a chump blocker soaks up.
+		CrackBackAttackPumps: true,
+		CrackBackTrample:     true,
 		// #6611: a token trades up, an engine is worth killing.
 		BlockTradesByCard: true,
 		TokenLossShare:    0.6,
@@ -1720,6 +1737,8 @@ func BaselineConfig() Config {
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
+	c.CrackBackAttackPumps = false
+	c.CrackBackTrample = false
 	c.BlockTradesByCard = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false

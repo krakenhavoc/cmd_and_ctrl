@@ -107,8 +107,8 @@ type PurposeView struct {
 	// (#6610).
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
-	// "opponent_draw", "combat_damage_to_player", "creature_enters" or
-	// "life_gain", once per event. The row's other amounts are what one
+	// "opponent_draw", "combat_damage_to_player", "creature_enters",
+	// "life_gain" or "self_attacks" (#6608), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
@@ -186,6 +186,10 @@ type PurposeView struct {
 	// creature the controller controls as it resolves (#6594): Craterhoof
 	// Behemoth's +X/+X is team_pump {power: 1, toughness: 1} with this.
 	TeamPumpPerCreature bool `json:"team_pump_per_creature,omitempty"`
+	// TeamPumpMinPower: TeamPump reaches only the creatures with at
+	// least this power as it resolves (#6608): Goreclaw, Terror of Qal
+	// Sisma's attack trigger 4.
+	TeamPumpMinPower int `json:"team_pump_min_power,omitempty"`
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
@@ -549,6 +553,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.TeamPumpPerCreature = p.TeamPumpPerCreature
+		v.TeamPumpMinPower = p.TeamPumpMinPower
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{
