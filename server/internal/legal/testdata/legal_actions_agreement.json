@@ -349,7 +349,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "+1/+1 counter and 1 damage to each opponent"
+                "label": "+1/+1 counter and 1 damage to each opponent",
+                "purpose": {
+                  "cast_payoff": {
+                    "spells": "noncreature",
+                    "damage_each_opponent": 1
+                  }
+                }
               }
             ]
           }
