@@ -125,7 +125,6 @@ var noPrintedAmount = map[string]string{
 	"Secure the Wastes":       "makes X tokens",
 	"Flawless Maneuver":       "a protection spell: indestructible for the team, no fixed amount",
 	"Teferi's Protection":     "a protection spell: phases out the controller's permanents, no fixed amount",
-	"Akroma's Will":           "a team keyword grant or protection, by mode: no fixed amount",
 }
 
 // curatedTargetPurposes is every curated spell whose value depends on
