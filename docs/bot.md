@@ -4597,6 +4597,35 @@ own entry; no own catalog replacement marks an untapped entry. A
 conditional entry leaves the fact absent and gets no speculative entry bonus.
 `heuristic-nolandorder` turns off only this ordering in the arena.
 
+### A block priced by what its cards are worth (#6611, S75)
+
+`decideBlock` priced both sides of a block by `CombatValue`, the body
+alone. A 2/2 Thopter token would not trade with Selfless Spirit (2/1
+flying, a card), a 1/1 Thopter token would not trade with Third Path
+Iconoclast, and Doomed Traveler would not chump a 3/3 Ooze at 21 life
+though its death makes a 1/1 flying Spirit. With
+`Config.BlockTradesByCard` (on, `block_value.go`):
+
+- the attacker a block kills is worth the larger of its body and its
+  board value (`permanentValue`, which counts its ability rows), so
+  killing an engine is worth more than killing its stats;
+- a nontoken blocker the bot loses costs the larger of the two as well,
+  so a utility creature such as Oracle of Mul Daya is not traded for a
+  vanilla body at 37 life;
+- a creature token costs `Config.TokenLossShare` (0.6) of its body: it
+  is no card, and the decks that make tokens make more;
+- a creature with a row that triggers when it dies costs its body less
+  a drawn card (`Weights.Hand`), never below zero: its abilities are
+  cashed, not lost.
+
+The last reads `ability_rows[i].dies`, a flag on the wire since #6611:
+`game.TriggeredAbility.Dies`, set by `effects.WhenThisDies` and
+`effects.WhenThisEntersOrDies` and projected like `exert`. #4316's rule
+stands: a block that kills nothing still has to save more life than the
+blocker costs. `BaselineConfig()` turns it off; `heuristic-blockbodies`
+seats today's heuristic with it off. The measurement is in
+[bot-testing.md](bot-testing.md#blocks-priced-by-their-cards-6611-s75).
+
 ### Late attackers still face the defender's best block (#4316, S75)
 
 With `Config.PriceOutnumberLoss`, outnumbering blockers does not make a
