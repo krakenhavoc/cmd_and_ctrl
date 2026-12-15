@@ -2522,7 +2522,14 @@ Measured on develop `43f689f79`, dump from `work/s82-cards` with its 35
 | run | seeds | games | result |
 |---|---|---:|---|
 | head to head, `boteval strength --baseline heuristic-noyield` | 2000–2023 | 144 | 73 / 71, 50.7% (42.6–58.7), Elo +5 (−52 to +61); same policy won both seatings in 5 deal pairs (3 current, 2 baseline), 67 split |
-H2H_PIN_ROWS
+| `boteval strength --seeds 24`, this change against the pin | 1000–1023 | 144 | 79 / 65, 54.9% (46.7–62.8), Elo +34 (−23 to +91); pairs 16 current, 9 pinned, 47 split |
+| `boteval strength --seeds 24`, develop against the pin, same deals | 1000–1023 | 144 | 80 / 64, 55.6% (47.4–63.4), Elo +39 (−18 to +96); pairs 15 current, 7 pinned, 50 split |
+
+No stall in any run. The strength suite is 275 of 309 for both (the pin
+214). Neither game difference is detectable, as expected of seven cards
+in five decks. The change is kept on the bar earlier passes used: it
+removes a misprice you can measure (Smothering Tithe cast in 19 of 20
+games offered against 9 of 16) and costs nothing measurable.
 
 Cards, from six arena runs (each curated table, seeds 9100, 9200 and
 9300, 24 games, two `heuristic` and two `heuristic-noyield` chairs, then
