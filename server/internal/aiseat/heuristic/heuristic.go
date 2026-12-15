@@ -118,6 +118,18 @@ type Config struct {
 	// something on the stack. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noholdremoval`.
 	HoldInstantRemoval bool
+	// PriceShieldSaves prices a spell that shields the bot's whole side
+	// (Teferi's Protection) by what it saves from the stack or from
+	// combat damage (shield_save.go, #6596). Off prices it by its mana
+	// value. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noholdup`.
+	PriceShieldSaves bool
+	// HoldUpMana keeps mana open in the bot's own main phase for an
+	// instant in hand when what that instant is expected to be worth on
+	// the opponents' turns beats what the mana would develop now
+	// (holdup.go, #6596). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-noholdup`.
+	HoldUpMana bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -1414,6 +1426,10 @@ func DefaultConfig() Config {
 		PriceEngineYield:         true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
+		// #6596: a shield is priced by its save, and the main phase keeps
+		// mana open for an instant worth more on the opponents' turns.
+		PriceShieldSaves: true,
+		HoldUpMana:       true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -1721,6 +1737,8 @@ func BaselineConfig() Config {
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
 	c.HoldInstantRemoval = false
+	c.PriceShieldSaves = false
+	c.HoldUpMana = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
@@ -1860,6 +1878,9 @@ type state struct {
 	step         string
 	myTurn       bool
 	sorcerySpeed bool
+	// generalVals is decideGeneral's price of each move in this window,
+	// for HoldUpMana (holdup.go).
+	generalVals []float64
 	// beforeMyUntap is the end step of a turn after which the bot's
 	// own turn comes next (ADR 0126 §5): the last window before every
 	// permanent the bot controls untaps. Stack or no stack.
@@ -2086,6 +2107,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if d2, ok := p.holdUp(ctx, st, in.Moves, d, plan); ok {
+		// #6596 (holdup.go): the mana is kept open for an instant worth
+		// more on the opponents' turns than what it develops now.
+		d, plan = d2, nil
+	}
 	p.notePlan(st, in.Moves, plan)
 	p.noteHolds(st, in.Moves, plan)
 	p.noteFreeActivation(st, in.Moves, d)
@@ -2126,6 +2152,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	sink, sinkVal, sinkReason := -1, 0.0, ""
 	anySink, anySinkVal, anySinkReason := -1, 0.0, ""
 	vals := make([]float64, len(moves))
+	st.generalVals = vals
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
 			break

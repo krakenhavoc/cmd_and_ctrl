@@ -798,6 +798,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.holdsFlashSacrifice(st, card, cp) {
 		return flashSacrificeDeclined, "cast declined: sacrificed at cleanup, held for the main phase (#3712)"
 	}
+	// #6596: a shield over the bot's side (Teferi's Protection) is worth
+	// what it saves from the stack or from combat, and less than passing
+	// when it saves nothing (shield_save.go).
+	if v, why, ok := p.shieldCastValue(st, card, cp); ok {
+		return v, why
+	}
 	// #3961: Burn at the Stake tapping no creature deals no damage.
 	if tapsNoneForDamage(card, cp) {
 		return tapsNoneDeclined, "cast declined: taps no creature, so it deals no damage"

@@ -1,0 +1,510 @@
+package heuristic
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// holdup.go is #6596's Config.HoldUpMana: in its own main phase the bot
+// decides whether the best use of this turn's mana is to pass with an
+// instant's mana open.
+//
+// The turn plan (plan.go) spends the turn's mana on the casts worth most
+// now. An instant held for the opponents' turns had no price there, so
+// the bot tapped out around it: in 30 games Fact or Fiction was offered
+// 64 times and Teferi's Protection 31 times, every one of them on the
+// bot's own turn, and the counterspells of izzet-spellslinger rotted in
+// hand. A flat bar on the cheapest answer in hand (KeepAnswerBar, tried
+// on #6596) lost about 14 Elo: it kept Counterspell's two mana open
+// whatever the development it cost, and never Fact or Fiction's four.
+//
+// So the hold is priced, against the development it costs:
+//
+//   - THE HOLD. Each instant in hand that is worth more on the
+//     opponents' turns is a hold card, with what it is worth when cast
+//     and the chance it is cast before the bot's next untap:
+//   - a draw instant (Fact or Fiction, Pull from Tomorrow): its cast
+//     price, for sure: the end step before the bot's turn casts it with
+//     the mana left (ADR 0126 §5);
+//   - a counterspell: holdCounterShare of CounterValue less the card,
+//     at the chance an
+//     opponent casts a spell before the bot's turn, one minus
+//     holdCounterMiss for each opponent with a card in hand;
+//   - a shield (shield_save.go, Teferi's Protection): what it saves at
+//     the chance of a wipe (holdWipeChance, for the bot's nonland
+//     permanents) plus the chance of a lethal attack (holdLethalChance,
+//     shieldLethalSave): an opponent whose power, half of it blocked
+//     unless evasive, reaches the bot's life. These are the threat
+//     model's danger signals (table_threat.go).
+//     A reserve of mana (an anchor) is one hold card's cost, or the best
+//     sure card's and a reactive card's together. It serves every hold
+//     card that fits in it: the best sure card it casts, plus each
+//     reactive card's chance times what it adds over that sure card
+//     (nothing of the sure card when the two do not both fit).
+//   - THE COST. The decision the window would make, and the turn's casts
+//     it starts (the plan's, or the single move), is kept when it leaves
+//     the reserve's mana open. When it does not, the best set of this
+//     turn's casts that leaves it open (bestSet, with the reserve a held
+//     member that the plan pays last) is weighed against the best set
+//     without it. The hold wins when it is worth more by
+//     Config.PassThreshold. The bot then makes that set's first cast, or
+//     passes when the set casts nothing this turn.
+//
+// A land drop is never held up, and nor is a window with no cast of the
+// bot's in its decision.
+
+const (
+	// holdCounterMiss is the chance that one opponent with a card in hand
+	// casts no spell worth countering before the bot's next turn.
+	holdCounterMiss = 0.7
+	// holdCounterShare is what the first spell worth countering is
+	// worth, as a share of CounterValue: an opponent's next spell is
+	// more often a land's worth of development than its best card.
+	holdCounterShare = 0.75
+	// holdWipeChance is the chance an opponent casts a wipe before the
+	// bot's next turn, when one of them holds holdWipeHand cards.
+	holdWipeChance = 0.15
+	holdWipeHand   = 3
+	// holdLethalChance is the chance an opponent who can attack for the
+	// bot's life does so before the bot's next turn.
+	holdLethalChance = 0.4
+)
+
+// holdKind is what a hold card does on the opponents' turns.
+type holdKind uint8
+
+const (
+	holdSure    holdKind = iota // cast for sure: a draw, held removal
+	holdCounter                 // a counterspell
+	holdShield                  // a shield over the bot's side
+)
+
+// holdCard is an instant in hand the bot may keep mana open for.
+type holdCard struct {
+	card   *protocol.CardView
+	cost   manaCost
+	kind   holdKind
+	value  float64
+	chance float64
+}
+
+// holdUp is HoldUpMana for the decision d the window would make in the
+// bot's own main phase (and the plan it starts). It returns the decision
+// that keeps the mana open and true, or false to keep d.
+func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
+	if !p.cfg.HoldUpMana || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) || ctx.Err() != nil {
+		return d, false
+	}
+	vals := st.generalVals
+	if len(vals) != len(moves) {
+		return d, false
+	}
+	if k := moves[d.Index].Kind; k != legal.KindCast && k != legal.KindActivate {
+		return d, false
+	}
+	holds := p.holdCards(st, moves, vals)
+	if len(holds) == 0 {
+		return d, false
+	}
+	base := st.manaAvailable(p.manaModel(st))
+	// The casts the decision starts this turn.
+	line := []int{d.Index}
+	if len(plan) > 0 {
+		line = line[:0]
+		for _, pm := range plan {
+			if !pm.Held && pm.Index >= 0 && pm.Index < len(moves) {
+				line = append(line, pm.Index)
+			}
+		}
+	}
+	lineCands, lineVal, ok := p.lineCandidates(st, moves, vals, line)
+	if !ok {
+		return d, false
+	}
+	devs := p.eligibleCasts(st, moves, vals)
+	best := holdChoice{}
+	for _, anchor := range holdAnchors(holds) {
+		if !canPay(base, anchor.cost) {
+			continue
+		}
+		h := holdValue(anchor, holds)
+		if h <= 0 {
+			continue
+		}
+		hc := &planCandidate{index: -1, card: anchor.card, value: h, cost: anchor.cost, instant: true, annotated: true, class: 3, baseClass: 3}
+		if lineLeaves(base, lineCands, hc) {
+			// The decision keeps this hold's mana open already.
+			return d, false
+		}
+		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base)
+		if ok && (best.cands == nil || c.value > best.value) {
+			best, best.name = c, anchor.name()
+		}
+	}
+	if best.cands == nil {
+		return d, false
+	}
+	full := max(lineVal, p.fullSetValue(ctx, st, devs, base))
+	if best.value <= full+p.cfg.PassThreshold {
+		return d, false
+	}
+	hold := best.hold
+	why := fmt.Sprintf("hold up: %d mana for %s (+%.2f) over %s", hold.cost.total(), best.name, hold.value, d.Reason)
+	if best.first == nil || best.value-hold.value <= p.cfg.PassThreshold {
+		return aiseat.Decision{Index: passOrDecline(moves), Reason: why}, true
+	}
+	return aiseat.Decision{Index: best.first.index, Reason: fmt.Sprintf("%s, %s first", why, best.first.card.Name)}, true
+}
+
+// holdChoice is the best set of this turn's casts that keeps a hold's
+// mana open.
+type holdChoice struct {
+	cands []*planCandidate
+	value float64
+	hold  *planCandidate
+	first *planCandidate
+	name  string
+}
+
+// holdSet is the best set of this turn's casts with the hold card hc
+// (and `also`, the second card of a combined reserve) held for the
+// opponents' turns.
+func (p *Policy) holdSet(ctx context.Context, st *state, devs []*planCandidate, hc *planCandidate, also *protocol.CardView, base []manaUnit) (holdChoice, bool) {
+	var cands []*planCandidate
+	for _, c := range devs {
+		if c.card != nil && (sameCard(c.card, hc.card) || sameCard(c.card, also)) {
+			continue
+		}
+		cands = append(cands, c)
+	}
+	cands = p.rankCandidates(st, cands)
+	cands = append(cands, hc)
+	h := len(cands) - 1
+	mask, value, order, held, ok := p.bestSet(ctx, setSearch{
+		cands:   cands,
+		base:    base,
+		want:    st.rampWants(),
+		sources: st.manaSourcesTotal(),
+		must:    1 << h,
+		minSize: 1,
+		hold:    true,
+	})
+	if !ok || held&(1<<h) == 0 {
+		return holdChoice{}, false
+	}
+	out := holdChoice{cands: cands, value: value, hold: hc}
+	for _, i := range paySequence(order, mask, held) {
+		if held&(1<<i) == 0 {
+			out.first = cands[i]
+			break
+		}
+	}
+	return out, true
+}
+
+// fullSetValue is the best set of this turn's casts with no mana held.
+func (p *Policy) fullSetValue(ctx context.Context, st *state, devs []*planCandidate, base []manaUnit) float64 {
+	cands := p.rankCandidates(st, append([]*planCandidate(nil), devs...))
+	if len(cands) == 0 {
+		return 0
+	}
+	_, value, _, _, ok := p.bestSet(ctx, setSearch{
+		cands:   cands,
+		base:    base,
+		want:    st.rampWants(),
+		sources: st.manaSourcesTotal(),
+		minSize: 1,
+	})
+	if !ok {
+		return 0
+	}
+	return value
+}
+
+// lineCandidates are the plan candidates for the moves in line, and what
+// they are worth together. ok is false when a member's mana cost cannot
+// be read.
+func (p *Policy) lineCandidates(st *state, moves []legal.Move, vals []float64, line []int) ([]*planCandidate, float64, bool) {
+	var out []*planCandidate
+	var total float64
+	for _, i := range line {
+		m := moves[i]
+		total += vals[i]
+		switch m.Kind {
+		case legal.KindCast:
+			cp := decode[castParams](m.Params)
+			card := st.castSource(cp.InstanceID)
+			if card == nil {
+				return nil, 0, false
+			}
+			cost, ok := st.planCastCost(m, card, cp)
+			if !ok {
+				return nil, 0, false
+			}
+			out = append(out, &planCandidate{index: i, move: m, card: card, value: vals[i], cost: cost})
+		case legal.KindActivate:
+			if m.Cost == nil || m.Cost.Mana == "" {
+				continue
+			}
+			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: parseManaCost(m.Cost.Mana, 0), annotated: true, class: 2, baseClass: 2})
+		default:
+			return nil, 0, false
+		}
+	}
+	var casts, rest []*planCandidate
+	for _, c := range out {
+		if c.annotated {
+			rest = append(rest, c)
+		} else {
+			casts = append(casts, c)
+		}
+	}
+	if len(casts) > 0 {
+		cfg := p.cfg
+		cfg.PlanMaxCards = 0
+		casts = (&Policy{cfg: cfg}).rankCandidates(st, casts)
+	}
+	return append(casts, rest...), total, true
+}
+
+// lineLeaves reports whether the casts in line, paid in order, leave the
+// mana to cast hc after them.
+func lineLeaves(base []manaUnit, line []*planCandidate, hc *planCandidate) bool {
+	cands := append(append([]*planCandidate(nil), line...), hc)
+	h := len(cands) - 1
+	_, ok := planWalk(base, cands, identityOrder(len(cands)), uint(1)<<len(cands)-1, 1<<h, -1, nil)
+	return ok
+}
+
+// canPay reports whether base pays cost on its own.
+func canPay(base []manaUnit, cost manaCost) bool {
+	_, ok := payMana(append([]manaUnit(nil), base...), cost, nil)
+	return ok
+}
+
+func sameCard(a, b *protocol.CardView) bool {
+	return a != nil && b != nil && a.InstanceID == b.InstanceID
+}
+
+// holdAnchor is a reserve of mana: one hold card's cost, or a sure card's
+// and a reactive card's together, so that the mana open covers both.
+type holdAnchor struct {
+	holdCard
+	also *protocol.CardView
+}
+
+func (a holdAnchor) name() string {
+	if a.also != nil {
+		return a.card.Name + " and " + a.also.Name
+	}
+	return a.card.Name
+}
+
+// holdAnchors are the reserves worth pricing: each hold card's own cost,
+// and the best sure card's beside the best card of each reactive kind.
+func holdAnchors(holds []holdCard) []holdAnchor {
+	out := make([]holdAnchor, 0, len(holds)+2)
+	var sure *holdCard
+	for i := range holds {
+		out = append(out, holdAnchor{holdCard: holds[i]})
+		if h := &holds[i]; h.kind == holdSure && (sure == nil || h.value > sure.value) {
+			sure = h
+		}
+	}
+	if sure == nil {
+		return out
+	}
+	for _, kind := range []holdKind{holdCounter, holdShield} {
+		var best *holdCard
+		for i := range holds {
+			if h := &holds[i]; h.kind == kind && (best == nil || h.chance*h.value > best.chance*best.value) {
+				best = h
+			}
+		}
+		if best == nil {
+			continue
+		}
+		both := sure.cost
+		both.generic += best.cost.generic
+		both.colored = append(append([]manaUnit(nil), sure.cost.colored...), best.cost.colored...)
+		a := holdAnchor{holdCard: *sure, also: best.card}
+		a.cost = both
+		out = append(out, a)
+	}
+	return out
+}
+
+// holdValue is what keeping anchor's mana open is worth: the best sure
+// card that mana casts, plus each reactive kind's best card at its chance,
+// for what it adds over the sure card it would displace.
+func holdValue(anchor holdAnchor, holds []holdCard) float64 {
+	limit := anchor.cost.total()
+	var sure *holdCard
+	for i := range holds {
+		h := &holds[i]
+		if h.kind == holdSure && h.cost.total() <= limit && (sure == nil || h.value > sure.value) {
+			sure = h
+		}
+	}
+	v := 0.0
+	if sure != nil {
+		v = sure.value
+	}
+	chance := 0.0
+	for _, kind := range []holdKind{holdCounter, holdShield} {
+		var best *holdCard
+		var bestGain float64
+		for i := range holds {
+			h := &holds[i]
+			if h.kind != kind || h.cost.total() > limit {
+				continue
+			}
+			gain := h.value
+			if sure != nil && h.cost.total()+sure.cost.total() > limit {
+				gain -= sure.value
+			}
+			if best == nil || gain > bestGain {
+				best, bestGain = h, gain
+			}
+		}
+		if best == nil || bestGain <= 0 {
+			continue
+		}
+		c := min(best.chance, 1-chance)
+		chance += c
+		v += c * bestGain
+	}
+	return v
+}
+
+// holdCards are the instants in the bot's hand worth more on the
+// opponents' turns, with their prices (see the file comment).
+func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []holdCard {
+	var out []holdCard
+	seen := map[string]int{}
+	add := func(h holdCard) {
+		id := h.card.InstanceID
+		if k, ok := seen[id]; ok {
+			if h.value > out[k].value {
+				out[k] = h
+			}
+			return
+		}
+		seen[id] = len(out)
+		out = append(out, h)
+	}
+	// Casts on offer now: a draw instant, held removal, a shield.
+	for i := range moves {
+		m := moves[i]
+		if m.Kind != legal.KindCast || !planEligible(m) {
+			continue
+		}
+		cp := decode[castParams](m.Params)
+		if cp.FromZone != "" && cp.FromZone != "hand" {
+			continue
+		}
+		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
+			continue
+		}
+		cost, ok := st.planCastCost(m, card, cp)
+		if !ok {
+			continue
+		}
+		switch {
+		case p.holdsRemoval(st, m):
+			// Held removal keeps #6599's rule. As a hold card it was
+			// counted twice beside another removal of the same creature
+			// in the set (Chain Lightning and Lightning Bolt at one
+			// commander, Wrath of God and Hero's Downfall).
+		case isShieldSpell(card, cp) && card.Modes == nil:
+			if v, c := p.shieldHoldValue(st); v > 0 {
+				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
+			}
+		case len(spellTargets(card, cp)) == 0 && castPurpose(card, cp).drawsAny():
+			if vals[i] > p.cfg.PassThreshold {
+				add(holdCard{card: card, cost: cost, kind: holdSure, value: vals[i], chance: 1})
+			}
+		}
+	}
+	// Counterspells, which have no cast on offer with an empty stack.
+	if st.seat != nil {
+		for i := range st.seat.Hand.Cards {
+			c := &st.seat.Hand.Cards[i]
+			if c.TargetMode != "stack_spell" || !isType(c, "instant") || c.ManaCost == "" {
+				continue
+			}
+			chance := p.counterHoldChance(st)
+			v := holdCounterShare*p.cfg.CounterValue - st.w.Hand
+			if chance <= 0 || v <= 0 {
+				continue
+			}
+			cost := parseManaCost(c.ManaCost, 0)
+			cost.admits = st.castAdmits(c, "hand", 0, 0)
+			add(holdCard{card: c, cost: cost, kind: holdCounter, value: v, chance: chance})
+		}
+	}
+	return out
+}
+
+// drawsAny reports whether a purpose puts cards into its controller's
+// hand.
+func (ps purposeSet) drawsAny() bool {
+	return ps.draws > 0 || ps.drawsX || ps.drawsCounted != "" || ps.pileSplit > 1
+}
+
+// counterHoldChance is the chance an opponent casts a spell worth
+// countering before the bot's next turn.
+func (p *Policy) counterHoldChance(st *state) float64 {
+	miss := 1.0
+	for _, o := range st.opps {
+		if o.Hand > 0 {
+			miss *= holdCounterMiss
+		}
+	}
+	return 1 - miss
+}
+
+// shieldHoldValue is what a shield in hand is expected to save before the
+// bot's next turn, as a value when it is cast and the chance it is: a
+// wipe of the bot's nonland permanents, and a lethal attack.
+func (p *Policy) shieldHoldValue(st *state) (float64, float64) {
+	var board float64
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == st.me && !isLand(c) {
+			board += st.permanentValue(c)
+		}
+	}
+	wipe, lethal := 0.0, 0.0
+	t := st.table()
+	for _, o := range st.opps {
+		if o.Hand >= holdWipeHand {
+			wipe = holdWipeChance
+		}
+		if st.myEval == nil || st.myEval.CantLoseLife {
+			continue
+		}
+		s := t.Of(o.ID)
+		if s == nil {
+			continue
+		}
+		reach := s.Power
+		if st.myEval.CreatureCount > 0 {
+			reach = s.EvasivePower + (s.Power-s.EvasivePower)/2
+		}
+		if reach >= st.myEval.Life {
+			lethal = holdLethalChance
+		}
+	}
+	saved := wipe*board + lethal*shieldLethalSave
+	chance := wipe + lethal
+	if chance <= 0 || saved <= 0 {
+		return 0, 0
+	}
+	return saved/chance - st.w.Hand, chance
+}

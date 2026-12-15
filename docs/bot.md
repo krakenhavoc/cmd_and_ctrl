@@ -2743,6 +2743,64 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 #6596 asked. The measurement is in
 [bot-testing.md](bot-testing.md#instant-speed-interaction-6596-s75).
 
+### Mana held up for an instant (#6596, S75)
+
+The turn plan spends this turn's mana on what is worth most now, and an
+instant that is worth more on the opponents' turns had no price in it, so
+the bot tapped out around it: in 30 games Fact or Fiction (64 windows)
+and Teferi's Protection (31) were only ever offered on the bot's own
+turn, and Teferi's Protection was never cast. With `Config.HoldUpMana`
+(on), the bot's own main phase weighs passing with an instant's mana open
+against what that mana would develop (`holdup.go`):
+
+- **Hold cards.** Each instant in hand worth more on the opponents' turns
+  has a value and a chance it is cast before the bot's next untap. A draw
+  instant (Fact or Fiction, Pull from Tomorrow) is its cast price, for
+  sure, since the end step before the bot's turn casts it with the mana
+  left. A counterspell (`target_mode` `stack_spell`) is
+  `holdCounterShare` (0.75) of `CounterValue` less the card, at the chance
+  one of the opponents with cards casts a spell (each misses at 0.7). A
+  shield (below) is what it saves at the threat model's danger signals: a
+  wipe (0.15 when an opponent holds three cards) of the bot's nonland
+  permanents, and a lethal attack (0.4 when an opponent's power, half of it
+  blocked unless evasive, reaches the bot's life) at `shieldLethalSave`.
+  Instant removal keeps its own hold, above, and is no hold card: priced
+  as one it was counted twice beside a sorcery that removes the same
+  creature.
+- **The reserve.** The mana kept open is one hold card's cost, or the best
+  draw's and a reactive card's together (Fact or Fiction and Counterspell,
+  six mana). It is worth the best draw it casts plus each reactive card's
+  chance times what it adds over the draw it would displace.
+- **The comparison.** The window's decision stands when the casts it
+  starts leave the reserve open. Otherwise the best set of this turn's
+  casts with the reserve as a held member (the plan's `bestSet`, the
+  reserve paid last) is weighed against the best set without it, and wins
+  by more than `PassThreshold`. The bot then makes that set's first cast,
+  or passes, with the reason `hold up: 3 mana for Teferi's Protection
+  (+9.70) over <the decision it replaced>`.
+
+A land drop is never held up. This sits beside ADR 0136 §5, which holds
+only ramp and draw members of the plan for the end step; the reserve is
+not a plan member and is never cast from the main phase.
+
+**Shields** (`shield_save.go`, `Config.PriceShieldSaves`, on). A spell
+with no target that declares only `survive`, `protect` or `prevent`
+answers (Teferi's Protection, Flawless Maneuver) is priced by what it
+saves: each of the bot's creatures an opponent's item on the stack would
+remove, at the chance it does (creatures only, since a shield declares no
+scope and Flawless Maneuver covers creatures alone) (`state.threatsTo`, as answers.go prices a
+row), and, for `prevent`, the combat damage the unblocked attackers would
+deal the bot once blockers are declared: `shieldLethalSave` (20) when it
+is lethal or a commander's 21st point, else the life. With nothing to save
+it is priced below passing (`shieldIdle`), whatever it costs, so the end
+step before the bot's turn no longer casts it as leftover mana. Teferi's
+Protection declares `prevent` since #6596: protection from everything
+prevents all damage to its controller.
+
+`BaselineConfig()` turns both off; `heuristic-noholdup` seats today's
+heuristic without them. The measurement is in
+[bot-testing.md](bot-testing.md#mana-held-up-for-an-instant-6596-s75).
+
 ### What you see in the reasons and the trace
 
 The decision's reason names what the plan did:
@@ -2755,6 +2813,7 @@ The decision's reason names what the plan did:
 | `two turns: Explosive Vegetation now, then Arcane Signet → Tatyova, Benthic Druid (+6.19) over Oracle of Mul Daya now, then Explosive Vegetation (+5.36)` | The two-turn comparison: the line taken, then the line it beat. Each total counts next turn at the discount. |
 | `cast idle mana source, leftover mana (+0.00)` | The idle late rock. |
 | `tax: keep the mana for Ornithopter of Paradise (+1.96) over a card for its owner (−0.90)` | A tax declined to keep the plan's next spell ("a token" for a Smothering Tithe). `tax: pay it; …` is the other way round. |
+| `hold up: 3 mana for Teferi's Protection (+9.70) over plan: Puresteel Paladin → Hammer of Nazahn (+4.80), Puresteel Paladin first` | Mana kept open for an instant ([Mana held up for an instant](#mana-held-up-for-an-instant-6596-s75)): the reserve and its value, the decision it replaced, and the cast made first with what is left. With no cast named the bot passes. |
 
 Each move's own price in `Rank` is unchanged, so the candidate list in
 [Show bot reasoning](#show-bot-reasoning) and the decision log reads as

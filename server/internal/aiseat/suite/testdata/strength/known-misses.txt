@@ -39,7 +39,6 @@ judged-e073b258-1246-s1 judged (choice): h0 is mono-green with open Forests: pro
 judged-e073b258-240-s1 judged (cast): Develop Mother of Runes with the one open mana rather than equip; chose "Bonesplitter: Equip {1} targeting Usher of the Fallen"
 judged-e972059b-1141-s3 judged (politics): heuristic0 has no untapped creatures; swing Teysa and the vigilant lifelink Soldiers there; never sac to Spawning Pit; chose "Attack heuristic1 with Teysa Karlov"
 judged-e972059b-940-s0 judged (politics): heuristic3 has no untapped creatures; free damage; chose "Attack heuristic1 with Ape"
-judged-ea33c0b2-659-s3 judged (cast): Don't fire the free Flawless Maneuver at sorcery speed with nothing to protect; save it for a wrath; chose "Cast Flawless Maneuver (Cast without paying its mana cost (you control a commander))"
 judged-ebe19919-1252-s0 judged (politics): Paying 4 to Remora eats the whole turn's mana; let them draw and develop; chose "Mystic Remora — pay {4}?: pay {4}"
 judged-ebe19919-1539-s0 judged (cast): Deploy drain pieces plus the free Feeder sac outlet to kill heuristic3 (5); chose "Cast Sorin, Lord of Innistrad"
 judged-ebe19919-966-s0 judged (attack): Keep the aristocrat pieces home and don't sacrifice anything; chose "Attack heuristic3 with Zulaport Cutthroat"

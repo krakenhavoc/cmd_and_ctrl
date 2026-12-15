@@ -1539,8 +1539,8 @@ A red night replays exactly with the same command on the tested commit.
 Re-pinning (above) resets the series: say so in the PR that re-pins.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
-holds 309 positions: 161 mined from the decision logs of 32 curated-deck
-games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below), 3 hand-built for the choices pass's second round (#3615, below), 1 for counted draws (#6593, below), 3 from the race pass (#6597), 3 team pumps before blocks (#6598, below), 4 finishers that make the kill (#6594, below) 3 multi-card discards to hand size (#6592, below) and 52 judged positions (#3615, [below](#judged-positions-3615-s75)). All but the judged ones are a window where one answer is right by a rule nobody at the
+holds 310 positions: 161 mined from the decision logs of 32 curated-deck
+games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below), 3 hand-built for the choices pass's second round (#3615, below), 1 for counted draws (#6593, below), 3 from the race pass (#6597), 3 team pumps before blocks (#6598, below), 4 finishers that make the kill (#6594, below) 3 multi-card discards to hand size (#6592, below), 52 judged positions (#3615, [below](#judged-positions-3615-s75)) and 1 shield against lethal combat damage (#6596, [below](#mana-held-up-for-an-instant-6596-s75)). All but the judged ones are a window where one answer is right by a rule nobody at the
 table would argue with: block or die; block a commander's 21st point of
 damage; swing for a kill that no block can stop; don't chump-block at
 high life; don't attack into a free kill; never remove your own
@@ -2641,6 +2641,65 @@ stop here" choice is pending. No removal decision is involved. The
 strength suite is unchanged: 226 of 243, the pin 202, no new miss.
 `heuristic-noholdremoval` seats today's heuristic without the hold.
 Reports and decision logs stayed on the cloud machine.
+
+## Mana held up for an instant (#6596, S75)
+
+Round 4's pass on planning mana across the turn cycle: `Config.HoldUpMana`
+and `Config.PriceShieldSaves`, described in
+[bot.md](bot.md#mana-held-up-for-an-instant-6596-s75). All runs: develop
+`43f689f79`, the dump from `work/s82-cards` with its 35 `reversible_card`
+printings flattened, 2026-12-15 UTC. `heuristic-noholdup` is today's
+heuristic with both off.
+
+**Where the cards are cast.** The same 30 all-heuristic games with
+decision logs, `boteval arena --rotate --lockstep --block-grace 0`, 10 on
+each curated table (seeds 9100–9109, 9200–9209, 9300–9309), once with
+four `heuristic` seats and once with four `heuristic-noholdup`. Windows
+are those offering the cast; casts are applied ones.
+
+| card | windows offered, own turn / opponents' | casts with `heuristic` | windows, `heuristic-noholdup` | casts with `heuristic-noholdup` |
+|---|---|---|---|---|
+| Teferi's Protection | 102 / 64 | 1, an opponent's declare-blockers step against lethal trample damage | 61 / 0 | 2, in its own first main phase with nothing to save |
+| Flawless Maneuver | 174 / 68 | 2, each in response to removal on the stack | 24 / 0 | 3, in its own first main phase with nothing to save |
+| Fact or Fiction | 62 / 0 | 1, own main phase | 101 / 3 | 2, own main phase |
+| Pull from Tomorrow | 114 / 4 | 7 | 111 / 4 | 7 |
+| Counterspell, Mana Drain | 124 / 13 | 11, all on an opponent's turn | 145 / 15 | 11, two on its own turn |
+
+The main phase held mana up 14 times in the 30 games: 10 for Teferi's
+Protection, at 3 to 7 life against an opponent who could attack for that
+much, and 4 for An Offer You Can't Refuse's one mana beside the cast the
+window made anyway. Each run had one stall, seed 9308 on table C, in both
+builds: the known lockstep stall where a seat's Layer A pass is not
+applied while another seat's "Crew 2: stop here" choice is pending (see
+[Instant-speed interaction](#instant-speed-interaction-6596-s75)). One
+such window is in the strength suite, gated:
+`shield-lethal-d1668c55-1362-s0`, Teferi's Protection at seven life
+against Goreclaw and Wolfbriar Elemental trampling past two chump
+blockers (the pin passes). The judged position `judged-ea33c0b2-659-s3`
+(the free Flawless Maneuver fired at sorcery speed) now passes.
+
+Fact or Fiction is still cast in few of the games it is offered in (#6593):
+its four mana are held only beside a counterspell, as the reserve for
+both, and a draw alone is worth the same at the end step as now, so the
+plan keeps choosing the development that outprices it.
+
+| Measure | Games | Result |
+|---|---:|---|
+| head to head against `heuristic-noholdup`, seeds 1000–1023 | 144 | 71 / 73, 49.3% (41.3–57.4), Elo −5; deal pairs won both ways 2 and 3, 67 split |
+| the same, seeds 2000–2023 | 144 | 73 / 71, 50.7% (42.6–58.7), Elo +5; pairs 3 and 2, 67 split |
+| both batches | 288 | 144 / 144, 50.0% (44.3–55.7) |
+| `HoldUpMana` alone (against today's heuristic with only it off), seeds 1000–1023 | 144 | 72 / 72, 50.0% (41.9–58.1), Elo +0; pairs 2 and 2 |
+| against `heuristic-pinned` (`7f9090ce8`), seeds 1000–1023 | 144 | 81 / 63, 56.2% (48.1–64.1), Elo +44; pairs 15 and 6 |
+| develop alone against the pin, the same deals | 144 | 80 / 64, 55.6% (47.4–63.4), Elo +39; pairs 15 and 7 |
+
+Intervals are Wilson 95% over decided games; no head-to-head run stalled.
+The games cannot tell the change from noise, where #6596's flat
+`KeepAnswerBar` measured Elo −14 on the first batch's deals: the reserve
+is weighed against what it costs, so it rarely holds, and a shield decides
+a game only when a wipe or a lethal attack comes while it is held. It is
+kept for the decisions it fixes: a shield is no longer cast for nothing,
+and it is cast against a lethal attack. The strength suite is 277 of 310,
+the pin 214.
 
 ## The cleanup discard offered cheapest first (#6592, S75)
 
