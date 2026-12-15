@@ -2847,7 +2847,7 @@ All runs: develop `43f689f79`, the dump from `work/s82-cards` with its 35
 | `judged-ebe19919-1539-s0` | Sorin | still Sorin: death drains and a free sacrifice outlet are not in the search |
 | `judged-90f1fdbc-931-s0` | Adeline at heuristic1 | unchanged: by count the wide swing connects for 15 of heuristic3's 17 through Goreclaw and the Druid, so the label needs a second look |
 
-The suite is 291 of 310 (judged 33 of 52; develop 287, the pin 214); the four
+The suite is 295 of 310 (judged 37 of 52; develop 291, the pin 214); the four
 fixed positions leave `known-misses.txt`.
 
 **The line in games.** 48 all-heuristic games with decision logs, 16 on
