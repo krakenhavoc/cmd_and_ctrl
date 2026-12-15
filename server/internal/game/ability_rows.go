@@ -80,6 +80,13 @@ type AbilityRow struct {
 	// Dies is the triggered row's TriggeredAbility.Dies (#6611): the row
 	// triggers when its own object dies.
 	Dies bool
+	// SacrificeOutlet is true on an activated row whose whole cost is
+	// sacrificing one creature, and perhaps paying life: Carrion
+	// Feeder's and Viscera Seer's "Sacrifice a creature:" (#6610). It
+	// is read off the row's cost, so the catalog declares nothing, and
+	// says the row can turn every creature its controller has into a
+	// death this turn without mana.
+	SacrificeOutlet bool
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -134,7 +141,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(a.Label, names, "Activated ability")
-		out = append(out, AbilityRow{Kind: AbilityRowActivated, Label: label, Generic: generic, Purpose: a.Purpose})
+		out = append(out, AbilityRow{Kind: AbilityRowActivated, Label: label, Generic: generic, Purpose: a.Purpose, SacrificeOutlet: sacrificeOutletRow(a)})
 	}
 	return out
 }
@@ -749,4 +756,26 @@ func IsKeywordActivatedAbility(a ActivatedAbilityShape) bool {
 		}
 	}
 	return false
+}
+
+// sacrificeOutletRow reports whether an activated ability's whole cost
+// is "Sacrifice a creature" or "Sacrifice another creature", perhaps
+// with a life payment, and nothing limits how often or where it is
+// activated (AbilityRow.SacrificeOutlet, #6610).
+func sacrificeOutletRow(a ActivatedAbilityShape) bool {
+	so := a.Cost.SacrificeOther
+	if so == nil || (so.Label != "a creature" && so.Label != "another creature") {
+		return false
+	}
+	if a.Condition != nil || a.OnlyOnce || a.AnyPlayer || a.ActiveWhen != (Designation{}) || a.Exhaust || a.Boast {
+		return false
+	}
+	for _, z := range a.Zones {
+		if z != ZoneBattlefield {
+			return false
+		}
+	}
+	rest := a.Cost
+	rest.SacrificeOther, rest.Life = nil, 0
+	return reflect.ValueOf(rest).IsZero()
 }

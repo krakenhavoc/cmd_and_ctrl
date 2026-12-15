@@ -5271,6 +5271,9 @@ export interface PurposeView {
   energy?: number;
   sweep?: SweepView;
   death_payoff?: boolean;
+  // #6610: the life each opponent loses on one firing of a triggered
+  // row (one death of a death_payoff row: Zulaport Cutthroat 1).
+  lose_life_each_opponent?: number;
   // ADR 0130 (amendment of 2026-10-07): what an exert row does.
   pump?: { power?: number; toughness?: number; keywords?: string[]; cant_be_blocked?: boolean };
   extra_combat?: number;
@@ -5305,6 +5308,10 @@ export interface PurposeView {
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.
   instant_sorcery_extra_triggers?: number;
+  // #6610: on the card of a death-trigger doubler (Teysa Karlov), how
+  // many additional times each trigger of its controller's permanents
+  // fires when a creature dying causes it to.
+  death_extra_triggers?: number;
   // #4191: on The Chain Veil's activated row, how many more times this
   // turn each of its controller's planeswalkers may activate a loyalty
   // ability.
@@ -6750,6 +6757,9 @@ export interface AbilityRowView {
   // #6611: true on a row that triggers when its own object dies
   // (Doomed Traveler). Bot data.
   dies?: true;
+  // #6610: true on an activated row whose whole cost is sacrificing one
+  // creature, perhaps with life (Carrion Feeder). Bot data.
+  sacrifice_outlet?: true;
 }
 
 // #3898: one entry of CardView.block_refusals, an attacker this creature

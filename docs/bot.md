@@ -2858,6 +2858,43 @@ thinnest kill`. `BaselineConfig()` turns both off;
 measurement is in
 [bot-testing.md](bot-testing.md#a-kill-this-turn-across-several-cards-6610-s75).
 
+### Death drains (#6610, #6595, S75)
+
+An aristocrats deck kills by sacrificing creatures to its death
+triggers. A judged window (`judged-ebe19919-1539-s0`) had Teysa Karlov on
+the battlefield and Zulaport Cutthroat, Blood Artist and Carrion Feeder
+in hand: cast all three and every sacrifice drains a seat for 4. The bot
+cast Sorin. The catalog now says what one death does on twelve drains
+(`lose_life_each_opponent`, `damage_each_opponent`, `life_gain`, a target
+entry's `life_loss`), Teysa declares `death_extra_triggers` 1, and the
+engine marks a "Sacrifice a creature:" row with no other cost
+`sacrifice_outlet` ([ADR 0241's amendment](decisions/0241-how-often-a-trigger-fires.md#amendment-2026-12-15-what-one-death-does)).
+With `Config.DeathDrains` (on), `death_drain.go`:
+
+- adds a drain to the kill search: with a free outlet on the battlefield
+  or among a line's casts, every creature the bot has after the line dies
+  (fodder first, then payoffs, then doublers and the commander; the
+  outlet never), each death draining through every payoff on the
+  battlefield as it dies, times one plus the doublers. Each opponent
+  loses the each-opponent drains, and the target drains finish the seats
+  closest to dead first. The drain is the other way a line goes: its
+  creatures die instead of attacking, so it is a kill when it ends more
+  seats than the attack alone would;
+- once the battlefield alone drains out more seats than the attack
+  would, sacrifices to the outlet, the cheapest fodder first, with the
+  reason `drain kill: sacrifice for the death triggers …`;
+- aims a drain trigger's target player (Blood Artist) at the opponent
+  closest to dead;
+- prices a drain permanent's cast by one death's drain and life times
+  the deaths it expects over its next two turns (one a turn while it has
+  a creature, plus up to three tokens when it has an outlet), times its
+  doublers, and adds the life those drains gain to Sanguine Bond's
+  `life_gain` firings (`engine_yield.go`).
+
+`BaselineConfig()` turns it off; `heuristic-nodeathdrains` seats today's
+heuristic without it. The measurement is in
+[bot-testing.md](bot-testing.md#death-drains-6610-6595-s75).
+
 ### What you see in the reasons and the trace
 
 The decision's reason names what the plan did:

@@ -40,7 +40,7 @@ func init() {
 					c, ok := g.LookupCardForEffect(ev.CardID)
 					return ok && c.IsCreature() && !c.IsToken()
 				}, "Dreadhound — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1}),
 		},
 	})
 }

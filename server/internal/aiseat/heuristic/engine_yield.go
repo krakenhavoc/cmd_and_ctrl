@@ -72,6 +72,9 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 		}
 		v += st.firingRowYield(p.cfg, c, r.Purpose)
 	}
+	// #6610, #6595: a death drain's yield over the deaths expected
+	// (death_drain.go).
+	v += st.deathDrainYield(p.cfg, c)
 	if c.Purpose != nil {
 		casts := st.expectedCreatureCasts(c)
 		counter := st.w.Power + st.w.Toughness
@@ -116,6 +119,9 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 		return v
 	case "life_gain":
 		events, life := st.expectedLifeGain(c)
+		// #6595: the life the bot's death drains gain (death_drain.go).
+		de, dl := st.deathLifeGain(cfg, c)
+		events, life = events+de, life+dl
 		v := once * events
 		if pp.LoseLifeThatMuch && len(st.opps) > 0 {
 			v += cfg.DamageToOpponent * life

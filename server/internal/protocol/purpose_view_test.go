@@ -175,8 +175,8 @@ func TestPurposeRidesTheViewInEverySlot(t *testing.T) {
 		for _, want := range []string{
 			`"purpose":{"draws":2}`,
 			`"purpose":{"sweep":{"matches":"creatures","how":"destroy"}}`,
-			`"purpose":{"death_payoff":true}`,
-			`"purpose":{"draws":1,"discards":1`, // a declared answer may follow (ADR 0142)
+			`"purpose":{"death_payoff":true,"life_gain":1,"targets":[{"slot":0,"life_loss":1}]}`, // what one death does (#6610)
+			`"purpose":{"draws":1,"discards":1`,                                                  // a declared answer may follow (ADR 0142)
 			`"purpose":{"discard_payoff":{"types":["island","pirate","vehicle"],"tokens":1}}`,
 			`"purpose":{"discard_payoff":{"any":true,"counters":1}}`,
 		} {

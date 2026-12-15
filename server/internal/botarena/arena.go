@@ -533,6 +533,15 @@ const VariantNoLethalSearch = "nolethalsearch"
 // NoLethalSearchContestant is an arena name only.
 const NoLethalSearchContestant = string(tiers.Heuristic) + "-" + VariantNoLethalSearch
 
+// VariantNoDeathDrains disables only #6610's and #6595's death drains:
+// in the kill search, the outlet's sacrifices, the drain trigger's
+// target and the drain and Sanguine Bond yields (Config.DeathDrains
+// false), seated as `heuristic-nodeathdrains`.
+const VariantNoDeathDrains = "nodeathdrains"
+
+// NoDeathDrainsContestant is an arena name only.
+const NoDeathDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoDeathDrains
+
 // VariantNoHoldRemoval is today's heuristic casting instant removal
 // whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
 // false), seated as `heuristic-noholdremoval`.
@@ -682,6 +691,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
+// `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
@@ -810,6 +820,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
 	case NoLethalSearchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalSearch}, nil
+	case NoDeathDrainsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case NoHoldUpContestant:
@@ -1105,7 +1117,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines, VariantNoYield:
 		return true
-	case VariantNoFinishers, VariantNoLethalSearch:
+	case VariantNoFinishers, VariantNoLethalSearch, VariantNoDeathDrains:
 		return true
 	case VariantFullAuraHost:
 		return true
@@ -1860,6 +1872,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLethalSearch:
 		h := heuristic.DefaultConfig()
 		h.SearchLethal = false
+		opt.Heuristic = &h
+	case VariantNoDeathDrains:
+		h := heuristic.DefaultConfig()
+		h.DeathDrains = false
 		opt.Heuristic = &h
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()

@@ -32,6 +32,11 @@ type AbilityRowView struct {
 	// dies (game.TriggeredAbility.Dies, #6611): Doomed Traveler's "When
 	// this creature dies, create a 1/1 Spirit". Absent on every other row.
 	Dies bool `json:"dies,omitempty"`
+	// SacrificeOutlet is true on an activated row whose whole cost is
+	// sacrificing one creature, and perhaps paying life
+	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
+	// "Sacrifice a creature:". Absent on every other row.
+	SacrificeOutlet bool `json:"sacrifice_outlet,omitempty"`
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
@@ -59,7 +64,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet}
 	}
 	return out
 }

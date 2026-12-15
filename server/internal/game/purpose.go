@@ -252,6 +252,13 @@ type Purpose struct {
 	DamageEachOpponent int
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
+	// LoseLifeEachOpponent is the life each opponent loses, on a
+	// TRIGGERED row that says what one firing does: a DeathPayoff row's
+	// one death (Zulaport Cutthroat, Bastion of Remembrance 1) or a
+	// Fires row's one firing (#6610). A target player's loss (Blood
+	// Artist) is that row's Targets entry instead. Refused on every
+	// other slot, and on a triggered row that declares neither.
+	LoseLifeEachOpponent int
 	// LoseLifeEachOpponentX is set on a spell whose each opponent loses
 	// X life, X the announced X (#6594): Exsanguinate. The amount is no
 	// printed number, so it is a flag the reader multiplies by the cast's
@@ -293,6 +300,14 @@ type Purpose struct {
 	// card whose Spec has a TriggerDoubler, as LandfallExtraTriggers;
 	// the heuristic multiplies the bot's cast payoffs by it.
 	InstantSorceryExtraTriggers int
+
+	// DeathExtraTriggers is how many additional times a triggered
+	// ability of a permanent its controller controls triggers when a
+	// creature dying causes it to trigger (#6610): Teysa Karlov 1.
+	// Declared on the card slot only, of a card whose Spec has a
+	// TriggerDoubler, as InstantSorceryExtraTriggers; the heuristic
+	// multiplies the bot's death payoffs by it.
+	DeathExtraTriggers int
 
 	// DoublesPlusOneCounters: whenever one or more +1/+1 counters would
 	// be put on a creature its controller controls, twice that many are
@@ -1075,6 +1090,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraLandDrops:              p.ExtraLandDrops + o.ExtraLandDrops,
 		LandfallExtraTriggers:       p.LandfallExtraTriggers + o.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers + o.InstantSorceryExtraTriggers,
+		DeathExtraTriggers:          p.DeathExtraTriggers + o.DeathExtraTriggers,
+		LoseLifeEachOpponent:        p.LoseLifeEachOpponent + o.LoseLifeEachOpponent,
 		CastPayoff:                  p.CastPayoff,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse + o.Impulse,

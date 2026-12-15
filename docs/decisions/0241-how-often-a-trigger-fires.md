@@ -2,6 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -25,3 +26,15 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 - An engine whose yield the bot can see is cast before a creature when its hand feeds it; one with nothing to feed it is priced as before.
 - The expected counts are deliberately rough and on one side of caution (one creature a turn, half the combats). A card whose yield is counted at resolution in a way none of these fields says still declares nothing, as ADR 0126 §6 requires.
 - A new frequency is a new constant in `game.TriggerFrequency`, a case in `checkFires` and a case in `firingRowYield`.
+
+## Amendment 2026-12-15: what one death does
+
+**Context.** Decision 2 says a `DeathPayoff` row is "already a frequency and a per-event amount". It was a frequency only: the row said it pays on a death, not what it pays, so the kill search (#6610) could not count Zulaport Cutthroat or Blood Artist, and Sanguine Bond's `life_gain` yield (decision 6) saw none of the life the aristocrats decks gain from deaths (#6595: 1 cast in 9 games offered). Teysa Karlov's doubling and a free sacrifice outlet were invisible too. A judged window (`judged-ebe19919-1539-s0`) had the bot cast Sorin with Zulaport, Blood Artist and Carrion Feeder in hand and Teysa on the battlefield, a drain line that ends two seats.
+
+**Decisions.**
+
+1. **A death-payoff row's other amounts are what one death does**, as decision 1 has it for a `fires` row; Basri's Lieutenant (`tokens`) and Morbid Opportunist (`draws`) already read that way. Two amounts are new or newly allowed there: `LoseLifeEachOpponent` (`lose_life_each_opponent`: Zulaport Cutthroat, Bastion of Remembrance, Cruel Celebrant 1), refused anywhere but a triggered row with `DeathPayoff` or `Fires`; and the row's `Targets` entry for a target player's loss (Blood Artist and Falkenrath Noble: `{slot: 0, life_loss: 1}`). `DamageEachOpponent` (Vindictive Vampire, Syr Konrad) and `LifeGain` are the existing fields. Twelve drains declare it. A row whose trigger is narrower than "a creature you control dies" (Mirkwood Bats' tokens, Kalastria Highborn's Vampires and its mana) declares no amount.
+2. **A card static for death-trigger doubling.** `DeathExtraTriggers` (`death_extra_triggers`: Teysa Karlov 1) on a card with a `TriggerDoubler`, like `InstantSorceryExtraTriggers`.
+3. **The engine marks a sacrifice outlet.** An activated ability row whose whole cost is "Sacrifice a creature" or "Sacrifice another creature", perhaps with life, and nothing limiting it, carries `sacrifice_outlet` (`game.AbilityRow.SacrificeOutlet`), read off the cost, so the catalog declares nothing: Carrion Feeder, Viscera Seer, Woe Strider, Spawning Pit, Warren Soultrader, Yawgmoth. It is on the row a card in hand shows, so a line can count an outlet it has not cast yet.
+4. **The heuristic** (`Config.DeathDrains`, `aiseat/heuristic/death_drain.go`) counts, in the kill search, the drains of sacrificing every creature the bot has after a line through a free outlet (fodder first, the outlet never), aims a drain trigger at the opponent closest to dead, makes the outlet's sacrifices when the board alone drains out more seats than the attack would, and prices a drain's cast, and Sanguine Bond's `life_gain` firings, by the deaths it expects (one a turn while it has a creature, plus its tokens with an outlet). The arena seats it off as `heuristic-nodeathdrains`.
+5. As decision 7: nothing here is game state, so `SnapshotSchemaVersion` does not move. The strength suite's frozen views carry the new fields, additively, as a live view of the same window does.

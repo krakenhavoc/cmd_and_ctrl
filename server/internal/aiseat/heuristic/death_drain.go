@@ -1,0 +1,464 @@
+package heuristic
+
+import (
+	"fmt"
+	"slices"
+	"sort"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// death_drain.go — #6610's aristocrats window, and #6595's Sanguine
+// Bond: what a death drain is worth.
+//
+// A judged window (judged-ebe19919-1539-s0) had the bot at 7 mana with
+// Teysa Karlov on the battlefield and Zulaport Cutthroat, Blood Artist
+// and Carrion Feeder in hand, against a seat at 5. Cast the three and
+// sacrifice two creatures to the Feeder: each death drains that seat
+// for 4 (both payoffs, twice). The bot cast Sorin. A `death_payoff` row
+// said only that it pays on a death, not what, so the kill search could
+// not count it, and nothing sacrificed for the kill.
+//
+// The catalog now says what one death does on the rows that drain
+// (the row's LoseLifeEachOpponent and DamageEachOpponent for each
+// opponent, its Targets entry's LifeLoss for a target player, its
+// LifeGain), Teysa's card declares `death_extra_triggers` 1, and an
+// activated row whose whole cost is sacrificing one creature is marked
+// `sacrifice_outlet` by the engine. With Config.DeathDrains:
+//
+//   - lethal_search.go counts the drains. With a free outlet on the
+//     battlefield or among the line's casts, every creature the bot has
+//     after the line can die: fodder first, then the payoffs, then the
+//     doublers, the outlets never. Each death drains through every
+//     payoff on the battlefield as it dies, its own included (Zulaport
+//     Cutthroat and Blood Artist see their own death; the few printed
+//     "another creature" payoffs die last, so the count is off by at
+//     most their last death), times one plus the doublers. Each
+//     opponent loses the each-opponent drains; the target drains go to
+//     the seats closest to dead first (drainKills), as the bot aims
+//     them (drainTargetValue). The drain is the other way a line goes:
+//     the creatures die instead of swinging, so it is a kill when it
+//     ends more seats than the attack alone would.
+//   - When the board alone drains out more seats than the attack alone
+//     kills, the bot activates the outlet, sacrificing the cheapest
+//     fodder first (drainSacrifice). The next window asks again, so it
+//     stops once the seats are dead.
+//   - A drain trigger's target player is the opponent closest to dead
+//     (drainTargetValue).
+//   - engine_yield.go prices a drain permanent's cast, and a
+//     life_gain row's (Sanguine Bond), by the deaths the bot expects
+//     over its next turns (expectedDeaths).
+
+// drainRow is what one death drains through one death_payoff row: each
+// opponent loses each, one target player loses target, and the bot
+// gains gain.
+type drainRow struct {
+	each, target, gain int
+}
+
+// deathDrainRows is the death_payoff rows of c that drain or gain life,
+// as declared.
+func deathDrainRows(c *protocol.CardView) []drainRow {
+	if c == nil || c.Unimplemented {
+		return nil
+	}
+	var out []drainRow
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		pp := r.Purpose
+		if r.Kind != "triggered" || pp == nil || !pp.DeathPayoff {
+			continue
+		}
+		d := drainRow{each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain}
+		if e := entryAt(pp, 0); e != nil {
+			d.target = e.LifeLoss + e.Damage
+		}
+		if d.each+d.target+d.gain > 0 {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// deathExtraTriggers is the additional times c makes each death trigger
+// of its controller's permanents trigger: Teysa Karlov 1.
+func deathExtraTriggers(c *protocol.CardView) int {
+	if c == nil || c.Unimplemented || c.Purpose == nil {
+		return 0
+	}
+	return c.Purpose.DeathExtraTriggers
+}
+
+// hasSacrificeOutlet reports whether c has an activated row whose whole
+// cost is sacrificing one creature (AbilityRowView.SacrificeOutlet).
+func hasSacrificeOutlet(c *protocol.CardView) bool {
+	if c == nil || c.Unimplemented {
+		return false
+	}
+	for i := range c.AbilityRows {
+		if r := &c.AbilityRows[i]; r.Kind == "activated" && r.SacrificeOutlet {
+			return true
+		}
+	}
+	return false
+}
+
+// drainBody is one permanent of the bot's in the death count.
+type drainBody struct {
+	id       string
+	creature bool
+	rows     []drainRow
+	extra    int
+	outlet   bool
+	// commander is kept back with the doublers.
+	commander bool
+	value     float64
+}
+
+// deathRank orders the deaths: fodder, then payoffs, then doublers and
+// the commander. An outlet never dies in the count.
+func (d *drainBody) deathRank() int {
+	switch {
+	case d.outlet:
+		return 3
+	case d.extra > 0 || d.commander:
+		return 2
+	case len(d.rows) > 0:
+		return 1
+	}
+	return 0
+}
+
+// bodyOf is permanent c as a drainBody.
+func (st *state) bodyOf(c *protocol.CardView) drainBody {
+	return drainBody{
+		id:        c.InstanceID,
+		creature:  isCreature(c),
+		rows:      deathDrainRows(c),
+		extra:     deathExtraTriggers(c),
+		outlet:    hasSacrificeOutlet(c),
+		commander: c.IsCommander,
+		value:     st.permanentValue(c),
+	}
+}
+
+// drainOut is what sacrificing every creature among bodies but the
+// outlets drains, in death order: each opponent loses each, and the
+// target players target more between them. A dying payoff and doubler
+// count for their own death.
+func drainOut(bodies []drainBody) (each, target int) {
+	order := make([]int, 0, len(bodies))
+	for i := range bodies {
+		if bodies[i].creature && !bodies[i].outlet {
+			order = append(order, i)
+		}
+	}
+	sort.SliceStable(order, func(a, b int) bool {
+		x, y := &bodies[order[a]], &bodies[order[b]]
+		if x.deathRank() != y.deathRank() {
+			return x.deathRank() < y.deathRank()
+		}
+		return x.value < y.value
+	})
+	dead := make([]bool, len(bodies))
+	for _, d := range order {
+		mult := 1
+		for i := range bodies {
+			if !dead[i] {
+				mult += bodies[i].extra
+			}
+		}
+		for i := range bodies {
+			if dead[i] {
+				continue
+			}
+			for _, r := range bodies[i].rows {
+				each += mult * r.each
+				target += mult * r.target
+			}
+		}
+		dead[d] = true
+	}
+	return each, target
+}
+
+// drainBoard is the bot's battlefield as drainBodies, and whether it
+// has a free sacrifice outlet.
+func (st *state) drainBoard() (bodies []drainBody, outlet bool) {
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || isLand(c) {
+			continue
+		}
+		b := st.bodyOf(c)
+		if !b.creature && len(b.rows) == 0 && b.extra == 0 && !b.outlet {
+			continue
+		}
+		bodies = append(bodies, b)
+		outlet = outlet || b.outlet
+	}
+	return bodies, outlet
+}
+
+// drainsInReach reports whether a drain line is worth searching: a
+// drain row and a sacrifice outlet each on the bot's battlefield or in
+// its hand.
+func (st *state) drainsInReach(bodies []drainBody, outlet bool) bool {
+	rows := false
+	for i := range bodies {
+		rows = rows || len(bodies[i].rows) > 0
+	}
+	if st.seat != nil {
+		for i := range st.seat.Hand.Cards {
+			c := &st.seat.Hand.Cards[i]
+			rows = rows || len(deathDrainRows(c)) > 0
+			outlet = outlet || hasSacrificeOutlet(c)
+		}
+	}
+	return rows && outlet
+}
+
+// freeOutletSacrifice reads move m as a free sacrifice of one creature
+// of the bot's to an activated row: no mana, no tap, no target at the
+// bot's own permanent. It returns the outlet and the creature.
+func (st *state) freeOutletSacrifice(m legal.Move) (src, victim *protocol.CardView, ok bool) {
+	if m.Kind != legal.KindActivate {
+		return nil, nil, false
+	}
+	cp := decode[activateParams](m.Params)
+	src = st.bf[cp.SourceCardID]
+	if src == nil || src.Controller != st.me || len(cp.SacrificeIDs) != 1 || cp.XValue != 0 ||
+		len(cp.TapIDs) > 0 || len(cp.DiscardIDs) > 0 || len(cp.ExileIDs) > 0 || len(cp.ExilePermanentIDs) > 0 {
+		return nil, nil, false
+	}
+	row := rowAt(src, cp.AbilityIndex)
+	if row == nil || row.TapCost || row.ManaCost != "" || row.EnergyCost != 0 || row.LoyaltyCost != nil {
+		return nil, nil, false
+	}
+	for _, t := range cp.Targets {
+		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && c.Controller == st.me {
+			return nil, nil, false
+		}
+		if t.Kind == "player" && t.ID == st.me {
+			return nil, nil, false
+		}
+	}
+	victim = st.bf[cp.SacrificeIDs[0]]
+	if victim == nil || victim.Controller != st.me || !isCreature(victim) {
+		return nil, nil, false
+	}
+	return src, victim, true
+}
+
+// drainSacrifice is the outlet activation that starts or continues a
+// drain kill the bot's battlefield already makes: a seat whose life the
+// sacrifice of every creature drains out, and that the attack alone
+// does not kill. The creature sacrificed is the first in death order.
+func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (aiseat.Decision, bool) {
+	if !b.drains || !b.outlet {
+		return aiseat.Decision{}, false
+	}
+	each, target := drainOut(b.drainBodies)
+	if each+target <= 0 {
+		return aiseat.Decision{}, false
+	}
+	dp := drainKills(b.opps, func(*SeatEval) int { return 0 }, each, target)
+	alone := 0
+	for _, o := range b.opps {
+		if b.precomb && b.baseHits[o.ID] >= o.Life {
+			alone++
+		}
+	}
+	if dp.kills <= alone {
+		return aiseat.Decision{}, false
+	}
+	byID := map[string]*drainBody{}
+	for i := range b.drainBodies {
+		byID[b.drainBodies[i].id] = &b.drainBodies[i]
+	}
+	best, bestRank, bestValue := -1, 0, 0.0
+	for i := range moves {
+		_, c, ok := st.freeOutletSacrifice(moves[i])
+		if !ok {
+			continue
+		}
+		d := byID[c.InstanceID]
+		if d == nil {
+			continue
+		}
+		r := d.deathRank()
+		if best < 0 || r < bestRank || (r == bestRank && d.value < bestValue) {
+			best, bestRank, bestValue = i, r, d.value
+		}
+	}
+	if best < 0 {
+		return aiseat.Decision{}, false
+	}
+	name := dp.target
+	for _, s := range st.view.Seats {
+		if s.ID == dp.target {
+			name = s.Name
+		}
+	}
+	return aiseat.Decision{
+		Index:  best,
+		Reason: fmt.Sprintf("drain kill: sacrifice for the death triggers (%d each, %d targeted) kills %d, %s first", each, target, dp.kills, name),
+	}, true
+}
+
+// drainKills is the seats a drain kills: each opponent loses hit(o) and
+// each, and the target drains finish the seats closest to dead first.
+// The plan's target is the first seat it kills, its margin the target
+// drain left over.
+func drainKills(opps []*SeatEval, hit func(*SeatEval) int, each, target int) lethalPlan {
+	type need struct {
+		id string
+		n  int
+	}
+	needs := make([]need, 0, len(opps))
+	for _, o := range opps {
+		needs = append(needs, need{o.ID, o.Life - hit(o) - each})
+	}
+	sort.SliceStable(needs, func(i, j int) bool { return needs[i].n < needs[j].n })
+	var plan lethalPlan
+	left := target
+	for _, n := range needs {
+		if n.n > left {
+			break
+		}
+		left -= max(n.n, 0)
+		plan.kills++
+		if plan.target == "" {
+			plan.target = n.id
+		}
+	}
+	plan.margin = left
+	return plan
+}
+
+// drainTargetValue prices the pick of a drain trigger's target (Blood
+// Artist's "target player loses 1 life"): an opponent is worth more the
+// closer it is to dead, the bot itself nothing. ok is false when the
+// choice's source is not a drain the bot controls.
+func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, targets []targetRef) (float64, bool) {
+	if !cfg.DeathDrains || ch == nil || len(targets) != 1 || targets[0].Kind != "player" {
+		return 0, false
+	}
+	src := st.bf[ch.Source]
+	if src == nil {
+		src = st.graveyard[ch.Source]
+	}
+	if src == nil || (src.Controller != "" && src.Controller != st.me && src.Owner != st.me) {
+		return 0, false
+	}
+	drains := slices.ContainsFunc(deathDrainRows(src), func(r drainRow) bool { return r.target > 0 })
+	if !drains {
+		return 0, false
+	}
+	t := targets[0]
+	if t.ID == st.me {
+		return -100, true
+	}
+	e := st.evals[t.ID]
+	if e == nil || e.Eliminated || e.CantLoseLife {
+		return -50, true
+	}
+	return 100 - float64(e.Life), true
+}
+
+// expectedDeaths is how many creatures of the bot's it expects to die
+// over its next engineTurns turns, with card c cast: one a turn while it
+// has a creature, and with a free sacrifice outlet as many of its
+// creature tokens as an outlet's price counts (outletFodderCap).
+func (st *state) expectedDeaths(c *protocol.CardView) float64 {
+	creatures, tokens, outlet := 0, 0, hasSacrificeOutlet(c)
+	if isCreature(c) {
+		creatures++
+	}
+	for _, b := range st.bf {
+		if b.Controller != st.me {
+			continue
+		}
+		outlet = outlet || hasSacrificeOutlet(b)
+		if isCreature(b) {
+			creatures++
+			if b.IsToken {
+				tokens++
+			}
+		}
+	}
+	if creatures == 0 {
+		return 0
+	}
+	n := float64(min(creatures, engineTurns))
+	if outlet {
+		n += float64(min(tokens, outletFodderCap))
+	}
+	return n
+}
+
+// deathMultiplier is one plus the death-trigger doublers the bot
+// controls, with c cast.
+func (st *state) deathMultiplier(c *protocol.CardView) int {
+	m := 1 + deathExtraTriggers(c)
+	for _, b := range st.bf {
+		if b.Controller == st.me {
+			m += deathExtraTriggers(b)
+		}
+	}
+	return m
+}
+
+// deathDrainYield is what casting c adds through its drain rows over the
+// window: one death's drain and life, times the deaths expected, times
+// the doublers. Zero unless Config.DeathDrains.
+func (st *state) deathDrainYield(cfg Config, c *protocol.CardView) float64 {
+	if !cfg.DeathDrains {
+		return 0
+	}
+	rows := deathDrainRows(c)
+	if len(rows) == 0 {
+		return 0
+	}
+	deaths := st.expectedDeaths(c) * float64(st.deathMultiplier(c))
+	if deaths <= 0 {
+		return 0
+	}
+	var once float64
+	for _, r := range rows {
+		once += cfg.DamageToOpponent * float64(r.each*len(st.opps)+r.target)
+		if r.gain > 0 && st.myEval != nil {
+			once += float64(r.gain) * st.w.MarginalLife(st.myEval.Life)
+		}
+	}
+	return once * deaths
+}
+
+// deathLifeGain is the life-gain events and the life the bot's death
+// drains (with c cast) make over the window, for a life_gain row.
+func (st *state) deathLifeGain(cfg Config, c *protocol.CardView) (events, life float64) {
+	if !cfg.DeathDrains {
+		return 0, 0
+	}
+	deaths := st.expectedDeaths(c) * float64(st.deathMultiplier(c))
+	if deaths <= 0 {
+		return 0, 0
+	}
+	add := func(src *protocol.CardView) {
+		for _, r := range deathDrainRows(src) {
+			if r.gain > 0 {
+				events += deaths
+				life += deaths * float64(r.gain)
+			}
+		}
+	}
+	for _, b := range st.bf {
+		if b.Controller == st.me {
+			add(b)
+		}
+	}
+	add(c)
+	return events, life
+}

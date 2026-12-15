@@ -21,7 +21,6 @@ judged-df04bd5c-692-s1 judged (attack): Keep the Goblins untapped as chump block
 judged-e073b258-1246-s1 judged (choice): h0 is mono-green with open Forests: protection from green stops green blockers and removal; chose "Mother of Runes — choose a color: blue"
 judged-e073b258-240-s1 judged (cast): Develop Mother of Runes with the one open mana rather than equip; chose "Bonesplitter: Equip {1} targeting Usher of the Fallen"
 judged-ebe19919-1252-s0 judged (politics): Paying 4 to Remora eats the whole turn's mana; let them draw and develop; chose "Mystic Remora — pay {4}?: pay {4}"
-judged-ebe19919-1539-s0 judged (cast): Deploy drain pieces plus the free Feeder sac outlet to kill heuristic3 (5) [#6610: needs death drains and a free sacrifice outlet in the kill search]; chose "Cast Sorin, Lord of Innistrad"
 
 # Judged positions, round 5 (#3615): 42 more games on develop 45c7c1bab, judged blind.
 judged-152bdc18-352-s2 judged (response): Everyone is at 40 and Veyran is a 2/2 with no spells behind it yet; Swords only sends it to the command zone for +2 tax, so save the 1-mana exile for a real threat. [#6626]; chose "Cast Swords to Plowshares targeting Veyran, Voice of Duality"

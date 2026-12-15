@@ -331,6 +331,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && ch.PickTarget.Beneficial {
 			return st.beneficialPickValue(p.cfg, targets, p.beneficialRepeats(st, ch.Source)), "pick target: give it to our own"
 		}
+		// #6610: a drain trigger's target player is the opponent
+		// closest to dead (death_drain.go).
+		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
+			return v, "drain the opponent closest to dead"
+		}
 		return st.targetsValue(p.cfg, targets), "pick target"
 
 	case choiceSacrifice:

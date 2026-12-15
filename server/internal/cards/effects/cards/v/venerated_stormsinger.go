@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Mobilize("Venerated Stormsinger", 1),
 			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Venerated Stormsinger — each opponent loses 1 life and you gain 1 life",
-				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1, LifeGain: 1}),
 		},
 	})
 }

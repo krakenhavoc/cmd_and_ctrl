@@ -18,6 +18,7 @@ func init() {
 		Name:            "Teysa Karlov",
 		Completeness:    effects.CompletenessFull,
 		TriggerDoublers: []game.TriggerDoubler{doubler},
+		Purpose:         game.Purpose{DeathExtraTriggers: 1},
 		Static: []game.StaticAbility{
 			effects.B16GrantKeywords(func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.Controller == source.Controller && effects.IsToken(*target) && target.IsCreature()

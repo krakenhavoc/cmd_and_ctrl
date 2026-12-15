@@ -39,7 +39,7 @@ func init() {
 				}
 				dead, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && (effects.LeftAsType(ev, dead, "creature") || effects.LeftAsType(ev, dead, "planeswalker"))
-			}, "Cruel Celebrant — each opponent loses 1 life, you gain 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+			}, "Cruel Celebrant — each opponent loses 1 life, you gain 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1, LifeGain: 1}),
 		},
 	})
 }

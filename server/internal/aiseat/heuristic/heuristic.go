@@ -659,6 +659,17 @@ type Config struct {
 	// protection from a blocker's colours. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolethalsearch`.
 	SearchLethal bool
+	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
+	// Blood Artist: a death_payoff row that declares what one death
+	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
+	// kill search when it has, or casts, a free sacrifice outlet; makes
+	// the outlet's sacrifices once the board alone drains a seat out,
+	// fodder first; aims a drain trigger's target at the opponent
+	// closest to dead; and prices a drain permanent's cast, and
+	// Sanguine Bond's, by the deaths it expects over its next turns
+	// (death_drain.go, #6610, #6595). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nodeathdrains`.
+	DeathDrains bool
 	// PriceStackDoom prices removal at a permanent the stack already
 	// removes at nothing, and counts damage already on its way toward a
 	// damage pick's kill (stack_doom.go, #3615): the second Lightning
@@ -1457,6 +1468,7 @@ func DefaultConfig() Config {
 		PriceFinishers: true,
 		// #6610: a kill this turn across several cards and combat.
 		SearchLethal:   true,
+		DeathDrains:    true,
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
@@ -1820,6 +1832,7 @@ func BaselineConfig() Config {
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
 	c.SearchLethal = false
+	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false

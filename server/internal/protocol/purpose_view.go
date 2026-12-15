@@ -82,6 +82,10 @@ type PurposeView struct {
 	// DeathPayoff is set on a triggered row that pays out whenever a
 	// creature its controller controls dies.
 	DeathPayoff bool `json:"death_payoff,omitempty"`
+	// LoseLifeEachOpponent is the life each opponent loses on one
+	// firing of a triggered row: one death of a death_payoff row
+	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
+	LoseLifeEachOpponent int `json:"lose_life_each_opponent,omitempty"`
 	// DiscardPayoff is present on a triggered row that pays out
 	// whenever its controller discards a card it matches (ADR 0126's
 	// amendment of 2026-10-06).
@@ -166,6 +170,11 @@ type PurposeView struct {
 	// card of a permanent that doubles them (#6610): Veyran, Voice of
 	// Duality 1.
 	InstantSorceryExtraTriggers int `json:"instant_sorcery_extra_triggers,omitempty"`
+	// DeathExtraTriggers is how many additional times a triggered
+	// ability of a permanent its controller controls triggers when a
+	// creature dying causes it to, on the card of a permanent that
+	// doubles them (#6610): Teysa Karlov 1.
+	DeathExtraTriggers int `json:"death_extra_triggers,omitempty"`
 	// ExtraLoyaltyActivations is how many more times this turn each
 	// planeswalker its controller controls may activate a loyalty
 	// ability (#4191): The Chain Veil's activated row 1.
@@ -522,6 +531,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraLandDrops:              p.ExtraLandDrops,
 		LandfallExtraTriggers:       p.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers,
+		DeathExtraTriggers:          p.DeathExtraTriggers,
+		LoseLifeEachOpponent:        p.LoseLifeEachOpponent,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,

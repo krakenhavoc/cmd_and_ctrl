@@ -20,9 +20,9 @@ func TestDeathPayoffDeclarations(t *testing.T) {
 		oracle, name string
 		want         game.Purpose // the dies row's whole purpose
 	}{
-		{"3ee78cfc-0e9e-4737-a7e2-b42f94228040", "Cruel Celebrant", game.Purpose{DeathPayoff: true}},
+		{"3ee78cfc-0e9e-4737-a7e2-b42f94228040", "Cruel Celebrant", game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1, LifeGain: 1}},
 		{"391978f6-0bbc-41e8-9246-f7d0e21c7900", "Nadier's Nightblade", game.Purpose{DeathPayoff: true}},
-		{"a4d33e21-d3fe-4d5b-903c-b75e859d6f7f", "Elas il-Kor, Sadistic Pilgrim", game.Purpose{DeathPayoff: true}},
+		{"a4d33e21-d3fe-4d5b-903c-b75e859d6f7f", "Elas il-Kor, Sadistic Pilgrim", game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1}},
 		{"322f44f0-e6da-4ee0-b474-e7d5e9a461c5", "Morbid Opportunist", game.Purpose{Draws: 1, DeathPayoff: true}},
 	} {
 		spec, ok := effects.Lookup(c.oracle)

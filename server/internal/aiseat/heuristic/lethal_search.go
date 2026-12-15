@@ -103,6 +103,11 @@ type killPiece struct {
 	// value is the move's own price (valueOf), read only once the search
 	// runs.
 	value float64
+	// drain is the permanent it puts onto the battlefield, as the death
+	// count sees it, and tokens the creature tokens it makes: fodder,
+	// payoffs, doublers and outlets for a drain line (death_drain.go).
+	drain  *drainBody
+	tokens int
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -123,6 +128,13 @@ type lethalBoard struct {
 	opps     []*SeatEval
 	precomb  bool
 	baseHits map[string]int
+	// drains is set when a drain line is worth counting
+	// (Config.DeathDrains, a drain row and an outlet in reach);
+	// drainBodies is the bot's battlefield in the death count, outlet
+	// whether a free sacrifice outlet is on it (death_drain.go).
+	drains      bool
+	drainBodies []drainBody
+	outlet      bool
 }
 
 // lethalLine is the decision a kill line makes in this window, and
@@ -137,6 +149,9 @@ func (p *Policy) lethalLine(st *state, moves []legal.Move) (aiseat.Decision, boo
 	b := p.lethalBoardOf(st)
 	if len(b.opps) == 0 {
 		return aiseat.Decision{}, false
+	}
+	if d, ok := p.drainSacrifice(st, moves, b); ok {
+		return d, true
 	}
 	pieces := p.killPieces(st, moves, b)
 	if len(pieces) == 0 {
@@ -193,6 +208,10 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 			continue
 		}
 		b.opps = append(b.opps, o)
+	}
+	if p.cfg.DeathDrains {
+		b.drainBodies, b.outlet = st.drainBoard()
+		b.drains = st.drainsInReach(b.drainBodies, b.outlet)
 	}
 	if b.precomb {
 		b.baseHits = map[string]int{}
@@ -261,6 +280,16 @@ func pieceReach(k *killPiece, b lethalBoard) int {
 	if k.body != nil {
 		n += k.body.Power
 	}
+	if d := k.drain; d != nil {
+		n += 1 + d.extra*2
+		for _, r := range d.rows {
+			n += 2 * (r.each + r.target)
+		}
+		if d.outlet {
+			n += 3
+		}
+	}
+	n += k.tokens
 	for _, pay := range k.payoffs {
 		n += pay.DamageEachOpponent + pay.LoseLifeEachOpponent
 	}
@@ -295,6 +324,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			k.pump = mergePump(k.pump, tp)
 			k.perCreature = k.perCreature || pv.TeamPumpPerCreature
 		}
+		k.tokens += pv.CreatureTokens
 	}
 	for _, t := range cp.Targets {
 		e := entryAtX(castEntryFor(card, cp, t), cp.XValue, false)
@@ -350,7 +380,16 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	default:
 		k.rank = 2
 	}
+	if b.drains && (k.creature || isPermanentSpell(card)) {
+		d := st.bodyOf(card)
+		if d.creature || len(d.rows) > 0 || d.extra > 0 || d.outlet {
+			k.drain = &d
+		}
+	}
 	if len(k.face) > 0 || k.eachOpp > 0 || len(k.payoffs) > 0 || k.body != nil {
+		return k
+	}
+	if k.drain != nil || (b.drains && k.tokens > 0) {
 		return k
 	}
 	if b.precomb && (k.pump != nil || len(k.targetPump) > 0) {
@@ -646,8 +685,9 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil
 	var plan lethalPlan
 	newKill := false
+	hitOf := func(o *SeatEval) int { return eachOpp + face[o.ID] }
 	for _, o := range b.opps {
-		hit := eachOpp + face[o.ID]
+		hit := hitOf(o)
 		combat := 0
 		if b.precomb && !wiped {
 			combat = b.baseHits[o.ID]
@@ -667,6 +707,21 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		newKill = true
 		if m := total - o.Life; plan.target == "" || m > plan.margin {
 			plan.target, plan.margin = o.ID, m
+		}
+	}
+	// The drain sacrifices the creatures instead of swinging them, so
+	// it is the other way the line can go (death_drain.go): it is a
+	// kill when it ends more seats than the attack alone does.
+	if each, target, ok := lineDrain(b, line); ok {
+		dp := drainKills(b.opps, hitOf, each, target)
+		alone := 0
+		for _, o := range b.opps {
+			if b.precomb && b.baseHits[o.ID] >= o.Life {
+				alone++
+			}
+		}
+		if dp.kills > alone && (!newKill || dp.kills > plan.kills || (dp.kills == plan.kills && dp.margin > plan.margin)) {
+			return dp, true
 		}
 	}
 	return plan, newKill
@@ -757,4 +812,39 @@ func grantedProtection(a, b *protocol.CardView) bool {
 		}
 	}
 	return false
+}
+
+// lineDrain is what sacrificing every creature the bot has after the
+// line drains (each opponent's loss, and the target drains), and
+// whether a free sacrifice outlet is on the battlefield or among the
+// line's casts to do it. Nothing when no drain line is in reach
+// (death_drain.go).
+func lineDrain(b lethalBoard, line []*killPiece) (each, target int, ok bool) {
+	if !b.drains {
+		return 0, 0, false
+	}
+	outlet := b.outlet
+	bodies := b.drainBodies
+	grown := false
+	for _, k := range line {
+		if k.drain == nil && k.tokens == 0 {
+			continue
+		}
+		if !grown {
+			bodies = slices.Clone(bodies)
+			grown = true
+		}
+		if k.drain != nil {
+			bodies = append(bodies, *k.drain)
+			outlet = outlet || k.drain.outlet
+		}
+		for range k.tokens {
+			bodies = append(bodies, drainBody{creature: true})
+		}
+	}
+	if !outlet {
+		return 0, 0, false
+	}
+	each, target = drainOut(bodies)
+	return each, target, each+target > 0
 }

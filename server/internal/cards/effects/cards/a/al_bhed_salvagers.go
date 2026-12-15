@@ -31,7 +31,7 @@ func init() {
 			},
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
 			Key:     "Al Bhed Salvagers — target opponent loses 1 life and you gain 1 life",
-			Purpose: game.Purpose{DeathPayoff: true},
+			Purpose: game.Purpose{DeathPayoff: true, LifeGain: 1, Targets: &game.TargetPurposes{{Slot: 0, LifeLoss: 1}}},
 			Effect:  effects.Do(effects.TargetPlayerLosesLife{N: 1}, effects.GainLife{Amount: 1}),
 		}},
 	})

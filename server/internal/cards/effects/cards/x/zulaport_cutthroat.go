@@ -21,7 +21,7 @@ func init() {
 		Name:         "Zulaport Cutthroat",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Zulaport Cutthroat — each opponent loses 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Zulaport Cutthroat — each opponent loses 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1, LifeGain: 1}),
 		},
 	})
 }

@@ -33,7 +33,7 @@ func init() {
 				Template: effects.TokenCard("1/1 white Human Soldier"),
 				N:        1,
 			})),
-			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Bastion of Remembrance — each opponent loses 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true}),
+			effects.TriggerWithPurpose(effects.WheneverACreatureYouControlDies("Bastion of Remembrance — each opponent loses 1", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})), game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1, LifeGain: 1}),
 		},
 	})
 }

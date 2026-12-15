@@ -32,7 +32,7 @@ func init() {
 			},
 			Targets: effects.TargetPlayer("target player"),
 			Key:     "Falkenrath Noble — drain 1",
-			Purpose: game.Purpose{DeathPayoff: true},
+			Purpose: game.Purpose{DeathPayoff: true, LifeGain: 1, Targets: &game.TargetPurposes{{Slot: 0, LifeLoss: 1}}},
 			Effect:  effects.Do(effects.TargetPlayerLosesLife{N: 1}, effects.GainLife{Amount: 1}),
 		}},
 	})

@@ -4506,7 +4506,8 @@ Every field is omitted when zero.
 | `tokens_per_controlled` | on a triggered or activated row: a lowercase creature subtype whose count under its controller's control is the number of creature tokens it creates, counted at resolution, so `tokens` stays absent (#3165) | Krenko, Mob Boss `goblin` |
 | `energy` | energy counters it gives its controller ([ADR 0129](decisions/0129-energy-getting-and-paying-it.md) §7) | Glimmer of Genius 2 |
 | `sweep` | present on a board wipe; see below | Wrath of God |
-| `death_payoff` | on a triggered row: it pays out whenever a creature its controller controls dies | Blood Artist |
+| `death_payoff` | on a triggered row: it pays out whenever a creature its controller controls dies; the row's other amounts (`lose_life_each_opponent`, `damage_each_opponent`, `life_gain`, a target entry's `life_loss`) are what one death does ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md#amendment-2026-12-15-what-one-death-does)) | Blood Artist |
+| `lose_life_each_opponent` | on a triggered row with `death_payoff` or `fires`: the life each opponent loses on one firing (#6610) | Zulaport Cutthroat 1 |
 | `discard_payoff` | on a triggered row: it pays out whenever its controller discards a card it matches; see below | Mary Read and Anne Bonny |
 | `landfall_payoff` | on a triggered row: it pays out whenever a land enters under its controller's control; see below ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)) | Tatyova, Benthic Druid |
 | `creature_enter_payoff` | on a triggered row: it pays out whenever a creature enters under its controller's control; the same fields as `landfall_payoff`, per creature (#3165) | Purphoros, God of the Forge |
@@ -4530,6 +4531,7 @@ Every field is omitted when zero.
 | `extra_land_drops` | on the card only: the additional lands its controller may play, on each of their turns for a permanent and this turn for an instant or sorcery ([#2678](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2678)). On a permanent it is the same number as the static the engine runs | Oracle of Mul Daya 1 |
 | `landfall_extra_triggers` | on the card only: how many additional times a landfall trigger of a permanent its controller controls triggers. It is the same doubling as the static the engine runs ([#3146](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3146)) | Ancient Greenwarden 1 |
 | `instant_sorcery_extra_triggers` | on the card only: how many additional times a triggered ability of a permanent its controller controls triggers when casting an instant or sorcery causes it to. It is the same doubling as the static the engine runs ([#6610](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6610)) | Veyran, Voice of Duality 1 |
+| `death_extra_triggers` | on the card only: how many additional times a triggered ability of a permanent its controller controls triggers when a creature dying causes it to, the same doubling as the static the engine runs (#6610) | Teysa Karlov 1 |
 | `extra_loyalty_activations` | on the card or an activated row of the controller's own: how many more times this turn each planeswalker its controller controls may activate a loyalty ability, as though none had been activated ([#4191](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4191)). The engine's own record is per player, so a planeswalker that comes under that player's control later in the turn has it too | The Chain Veil's {4}, {T} row 1 |
 | `impulse` | cards it exiles from the top of its controller's library that its controller may play this turn ([#2480](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2480)). Not a draw: the card is lost unless it is played that turn | Professional Face-Breaker 1 |
 | `source_counters` | on an activated row of the controller's own only: the +1/+1 counters it puts on its own source, to stay ([#5083](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5083)). A counter put on a target is not here, and a pump until end of turn is `pump` | Hangarback Walker's {1}, {T} row 1 |
@@ -4669,6 +4671,11 @@ amendment of 2026-10-07) marks a triggered row as one of exert's:
 creature as it attacks", and `"payoff"` on "Whenever you exert a
 creature". Absent on every other row. The heuristic prices an exert by
 these rows' purposes; a client may ignore it.
+
+**`ability_rows[i].sacrifice_outlet`** (#6610) is `true` on an activated
+row whose whole cost is sacrificing one creature, perhaps with life
+("Sacrifice a creature:", Carrion Feeder). The server reads it off the
+cost; it is bot data a client may ignore.
 
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
