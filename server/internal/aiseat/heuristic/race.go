@@ -108,6 +108,9 @@ type racePlan struct {
 	// reason, when set, is the decision's Reason in place of the
 	// two-turn race's.
 	reason string
+	// key ranks the swing under Config.RaceEndsSoonest (swingKey);
+	// Config.RaceBestSeat compares it across seats.
+	key swingKey
 }
 
 // planRace looks for a two-turn race against any opponent, focus first.
@@ -116,6 +119,13 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 	if st.myEval == nil || st.myEval.Life <= 0 {
 		return nil
 	}
+	// #6609: with Config.RaceBestSeat every seat's race is weighed and
+	// the one that ends soonest, spends the fewest free kills and deals
+	// the most damage the defender cannot avoid is sent; the focus wins
+	// a tie. A race already under way (attackers declared at its seat)
+	// is finished, not split.
+	best := (*racePlan)(nil)
+	across := p.cfg.RaceBestSeat && p.cfg.RaceEndsSoonest
 	for _, def := range focusFirst(st.opps, focus) {
 		if def.Life <= 0 {
 			continue
@@ -124,11 +134,18 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 		if len(joinable) == 0 {
 			continue
 		}
-		if plan := p.raceWith(st, def, committed, joinable, nil); plan != nil {
+		plan := p.raceWith(st, def, committed, joinable, nil)
+		if plan == nil {
+			continue
+		}
+		if !across || len(committed) > 0 {
 			return plan
 		}
+		if best == nil || plan.key.beats(best.key) {
+			best = plan
+		}
 	}
-	return nil
+	return best
 }
 
 // focusFirst is the opponents in threat order with focus moved to the
@@ -251,6 +268,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		if p.cfg.RaceSparesFreeKills {
 			key.lost = p.freeLosses(st, def, swing, blockers)
 		}
+		plan.key = key
 		if best == nil || key.beats(bestKey) {
 			best, bestKey = plan, key
 		}

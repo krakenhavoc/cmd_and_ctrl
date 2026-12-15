@@ -4868,6 +4868,36 @@ one listed. `BaselineConfig()` turns it off; `heuristic-attackblocked`
 seats today's heuristic with it off. The measurement is in
 [bot-testing.md](bot-testing.md#attacks-at-an-open-seat-6609-s75).
 
+**Damage toward next turn's kill.** The attack price weighs a point of
+damage by the seat's threat, never by how close it puts the seat to
+dying. With three Goblins and Purphoros on board the bot sent a Goblin
+at an open seat on 14 while another open seat sat on 7: three Goblins
+put that seat on 4, and next turn the Goblins, Patron of the Arts and
+one Purphoros pump connect for 4 past its two blockers. With
+`Config.AttackTowardKill` (on, `attack_next_kill.go`), an attacker that
+nothing at its seat can block earns `Config.NextKillBonus` (3.0), shared
+by the part of the gap it closes, when the attacks still on offer can
+bring that seat within the bot's reach next turn. The reach
+(`nextSwing`) is every creature of the bot's, untapped and no longer
+summoning sick, pumped by its cheapest team-pump row as many times as
+its mana sources pay (at most three), into every creature the seat has.
+A seat dies three ways, and each is a track: life (everything but
+infect), poison (infect and toxic, against the poison it has left) and
+each of the bot's commanders' damage (against what that commander has
+left to deal it). The best track counts. A seat already in reach gets
+nothing more, and the kill this turn is `lethalPush`'s.
+`heuristic-nonextkill` turns it off.
+
+**The race's seat.** The two-turn race went at the first seat in focus
+order that races, so it swung into the focus's blockers while another
+seat raced as soon with nothing in the way. With `Config.RaceBestSeat`
+(on, `race.go`) every seat's race is ranked by the race's own
+`swingKey` (the fewest turns to the kill, the fewest free kills given
+away, the most damage the defender cannot avoid) and the best is sent,
+the focus first on a tie. A race with attackers already declared at
+its seat is finished, not split. `heuristic-racefocusfirst` turns it
+off. `BaselineConfig()` turns both off.
+
 ### A commander trade on the horizon (#2474)
 
 The full seed-1409 Wurm mirror used to stop on its last board: the

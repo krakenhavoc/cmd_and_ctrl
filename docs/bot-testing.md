@@ -2841,6 +2841,24 @@ The games are noise, as every single pass has been. The change is kept
 on the bar earlier passes used: it removes a mistake you can measure
 (335 to 187) and costs nothing measurable.
 
+**Second slice: next turn's kill and the race's seat.**
+`Config.AttackTowardKill` and `Config.RaceBestSeat` (see
+[bot.md](bot.md#an-attacker-goes-at-a-seat-it-connects-with-6609-s75)).
+All runs: develop `45c7c1bab` plus the change, four seats, `--rotate
+--lockstep`, turn budget 60, 2026-12-15 UTC, the same flattened dump.
+
+| run | seeds | result |
+|---|---|---|
+| head to head, both switches on against both off | 2000–2023 | 71 / 73, 49.3% (41.3–57.4), Elo −5 (−61 to +52); same policy won both seatings in 3 deals (1 current, 2 baseline), 69 split |
+| `heuristic` vs `heuristic-pinned`, the change | 1000–1023 | 79 / 65, 54.9% (46.7–62.8), Elo +34 (−23 to +91); both seatings in 27 deals (17 current, 10 pinned) |
+
+`judged-8a6f4471-1143-s0` now passes: the Goblins go at the seat on 7,
+which one Purphoros pump and the Goblins and Patron of the Arts finish
+next turn (reach 4). All seven of the issue's windows pass, and the
+suite is 297 of 310 (judged 39 of 52; develop with #6629 296), the pin 214. The games are
+noise; the change is kept for the judged mistake it removes, with no
+regression.
+
 ## A kill this turn across several cards (#6610, S75)
 
 Six judged windows (#3615) showed the heuristic missing kills no single

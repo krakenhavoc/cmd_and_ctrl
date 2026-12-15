@@ -396,6 +396,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			v += p.cfg.FocusBonus
 			reason += " (focus)"
 		}
+		// #6609: damage that brings the seat within next turn's kill.
+		if !push[ap.Target] {
+			if k, why := p.nextKillValue(st, atk, def, available); k > 0 {
+				v += k
+				reason += why
+			}
+		}
 		// #6608: last, so it weighs the whole attack price.
 		if !push[ap.Target] {
 			if k := p.keepValue(st, home, atk); k > 0 {

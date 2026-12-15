@@ -577,6 +577,22 @@ const VariantNoCrackBackTrample = "nocrackbacktrample"
 // NoCrackBackTrampleContestant is an arena name only.
 const NoCrackBackTrampleContestant = string(tiers.Heuristic) + "-" + VariantNoCrackBackTrample
 
+// VariantNoNextKill is today's heuristic pricing an attack's damage
+// without what it does toward next turn's kill, as before #6609's second
+// slice (Config.AttackTowardKill false), seated as `heuristic-nonextkill`.
+const VariantNoNextKill = "nonextkill"
+
+// NoNextKillContestant is an arena name only.
+const NoNextKillContestant = string(tiers.Heuristic) + "-" + VariantNoNextKill
+
+// VariantRaceFocusFirst is today's heuristic sending the two-turn race at
+// the first seat in focus order that races, as before #6609's race slice
+// (Config.RaceBestSeat false), seated as `heuristic-racefocusfirst`.
+const VariantRaceFocusFirst = "racefocusfirst"
+
+// RaceFocusFirstContestant is an arena name only.
+const RaceFocusFirstContestant = string(tiers.Heuristic) + "-" + VariantRaceFocusFirst
+
 // VariantNoDiscardOrder disables only #6592's ordering of the hand for
 // the cleanup discard to hand size (Config.OrderDiscards false), seated
 // as `heuristic-nodiscardorder`.
@@ -671,6 +687,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nodiscardorder` (#6592) is one too.
 // `heuristic-noidlecrew` (#6615) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
+// `heuristic-nonextkill` and `heuristic-racefocusfirst` (#6609) are too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -805,6 +822,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrackBackTrample}, nil
+	case NoNextKillContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNextKill}, nil
+	case RaceFocusFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceFocusFirst}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -1092,7 +1113,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoIdleCrew:
 		return true
-	case VariantNoAttackPumps, VariantNoCrackBackTrample:
+	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
 		return true
 	}
 	return false
@@ -1864,6 +1885,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCrackBackTrample:
 		h := heuristic.DefaultConfig()
 		h.CrackBackTrample = false
+		opt.Heuristic = &h
+	case VariantNoNextKill:
+		h := heuristic.DefaultConfig()
+		h.AttackTowardKill = false
+		opt.Heuristic = &h
+	case VariantRaceFocusFirst:
+		h := heuristic.DefaultConfig()
+		h.RaceBestSeat = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

@@ -1175,6 +1175,21 @@ type Config struct {
 	// kills is lost at its board value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockersathome`.
 	AttackKeepsBlockers bool
+	// AttackTowardKill adds NextKillBonus, shared by the gap each
+	// attacker closes, to an attack nothing at its seat can block when
+	// the attacks on offer bring that seat within what the bot can deal
+	// it on its next turn, by life, poison or one commander's damage
+	// (attack_next_kill.go, #6609). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nonextkill`.
+	AttackTowardKill bool
+	// NextKillBonus is what setting up next turn's kill is worth.
+	NextKillBonus float64
+	// RaceBestSeat weighs every seat's two-turn race and sends the one
+	// that ends soonest by swingKey, the focus first on a tie, in place
+	// of the first seat in focus order that races (race.go, #6609).
+	// Needs RaceEndsSoonest. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-racefocusfirst`.
+	RaceBestSeat bool
 	// CrackBackDeath is what a lethal crack-back costs over its life.
 	CrackBackDeath float64
 	// CrackBackAttackPumps reads each opponent's attack-trigger team
@@ -1577,6 +1592,10 @@ func DefaultConfig() Config {
 		// trample a chump blocker soaks up.
 		CrackBackAttackPumps: true,
 		CrackBackTrample:     true,
+		// #6609: damage that sets up next turn's kill.
+		AttackTowardKill: true,
+		NextKillBonus:    3.0,
+		RaceBestSeat:     true,
 		// #6611: a token trades up, an engine is worth killing.
 		BlockTradesByCard: true,
 		TokenLossShare:    0.6,
@@ -1739,6 +1758,8 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
+	c.AttackTowardKill = false
+	c.RaceBestSeat = false
 	c.BlockTradesByCard = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
