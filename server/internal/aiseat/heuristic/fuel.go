@@ -272,7 +272,13 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// card that replaces itself, and Meditate's turn lost is a price
 		// the spell charges, not a proxy the floor may cancel.
 		skips := p.cfg.Weights.Turn != 0 && ps.turns < 0
-		if v < p.cfg.SpellFloor && !sweep && !skips && !targeted && !c.Unimplemented && untargetedSpell(c) {
+		// #6593: nor under a draw counted on this board (draw_value.go).
+		// The floor is a card that replaces itself, and Pull from
+		// Tomorrow for X=0 draws nothing and discards one: lifted to
+		// the floor, the end step before the bot's turn cast it with
+		// two lands.
+		counted := ps.counted && p.cfg.PriceCountedDraws && p.purposePriced(ps)
+		if v < p.cfg.SpellFloor && !sweep && !skips && !counted && !targeted && !c.Unimplemented && untargetedSpell(c) {
 			v = p.cfg.SpellFloor
 		}
 	}

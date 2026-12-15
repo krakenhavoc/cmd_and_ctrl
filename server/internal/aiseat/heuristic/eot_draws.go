@@ -1,0 +1,133 @@
+package heuristic
+
+import (
+	"fmt"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// eot_draws.go is #6593's Config.HoldDrawsForEndStep: an instant that
+// draws (Fact or Fiction, Pull from Tomorrow, Mystic Confluence's three
+// draws) is cast in the end step before the bot's turn, not in its own
+// main phase and not early in an opponent's turn.
+//
+// In 30 all-heuristic games on develop every cast of Fact or Fiction
+// (3), Pull from Tomorrow (4) and Mystic Confluence (4) was made in the
+// bot's own main phase, and Fact or Fiction was offered on an
+// opponent's turn 0 times in 161 windows. The turn plan holds a draw
+// instant that is one member of several (ADR 0136 §5), and HoldUpMana
+// (holdup.go) holds one when keeping its mana open is worth more than
+// what the mana develops. Neither holds the draw when it is the line's
+// only cast: holding it and casting it then are priced the same, so the
+// cast stands and the bot taps out at sorcery speed.
+//
+// They are not worth the same. Mana untapped in the bot's turn is still
+// there in the end step before its next one (CR 502.3), so the cards
+// arrive in time for its next turn either way. Cast in that end step,
+// the mana stays open through every opponent's turn for whatever else
+// in hand needs it (a counterspell, held removal, a shield), the draw
+// sees what the opponents did first, and the cards drawn are not
+// discarded to hand size in the bot's own cleanup. What the main-phase
+// cast gains is only the cards it can still play this turn: a land when
+// the land drop is open and the hand has none, or a spell paid with the
+// mana left after the draw.
+//
+// So:
+//
+//   - In the bot's own main phase, a decision whose only cast this turn
+//     is a draw instant passes instead, unless the land drop is open
+//     with no land in hand, or the draw leaves eotDrawSpare mana or
+//     more for what it finds. The pass is a hold, never a loss: the
+//     card stays in hand and the mana stays open.
+//   - In every other instant-speed window but the end step before the
+//     bot's turn (and its own upkeep and draw step, where WaitForMain
+//     already keeps it for the main phase), a draw instant is held like
+//     hold_removal.go's removal: it is no candidate, and the bot passes
+//     when nothing else clears the bar. An opponent's spell or trigger on
+//     the stack is no reason to cast it: a draw answers nothing, and the
+//     mana may still go to a counterspell or removal that does. ADR 0126
+//     §5's leftover window casts the draw in the end step before the
+//     bot's turn with whatever mana is left.
+
+// eotDrawSpare is the mana left after a draw instant that is worth
+// casting it now for: the cheapest spell a drawn card is likely to be.
+const eotDrawSpare = 2
+
+// isEndStepDraw reports whether m casts an instant from hand that draws
+// and picks no target: a cast held for the end step before the bot's
+// turn (Config.HoldDrawsForEndStep). A modal cast is one only when the
+// modes it announces draw and target nothing. A cast with a cost beyond
+// its mana and the card (Unexpected Windfall's discard) is not one, nor
+// a draw that also puts lands onto the battlefield: what they spend or
+// make now is a reason of its own to cast them now.
+func isEndStepDraw(st *state, m legal.Move) (*protocol.CardView, castParams, bool) {
+	if m.Kind != legal.KindCast || !planEligible(m) {
+		return nil, castParams{}, false
+	}
+	cp := decode[castParams](m.Params)
+	if cp.FromZone != "" && cp.FromZone != "hand" {
+		return nil, cp, false
+	}
+	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
+		return nil, cp, false
+	}
+	if ps := castPurpose(card, cp); len(spellTargets(card, cp)) > 0 || !ps.drawsAny() || ps.lands > 0 {
+		return nil, cp, false
+	}
+	return card, cp, true
+}
+
+// holdsDraw reports whether m is a draw instant held for the end step
+// before the bot's turn in an instant-speed window (see the file
+// comment).
+func (p *Policy) holdsDraw(st *state, m legal.Move) bool {
+	if !p.cfg.HoldDrawsForEndStep || st.sorcerySpeed || st.beforeMyUntap || st.beforeMyMain {
+		return false
+	}
+	_, _, ok := isEndStepDraw(st, m)
+	return ok
+}
+
+// endStepDraw is the main-phase half: when the decision d, the line's
+// only cast this turn, is a draw instant whose cards the bot could not
+// play this turn, it returns a pass that holds it.
+func (p *Policy) endStepDraw(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
+	if !p.cfg.HoldDrawsForEndStep || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) {
+		return d, false
+	}
+	for _, pm := range plan {
+		if !pm.Held && pm.Index != d.Index {
+			return d, false
+		}
+	}
+	m := moves[d.Index]
+	card, cp, ok := isEndStepDraw(st, m)
+	if !ok || st.landDropFindable(moves) {
+		return d, false
+	}
+	cost, ok := st.planCastCost(m, card, cp)
+	if !ok {
+		return d, false
+	}
+	left, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil)
+	if !ok || len(left) >= eotDrawSpare {
+		return d, false
+	}
+	pass := passOrDecline(moves)
+	if pass < 0 {
+		return d, false
+	}
+	return aiseat.Decision{Index: pass, Reason: fmt.Sprintf("hold for the end step before my turn: %s (%s)", m.Label, d.Reason)}, true
+}
+
+// landDropFindable reports whether a card drawn now could be this turn's
+// land drop: one is left and no land in hand is offered for it.
+func (st *state) landDropFindable(moves []legal.Move) bool {
+	if st.seat == nil || st.seat.LandsPlayedThisTurn >= st.seat.LandDropsPerTurn {
+		return false
+	}
+	return indexOfKind(moves, legal.KindLand) < 0
+}

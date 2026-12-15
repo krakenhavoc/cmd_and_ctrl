@@ -130,6 +130,13 @@ type Config struct {
 	// (holdup.go, #6596). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-noholdup`.
 	HoldUpMana bool
+	// HoldDrawsForEndStep casts an instant that draws in the end step
+	// before the bot's turn: its main phase holds one that is the
+	// turn's only cast and taps it out, and the other instant-speed
+	// windows hold it with nothing of an opponent's on the stack
+	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noeotdraws`.
+	HoldDrawsForEndStep bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1521,6 +1528,9 @@ func DefaultConfig() Config {
 		// mana open for an instant worth more on the opponents' turns.
 		PriceShieldSaves: true,
 		HoldUpMana:       true,
+		// #6593: a draw instant is cast in the end step before the bot's
+		// turn.
+		HoldDrawsForEndStep: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
@@ -1860,6 +1870,7 @@ func BaselineConfig() Config {
 	c.HoldInstantRemoval = false
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
+	c.HoldDrawsForEndStep = false
 	c.PriceIdleCrew = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false
@@ -2240,6 +2251,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #6596 (holdup.go): the mana is kept open for an instant worth
 		// more on the opponents' turns than what it develops now.
 		d, plan = d2, nil
+	} else if d2, ok := p.endStepDraw(st, in.Moves, d, plan); ok {
+		// #6593 (eot_draws.go): a draw instant that would tap the bot
+		// out waits for the end step before its turn.
+		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)
 	p.noteHolds(st, in.Moves, plan)
@@ -2275,6 +2290,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldRem is the best instant removal held for an opponent's turn
 	// (hold_removal.go).
 	heldRem, heldRemVal := -1, 0.0
+	// heldDraw is the best draw instant held for the end step before the
+	// bot's turn (eot_draws.go).
+	heldDraw, heldDrawVal := -1, 0.0
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -2298,6 +2316,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// window's best move either, so no plan is weighed against it.
 			if v > threshold && (heldRem < 0 || v > heldRemVal) {
 				heldRem, heldRemVal = i, v
+			}
+			continue
+		}
+		if p.holdsDraw(st, moves[i]) {
+			// #6593 (eot_draws.go): a draw instant waits for the end
+			// step before the bot's turn, its mana kept open.
+			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
+				heldDraw, heldDrawVal = i, v
 			}
 			continue
 		}
@@ -2405,6 +2431,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldRem >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldRem].Label, heldRemVal)}, nil
+	}
+	if passIdx >= 0 && heldDraw >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)", moves[heldDraw].Label, heldDrawVal)}, nil
 	}
 	if passIdx >= 0 && waited >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("wait for the main phase: %s %s (+%.2f)", waitedReason, moves[waited].Label, waitedVal)}, nil

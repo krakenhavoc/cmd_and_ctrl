@@ -2807,6 +2807,42 @@ prevents all damage to its controller.
 `BaselineConfig()` turns both off; `heuristic-noholdup` seats today's
 heuristic without them. The measurement is in
 [bot-testing.md](bot-testing.md#mana-held-up-for-an-instant-6596-s75).
+
+### Draw instants in the end step before the bot's turn (#6593, S75)
+
+On develop every cast of Fact or Fiction, Pull from Tomorrow and Mystic
+Confluence's draws was made in the bot's own main phase, and Fact or
+Fiction was never once offered on an opponent's turn. The turn plan holds
+a draw instant that is one member of several (ADR 0136 §5), and the
+hold-up above holds one when its mana is worth more open. Neither held a
+draw that was the turn's only cast: held or cast, it priced the same, so
+the cast stood and the bot tapped out at sorcery speed.
+
+With `Config.HoldDrawsForEndStep` (on, `eot_draws.go`) an instant that
+draws, targets nothing and costs only mana and the card is cast in the
+end step before the bot's turn. Mana left untapped is still there then
+(CR 502.3), so the cards arrive in time for the bot's next turn either
+way, and meanwhile the mana stays open for a counterspell, held removal
+or a shield, and the cards drawn are not discarded in the bot's own
+cleanup.
+
+- **Its own main phase.** When the decision's only cast this turn is such
+  a draw, the bot passes instead, with the reason `hold for the end step
+  before my turn: <cast> (<the decision it replaced>)`. It casts the draw
+  now when the cards could still be played this turn: the land drop is
+  open with no land in hand, or the draw leaves two mana or more.
+- **Every other instant-speed window** but the end step before its turn,
+  with nothing of an opponent's on the stack, holds the draw like held
+  removal (above). With an opponent's spell on the stack the mana may go
+  to an answer instead. ADR 0126 §5's leftover window casts the draw in
+  the end step before the bot's turn.
+
+A draw with another cost (Unexpected Windfall's discard) or that puts
+lands onto the battlefield is not held. `BaselineConfig()` turns it off;
+`heuristic-noeotdraws` seats today's heuristic without it. The
+measurement is in
+[bot-testing.md](bot-testing.md#draw-instants-in-the-end-step-6593-s75).
+
 ### A kill this turn across several cards (#6610, S75)
 
 Judged positions (#3615) showed the bot missing kills that no single

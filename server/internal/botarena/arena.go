@@ -560,6 +560,14 @@ const VariantNoHoldUp = "noholdup"
 // NoHoldUpContestant is an arena name only.
 const NoHoldUpContestant = string(tiers.Heuristic) + "-" + VariantNoHoldUp
 
+// VariantNoEOTDraws is today's heuristic casting a draw instant whenever
+// it clears the bar, as before #6593's end-step hold
+// (Config.HoldDrawsForEndStep false), seated as `heuristic-noeotdraws`.
+const VariantNoEOTDraws = "noeotdraws"
+
+// NoEOTDrawsContestant is an arena name only.
+const NoEOTDrawsContestant = string(tiers.Heuristic) + "-" + VariantNoEOTDraws
+
 // VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
 // flat activation price clears passing, as before #6615
 // (Config.PriceIdleCrew false), seated as `heuristic-noidlecrew`.
@@ -694,6 +702,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-noholdup` (#6596) is one too.
+// `heuristic-noeotdraws` (#6593) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
 // `heuristic-noidlecrew` (#6615) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
@@ -826,6 +835,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case NoHoldUpContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldUp}, nil
+	case NoEOTDrawsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEOTDraws}, nil
 	case NoDiscardOrderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoIdleCrewContestant:
@@ -1113,7 +1124,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPlayerChoices:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws:
 		return true
 	case VariantNoEngines, VariantNoYield:
 		return true
@@ -1885,6 +1896,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.HoldUpMana = false
 		h.PriceShieldSaves = false
+		opt.Heuristic = &h
+	case VariantNoEOTDraws:
+		h := heuristic.DefaultConfig()
+		h.HoldDrawsForEndStep = false
 		opt.Heuristic = &h
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()
