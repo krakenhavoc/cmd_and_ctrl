@@ -1241,7 +1241,18 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Pump and trample for power-4 creatures"
+                "label": "Pump and trample for power-4 creatures",
+                "purpose": {
+                  "fires": "self_attacks",
+                  "team_pump": {
+                    "power": 1,
+                    "toughness": 1,
+                    "keywords": [
+                      "trample"
+                    ]
+                  },
+                  "team_pump_min_power": 4
+                }
               },
               {
                 "kind": "static",
@@ -2818,7 +2829,18 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Pump and trample for power-4 creatures"
+                "label": "Pump and trample for power-4 creatures",
+                "purpose": {
+                  "fires": "self_attacks",
+                  "team_pump": {
+                    "power": 1,
+                    "toughness": 1,
+                    "keywords": [
+                      "trample"
+                    ]
+                  },
+                  "team_pump_min_power": 4
+                }
               },
               {
                 "kind": "static",
@@ -5232,7 +5254,18 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Pump and trample for power-4 creatures"
+                "label": "Pump and trample for power-4 creatures",
+                "purpose": {
+                  "fires": "self_attacks",
+                  "team_pump": {
+                    "power": 1,
+                    "toughness": 1,
+                    "keywords": [
+                      "trample"
+                    ]
+                  },
+                  "team_pump_min_power": 4
+                }
               },
               {
                 "kind": "static",
@@ -6821,7 +6854,18 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Pump and trample for power-4 creatures"
+                "label": "Pump and trample for power-4 creatures",
+                "purpose": {
+                  "fires": "self_attacks",
+                  "team_pump": {
+                    "power": 1,
+                    "toughness": 1,
+                    "keywords": [
+                      "trample"
+                    ]
+                  },
+                  "team_pump_min_power": 4
+                }
               },
               {
                 "kind": "static",
