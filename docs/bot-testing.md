@@ -1539,8 +1539,8 @@ A red night replays exactly with the same command on the tested commit.
 Re-pinning (above) resets the series: say so in the PR that re-pins.
 
 **The strength suite.** `server/internal/aiseat/suite/testdata/strength/`
-holds 310 positions: 161 mined from the decision logs of 32 curated-deck
-games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below), 3 hand-built for the choices pass's second round (#3615, below), 1 for counted draws (#6593, below), 3 from the race pass (#6597), 3 team pumps before blocks (#6598, below), 4 finishers that make the kill (#6594, below), 3 multi-card discards to hand size (#6592, below), 52 judged positions (#3615, [below](#judged-positions-3615-s75)) and 1 shield against lethal combat damage (#6596, [below](#mana-held-up-for-an-instant-6596-s75)). All but the judged ones are a window where one answer is right by a rule nobody at the
+holds 354 positions: 161 mined from the decision logs of 32 curated-deck
+games (#3615), 67 from 84 more (#6572, below), 8 hand-labelled (#3615), 4 from the combat pass (#3615, below), 3 hand-built for the choices pass's second round (#3615, below), 1 for counted draws (#6593, below), 3 from the race pass (#6597), 3 team pumps before blocks (#6598, below), 4 finishers that make the kill (#6594, below), 3 multi-card discards to hand size (#6592, below), 96 judged positions (52 in the first set and 44 in the second, #3615, [below](#judged-positions-3615-s75)) and 1 shield against lethal combat damage (#6596, [below](#mana-held-up-for-an-instant-6596-s75)). All but the judged ones are a window where one answer is right by a rule nobody at the
 table would argue with: block or die; block a commander's 21st point of
 damage; swing for a kill that no block can stop; don't chump-block at
 high life; don't attack into a free kill; never remove your own
