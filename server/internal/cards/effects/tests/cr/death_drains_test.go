@@ -1,4 +1,4 @@
-package testsds
+package testscr
 
 import (
 	"testing"

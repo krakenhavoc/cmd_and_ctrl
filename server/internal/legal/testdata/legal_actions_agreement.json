@@ -296,7 +296,8 @@
                       "damage": 1
                     }
                   ]
-                }
+                },
+                "sacrifice_outlet": true
               }
             ]
           },
