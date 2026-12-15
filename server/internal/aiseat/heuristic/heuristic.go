@@ -130,6 +130,12 @@ type Config struct {
 	// (holdup.go, #6596). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-noholdup`.
 	HoldUpMana bool
+	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
+	// can pay off nothing this turn: the Vehicle is already a creature,
+	// or no attack (the bot's turn) or block (an opponent's) is left
+	// before cleanup ends it (idle_crew.go, #6615). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noidlecrew`.
+	PriceIdleCrew bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -1430,6 +1436,8 @@ func DefaultConfig() Config {
 		// mana open for an instant worth more on the opponents' turns.
 		PriceShieldSaves: true,
 		HoldUpMana:       true,
+		// #6615: a crew that can neither attack nor block is not taken.
+		PriceIdleCrew: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -1739,6 +1747,7 @@ func BaselineConfig() Config {
 	c.HoldInstantRemoval = false
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
+	c.PriceIdleCrew = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false

@@ -515,6 +515,14 @@ const VariantNoHoldUp = "noholdup"
 // NoHoldUpContestant is an arena name only.
 const NoHoldUpContestant = string(tiers.Heuristic) + "-" + VariantNoHoldUp
 
+// VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
+// flat activation price clears passing, as before #6615
+// (Config.PriceIdleCrew false), seated as `heuristic-noidlecrew`.
+const VariantNoIdleCrew = "noidlecrew"
+
+// NoIdleCrewContestant is an arena name only.
+const NoIdleCrewContestant = string(tiers.Heuristic) + "-" + VariantNoIdleCrew
+
 // VariantNoDiscardOrder disables only #6592's ordering of the hand for
 // the cleanup discard to hand size (Config.OrderDiscards false), seated
 // as `heuristic-nodiscardorder`.
@@ -602,6 +610,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
+// `heuristic-noidlecrew` (#6615) is one too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -720,6 +729,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldUp}, nil
 	case NoDiscardOrderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
+	case NoIdleCrewContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -996,6 +1007,8 @@ func knownVariant(v string) bool {
 	case VariantNoFinishers:
 		return true
 	case VariantNoDiscardOrder:
+		return true
+	case VariantNoIdleCrew:
 		return true
 	}
 	return false
@@ -1735,6 +1748,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()
 		h.OrderDiscards = false
+		opt.Heuristic = &h
+	case VariantNoIdleCrew:
+		h := heuristic.DefaultConfig()
+		h.PriceIdleCrew = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

@@ -5154,6 +5154,20 @@ usual price the first time in a turn and is priced below passing after
 that, until the turn ends. A row that costs anything is bounded by what
 it costs and is not capped.
 
+**A bot crews a Vehicle only while it can still attack or block with
+it.** Crew is not free (it taps creatures), so the once-a-turn cap above
+does not reach it, and priced at the flat activation price a crew beat
+passing in every window. In an opponent's end step a seat with Thopter
+Fabricator crewed it 26 times, tapping a fresh Thopter each time, until
+the CR 732 breaker named the Crew ability. That stopped a lockstep table
+([#6615](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6615), the
+same shape as #2449, #2500 and #2777). Now a crew is priced below passing
+when the Vehicle is already a creature, or when the turn's plan
+(`turn.upcoming`) has no declare-attackers step left on the bot's turn,
+or no declare-blockers step left on an opponent's
+(`Config.PriceIdleCrew`; `heuristic-noidlecrew` turns it off). A saddle
+and a tap-for-power row share the crew fields and are not affected.
+
 **An X paid in LIFE is priced the same way, one short of the life
 total.** Toxic Deluge is `{2}{B}` with no `{X}` in it — its X is
 announced by paying X life as an additional cost — so the affordable-X
