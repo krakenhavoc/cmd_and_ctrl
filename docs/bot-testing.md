@@ -3252,7 +3252,7 @@ Replayed with decision logs, the first batch's one-sided deal (table A,
 seed 1021) shows no end-step hold at all, so the change did not decide
 it. The games cannot separate the change from noise.
 
-**Strength suite:** 296 of 311, the pin 214. One new gated position,
+**Strength suite:** 323 of 355 with the round-5 judged positions (develop `964a988ba` 322, the pin 222). One new gated position,
 `eot-draw-18394f08-1200-s1`: seven untapped lands, the land drop made,
 Absorb, An Offer You Can't Refuse and Force of Negation in hand, and
 develop casts Pull from Tomorrow for X=5 in its main phase. The change
