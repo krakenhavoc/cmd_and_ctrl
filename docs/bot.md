@@ -4865,6 +4865,36 @@ two-turn race and the attrition horizon stay out of it, as they do
 while a push is on. `heuristic-nolethaltrim` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+### An attacker is charged what it is worth at home (#6608, S75)
+
+The attack price asked what the defender's block does to an attacker,
+never what the attacker leaves behind: one without vigilance is tapped
+through every opponent's turn before the bot untaps. At 2 life facing a
+table of fliers a Mulldrifter swung for 2, and at 5 life a Thopter
+swung while the opponents' fliers waited.
+
+With `Config.AttackKeepsBlockers` (on, `crack_back.go`), an attacker
+without vigilance that joins no kill this turn is charged `keepValue`:
+the crack-back's cost with it tapped less the cost with it home. The
+crack-back pools every opponent's creatures against the bot's creatures
+at home with the race's pessimistic edges (`crackBackPower`): each
+blocker stops one attacker in all, since a chump dies once, and the
+biggest threats are stopped first. What gets through is shared among
+the opponents (each picks one of them to attack). An infect point
+counts as life scaled by the poison budget, so ten poison weighs the
+bot's whole life total. That expected loss is priced on the life curve
+(`lifeLossCost`, `LifeCostValue` not stopped at zero), and each
+opponent whose swing alone would kill the bot adds
+`Config.CrackBackDeath` (8.0) shared among the opponents. The charge is
+taken after the focus bonus, so it weighs the whole attack price. At a
+comfortable total the curve is flat and a 1/1 still swings; it climbs
+steeply as the total falls. An attacker the defender's block kills is
+also lost at its board value (a Zulaport Cutthroat at its engine's
+worth, not its 1/1 body). `BaselineConfig()` turns it off;
+`heuristic-noblockersathome` seats today's heuristic with it off. The
+measurement is in
+[bot-testing.md](bot-testing.md#attackers-kept-home-6608-s75).
+
 ### An attack meets its blockers in damage-step order (#3615, S75)
 
 `attackValue` priced an attack against each blocker the defender could

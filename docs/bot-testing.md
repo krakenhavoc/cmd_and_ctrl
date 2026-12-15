@@ -2408,6 +2408,40 @@ three and the pin none: the suite is 229 of 246, the pin 202. The
 change is kept on the bar earlier passes used: it removes a waste you
 can measure (8 to 0) and costs nothing measurable.
 
+## Attackers kept home (#6608, S75)
+
+`Config.AttackKeepsBlockers` (see
+[bot.md](bot.md#an-attacker-is-charged-what-it-is-worth-at-home-6608-s75)).
+All runs: develop `43f689f79` plus the change, four seats, `--rotate
+--lockstep`, turn budget 60, 2026-12-15 UTC, the dump from
+`work/s82-cards` with its 35 `reversible_card` printings flattened.
+
+| run | seeds | result |
+|---|---|---|
+| head to head, `heuristic` vs `heuristic-noblockersathome` | 2000–2023 | 74 / 70, 51.4% (43.3–59.4), Elo +10 (−47 to +66); same policy won both seatings in 16 deals (9 current, 7 baseline), 56 split |
+| `heuristic` vs `heuristic-pinned`, the change | 1000–1023 | 80 / 64, 55.6% (47.4–63.4), Elo +39 (−18 to +96); both seatings in 24 deals (16 current, 8 pinned) |
+
+**Suite.** Three of the issue's five judged windows pass:
+`judged-703686f5-1213-s3` (2 life, every creature home),
+`judged-0cb874c7-1685-s1` (5 life, the Thopters home) and
+`judged-ebe19919-966-s0` (Zulaport Cutthroat home, priced at its board
+value). The suite is 278 of 309, the pin 214, and every agreement still
+passes. A first version that counted every opponent's swing as lethal
+at once kept Cloud home at 35 life in `judged-df04bd5c-866-s0`, a
+window the judge says to attack in; sharing the crack-back among the
+opponents fixed it.
+
+Two still miss. In `judged-df04bd5c-917-s1` (8 poison) the threat is
+the Phyrexian Hydra with Goreclaw's attack trigger, +1/+1 and trample,
+which the view does not show before the attack: unpumped, the two
+Goblins at home chump it and Neriv is not needed. In
+`judged-df04bd5c-692-s1` (31 life, no poison) the judge keeps two
+Goblins home against the same Hydra; on the life curve at 31 that is
+worth less than a Goblin's attack at the focus seat.
+
+The games are noise. The change is kept because it removes judged
+mistakes with no regression.
+
 ## Team pumps before blocks (#6598, S75)
 
 The bot activated Purphoros, God of the Forge's team pump in its first
