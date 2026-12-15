@@ -1,4 +1,4 @@
-package testst
+package teststo
 
 import (
 	"strings"
