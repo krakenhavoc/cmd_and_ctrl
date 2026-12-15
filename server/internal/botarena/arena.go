@@ -1030,6 +1030,7 @@ func knownVariant(v string) bool {
 	case VariantPumpsEarly:
 		return true
 	case VariantAttackBlocked:
+		return true
 	case VariantNoBlockersAtHome:
 		return true
 	case VariantNoPlayerChoices:
@@ -1753,6 +1754,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAttackBlocked:
 		h := heuristic.DefaultConfig()
 		h.AttackOpenSeats = false
+		opt.Heuristic = &h
 	case VariantNoBlockersAtHome:
 		h := heuristic.DefaultConfig()
 		h.AttackKeepsBlockers = false
