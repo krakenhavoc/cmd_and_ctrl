@@ -4765,6 +4765,30 @@ take every free kill: the guess traded a 3/1 for a Tireless Provisioner
 that a 2/4 then ate. `BaselineConfig()` turns it off;
 `heuristic-racespendsfree` seats today's heuristic with it off.
 
+### An attacker goes at a seat it connects with (#6609, S75)
+
+The attack price compares one attacker with one seat at a time. A
+blocker the defender would not block with at a profit left the damage
+at full value, and the threat scale and the focus bonus then sent a 3/1
+into an untapped 4/3 Goreclaw while two other seats had no creature at
+all. The defender gets the choice to trade, chump or take it; an open
+seat gives it none. In the judged positions (#3615) that was 7 of 22
+multiplayer windows, and in 42 all-heuristic games 335 of 1,642 attack
+declarations went at a seat with an untapped creature while another
+legal seat had none.
+
+With `Config.AttackOpenSeats` (on, `attack_open_seat.go`), when an
+attacker has a legal seat where nothing can block it (`couldBlock`, two
+blockers for menace), its attacks at seats that can block it are not
+considered, unless the whole swing kills that seat this turn
+(`lethalPush`). The race and the attrition plan choose their own
+defender and are unchanged. An attack a requirement owes (a Goblin
+Rabblemaster's "attack each combat if able") with no pass on offer goes
+at the seat the attack price likes best (`owedAttack`), not the first
+one listed. `BaselineConfig()` turns it off; `heuristic-attackblocked`
+seats today's heuristic with it off. The measurement is in
+[bot-testing.md](bot-testing.md#attacks-at-an-open-seat-6609-s75).
+
 ### A commander trade on the horizon (#2474)
 
 The full seed-1409 Wurm mirror used to stop on its last board: the
