@@ -459,6 +459,7 @@ const VariantAttackBlocked = "attackblocked"
 
 // AttackBlockedContestant is an arena name only.
 const AttackBlockedContestant = string(tiers.Heuristic) + "-" + VariantAttackBlocked
+
 // VariantBlockBodies is today's heuristic pricing a block by its creatures' bodies alone, as before #6611 (Config.BlockTradesByCard false), seated as `heuristic-blockbodies`.
 const VariantBlockBodies = "blockbodies"
 
@@ -1041,6 +1042,8 @@ func knownVariant(v string) bool {
 	case VariantBlockBodies:
 		return true
 	case VariantNoBlockersAtHome:
+		return true
+	case VariantBlockBodies:
 		return true
 	case VariantNoPlayerChoices:
 		return true
@@ -1770,6 +1773,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBlockersAtHome:
 		h := heuristic.DefaultConfig()
 		h.AttackKeepsBlockers = false
+		opt.Heuristic = &h
+	case VariantBlockBodies:
+		h := heuristic.DefaultConfig()
+		h.BlockTradesByCard = false
 		opt.Heuristic = &h
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()
