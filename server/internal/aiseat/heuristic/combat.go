@@ -332,6 +332,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 
+	// #6609: an attacker with an open seat goes at an open seat.
+	open := p.openSeats(st, moves)
+
 	best, bestVal, bestReason := -1, 0.0, ""
 	for i := range moves {
 		if !plainAttack(moves[i]) {
@@ -344,6 +347,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			continue
 		}
 		if secured[ap.Target] {
+			continue
+		}
+		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) {
 			continue
 		}
 		if keepHome > 0 && len(available) <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {

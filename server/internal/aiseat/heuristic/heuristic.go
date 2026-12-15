@@ -1150,6 +1150,13 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-pumpsearly`.
 	HoldTeamPumps bool
+	// AttackOpenSeats sends an attacker that has a legal seat with
+	// nothing able to block it only at such a seat, unless the whole
+	// swing kills the other seat this turn, and points an attack a
+	// requirement owes at the seat it does most against
+	// (attack_open_seat.go, #6609). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-attackblocked`.
+	AttackOpenSeats bool
 	// FreeTrampleOverflow lets a trampler's overflow past a free block
 	// through in the race's free answer (#2400, CR 702.19b): a
 	// commander chumping a Wurm still lets the Wurm's power less the
@@ -1516,6 +1523,8 @@ func DefaultConfig() Config {
 		RaceSparesFreeKills: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
+		// #6609: an attacker goes at a seat it connects with.
+		AttackOpenSeats: true,
 		// #2400: trample overflow and the recast chump measured no
 		// better under RaceEndsSoonest, so they stay off.
 		FreeCommanderNeedsTax: true,
@@ -1671,6 +1680,7 @@ func BaselineConfig() Config {
 	c.RaceRefusesFreeKills = false
 	c.RaceSparesFreeKills = false
 	c.HoldTeamPumps = false
+	c.AttackOpenSeats = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false
@@ -2311,6 +2321,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// — the attack a CR 508.1d requirement owes while the active
 	// player's pass is withheld. This seat holds priority, so a
 	// decline would stall the table; take the owed answer.
+	if si := p.owedAttack(st, moves); si >= 0 {
+		return aiseat.Decision{Index: si, Reason: "owed: " + moves[si].Label + " (at the seat it does most against)"}, nil
+	}
 	if si := aiseat.SafeIndex(moves); si >= 0 {
 		return aiseat.Decision{Index: si, Reason: "owed: " + moves[si].Label}, nil
 	}

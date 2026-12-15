@@ -452,6 +452,14 @@ const VariantPumpsEarly = "pumpsearly"
 // PumpsEarlyContestant is an arena name only.
 const PumpsEarlyContestant = string(tiers.Heuristic) + "-" + VariantPumpsEarly
 
+// VariantAttackBlocked is today's heuristic choosing an attacker's seat
+// without preferring one that cannot block it, as before #6609
+// (Config.AttackOpenSeats false), seated as `heuristic-attackblocked`.
+const VariantAttackBlocked = "attackblocked"
+
+// AttackBlockedContestant is an arena name only.
+const AttackBlockedContestant = string(tiers.Heuristic) + "-" + VariantAttackBlocked
+
 // VariantNoPlayerChoices disables only #3615's answer to a "choose a
 // player / an opponent" by what it does to the seat chosen
 // (Config.PricePlayerChoices false), seated as
@@ -610,6 +618,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-racefreekills` (#6569) is one too.
 // `heuristic-racespendsfree` (#6597) is one too.
 // `heuristic-pumpsearly` (#6598) is one too.
+// `heuristic-attackblocked` (#6609) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
 // `heuristic-noengines` (#6595) is one too.
@@ -722,6 +731,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceSpendsFree}, nil
 	case PumpsEarlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpsEarly}, nil
+	case AttackBlockedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBlocked}, nil
 	case NoPlayerChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
 	case NoDrawCountContestant:
@@ -1008,6 +1019,8 @@ func knownVariant(v string) bool {
 	case VariantRaceSpendsFree:
 		return true
 	case VariantPumpsEarly:
+		return true
+	case VariantAttackBlocked:
 		return true
 	case VariantNoPlayerChoices:
 		return true
@@ -1726,6 +1739,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPumpsEarly:
 		h := heuristic.DefaultConfig()
 		h.HoldTeamPumps = false
+		opt.Heuristic = &h
+	case VariantAttackBlocked:
+		h := heuristic.DefaultConfig()
+		h.AttackOpenSeats = false
 		opt.Heuristic = &h
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()
