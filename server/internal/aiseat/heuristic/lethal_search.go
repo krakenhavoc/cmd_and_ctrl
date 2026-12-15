@@ -43,7 +43,12 @@ import (
 //     can; lethalCombat counts double strike twice and lets no blocker
 //     stop an attacker with protection from one of its colours.
 //   - The mana is the turn plan's model (plan.go): the set is a kill
-//     only if the bot's untapped sources pay for all of it.
+//     only if the bot's untapped sources pay for all of it. A line that
+//     needs a mana creature's mana counts it tapped, not attacking.
+//   - No piece aims at the bot's own permanent except to pump it, and
+//     none is priced below nothing by the scorer unless it is the
+//     damage itself. A sweep of the bot's own creatures leaves its line
+//     no attack, and infect counts no life (lethalCombat).
 //
 // A set that kills is a line; among lines the one that kills the most
 // seats wins, then the one with the most damage to spare (Akroma's Will

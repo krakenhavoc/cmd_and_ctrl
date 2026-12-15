@@ -2837,7 +2837,11 @@ kills <seat> (<n> to spare)`:
   (`teamLethal`) now also use.
 
 The set must be payable from the bot's sources in the turn plan's mana
-model. Among the sets that kill, the one that kills the most seats wins,
+model; a line that needs a mana creature's mana counts that creature
+tapped, not attacking. A sweep of the bot's own creatures in a line
+leaves it no attack, a move aimed at the bot's own permanent (other
+than a pump) is no piece, nor is any move the scorer prices below
+nothing unless it is the damage itself, and infect counts no life. Among the sets that kill, the one that kills the most seats wins,
 then the one with the most damage to spare (Akroma's Will with both
 modes over Boros Charm's 4 to the face), then the fewest cards. A seat
 the attack alone kills is left to the attack. The search is bounded: it
