@@ -460,6 +460,12 @@ const VariantAttackBlocked = "attackblocked"
 // AttackBlockedContestant is an arena name only.
 const AttackBlockedContestant = string(tiers.Heuristic) + "-" + VariantAttackBlocked
 
+// VariantNoBlockersAtHome is today's heuristic pricing an attacker without what it is worth on defence until its next untap, as before #6608 (Config.AttackKeepsBlockers false), seated as `heuristic-noblockersathome`.
+const VariantNoBlockersAtHome = "noblockersathome"
+
+// NoBlockersAtHomeContestant is an arena name only.
+const NoBlockersAtHomeContestant = string(tiers.Heuristic) + "-" + VariantNoBlockersAtHome
+
 // VariantNoPlayerChoices disables only #3615's answer to a "choose a
 // player / an opponent" by what it does to the seat chosen
 // (Config.PricePlayerChoices false), seated as
@@ -619,6 +625,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-racespendsfree` (#6597) is one too.
 // `heuristic-pumpsearly` (#6598) is one too.
 // `heuristic-attackblocked` (#6609) is one too.
+// `heuristic-noblockersathome` (#6608) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
 // `heuristic-noengines` (#6595) is one too.
@@ -733,6 +740,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpsEarly}, nil
 	case AttackBlockedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBlocked}, nil
+	case NoBlockersAtHomeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockersAtHome}, nil
 	case NoPlayerChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
 	case NoDrawCountContestant:
@@ -1021,6 +1030,7 @@ func knownVariant(v string) bool {
 	case VariantPumpsEarly:
 		return true
 	case VariantAttackBlocked:
+	case VariantNoBlockersAtHome:
 		return true
 	case VariantNoPlayerChoices:
 		return true
@@ -1743,6 +1753,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAttackBlocked:
 		h := heuristic.DefaultConfig()
 		h.AttackOpenSeats = false
+	case VariantNoBlockersAtHome:
+		h := heuristic.DefaultConfig()
+		h.AttackKeepsBlockers = false
 		opt.Heuristic = &h
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()

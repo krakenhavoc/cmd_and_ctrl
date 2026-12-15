@@ -10,12 +10,10 @@
 
 # Judged positions (#3615): an expert's call on a sampled window the heuristic gets wrong. See docs/bot-testing.md "Judged positions".
 judged-0cb874c7-1535-s2 judged (cast): Guttersnipe first, then Faithless Looting, for doubled Veyran damage triggers at the opponent on 11; chose "Cast Faithless Looting"
-judged-0cb874c7-1685-s1 judged (attack): At 5 life facing many flyers, keep the remaining thopters and blockers home; chose "Attack heuristic2 with Thopter"
 judged-22f32570-1589-s0 judged (cast): Adeline's next hit is lethal commander damage and pro-green makes it unblockable; kill Sword of Feast and Famine so deathtouch Insects can block; chose "Pass priority"
 judged-4da4b9e3-888-s3 judged (block): At 37 life don't trade Oracle of Mul Daya; chose "Block Coruscation Mage with Oracle of Mul Daya"
 judged-4da4b9e3-908-s0 judged (response): Use Teferi's +1 loot on an opponent's turn for value and loyalty; no need to phase anything out; chose "Pass priority"
 judged-59819270-885-s3 judged (choice): Keep Person of Interest, which puts two creatures in with Purphoros out; Big Score is the weaker card here; chose "Charming Scoundrel — discard a card: choose Person of Interest"
-judged-703686f5-1213-s3 judged (attack): At 2 life facing many flyers and tramplers, keep every creature home as a blocker; attacking deals nothing that matters; chose "Attack heuristic2 with Mulldrifter"
 judged-703686f5-1872-s0 judged (targeting): Flamebreather and Archer, then Lightning Strike, deal 7 with Veyran doubling: lethal on 6; chose "Cast Talrand, Sky Summoner"
 judged-74184ca2-1332-s0 judged (targeting): Akroma's Will both modes: protection from colors makes the angels unblockable by h1's creatures, double strike is far over lethal on 13 life; chose "Cast All That Glitters targeting Ziatora, the Incinerator"
 judged-8a6f4471-1143-s0 judged (politics): heuristic1 at 7 has no untapped blockers; set up the Purphoros kill; chose "Attack heuristic3 with Goblin"
@@ -34,4 +32,3 @@ judged-e073b258-1246-s1 judged (choice): h0 is mono-green with open Forests: pro
 judged-e073b258-240-s1 judged (cast): Develop Mother of Runes with the one open mana rather than equip; chose "Bonesplitter: Equip {1} targeting Usher of the Fallen"
 judged-ebe19919-1252-s0 judged (politics): Paying 4 to Remora eats the whole turn's mana; let them draw and develop; chose "Mystic Remora — pay {4}?: pay {4}"
 judged-ebe19919-1539-s0 judged (cast): Deploy drain pieces plus the free Feeder sac outlet to kill heuristic3 (5); chose "Cast Sorin, Lord of Innistrad"
-judged-ebe19919-966-s0 judged (attack): Keep the aristocrat pieces home and don't sacrifice anything; chose "Attack heuristic3 with Zulaport Cutthroat"

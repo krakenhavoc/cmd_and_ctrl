@@ -334,6 +334,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 
 	// #6609: an attacker with an open seat goes at an open seat.
 	open := p.openSeats(st, moves)
+	// #6608: what each attacker is worth at home until the bot untaps.
+	var home []*protocol.CardView
+	if p.cfg.AttackKeepsBlockers {
+		home = homeBlockers(st)
+	}
 
 	best, bestVal, bestReason := -1, 0.0, ""
 	for i := range moves {
@@ -383,6 +388,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if ap.Target == focus && p.focusApplies(v) {
 			v += p.cfg.FocusBonus
 			reason += " (focus)"
+		}
+		// #6608: last, so it weighs the whole attack price.
+		if !push[ap.Target] {
+			if k := p.keepValue(st, home, atk); k > 0 {
+				v -= k
+				reason += fmt.Sprintf(" (needed at home −%.2f)", k)
+			}
 		}
 		if best < 0 || v > bestVal {
 			best, bestVal, bestReason = i, v, reason
@@ -688,6 +700,11 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 
 	// What the defender gains by killing the attacker.
 	killed := st.w.CombatValue(atk) + p.commanderDeath(atk)
+	if p.cfg.AttackKeepsBlockers {
+		// #6608: an engine (Zulaport Cutthroat) is lost at its board
+		// value, not its body.
+		killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+	}
 
 	// The defender blocks with whichever creature profits them most.
 	worst := 0.0

@@ -1157,6 +1157,16 @@ type Config struct {
 	// (attack_open_seat.go, #6609). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-attackblocked`.
 	AttackOpenSeats bool
+	// AttackKeepsBlockers charges an attacker without vigilance what it
+	// is worth on defence until the bot's next untap (crack_back.go,
+	// #6608): the crack-back's cost on the life curve with it tapped
+	// less the cost with it home, plus CrackBackDeath where its absence
+	// makes the crack-back lethal. An attacker the defender's block
+	// kills is lost at its board value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockersathome`.
+	AttackKeepsBlockers bool
+	// CrackBackDeath is what a lethal crack-back costs over its life.
+	CrackBackDeath float64
 	// FreeTrampleOverflow lets a trampler's overflow past a free block
 	// through in the race's free answer (#2400, CR 702.19b): a
 	// commander chumping a Wurm still lets the Wurm's power less the
@@ -1525,6 +1535,9 @@ func DefaultConfig() Config {
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
 		AttackOpenSeats: true,
+		// #6608: an attacker is worth what it blocks next turn.
+		AttackKeepsBlockers: true,
+		CrackBackDeath:      8.0,
 		// #2400: trample overflow and the recast chump measured no
 		// better under RaceEndsSoonest, so they stay off.
 		FreeCommanderNeedsTax: true,
@@ -1681,6 +1694,7 @@ func BaselineConfig() Config {
 	c.RaceSparesFreeKills = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
+	c.AttackKeepsBlockers = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false
