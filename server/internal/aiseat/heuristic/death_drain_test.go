@@ -162,4 +162,3 @@ func TestSanguineBondCountsTheDrainsLifeGain(t *testing.T) {
 		t.Errorf("Sanguine Bond scored %.2f with the drains counted, %.2f without: want more", with, without)
 	}
 }
-
