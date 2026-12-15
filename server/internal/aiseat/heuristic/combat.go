@@ -315,6 +315,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// #3615: one kill at a time, and nothing more at a seat that is
 	// already dead (lethal_push.go).
 	secured := p.trimLethalPush(st, push)
+	// #6610: a swing that already kills every opponent left wins the
+	// game; the spare attackers join it at the thinnest kill.
+	if won := p.winningSwing(st, secured); won != "" {
+		if d, ok := p.marginAttack(st, moves, won); ok {
+			return d, true
+		}
+	}
 
 	// #1409: no kill this turn, but maybe one next turn that nothing
 	// can stop in between. A committed race decides the whole attack —
@@ -537,6 +544,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 	}
 
+	if p.cfg.SearchLethal {
+		// #6610: double strike and protection count (lethal_search.go).
+		return lethalCombat(st, def.ID, attackers, blockers) >= def.Life
+	}
 	return unblockedPower(st, def.ID, attackers, blockers) >= def.Life
 }
 

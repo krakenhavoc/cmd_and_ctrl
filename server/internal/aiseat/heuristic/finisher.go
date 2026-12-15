@@ -126,6 +126,10 @@ func (p *Policy) teamLethal(st *state, def *SeatEval, pump *protocol.PumpView, e
 	if extra != nil {
 		add(extra)
 	}
+	if p.cfg.SearchLethal {
+		// #6610: double strike and protection count (lethal_search.go).
+		return lethalCombat(st, def.ID, attackers, defenderBlockers(st, def.ID)) >= def.Life
+	}
 	return unblockedPower(st, def.ID, attackers, defenderBlockers(st, def.ID)) >= def.Life
 }
 

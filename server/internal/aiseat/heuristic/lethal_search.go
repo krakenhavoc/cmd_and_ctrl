@@ -1,0 +1,662 @@
+package heuristic
+
+import (
+	"fmt"
+	"slices"
+	"sort"
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// lethal_search.go — #6610: a kill this turn that takes two or more
+// cards, or a card and the attack.
+//
+// #6594 priced one finisher by the kill it makes. Judged positions
+// showed the bot still missing kills no single card makes, and casting
+// a value spell instead: Exsanguinate for 8 with Y'shtola's cast
+// trigger, then 12 unblocked power into a seat at 22; Kessig
+// Flamebreather and Firebrand Archer, then Lightning Strike doubled by
+// Veyran for 7 into a seat at 6; Akroma's Will making three angels
+// lethal through the one blocker.
+//
+// With Config.SearchLethal, in the bot's own main phase with an empty
+// stack, lethalLine asks whether some set of the casts on offer kills
+// an opponent this turn:
+//
+//   - The pieces are casts paid with mana alone (planEligible) that do
+//     something toward a kill: damage or life loss to an opponent (a
+//     target entry), damage to each opponent or an X drain, a team pump
+//     (Akroma's Will, Overrun), a pump on one of the bot's creatures, a
+//     creature with haste, a creature whose "whenever you cast" row pays
+//     (CastPayoff), and any spell the bot's cast payoffs pay on.
+//   - Their cast triggers are counted in the order they would be cast:
+//     payoff creatures first, then the other creatures, then the rest,
+//     team pumps last. A cast payoff pays once per spell of its kind,
+//     and once more per InstantSorceryExtraTriggers (Veyran) for an
+//     instant or sorcery. A creature cast pays the bot's
+//     creature-enter payoffs (Purphoros).
+//   - Before combat the whole team swings at the seat (as teamLethal
+//     does), pumped by the set, and the defender blocks as well as it
+//     can; lethalCombat counts double strike twice and lets no blocker
+//     stop an attacker with protection from one of its colours.
+//   - The mana is the turn plan's model (plan.go): the set is a kill
+//     only if the bot's untapped sources pay for all of it.
+//
+// A set that kills is a line; among lines the one that kills the most
+// seats wins, then the one with the most damage to spare (Akroma's Will
+// with both modes over Boros Charm's 4 to the face), then the fewest
+// cards. The bot casts the line's first piece, and the next window
+// searches again. A seat the attack alone already kills is left to the
+// attack (lethalPush).
+//
+// The search is bounded so its cost stays flat per move: nothing runs
+// unless every piece together, mana aside, could kill some seat; at
+// most lethalMaxCards cards, lethalMaxOptions moves each, and sets of
+// at most lethalMaxSet cards are tried, pruned by the mana count.
+
+// lethalMaxCards, lethalMaxOptions, lethalMaxSet and lethalMaxNodes bound
+// the search.
+const (
+	lethalMaxCards   = 8
+	lethalMaxOptions = 4
+	lethalMaxSet     = 4
+	lethalMaxNodes   = 4000
+)
+
+// killPiece is one cast move in the search.
+type killPiece struct {
+	index int
+	card  *protocol.CardView
+	cost  manaCost
+	// face is the damage or life loss it deals each opponent it
+	// targets, by seat ID; eachOpp what it deals every opponent.
+	face    map[string]int
+	eachOpp int
+	// pump is a team pump, perCreature when its amounts are per
+	// creature (Craterhoof); targetPump a pump on one of the bot's
+	// creatures, by instance ID.
+	pump        *protocol.PumpView
+	perCreature bool
+	targetPump  map[string]*protocol.PumpView
+	creature    bool
+	instSorc    bool
+	mv          int
+	// payoffs are the cast payoffs of a creature it puts onto the
+	// battlefield, which pay for the spells cast after it.
+	payoffs []protocol.CastPayoffView
+	// body is a creature with haste that joins the attack.
+	body *protocol.CardView
+	// rank orders the casts in a line (lethalRank).
+	rank int
+}
+
+// lethalPlan is the line lethalLine chose.
+type lethalPlan struct {
+	pieces []*killPiece
+	target string
+	kills  int
+	margin int
+}
+
+// lethalBoard is what the bot's battlefield adds to every set: its cast
+// payoffs, the extra triggers for an instant or sorcery, and the damage
+// each creature entering deals each opponent.
+type lethalBoard struct {
+	payoffs  []protocol.CastPayoffView
+	extra    int
+	onEnter  int
+	opps     []*SeatEval
+	precomb  bool
+	baseHits map[string]int
+}
+
+// lethalLine is the decision a kill line makes in this window, and
+// whether there is one.
+func (p *Policy) lethalLine(st *state, moves []legal.Move) (aiseat.Decision, bool) {
+	if !p.cfg.SearchLethal || st.view == nil || !st.myTurn || !st.sorcerySpeed {
+		return aiseat.Decision{}, false
+	}
+	if st.step != "precombat_main" && st.step != "postcombat_main" {
+		return aiseat.Decision{}, false
+	}
+	b := p.lethalBoardOf(st)
+	if len(b.opps) == 0 {
+		return aiseat.Decision{}, false
+	}
+	pieces := p.killPieces(st, moves, b)
+	if len(pieces) == 0 {
+		return aiseat.Decision{}, false
+	}
+	plan, ok := p.searchKill(st, b, pieces)
+	if !ok {
+		return aiseat.Decision{}, false
+	}
+	first := plan.pieces[0]
+	names := make([]string, len(plan.pieces))
+	for i, k := range plan.pieces {
+		names[i] = k.card.Name
+	}
+	target := plan.target
+	if e := st.evals[target]; e != nil && st.view != nil {
+		for _, s := range st.view.Seats {
+			if s.ID == target {
+				target = s.Name
+			}
+		}
+	}
+	return aiseat.Decision{
+		Index:  first.index,
+		Reason: fmt.Sprintf("lethal line: %s kills %s (%d to spare)", strings.Join(names, ", then "), target, plan.margin),
+	}, true
+}
+
+// lethalBoardOf reads the bot's battlefield for the search.
+func (p *Policy) lethalBoardOf(st *state) lethalBoard {
+	b := lethalBoard{precomb: st.step == "precombat_main"}
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me {
+			continue
+		}
+		if c.Purpose != nil {
+			b.extra += c.Purpose.InstantSorceryExtraTriggers
+		}
+		for _, r := range c.AbilityRows {
+			if r.Kind != "triggered" || r.Purpose == nil {
+				continue
+			}
+			if cp := r.Purpose.CastPayoff; cp != nil {
+				b.payoffs = append(b.payoffs, *cp)
+			}
+			if ce := r.Purpose.CreatureEnterPayoff; ce != nil {
+				b.onEnter += ce.DamageEachOpponent
+			}
+		}
+	}
+	for _, o := range st.opps {
+		if o.Eliminated || o.Life <= 0 || o.CantLoseLife {
+			continue
+		}
+		b.opps = append(b.opps, o)
+	}
+	if b.precomb {
+		b.baseHits = map[string]int{}
+		for _, o := range b.opps {
+			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil)
+		}
+	}
+	return b
+}
+
+// killPieces is the casts on offer that can add to a kill, at most
+// lethalMaxOptions per card and lethalMaxCards cards.
+func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*killPiece {
+	byCard := map[string][]*killPiece{}
+	var order []string
+	for i := range moves {
+		m := moves[i]
+		if !planEligible(m) {
+			continue
+		}
+		cp := decode[castParams](m.Params)
+		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		if card == nil || isType(card, "land") {
+			continue
+		}
+		cost, ok := st.planCastCost(m, card, cp)
+		if !ok {
+			continue
+		}
+		k := p.killPieceOf(st, i, card, cp, cost, b)
+		if k == nil {
+			continue
+		}
+		if byCard[cp.InstanceID] == nil {
+			order = append(order, cp.InstanceID)
+		}
+		byCard[cp.InstanceID] = append(byCard[cp.InstanceID], k)
+	}
+	out := make([][]*killPiece, 0, len(order))
+	for _, id := range order {
+		opts := byCard[id]
+		sort.SliceStable(opts, func(i, j int) bool { return pieceReach(opts[i], b) > pieceReach(opts[j], b) })
+		if len(opts) > lethalMaxOptions {
+			opts = opts[:lethalMaxOptions]
+		}
+		out = append(out, opts)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return pieceReach(out[i][0], b) > pieceReach(out[j][0], b) })
+	if len(out) > lethalMaxCards {
+		out = out[:lethalMaxCards]
+	}
+	return out
+}
+
+// pieceReach is a rough size of what a piece adds, for keeping the most
+// promising ones.
+func pieceReach(k *killPiece, b lethalBoard) int {
+	n := k.eachOpp * 2
+	for _, d := range k.face {
+		n += d
+	}
+	if k.pump != nil {
+		n += 4 + k.pump.Power
+	}
+	n += 2 * len(k.targetPump)
+	if k.body != nil {
+		n += k.body.Power
+	}
+	for _, pay := range k.payoffs {
+		n += pay.DamageEachOpponent + pay.LoseLifeEachOpponent
+	}
+	for _, pay := range b.payoffs {
+		if castPays(pay, k) {
+			n += pay.DamageEachOpponent + pay.LoseLifeEachOpponent
+		}
+	}
+	return n
+}
+
+// killPieceOf reads one cast move, nil when it adds nothing to a kill.
+func (p *Policy) killPieceOf(st *state, index int, card *protocol.CardView, cp castParams, cost manaCost, b lethalBoard) *killPiece {
+	k := &killPiece{
+		index:    index,
+		card:     card,
+		cost:     cost,
+		creature: isCreature(card),
+		instSorc: isType(card, "instant") || isType(card, "sorcery"),
+		mv:       manaValue(card.ManaCost, cp.XValue),
+	}
+	for _, pv := range castPurposeViews(card, cp) {
+		k.eachOpp += pv.DamageEachOpponent
+		if pv.LoseLifeEachOpponentX {
+			k.eachOpp += max(cp.XValue, 0)
+		}
+		if tp := pv.TeamPump; tp != nil {
+			k.pump = mergePump(k.pump, tp)
+			k.perCreature = k.perCreature || pv.TeamPumpPerCreature
+		}
+	}
+	for _, t := range cp.Targets {
+		e := entryAtX(castEntryFor(card, cp, t), cp.XValue, false)
+		if e == nil {
+			continue
+		}
+		if t.Kind == "player" {
+			if o := st.evals[t.ID]; o != nil && t.ID != st.me && e.Damage+e.LifeLoss > 0 {
+				if k.face == nil {
+					k.face = map[string]int{}
+				}
+				k.face[t.ID] += e.Damage + e.LifeLoss
+			}
+			continue
+		}
+		if c := st.bf[t.ID]; c != nil && c.Controller == st.me && isCreature(c) && e.Pump != nil {
+			if k.targetPump == nil {
+				k.targetPump = map[string]*protocol.PumpView{}
+			}
+			k.targetPump[t.ID] = mergePump(k.targetPump[t.ID], e.Pump)
+		}
+	}
+	if k.creature {
+		for _, r := range card.AbilityRows {
+			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CastPayoff != nil {
+				k.payoffs = append(k.payoffs, *r.Purpose.CastPayoff)
+			}
+		}
+		if b.precomb && hasKeyword(card, "haste") {
+			c := *card
+			c.Controller = st.me
+			c.Tapped, c.SummoningSick, c.AttackingTarget = false, false, ""
+			k.body = &c
+		}
+	}
+	switch {
+	case k.creature && len(k.payoffs) > 0:
+		k.rank = 0
+	case k.creature:
+		k.rank = 1
+	case k.pump != nil || len(k.targetPump) > 0:
+		k.rank = 3
+	default:
+		k.rank = 2
+	}
+	if len(k.face) > 0 || k.eachOpp > 0 || len(k.payoffs) > 0 || k.body != nil {
+		return k
+	}
+	if b.precomb && (k.pump != nil || len(k.targetPump) > 0) {
+		return k
+	}
+	if k.creature && b.onEnter > 0 {
+		return k
+	}
+	// Fodder for a cast payoff: one on the battlefield, or one in hand
+	// that may be cast first. A spell any payoff could pay on is kept;
+	// the set's own count decides whether it does.
+	if len(b.payoffs) > 0 || p.handHasCastPayoff(st) {
+		return k
+	}
+	return nil
+}
+
+// handHasCastPayoff reports whether a creature card in the bot's hand
+// declares a cast payoff.
+func (p *Policy) handHasCastPayoff(st *state) bool {
+	if st.seat == nil || st.seat.Hand.Cards == nil {
+		return false
+	}
+	for i := range st.seat.Hand.Cards {
+		c := &st.seat.Hand.Cards[i]
+		if !isCreature(c) {
+			continue
+		}
+		for _, r := range c.AbilityRows {
+			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CastPayoff != nil {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// castPurposeViews is the declared purposes a cast does: the chosen
+// modes' for a modal cast that declares them, else the card's, and what
+// a paid kicker adds.
+func castPurposeViews(c *protocol.CardView, cp castParams) []*protocol.PurposeView {
+	var out []*protocol.PurposeView
+	if c.Modes != nil && len(cp.Modes) > 0 {
+		for _, m := range cp.Modes {
+			if m >= 0 && m < len(c.Modes.Options) && c.Modes.Options[m].Purpose != nil {
+				out = append(out, c.Modes.Options[m].Purpose)
+			}
+		}
+	} else if c.Purpose != nil {
+		out = append(out, c.Purpose)
+	}
+	if c.Purpose != nil && c.Purpose.Kicked != nil && len(cp.OptionalCosts) > 0 {
+		out = append(out, c.Purpose.Kicked)
+	}
+	return out
+}
+
+// mergePump is a and b given together.
+func mergePump(a, b *protocol.PumpView) *protocol.PumpView {
+	out := protocol.PumpView{}
+	if a != nil {
+		out = *a
+		out.Keywords = slices.Clone(a.Keywords)
+	}
+	out.Power += b.Power
+	out.Toughness += b.Toughness
+	out.CantBeBlocked = out.CantBeBlocked || b.CantBeBlocked
+	for _, kw := range b.Keywords {
+		if !slices.Contains(out.Keywords, kw) {
+			out.Keywords = append(out.Keywords, kw)
+		}
+	}
+	return &out
+}
+
+// castPays reports whether payoff pay pays on the cast of k.
+func castPays(pay protocol.CastPayoffView, k *killPiece) bool {
+	if k.mv < pay.MinManaValue {
+		return false
+	}
+	switch pay.Spells {
+	case "noncreature":
+		return !k.creature
+	case "instant_or_sorcery":
+		return k.instSorc
+	}
+	return true
+}
+
+// searchKill tries the sets of pieces, one move per card, for the best
+// line (see the file comment).
+func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (lethalPlan, bool) {
+	// Everything at once, mana aside: if even that kills nobody, no set
+	// does, since no piece takes damage away.
+	all := make([]*killPiece, 0, len(cards))
+	for _, opts := range cards {
+		all = append(all, opts...)
+	}
+	if !p.anyKill(st, b, all, true) {
+		return lethalPlan{}, false
+	}
+	base := st.manaAvailable(p.manaModel(st))
+	scratch := make([]manaUnit, 0, len(base)+8)
+	var best lethalPlan
+	found := false
+	nodes := 0
+	set := make([]*killPiece, 0, lethalMaxSet)
+	var walk func(from, mana int)
+	walk = func(from, mana int) {
+		for ci := from; ci < len(cards); ci++ {
+			for _, k := range cards[ci] {
+				if nodes >= lethalMaxNodes {
+					return
+				}
+				need := mana + k.cost.total()
+				if need > len(base) {
+					continue
+				}
+				nodes++
+				set = append(set, k)
+				ordered := orderLine(set)
+				plan, kills := p.lineKills(st, b, ordered)
+				if kills && lineFeasible(base, ordered, scratch) {
+					if !found || betterLine(plan, best) {
+						best = plan
+						best.pieces = slices.Clone(ordered)
+						found = true
+					}
+				} else if !kills && len(set) < lethalMaxSet {
+					walk(ci+1, need)
+				}
+				set = set[:len(set)-1]
+			}
+		}
+	}
+	walk(0, 0)
+	return best, found
+}
+
+// betterLine orders two kill lines: more seats killed, then more damage
+// to spare, then fewer cards.
+func betterLine(a, b lethalPlan) bool {
+	if a.kills != b.kills {
+		return a.kills > b.kills
+	}
+	if a.margin != b.margin {
+		return a.margin > b.margin
+	}
+	return len(a.pieces) < len(b.pieces)
+}
+
+// orderLine is a set in the order it is cast: lethalRank, then as found.
+func orderLine(set []*killPiece) []*killPiece {
+	out := slices.Clone(set)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].rank < out[j].rank })
+	return out
+}
+
+// lineFeasible reports whether the bot's mana pays for the line in
+// order (plan.go's model).
+func lineFeasible(base []manaUnit, line []*killPiece, scratch []manaUnit) bool {
+	cands := make([]*planCandidate, len(line))
+	for i, k := range line {
+		cands[i] = &planCandidate{index: k.index, card: k.card, cost: k.cost}
+	}
+	return planFeasible(base, cands, identityOrder(len(cands)), uint(1)<<len(cands)-1, scratch)
+}
+
+// anyKill reports whether the pieces, cast in their order, kill some
+// seat the attack alone does not.
+func (p *Policy) anyKill(st *state, b lethalBoard, pieces []*killPiece, _ bool) bool {
+	_, ok := p.lineKills(st, b, orderLine(pieces))
+	return ok
+}
+
+// lineKills prices one ordered line: the seats it kills, the best
+// seat's margin, and whether it kills one the attack alone does not.
+func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece) (lethalPlan, bool) {
+	eachOpp := 0
+	face := map[string]int{}
+	payoffs := slices.Clone(b.payoffs)
+	var pump *protocol.PumpView
+	perCreature := false
+	var targetPump map[string]*protocol.PumpView
+	var bodies []*protocol.CardView
+	for _, k := range line {
+		eachOpp += k.eachOpp
+		for id, d := range k.face {
+			face[id] += d
+		}
+		times := 1
+		if k.instSorc {
+			times += b.extra
+		}
+		for _, pay := range payoffs {
+			if castPays(pay, k) {
+				eachOpp += times * (pay.DamageEachOpponent + pay.LoseLifeEachOpponent)
+			}
+		}
+		if k.creature {
+			eachOpp += b.onEnter
+		}
+		payoffs = append(payoffs, k.payoffs...)
+		if k.pump != nil {
+			pump = mergePump(pump, k.pump)
+			perCreature = perCreature || k.perCreature
+		}
+		for id, pm := range k.targetPump {
+			if targetPump == nil {
+				targetPump = map[string]*protocol.PumpView{}
+			}
+			targetPump[id] = mergePump(targetPump[id], pm)
+		}
+		if k.body != nil {
+			bodies = append(bodies, k.body)
+		}
+	}
+	if perCreature && pump != nil {
+		n := len(bodies)
+		for i := range st.view.Battlefield.Cards {
+			if c := &st.view.Battlefield.Cards[i]; c.Controller == st.me && isCreature(c) {
+				n++
+			}
+		}
+		pm := *pump
+		pm.Power *= n
+		pm.Toughness *= n
+		pump = &pm
+	}
+	combatChanged := pump != nil || targetPump != nil || bodies != nil
+	var plan lethalPlan
+	newKill := false
+	for _, o := range b.opps {
+		hit := eachOpp + face[o.ID]
+		combat := 0
+		if b.precomb {
+			combat = b.baseHits[o.ID]
+			if combatChanged {
+				combat = p.teamDamage(st, o, pump, targetPump, bodies)
+			}
+		}
+		total := hit + combat
+		if total < o.Life {
+			continue
+		}
+		plan.kills++
+		alone := b.precomb && b.baseHits[o.ID] >= o.Life
+		if alone {
+			continue
+		}
+		newKill = true
+		if m := total - o.Life; plan.target == "" || m > plan.margin {
+			plan.target, plan.margin = o.ID, m
+		}
+	}
+	return plan, newKill
+}
+
+// teamDamage is what an all-in swing of the bot's whole team at def
+// connects for, each creature given pump and its own targetPump, with
+// bodies beside them, against def's best blocks (lethalCombat).
+func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView) int {
+	var attackers []*protocol.CardView
+	add := func(c *protocol.CardView) {
+		if pm := targetPump[c.InstanceID]; pm != nil {
+			c = pumped(c, []*protocol.PurposeView{{Pump: pm}})
+		}
+		if pump != nil {
+			c = pumped(c, []*protocol.PurposeView{{Pump: pump}})
+			if slices.Contains(pump.Keywords, "haste") {
+				c.SummoningSick = false
+			}
+		}
+		committed := c.AttackingTarget == def.ID
+		joinable := c.AttackingTarget == "" && !c.Tapped && !c.SummoningSick && !hasKeyword(c, "defender") && !hasRestriction(c, "cant_attack")
+		if committed || joinable {
+			attackers = append(attackers, c)
+		}
+	}
+	for i := range st.view.Battlefield.Cards {
+		if c := &st.view.Battlefield.Cards[i]; c.Controller == st.me && isCreature(c) {
+			add(c)
+		}
+	}
+	for _, c := range bodies {
+		add(c)
+	}
+	return lethalCombat(st, def.ID, attackers, defenderBlockers(st, def.ID))
+}
+
+// lethalCombat is unblockedPower with two more rules (#6610): a double
+// striker deals its power twice (combatDamage), and no blocker stops an
+// attacker that has protection from it (CR 702.16f), whether the
+// protection is the engine's parse (protectedFrom) or a keyword this
+// turn's grant adds ("protection from white", Akroma's Will).
+func lethalCombat(st *state, defender string, attackers, blockers []*protocol.CardView) int {
+	weighted := make([]*protocol.CardView, len(attackers))
+	for i, a := range attackers {
+		if hasKeyword(a, "double strike") {
+			c := *a
+			c.Power = combatDamage(a)
+			a = &c
+		}
+		weighted[i] = a
+	}
+	through, _ := matchBlocks(weighted, blockers, func(a, b *protocol.CardView) bool {
+		return couldBlock(st, defender, a, b) && !grantedProtection(a, b) && !protectedFrom(a, b)
+	})
+	for _, a := range weighted {
+		if hasKeyword(a, "trample") && combatPower(a) > 0 {
+			return max(through, trampleBound(st, defender, weighted, blockers))
+		}
+	}
+	return through
+}
+
+// protectionColorWords maps a colour word of a "protection from <colour>"
+// keyword to the colour letter a CardView's Colors carries.
+var protectionColorWords = map[string]string{"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
+
+// grantedProtection reports whether a carries a "protection from
+// <colour>" keyword naming one of b's colours: a grant this turn that
+// the engine's parse (CardView.Protection) does not show yet.
+func grantedProtection(a, b *protocol.CardView) bool {
+	for _, kw := range a.Abilities {
+		w, ok := strings.CutPrefix(strings.ToLower(strings.TrimSpace(kw)), "protection from ")
+		if !ok {
+			continue
+		}
+		if l := protectionColorWords[w]; l != "" && slices.Contains(b.Colors, l) {
+			return true
+		}
+	}
+	return false
+}

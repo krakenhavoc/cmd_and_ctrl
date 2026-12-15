@@ -43,7 +43,7 @@ func init() {
 				}
 				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
 			}),
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.CastPaying(effects.On(game.EventCast, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				if !effects.B10NoncreatureSpellCastByYou(ev, source, lki, g) {
 					return false
 				}
@@ -54,6 +54,7 @@ func init() {
 				mv, ok := g.ManaValueForEffect(spell)
 				return ok && mv >= 3
 			}, "Y'shtola, Night's Blessed — 2 damage to each opponent, you gain 2 life", effects.DamageEachOpponentThenGainLife(2)),
+				game.CastPayoff{Spells: game.CastPayoffNoncreature, MinManaValue: 3, DamageEachOpponent: 2}),
 		},
 	})
 }

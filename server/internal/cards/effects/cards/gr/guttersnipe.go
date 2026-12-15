@@ -26,9 +26,10 @@ func init() {
 		Name:         "Guttersnipe",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CastPaying(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
 			}, "Guttersnipe — 2 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 2})),
+				game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, DamageEachOpponent: 2}),
 		},
 	})
 }

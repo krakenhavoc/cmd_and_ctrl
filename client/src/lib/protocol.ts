@@ -5301,6 +5301,10 @@ export interface PurposeView {
   // #3146: on the card of a landfall doubler (Ancient Greenwarden), how
   // many additional times each landfall trigger of its controller's fires.
   landfall_extra_triggers?: number;
+  // #6610: on the card of a cast-trigger doubler (Veyran, Voice of
+  // Duality), how many additional times each trigger of its controller's
+  // permanents fires when an instant or sorcery cast causes it to.
+  instant_sorcery_extra_triggers?: number;
   // #4191: on The Chain Veil's activated row, how many more times this
   // turn each of its controller's planeswalkers may activate a loyalty
   // ability.
@@ -5309,7 +5313,7 @@ export interface PurposeView {
   // counters it puts on its own source, to stay (Hangarback Walker 1).
   source_counters?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
-  // card, what it gives each creature its controller controls until end
+  // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:
   // power 1; Overrun: +3/+3 and trample).
   team_pump?: {
@@ -5334,6 +5338,14 @@ export interface PurposeView {
   // #4979: on a "whenever you gain life" row, what it pays for each
   // life-gain event of its controller's (never life_gain).
   life_gain_payoff?: LandfallPayoffView;
+  // #6610: on a "whenever you cast" row, what it pays for each spell of
+  // its kind its controller casts.
+  cast_payoff?: {
+    spells?: string;
+    min_mana_value?: number;
+    damage_each_opponent?: number;
+    lose_life_each_opponent?: number;
+  };
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.

@@ -32,6 +32,8 @@ func init() {
 		OracleID:     "d57a6b19-bd06-4b07-8ee1-0b45612ba9e4",
 		Name:         "Veyran, Voice of Duality",
 		Completeness: effects.CompletenessFull,
+		// #6610: the doubler below, for the heuristic's cast payoffs.
+		Purpose: game.Purpose{InstantSorceryExtraTriggers: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.Magecraft("Veyran, Voice of Duality — gets +1/+1 until end of turn",
 				effects.ThisGetsUntilEndOfTurn(1, 1, "Veyran, Voice of Duality — magecraft pump")),

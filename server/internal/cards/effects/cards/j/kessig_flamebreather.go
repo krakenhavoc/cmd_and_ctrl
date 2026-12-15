@@ -24,7 +24,8 @@ func init() {
 		Name:         "Kessig Flamebreather",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Kessig Flamebreather — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
+			effects.CastPaying(effects.WheneverYouCast(effects.Noncreature(), "Kessig Flamebreather — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
+				game.CastPayoff{Spells: game.CastPayoffNoncreature, DamageEachOpponent: 1}),
 		},
 	})
 }

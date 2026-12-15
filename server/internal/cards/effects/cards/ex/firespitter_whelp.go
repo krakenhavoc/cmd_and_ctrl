@@ -39,9 +39,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Or(effects.Noncreature(), effects.HasSubtype("Dragon")),
+			// #6610: declared for noncreature spells; a Dragon creature
+			// spell pays as well, which the declaration leaves out.
+			effects.CastPaying(effects.WheneverYouCast(effects.Or(effects.Noncreature(), effects.HasSubtype("Dragon")),
 				"Firespitter Whelp — 1 damage to each opponent",
 				effects.Do(effects.DamageEachOpponent{N: 1})),
+				game.CastPayoff{Spells: game.CastPayoffNoncreature, DamageEachOpponent: 1}),
 		},
 	})
 }

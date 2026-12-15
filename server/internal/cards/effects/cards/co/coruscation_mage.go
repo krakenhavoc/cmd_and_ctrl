@@ -28,7 +28,8 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{effects.Offspring("{2}")},
 		Triggered: []game.TriggeredAbility{
 			effects.OffspringToken("Coruscation Mage"),
-			effects.WheneverYouCast(effects.Noncreature(), "Coruscation Mage — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
+			effects.CastPaying(effects.WheneverYouCast(effects.Noncreature(), "Coruscation Mage — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})),
+				game.CastPayoff{Spells: game.CastPayoffNoncreature, DamageEachOpponent: 1}),
 		},
 	})
 }

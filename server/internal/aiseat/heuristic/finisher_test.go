@@ -58,6 +58,8 @@ func finisherBears(n, from, controller int, opts ...cardOpt) []protocol.CardView
 func noFinishers() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.PriceFinishers = false
+	// #6610's kill search finds the same kills; off, as it was then.
+	cfg.SearchLethal = false
 	return heuristic.NewWithConfig(cfg)
 }
 

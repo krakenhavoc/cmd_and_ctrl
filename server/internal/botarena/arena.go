@@ -525,6 +525,14 @@ const VariantFullAuraHost = "fullaurahost"
 // FullAuraHostContestant is an arena name only.
 const FullAuraHostContestant = string(tiers.Heuristic) + "-" + VariantFullAuraHost
 
+// VariantNoLethalSearch disables only #6610's search for a kill this
+// turn that takes several cards and combat, and its game-winning swing
+// (Config.SearchLethal false), seated as `heuristic-nolethalsearch`.
+const VariantNoLethalSearch = "nolethalsearch"
+
+// NoLethalSearchContestant is an arena name only.
+const NoLethalSearchContestant = string(tiers.Heuristic) + "-" + VariantNoLethalSearch
+
 // VariantNoHoldRemoval is today's heuristic casting instant removal
 // whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
 // false), seated as `heuristic-noholdremoval`.
@@ -639,6 +647,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noyield` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
+// `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
@@ -763,6 +772,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
 	case FullAuraHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
+	case NoLethalSearchContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalSearch}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case NoHoldUpContestant:
@@ -1050,7 +1061,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines, VariantNoYield:
 		return true
-	case VariantNoFinishers:
+	case VariantNoFinishers, VariantNoLethalSearch:
 		return true
 	case VariantFullAuraHost:
 		return true
@@ -1799,6 +1810,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullAuraHost:
 		h := heuristic.DefaultConfig()
 		h.ShareAuraBenefit = false
+		opt.Heuristic = &h
+	case VariantNoLethalSearch:
+		h := heuristic.DefaultConfig()
+		h.SearchLethal = false
 		opt.Heuristic = &h
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()

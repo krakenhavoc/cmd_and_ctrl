@@ -248,3 +248,20 @@ func TestLifeGainPayoffOnTheWire(t *testing.T) {
 		t.Errorf("wire = %s, want %s", raw, want)
 	}
 }
+
+// #6610: a cast payoff and a cast-trigger doubler ride the wire under
+// cast_payoff and instant_sorcery_extra_triggers.
+func TestCastPayoffOnTheWire(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{CastPayoff: &game.CastPayoff{Spells: game.CastPayoffNoncreature, MinManaValue: 3, DamageEachOpponent: 2}})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"cast_payoff":{"spells":"noncreature","min_mana_value":3,"damage_each_opponent":2}}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+	v = viewOfPurpose(game.Purpose{InstantSorceryExtraTriggers: 1})
+	if raw, _ = json.Marshal(v); string(raw) != `{"instant_sorcery_extra_triggers":1}` {
+		t.Errorf("wire = %s", raw)
+	}
+}

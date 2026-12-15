@@ -90,8 +90,9 @@ func init() {
 			Condition:      effects.DuringYourTurn(),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Vivi Ornitier — +1/+1 counter and 1 damage to each opponent",
+			effects.CastPaying(effects.WheneverYouCast(effects.Noncreature(), "Vivi Ornitier — +1/+1 counter and 1 damage to each opponent",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.DamageEachOpponent{N: 1})),
+				game.CastPayoff{Spells: game.CastPayoffNoncreature, DamageEachOpponent: 1}),
 		},
 	})
 }

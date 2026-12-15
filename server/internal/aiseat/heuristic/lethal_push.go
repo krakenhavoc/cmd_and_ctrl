@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // lethal_push.go is #3615's Config.TrimLethalPush: an all-in swing is
 // aimed at one seat, and stops once that seat is dead.
@@ -64,6 +68,66 @@ func (p *Policy) trimLethalPush(st *state, push map[string]bool) (secured map[st
 		}
 	}
 	return secured
+}
+
+// winningSwing is #6610's last word on an all-in swing: when the
+// attackers already declared kill every opponent still in the game
+// (each one secured), the swing wins the game if it connects, and no
+// creature is worth keeping home. The spare attackers go at the
+// secured seat with the least damage to spare, for margin against a
+// trick or a fog. It returns the seat, "" when the swing does not win
+// the game or the Config does not look (Config.SearchLethal).
+func (p *Policy) winningSwing(st *state, secured map[string]bool) string {
+	if !p.cfg.SearchLethal || len(secured) == 0 {
+		return ""
+	}
+	seat, spare := "", 0
+	for _, o := range st.opps {
+		if o.Eliminated || o.Life <= 0 {
+			continue
+		}
+		if !secured[o.ID] {
+			return ""
+		}
+		if m := committedPower(st, o) - o.Life; seat == "" || m < spare {
+			seat, spare = o.ID, m
+		}
+	}
+	return seat
+}
+
+// marginAttack is the attack at seat, as winningSwing sends it, of the
+// spare attacker that adds the most damage through the seat's best
+// blocks. One that adds none (a Bear the seat's Giant blocks) stays
+// home.
+func (p *Policy) marginAttack(st *state, moves []legal.Move, seat string) (aiseat.Decision, bool) {
+	var committed []*protocol.CardView
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == st.me && isCreature(c) && c.AttackingTarget == seat {
+			committed = append(committed, c)
+		}
+	}
+	blockers := defenderBlockers(st, seat)
+	base := lethalCombat(st, seat, committed, blockers)
+	best, bestGain := -1, 0
+	for i := range moves {
+		if !plainAttack(moves[i]) {
+			continue
+		}
+		ap := decode[attackParams](moves[i].Params)
+		atk := st.bf[ap.Attacker]
+		if atk == nil || ap.Target != seat || combatPower(atk) <= 0 {
+			continue
+		}
+		if gain := lethalCombat(st, seat, append(committed[:len(committed):len(committed)], atk), blockers) - base; gain > bestGain {
+			best, bestGain = i, gain
+		}
+	}
+	if best < 0 {
+		return aiseat.Decision{}, false
+	}
+	return aiseat.Decision{Index: best, Reason: "attack: the swing wins the game, margin at the thinnest kill"}, true
 }
 
 // committedKill reports whether the creatures already attacking a seat

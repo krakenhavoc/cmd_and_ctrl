@@ -52,7 +52,7 @@ func init() {
 						Keywords: []string{"flying", "vigilance", "double strike"},
 						Label:    "Akroma's Will — flying, vigilance and double strike",
 					}.Apply(ctx)
-				}), game.Purpose{Answers: game.AnswerCombatGrant}),
+				}), game.Purpose{Answers: game.AnswerCombatGrant, TeamPump: &game.Pump{Keywords: []string{"flying", "vigilance", "double strike"}}}),
 			// #4734: indestructible survives a Wrath, protection from each
 			// colour is out of reach of targeting, lifelink is a combat keyword.
 			effects.ModeWithPurpose(effects.ModeDoing("Creatures you control gain lifelink, indestructible, and protection from each color until end of turn.", nil,
@@ -62,7 +62,8 @@ func init() {
 						Keywords: akromasWillProtectiveKeywords(),
 						Label:    "Akroma's Will — lifelink, indestructible and protection from each color",
 					}.Apply(ctx)
-				}), game.Purpose{Answers: game.AnswerSurvive | game.AnswerProtect | game.AnswerCombatGrant}),
+				}), game.Purpose{Answers: game.AnswerSurvive | game.AnswerProtect | game.AnswerCombatGrant,
+				TeamPump: &game.Pump{Keywords: akromasWillProtectiveKeywords()}}),
 		).OrUpToIf(2, effects.YouControlACommander),
 	})
 }

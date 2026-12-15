@@ -168,6 +168,14 @@ type Purpose struct {
 	// Refused on every other slot, and one that itself gains life.
 	// A pointer so Purpose stays comparable.
 	LifeGainPayoff *LifeGainPayoff
+	// CastPayoff is set on a TRIGGERED row that pays out whenever its
+	// controller casts a spell of a kind ("whenever you cast a
+	// noncreature spell": Kessig Flamebreather's and Firebrand Archer's
+	// 1 damage to each opponent, Guttersnipe's 2 for an instant or
+	// sorcery), and says what it pays for EACH such cast (#6610). Nil
+	// is "not a cast payoff". Refused on every other slot, and one that
+	// pays nothing. A pointer so Purpose stays comparable.
+	CastPayoff *CastPayoff
 	// Fires is how often a TRIGGERED row fires, on a row whose other
 	// amounts say what ONE firing does (#6595): Thopter Spy Network's
 	// upkeep Thopter is {Fires: your_upkeep, Tokens: 1, CreatureTokens:
@@ -277,6 +285,14 @@ type Purpose struct {
 	// field for the static; the heuristic multiplies the bot's landfall
 	// payoffs by it.
 	LandfallExtraTriggers int
+
+	// InstantSorceryExtraTriggers is how many additional times a
+	// triggered ability of a permanent its controller controls triggers
+	// when casting an instant or sorcery causes it to trigger (#6610):
+	// Veyran, Voice of Duality 1. Declared on the card slot only, of a
+	// card whose Spec has a TriggerDoubler, as LandfallExtraTriggers;
+	// the heuristic multiplies the bot's cast payoffs by it.
+	InstantSorceryExtraTriggers int
 
 	// DoublesPlusOneCounters: whenever one or more +1/+1 counters would
 	// be put on a creature its controller controls, twice that many are
@@ -826,6 +842,28 @@ type ResolutionMana struct {
 	Mana string
 }
 
+// CastPayoff is what a row pays its controller for each spell of a kind
+// its controller casts (#6610), as printed amounts.
+type CastPayoff struct {
+	// Spells is the kind of spell it pays on: CastPayoffNoncreature,
+	// CastPayoffInstantOrSorcery, or "" for any spell.
+	Spells string
+	// MinManaValue is the least mana value a spell must have to pay:
+	// Y'shtola, Night's Blessed's 3. Zero for any.
+	MinManaValue int
+	// DamageEachOpponent is the damage its source deals to each
+	// opponent per cast: Kessig Flamebreather 1, Guttersnipe 2.
+	DamageEachOpponent int
+	// LoseLifeEachOpponent is the life each opponent loses per cast.
+	LoseLifeEachOpponent int
+}
+
+// The kinds of spell a CastPayoff pays on.
+const (
+	CastPayoffNoncreature      = "noncreature"
+	CastPayoffInstantOrSorcery = "instant_or_sorcery"
+)
+
 // LifeGainPayoff is what a row pays its controller for each life-gain
 // event of theirs, in LandfallPayoff's units and with the same rules
 // (#4979): printed amounts only. Its LifeGain is always zero: a row that
@@ -993,39 +1031,41 @@ func CardPurposeOfPtr(c *Card) Purpose {
 // them (split_fuse.go).
 func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out := Purpose{
-		Draws:                     p.Draws + o.Draws,
-		DrawsIsX:                  p.DrawsIsX || o.DrawsIsX,
-		DrawsCounted:              p.DrawsCounted,
-		PileSplit:                 p.PileSplit + o.PileSplit,
-		ControllerLosesLife:       p.ControllerLosesLife + o.ControllerLosesLife,
-		Discards:                  p.Discards + o.Discards,
-		Lands:                     p.Lands + o.Lands,
-		Tutors:                    p.Tutors + o.Tutors,
-		SelfMillTutor:             p.SelfMillTutor + o.SelfMillTutor,
-		Tokens:                    p.Tokens + o.Tokens,
-		CreatureTokens:            p.CreatureTokens + o.CreatureTokens,
-		TokensPerControlled:       p.TokensPerControlled,
-		Energy:                    p.Energy + o.Energy,
-		Sweep:                     p.Sweep,
-		DeathPayoff:               p.DeathPayoff || o.DeathPayoff,
-		DiscardPayoff:             p.DiscardPayoff,
-		OnOpponentDiscard:         p.OnOpponentDiscard,
-		LandfallPayoff:            p.LandfallPayoff,
-		CreatureEnterPayoff:       p.CreatureEnterPayoff,
-		LifeGainPayoff:            p.LifeGainPayoff,
-		Pump:                      p.Pump,
-		ExtraCombat:               p.ExtraCombat + o.ExtraCombat,
-		ExtraTurns:                p.ExtraTurns + o.ExtraTurns,
-		SkipsTurns:                p.SkipsTurns + o.SkipsTurns,
-		PreventCombatDamageToSelf: p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
-		DamageToCreature:          p.DamageToCreature + o.DamageToCreature,
-		DamageEachOpponent:        p.DamageEachOpponent + o.DamageEachOpponent,
-		LifeGain:                  p.LifeGain + o.LifeGain,
-		AwakenLand:                p.AwakenLand + o.AwakenLand,
-		ExtraLandDrops:            p.ExtraLandDrops + o.ExtraLandDrops,
-		LandfallExtraTriggers:     p.LandfallExtraTriggers + o.LandfallExtraTriggers,
-		ExtraLoyaltyActivations:   p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
-		Impulse:                   p.Impulse + o.Impulse,
+		Draws:                       p.Draws + o.Draws,
+		DrawsIsX:                    p.DrawsIsX || o.DrawsIsX,
+		DrawsCounted:                p.DrawsCounted,
+		PileSplit:                   p.PileSplit + o.PileSplit,
+		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
+		Discards:                    p.Discards + o.Discards,
+		Lands:                       p.Lands + o.Lands,
+		Tutors:                      p.Tutors + o.Tutors,
+		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
+		Tokens:                      p.Tokens + o.Tokens,
+		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,
+		TokensPerControlled:         p.TokensPerControlled,
+		Energy:                      p.Energy + o.Energy,
+		Sweep:                       p.Sweep,
+		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
+		DiscardPayoff:               p.DiscardPayoff,
+		OnOpponentDiscard:           p.OnOpponentDiscard,
+		LandfallPayoff:              p.LandfallPayoff,
+		CreatureEnterPayoff:         p.CreatureEnterPayoff,
+		LifeGainPayoff:              p.LifeGainPayoff,
+		Pump:                        p.Pump,
+		ExtraCombat:                 p.ExtraCombat + o.ExtraCombat,
+		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,
+		SkipsTurns:                  p.SkipsTurns + o.SkipsTurns,
+		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
+		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,
+		DamageEachOpponent:          p.DamageEachOpponent + o.DamageEachOpponent,
+		LifeGain:                    p.LifeGain + o.LifeGain,
+		AwakenLand:                  p.AwakenLand + o.AwakenLand,
+		ExtraLandDrops:              p.ExtraLandDrops + o.ExtraLandDrops,
+		LandfallExtraTriggers:       p.LandfallExtraTriggers + o.LandfallExtraTriggers,
+		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers + o.InstantSorceryExtraTriggers,
+		CastPayoff:                  p.CastPayoff,
+		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
+		Impulse:                     p.Impulse + o.Impulse,
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
@@ -1081,6 +1121,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	if out.LifeGainPayoff == nil {
 		out.LifeGainPayoff = o.LifeGainPayoff
+	}
+	if out.CastPayoff == nil {
+		out.CastPayoff = o.CastPayoff
 	}
 	targets := append([]TargetPurpose(nil), p.Targets.List()...)
 	for _, t := range o.Targets.List() {

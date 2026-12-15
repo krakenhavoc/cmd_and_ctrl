@@ -649,6 +649,16 @@ type Config struct {
 	// Craterhoof a 5/5 body. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nofinishers`.
 	PriceFinishers bool
+	// SearchLethal looks, in the bot's own main phase before combat (or
+	// after it, for burn alone), for a set of its castable spells whose
+	// burn, drains, cast triggers and team pumps kill an opponent this
+	// turn together with an all-in attack, within its mana, and casts
+	// that line's first spell; and sends the spare attackers at a seat
+	// already dead when the swing kills every opponent left
+	// (lethal_search.go, #6610). Combat counts double strike and
+	// protection from a blocker's colours. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nolethalsearch`.
+	SearchLethal bool
 	// PriceStackDoom prices removal at a permanent the stack already
 	// removes at nothing, and counts damage already on its way toward a
 	// damage pick's kill (stack_doom.go, #3615): the second Lightning
@@ -1417,6 +1427,8 @@ func DefaultConfig() Config {
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
+		// #6610: a kill this turn across several cards and combat.
+		SearchLethal:   true,
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
@@ -1767,6 +1779,7 @@ func BaselineConfig() Config {
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
+	c.SearchLethal = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
@@ -2160,6 +2173,13 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		if d, ok := p.decideAttack(st, in.Moves); ok {
 			return d, nil, nil
 		}
+	}
+
+	// #6610: a kill this turn across several cards and the attack is
+	// cast before anything the ordinary scoring prefers
+	// (lethal_search.go).
+	if d, ok := p.lethalLine(st, in.Moves); ok {
+		return d, nil, nil
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
