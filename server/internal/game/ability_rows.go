@@ -77,6 +77,9 @@ type AbilityRow struct {
 	// Exert is the triggered row's TriggeredAbility.Exert (ADR 0130's
 	// amendment of 2026-10-07): "linked", "payoff" or empty.
 	Exert ExertRow
+	// Dies is the triggered row's TriggeredAbility.Dies (#6611): the row
+	// triggers when its own object dies.
+	Dies bool
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -123,7 +126,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {

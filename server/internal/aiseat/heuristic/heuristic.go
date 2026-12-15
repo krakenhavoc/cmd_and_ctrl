@@ -1167,6 +1167,16 @@ type Config struct {
 	AttackKeepsBlockers bool
 	// CrackBackDeath is what a lethal crack-back costs over its life.
 	CrackBackDeath float64
+	// BlockTradesByCard prices a block by what its cards are worth
+	// (block_value.go, #6611): the attacker it kills at the larger of
+	// its body and its board value, a nontoken blocker lost the same
+	// way, a token blocker at TokenLossShare of its body, and a blocker
+	// whose death triggers a drawn card less. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-blockbodies`.
+	BlockTradesByCard bool
+	// TokenLossShare is the share of its body a creature token costs
+	// when it dies in a block under BlockTradesByCard.
+	TokenLossShare float64
 	// FreeTrampleOverflow lets a trampler's overflow past a free block
 	// through in the race's free answer (#2400, CR 702.19b): a
 	// commander chumping a Wurm still lets the Wurm's power less the
@@ -1538,6 +1548,9 @@ func DefaultConfig() Config {
 		// #6608: an attacker is worth what it blocks next turn.
 		AttackKeepsBlockers: true,
 		CrackBackDeath:      8.0,
+		// #6611: a token trades up, an engine is worth killing.
+		BlockTradesByCard: true,
+		TokenLossShare:    0.6,
 		// #2400: trample overflow and the recast chump measured no
 		// better under RaceEndsSoonest, so they stay off.
 		FreeCommanderNeedsTax: true,
@@ -1695,6 +1708,7 @@ func BaselineConfig() Config {
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
+	c.BlockTradesByCard = false
 	c.BlockLifeCurve = false
 	c.FreeTrampleOverflow = false
 	c.FreeCommanderNeedsTax = false

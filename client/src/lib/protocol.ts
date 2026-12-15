@@ -6732,6 +6732,9 @@ export interface AbilityRowView {
   // ADR 0130 (amendment of 2026-10-07): "linked" on exert's "when you
   // do" trigger, "payoff" on "Whenever you exert a creature". Bot data.
   exert?: "linked" | "payoff";
+  // #6611: true on a row that triggers when its own object dies
+  // (Doomed Traveler). Bot data.
+  dies?: true;
 }
 
 // #3898: one entry of CardView.block_refusals, an attacker this creature

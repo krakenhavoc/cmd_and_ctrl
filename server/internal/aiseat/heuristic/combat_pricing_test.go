@@ -205,7 +205,8 @@ func TestPlantsChumpBlockBecauseBlockingIsAllTheyDo(t *testing.T) {
 		t.Fatalf("blocked %s first; the 3/3 saves the most damage", got)
 	}
 
-	off := withConfig(func(c *heuristic.Config) { c.Weights.BlockOnlyBody = 0 })
+	// #6611's token share cheapens the Plant too, so both go off.
+	off := withConfig(func(c *heuristic.Config) { c.Weights.BlockOnlyBody = 0; c.BlockTradesByCard = false })
 	if d := decide(t, off, in); d.Index >= 0 && moves[d.Index].Kind == legal.KindBlock {
 		t.Fatalf("with BlockOnlyBody off the bot blocked (%q); it took the hit before", chose(t, in, d))
 	}

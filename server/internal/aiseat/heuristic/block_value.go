@@ -1,0 +1,89 @@
+package heuristic
+
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
+// block_value.go: a block priced by what the cards in it are worth, not
+// only by their bodies (#6611, Config.BlockTradesByCard).
+//
+// decideBlock priced both sides of a block by CombatValue, the body
+// alone. So a 2/2 Thopter token would not trade with Selfless Spirit
+// (2/1 flying, a card), a 1/1 Thopter token would not trade with Third
+// Path Iconoclast (2/1, an engine), and Doomed Traveler would not chump
+// a 3/3 Ooze though its death makes a 1/1 flying Spirit: three judged
+// windows a strong player blocks in. With the switch on:
+//
+//   - the attacker a block kills is worth the larger of its body and
+//     its board value (permanentValue), which counts its ability rows:
+//     killing an engine is worth more than killing its stats;
+//   - a blocker the bot loses that is a nontoken creature costs the
+//     larger of its body and its board value, so a utility creature
+//     (Oracle of Mul Daya) is not traded for a vanilla body at high
+//     life;
+//   - a creature token costs Config.TokenLossShare of its body: it is
+//     no card, and the decks that make tokens make more;
+//   - a creature with a row that triggers when it dies
+//     (AbilityRowView.Dies) costs its body less a drawn card
+//     (Weights.Hand), never below zero: its abilities are not lost but
+//     cashed, and its death pays something back.
+//
+// #4316's rule, no chump at a comfortable total, is untouched: a block
+// that kills nothing still has to save more life than the blocker
+// costs.
+
+// blockKillValue is what killing the attacker atk in a block is worth.
+func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
+	v := st.w.CombatValue(atk)
+	if p.cfg.BlockTradesByCard {
+		v = max(v, st.permanentValue(atk))
+	}
+	return v
+}
+
+// blockerLoss is what the bot loses when its blocker c dies.
+func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
+	v := st.w.CombatValue(c)
+	if !p.cfg.BlockTradesByCard {
+		return v
+	}
+	if diesRow(c) {
+		// The row pays out as it dies: the body is lost, its abilities
+		// are cashed, and what they pay is worth about a card.
+		v = max(v-st.w.Hand, 0)
+	} else if !c.IsToken || c.IsCommander {
+		v = max(v, st.permanentValue(c))
+	}
+	if c.IsToken && !c.IsCommander {
+		v *= p.cfg.TokenLossShare
+	}
+	return v
+}
+
+// blockLossValue is lossValue with each lost blocker priced by
+// blockerLoss.
+func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*protocol.CardView) float64 {
+	if !p.cfg.BlockTradesByCard {
+		return st.lossValue(atk, blockers)
+	}
+	v := 0.0
+	for _, blk := range st.losses(atk, blockers) {
+		l := p.blockerLoss(st, blk)
+		if hasKeyword(atk, "deathtouch") {
+			l *= 1.25
+		}
+		v += l
+	}
+	return v
+}
+
+// diesRow reports whether c has a row that triggers when it dies.
+func diesRow(c *protocol.CardView) bool {
+	if c.Unimplemented {
+		return false
+	}
+	for _, r := range c.AbilityRows {
+		if r.Dies {
+			return true
+		}
+	}
+	return false
+}

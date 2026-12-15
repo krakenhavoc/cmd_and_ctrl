@@ -28,6 +28,10 @@ type AbilityRowView struct {
 	// exert a creature" (ADR 0130's amendment of 2026-10-07). Absent on
 	// every other row.
 	Exert string `json:"exert,omitempty"`
+	// Dies is true on a triggered row that triggers when its own object
+	// dies (game.TriggeredAbility.Dies, #6611): Doomed Traveler's "When
+	// this creature dies, create a 1/1 Spirit". Absent on every other row.
+	Dies bool `json:"dies,omitempty"`
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
@@ -55,7 +59,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert)}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies}
 	}
 	return out
 }

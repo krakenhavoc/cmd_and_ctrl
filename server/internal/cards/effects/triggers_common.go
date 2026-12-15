@@ -640,7 +640,9 @@ func WhenThisEnters(label string, effect Effect) game.TriggeredAbility {
 
 // WhenThisDies — "When ~ dies" (graveyard only).
 func WhenThisDies(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventLTB, ThisDied, label, effect)
+	t := On(game.EventLTB, ThisDied, label, effect)
+	t.Dies = true
+	return t
 }
 
 // WhenThisEntersOrAttacks — "Whenever ~ enters or attacks": one
@@ -652,9 +654,11 @@ func WhenThisEntersOrAttacks(label string, effect Effect) game.TriggeredAbility 
 // WhenThisEntersOrDies — "When ~ enters or dies": one ability, two
 // conditions (Mogg War Marshal, Hunting Moa).
 func WhenThisEntersOrDies(label string, effect Effect) game.TriggeredAbility {
-	return OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	t := OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return B22SelfEnteredOrDied(ev, source)
 	}, label, effect)
+	t.Dies = true
+	return t
 }
 
 // WhenThisEntersOrLeaves — "When ~ enters or leaves the battlefield":

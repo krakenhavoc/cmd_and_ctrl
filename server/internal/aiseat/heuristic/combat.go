@@ -1013,7 +1013,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			}
 		}
 		if gangKills(atk, gang) && !gangKills(atk, have) {
-			v += st.w.CombatValue(atk)
+			v += p.blockKillValue(st, atk)
 			if len(have) > 0 {
 				reason = "gang block to kill"
 			}
@@ -1022,7 +1022,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 		// the group loses whichever of them that damage can kill
 		// (losses), and this block costs what that adds to the loss
 		// the group without it was already taking.
-		v -= st.lossValue(atk, gang) - st.lossValue(atk, have)
+		v -= p.blockLossValue(st, atk, gang) - p.blockLossValue(st, atk, have)
 		// ADR 0221 / #5375: the CR 509.1d block tax (Archangel of
 		// Tithes attacking). The enumerator only offers blocks the seat
 		// can still pay for, so what is left is whether this one is

@@ -688,6 +688,14 @@ type TriggeredAbility struct {
 	// which prices an exert by these rows' purposes. The engine never
 	// reads it.
 	Exert ExertRow
+
+	// Dies marks a row that triggers when its own object dies ("When
+	// this creature dies, …": Doomed Traveler, Solemn Simulacrum). Set
+	// by effects.WhenThisDies and effects.WhenThisEntersOrDies and
+	// nowhere else; projected onto the row's `ability_rows` entry for
+	// the bot, which prices a creature whose death pays something as
+	// costing less to lose (#6611). The engine never reads it.
+	Dies bool
 }
 
 // ExertRow is TriggeredAbility.Exert: which of exert's triggers a row
