@@ -41,6 +41,7 @@ func init() {
 		Name:         "Clever Distraction",
 		Completeness: CompletenessFull,
 		Targets:      EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []AbilityGrant{{
 			Key:       cleverDistractionTap,
 			Triggered: []game.TriggeredAbility{DistractingGeistTap("Clever Distraction — tap target creature defending player controls")},

@@ -23,6 +23,7 @@ func init() {
 		Name:         "Daily Regimen",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: Put a +1/+1 counter on enchanted creature.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},

@@ -23,7 +23,6 @@ judged-74184ca2-1332-s0 judged (targeting): Akroma's Will both modes: protection
 judged-8a6f4471-1143-s0 judged (politics): heuristic1 at 7 has no untapped blockers; set up the Purphoros kill; chose "Attack heuristic3 with Goblin"
 judged-8b0e9057-535-s1 judged (block): Thopter token trades with Selfless Spirit, a token for a card; Master of Etherium shouldn't block Teysa; chose "No blocks"
 judged-8b0e9057-955-s1 judged (block): A 1/1 Thopter block trades a token for Third Path Iconoclast (2/1); chose "No blocks"
-judged-90f1fdbc-372-s1 judged (targeting): Inspiring Overseer draws a card and makes a flyer for all 3 mana; All That Glitters with no artifacts is weak; chose "Cast All That Glitters targeting Adeline, Resplendent Cathar"
 judged-90f1fdbc-931-s0 judged (politics): h3 at 17 with two blockers dies to a wide swing led by vigilant Adeline; chose "Attack heuristic1 with Adeline, Resplendent Cathar"
 judged-9f13d674-400-s2 judged (politics): Cathar Commando swings into an open player (avoid Goreclaw); h0 or h3 equally; chose "Attack heuristic1 with Cathar Commando"
 judged-a4c9ed68-1364-s2 judged (block): Doomed Traveler chump is free (it becomes a flying Spirit); Knight would die without killing Ooze; chose "No blocks"

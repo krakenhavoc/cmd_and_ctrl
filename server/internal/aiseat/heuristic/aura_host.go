@@ -26,8 +26,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 // An Aura that declares what it does to its host (Purpose.Aura, #3309)
 // is priced by it, on a battlefield permanent: a buff goes on the bot's
-// own and costs its value on an opponent's, a curse costs the value of
-// the bot's own permanent. An Aura that declares nothing keeps the
+// own (at a share of its value, auraBenefitShare) and costs its value on
+// an opponent's, a curse costs the value of the bot's own permanent. An Aura that declares nothing keeps the
 // reading above, so an undeclared buff is still priced as a harmful one.
 
 // The wire names of game.AuraPurpose.
@@ -62,10 +62,25 @@ func (st *state) auraHostPrice(cfg Config, purpose string, t targetRef) (float64
 		return -st.hostWorth(cfg, c), true
 	}
 	if purpose == auraBenefit {
+		if cfg.ShareAuraBenefit {
+			return auraBenefitShare * st.hostWorth(cfg, c), true
+		}
 		return st.hostWorth(cfg, c), true
 	}
 	return 0, false
 }
+
+// auraBenefitShare is the part of its host's worth a buff Aura on the
+// bot's own creature is priced at (Config.ShareAuraBenefit, #6612).
+//
+// The whole worth priced the Aura as a second copy of the creature: All
+// That Glitters at +1/+1 on Thalia outbid Inspiring Overseer, a card and
+// a flier, in a judged window (judged-90f1fdbc-372-s1). The Aura's own
+// card value (resolvedValueFor) carries what it adds; this share only
+// ranks the hosts, so the buff still goes on the best creature. A buff on
+// an opponent's creature still costs that creature's whole worth: that
+// side is the price of a mistake, not of a gain.
+const auraBenefitShare = 0.25
 
 // hostWorth is what a permanent is worth as the host of an Aura, priced
 // the way removing it is (cardTargetValue) without the leader premium.

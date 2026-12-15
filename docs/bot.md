@@ -551,10 +551,17 @@ opponent's creature as answered, the bot's own at `OwnPermanentTarget`
 with its best creature first. An Aura that declares `purpose.aura`
 (`"benefit"` or `"harm"`, #3309; the prompt carries it as `aura_purpose`)
 is priced by it on a battlefield permanent, in the cast and here: a buff
-(Rancor) is worth the creature's value on the bot's own and costs it on
-an opponent's, a curse (Pacifism) costs the value of the bot's own
-creature and keeps the removal price on an opponent's. `PriceAuraPurpose`
-turns it off. An Aura that declares nothing keeps the old reading.
+(Rancor) is worth a quarter of the creature's value on the bot's own
+and costs all of it on an opponent's, a curse (Pacifism) costs the value
+of the bot's own creature and keeps the removal price on an opponent's.
+`PriceAuraPurpose` turns it off. An Aura that declares nothing keeps the
+old reading. The quarter is #6612's (`ShareAuraBenefit`,
+`heuristic-fullaurahost` turns it off): at the whole value, All That
+Glitters at +1/+1 on Thalia outbid Inspiring Overseer in hand. The
+Aura's own card value prices what it adds, and the share only ranks the
+hosts. The same issue declared `AuraBenefit` on 100 catalog Auras that
+only help their host (Angelic Destiny, Eldrazi Conscription, the
+Runemarks), which had been going on opponents' creatures.
 
 **A flash permanent that is sacrificed at cleanup waits for the main phase**
 (#3712). A card that prints "you may cast this spell as though it had flash;

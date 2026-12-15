@@ -28,6 +28,7 @@ func init() {
 		Name:         "Security Bypass",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		BlockRules:   []game.BlockRule{effects.CantBeBlockedWhile(effects.OnAttached(), effects.AttackingAlone())},
 		Grants: []effects.AbilityGrant{{
 			Key: securityBypassConnive,

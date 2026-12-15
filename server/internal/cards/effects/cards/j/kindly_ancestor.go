@@ -42,6 +42,7 @@ func init() {
 		Name:         "Ancestor's Embrace",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("lifelink")},
 		Replacements: []game.ReplacementEffect{effects.DisturbedExile("Ancestor's Embrace")},
 	})

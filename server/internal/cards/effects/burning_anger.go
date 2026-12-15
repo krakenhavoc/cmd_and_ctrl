@@ -26,6 +26,7 @@ func init() {
 		Name:         "Burning Anger",
 		Completeness: CompletenessFull,
 		Targets:      EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []AbilityGrant{{
 			Key: burningAngerGrant,
 			Activated: []ActivatedAbility{{

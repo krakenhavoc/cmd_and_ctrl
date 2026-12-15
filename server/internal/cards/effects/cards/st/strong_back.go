@@ -35,6 +35,7 @@ func init() {
 		Name:          "Strong Back",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.EnchantCreature(),
+		Purpose:       game.Purpose{Aura: game.AuraBenefit},
 		CostModifiers: []game.CostModifier{equip, aura},
 		Static:        []game.StaticAbility{effects.PumpAttachedPer(2, 2, effects.AurasAndEquipmentOnTheHost)},
 	})

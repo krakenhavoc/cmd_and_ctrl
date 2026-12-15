@@ -497,6 +497,14 @@ const VariantNoFinishers = "nofinishers"
 // NoFinishersContestant is an arena name only.
 const NoFinishersContestant = string(tiers.Heuristic) + "-" + VariantNoFinishers
 
+// VariantFullAuraHost is today's heuristic pricing a buff Aura on its own
+// creature at the host's whole worth, as before #6612
+// (Config.ShareAuraBenefit false), seated as `heuristic-fullaurahost`.
+const VariantFullAuraHost = "fullaurahost"
+
+// FullAuraHostContestant is an arena name only.
+const FullAuraHostContestant = string(tiers.Heuristic) + "-" + VariantFullAuraHost
+
 // VariantNoHoldRemoval is today's heuristic casting instant removal
 // whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
 // false), seated as `heuristic-noholdremoval`.
@@ -607,6 +615,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noengines` (#6595) is one too.
 // `heuristic-noyield` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
+// `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
@@ -723,6 +732,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoYield}, nil
 	case NoFinishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
+	case FullAuraHostContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case NoHoldUpContestant:
@@ -1005,6 +1016,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines, VariantNoYield:
 		return true
 	case VariantNoFinishers:
+		return true
+	case VariantFullAuraHost:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -1735,6 +1748,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFinishers:
 		h := heuristic.DefaultConfig()
 		h.PriceFinishers = false
+		opt.Heuristic = &h
+	case VariantFullAuraHost:
+		h := heuristic.DefaultConfig()
+		h.ShareAuraBenefit = false
 		opt.Heuristic = &h
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()

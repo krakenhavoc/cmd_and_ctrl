@@ -26,7 +26,7 @@ func init() {
 		Name:         "Well Rested",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, Draws: 1},
 		Grants: []effects.AbilityGrant{{
 			Key: wellRestedGrant,
 			Triggered: []game.TriggeredAbility{

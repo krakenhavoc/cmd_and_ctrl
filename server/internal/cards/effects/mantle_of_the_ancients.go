@@ -37,6 +37,7 @@ func init() {
 		Name:         "Mantle of the Ancients",
 		Completeness: CompletenessFull,
 		Targets:      EnchantCreature(YouControl()),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			PumpAttachedPer(1, 1, AurasAndEquipmentOnTheHost),
 		},

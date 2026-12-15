@@ -30,6 +30,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}")},
 		Targets:       effects.EnchantCreature(),
+		Purpose:       game.Purpose{Aura: game.AuraBenefit},
 		Static:        []game.StaticAbility{effects.SetAttachedBasePT(8, 8), effects.GrantToAttached("trample")},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),

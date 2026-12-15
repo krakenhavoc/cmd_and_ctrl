@@ -24,6 +24,7 @@ func init() {
 		Name:         "Splinter Twin",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{

@@ -25,6 +25,7 @@ func init() {
 		Name:         "With Great Power . . .",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(effects.YouControl()),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttachedPer(2, 2, effects.AurasAndEquipmentOnTheHost)},
 		Replacements: []game.ReplacementEffect{
 			effects.RedirectYourDamageToAttached("With Great Power . . . — damage to you is dealt to enchanted creature instead"),

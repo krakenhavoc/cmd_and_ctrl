@@ -42,6 +42,7 @@ func init() {
 		Name:         "Lanterns' Lift",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 1),
 			effects.GrantToAttached("flying"),

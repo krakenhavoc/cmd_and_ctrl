@@ -23,6 +23,7 @@ func init() {
 		Name:         "Treetop Bracers",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 1)},
 		BlockRules: []game.BlockRule{
 			effects.CantBeBlockedExceptBy(effects.OnAttached(), effects.HasKeyword("flying"), "creatures with flying"),

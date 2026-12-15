@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e0717287-9bff-446b-838d-6fc0adccc768",
 		Name:            "Cradle of Safety",
-		Purpose:         game.Purpose{Answers: game.AnswerProtect | game.AnswerPump},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerProtect | game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(effects.YouControl()),

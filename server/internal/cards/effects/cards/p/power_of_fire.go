@@ -23,6 +23,7 @@ func init() {
 		Name:         "Power of Fire",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants:       []effects.AbilityGrant{effects.RoeB1PingGrant(powerOfFireGrant, 1)},
 		Static:       []game.StaticAbility{effects.GrantAbilitiesToAttached(powerOfFireGrant)},
 	})

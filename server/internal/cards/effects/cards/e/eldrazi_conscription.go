@@ -24,6 +24,7 @@ func init() {
 		Name:         "Eldrazi Conscription",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(10, 10),
 			effects.GrantToAttached("trample", "annihilator 2"),

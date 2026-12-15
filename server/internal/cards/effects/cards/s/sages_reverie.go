@@ -26,6 +26,7 @@ func init() {
 		Name:         "Sage's Reverie",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttachedPer(1, 1, effects.AurasYouControlOnCreatures),
 		},

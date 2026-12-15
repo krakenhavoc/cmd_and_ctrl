@@ -30,6 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shroud"},
 		Targets:         effects.EnchantCreature(),
+		Purpose:         game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.GrantToAttached("shroud"),
 		},

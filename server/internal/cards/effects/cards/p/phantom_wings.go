@@ -23,6 +23,7 @@ func init() {
 		Name:         "Phantom Wings",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("flying")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this Aura: Return enchanted creature to its owner's hand.",

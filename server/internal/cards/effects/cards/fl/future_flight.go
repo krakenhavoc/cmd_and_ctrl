@@ -22,6 +22,7 @@ func init() {
 		Name:         "Future Flight",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 0),
 			effects.GrantToAttached("flying"),

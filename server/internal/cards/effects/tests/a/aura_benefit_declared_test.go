@@ -1,0 +1,91 @@
+package testsa
+
+import (
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// aura_benefit_declared_test.go — #6612. An Aura that may enchant any
+// creature and only helps its host declares Purpose.Aura = AuraBenefit.
+//
+// The heuristic reads an undeclared Aura the way it reads a targeted
+// spell: an opponent's creature is priced as answered. So a buff with no
+// purpose went on an opponent's creature: All That Glitters, 4 of 4
+// casts in the judged games. This test fails on such an Aura, naming it:
+//
+//	<oracle_id>\t<card name>\t<its static rows>
+//
+// "Only helps" is read off the static rows the attachment helpers build
+// (effects.PumpAttached, PumpAttachedPer, GrantToAttached and the rest),
+// by their labels: a non-negative pump, a keyword other than defender,
+// an added creature type, "can't be blocked", an extra block. A card
+// with any other static row, or none, is out of scope: it may still be
+// a buff (Power of Fire's granted ping, Celestial Mantle's trigger), and
+// those were declared by hand. A base power and toughness is out of scope
+// (Illusory Wrappings' 0/2 is a curse). "Enchant creature you control"
+// shares the enchant label, so those Auras declare it too: it is true of
+// them, and it costs nothing.
+var auraHelpsHost = []*regexp.Regexp{
+	regexp.MustCompile(`^Attached creature gets \+\d+/\+\d+\.$`),
+	regexp.MustCompile(`^Attached creature gets \+\d+/\+\d+ for each one the card counts\.$`),
+	regexp.MustCompile(`^Attached creature is a [A-Za-z' -]+ in addition to its other types\.$`),
+	regexp.MustCompile(`^Attached creature can't be blocked\.$`),
+	regexp.MustCompile(`^Can block an additional creature each combat\.$`),
+}
+
+var auraGrantsKeywords = regexp.MustCompile(`^Attached creature has (.+?)( while a condition holds)?\.$`)
+
+func staticHelpsHost(label string) bool {
+	for _, re := range auraHelpsHost {
+		if re.MatchString(label) {
+			return true
+		}
+	}
+	m := auraGrantsKeywords.FindStringSubmatch(label)
+	return m != nil && !strings.Contains(m[1], "defender") && !strings.Contains(m[1], "base power and toughness")
+}
+
+func TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit(t *testing.T) {
+	var missing []string
+	scoped := 0
+	for id, spec := range effects.Registry {
+		// A declared harm is a reading of the card (Errantry's "can only
+		// attack alone"), not an omission.
+		if spec.Targets == nil || !strings.EqualFold(spec.Targets.Label, "enchant creature") || len(spec.Static) == 0 || spec.Purpose.Aura == game.AuraHarm {
+			continue
+		}
+		helps := true
+		for _, s := range spec.Static {
+			if !staticHelpsHost(s.Label) {
+				helps = false
+				break
+			}
+		}
+		if !helps {
+			continue
+		}
+		scoped++
+		if spec.Purpose.Aura != game.AuraBenefit {
+			var ls []string
+			for _, s := range spec.Static {
+				ls = append(ls, s.Label)
+			}
+			missing = append(missing, id+"\t"+spec.Name+"\t"+strings.Join(ls, " ; "))
+		}
+	}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		t.Errorf("%d Auras only help the creature they enchant but do not declare Purpose{Aura: game.AuraBenefit}, so a bot puts them on an opponent's creature (#6612):\n%s",
+			len(missing), strings.Join(missing, "\n"))
+	}
+	// The scope must not silently empty: a relabelled helper would pass
+	// this test by matching nothing.
+	if scoped < 40 {
+		t.Errorf("only %d Auras matched the helper labels; has an attachment helper's label changed?", scoped)
+	}
+}

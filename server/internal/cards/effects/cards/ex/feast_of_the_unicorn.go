@@ -21,6 +21,7 @@ func init() {
 		Name:         "Feast of the Unicorn",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpEnchantedCreature(4, 0)},
 	})
 }

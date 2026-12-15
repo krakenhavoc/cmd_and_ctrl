@@ -27,6 +27,7 @@ func init() {
 		Name:         "Farrel's Mantle",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches:     []game.EventKind{game.EventBlockersDeclared},

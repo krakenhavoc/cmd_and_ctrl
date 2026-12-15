@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "88923ca1-a793-42f0-b9f8-ed9ff9c1185d",
 		Name:            "Super Speed",
-		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump | game.AnswerCombatGrant},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

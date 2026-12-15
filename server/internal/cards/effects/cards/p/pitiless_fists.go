@@ -21,6 +21,7 @@ func init() {
 		Name:         "Pitiless Fists",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(effects.YouControl()),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 2)},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

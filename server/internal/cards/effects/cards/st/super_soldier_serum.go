@@ -31,6 +31,7 @@ func init() {
 		Name:         "Super-Soldier Serum",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("first strike", "vigilance"),

@@ -323,6 +323,12 @@ type Config struct {
 	// declares itself a curse is never put on the bot's own. Off (the
 	// baseline) prices every Aura's host as a target to hit.
 	PriceAuraPurpose bool
+	// ShareAuraBenefit prices a buff Aura on the bot's own creature at
+	// auraBenefitShare of the host's worth, not all of it (aura_host.go,
+	// #6612): +1/+1 on a creature does not add a second creature. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-fullaurahost`.
+	ShareAuraBenefit bool
 	// HoldFlashSacrifice holds an instant-speed cast of a card that
 	// prints the "flash, but sacrificed at cleanup" rider (Necromancy,
 	// Lightning Reflexes; #3712, flash_sacrifice.go) for the bot's own
@@ -1440,6 +1446,8 @@ func DefaultConfig() Config {
 		PriceIdleCrew: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
+		// #6612: a buff Aura is worth a share of its host.
+		ShareAuraBenefit: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -1591,6 +1599,7 @@ func BaselineConfig() Config {
 	c.PriceTargetPurposes = false
 	// #3309: an Aura's host priced by what the Aura does to it.
 	c.PriceAuraPurpose = false
+	c.ShareAuraBenefit = false
 	// #3712: a flash-with-cleanup-sacrifice card held for the main phase.
 	c.HoldFlashSacrifice = false
 	c.PriceTemporaryBodies = false

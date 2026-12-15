@@ -23,7 +23,7 @@ func init() {
 		Name:         "Charisma",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerRemove},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventDealDamage, charismaDamagedACreature,
 				"Charisma — gain control of the other creature for as long as this Aura remains on the battlefield",

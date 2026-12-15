@@ -59,6 +59,7 @@ func init() {
 		Name:         "Dorothea's Retribution",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: dorotheasRetributionGrant,
 			Triggered: []game.TriggeredAbility{{

@@ -26,6 +26,7 @@ func init() {
 		Name:         "Samite Blessing",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: samiteBlessingGrant,
 			Activated: []effects.ActivatedAbility{effects.NextDamageShieldRow(

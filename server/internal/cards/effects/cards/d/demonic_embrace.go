@@ -26,6 +26,7 @@ func init() {
 		Name:             "Demonic Embrace",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.EnchantCreature(),
+		Purpose:          game.Purpose{Aura: game.AuraBenefit},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.S82OldB108CastFromGraveyardByLifeAndDiscard("{1}{B}{B}", 3)},
 		Static: []game.StaticAbility{

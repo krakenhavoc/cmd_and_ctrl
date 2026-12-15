@@ -28,6 +28,7 @@ func init() {
 		Name:         "Sticky Fingers",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: stickyFingersTreasure,
 			Triggered: []game.TriggeredAbility{

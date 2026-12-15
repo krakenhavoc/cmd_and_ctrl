@@ -22,7 +22,7 @@ func init() {
 		Name:         "Oracle's Insight",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
-		Purpose:      game.Purpose{Scry: 1, Draws: 1},
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, Scry: 1, Draws: 1},
 		Grants: []effects.AbilityGrant{{
 			Key: oraclesInsightGrant,
 			Activated: []effects.ActivatedAbility{{

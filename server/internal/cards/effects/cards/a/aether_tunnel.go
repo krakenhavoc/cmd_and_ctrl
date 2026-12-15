@@ -38,6 +38,7 @@ func init() {
 		Name:         "Aether Tunnel",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),
 			effects.RestrictAttached(game.CantBeBlocked),

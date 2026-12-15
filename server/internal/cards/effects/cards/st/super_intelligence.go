@@ -23,6 +23,7 @@ func init() {
 		Name:         "Super Intelligence",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, effects.UpkeepOfEnchantedCreaturesController,
 				"Super Intelligence — that player draws a card",

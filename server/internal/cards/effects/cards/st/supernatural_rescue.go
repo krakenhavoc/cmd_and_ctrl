@@ -31,6 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		FlashIf:      effects.FlashIfYou("as long as you control a Spirit", effects.VowB13YouControlASpirit),
 		Targets:      effects.EnchantCreature(effects.YouControl()),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 2)},
 		Triggered:    []game.TriggeredAbility{cast},
 	})

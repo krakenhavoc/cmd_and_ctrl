@@ -24,6 +24,7 @@ func init() {
 		Name:         "Infernal Scarring",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key:       key,
 			Triggered: []game.TriggeredAbility{effects.WhenThisDies(label, effects.Do(effects.DrawCards{N: 1}))},

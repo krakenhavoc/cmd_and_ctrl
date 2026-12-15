@@ -26,6 +26,7 @@ func init() {
 		Name:         "Dragon Mantle",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: dragonMantleGrant,
 			Activated: []effects.ActivatedAbility{{

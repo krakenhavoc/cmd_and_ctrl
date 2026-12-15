@@ -32,6 +32,7 @@ func init() {
 		Name:         "Glistening Oil",
 		Completeness: CompletenessFull,
 		Targets:      EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			GrantToAttached(game.KeywordInfect),
 		},

@@ -28,6 +28,7 @@ func init() {
 		Name:             "Alien Symbiosis",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.EnchantCreature(),
+		Purpose:          game.Purpose{Aura: game.AuraBenefit},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Msc17CastFromGraveyardByDiscarding("{1}{B}")},
 		Static: []game.StaticAbility{

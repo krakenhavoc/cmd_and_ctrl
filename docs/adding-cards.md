@@ -3360,6 +3360,16 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   permanent's enters effect (Mulldrifter's `{Draws: 2}`, Wood Elves'
   `{Lands: 1}`). A modal spell declares per bullet, an overload on its
   offer, a split card on each half's Spec.
+- **An Aura that may enchant any creature declares `Aura`** when it
+  only helps or only hurts its host: `game.Purpose{Aura:
+  game.AuraBenefit}` for a pump, a keyword, a granted ability or a
+  "when it dies, return it" (Angelic Destiny, All That Glitters), and
+  `game.AuraHarm` for a curse (Pacifism). Put it on the Spec, never on a
+  nested row. Without it the bot reads the Aura's target like removal's
+  and puts a buff on an opponent's creature (#6612).
+  `TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit` (in
+  `internal/cards/effects/tests/a`) fails on an Aura whose static rows
+  are all attachment buffs and that declares neither.
 - **A board wipe always declares its `Sweep`** (ADR 0126 owner decision
   2): `Matches` (the class), `How` (destroy, exile, bounce, damage,
   minus, sacrifice), `Amount` for damage and minus, or `AmountIsX` when

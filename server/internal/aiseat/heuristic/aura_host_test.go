@@ -197,3 +197,43 @@ func TestReanimationTargetIsPricedByCreatureValue(t *testing.T) {
 		}
 	})
 }
+
+// #6612: a buff Aura on the bot's own creature is worth a share of the
+// host, not a second copy of it. With the whole worth, a two-mana +1/+1
+// Aura on a big creature outbid a three-drop creature in hand
+// (judged-90f1fdbc-372-s1, All That Glitters on Thalia over Inspiring
+// Overseer); with the share it does not, and it still picks the best host.
+func TestABuffAuraIsWorthAShareOfItsHost(t *testing.T) {
+	aura := creature(cardID(1), 0, "Small Buff", 0, 0)
+	aura.TypeLine = "Enchantment — Aura"
+	aura.ManaCost = "{1}{W}"
+	aura.Purpose = &protocol.PurposeView{Aura: "benefit"}
+	drop := creature(cardID(4), 0, "Three Drop", 3, 3)
+	drop.ManaCost = "{2}{W}"
+	big := creature(cardID(2), 0, "My Titan", 6, 6)
+	small := creature(cardID(3), 0, "My Squire", 1, 1)
+
+	on := func(host protocol.CardView, label string) legal.Move {
+		m := castMove(t, 0, aura.InstanceID, label)
+		m.Params = mustJSON(t, map[string]any{"instance_id": aura.InstanceID, "from_zone": "hand",
+			"targets": []map[string]string{cardTarget(host.InstanceID)}})
+		return m
+	}
+	onBig, onSmall := on(big, "buff the titan"), on(small, "buff the squire")
+	cast := castMove(t, 0, drop.InstanceID, "cast the three drop")
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(aura, drop)), newSeat(1)},
+		withBattlefield(big, small), withTurn(9, 0, "precombat_main"))
+	in := input(0, v, passMove(0), onBig, onSmall, cast)
+
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != cast.Label {
+		t.Errorf("chose %q: a +1/+1 Aura is not worth a second titan (#6612)", got)
+	}
+	pol := heuristic.New()
+	if rankValue(t, pol, in, onBig.Label) <= rankValue(t, pol, in, onSmall.Label) {
+		t.Errorf("the share must still rank the hosts: the titan above the squire")
+	}
+	full := withConfig(func(c *heuristic.Config) { c.ShareAuraBenefit = false })
+	if got := chose(t, in, decide(t, full, in)); got != onBig.Label {
+		t.Errorf("control: with the whole host's worth the bot chose %q; the test needs the old overbid", got)
+	}
+}

@@ -17,6 +17,7 @@ func init() {
 		Name:         "Furious Strength",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 2), effects.GrantToAttached("menace")},
 	})
 }

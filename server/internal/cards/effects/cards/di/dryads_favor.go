@@ -21,6 +21,7 @@ func init() {
 		Name:         "Dryad's Favor",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("forestwalk")},
 	})
 }

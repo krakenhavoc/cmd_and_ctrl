@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5dbe4648-f4c9-4d26-98f5-58a7e53b149d",
 		Name:            "Frantic Strength",
-		Purpose:         game.Purpose{Answers: game.AnswerPump},
+		Purpose:         game.Purpose{Aura: game.AuraBenefit, Answers: game.AnswerPump},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Targets:         effects.EnchantCreature(),

@@ -57,6 +57,7 @@ func init() {
 		Name:         "Katilda's Rising Dawn",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.GrantToAttached("flying", "lifelink", "protection from Vampires"),
 			effects.PumpAttachedPer(1, 1, effects.SpiritsAndEnchantmentsYouControl),

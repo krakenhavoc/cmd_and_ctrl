@@ -24,6 +24,7 @@ func init() {
 		Name:         "Aqueous Form",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.RestrictAttached(game.CantBeBlocked),
 		},

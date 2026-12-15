@@ -22,6 +22,7 @@ func init() {
 		Name:         "Super Strength",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(4, 4),
 			effects.GrantToAttached("trample"),

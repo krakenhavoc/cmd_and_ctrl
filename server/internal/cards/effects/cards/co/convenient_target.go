@@ -27,6 +27,7 @@ func init() {
 		Name:         "Convenient Target",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Convenient Target — suspect enchanted creature", effects.SuspectEnchantedCreature),

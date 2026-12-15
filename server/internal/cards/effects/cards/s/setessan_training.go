@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "3ff3b9c4-80ec-44d9-99ec-6fea3a86468b",
 		Name:         "Setessan Training",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, Draws: 1},
 		Targets:      effects.EnchantCreature(effects.YouControl()),
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),

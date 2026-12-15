@@ -30,6 +30,7 @@ func init() {
 		Name:             "Sentinel's Eyes",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.EnchantCreature(),
+		Purpose:          game.Purpose{Aura: game.AuraBenefit},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Escape("{W}", 2)},
 		Static: []game.StaticAbility{

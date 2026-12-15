@@ -27,6 +27,7 @@ func init() {
 		Name:         "Unstable Mutation",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(3, 3)},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, effects.UpkeepOfEnchantedCreaturesController,

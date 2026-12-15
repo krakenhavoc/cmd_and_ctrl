@@ -41,6 +41,7 @@ func init() {
 		Name:         "Drogskol Armaments",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 2)},
 		Replacements: []game.ReplacementEffect{effects.DisturbedExile("Drogskol Armaments")},
 	})

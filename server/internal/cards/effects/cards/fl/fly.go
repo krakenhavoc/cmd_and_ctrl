@@ -24,6 +24,7 @@ func init() {
 		Name:         "Fly",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key:  grant,
 			Text: "Whenever this creature deals combat damage to a player, venture into the dungeon.",

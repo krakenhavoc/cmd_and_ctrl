@@ -24,6 +24,7 @@ func init() {
 		Name:         "Quicksilver Dagger",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: quicksilverDaggerGrant,
 			Activated: []effects.ActivatedAbility{{

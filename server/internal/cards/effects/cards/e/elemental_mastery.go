@@ -29,6 +29,7 @@ func init() {
 		Name:         "Elemental Mastery",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: elementalMasteryGrant,
 			Activated: []effects.ActivatedAbility{{

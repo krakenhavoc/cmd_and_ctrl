@@ -39,6 +39,7 @@ func init() {
 		Name:         "Sheltered by Ghosts",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(effects.YouControl()),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(1, 0),
 			effects.GrantToAttached("lifelink"),

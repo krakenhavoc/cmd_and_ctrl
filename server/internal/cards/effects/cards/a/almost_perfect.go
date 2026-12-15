@@ -24,6 +24,7 @@ func init() {
 		Name:         "Almost Perfect",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.SetAttachedBasePT(9, 10),
 			effects.GrantToAttached("indestructible"),

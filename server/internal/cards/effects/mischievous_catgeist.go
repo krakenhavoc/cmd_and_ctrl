@@ -40,6 +40,7 @@ func init() {
 		Name:         "Catlike Curiosity",
 		Completeness: CompletenessFull,
 		Targets:      EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []AbilityGrant{{
 			Key:       catlikeCuriosityDraw,
 			Triggered: []game.TriggeredAbility{CatgeistDraw("Catlike Curiosity — draw a card")},

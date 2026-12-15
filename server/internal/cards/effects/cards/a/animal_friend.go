@@ -30,7 +30,7 @@ func init() {
 		Name:         "Animal Friend",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, Tokens: 1},
 		Grants: []effects.AbilityGrant{{
 			Key: animalFriendGrant,
 			Triggered: []game.TriggeredAbility{

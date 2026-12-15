@@ -23,6 +23,7 @@ func init() {
 		Name:         "Fishliver Oil",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("islandwalk")},
 	})
 }

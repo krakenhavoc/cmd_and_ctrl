@@ -42,6 +42,7 @@ func init() {
 		Name:         "Twinblade Invocation",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("double strike")},
 		Replacements: []game.ReplacementEffect{effects.DisturbedExile("Twinblade Invocation")},
 	})

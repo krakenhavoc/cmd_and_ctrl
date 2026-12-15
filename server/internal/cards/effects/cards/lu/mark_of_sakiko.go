@@ -28,6 +28,7 @@ func init() {
 		Name:         "Mark of Sakiko",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: markOfSakikoGrant,
 			Triggered: []game.TriggeredAbility{

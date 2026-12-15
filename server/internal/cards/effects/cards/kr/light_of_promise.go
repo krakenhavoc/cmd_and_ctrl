@@ -29,6 +29,7 @@ func init() {
 		Name:         "Light of Promise",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: lightOfPromiseGrant,
 			Triggered: []game.TriggeredAbility{

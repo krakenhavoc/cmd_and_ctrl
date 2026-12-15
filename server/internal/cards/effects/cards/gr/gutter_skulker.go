@@ -44,6 +44,7 @@ func init() {
 		Name:         "Gutter Shortcut",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		BlockRules:   []game.BlockRule{effects.CantBeBlockedWhile(effects.OnAttached(), effects.AttackingAlone())},
 		Replacements: []game.ReplacementEffect{effects.DisturbedExile("Gutter Shortcut")},
 	})

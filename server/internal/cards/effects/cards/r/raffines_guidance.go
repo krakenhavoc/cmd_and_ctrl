@@ -27,6 +27,7 @@ func init() {
 		Name:          "Raffine's Guidance",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.EnchantCreature(),
+		Purpose:       game.Purpose{Aura: game.AuraBenefit},
 		Static:        []game.StaticAbility{effects.PumpAttached(1, 1)},
 		CastableZones: []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{{

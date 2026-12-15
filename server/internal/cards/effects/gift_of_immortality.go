@@ -40,6 +40,7 @@ func init() {
 		Name:         "Gift of Immortality",
 		Completeness: CompletenessFull,
 		Targets:      EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
 			WhenEnchantedCreatureDies("Gift of Immortality — return that card to the battlefield", giftOfImmortalityReturnCreature),
 		},

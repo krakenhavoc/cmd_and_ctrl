@@ -31,6 +31,7 @@ func init() {
 		Name:         "Inner Demon",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{
 			effects.PumpAttached(2, 2),
 			effects.GrantToAttached("flying"),
