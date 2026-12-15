@@ -2868,6 +2868,39 @@ decision and the stall it removes. Against the pin the Elo is +40, the same
 as develop's +36 on 384 games. There were no stalls. The suite is unchanged:
 275 of 309, with no new misses.
 
+## Buff Auras on the bot's own creatures (#6612, S75)
+
+All That Glitters declared no `Purpose.Aura`, so all 4 of its casts in
+the judged games went on an opponent's creature. A sweep of the catalog's
+enchant-creature Auras found 100 that only help their host and declared
+nothing; each now declares `AuraBenefit`. With the declaration, a buff
+on the bot's own creature was priced at the host's whole worth.
+`Config.ShareAuraBenefit` prices it at a quarter, so
+`judged-90f1fdbc-372-s1` passes (Inspiring Overseer over All That
+Glitters on Thalia).
+
+Same 14 games as the judging (table B, seeds 9600–9613, lockstep, rotation,
+all four seats `heuristic`, decision logs), 2026-12-15 UTC, decks from the
+`work/s82-cards` dump:
+
+| build | All That Glitters casts | on its own creature |
+|---|---:|---:|
+| develop `43f689f79` | 4 | 0 |
+| this change | 3 | 3 |
+
+On the three curated tables, 32 deals each (seeds 1000–1031), two seatings:
+
+| run | games | current / other | share (95% CI) | Elo (95% CI) | pairs won both ways |
+|---|---:|---|---|---|---|
+| against `heuristic-fullaurahost` | 192 | 96 / 96 | 50.0% (43.0–57.0) | +0 (−49 to +49) | 0 (all 96 split) |
+| against `heuristic-pinned` | 192 | 107 / 85 | 55.7% (48.7–62.6) | +40 (−9 to +89) | 33: 22 current, 11 pinned |
+
+The curated decks hold one of the 100 Auras, All That Glitters in
+boros-voltron, so neither change moves a win on these deals. Each is kept
+because it removes a clearly wrong decision. The suite passes 276 of 309,
+one more than develop (the judged area goes from 18 to 19), with no new
+misses.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):
