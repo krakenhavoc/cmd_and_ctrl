@@ -533,6 +533,15 @@ const VariantNoLethalSearch = "nolethalsearch"
 // NoLethalSearchContestant is an arena name only.
 const NoLethalSearchContestant = string(tiers.Heuristic) + "-" + VariantNoLethalSearch
 
+// VariantNoPings is today's heuristic without #6610's pings toward a
+// kill: no ping finish, no pings in the kill search and no pinging
+// outlet in a drain line (Config.PingKills false), seated as
+// `heuristic-nopings`.
+const VariantNoPings = "nopings"
+
+// NoPingsContestant is an arena name only.
+const NoPingsContestant = string(tiers.Heuristic) + "-" + VariantNoPings
+
 // VariantNoDeathDrains disables only #6610's and #6595's death drains:
 // in the kill search, the outlet's sacrifices, the drain trigger's
 // target and the drain and Sanguine Bond yields (Config.DeathDrains
@@ -785,6 +794,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
+// `heuristic-nopings` (#6610) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
@@ -925,6 +935,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
 	case NoLethalSearchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalSearch}, nil
+	case NoPingsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPings}, nil
 	case NoDeathDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoEngines6Contestant:
@@ -1265,6 +1277,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines6:
 		return true
 	case VariantFullAuraHost:
+		return true
+	case VariantNoPings:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2021,6 +2035,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLethalSearch:
 		h := heuristic.DefaultConfig()
 		h.SearchLethal = false
+		opt.Heuristic = &h
+	case VariantNoPings:
+		h := heuristic.DefaultConfig()
+		h.PingKills = false
 		opt.Heuristic = &h
 	case VariantNoDeathDrains:
 		h := heuristic.DefaultConfig()

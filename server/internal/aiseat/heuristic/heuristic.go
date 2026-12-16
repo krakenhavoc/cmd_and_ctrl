@@ -694,6 +694,14 @@ type Config struct {
 	// protection from a blocker's colours. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolethalsearch`.
 	SearchLethal bool
+	// PingKills counts the bot's free ping rows (Walking Ballista's
+	// counters, a tap pinger, an outlet that pings) as damage toward a
+	// kill: it pings an opponent its pings finish now, the kill search
+	// counts them for the seat closest to dead, and a drain line counts
+	// a pinging outlet's damage per sacrifice (pinger.go, #6610). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nopings`.
+	PingKills bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1564,6 +1572,7 @@ func DefaultConfig() Config {
 		PriceFinishers: true,
 		// #6610: a kill this turn across several cards and combat.
 		SearchLethal:   true,
+		PingKills:      true,
 		DeathDrains:    true,
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
@@ -1960,6 +1969,7 @@ func BaselineConfig() Config {
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
 	c.SearchLethal = false
+	c.PingKills = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
@@ -2357,6 +2367,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		if d, ok := p.decideAttack(st, in.Moves); ok {
 			return d, nil, nil
 		}
+	}
+
+	// #6610: pings that finish an opponent now (pinger.go).
+	if d, ok := p.pingFinish(st, in.Moves); ok {
+		return d, nil, nil
 	}
 
 	// #6610: a kill this turn across several cards and the attack is

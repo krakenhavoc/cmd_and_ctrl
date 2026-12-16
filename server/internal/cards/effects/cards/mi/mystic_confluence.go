@@ -45,9 +45,11 @@ func init() {
 						Question: "Mystic Confluence — pay {3} or your spell is countered",
 					}.Apply(ctx)
 				}),
-			effects.ModeDoing("Return target creature to its owner's hand.",
+			// #6610: a bounce answers a creature, so a pick of the
+			// caster's own is priced as the loss it is.
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{Answers: game.AnswerRemove}),
 			effects.ModeWithPurpose(effects.ModeDoing("Draw a card.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)

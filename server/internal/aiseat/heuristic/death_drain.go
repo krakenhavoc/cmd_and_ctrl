@@ -115,6 +115,9 @@ type drainBody struct {
 	rows     []drainRow
 	extra    int
 	outlet   bool
+	// ping is what one sacrifice to it deals its target, for an outlet
+	// that pings (Goblin Bombardment, pinger.go).
+	ping int
 	// commander is kept back with the doublers.
 	commander bool
 	value     float64
@@ -142,6 +145,7 @@ func (st *state) bodyOf(c *protocol.CardView) drainBody {
 		rows:      deathDrainRows(c),
 		extra:     deathExtraTriggers(c),
 		outlet:    hasSacrificeOutlet(c),
+		ping:      outletPing(c),
 		commander: c.IsCommander,
 		value:     st.permanentValue(c),
 	}
@@ -165,8 +169,17 @@ func drainOut(bodies []drainBody) (each, target int) {
 		}
 		return x.value < y.value
 	})
+	// #6610: an outlet that pings deals its target its ping for each
+	// creature sacrificed to it.
+	ping := 0
+	for i := range bodies {
+		if bodies[i].outlet {
+			ping = max(ping, bodies[i].ping)
+		}
+	}
 	dead := make([]bool, len(bodies))
 	for _, d := range order {
+		target += ping
 		mult := 1
 		for i := range bodies {
 			if !dead[i] {
@@ -211,7 +224,7 @@ func (st *state) drainBoard() (bodies []drainBody, outlet bool) {
 func (st *state) drainsInReach(bodies []drainBody, outlet bool) bool {
 	rows := false
 	for i := range bodies {
-		rows = rows || len(bodies[i].rows) > 0
+		rows = rows || len(bodies[i].rows) > 0 || bodies[i].ping > 0
 	}
 	if st.seat != nil {
 		for i := range st.seat.Hand.Cards {
@@ -285,6 +298,11 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 	for i := range moves {
 		_, c, ok := st.freeOutletSacrifice(moves[i])
 		if !ok {
+			continue
+		}
+		// #6610: an outlet that pings aims at the seat the drain kills
+		// first.
+		if ts := decode[activateParams](moves[i].Params).Targets; len(ts) > 0 && (ts[0].Kind != "player" || ts[0].ID != dp.target) {
 			continue
 		}
 		d := byID[c.InstanceID]

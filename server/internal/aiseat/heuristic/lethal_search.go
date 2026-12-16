@@ -135,6 +135,11 @@ type lethalBoard struct {
 	drains      bool
 	drainBodies []drainBody
 	outlet      bool
+	// pings is the damage the bot's ping rows deal one seat this turn,
+	// and pingers the creatures whose counters pay for it, which then
+	// do not attack (pinger.go).
+	pings   int
+	pingers map[string]bool
 }
 
 // lethalLine is the decision a kill line makes in this window, and
@@ -211,8 +216,14 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 	}
 	if p.cfg.DeathDrains {
 		b.drainBodies, b.outlet = st.drainBoard()
+		if !p.cfg.PingKills {
+			for i := range b.drainBodies {
+				b.drainBodies[i].ping = 0
+			}
+		}
 		b.drains = st.drainsInReach(b.drainBodies, b.outlet)
 	}
+	b.pings, b.pingers = pingTotal(p.pingSources(st))
 	if b.precomb {
 		b.baseHits = map[string]int{}
 		for _, o := range b.opps {
@@ -382,6 +393,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	}
 	if b.drains && (k.creature || isPermanentSpell(card)) {
 		d := st.bodyOf(card)
+		if !p.cfg.PingKills {
+			d.ping = 0
+		}
 		if d.creature || len(d.rows) > 0 || d.extra > 0 || d.outlet {
 			k.drain = &d
 		}
@@ -686,6 +700,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	var plan lethalPlan
 	newKill := false
 	hitOf := func(o *SeatEval) int { return eachOpp + face[o.ID] }
+	var dead map[string]bool
 	for _, o := range b.opps {
 		hit := hitOf(o)
 		combat := 0
@@ -699,6 +714,10 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		if total < o.Life {
 			continue
 		}
+		if dead == nil {
+			dead = map[string]bool{}
+		}
+		dead[o.ID] = true
 		plan.kills++
 		alone := b.precomb && b.baseHits[o.ID] >= o.Life
 		if alone {
@@ -707,6 +726,45 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		newKill = true
 		if m := total - o.Life; plan.target == "" || m > plan.margin {
 			plan.target, plan.margin = o.ID, m
+		}
+	}
+	// #6610: the pings finish one more seat, the one closest to dead,
+	// with the creatures that pay for them kept out of the attack.
+	if b.pings > 0 {
+		var pt map[string]bool
+		if b.precomb && len(b.pingers) > 0 {
+			pt = make(map[string]bool, len(tapped)+len(b.pingers))
+			for id := range tapped {
+				pt[id] = true
+			}
+			for id := range b.pingers {
+				pt[id] = true
+			}
+		}
+		var pick *SeatEval
+		need := 0
+		for _, o := range b.opps {
+			combat := 0
+			if b.precomb && !wiped {
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt)
+			}
+			n := o.Life - hitOf(o) - combat
+			if n <= 0 || n > b.pings {
+				continue
+			}
+			if dead[o.ID] || (b.precomb && b.baseHits[o.ID] >= o.Life) {
+				continue
+			}
+			if pick == nil || n < need {
+				pick, need = o, n
+			}
+		}
+		if pick != nil {
+			plan.kills++
+			newKill = true
+			if m := b.pings - need; plan.target == "" || m > plan.margin {
+				plan.target, plan.margin = pick.ID, m
+			}
 		}
 	}
 	// The drain sacrifices the creatures instead of swinging them, so
