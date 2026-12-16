@@ -669,6 +669,14 @@ const VariantNoWipeReserve = "nowipereserve"
 // NoWipeReserveContestant is an arena name only.
 const NoWipeReserveContestant = string(tiers.Heuristic) + "-" + VariantNoWipeReserve
 
+// VariantNoCounterThreat is today's heuristic pricing a counter on an
+// opponent's spell at the flat CounterValue, as before #6657
+// (Config.PriceCounterThreat false), seated as `heuristic-nocounterthreat`.
+const VariantNoCounterThreat = "nocounterthreat"
+
+// NoCounterThreatContestant is an arena name only.
+const NoCounterThreatContestant = string(tiers.Heuristic) + "-" + VariantNoCounterThreat
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -845,6 +853,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
 // `heuristic-nokeepanswers` (#6626) is one too.
 // `heuristic-nowipereserve` (#6658) is one too.
+// `heuristic-nocounterthreat` (#6657) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
 // `heuristic-nonextkill` and `heuristic-racefocusfirst` (#6609) are too.
 // `heuristic-flatfocus`, `heuristic-nofreeblocks`, `heuristic-nodeathattacks`,
@@ -1008,6 +1017,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWipeReserve}, nil
+	case NoCounterThreatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCounterThreat}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1336,6 +1347,8 @@ func knownVariant(v string) bool {
 	case VariantNoKeepAnswers:
 		return true
 	case VariantNoWipeReserve:
+		return true
+	case VariantNoCounterThreat:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
 		return true
@@ -2160,6 +2173,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoWipeReserve:
 		h := heuristic.DefaultConfig()
 		h.KeepWipeReserve = 0
+		opt.Heuristic = &h
+	case VariantNoCounterThreat:
+		h := heuristic.DefaultConfig()
+		h.PriceCounterThreat = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

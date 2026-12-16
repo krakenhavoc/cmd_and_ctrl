@@ -775,6 +775,18 @@ type Config struct {
 	// baseline and the arena's `heuristic-nowipereserve`) prices a wipe
 	// by what it removes now only.
 	KeepWipeReserve float64
+	// PriceCounterThreat prices a counter on an opponent's spell by what
+	// the spell would do to the bot (counter_threat.go, #6657): a sweep by
+	// what it removes from each seat, a spell at the bot's permanents by
+	// what it removes, a permanent by its body, anything else by its size,
+	// instead of the flat CounterValue; and keeps a counter for a spell
+	// priced at KeepCounterThreat or more, shared among the counters the
+	// bot can point at it. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-nocounterthreat`.
+	PriceCounterThreat bool
+	// KeepCounterThreat is the price a spell needs for the bot's only
+	// counter (counter_threat.go).
+	KeepCounterThreat float64
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1617,6 +1629,8 @@ func DefaultConfig() Config {
 		// #3615: no counter for a spell that spares the bot.
 		PriceCounterRelevance: true,
 		KeepWipeReserve:       keepWipeReserve,
+		PriceCounterThreat:    true,
+		KeepCounterThreat:     keepCounterThreat,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2016,6 +2030,7 @@ func BaselineConfig() Config {
 	c.TrimLethalPush = false
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
+	c.PriceCounterThreat = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
@@ -2214,6 +2229,9 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// countersAt counts the cards the bot can cast at each opponent's
+	// spell on the stack in this window (counter_threat.go).
+	countersAt map[string]int
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -2274,6 +2292,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		}
 		st.choices[c.ID] = c
 	}
+	st.countersAt = countersAt(in, st.stack, st.me)
 	st.myEval = st.evals[st.me]
 	if st.myEval != nil {
 		st.myMana = st.myEval.UntappedMana

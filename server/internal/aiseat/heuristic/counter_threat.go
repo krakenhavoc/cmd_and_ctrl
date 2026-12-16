@@ -1,0 +1,260 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// counter_threat.go is #6657's Config.PriceCounterThreat: a counter on
+// an opponent's spell is priced by what that spell would do to the bot,
+// and kept for a spell worth it.
+//
+// counter_relevance.go already prices a spell at nothing when another
+// counter takes it or it is aimed only at a third seat. Every other
+// spell was worth the flat CounterValue, so in the round-7 judged games
+// the bot spent Mana Drain on a Preordain, Counterspell on a Faithless
+// Looting, An Offer You Can't Refuse on an Arcane Signet and Force of
+// Negation (pitching a second card) on a Night's Whisper, and passed on
+// a Damnation that took its commander while its opponents lost a 3/1 and
+// a 4/2.
+//
+// The price, in the board's own units:
+//
+//   - a declared sweep: what it costs the bot, the fall in ScoreEval
+//     with what it removes taken off each seat's board (the caster's
+//     opponents-only sweeps spare the caster). A wipe that hurts the
+//     table's leader more than the bot is worth nothing or less to
+//     counter: that is politics, letting it resolve;
+//   - a spell aimed at the bot's own permanents: what it removes
+//     (permanentValue of each), and CounterValue for one at a spell of
+//     the bot's on the stack (a counter war) or at the bot itself;
+//   - a permanent spell: the body it puts on the table, as the board
+//     prices it, times leaderBoost for the table's leader;
+//   - anything else (a draw, a ramp spell, a token maker): SpellPerMana
+//     a mana of its mana value, X included, times counterSpellShare.
+//
+// And it is kept (keepsCounter): while an opponent still holds a card,
+// a counter is not spent on a spell priced below KeepCounterThreat for
+// each card the cast spends (a pitched card is a second), shared among
+// the counters the bot can point at it, and scaled by the threats still
+// to come: the live opponents' mean hand over four, capped at one. A counter that protects a spell
+// of the bot's is never kept: a counter war is fought with what is held.
+// The reserve is #6626's KeepAnswerThreat read for the stack: one
+// counter waits for a Wurmcoil, a wipe at the bot or a planeswalker, two
+// can take a 2/2 that matters.
+
+// counterSpellShare is the share of SpellPerMana per mana value a
+// nonpermanent spell with no sweep and no target of the bot's is priced
+// at: a Divination is two cards for its caster, not a threat to the bot.
+const counterSpellShare = 0.5
+
+// keepCounterThreat is Config.KeepCounterThreat's default, the same
+// bar as keepAnswerThreat: above a 2/2 with a keyword (Generous
+// Plunderer, 3.9) and a four-mana draw (2.4), below a Wurmcoil Engine
+// or a wipe that takes the bot's commander.
+const keepCounterThreat = 4.0
+
+// counterThreat is what countering spell c, an opponent's on the stack,
+// is worth to the bot. ok is false when the stack item cannot be read,
+// and the caller keeps CounterValue.
+func (st *state) counterThreat(cfg Config, c *protocol.CardView) (float64, bool) {
+	v, _, ok := st.counterThreatOf(cfg, c)
+	return v, ok
+}
+
+// counterThreatOf is counterThreat, and whether the spell is aimed at a
+// spell of the bot's on the stack (a counter war).
+func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, war, ok bool) {
+	var item *protocol.StackItemView
+	for i := range st.view.StackItems {
+		if it := &st.view.StackItems[i]; it.SourceCardID == c.InstanceID && it.Kind == "spell" {
+			item = it
+			break
+		}
+	}
+	if item == nil {
+		return 0, false, false
+	}
+	sweep := false
+	for _, p := range stackItemPurposes(c, item) {
+		if p.Sweep == nil {
+			continue
+		}
+		sweep = true
+		v += st.sweepCostBy(p.Sweep, item.Controller, item.XValue)
+	}
+	aimed := false
+	for _, ref := range item.Targets {
+		switch ref.Kind {
+		case "player":
+			if ref.ID == st.me {
+				aimed = true
+				v += cfg.CounterValue
+			}
+			continue
+		}
+		if bc := st.bf[ref.ID]; bc != nil {
+			if bc.Controller == st.me {
+				aimed = true
+				v += st.permanentValue(bc)
+			}
+			continue
+		}
+		if sc := st.stack[ref.ID]; sc != nil && sc.Controller == st.me {
+			aimed, war = true, true
+			v += cfg.CounterValue
+		}
+	}
+	switch {
+	case sweep || aimed:
+	case isCreature(c) || isPermanentSpell(c):
+		v = st.permanentValue(c) * st.leaderBoost(cfg, item.Controller)
+	default:
+		v = counterSpellShare * cfg.SpellPerMana * float64(manaValue(c.ManaCost, item.XValue))
+	}
+	return v, war, true
+}
+
+// keepsCounter reports whether m is a counter kept for a spell worth it
+// (Config.KeepCounterThreat): cast at an opponent's spell priced below
+// KeepCounterThreat for each card the cast spends (Force of Negation's
+// pitched card is a second), shared among the counters the bot can point
+// at that spell and scaled by threatsToCome, while an opponent still
+// holds a card. A counter that
+// protects a spell of the bot's is never kept. A kept cast is treated as
+// held removal (hold_removal.go): not the window's best move.
+func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
+	if !p.cfg.PriceCounterThreat || p.cfg.KeepCounterThreat <= 0 || m.Kind != legal.KindCast || !st.opponentsHoldCards() {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	if card == nil {
+		return false
+	}
+	targets := spellTargets(card, cp)
+	if len(targets) == 0 {
+		return false
+	}
+	cards := 1
+	if !altCostTaps(card, cp.AlternativeCost) && !altCostBeholds(card, cp.AlternativeCost) {
+		for _, id := range cp.AltCostIDs {
+			if st.mine[id] != nil {
+				cards++
+			}
+		}
+	}
+	for _, t := range targets {
+		sc := st.stack[t.ID]
+		if t.Kind != "card" || sc == nil || sc.Controller == st.me {
+			return false
+		}
+		if p.cfg.PriceCounterRelevance && st.counterIrrelevant(t.ID) {
+			continue
+		}
+		v, war, ok := st.counterThreatOf(p.cfg, sc)
+		if !ok || war {
+			return false
+		}
+		if v >= p.cfg.KeepCounterThreat*st.threatsToCome()*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
+			return false
+		}
+	}
+	return true
+}
+
+// threatsToCome is the share of a kept answer's reserve that still
+// applies: the live opponents' mean hand size over threatHand, capped at
+// one. With full hands the threats are still to come; with empty ones an
+// answer held back has nothing left to wait for.
+func (st *state) threatsToCome() float64 {
+	if len(st.opps) == 0 {
+		return 0
+	}
+	hand := 0
+	for _, o := range st.opps {
+		hand += o.Hand
+	}
+	return min(1, float64(hand)/float64(len(st.opps))/threatHand)
+}
+
+// threatHand is the mean opponent hand size at which a kept answer's
+// whole reserve applies.
+const threatHand = 4.0
+
+// sweepCostBy is what sweep s, cast by `caster`, costs the bot: ScoreEval
+// as it stands less ScoreEval with what it removes taken off each seat's
+// board. Negative when the wipe helps the bot.
+func (st *state) sweepCostBy(s *protocol.SweepView, caster string, x int) float64 {
+	if st.evals[st.me] == nil {
+		return 0
+	}
+	loss := map[string]float64{}
+	share := map[string]float64{}
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		c := &cards[i]
+		if e := st.evals[c.Controller]; e == nil || e.Eliminated {
+			continue
+		}
+		if t := st.sweepRemoves(c, s, caster, x); t > 0 {
+			share[c.InstanceID] = t
+		}
+	}
+	if len(share) == 0 {
+		return 0
+	}
+	for i := range cards {
+		c := &cards[i]
+		t := share[c.InstanceID]
+		// An Aura goes with the permanent it enchants (CR 704.5m).
+		if h := st.attach.hostOf(c); h != nil && !isEquipment(c) && share[h.InstanceID] > t {
+			t = share[h.InstanceID]
+		}
+		if t > 0 {
+			loss[c.Controller] += t * st.permanentValue(c)
+		}
+	}
+	after := make(map[string]*SeatEval, len(st.evals))
+	for id, e := range st.evals {
+		if l := loss[id]; l != 0 && !e.Eliminated {
+			cp := *e
+			cp.Board -= l
+			cp.Strength -= l
+			e = &cp
+		}
+		after[id] = e
+	}
+	return st.w.ScoreEval(st.evals, st.me) - st.w.ScoreEval(after, st.me)
+}
+
+// countersAt counts, for each opponent's spell on the stack, the cards
+// the bot can cast at it in this window: the counters a kept counter is
+// shared among.
+func countersAt(in aiseat.Input, stack map[string]*protocol.CardView, me string) map[string]int {
+	var out map[string]int
+	seen := map[[2]string]bool{}
+	for _, m := range in.Moves {
+		if m.Kind != legal.KindCast {
+			continue
+		}
+		cp := decode[castParams](m.Params)
+		for _, t := range cp.Targets {
+			sc := stack[t.ID]
+			if t.Kind != "card" || sc == nil || sc.Controller == me {
+				continue
+			}
+			k := [2]string{t.ID, cp.InstanceID}
+			if seen[k] {
+				continue
+			}
+			seen[k] = true
+			if out == nil {
+				out = map[string]int{}
+			}
+			out[t.ID]++
+		}
+	}
+	return out
+}

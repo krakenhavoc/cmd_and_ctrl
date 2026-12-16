@@ -3743,6 +3743,42 @@ The games cannot tell it from noise (a cheap wipe held back rarely
 decides a game); it is kept for the decisions it fixes. The strength
 suite goes from 429 to 433 of 480 on develop `6b39c6f00`, the pin 305.
 
+### A counter priced by what the spell would do (#6657)
+
+`Config.PriceCounterThreat`, described in
+[bot.md](bot.md#a-counter-priced-by-what-the-spell-would-do-6657-s75).
+It passes 11 of the 12 counter disagreements it targets (the counters on
+Preordain, Faithless Looting, Arcane Signet, Night's Whisper, Raise the
+Alarm, Big Score, Eureka Moment, Generous Plunderer, Pull from Tomorrow,
+Utter End at a Ledger Shredder and Bite Down between two other seats) and
+none of the 30 agreed counter windows turns. `judged-b1ff2c1d-1510-s3`
+stays a miss: ScoreEval prices that Damnation near even, the opponents
+losing a 3/1, a 4/2 and a token, and a commander lost to a wipe is not
+charged its tax. The two Mana Drain-over-Counterspell windows stay too.
+The frozen view of `judged-8cd2a400-2237-s3` gained the overloaded
+Damn's `alternative_costs`, which the protocol now sends on the stack (an
+additive change; positions are not snapshot fixtures).
+
+Develop `22ed7d590`, the three curated tables, two seatings, lockstep,
+192 games a run, 2026-12-16 UTC. The first version kept a counter at the
+whole reserve whatever the opponents held; the kept one scales the
+reserve by their mean hand over four:
+
+| run | seeds | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---|---|---|---|---|
+| first version vs `heuristic-nocounterthreat` | 1000–1031 | 93 / 99 | 48.4% (41.5–55.5) | −11 (−60 to +38) | 5 / 8 / 83 |
+| first version vs `heuristic-nocounterthreat` | 2000–2031 | 93 / 99 | 48.4% (41.5–55.5) | −11 (−60 to +38) | 3 / 6 / 87 |
+| **kept version** vs `heuristic-nocounterthreat` | 1000–1031 | 96 / 96 | 50.0% (43.0–57.0) | +0 (−49 to +49) | 7 / 7 / 82 |
+| **kept version** vs `heuristic-nocounterthreat` | 2000–2031 | 93 / 99 | 48.4% (41.5–55.5) | −11 (−60 to +38) | 4 / 7 / 85 |
+| develop vs the pin | 1000–1031 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 27 / 13 / 56 |
+| **kept version** vs the pin | 1000–1031 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 26 / 12 / 58 |
+
+Over both head-to-head batches the kept version wins 189 of 384 (49.2%,
+44.3–54.2), deals won both ways 11 and 14: no difference the games can
+see, and against the pin it matches develop exactly. It is kept for the
+eleven clearly wrong counters it removes. The strength suite goes from
+433 to 444 of 480 on develop `c988e7176`, the pin 305.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):

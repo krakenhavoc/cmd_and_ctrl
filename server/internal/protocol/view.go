@@ -13652,6 +13652,21 @@ func uuidStringOrEmpty(u uuid.UUID) string {
 	return u.String()
 }
 
+// stackAlternativeCostPurposes is the key and the declared purpose of
+// each alternative cost a spell on the stack offers (#6657), or nil
+// when none declares one.
+func stackAlternativeCostPurposes(c *game.Card) []AlternativeCostView {
+	var out []AlternativeCostView
+	for _, ac := range game.AlternativeCostsFor(c.OracleID) {
+		pv := viewOfPurpose(ac.Purpose)
+		if pv == nil {
+			continue
+		}
+		out = append(out, AlternativeCostView{Key: ac.Key, Label: ac.Label, Purpose: pv})
+	}
+	return out
+}
+
 func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 	if z == nil {
 		return ZoneView{}
@@ -13694,6 +13709,13 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// battlefield) or sees it coming (the stack).
 		if onBattlefield || z.Kind == game.ZoneHand || z.Kind == game.ZoneStack {
 			cards[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(c))
+		}
+		// #6657: and, on the stack, what each alternative cost's cast
+		// does, so a seat can read an overloaded Damn or Cyclonic Rift
+		// (StackItemView.AltCost names the one claimed) as the wipe it
+		// is. Only the key and the purpose: the cast is already made.
+		if z.Kind == game.ZoneStack && cards[i].AlternativeCosts == nil {
+			cards[i].AlternativeCosts = stackAlternativeCostPurposes(c)
 		}
 	}
 	owner := ""
