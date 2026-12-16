@@ -78,11 +78,11 @@ func TestASecondAnswerLowersTheBar(t *testing.T) {
 	small := creature(cardID(1), 1, "Bear", 2, 2)
 	second := myMortify(cardID(21))
 	second.Name = "Hero's Downfall"
-	in, label := keepTable(t, small, 5)
+	in, _ := keepTable(t, small, 5)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 		t.Fatalf("one answer: chose %q, want it kept", got)
 	}
-	in, label = keepTable(t, small, 5, second)
+	in, label := keepTable(t, small, 5, second)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != label {
 		t.Fatalf("two answers: chose %q, want %q", got, label)
 	}
