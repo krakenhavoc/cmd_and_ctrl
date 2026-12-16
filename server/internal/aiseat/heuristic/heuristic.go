@@ -182,6 +182,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocrewattacks`.
 	PriceCrewAttacks bool
+	// LoyaltyInEndStep lets a plus loyalty ability that costs nothing else
+	// clear LeftoverThreshold in an end step with an empty stack, where
+	// the turn's activation is otherwise lost (loyalty_eot.go, #6681).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noloyaltyeot`.
+	LoyaltyInEndStep bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -1728,6 +1734,8 @@ func DefaultConfig() Config {
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
 		PriceCrewAttacks: true,
+		// #6681: a plus loyalty ability is used in the end step.
+		LoyaltyInEndStep: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #6677, #6678: a cast is paid from the sources least worth keeping.
@@ -2107,6 +2115,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
+	c.LoyaltyInEndStep = false
 	c.OrderDiscards = false
 	c.KeepManaSources = false
 	c.DiscardBySources = false
@@ -2619,6 +2628,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// spends nothing it would keep, §5's premise, in any window.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", dying anyway"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.loyaltyUseOrLose(st, moves[i]) {
+			// #6681 (loyalty_eot.go): the turn's loyalty activation is
+			// lost at cleanup, and a plus ability spends nothing.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", loyalty activation this turn"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareCombatGrant(st, moves[i]) {
 			// #4302: a change until end of turn on a creature in combat,
 			// with mana the rest of the turn does not need.

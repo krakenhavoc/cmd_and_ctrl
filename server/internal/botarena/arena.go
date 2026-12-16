@@ -636,6 +636,13 @@ const VariantNoFlashHold = "noflashhold"
 
 // NoFlashHoldContestant is an arena name only.
 const NoFlashHoldContestant = string(tiers.Heuristic) + "-" + VariantNoFlashHold
+// VariantNoLoyaltyEOT is today's heuristic holding a plus loyalty ability
+// to InstantThreshold in an end step, as before #6681
+// (Config.LoyaltyInEndStep false), seated as `heuristic-noloyaltyeot`.
+const VariantNoLoyaltyEOT = "noloyaltyeot"
+
+// NoLoyaltyEOTContestant is an arena name only.
+const NoLoyaltyEOTContestant = string(tiers.Heuristic) + "-" + VariantNoLoyaltyEOT
 
 // VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
 // flat activation price clears passing, as before #6615
@@ -1056,6 +1063,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoKeepManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepMana}, nil
+	case NoLoyaltyEOTContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
 	case NoCrewAttacksContestant:
@@ -1371,7 +1380,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPlayerChoices:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT:
 		return true
 	case VariantNoWide:
 		return true
@@ -2214,6 +2223,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFlashHold:
 		h := heuristic.DefaultConfig()
 		h.HoldFlashCreatures = false
+		opt.Heuristic = &h
+	case VariantNoLoyaltyEOT:
+		h := heuristic.DefaultConfig()
+		h.LoyaltyInEndStep = false
 		opt.Heuristic = &h
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()
