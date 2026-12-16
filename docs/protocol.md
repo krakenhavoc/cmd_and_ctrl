@@ -4470,6 +4470,13 @@ reads the view and nothing else (ADR 0033 §3), and could not otherwise
 tell Wrath of God from Divination. A client may ignore it. A card or
 row that declares nothing has no `purpose` key at all.
 
+A card on the stack carries `purpose` too, and (#6657) an
+`alternative_costs` list of `{ key, label, purpose }` for each
+alternative cost whose cast declares one, and nothing else: an
+overloaded Damn or Cyclonic Rift on the stack names its claimed cost in
+`stack_items[i].alt_cost`, and that offer's `purpose` is the wipe it
+does, which the card's own one-target `purpose` does not say.
+
 ```json
 "purpose": {
   "draws": 2, "controller_loses_life": 2, "discards": 1, "lands": 2,

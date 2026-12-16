@@ -1417,6 +1417,12 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// at another opponent.
 			return 0
 		}
+		if cfg.PriceCounterThreat {
+			// counter_threat.go: by what the spell would do to the bot.
+			if v, ok := st.counterThreat(cfg, c); ok {
+				return v
+			}
+		}
 		return cfg.CounterValue
 	}
 	// A graveyard or exile target: recursion, reanimation, something

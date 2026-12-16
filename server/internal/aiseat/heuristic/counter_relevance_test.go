@@ -13,6 +13,9 @@ import (
 func noCounterRelevance() *heuristic.Policy {
 	c := heuristic.DefaultConfig()
 	c.PriceCounterRelevance = false
+	// #6657's price by the spell's threat would keep the counter on its
+	// own; this test isolates the relevance rule.
+	c.PriceCounterThreat = false
 	return heuristic.NewWithConfig(c)
 }
 
@@ -62,7 +65,9 @@ func TestCounterForRemovalAtTheBot(t *testing.T) {
 	v, counter, target := counterTable(t, 0)
 	in := input(0, v, passMove(0), castMove(t, 0, counter, "Counter the Bolt", cardTarget(target)))
 	on := rankValue(t, heuristic.New(), in, "Counter the Bolt")
-	off := rankValue(t, noCounterRelevance(), in, "Counter the Bolt")
+	cfg := heuristic.DefaultConfig()
+	cfg.PriceCounterRelevance = false
+	off := rankValue(t, heuristic.NewWithConfig(cfg), in, "Counter the Bolt")
 	if !nearly(on, off) {
 		t.Errorf("countering a Bolt at the bot's Bear priced %.3f, want the unchanged %.3f", on, off)
 	}

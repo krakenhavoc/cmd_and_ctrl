@@ -48,6 +48,10 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true
 	}
+	if p.keepsCounter(st, m) {
+		// #6657 (counter_threat.go): a counter kept for a spell worth it.
+		return true
+	}
 	if !p.cfg.HoldInstantRemoval || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}

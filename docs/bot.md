@@ -2216,6 +2216,35 @@ protecting a third seat, and once Counterspell went on top of the
 bot's own Mana Drain. `heuristic-nocounterrelevance` turns it off in
 the arena; `BaselineConfig` leaves it off.
 
+### A counter priced by what the spell would do (#6657, S75)
+
+`Config.PriceCounterThreat` (`counter_threat.go`) replaces the flat
+`CounterValue` for an opponent's spell with what the spell would do to
+the bot. A declared sweep costs what it removes from each seat, as the
+fall in ScoreEval (an opponents-only sweep spares its caster), so a wipe
+that takes the bot's board is worth countering and one that takes the
+table leader's army is let through. A spell aimed at the bot's
+permanents costs what it removes; one aimed at a spell of the bot's (a
+counter war) or at the bot itself keeps `CounterValue`. A permanent
+spell costs the body it puts on the table, times `LeaderBoost` for the
+table's leader. Anything else costs half of `SpellPerMana` a mana of its
+mana value, X included. An overloaded spell is read through the stack
+card's `alternative_costs` (the protocol carries each one's purpose on
+the stack since #6657) and the item's `alt_cost`.
+
+And a counter is kept, as #6626 keeps an instant answer: while an
+opponent still holds a card, a counter whose target is priced below
+`KeepCounterThreat` (4.0) for each card the cast spends, shared among
+the counters the bot can point at that spell and scaled by the live
+opponents' mean hand over four (capped at one), is held like instant
+removal (`keepsCounter`, read by `holdsRemoval`). Force of Negation's
+pitched card is a second card, so it needs twice the threat. A counter
+war is never held. Before it, the round-7 judged games had Mana Drain on
+a Preordain, Counterspell on a Faithless Looting, An Offer You Can't
+Refuse on an Arcane Signet and Force of Negation on a Night's Whisper.
+`heuristic-nocounterthreat` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 ### Aetherize answers an attack (#3615, S75)
 
 Aetherize returns the creatures attacking as it resolves. The catalog
