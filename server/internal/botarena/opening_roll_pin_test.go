@@ -159,6 +159,14 @@ import (
 // with the arena's `heuristic-noblockersathome` seats, which still give
 // the digest above it once the seat names are read the same.
 //
+// #6608 and #6609, round 6 (FocusByDamage and the attack prices of
+// attack_blocks.go): seed 31 plays the same 376 moves to turn 9; only
+// the values logged with its attacks change, the focus bonus now sized
+// by each attacker's power (move 95, seat 0's Bear: "(focus) (+0.86)"
+// where it was "(+1.36)"). Seeds 1503 and 107 are unchanged. Checked by
+// diffing the move logs with the arena's `heuristic-noround6attacks`
+// seats, which give the same moves.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -200,7 +208,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 376, turns: 9, winner: -1, digest: "586953ae76101a2018285054c6f5d5cfaa4d8596132dcc00d644abc26139cc69",
+			moves: 376, turns: 9, winner: -1, digest: "abd69e058a2cc35b1e5b7873f34e9d61ee86357593a1f767f75ed1d99950b7fa",
 		},
 		{
 			name: "four heuristic seats to a winner",

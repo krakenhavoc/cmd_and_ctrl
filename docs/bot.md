@@ -2984,6 +2984,24 @@ With `Config.DeathDrains` (on), `death_drain.go`:
 heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#death-drains-6610-6595-s75).
 
+### Every creature's death, and a counter doubling (#6595, S75)
+
+Blood Artist, Falkenrath Noble and Syr Konrad fire on every creature's
+death, not only the bot's, and now say so (`death_payoff_any_creature`).
+With `Config.DeathsAnyCreature` such a drain's yield, and the life it
+gains for Sanguine Bond's `life_gain` firings, also count the opponents'
+creatures the bot expects to die: one a turn over its next two turns
+while they have one. Bristly Bill, Spine Sower's "{3}{G}{G}: Double the
+number of +1/+1 counters on each creature you control" declares
+`doubles_team_counters`, and with `Config.PriceTeamCounters`
+(`team_counters.go`) it is worth the counters it puts, each at a
+creature's Power and Toughness weights, times the counter doublers the
+bot controls, and less than passing with no counter to double
+([ADR 0241's second amendment](decisions/0241-how-often-a-trigger-fires.md#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling)).
+`heuristic-noengines6` seats today's heuristic with both off. The
+measurement is in
+[bot-testing.md](bot-testing.md#every-creatures-death-and-a-counter-doubling-6595-s75).
+
 ### What you see in the reasons and the trace
 
 The decision's reason names what the plan did:
@@ -5054,6 +5072,45 @@ the focus first on a tie. A race with attackers already declared at
 its seat is finished, not split. `heuristic-racefocusfirst` turns it
 off. `BaselineConfig()` turns both off.
 
+**Round 5's windows: free blocks, death triggers and the attrition
+plan's seat.** Two judged windows (#3615 round 5) still sent an
+attacker at a seat with blockers. Teysa Karlov 2/4 went at a seat whose
+Sai 1/4 blocks her for free, priced +1.47: the damage that block saves
+was priced at the defender's marginal life, almost nothing at 41, so
+the attack kept nearly all its value and the focus bonus on top. And
+Goreclaw's attrition line, which picks its own seat, went at the focus
+seat into an untapped Adeline 4/4 while a seat with no creatures was
+open to it (and Old Gnawbone's Treasures). Four switches, each on in
+`DefaultConfig` and off in `BaselineConfig()`:
+
+- `Config.AttackFreeBlocks` (`attack_blocks.go`): a blocker that lives
+  through the block saves the defender the whole attack, so an attack a
+  blocker stops for free is worth nothing, and one whose blocker kills
+  the attacker and lives is worth minus the attacker. The seat's threat
+  scale does not lift an attack the defender blocks.
+  `heuristic-nofreeblocks` turns it off.
+- `Config.AttackDeathTriggers` (`attack_blocks.go`): what the defender
+  gains by killing an attacker is less what the bot's `death_payoff`
+  rows pay for that death, times one plus its death-trigger doublers
+  (Teysa Karlov). A row is priced by what it declares: cards drawn,
+  life drained, life gained; an edict (a row that declares `remove`
+  with no target, Butcher of Malakir) at each opponent's cheapest
+  creatures; a row that declares none of these at `Config.DeathPayoff`.
+  The attacker's own rows are left out, as a sacrificed payoff's are.
+  With Butcher and Teysa out, no seat profits from killing Midnight
+  Reaper, so it attacks. `heuristic-nodeathattacks` turns it off.
+- `Config.AttackTokenTrades` (`attack_blocks.go`): a token the defender
+  blocks with and loses costs it `TokenLossShare` of its body, as the
+  bot's own token blocker does (#6611). Without it, the death triggers
+  above sent Zulaport Cutthroat into a Soldier token.
+  `heuristic-notokentrades` turns it off.
+- `Config.AttritionOpenSeats` (`attack_open_seat.go`): the attrition
+  plan tries first the seats where nothing can block any creature that
+  could join its swing, the focus first among them, then the rest.
+  `heuristic-attritionfocus` turns it off.
+
+`heuristic-noround6attacks` turns all four and #6608's
+`Config.FocusByDamage` off.
 ### An attack at a planeswalker (#6633, S75)
 
 The enumerator offers an attack at every planeswalker an opponent
@@ -5208,6 +5265,15 @@ Goreclaw's attack trigger makes it an 8/8 trampler.
   turns it off.
 
 `BaselineConfig()` turns both off.
+
+**The focus bonus by the attacker's damage.** `FocusBonus` (1.00) is
+the pressure the rotation puts on one seat. Flat, a 1/1 Goblin's poke at
+the focus seat earned three times its own damage. With
+`Config.FocusByDamage` (on, `attack_focus.go`) the bonus is
+`FocusBonus` times the attacker's power over `Config.FocusFullPower`
+(4), at most the whole bonus; an infect point counts as four, the share
+of the poison budget it is. `heuristic-flatfocus` turns it off;
+`BaselineConfig()` turns it off.
 
 ### An attack meets its blockers in damage-step order (#3615, S75)
 

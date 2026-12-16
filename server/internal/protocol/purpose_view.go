@@ -82,6 +82,9 @@ type PurposeView struct {
 	// DeathPayoff is set on a triggered row that pays out whenever a
 	// creature its controller controls dies.
 	DeathPayoff bool `json:"death_payoff,omitempty"`
+	// DeathPayoffAnyCreature: the death_payoff row also fires when a
+	// creature another player controls dies (#6595): Blood Artist.
+	DeathPayoffAnyCreature bool `json:"death_payoff_any_creature,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -186,6 +189,10 @@ type PurposeView struct {
 	// controller's own puts on its own source, to stay (#5083):
 	// Hangarback Walker's {1}, {T} row 1.
 	SourceCounters int `json:"source_counters,omitempty"`
+	// DoublesTeamCounters: an activated row of the controller's own
+	// doubles the +1/+1 counters on each creature its controller
+	// controls, once (#6595): Bristly Bill, Spine Sower.
+	DoublesTeamCounters bool `json:"doubles_team_counters,omitempty"`
 	// TeamPump is what an activated row of the controller's own gives
 	// each creature its controller controls until end of turn, with no
 	// target (#4320): Purphoros, God of the Forge's {2}{R} row
@@ -285,6 +292,11 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
+	// A team counter doubling is read by its own price, which a Config
+	// may leave off (team_counters.go).
+	q.DoublesTeamCounters = false
+	// Whose creatures a death payoff sees widens DeathPayoff.
+	q.DeathPayoffAnyCreature = false
 	return q != PurposeView{}
 }
 
@@ -519,6 +531,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy,
 		DeathPayoff:                 p.DeathPayoff,
+		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
@@ -536,6 +549,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,
+		DoublesTeamCounters:         p.DoublesTeamCounters,
 		Scry:                        p.Scry,
 		Learn:                       p.Learn,
 		Discover:                    p.Discover,

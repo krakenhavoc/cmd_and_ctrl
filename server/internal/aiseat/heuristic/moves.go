@@ -501,6 +501,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 				v += tv
 			}
+			// #6595: a doubling of the +1/+1 counters on the bot's
+			// creatures (team_counters.go), in place of ActivateBase.
+			if cv, ok := p.teamCountersValue(st, src, row); ok {
+				v, reason, purposed = cv, "activate (double the team's counters)", true
+			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
 			if rmOK {

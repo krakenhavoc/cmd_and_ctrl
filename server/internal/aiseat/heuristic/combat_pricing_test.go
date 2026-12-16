@@ -74,7 +74,13 @@ func TestZeroPowerTokensDoNotAttackForTheFocusBonus(t *testing.T) {
 	if ok, got := attacksIn(t, heuristic.New(), in); ok {
 		t.Fatalf("attacked: %s; a creature with no power has nothing to attack with", got)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.FocusNeedsValue = false })
+	// #6608 and #6609 also price a 0-power poke at no focus bonus and a
+	// blocker that lives at the whole attack; off too, to isolate #2675.
+	off := withConfig(func(c *heuristic.Config) {
+		c.FocusNeedsValue = false
+		c.FocusByDamage = false
+		c.AttackFreeBlocks = false
+	})
 	if ok, got := attacksIn(t, off, in); !ok || !strings.Contains(got, "(focus)") {
 		t.Fatalf("with FocusNeedsValue off the Plants attacked as before; got %s", got)
 	}
@@ -127,7 +133,12 @@ func TestAnAttackerAGangBlockKillsStaysHome(t *testing.T) {
 	if ok, got := attacksIn(t, heuristic.New(), in); ok {
 		t.Fatalf("attacked: %s; a gang block kills her for a Soldier", got)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.GangAwareAttacks = false })
+	// #6609's free-block price (Y'shtola lives blocking her) off too, to
+	// isolate #2690.
+	off := withConfig(func(c *heuristic.Config) {
+		c.GangAwareAttacks = false
+		c.AttackFreeBlocks = false
+	})
 	if ok, got := attacksIn(t, off, in); !ok {
 		t.Fatalf("with GangAwareAttacks off she attacked as before; got %s", got)
 	}

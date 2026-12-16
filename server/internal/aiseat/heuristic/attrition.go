@@ -113,7 +113,11 @@ func (p *Policy) planAttrition(st *state, moves []legal.Move, focus string) *rac
 
 // planAttritionWith is one pass of planAttrition.
 func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, s *search) *racePlan {
-	for _, def := range focusFirst(st.opps, focus) {
+	order := focusFirst(st.opps, focus)
+	if p.cfg.AttritionOpenSeats {
+		order = openSeatsFirst(st, moves, order)
+	}
+	for _, def := range order {
 		if def.Life <= 0 || def.CantLoseLife {
 			continue
 		}

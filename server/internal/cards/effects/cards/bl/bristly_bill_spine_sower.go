@@ -47,7 +47,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{G}: Double the number of +1/+1 counters on each creature you control.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, DoublesTeamCounters: true},
 			Cost:    effects.ManaCost("{3}{G}{G}"),
 			Effect:  effects.B08DoubleCountersOnEachCreatureYouControl,
 		}},

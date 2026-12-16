@@ -128,6 +128,12 @@ type Purpose struct {
 	// creature its controller controls dies: Blood Artist, Zulaport
 	// Cutthroat (ADR 0126 §7). Refused on every other slot.
 	DeathPayoff bool
+	// DeathPayoffAnyCreature: a DeathPayoff row that also fires when a
+	// creature another player controls dies, "whenever [this or]
+	// another creature dies" (#6595): Blood Artist, Falkenrath Noble.
+	// Its amounts are still what one death does. Refused without
+	// DeathPayoff.
+	DeathPayoffAnyCreature bool
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -318,6 +324,13 @@ type Purpose struct {
 	// Replacement, which is the engine's own field for the effect; the
 	// heuristic prices the card by the counters the bot expects to put.
 	DoublesPlusOneCounters bool
+	// DoublesTeamCounters: the row doubles the +1/+1 counters on each
+	// creature its controller controls, once, as it resolves (#6595):
+	// Bristly Bill, Spine Sower's "{3}{G}{G}: Double the number of
+	// +1/+1 counters on each creature you control." The amount is the
+	// board's, so it is a flag the reader counts from the view. Refused
+	// off an activated row of its controller's own.
+	DoublesTeamCounters bool
 	// CreatureEntryCounters is the +1/+1 counters each nontoken creature
 	// its controller casts can enter with because of this permanent
 	// (#6595): Rhythm of the Wild's riot 1 (the creature may take haste
@@ -1084,6 +1097,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
+		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,
