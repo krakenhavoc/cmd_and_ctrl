@@ -3627,13 +3627,17 @@ seatings, rotated, lockstep), 2026-12-16 UTC, no stalls:
 | run | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
 |---|---:|---|---|---|---|
 | against `heuristic-keepscrewed` | 192 | 96 / 96 | 50.0% (43.0–57.0) | +0 (−49 to +49) | 0 / 0 / 96 |
+| this change against the pin | 192 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 27 / 13 / 56 |
 
 No deal in the 192 games dealt a seat such a hand, so the games are the
-same game for game. The change is kept for the clear mistake it
+same game for game, and against the pin (seeds 1000–1031) the change
+plays develop's games: develop `22ed7d590` gives the same 110 / 82. The change is kept for the clear mistake it
 removes: `judged-82bca27a-5-s3` (two Plains and five black spells,
 kept with a card's mulligan on offer) passes, and no other position
-changes. `judged-479e2886-1-s3` (two Mountains, Wild Slash and white
-spells) stays a known miss.
+changes: with the 19 keep windows the suite is 374 positions, of which
+develop passes 352, this change 353 and the pin 239.
+`judged-479e2886-1-s3` (two Mountains, Wild Slash and white spells)
+stays a known miss.
 
 ## Test knobs
 
