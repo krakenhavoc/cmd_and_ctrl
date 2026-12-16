@@ -769,6 +769,12 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocounterrelevance`.
 	PriceCounterRelevance bool
+	// KeepWipeReserve is what casting a declared sweep spends of the
+	// wipe kept for later (wipe_reserve.go, #6658), times the live
+	// opponents' mean hand size over four (capped at one). Zero (the
+	// baseline and the arena's `heuristic-nowipereserve`) prices a wipe
+	// by what it removes now only.
+	KeepWipeReserve float64
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1610,6 +1616,7 @@ func DefaultConfig() Config {
 		TrimLethalPush: true,
 		// #3615: no counter for a spell that spares the bot.
 		PriceCounterRelevance: true,
+		KeepWipeReserve:       keepWipeReserve,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2008,6 +2015,7 @@ func BaselineConfig() Config {
 	c.PriceUtilityBodies = false
 	c.TrimLethalPush = false
 	c.PriceCounterRelevance = false
+	c.KeepWipeReserve = 0
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
