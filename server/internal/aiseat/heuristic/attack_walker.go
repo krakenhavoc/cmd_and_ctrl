@@ -1,0 +1,146 @@
+package heuristic
+
+import (
+	"fmt"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// attack_walker.go: an attack at an opponent's planeswalker, priced by
+// the loyalty it removes (Config.AttackPlaneswalkers, #6633).
+//
+// The enumerator offers an attack at every planeswalker an opponent
+// controls (CR 508.1b), but decideAttack priced an attack by the seat it
+// hit (st.evals[target]) and skipped every target that was not a seat. So
+// the bot never attacked a planeswalker: a 2/2 with no opponent able to
+// block it went at a player on 41 rather than at a Teferi on 1 loyalty
+// that would take extra turns (judged-9dcccd09-726-s3).
+//
+// Combat damage to a planeswalker removes that many loyalty counters
+// (CR 120.3c), and one with none left goes to its owner's graveyard
+// (CR 704.5i). That is the price burn already pays at a planeswalker
+// (DamageByLethality, target_purpose.go): the share of its loyalty
+// removed, all of it at or above its loyalty, of the planeswalker's
+// board value, times RemovalConfidence and the leader's boost. Power the
+// bot has already sent at the same planeswalker counts against its
+// loyalty, so a second attacker adds only what is left.
+//
+// The walker's controller defends it (CR 506.2, 509.1a): its untapped
+// creatures can block, and a block keeps the loyalty as well as
+// whatever the blocker kills. The price is the removal less the
+// defender's best block, as attackValue prices a block at a player.
+
+// walkerAttackValue is what attacking planeswalker w with atk is worth.
+// ok is false when w is not an opposing planeswalker this rule prices.
+func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float64, string, bool) {
+	if !p.cfg.AttackPlaneswalkers || atk == nil || w == nil || !isType(w, "planeswalker") ||
+		w.Controller == st.me || w.Controller == "" {
+		return 0, "", false
+	}
+	def := st.evals[w.Controller]
+	if def == nil || def.Eliminated {
+		return 0, "", false
+	}
+	power := combatPower(atk)
+	if power <= 0 || protectedFrom(w, atk) {
+		return 0, "nothing to a planeswalker", true
+	}
+	left := w.Counters["loyalty"]
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == st.me && c.AttackingTarget == w.InstanceID && c.InstanceID != atk.InstanceID {
+			left -= combatPower(c)
+		}
+	}
+	if left <= 0 {
+		return 0, "the planeswalker is already dead", true
+	}
+	share := 1.0
+	if power < left {
+		share = float64(power) / float64(left)
+	}
+	value := st.permanentValue(w)
+	if share >= 1 {
+		value = st.commanderRemovalValue(p.cfg, w, value)
+	}
+	v := share * value * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, w.Controller)
+	reason := fmt.Sprintf("%d of %s's %d loyalty", min(power, left), w.Name, left)
+	if share >= 1 {
+		reason = "kills " + w.Name
+	}
+
+	// The defender's best block: the loyalty it keeps, plus the
+	// attacker it kills, less the blocker it loses.
+	var blockers []*protocol.CardView
+	for _, c := range defenderBlockers(st, w.Controller) {
+		if couldBlock(st, w.Controller, atk, c) {
+			blockers = append(blockers, c)
+		}
+	}
+	declared, _ := declaredAgainst(st, w.Controller, p.cfg.FocusNeedsValue)
+	declared += attacksAtWalkersOf(st, w.Controller)
+	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") {
+		return v, "attack planeswalker: " + reason + ", undefended", true
+	}
+	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+	worst := 0.0
+	for _, b := range blockers {
+		gain := v
+		blockerKills, attackerKills := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder)
+		if blockerKills {
+			gain += killed
+		}
+		if attackerKills {
+			gain -= st.w.CombatValue(b)
+		}
+		worst = max(worst, gain)
+	}
+	if worst <= 0 {
+		return v, "attack planeswalker: " + reason + ", blockers can't profit", true
+	}
+	return v - worst, "attack planeswalker: " + reason + ", blocked at a loss", true
+}
+
+// attacksAtWalkersOf counts the bot's attackers already declared at a
+// planeswalker the seat controls: they draw its blockers too.
+func attacksAtWalkersOf(st *state, seat string) int {
+	n := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || c.AttackingTarget == "" {
+			continue
+		}
+		if w := st.bf[c.AttackingTarget]; w != nil && w.Controller == seat && isType(w, "planeswalker") {
+			n++
+		}
+	}
+	return n
+}
+
+// walkerAttack prices one attack move at a planeswalker inside
+// decideAttack, with the checks a seat's attack gets: no walker while
+// the swing kills its controller (the kill is the attack), the reserve
+// kept home at low life, the attack tax, and what the attacker is worth
+// on defence until the bot untaps.
+func (p *Policy) walkerAttack(st *state, m legal.Move, atk *protocol.CardView, home []*protocol.CardView,
+	push, secured map[string]bool, keepHome, available int) (float64, string, bool) {
+	ap := decode[attackParams](m.Params)
+	w := st.bf[ap.Target]
+	v, reason, ok := p.walkerAttackValue(st, atk, w)
+	if !ok || push[w.Controller] || secured[w.Controller] {
+		return 0, "", false
+	}
+	if keepHome > 0 && available <= keepHome && !hasKeyword(atk, "vigilance") {
+		return 0, "", false
+	}
+	if tax := attackTaxValue(m); tax > 0 {
+		v -= float64(tax) * p.cfg.AttackTaxPenalty
+		reason += fmt.Sprintf(" (pays %d)", tax)
+	}
+	if k := p.keepValue(st, home, atk); k > 0 {
+		v -= k
+		reason += fmt.Sprintf(" (needed at home −%.2f)", k)
+	}
+	return v, reason, true
+}

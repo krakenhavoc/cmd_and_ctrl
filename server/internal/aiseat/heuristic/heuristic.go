@@ -1193,6 +1193,13 @@ type Config struct {
 	// kills is lost at its board value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockersathome`.
 	AttackKeepsBlockers bool
+	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
+	// by the share of its loyalty the attacker removes, as burn at a
+	// planeswalker is priced, less the controller's best block
+	// (attack_walker.go, #6633). Off (the zero value) skips every
+	// attack at a planeswalker. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nowalkerattacks`.
+	AttackPlaneswalkers bool
 	// AttackTowardKill adds NextKillBonus, shared by the gap each
 	// attacker closes, to an attack nothing at its seat can block when
 	// the attacks on offer bring that seat within what the bot can deal
@@ -1609,6 +1616,8 @@ func DefaultConfig() Config {
 		AttackOpenSeats: true,
 		// #6608: an attacker is worth what it blocks next turn.
 		AttackKeepsBlockers: true,
+		// #6633: a planeswalker is a target, priced by its loyalty.
+		AttackPlaneswalkers: true,
 		CrackBackDeath:      8.0,
 		// #6608: the crack-back sees attack-trigger pumps and the
 		// trample a chump blocker soaks up.
@@ -1778,6 +1787,7 @@ func BaselineConfig() Config {
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
+	c.AttackPlaneswalkers = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.AttackTowardKill = false

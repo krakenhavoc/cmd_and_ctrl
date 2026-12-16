@@ -542,6 +542,14 @@ const VariantNoDeathDrains = "nodeathdrains"
 // NoDeathDrainsContestant is an arena name only.
 const NoDeathDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoDeathDrains
 
+// VariantNoWalkerAttacks is today's heuristic never attacking a
+// planeswalker, as before #6633 (Config.AttackPlaneswalkers
+// false), seated as `heuristic-nowalkerattacks`.
+const VariantNoWalkerAttacks = "nowalkerattacks"
+
+// NoWalkerAttacksContestant is an arena name only.
+const NoWalkerAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoWalkerAttacks
+
 // VariantNoHoldRemoval is today's heuristic casting instant removal
 // whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
 // false), seated as `heuristic-noholdremoval`.
@@ -701,6 +709,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
+// `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
@@ -833,6 +842,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
+	case NoWalkerAttacksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWalkerAttacks}, nil
 	case NoHoldUpContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldUp}, nil
 	case NoEOTDrawsContestant:
@@ -1125,6 +1136,8 @@ func knownVariant(v string) bool {
 	case VariantNoPlayerChoices:
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws:
+		return true
+	case VariantNoWalkerAttacks:
 		return true
 	case VariantNoEngines, VariantNoYield:
 		return true
@@ -1891,6 +1904,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()
 		h.HoldInstantRemoval = false
+		opt.Heuristic = &h
+	case VariantNoWalkerAttacks:
+		h := heuristic.DefaultConfig()
+		h.AttackPlaneswalkers = false
 		opt.Heuristic = &h
 	case VariantNoHoldUp:
 		h := heuristic.DefaultConfig()

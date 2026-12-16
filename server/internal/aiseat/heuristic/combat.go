@@ -355,6 +355,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		ap := decode[attackParams](moves[i].Params)
 		atk := st.bf[ap.Attacker]
 		def := st.evals[ap.Target]
+		if atk != nil && def == nil {
+			// An opponent's planeswalker (attack_walker.go).
+			if v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, len(available)); ok && (best < 0 || v > bestVal) {
+				best, bestVal, bestReason = i, v, reason
+			}
+			continue
+		}
 		if atk == nil || def == nil {
 			continue
 		}

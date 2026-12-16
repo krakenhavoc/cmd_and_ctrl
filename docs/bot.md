@@ -4971,6 +4971,30 @@ the focus first on a tie. A race with attackers already declared at
 its seat is finished, not split. `heuristic-racefocusfirst` turns it
 off. `BaselineConfig()` turns both off.
 
+### An attack at a planeswalker (#6633, S75)
+
+The enumerator offers an attack at every planeswalker an opponent
+controls (CR 508.1b), but the attack price read the seat it hit and
+skipped every other target, so the bot never attacked a planeswalker. A
+2/2 that nothing could block went at a player on 41 rather than at a
+Teferi, Master of Time on 1 loyalty (`judged-9dcccd09-726-s3`).
+
+With `Config.AttackPlaneswalkers` (on, `attack_walker.go`) an attack at
+an opponent's planeswalker is priced as burn at one is
+(`DamageByLethality`): the share of its loyalty the attacker removes
+(CR 120.3c), all of it at or above its loyalty (CR 704.5i), of the
+planeswalker's board value, times `RemovalConfidence` and the leader's
+boost. Power already declared at the same planeswalker counts first, so
+a second attacker adds only what is left. The walker's controller
+defends it (CR 506.2): its best block keeps the loyalty and kills what
+it can, and the price is the removal less that block. The reserve at
+low life, the attack tax and the value of the attacker at home apply as
+to a seat. While the swing kills the walker's controller, the seat is
+attacked and its walker is not. `BaselineConfig()` turns it off;
+`heuristic-nowalkerattacks` seats today's heuristic without it. The
+measurement is in
+[bot-testing.md](bot-testing.md#attacks-at-a-planeswalker-6633-s75).
+
 ### A commander trade on the horizon (#2474)
 
 The full seed-1409 Wurm mirror used to stop on its last board: the
