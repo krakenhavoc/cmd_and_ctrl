@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "86cebe2a-95e7-4f22-99cc-e805aeaf347e",
 		Name:         "Merchant Scroll",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tutors: 1},
 		OnResolve: effects.B06TutorToHand("Merchant Scroll — a blue instant card", func(c game.Card) bool {
 			return c.IsInstant() && c.HasColorWord("U")
 		}),

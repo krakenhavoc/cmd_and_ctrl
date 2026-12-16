@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "e62f8d69-a559-4f13-a5c9-5fb750b4af2c",
 		Name:         "Grim Tutor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			source, controller := item.SourceCardID, item.Controller
 			return effects.SearchLibrary{

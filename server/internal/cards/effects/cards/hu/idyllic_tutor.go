@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "57c9ff89-dd30-467b-bb3e-499eeea8cb94",
 		Name:         "Idyllic Tutor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tutors: 1},
 		OnResolve:    effects.B06TutorToHand("Idyllic Tutor — an enchantment card", func(c game.Card) bool { return c.IsEnchantment() }),
 	})
 }

@@ -2,6 +2,7 @@ package cardsst
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Steelshaper's Gift — Sorcery {W} (EDHREC rank 1036):
@@ -19,6 +20,7 @@ func init() {
 		OracleID:     "d9abda7e-6ca2-42ea-ab24-c542e57014f1",
 		Name:         "Steelshaper's Gift",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tutors: 1},
 		OnResolve:    effects.B06TutorToHand("Steelshaper's Gift — an Equipment card, revealed, to hand", effects.B09IsEquipmentCard),
 	})
 }
