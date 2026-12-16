@@ -3639,6 +3639,36 @@ develop passes 352, this change 353 and the pin 239.
 `judged-479e2886-1-s3` (two Mountains, Wild Slash and white spells)
 stays a known miss.
 
+### Which land to play (#6654)
+
+`Config.LandDropColours` ([bot.md](bot.md#which-land-to-play-by-the-colours-the-hand-asks-for-6654-s75)).
+Develop `22ed7d590` plus the change, curated tables, two seatings,
+rotated, lockstep, 2026-12-16 UTC, no stalls:
+
+| run | seeds | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---|---:|---|---|---|---|
+| against `heuristic-nolandcolours` | 1000–1031 | 192 | 99 / 93 | 51.6% (44.5–58.5) | +11 (−38 to +60) | 17 / 14 / 65 |
+| the same | 2000–2031 | 192 | 99 / 93 | 51.6% (44.5–58.5) | +11 (−38 to +60) | 14 / 11 / 71 |
+| both batches | | 384 | 198 / 186 | 51.6% (46.6–56.5) | +11 (−24 to +46) | 31 / 25 / 136 |
+| develop against the pin | 1000–1031 | 192 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 27 / 13 / 56 |
+| this change and #6653's against the pin | 1000–1031 | 192 | 106 / 86 | 55.2% (48.1–62.1) | +36 (−13 to +86) | 22 / 12 / 62 |
+
+The head to head leans the change's way in both batches and cannot
+tell it from noise. Against the pin it is four games behind develop on
+the same deals, well inside either interval; the pin's games and
+develop's part at their first different move, so that comparison is
+the noisier one. It is kept because it removes the judged mistakes:
+`judged-cd4ba2ab-316-s3` (Forest, not Mountain, into a green hand),
+`-e96c9333-430-s3` (Forest over Rogue's Passage), `-ba2fb40c-403-s2`
+(Island over Treasure Vault), `-791dca7d-354-s3` (Volcanic Island over
+a basic Island) and `-2485a7fe-445-s1` (Scrubland over Silent Clearing)
+now pass, and no other position changes. With the 25 turn 1–3 windows
+the suite is 399 positions: develop passes 363, this change and
+#6653's 369, the pin 249. The nine misses left are #6655's casts, one
+#6625 tapland and the two fastland windows. The opening-roll pin's
+three seeds play the same moves; only the logged land-drop prices
+change, so their digests are re-pinned.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):
