@@ -13,6 +13,7 @@ func TestLandEntryFactsComeFromCatalogShapes(t *testing.T) {
 		{"Path", "b473e293-59e3-4e04-acf2-622604aeb25f", "tapped", false},
 		{"Tower", "0895c9b7-ae7d-4bb3-af17-3b75deb50a25", "untapped", false},
 		{"Conditional checkland", "027dd013-baa7-4111-b3c9-f4d1414e9c45", "", false},
+		{"Godless Shrine", "73864fcc-1bde-4bc0-831e-2b93e546e417", "pay_life", false},
 	} {
 		c := rowsFixtureCard(tc.name, "Land", tc.oracle, me.ID)
 		c.AddKnower(me.ID)

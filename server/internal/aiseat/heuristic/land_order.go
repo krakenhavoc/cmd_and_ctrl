@@ -30,8 +30,14 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			// rather than changing the keep/mulligan or landfall policy.
 			return v - 1, "land drop: bounce land has no other land to return"
 		}
+		if p.cfg.LandDropByTurnMana && bounceCostsACast(st) {
+			return p.cfg.PassThreshold + bounceAfterCasts, "land drop: bounce land after the casts its returned land would pay for"
+		}
 	}
-	if landEntersUntapped(c) && p.landUnlocksSpell(st, c) {
+	if p.cfg.LandDropByTurnMana && p.idleTapland(st, m, c) {
+		return v + 0.25, "land drop: this turn's mana goes unused, the tapped land now"
+	}
+	if landEntersUntapped(c) && (p.landUnlocksSpell(st, c) || p.cfg.LandDropByTurnMana && p.landUnlocksCommander(st, c)) {
 		for _, other := range st.landChoices {
 			if other.Kind != legal.KindLand || other.Source == m.Source {
 				continue
@@ -72,14 +78,7 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 	}
 	mm := p.manaModel(st)
 	before := st.manaAvailable(mm)
-	view := *st.view
-	view.Battlefield.Cards = append(append([]protocol.CardView(nil), st.view.Battlefield.Cards...), *land)
-	added := &view.Battlefield.Cards[len(view.Battlefield.Cards)-1]
-	added.Controller, added.Tapped = st.me, false
-	added.SummoningSick = isCreature(added) && !hasKeyword(added, "haste")
-	future := *st
-	future.view = &view
-	after := future.manaAvailable(mm)
+	after := st.withUntappedLand(land).manaAvailable(mm)
 	for i := range st.seat.Hand.Cards {
 		card := &st.seat.Hand.Cards[i]
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
@@ -95,4 +94,17 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 		}
 	}
 	return false
+}
+
+// withUntappedLand is st with land on the battlefield, the bot's and
+// untapped: the mana it would have after the drop.
+func (st *state) withUntappedLand(land *protocol.CardView) *state {
+	view := *st.view
+	view.Battlefield.Cards = append(append([]protocol.CardView(nil), st.view.Battlefield.Cards...), *land)
+	added := &view.Battlefield.Cards[len(view.Battlefield.Cards)-1]
+	added.Controller, added.Tapped = st.me, false
+	added.SummoningSick = isCreature(added) && !hasKeyword(added, "haste")
+	future := *st
+	future.view = &view
+	return &future
 }

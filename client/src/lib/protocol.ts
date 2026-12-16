@@ -5236,7 +5236,7 @@ export interface PurposeView {
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
   entry_counters?: { kind: string; amount?: number; amount_is_x?: boolean }[];
   // #4317: own catalog entry only; conditional entries remain absent.
-  land_entry?: "tapped" | "untapped";
+  land_entry?: "tapped" | "untapped" | "pay_life";
   returns_land_on_entry?: boolean;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
