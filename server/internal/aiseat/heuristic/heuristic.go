@@ -1413,6 +1413,13 @@ type Config struct {
 	// and still count as castable soon: the land drops the hand is
 	// relying on drawing.
 	KeepCastReach int
+	// KeepNeedsColour mulligans a hand in the land range whose lands
+	// cannot pay the coloured pips of any spell in it (#6653,
+	// mulligan.go), when the mulligan leads to six cards or more, free
+	// or not. Off, such a hand was mulliganed only when the mulligan
+	// was free and the hand sat at the land floor (KeepNeedsCast).
+	// Off is the arena's `heuristic-keepscrewed`.
+	KeepNeedsColour bool
 	// MaxMulligans caps how far the bot will dig. London mulligans
 	// cost a card each; three is already a losing hand.
 	MaxMulligans int
@@ -1770,6 +1777,8 @@ func DefaultConfig() Config {
 		// The lands in hand only: a two-land hand keeps a two-drop.
 		KeepNeedsCast: true,
 		KeepCastReach: 0,
+		// #6653: and a hand whose lands cast nothing is mulliganed.
+		KeepNeedsColour: true,
 
 		BlockChumpLife: 8,
 		AttackReserve:  1,
@@ -2033,6 +2042,8 @@ func BaselineConfig() Config {
 	// #2693: the mulligan counted lands only.
 	c.KeepNeedsCast = false
 	c.KeepCastReach = 0
+	// #6653: a colour-screwed hand was kept when its mulligan cost a card.
+	c.KeepNeedsColour = false
 	return c
 }
 
@@ -2662,6 +2673,16 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d, keeping %d", lands, size, eff),
+		}
+	}
+	// #6653: a hand whose lands cast none of its spells, at any mana
+	// value, is mulliganed even when the mulligan costs a card. Two
+	// Plains and a hand of black spells is a six-card hand that waits
+	// for a black source; a fresh seven less one is better.
+	if p.cfg.KeepNeedsColour && !castableAtAll(st.seat.Hand.Cards) && hasSpell(st.seat.Hand.Cards) {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: %d lands in %d cast none of its spells", lands, size),
 		}
 	}
 	if p.cfg.KeepNeedsCast && lands == lo && next >= eff && !p.castableSoon(st.seat.Hand.Cards, lands) {

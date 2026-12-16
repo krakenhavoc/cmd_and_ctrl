@@ -3567,6 +3567,74 @@ A first version kept every instant removal, burn included; it held Gut
 Shot at a 1/1 (`TestBotPaysGutShotWithManaWhenItHasIt`). A damage pick
 is now never kept: it is priced by whether it kills.
 
+## Mulligans and the first three turns (#3615, S75)
+
+Round 7 of #3615, on the keep or mulligan and the bot's own turns 1–3.
+Develop `22ed7d590`, 144 all-heuristic four-seat games on the curated
+tables (48 per table, seeds 13000–13047, 14000–14047 and 15000–15047,
+`--rotate --lockstep --block-grace 0`, turn budget 4 so each game ends
+after every seat's third turn, decision logs in `all` mode), decks
+dealt from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened. The free first mulligan is CR 103.5c's (ADR 0168).
+
+**Keeps, all 757 keep windows.** Every 0–1 land seven with a free
+mulligan on offer was mulliganed (159 of 159), and every six-land one
+(6 of 6). A two-land seven with nothing castable by two mana was
+mulliganed when the mulligan was free (14 of 15) and kept when it cost
+a card (13 of 13), as `KeepNeedsCast` (#2693) intends. Six hands could
+cast none of their spells for colour; four were kept.
+
+**Turns 1–3.** In the precombat-main windows where a ramp card (a rock,
+a dork or a land-fetching spell) was castable, the bot cast a ramp card
+in 337, another spell in 76 and passed in 6. The six passes were rocks
+cast later in the postcombat main (`IdleLateRocks`), or a hand holding
+up Cyclonic Rift. No turn played no land while one was in hand.
+
+**Judged blind.** Two judging passes saw a sampled window's board, hand,
+command zone and legal moves, never the bot's pick: 32 keep windows,
+sampled by hand shape (more of the borderline ones), and 36 turn 1–3
+windows (land choice, ramp against another spell, several casts).
+
+| sample | windows | clear | bot agrees on clear | arguable | bot agrees on arguable |
+|---|---:|---:|---:|---:|---:|
+| keep or mulligan | 32 | 19 | 17 | 13 | 7 |
+| turns 1–3 | 36 | 25 | 11 | 11 | 7 |
+
+The clear disagreements:
+
+- #6653: two keeps of a hand whose lands cast none of its spells, or
+  only a one-mana burn spell (2).
+- #6654: which land to play (7): an untapped land tied on price with a
+  better one, so the move order chose (5), and a fastland not played
+  while it still enters untapped (2).
+- #6655: turn 2–3 casts with no single cause (7): the commander on
+  curve, dorks over a rock with no land in hand, a rock over a two-drop,
+  removal at a small creature over Mind Stone.
+
+**In the suite.** The 44 clear windows are strength-suite positions in
+the area `judged` (`judged-<game>-<seq>-s<seat>`, second tag `mulligan`
+or `opening`, third the hand shape or window kind): the 19 keep windows
+with #6653's change, the 25 turn 1–3 windows with #6654's. Disagreements
+reject the bot's move and sit in `known-misses.txt` until fixed.
+
+### A hand that casts nothing (#6653)
+
+`Config.KeepNeedsColour` ([bot.md](bot.md#the-mulligan-checks-for-something-to-cast-2693)).
+Develop `22ed7d590` plus the change, `boteval strength --baseline
+heuristic-keepscrewed --seeds 32` (curated tables, seeds 1000–1031, two
+seatings, rotated, lockstep), 2026-12-16 UTC, no stalls:
+
+| run | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---:|---|---|---|---|
+| against `heuristic-keepscrewed` | 192 | 96 / 96 | 50.0% (43.0–57.0) | +0 (−49 to +49) | 0 / 0 / 96 |
+
+No deal in the 192 games dealt a seat such a hand, so the games are the
+same game for game. The change is kept for the clear mistake it
+removes: `judged-82bca27a-5-s3` (two Plains and five black spells,
+kept with a card's mulligan on offer) passes, and no other position
+changes. `judged-479e2886-1-s3` (two Mountains, Wild Slash and white
+spells) stays a known miss.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):

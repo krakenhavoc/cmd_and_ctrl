@@ -22,6 +22,24 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // A card with no mana cost cannot be cast for one and does not count;
 // an X spell counts at X = 0, as manaShort reads it.
 func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
+	return castableBy(hand, lands+p.cfg.KeepCastReach)
+}
+
+// castableAtAll reports whether the hand's lands can pay the coloured
+// pips of any nonland spell in it, at any mana value: whether the hand
+// casts anything once its land drops come, whatever their colour.
+//
+// #6653 (KeepNeedsColour): two Plains and a hand of black spells
+// casts nothing until it draws a black source, and the lands it draws
+// are no more likely to be black than the deck's share.
+func castableAtAll(hand []protocol.CardView) bool {
+	return castableBy(hand, -1)
+}
+
+// castableBy is castableSoon's test with the mana-value cap explicit:
+// a spell counts when its mana value is at most maxMV (any, when maxMV
+// is negative) and the hand's lands cover its coloured pips.
+func castableBy(hand []protocol.CardView, maxMV int) bool {
 	have := map[string]int{}
 	wild := 0
 	for i := range hand {
@@ -44,7 +62,7 @@ func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
 		if isLand(c) || c.ManaCost == "" {
 			continue
 		}
-		if manaValue(c.ManaCost, 0) > lands+p.cfg.KeepCastReach {
+		if maxMV >= 0 && manaValue(c.ManaCost, 0) > maxMV {
 			continue
 		}
 		gap := 0
@@ -82,4 +100,15 @@ func colorlessOnly(c *protocol.CardView) bool {
 		seen = true
 	}
 	return seen
+}
+
+// hasSpell reports whether the hand holds a nonland card with a mana
+// cost: one castableAtAll can judge.
+func hasSpell(hand []protocol.CardView) bool {
+	for i := range hand {
+		if !isLand(&hand[i]) && hand[i].ManaCost != "" {
+			return true
+		}
+	}
+	return false
 }

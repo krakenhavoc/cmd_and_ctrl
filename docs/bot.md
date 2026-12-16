@@ -1781,6 +1781,18 @@ as none. A hand without such a spell takes the free mulligan. When the
 mulligan would cost a card the check does not apply, and the hand is
 kept on its land count as before. `BaselineConfig` turns it off.
 
+`KeepNeedsColour` (#6653, on; off in `BaselineConfig` and the arena's
+`heuristic-keepscrewed`) mulligans a hand whose lands cannot pay the
+coloured pips of any spell in it, at any mana value, whatever the land
+count in range and whether or not the mulligan is free, as long as it
+leads to six cards or more (CR 103.5, 103.5c: the first mulligan of a
+multiplayer game is free, and each later one puts a card on the
+bottom). Two Plains and five black spells waits on a black source the
+deck draws no faster than any land. A colourless spell (a Signet, Sol
+Ring) counts as castable, as does any spell when a land names no colour
+(a fetch land). Round 7's games kept 4 of the 6 such hands they were
+dealt in 757 keep windows.
+
 ### Which land a search takes (#2677)
 
 A library search scores each answer by `cardValue`, and every land is
