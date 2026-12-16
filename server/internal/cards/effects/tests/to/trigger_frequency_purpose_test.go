@@ -39,6 +39,7 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 			{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 2, DrawsAtPower: 3},
 		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
+		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
 	} {
 		got := rows(c.oracle, c.name)
 		if len(got) != len(c.want) {
@@ -89,6 +90,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "without both Draws"},
 		{"that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}, ""},
 		{"that much on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, LoseLifeThatMuch: true}, "does not fire on its controller gaining life"},
+		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
+		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
+		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},
 		{"doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesPlusOneCounters: true}, ""},
 		{"doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesPlusOneCounters: true}, "off the card"},
 		{"riot on a row", effects.PurposeOnActivated, game.Purpose{CreatureEntryCounters: 1}, "off the card"},

@@ -143,6 +143,8 @@ func (st *state) firingValue(cfg Config, pp *protocol.PurposeView) float64 {
 		l.Draws = pp.Draws
 	}
 	v := st.landfallRowValue(cfg, &l)
+	// #6626: the opponent whose draw fired it loses life (Sheoldred).
+	v += cfg.DamageToOpponent * float64(pp.DrawerLosesLife)
 	if pp.CreatureTokens > 0 {
 		v += float64(pp.CreatureTokens) * st.creatureEnterPayoff(cfg)
 	}

@@ -128,6 +128,9 @@ type PurposeView struct {
 	// LoseLifeThatMuch: a life_gain row's target opponent loses as much
 	// life as its controller gained (#6595).
 	LoseLifeThatMuch bool `json:"lose_life_that_much,omitempty"`
+	// DrawerLosesLife: an opponent_draw row makes the opponent who drew
+	// lose this much life (#6626).
+	DrawerLosesLife int `json:"drawer_loses_life,omitempty"`
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
@@ -561,6 +564,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EnteringCounters:            p.EnteringCounters,
 		DrawsAtPower:                p.DrawsAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
+		DrawerLosesLife:             p.DrawerLosesLife,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}

@@ -4517,6 +4517,7 @@ Every field is omitted when zero.
 | `entering_counters` | on a `creature_enters` row: the +1/+1 counters it puts on the entering creature (#6595) | Tribute to the World Tree |
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |
+| `drawer_loses_life` | on an `opponent_draw` row: the opponent whose draw fired it loses this much life (#6626) | Sheoldred, the Apocalypse |
 | `doubles_plus_one_counters` | on a card: +1/+1 counters put on its controller's creatures are doubled (#6595) | Branching Evolution |
 | `creature_entry_counters` | on a card: the +1/+1 counters each nontoken creature its controller casts can enter with because of it (riot's counter, #6595) | Rhythm of the Wild |
 | `cast_payoff` | on a triggered row: it pays out whenever its controller casts a spell of a kind, and says what it pays per cast: `spells` (`noncreature`, `instant_or_sorcery`, or absent for any spell), `min_mana_value`, `damage_each_opponent`, `lose_life_each_opponent` ([#6610](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6610)) | Kessig Flamebreather `{"spells": "noncreature", "damage_each_opponent": 1}`; Y'shtola, Night's Blessed `{"spells": "noncreature", "min_mana_value": 3, "damage_each_opponent": 2}` |

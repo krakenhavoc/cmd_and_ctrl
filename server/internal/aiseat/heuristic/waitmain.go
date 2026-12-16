@@ -1,6 +1,9 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // waitmain.go is the owner's gate on #2457, recorded in ADR 0126's
 // amendment of 2026-10-12: the bot's own upkeep and draw step are not a
@@ -34,5 +37,45 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 // waitsForMain reports whether m is a cast held for the bot's main phase
 // (Config.WaitForMain).
 func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
-	return p.cfg.WaitForMain && st.beforeMyMain && m.Kind == legal.KindCast && p.instantSpeed(st, m)
+	return p.cfg.WaitForMain && st.beforeMyMain && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&
+		!(p.cfg.KeepAnswers && p.removesDrawPunisher(st, m))
+}
+
+// removesDrawPunisher reports whether m, cast in the bot's own upkeep,
+// removes an opposing permanent with a row that fires when the bot draws
+// (#6626): Sheoldred, the Apocalypse, Smothering Tithe. Something the bot
+// can see does change before the main phase then: the draw step fires
+// the row. Killed in the upkeep it does not, and the mana is the main
+// phase's either way.
+func (p *Policy) removesDrawPunisher(st *state, m legal.Move) bool {
+	if !st.myTurn || st.step != "upkeep" {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	if card == nil {
+		return false
+	}
+	targets := spellTargets(card, cp)
+	if len(targets) == 0 {
+		return false
+	}
+	for _, t := range targets {
+		bc := st.bf[t.ID]
+		if t.Kind != "card" || bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || !firesOnOpponentDraw(bc) {
+			return false
+		}
+	}
+	return true
+}
+
+// firesOnOpponentDraw reports whether c has a triggered row declared to
+// fire on each card an opponent of its controller draws.
+func firesOnOpponentDraw(c *protocol.CardView) bool {
+	for i := range c.AbilityRows {
+		if r := &c.AbilityRows[i]; r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "opponent_draw" {
+			return true
+		}
+	}
+	return false
 }

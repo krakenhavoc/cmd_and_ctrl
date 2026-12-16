@@ -336,6 +336,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
 			return v, "drain the opponent closest to dead"
 		}
+		// #6626: a divided damage share is worth its target only where it
+		// kills (keep_answers.go).
+		if v, ok := st.dividedDamageValue(p.cfg, ch, targets, cp.Distribution); ok {
+			return v, "pick target: divided damage where it kills"
+		}
 		return st.targetsValue(p.cfg, targets), "pick target"
 
 	case choiceSacrifice:

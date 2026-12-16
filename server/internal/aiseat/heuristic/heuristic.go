@@ -125,6 +125,17 @@ type Config struct {
 	// something on the stack. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noholdremoval`.
 	HoldInstantRemoval bool
+	// KeepAnswers keeps the only instant answers in hand for a real
+	// threat (keep_answers.go, #6626): an instant that removes an opposing
+	// permanent priced below KeepAnswerThreat, shared among the instant
+	// answers held, waits like held removal. WaitForMain also lets the
+	// bot's upkeep kill a permanent whose row fires on its draw
+	// (Sheoldred) before the draw step. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nokeepanswers`.
+	KeepAnswers bool
+	// KeepAnswerThreat is the removal price a target needs for the bot's
+	// only instant answer (keep_answers.go).
+	KeepAnswerThreat float64
 	// PriceShieldSaves prices a spell that shields the bot's whole side
 	// (Teferi's Protection) by what it saves from the stack or from
 	// combat damage (shield_save.go, #6596). Off prices it by its mana
@@ -1617,6 +1628,8 @@ func DefaultConfig() Config {
 		DeathsAnyCreature: true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
+		KeepAnswers:        true,
+		KeepAnswerThreat:   keepAnswerThreat,
 		// #6596: a shield is priced by its save, and the main phase keeps
 		// mana open for an instant worth more on the opponents' turns.
 		PriceShieldSaves: true,
@@ -1988,6 +2001,7 @@ func BaselineConfig() Config {
 	c.PriceTeamCounters = false
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
+	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false

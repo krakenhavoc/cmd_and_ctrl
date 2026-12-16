@@ -23,6 +23,9 @@ import (
 // who drew rather than whoever happens to be targeted. Life loss,
 // not damage, so nothing prevents it.
 //
+// The opponent's row declares Fires opponent_draw with DrawerLosesLife 2
+// (#6626).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -38,6 +41,10 @@ func init() {
 					return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 				},
 				Key: "Sheoldred, the Apocalypse — an opponent loses 2 life",
+				// #6626: once per card an opponent draws, that opponent
+				// loses 2. Read by the heuristic's yield and by its
+				// removal timing (kill it before the draw step).
+				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2},
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Sheoldred, the Apocalypse — an opponent loses 2 life")
 					item.Params.Player = ev.Actor

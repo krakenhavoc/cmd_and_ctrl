@@ -44,6 +44,10 @@ import (
 // holdsRemoval reports whether m is instant removal held for an
 // opponent's turn (Config.HoldInstantRemoval).
 func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
+	if p.keepsAnswer(st, m) {
+		// #6626 (keep_answers.go): the only answer, kept for a real threat.
+		return true
+	}
 	if !p.cfg.HoldInstantRemoval || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}

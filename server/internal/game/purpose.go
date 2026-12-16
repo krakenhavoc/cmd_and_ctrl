@@ -213,6 +213,10 @@ type Purpose struct {
 	// Bond. No printed number would be true. Refused unless Fires is
 	// life_gain.
 	LoseLifeThatMuch bool
+	// DrawerLosesLife: on an opponent_draw row, the opponent whose draw
+	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
+	// Refused unless Fires is opponent_draw.
+	DrawerLosesLife int
 
 	// The fields below were added for exert (ADR 0130 §9 and its
 	// amendment of 2026-10-07). The heuristic reads them on a row the
@@ -1123,9 +1127,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
-	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch
+	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
 	if out.Fires == "" {
-		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch
+		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 	}
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.CreatureEntryCounters = p.CreatureEntryCounters + o.CreatureEntryCounters
