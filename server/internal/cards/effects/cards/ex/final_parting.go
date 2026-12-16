@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "a5852994-d816-4e62-8a03-254223714544",
 		Name:         "Final Parting",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tutors: 1, SelfMillTutor: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller, source := ctx.Controller(), ctx.Source()
 			return effects.SearchLibrary{

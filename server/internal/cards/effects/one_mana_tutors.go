@@ -41,7 +41,7 @@ func init() {
 		OracleID:     "c5229c17-b7be-4b05-b683-f2277edc4849",
 		Name:         "Enlightened Tutor",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return TutorToTop(ctx, "Enlightened Tutor — an artifact or enchantment card", true,
 				func(c game.Card) bool { return c.IsArtifact() || c.IsEnchantment() })
@@ -52,7 +52,7 @@ func init() {
 		OracleID:     "e8863518-0bfa-49c3-8c6e-6c9116a81051",
 		Name:         "Worldly Tutor",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return TutorToTop(ctx, "Worldly Tutor — a creature card", true,
 				func(c game.Card) bool { return c.IsCreature() })
@@ -63,7 +63,7 @@ func init() {
 		OracleID:     "fb81f95c-70f8-4eb7-8d15-15d0ae23ec03",
 		Name:         "Mystical Tutor",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Tutors: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return TutorToTop(ctx, "Mystical Tutor — an instant or sorcery card", true,
 				func(c game.Card) bool { return c.IsInstant() || c.IsSorcery() })
@@ -74,6 +74,7 @@ func init() {
 		OracleID:     "16cd0b90-f70c-4efa-b252-8de8784ef9a3",
 		Name:         "Imperial Seal",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{Tutors: 1},
 		OnResolve: ResolveSteps(
 			// "Search your library for a card, then shuffle and put that card on
 			// top. You lose 2 life." No reveal, any card. The life loss is the next

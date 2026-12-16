@@ -501,6 +501,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 				v += tv
 			}
+			// A crew before attackers is worth the crewed Vehicle's
+			// attack (crew_attack.go), in place of ActivateBase.
+			if cv, ok := p.crewAttackValue(st, src, row); ok {
+				v, reason, purposed = cv, "activate (crew to attack)", true
+			}
 			// #6595: a doubling of the +1/+1 counters on the bot's
 			// creatures (team_counters.go), in place of ActivateBase.
 			if cv, ok := p.teamCountersValue(st, src, row); ok {

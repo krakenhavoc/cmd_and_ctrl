@@ -2373,6 +2373,34 @@ Against the pin the 192 games are the same move for move; head to head
 the upkeep came up (Mystic Remora is in izzet-spellslinger) and the
 result is noise. The strength suite goes from 323 to 324 of 355.
 
+## Tutors that declare what they find (#6664, S75)
+
+Twenty-two catalog tutor spells now declare `Purpose.Tutors` (with
+`Discards` or `SelfMillTutor` where printed). The change is catalog data
+that every seat reads, so it has no switch to seat against: it was
+measured on the same seeded deals before and after. 60 all-heuristic games
+on the 20 round 7 sweep decks that hold one of them (5 tables, seeds
+9000–9411, lockstep, rotation), develop `e8315367a` without and with the
+change, 2026-12-16 UTC, no stalls.
+
+| card | seat-games cast / offered, before | after |
+|---|---|---|
+| Demonic Counsel | 0 / 2 | 2 / 2 |
+| Sylvan Scrying | 2 / 4 | 4 / 4 |
+| Steelshaper's Gift | 4 / 7 | 5 / 6 |
+| Merchant Scroll | 1 / 4 | 2 / 4 |
+| Gamble | 2 / 4 | 3 / 4 |
+| Solve the Equation | 7 / 10 | 8 / 11 |
+| Diabolic Intent | 0 / 11 | 1 / 11 |
+| the other seven | 21 / 31 | 21 / 31 |
+| **all fourteen offered** | **37 / 73 (51%)** | **46 / 73 (63%)** |
+
+Thirteen of the 20 decks won one or two games more or fewer, with no
+direction (16 wins moved in all). No curated deck holds these cards, so
+the curated tables, `boteval strength` against the pin and the strength
+suite (335 of 355) are unchanged. Diabolic Intent is still rarely cast: its
+sacrifice of a creature is charged at the creature's worth.
+
 ## Draw spells priced by their cards (#6593, S75)
 
 Four draw spells declared no purpose, because their amount is not a
@@ -3107,6 +3135,36 @@ seat's life are a rare finishing move, so the gate is the unit tests
 (`pinger_test.go`: a Ballista at a seat within reach, a blocked Ballista
 with the unblocked attack, a Bolt plus pings in the kill search, a
 Goblin Bombardment drain) and no regression in games or the suite.
+
+## A crew priced by the Vehicle's attack (#6663, S75)
+
+`Config.PriceCrewAttacks` ([bot.md](bot.md)). The round 7 sweep dealt 48
+Commander decks from the `work/s82-cards` dump (35 `reversible_card`
+printings flattened): a commander from the top 400 EDHREC-ranked catalog
+legends, 63 catalog spells and 5–10 catalog lands in its identity, weighted
+to EDHREC rank. 144 all-heuristic games on 12 tables of four (seeds
+7000–7511 and 8000–8511, lockstep, rotation) cast ten different Vehicles and
+crewed none, in 0 of 34 seat-games with a crew on offer.
+
+All runs below: develop `e8315367a` plus the change, two chairs of each
+policy, every deal in both seatings, lockstep, rotation, 2026-12-16 UTC,
+no stalls. The Vehicle tables are the 12 dealt decks that hold a Vehicle.
+
+| run | seeds | games | current / other | share (95% CI) | Elo (95% CI) | pairs won both ways |
+|---|---|---:|---|---|---|---|
+| against `heuristic-nocrewattacks`, Vehicle tables | 11000–11023 | 144 | 70 / 72 | 49.3% (41.2–57.4) | −5 (−62 to +52) | 7: 3 current, 4 other |
+| against `heuristic-nocrewattacks`, curated tables | 1000–1031 | 192 | 96 / 96 | 50.0% (43.0–57.0) | +0 (−49 to +49) | 0 (all 96 split) |
+| against `heuristic-pinned`, curated tables | 1000–1031 | 192 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 40: 27 current, 13 pinned |
+
+The curated tables hold no Vehicle, and every deal there split the same
+way with the switch on and off, so develop against the pin is the same
+110 / 82 on these seeds. With the switch on, 24 all-heuristic games on the
+Vehicle tables crewed in 11 of 27 seat-games with a crew on offer (34
+crews; it was 0 of 34). In three decision-logged games, both crews were
+followed by an attack with the Vehicle, and Brotherhood Vertibird was not
+crewed (−1.80) by a creature that attacked for more. The strength suite is
+335 of 355 with the switch on and off. The games are noise, and the change
+is kept for the decision it fixes.
 
 ## Judged positions (#3615, S75)
 
