@@ -1350,6 +1350,25 @@ type Config struct {
 	// consecutive turns.
 	ConcedeLife  int
 	ConcedeTurns int
+
+	// Lookahead is the spike's one-turn-cycle lookahead (lookahead.go,
+	// #3615): the LookaheadWidth best attack candidates and main-phase
+	// casts by today's price are each played one turn cycle forward in
+	// the heuristic's own board model (the crack-back and the bot's next
+	// swing), and LookaheadWeight times the forecast's change is added
+	// to their price. Off in DefaultConfig; on in the arena's
+	// `heuristic-lookahead`.
+	Lookahead bool
+	// LookaheadWidth is how many candidates are played forward.
+	LookaheadWidth int
+	// LookaheadWeight scales the forecast's change.
+	LookaheadWeight float64
+	// LookaheadNextTurn discounts the bot's next swing for what the
+	// opponents do before it.
+	LookaheadNextTurn float64
+	// LookaheadMaxCards skips the lookahead on a bigger battlefield,
+	// the deterministic time budget (0: no cap).
+	LookaheadMaxCards int
 }
 
 // DefaultConfig is the shipped tuning.
@@ -1533,6 +1552,11 @@ func DefaultConfig() Config {
 		HoldDrawsForEndStep: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
+
+		LookaheadWidth:    3,
+		LookaheadWeight:   1.0,
+		LookaheadNextTurn: 0.5,
+		LookaheadMaxCards: 200,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #6612: a buff Aura is worth a share of its host.
@@ -2300,6 +2324,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	anySink, anySinkVal, anySinkReason := -1, 0.0, ""
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
+	// The spike's one-turn lookahead (lookahead.go): the best main-phase
+	// casts by today's price, adjusted by what they leave a turn later.
+	priced, ahead := p.lookaheadPrices(ctx, st, moves, threshold)
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
 			break
@@ -2307,7 +2334,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if moves[i].Kind == legal.KindPass || moves[i].Kind == legal.KindFinishBlocks {
 			continue
 		}
-		v, reason := p.valueOf(st, moves[i])
+		var v float64
+		var reason string
+		if priced != nil && priced[i].ok {
+			v, reason = priced[i].v, priced[i].reason
+		} else {
+			v, reason = p.valueOf(st, moves[i])
+		}
+		if d, ok := ahead[i]; ok {
+			v += d
+			reason += fmt.Sprintf(" (lookahead %+.2f)", d)
+		}
 		vals[i] = v
 		isSink := p.cfg.SinkManaLast && p.manaSink(st, moves[i])
 		if p.holdsRemoval(st, moves[i]) {

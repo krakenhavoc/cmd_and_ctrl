@@ -40,9 +40,11 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -576,6 +578,14 @@ const VariantNoIdleCrew = "noidlecrew"
 // NoIdleCrewContestant is an arena name only.
 const NoIdleCrewContestant = string(tiers.Heuristic) + "-" + VariantNoIdleCrew
 
+// VariantLookahead is today's heuristic with the spike's one-turn
+// lookahead on (Config.Lookahead, #3615), seated as
+// `heuristic-lookahead`.
+const VariantLookahead = "lookahead"
+
+// LookaheadContestant is an arena name only.
+const LookaheadContestant = string(tiers.Heuristic) + "-" + VariantLookahead
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -705,6 +715,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noeotdraws` (#6593) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
 // `heuristic-noidlecrew` (#6615) is one too.
+// `heuristic-lookahead` (#3615's lookahead spike) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
 // `heuristic-nonextkill` and `heuristic-racefocusfirst` (#6609) are too.
 func ParseContestant(s string) (SeatSpec, error) {
@@ -841,6 +852,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
+	case LookaheadContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLookahead}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1134,7 +1147,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDiscardOrder:
 		return true
-	case VariantNoIdleCrew:
+	case VariantNoIdleCrew, VariantLookahead:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
 		return true
@@ -1908,6 +1921,17 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoIdleCrew:
 		h := heuristic.DefaultConfig()
 		h.PriceIdleCrew = false
+		opt.Heuristic = &h
+	case VariantLookahead:
+		h := heuristic.DefaultConfig()
+		h.Lookahead = true
+		// SPIKE ONLY (not for commit): weight override.
+		if w, err := strconv.ParseFloat(os.Getenv("SPIKE_LA_WEIGHT"), 64); err == nil {
+			h.LookaheadWeight = w
+		}
+		if w, err := strconv.ParseFloat(os.Getenv("SPIKE_LA_NEXT"), 64); err == nil {
+			h.LookaheadNextTurn = w
+		}
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

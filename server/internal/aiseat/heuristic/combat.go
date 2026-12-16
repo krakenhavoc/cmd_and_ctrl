@@ -347,6 +347,8 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		home = homeBlockers(st)
 	}
 
+	// The spike's one-turn lookahead (lookahead.go) weighs these.
+	var cands []lookCand
 	best, bestVal, bestReason := -1, 0.0, ""
 	for i := range moves {
 		if !plainAttack(moves[i]) {
@@ -413,6 +415,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if best < 0 || v > bestVal {
 			best, bestVal, bestReason = i, v, reason
 		}
+		if p.cfg.Lookahead {
+			cands = append(cands, lookCand{index: i, value: v, reason: reason, move: moves[i], atk: atk, def: ap.Target})
+		}
 		// ADR 0130 §9: the twin that exerts this attacker, taken when
 		// the exert's gain is worth more than its cost (exert.go).
 		if !p.cfg.PriceExert {
@@ -436,6 +441,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 		if ev > bestVal {
 			best, bestVal, bestReason = twin, ev, ereason
+		}
+	}
+	if best >= 0 && plainAttack(moves[best]) {
+		if d, ok := p.lookaheadAttack(st, cands); ok {
+			return d, d.Reason != ""
 		}
 	}
 	if best >= 0 && bestVal > p.cfg.PassThreshold {
