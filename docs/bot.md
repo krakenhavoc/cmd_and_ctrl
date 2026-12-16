@@ -5555,9 +5555,10 @@ held on purpose or priced short:
   body. In simic-ramp those lands are worth more than that, because
   Tatyova draws a card for each and Lotus Cobra adds mana, but no
   landfall payoff is priced.
-- A Vehicle's crew is priced at `ActivateBase` less the tapped creature,
-  under `PassThreshold`, so Smuggler's Copter is crewed in fewer than
-  half the games it is cast in.
+- A Vehicle's crew is priced by the crewed Vehicle's attack only before
+  the bot's own attackers (`Config.PriceCrewAttacks`, below). A crew to
+  block on an opponent's turn keeps `ActivateBase` less the tapped
+  creature, under `PassThreshold`.
 
 **A non-tap activated ability with no declared purpose is a flat
 +0.50.** That is `ActivateBase`, and S66 left it alone (ADR 0126 owner
@@ -5771,6 +5772,23 @@ when the Vehicle is already a creature, or when the turn's plan
 or no declare-blockers step left on an opponent's
 (`Config.PriceIdleCrew`; `heuristic-noidlecrew` turns it off). A saddle
 and a tap-for-power row share the crew fields and are not affected.
+
+**A crew before the bot's own attackers is priced by the attack the
+Vehicle makes** (`Config.PriceCrewAttacks`, `crew_attack.go`;
+`heuristic-nocrewattacks` turns it off, [#6663](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6663)).
+At the flat activation price less the creatures it taps, a crew never
+cleared passing: in the round 7 sweep (144 games on 48 decks dealt from
+the dump) the bot cast ten Vehicles and crewed none, in 0 of 34
+seat-games. In the bot's precombat main phase and beginning of combat a
+crew is now worth the crewed Vehicle's best attack (`attackGivenUp`, the
+number `decideAttack` weighs an attacker at), in place of `ActivateBase`.
+The crew still pays `tapCreatureCost` for each creature it taps, which
+before combat is that creature's own best attack, so the trade is the
+Vehicle's attack against the crew's. A Vehicle that is tapped, a
+defender, or entered this turn without haste is worth nothing to crew.
+The view marks only creatures as summoning-sick, so "entered this turn"
+is read from the log: a zone event that put it onto the battlefield on
+this turn's `turn.seq`.
 
 **An X paid in LIFE is priced the same way, one short of the life
 total.** Toxic Deluge is `{2}{B}` with no `{X}` in it — its X is
