@@ -1283,6 +1283,7 @@ func knownVariant(v string) bool {
 	case VariantNoIdleCrew:
 		return true
 	case VariantNoLandTempo:
+		return true
 	case VariantNoKeepAnswers:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
@@ -2088,6 +2089,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLandTempo:
 		h := heuristic.DefaultConfig()
 		h.LandDropByTurnMana = false
+		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()
 		h.KeepAnswers = false
