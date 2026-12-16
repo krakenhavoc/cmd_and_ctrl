@@ -55,6 +55,13 @@ type Config struct {
 	// OrderLandDrops prefers a land that unlocks a printed mana cost,
 	// and puts a bounce land last when no other land can return (#4317).
 	OrderLandDrops bool
+	// LandDropByTurnMana prices the land drop against this turn's mana
+	// (#6625, land_tempo.go): a land that gives no mana this turn (a
+	// tapland, a declined shockland, Evolving Wilds) goes first when the
+	// untapped one would unlock nothing, and a bounce land waits for the
+	// casts that need the land it would return. Off in BaselineConfig and
+	// the arena's `heuristic-nolandtempo`.
+	LandDropByTurnMana bool
 
 	Weights Weights
 
@@ -1383,8 +1390,9 @@ type Config struct {
 // DefaultConfig is the shipped tuning.
 func DefaultConfig() Config {
 	return Config{
-		OrderLandDrops: true,
-		Weights:        DefaultWeights(),
+		OrderLandDrops:     true,
+		LandDropByTurnMana: true,
+		Weights:            DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -1707,6 +1715,7 @@ func DefaultConfig() Config {
 func BaselineConfig() Config {
 	c := DefaultConfig()
 	c.OrderLandDrops = false
+	c.LandDropByTurnMana = false
 	c.CommanderFirstCastBonus = 0
 	// §2, mana sources (PR 3).
 	c.Weights.ManaPerExtra = 0

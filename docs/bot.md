@@ -4773,6 +4773,36 @@ own entry; no own catalog replacement marks an untapped entry. A
 conditional entry leaves the fact absent and gets no speculative entry bonus.
 `heuristic-nolandorder` turns off only this ordering in the arena.
 
+### The land drop priced against the turn's mana (#6625, S75)
+
+`Config.LandDropByTurnMana` (`land_tempo.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-nolandtempo`) adds two cases
+#4317 left:
+
+- **A land that gives no mana this turn goes first when the untapped
+  one buys nothing.** Such a land is one with `land_entry: tapped`, a
+  shockland (`land_entry: pay_life`, whose life the bot declines when the
+  mana would go unused), or a land with no mana ability whose only row
+  fetches a land tapped (an ability row whose `lands` exceeds its
+  `lands_untapped`: Evolving Wilds, Terramorphic Expanse). It gets +0.25
+  over an untapped land on offer that unlocks no spell in hand and not
+  the commander (tax included). Played now it is untapped next turn,
+  and the untapped land still gives its mana the turn it is played.
+  Prismatic Vista fetches untapped, so it is not one.
+- **A bounce land waits for the casts.** While every land the bot
+  controls is untapped and a spell with a mana cost is on offer, a
+  bounce land drops to 0.25 over passing: below an ordinary cast, so
+  the turn's rock or ramp spell is cast first and the bounce land then
+  returns a tapped land.
+
+The commander now counts for #4317's untapped-land preference as well:
+an untapped land that makes the commander castable this turn beats a
+tapland.
+
+`land_entry: pay_life` is projected for a land whose only own
+replacement is "you may pay N life; if you don't, it enters tapped"
+(`game.Purpose.LandEntry`, the shocklands).
+
 ### A block priced by what its cards are worth (#6611, S75)
 
 `decideBlock` priced both sides of a block by `CombatValue`, the body

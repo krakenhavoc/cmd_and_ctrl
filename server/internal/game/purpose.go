@@ -36,7 +36,9 @@ type Purpose struct {
 
 	// LandEntry is projected from a land's own catalog replacements:
 	// "tapped" for an unconditional self-tap, "untapped" for no entry
-	// replacements, empty for unknown/conditional entry (#4317).
+	// replacements, "pay_life" when its only own replacement is "you may
+	// pay N life; if you don't, it enters tapped" (#6625), empty for
+	// other unknown/conditional entry (#4317).
 	// It is not a prediction of other permanents' replacement effects.
 	LandEntry string
 	// ReturnsLandOnEntry declares the printed mandatory return of a
@@ -1041,10 +1043,19 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		if len(d.Replacements) == 0 {
 			p.LandEntry = "untapped"
 		}
+		payLife := len(d.Replacements) > 0
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {
 				p.LandEntry = "tapped"
 			}
+			if r.EntryLifeCost <= 0 || !r.SelfReplacement || r.ActiveWhen != (Designation{}) {
+				payLife = false
+			}
+		}
+		if payLife && p.LandEntry == "" {
+			// Its only own replacement is "you may pay N life; if you
+			// don't, it enters tapped" (the shocklands, #6625).
+			p.LandEntry = "pay_life"
 		}
 	}
 	return p
