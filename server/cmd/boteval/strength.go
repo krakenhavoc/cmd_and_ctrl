@@ -66,7 +66,7 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 	var o strengthOpts
 	fs := flag.NewFlagSet("strength", flag.ContinueOnError)
 	fs.SetOutput(out)
-	tables := fs.String("tables", "curated", "curated (the nightly's three tables; needs a dump), synthetic (no dump), or explicit lineups: decks comma-separated, tables separated by ';'")
+	tables := fs.String("tables", "curated", "curated (the nightly's three tables; needs a dump), wide (two tables of archetypes the curated ones lack; needs a dump), all (curated then wide), synthetic (no dump), or explicit lineups: decks comma-separated, tables separated by ';'")
 	fs.IntVar(&o.seeds, "seeds", 24, "deals per table; each is played twice, chairs swapped. A multiple of 4 balances turn order")
 	fs.Uint64Var(&o.seed, "seed", 1000, "first deal's seed")
 	fs.IntVar(&o.parallel, "parallel", runtime.NumCPU(), "games in flight at once (lockstep games are independent, so the result does not depend on it)")
@@ -97,6 +97,10 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 	switch strings.TrimSpace(*tables) {
 	case "curated", "":
 		o.tables = botarena.DefaultStrengthTables
+	case "wide":
+		o.tables = botarena.WideStrengthTables
+	case "all":
+		o.tables = append(append([][]string(nil), botarena.DefaultStrengthTables...), botarena.WideStrengthTables...)
 	case "synthetic":
 		o.tables = botarena.SyntheticStrengthTables
 	default:

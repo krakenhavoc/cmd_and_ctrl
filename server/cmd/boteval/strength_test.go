@@ -36,6 +36,16 @@ func TestParseStrength(t *testing.T) {
 	if !needsDump(o.tables) || !needsDump(botarena.DefaultStrengthTables) {
 		t.Error("curated decks need a dump")
 	}
+	// The wide tables run apart from the curated ones, or after them;
+	// the curated tables keep their order, so old numbers compare.
+	if o, err = parseStrength([]string{"--tables", "wide"}, io.Discard); err != nil || len(o.tables) != len(botarena.WideStrengthTables) || !needsDump(o.tables) {
+		t.Errorf("--tables wide: %v, %v", o.tables, err)
+	}
+	if o, err = parseStrength([]string{"--tables", "all"}, io.Discard); err != nil || len(o.tables) != len(botarena.DefaultStrengthTables)+len(botarena.WideStrengthTables) {
+		t.Errorf("--tables all: %v, %v", o.tables, err)
+	} else if strings.Join(o.tables[0], ",") != strings.Join(botarena.DefaultStrengthTables[0], ",") || strings.Join(o.tables[3], ",") != strings.Join(botarena.WideStrengthTables[0], ",") {
+		t.Errorf("--tables all is not curated then wide: %v", o.tables)
+	}
 	for _, bad := range [][]string{{"--seeds", "0"}, {"--baseline", "assisted"}, {"--baseline", "nope"}, {"--no-games", "--no-suite"}, {"--fail-elo", "-5"}} {
 		if _, err := parseStrength(bad, io.Discard); err == nil {
 			t.Errorf("%v parsed", bad)
