@@ -351,3 +351,27 @@ func TestB815GusthasScepterExilesReturnsAndLosesItsPile(t *testing.T) {
 		t.Error("the exiled card did not go to its owner's graveyard when the Scepter left")
 	}
 }
+
+// A black Soldevi Adnate is one of its own sacrifice candidates. "What
+// could it produce" (CR 106.7) asks each candidate what IT could produce,
+// and before the fix asked the Adnate itself with a fresh visited set, so
+// a lone Adnate on the battlefield recursed until the process died
+// (#6656). Returning at all is the point; what it returns is only ever
+// {B}.
+func TestB815SoldeviAdnateThatCouldSacrificeItselfAnswersCouldProduce(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	adnate := effectstest.ApaPush(g, me.ID, me.ID, game.Card{
+		Name: "Soldevi Adnate", TypeLine: "Creature — Human Cleric", OracleID: b815Adnate,
+		ManaCost: "{1}{B}", Colors: []string{"B"}, Power: 1, Toughness: 2,
+	})
+	var got []string
+	g.WithWriteLock(func() {
+		got = g.ProducibleManaLocked(*effectstest.FindBattlefieldCardForTest(g, adnate))
+	})
+	for _, m := range got {
+		if m != "B" {
+			t.Errorf("could produce %v, want nothing but {B}", got)
+		}
+	}
+}

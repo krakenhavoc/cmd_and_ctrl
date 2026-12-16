@@ -10541,6 +10541,16 @@ func (g *Game) maxCounterPaymentLocked(playerID, sourceID uuid.UUID, rc *Counter
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) maxManaPaymentLocked(playerID, sourceID uuid.UUID, ab *ManaAbilityShape) PaidCost {
+	return g.maxManaPaymentVisitingLocked(playerID, sourceID, ab, map[uuid.UUID]bool{})
+}
+
+// maxManaPaymentVisitingLocked is maxManaPaymentLocked carrying
+// producibleManaVisitingLocked's path of cards already being asked what
+// they could produce. A sacrifice candidate's own "could produce" is
+// asked through it, so a source that may sacrifice itself (a black
+// Soldevi Adnate) or two that may sacrifice each other end the walk
+// instead of recursing until the stack is gone.
+func (g *Game) maxManaPaymentVisitingLocked(playerID, sourceID uuid.UUID, ab *ManaAbilityShape, visiting map[uuid.UUID]bool) PaidCost {
 	if ab == nil {
 		return PaidCost{}
 	}
@@ -10572,7 +10582,7 @@ func (g *Game) maxManaPaymentLocked(playerID, sourceID uuid.UUID, ab *ManaAbilit
 		seen := map[string]bool{}
 		for _, id := range g.sacrificeCandidatesLocked(playerID, ab.SacrificeOther) {
 			if c := findBattlefieldCard(g, id); c != nil {
-				for _, m := range g.ProducibleManaLocked(*c) {
+				for _, m := range g.producibleManaVisitingLocked(*c, visiting) {
 					seen[m] = true
 				}
 			}
