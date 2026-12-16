@@ -562,6 +562,12 @@ const VariantPaysUpkeep = "paysupkeep"
 // PaysUpkeepContestant is an arena name only.
 const PaysUpkeepContestant = string(tiers.Heuristic) + "-" + VariantPaysUpkeep
 
+// VariantTappedFetch is today's heuristic pricing a searched land that enters tapped like one that does not, as before #6634 (Config.SearchUntappedLands false), seated as `heuristic-tappedfetch`.
+const VariantTappedFetch = "tappedfetch"
+
+// TappedFetchContestant is an arena name only.
+const TappedFetchContestant = string(tiers.Heuristic) + "-" + VariantTappedFetch
+
 // VariantNoHoldRemoval is today's heuristic casting instant removal
 // whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
 // false), seated as `heuristic-noholdremoval`.
@@ -721,6 +727,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
+// `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
 // `heuristic-keepwipes` (#3615 round 6) is one too.
 // `heuristic-nowalkerattacks` (#6633) is one too.
@@ -856,6 +863,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
+	case TappedFetchContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTappedFetch}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case KeepWipesContestant:
@@ -1154,6 +1163,8 @@ func knownVariant(v string) bool {
 	case VariantNoPlayerChoices:
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws:
+		return true
+	case VariantTappedFetch:
 		return true
 	case VariantPaysUpkeep:
 		return true
@@ -1930,6 +1941,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPaysUpkeep:
 		h := heuristic.DefaultConfig()
 		h.PriceOwnUpkeep = false
+		opt.Heuristic = &h
+	case VariantTappedFetch:
+		h := heuristic.DefaultConfig()
+		h.SearchUntappedLands = false
 		opt.Heuristic = &h
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()

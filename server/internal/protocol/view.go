@@ -12428,7 +12428,13 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					break
 				}
 				if card, ok := g.LookupCardForEffect(id); ok {
-					v.Options = append(v.Options, viewOfCard(card))
+					cv := viewOfCard(card)
+					// #6634: what the card does, as a hand card
+					// shows it, so a searcher can weigh a land that
+					// enters tapped (land_entry) against one that does
+					// not. Only the chooser is sent the list.
+					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
+					v.Options = append(v.Options, cv)
 				}
 			}
 			// #6216: the cards the searcher may cast while searching.

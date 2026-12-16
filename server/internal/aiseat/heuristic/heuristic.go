@@ -508,6 +508,13 @@ type Config struct {
 	// baseline) takes the first land offered, every land being one flat
 	// cardValue.
 	LandColorNeed float64
+	// SearchUntappedLands charges a searched land that enters tapped by
+	// its own text the gap between an untapped and a tapped mana source,
+	// and gives one that enters untapped and makes a card in hand
+	// castable landUnlockBonus (search_entry.go, #6634). Off (the
+	// zero value, the baseline and the arena's `heuristic-tappedfetch`)
+	// prices both alike.
+	SearchUntappedLands bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -1454,6 +1461,7 @@ func DefaultConfig() Config {
 		PriceLibraryExileCost: true,
 
 		LandColorNeed:       0.30,
+		SearchUntappedLands: true,
 		DiscardByDistance:   true,
 		DistanceDiscount:    0.60,
 		DiscardSpellPerMana: 1.00,
@@ -1822,6 +1830,7 @@ func BaselineConfig() Config {
 	c.BlockSetSurvives = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
+	c.SearchUntappedLands = false
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
 	c.PriceOwnUpkeep = false
