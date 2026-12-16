@@ -621,6 +621,9 @@ func CuratedDeck(idx *cards.Index, id string) ([]game.Card, error) {
 	if idx == nil {
 		return nil, fmt.Errorf("botarena: deck %q needs a Scryfall dump (--dump or $CMDCTRL_SCRYFALL_DUMP)", id)
 	}
+	if d, ok := wideDeck(id); ok {
+		return loadWideDeck(idx, d)
+	}
 	list, err := decks.Load(idx, id)
 	if err != nil {
 		return nil, fmt.Errorf("botarena: %w", err)

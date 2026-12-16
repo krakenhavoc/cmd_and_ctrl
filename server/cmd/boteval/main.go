@@ -128,7 +128,7 @@ subcommands:
           by area for both. Exits 1 on a significant regression
           (with --fail-elo N, only one at least N Elo deep).
 
-          boteval strength [--tables curated|synthetic|'a,b,c,d;e,f,g,h']
+          boteval strength [--tables curated|wide|all|synthetic|'a,b,c,d;e,f,g,h']
                            [--seeds 24] [--seed 1000] [--parallel N]
                            [--turn-budget 60] [--dump path] [--suite DIR]
                            [--baseline heuristic-pinned] [--no-games] [--no-suite]

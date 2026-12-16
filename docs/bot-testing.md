@@ -7,7 +7,7 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval suite run [--dir DIR] [--policy heuristic|assisted|strong] [--max-think 20s] [--think] [--max-tokens N] [--note text] [--parallel N] [--out report.json] [--md]` — asks a policy every labelled position in `server/internal/aiseat/suite/testdata/positions/` and reports agreement overall and per tag, plus reject-hits, malformed replies, out-of-range indices and timeouts. Exits non-zero on a gated miss. The `heuristic` run is also an ordinary Go test and runs on every CI run.
 - `boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/ [--escalated] [--disagree] [--fallback a,b] [--layer A,B,C] [--seat 0,1] [--tag block,attack] [--limit N] [--seed N]` — pulls candidate windows out of decision logs into an inbox of UNLABELLED positions. Deterministic under `--seed`.
 - `boteval suite render --pos path/to/position.json [--deck ID]` — prints the exact prompt a model would see for one position and the move list with `<- accept / reject / heuristic / model@capture` markers. This is the labelling screen. See [docs/bot.md](bot.md#position-suite).
-- `boteval strength [--tables curated|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
+- `boteval strength [--tables curated|wide|all|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
 ## "Can't block" priced by the attack it opens (#4977, S75)
@@ -1499,6 +1499,30 @@ heuristic is significantly weaker (the interval lies wholly below 50%)
 or passes fewer suite positions than the pin. `--fail-elo N` narrows the
 first half: the games fail only when the interval lies below 50% AND the
 Elo point estimate is N or more below the baseline.
+
+**The wide tables (#3615).** The curated tables hold the twelve decks
+every change has been tuned on. `--tables wide` runs two more tables of
+four decks each, in archetypes none of the twelve has: tokens
+(`selesnya-tokens`), counterspells (`azorius-counters`), reanimation
+(`golgari-reanimator`), Vampires (`mardu-vampires`), landfall
+(`jund-landfall`), planeswalkers (`atraxa-superfriends`), group hug
+(`group-hug`) and Ninjas (`dimir-ninjas`). They are evaluation decks,
+not picker decks: they live in `server/internal/botarena/widedecks.go`,
+one file per deck, and were dealt by a script from the `work/s82-cards`
+dump (with its `reversible_card` printings flattened) out of cards the
+catalog grades full, by theme quota, then ramp, removal, wipes and draw,
+then EDHREC rank; the file's comment says what was left out.
+`widedecks_test.go` checks size, singleton, identity and registration
+offline, and `TestWideDecksLoadFromDump` deals each one from a dump.
+`--tables all` runs the curated tables and then the wide ones. The
+curated tables and seeds are unchanged, so a number from before compares;
+report the wide tables as their own row, not merged into the curated
+total. `--tables wide --seeds N` plays 2 × N × 2 games; the wide decks'
+games are longer, about 20 seconds of CPU each.
+
+```
+go run ./cmd/boteval strength --tables wide --dump "$CMDCTRL_SCRYFALL_DUMP" --seeds 64 --out /tmp/strength-wide
+```
 
 **Every night (#6571).** The `bot-strength` job in
 `.github/workflows/e2e-nightly.yml` runs
@@ -3719,6 +3743,56 @@ the suite is 399 positions: develop passes 363, this change and
 #6625 tapland and the two fastland windows. The opening-roll pin's
 three seeds play the same moves; only the logged land-drop prices
 change, so their digests are re-pinned.
+
+## Wipes and the stack, judged (#3615 round 7, S75)
+
+The round-7 judged set looks at two areas only: casting a mass wipe, and
+whether to counter an opponent's spell. 40 all-heuristic four-seat games
+with decision logs on develop `22ed7d590`, tables A and C (seeds
+11000–11019 and 11100–11119, `--rotate --lockstep --block-grace 0`, no
+stalls), decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened. 146 windows were sampled: every
+window offering a counterspell against an opponent's spell (63), every
+own-main-phase window offering a wipe priced above −1 or where one was
+cast (77), and six creature casts made the turn before the bot's own
+wipe. Five blind passes judged them, never seeing the bot's pick.
+
+| area | windows | judged | heuristic agrees |
+|---|---:|---:|---|
+| counter an opponent's spell | 63 | 45 | 30 (67%, 52–79) |
+| cast a wipe | 77 | 41 | 29 (71%, 55–82) |
+| creature before the bot's own wipe | 6 | 3 | 2 |
+
+The 81 judged windows that turn on a wipe or a counter are strength-suite
+positions (`judged-<game>-<seq>-s<seat>`, second tag `response`, `cast`
+or `politics`); the 21 disagreements are in `known-misses.txt` against
+#6657 (counters) and #6658 (wipes). Casting a creature before the bot's
+own wipe was agreed with, so nothing is asked of it. One removal window
+(Damn on the bot's own Consecrated Sphinx) is #6662, outside this area.
+
+### A wipe kept for a board worth wiping (#6658)
+
+`Config.KeepWipeReserve`, described in
+[bot.md](bot.md#a-wipe-kept-for-a-board-worth-wiping-6658-s75). It passes
+4 of the 6 wipe disagreements it targets: `judged-95e4b010-476-s1`,
+`judged-d33b07ff-591-s1`, `judged-0dcc07de-1350-s3` and
+`judged-2d9fb3ec-906-s0`, and none of the 30 agreed wipe windows turns.
+`judged-b1ff2c1d-1616-s3` (1v1, the opponent holding one card, so the
+reserve is small) and `judged-d3615cc7-559-s3` (Avenger of Zendikar's
+Plants are not yet big enough on the board to price) stay misses, with
+`judged-41e22c68-1382-s2` (Day of Judgment with Syr Konrad out). Develop
+`22ed7d590`, the three curated tables, seeds 1000–1031, two seatings,
+lockstep, 2026-12-16 UTC:
+
+| run | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---:|---|---|---|---|
+| head to head against `heuristic-nowipereserve` | 192 | 99 / 93 | 51.6% (44.5–58.5) | +11 (−38 to +60) | 5 / 2 / 89 |
+| develop against the pin | 192 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 27 / 13 / 56 |
+| this change against the pin | 192 | 108 / 84 | 56.2% (49.2–63.1) | +44 (−6 to +93) | 26 / 14 / 56 |
+
+The games cannot tell it from noise (a cheap wipe held back rarely
+decides a game); it is kept for the decisions it fixes. The strength
+suite goes from 429 to 433 of 480 on develop `6b39c6f00`, the pin 305.
 
 ## Test knobs
 

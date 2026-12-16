@@ -904,6 +904,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// ADR 0126 §2: the ramp premium is a CAST price only. It is
 		// what one more source is worth to a seat that is short of
 		// mana now, which a card being pitched to a cost is not.
+		// #6658 (wipe_reserve.go): a wipe spent now is not kept for
+		// the board the opponents' hands still hold.
+		v -= st.wipeReserve(p.cfg, ps.sweeps)
 		if r := p.rampPremium(st, card); r > 0 {
 			v += r
 			reason = "cast mana source"
