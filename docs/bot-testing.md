@@ -3607,7 +3607,7 @@ Human for each opponent. `firingRowYield` prices them.
 | commander cast offers passed over, same games | 739 of 1,249 off → 497 of 1,045 on (taken 41% → 52%) |
 | Adeline cast offers passed over | 99 of 147 → 59 of 105 |
 | strength suite | 34 positions added, passed 24 (the pin 20); all areas 359 of 389, the pin 242 |
-| `boteval strength --seeds 32` against the pin | STRENGTH_GAMES |
+| `boteval strength --seeds 32` against the pin (183 of 192 games played before a 30-minute limit, 180 decided) | 109 / 71, 60.6% (53.3–67.4), Elo +74 (+23 to +126); won both seatings 25 / 6; develop in round 6: +58 |
 
 The win rate is noise, but the wrong cast it removes is well beyond
 noise. The 34 clear windows are `judged` positions (tags `judged`, the
