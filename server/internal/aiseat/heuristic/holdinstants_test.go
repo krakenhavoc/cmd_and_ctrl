@@ -131,7 +131,9 @@ func TestPlanPassesWhenEveryMemberIsHeld(t *testing.T) {
 
 // Only a ramp or draw instant is held (the owner's decision of
 // 2026-10-09, question 2): a flash creature beside Harrow is cast now,
-// and Harrow waits.
+// and Harrow waits. #6680 narrows that rule for flash creatures
+// (Config.HoldFlashCreatures, flash_hold.go), so this is the rule with
+// that switch off; with it on, both wait.
 func TestPlanHoldsOnlyRampAndDrawInstants(t *testing.T) {
 	h := greenHarrow(cardID(1))
 	ambusher := greenCreature(cardID(2), "Ambusher", "{2}{G}", 3, 3, keywords("flash"))
@@ -143,12 +145,21 @@ func TestPlanHoldsOnlyRampAndDrawInstants(t *testing.T) {
 		sacrificeCast(t, 0, h, lands[0].InstanceID),
 		stampedCast(t, ambusher.InstanceID, "Cast Ambusher", "{2}{G}"),
 	)
-	d, plan := decideHold(t, heuristic.DefaultConfig(), in)
+	noFlash := heuristic.DefaultConfig()
+	noFlash.HoldFlashCreatures = false
+	d, plan := decideHold(t, noFlash, in)
 	if got := moveLabel(in, d); got != "Cast Ambusher" {
 		t.Errorf("chose %q (%s), want the flash creature now", got, d.Reason)
 	}
 	if len(plan) != 2 || plan[0].Held || plan[0].Label != "Cast Ambusher" || !plan[1].Held {
 		t.Errorf("trace plan = %+v, want the Ambusher now and Harrow held", plan)
+	}
+	d, plan = decideHold(t, heuristic.DefaultConfig(), in)
+	if got := moveLabel(in, d); got != "Pass priority" {
+		t.Errorf("with HoldFlashCreatures on, chose %q (%s), want both held", got, d.Reason)
+	}
+	if len(plan) != 2 || !plan[0].Held || !plan[1].Held {
+		t.Errorf("with HoldFlashCreatures on, trace plan = %+v, want both members held", plan)
 	}
 }
 

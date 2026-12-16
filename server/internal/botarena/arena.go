@@ -628,6 +628,15 @@ const VariantNoEOTDraws = "noeotdraws"
 // NoEOTDrawsContestant is an arena name only.
 const NoEOTDrawsContestant = string(tiers.Heuristic) + "-" + VariantNoEOTDraws
 
+// VariantNoFlashHold is today's heuristic casting a flash creature
+// whenever it clears the bar, as before #6680's hold for the opponents'
+// turns (Config.HoldFlashCreatures false), seated as
+// `heuristic-noflashhold`.
+const VariantNoFlashHold = "noflashhold"
+
+// NoFlashHoldContestant is an arena name only.
+const NoFlashHoldContestant = string(tiers.Heuristic) + "-" + VariantNoFlashHold
+
 // VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
 // flat activation price clears passing, as before #6615
 // (Config.PriceIdleCrew false), seated as `heuristic-noidlecrew`.
@@ -1032,6 +1041,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldUp}, nil
 	case NoEOTDrawsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEOTDraws}, nil
+	case NoFlashHoldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFlashHold}, nil
 	case NoDiscardOrderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoIdleCrewContestant:
@@ -1349,7 +1360,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPlayerChoices:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold:
 		return true
 	case VariantNoWide:
 		return true
@@ -2186,6 +2197,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEOTDraws:
 		h := heuristic.DefaultConfig()
 		h.HoldDrawsForEndStep = false
+		opt.Heuristic = &h
+	case VariantNoFlashHold:
+		h := heuristic.DefaultConfig()
+		h.HoldFlashCreatures = false
 		opt.Heuristic = &h
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()

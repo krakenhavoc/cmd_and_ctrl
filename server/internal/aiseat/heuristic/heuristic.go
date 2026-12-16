@@ -164,6 +164,12 @@ type Config struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// HoldFlashCreatures casts a creature with flash, or an instant that
+	// makes creature tokens, in the end step before the bot's turn or as a
+	// blocker when an opponent attacks it, not in its own main phase
+	// (flash_hold.go, #6680). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noflashhold`.
+	HoldFlashCreatures bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1706,6 +1712,8 @@ func DefaultConfig() Config {
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
+		// #6680: a flash creature waits for the opponents' turns.
+		HoldFlashCreatures: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2084,6 +2092,7 @@ func BaselineConfig() Config {
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.HoldFlashCreatures = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.OrderDiscards = false
@@ -2483,6 +2492,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #6593 (eot_draws.go): a draw instant that would tap the bot
 		// out waits for the end step before its turn.
 		d, plan = d2, nil
+	} else if d2, ok := p.flashToEndStep(st, in.Moves, d, plan); ok {
+		// #6680 (flash_hold.go): so does a flash creature.
+		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)
 	p.noteHolds(st, in.Moves, plan)
@@ -2521,6 +2533,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldDraw is the best draw instant held for the end step before the
 	// bot's turn (eot_draws.go).
 	heldDraw, heldDrawVal := -1, 0.0
+	// heldFlash is the best flash creature held for the opponents' turns
+	// (flash_hold.go).
+	heldFlash, heldFlashVal := -1, 0.0
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -2552,6 +2567,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// step before the bot's turn, its mana kept open.
 			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
 				heldDraw, heldDrawVal = i, v
+			}
+			continue
+		}
+		if p.holdsFlash(st, moves[i]) {
+			// #6680 (flash_hold.go): a flash creature waits for the end
+			// step before the bot's turn, or a blocker's window.
+			if v > threshold && (heldFlash < 0 || v > heldFlashVal) {
+				heldFlash, heldFlashVal = i, v
 			}
 			continue
 		}
@@ -2662,6 +2685,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)", moves[heldDraw].Label, heldDrawVal)}, nil
+	}
+	if passIdx >= 0 && heldFlash >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldFlash].Label, heldFlashVal)}, nil
 	}
 	if passIdx >= 0 && waited >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("wait for the main phase: %s %s (+%.2f)", waitedReason, moves[waited].Label, waitedVal)}, nil

@@ -2973,6 +2973,43 @@ lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 measurement is in
 [bot-testing.md](bot-testing.md#draw-instants-in-the-end-step-6593-s75).
 
+### Flash creatures wait for the opponents' turns (#6680, S75)
+
+In 48 decision-logged games the bot cast 34 of its 37 flash permanents in
+its own turn, 30 of them in an empty main phase (Archivist of Oghma,
+Cathar Commando, Valley Floodcaller, Wan Shi Tong, Hullbreaker Horror),
+and never flashed a creature in to block. The turn plan holds only ramp
+and draw instants, so a lone flash creature was cast whenever it cleared
+the bar.
+
+A creature cast in the bot's own main phase is summoning sick. One cast in
+the end step before its turn, with the mana it left untapped (CR 502.3),
+has been under its control since that turn began, so it attacks just as
+soon (CR 302.6). Waiting keeps the mana open for a counterspell, held
+removal or a shield, dodges a sorcery-speed wipe, and can ambush an
+attacker. With `Config.HoldFlashCreatures` (on, `flash_hold.go`), a
+creature with flash, or an instant whose only purpose is creature tokens
+(Secure the Wastes, Raise the Alarm), that costs only mana and picks no
+target:
+
+- **in the bot's own main phase** is a held member of the turn plan (its
+  mana kept, ADR 0136 §5), and a decision whose only cast is such a card
+  passes instead, with the reason `hold for an opponent's turn: <cast>`;
+- **in every other instant-speed window** is held like held removal,
+  except the end step before the bot's turn (ADR 0126 §5's leftover
+  window), where it is cast, and a declare attackers step in which an
+  opponent attacks the bot or one of its permanents, where it is cast to
+  block. An opponent's spell on the stack is no reason to cast it.
+
+A creature with haste is not held before the bot's attack. A card with
+"flash, but sacrificed at cleanup" keeps its own rule (#3712,
+`flash_sacrifice.go`). This narrows the [held-instants
+amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-instants)'s
+"flash creatures are never held" for this one case, as #6680 asked.
+`BaselineConfig()` turns it off; `heuristic-noflashhold` seats today's
+heuristic without it. The measurement is in
+[bot-testing.md](bot-testing.md#flash-creatures-held-for-the-opponents-turns-6680-s75).
+
 ### A kill this turn across several cards (#6610, S75)
 
 Judged positions (#3615) showed the bot missing kills that no single

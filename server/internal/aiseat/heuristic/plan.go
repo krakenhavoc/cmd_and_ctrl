@@ -500,6 +500,10 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		// draw is held. Removal, burn and flash creatures are not.
 		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && repeatableMana(c.card) > 0)
 		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer)
+		if !c.instant && p.cfg.PlanHoldInstants && p.planHoldsFlash(st, m) {
+			// #6680 (flash_hold.go): a flash creature is held too.
+			c.instant = true
+		}
 		switch {
 		case len(c.adds) > 0:
 			c.baseClass = 0
