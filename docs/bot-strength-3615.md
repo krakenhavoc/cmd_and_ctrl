@@ -164,3 +164,48 @@ Filed from these findings, labelled `enhancement` and `tier:2-standard`:
 - #6570 — 33 of 37 combat deaths with no block on offer: measure, then price defence (multiplayer)
 - #6571 — run `boteval strength` in the nightly and keep the Elo series (measurement)
 - #6572 — grow the strength suite with windows the heuristic has no rule for (measurement)
+
+## 5. The wide tables: is the bot tuned to the twelve curated decks?
+
+Every heuristic change since S66 was measured on the same three curated
+tables. `boteval strength --tables wide` (docs/bot-testing.md) adds two
+tables of archetypes none of the twelve has, dealt from the
+`work/s82-cards` dump (its 35 `reversible_card` printings flattened).
+First run on 2026-12-16 UTC, commit `7aa906948` (develop `22ed7d590` plus
+the decks), against the pin `7f9090ce8b6f`, seeds 1000–1063, both
+seatings, lockstep, rotation. The curated tables were run on the same
+commit and seeds for comparison.
+
+| tables | games | current / pinned | share (95% CI) | Elo (95% CI) | won both seatings, current / pinned | sign test p |
+|---|---:|---|---|---|---|---:|
+| D: tokens, counterspells, reanimator, Vampires | 128 | 67 / 60 | 52.8% (44.1–61.2) | +19 (−41 to +79) | 15 / 12 | 0.70 |
+| E: landfall, superfriends, group hug, Ninjas | 128 | 68 / 59 | 53.5% (44.9–62.0) | +25 (−36 to +85) | 15 / 11 | 0.56 |
+| **wide, both** | **256** | **135 / 119** | **53.1% (47.0–59.2)** | **+22 (−21 to +65)** | **30 / 23** | **0.41** |
+| curated, all three (same commit) | 384 | 223 / 161 | 58.1% (53.1–62.9) | +57 (+21 to +92) | 60 / 29 | 0.001 |
+
+Neither wide table shows the bot losing to the pin, and no wide deck's
+interval lies below 50%. The gain over the pin is smaller on the
+unfamiliar archetypes (+22 against +57 Elo), but the two shares do not
+differ significantly (two-proportion z = 1.24, p ≈ 0.21). Wins by deck,
+with the current heuristic holding the deck / with the pin holding it,
+of 64 games each:
+
+| deck | current / pinned | current share (95% CI) |
+|---|---|---|
+| selesnya-tokens | 19 / 15 | 56% (39–71) |
+| azorius-counters | 6 / 4 | 60% (31–83) |
+| golgari-reanimator | 15 / 15 | 50% (33–67) |
+| mardu-vampires | 27 / 26 | 51% (38–64) |
+| jund-landfall | 13 / 9 | 59% (39–77) |
+| atraxa-superfriends | 37 / 34 | 52% (41–63) |
+| group-hug | 8 / 7 | 53% (30–75) |
+| dimir-ninjas | 10 / 9 | 53% (32–73) |
+
+`azorius-counters` won 10 of its 128 games under either policy, which
+says the counterspell deck is weak in the bot's hands, not which policy
+is better. Two games were draws: one table where the last two seats
+died together, and one stall at turn 21, where the PINNED heuristic
+crewed Hedge Shredder in an end step until the CR 732 loop breaker
+suspended passing (#6615, already fixed in today's heuristic). A first
+run with Scute Swarm in two decks stalled four games at the wall clock
+(317 copies by turn 9), so it was taken out.
