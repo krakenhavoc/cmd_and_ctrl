@@ -3669,6 +3669,56 @@ the suite is 399 positions: develop passes 363, this change and
 three seeds play the same moves; only the logged land-drop prices
 change, so their digests are re-pinned.
 
+## Wipes and the stack, judged (#3615 round 7, S75)
+
+The round-7 judged set looks at two areas only: casting a mass wipe, and
+whether to counter an opponent's spell. 40 all-heuristic four-seat games
+with decision logs on develop `22ed7d590`, tables A and C (seeds
+11000–11019 and 11100–11119, `--rotate --lockstep --block-grace 0`, no
+stalls), decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened. 146 windows were sampled: every
+window offering a counterspell against an opponent's spell (63), every
+own-main-phase window offering a wipe priced above −1 or where one was
+cast (77), and six creature casts made the turn before the bot's own
+wipe. Five blind passes judged them, never seeing the bot's pick.
+
+| area | windows | judged | heuristic agrees |
+|---|---:|---:|---|
+| counter an opponent's spell | 63 | 45 | 30 (67%, 52–79) |
+| cast a wipe | 77 | 41 | 29 (71%, 55–82) |
+| creature before the bot's own wipe | 6 | 3 | 2 |
+
+The 81 judged windows that turn on a wipe or a counter are strength-suite
+positions (`judged-<game>-<seq>-s<seat>`, second tag `response`, `cast`
+or `politics`); the 21 disagreements are in `known-misses.txt` against
+#6657 (counters) and #6658 (wipes). Casting a creature before the bot's
+own wipe was agreed with, so nothing is asked of it. One removal window
+(Damn on the bot's own Consecrated Sphinx) is #6662, outside this area.
+
+### A wipe kept for a board worth wiping (#6658)
+
+`Config.KeepWipeReserve`, described in
+[bot.md](bot.md#a-wipe-kept-for-a-board-worth-wiping-6658-s75). It passes
+4 of the 6 wipe disagreements it targets: `judged-95e4b010-476-s1`,
+`judged-d33b07ff-591-s1`, `judged-0dcc07de-1350-s3` and
+`judged-2d9fb3ec-906-s0`, and none of the 30 agreed wipe windows turns.
+`judged-b1ff2c1d-1616-s3` (1v1, the opponent holding one card, so the
+reserve is small) and `judged-d3615cc7-559-s3` (Avenger of Zendikar's
+Plants are not yet big enough on the board to price) stay misses, with
+`judged-41e22c68-1382-s2` (Day of Judgment with Syr Konrad out). Develop
+`22ed7d590`, the three curated tables, seeds 1000–1031, two seatings,
+lockstep, 2026-12-16 UTC:
+
+| run | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---:|---|---|---|---|
+| head to head against `heuristic-nowipereserve` | 192 | 99 / 93 | 51.6% (44.5–58.5) | +11 (−38 to +60) | 5 / 2 / 89 |
+| develop against the pin | 192 | 110 / 82 | 57.3% (50.2–64.1) | +51 (+2 to +101) | 27 / 13 / 56 |
+| this change against the pin | 192 | 108 / 84 | 56.2% (49.2–63.1) | +44 (−6 to +93) | 26 / 14 / 56 |
+
+The games cannot tell it from noise (a cheap wipe held back rarely
+decides a game); it is kept for the decisions it fixes. The strength
+suite goes from 429 to 433 of 480 on develop `6b39c6f00`, the pin 305.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):
