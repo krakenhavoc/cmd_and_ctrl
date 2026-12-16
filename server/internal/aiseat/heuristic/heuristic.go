@@ -62,6 +62,14 @@ type Config struct {
 	// casts that need the land it would return. Off in BaselineConfig and
 	// the arena's `heuristic-nolandtempo`.
 	LandDropByTurnMana bool
+	// LandDropColours breaks the tie between land drops by the colours
+	// the hand and commander ask for (#6654, land_order.go): the land
+	// that makes a colour still short first, a coloured land over a
+	// colourless one, a land whose mana costs no life over one whose
+	// does. A tie-break under the sequencing prices, needing
+	// OrderLandDrops. Off in BaselineConfig and the arena's
+	// `heuristic-nolandcolours`.
+	LandDropColours bool
 
 	Weights Weights
 
@@ -1468,6 +1476,7 @@ func DefaultConfig() Config {
 	return Config{
 		OrderLandDrops:     true,
 		LandDropByTurnMana: true,
+		LandDropColours:    true,
 		Weights:            DefaultWeights(),
 
 		PassThreshold:    0.25,
@@ -1813,6 +1822,7 @@ func BaselineConfig() Config {
 	c := DefaultConfig()
 	c.OrderLandDrops = false
 	c.LandDropByTurnMana = false
+	c.LandDropColours = false
 	c.CommanderFirstCastBonus = 0
 	// §2, mana sources (PR 3).
 	c.Weights.ManaPerExtra = 0

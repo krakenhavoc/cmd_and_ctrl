@@ -34,3 +34,14 @@ judged-eb7ccfc0-2407-s2 judged (block): heuristic1 is the last opponent, at 3; e
 
 # Judged positions, round 7 (#3615): openings, the keep or mulligan. See docs/bot-testing.md "Mulligans and the first three turns".
 judged-479e2886-1-s3 judged (mulligan): Two Mountains, no white source for the white spells and no ramp, so the free mulligan is correct [#6653: Wild Slash is castable; the broader two-land rule was measured and dropped in #3615's mana pass]; chose "Keep hand"
+
+# Judged positions, round 7 (#3615): openings, turns 1-3. See docs/bot-testing.md "Mulligans and the first three turns".
+judged-1109f082-418-s1 judged (opening): Untapped Mountain gives 5 mana for Storm-Kiln Artist plus Chain Lightning, which makes Treasures off Veyran's doubled magecraft; the tapped Cliffs would cost a mana [#6655: #6625 plays the tapland when the untapped land unlocks no spell, but Chain Lightning's mana is spare]; chose "Play Swiftwater Cliffs"
+judged-2485a7fe-231-s0 judged (opening): The fastland enters untapped only early, and Sol Ring should be cast immediately [#6654: a fastland's conditional entry is not on the view]; chose "Play Command Tower"
+judged-287e7f5a-334-s0 judged (opening): The fastland enters untapped now (only 2 other lands), giving 3 mana for Veyran [#6654: a fastland's conditional entry is not on the view]; chose "Play Frostboil Snarl"
+judged-479e2886-393-s1 judged (opening): With no land in hand, two one-mana dorks give 4 mana next turn, more than either rock [#6655]; chose "Cast Arcane Signet"
+judged-479e2886-436-s2 judged (opening): Adeline on curve is the deck's strongest turn-3 play [#6655]; chose "Cast Lyra, Archangel of Dawn"
+judged-a7a7de1a-261-s1 judged (opening): Ramp beats burning face or a small Hydra on turn 2 [#6655]; chose "Cast Arc Trail targeting Goldvein Hydra and heuristic3"
+judged-f3bcd77c-332-s1 judged (opening): Cast the commander on curve [#6655]; chose "Cast Izzet Signet"
+judged-f542c2b6-444-s3 judged (opening): Get counter-bearing creatures out under Grumgully before Armorcraft Judge so the Judge draws 3; all three fit in the available mana [#6655]; chose "Cast Armorcraft Judge"
+judged-fb7a692f-166-s3 judged (opening): The fixing rock ramps into Teysa on turn 3 ahead of low-impact two-drops [#6655]; chose "Cast Selfless Spirit"

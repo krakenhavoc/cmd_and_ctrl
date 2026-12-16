@@ -644,6 +644,14 @@ const VariantKeepScrewed = "keepscrewed"
 // KeepScrewedContestant is an arena name only.
 const KeepScrewedContestant = string(tiers.Heuristic) + "-" + VariantKeepScrewed
 
+// VariantNoLandColours is today's heuristic choosing between land drops
+// without the colours its hand needs, as before #6654
+// (Config.LandDropColours false), seated as `heuristic-nolandcolours`.
+const VariantNoLandColours = "nolandcolours"
+
+// NoLandColoursContestant is an arena name only.
+const NoLandColoursContestant = string(tiers.Heuristic) + "-" + VariantNoLandColours
+
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
 // kill Sheoldred, as before #6626 (Config.KeepAnswers false), seated as
@@ -826,7 +834,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nodiscardorder` (#6592) is one too.
 // `heuristic-noidlecrew` (#6615) is one too.
 // `heuristic-nolandtempo` (#6625) is one too.
-// `heuristic-keepscrewed` (#6653) is one too.
+// `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
 // `heuristic-nokeepanswers` (#6626) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
 // `heuristic-nonextkill` and `heuristic-racefocusfirst` (#6609) are too.
@@ -985,6 +993,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandTempo}, nil
 	case KeepScrewedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepScrewed}, nil
+	case NoLandColoursContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandColours}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoAttackPumpsContestant:
@@ -1310,7 +1320,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoLandTempo:
 		return true
-	case VariantKeepScrewed:
+	case VariantKeepScrewed, VariantNoLandColours:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -2125,6 +2135,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepScrewed:
 		h := heuristic.DefaultConfig()
 		h.KeepNeedsColour = false
+		opt.Heuristic = &h
+	case VariantNoLandColours:
+		h := heuristic.DefaultConfig()
+		h.LandDropColours = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

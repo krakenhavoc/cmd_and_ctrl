@@ -167,6 +167,14 @@ import (
 // diffing the move logs with the arena's `heuristic-noround6attacks`
 // seats, which give the same moves.
 //
+// #6654 (LandDropColours): the tie between land drops is broken by the
+// colours the hand asks for. All three seeds play the same moves; only
+// the price logged with a land drop changes (seed 31, move 67: "land
+// drop (+8.07)" where it was "(+8.00)"), and the digests read it.
+// Checked by diffing the move logs with the arena's
+// `heuristic-nolandcolours` seats, which give the same moves once the
+// seat names and the logged reasons are read the same.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -200,7 +208,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				},
 				Games: 1, Seed: 1503, TurnBudget: 2, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 288, turns: 3, winner: -1, digest: "fd381c18df080df8570d78ebf5c20a976be62c288e033311dc7e3ac6f492ca47",
+			moves: 288, turns: 3, winner: -1, digest: "285afd6bd3a7eb9e9776862a39fc8db7a6062276235db0116b6ddd1f20c0130f",
 		},
 		{
 			name: "two seats, eight rounds",
@@ -208,7 +216,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 376, turns: 9, winner: -1, digest: "abd69e058a2cc35b1e5b7873f34e9d61ee86357593a1f767f75ed1d99950b7fa",
+			moves: 376, turns: 9, winner: -1, digest: "ed92e095b45af43c4b8429562468de75f2ebfc3172353be2a5ddf81897ff073c",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -221,7 +229,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 519, digest: "ccedf2db47aff7254e47e197c25e0d2b49fcce8561f871e19b4fe2cdb672354f",
+			opening: true, moves: 519, digest: "c33e2cfb331c101a753f80bdadf8b428ac2d60f0e6a1a407d39d420554a7b2ab",
 		},
 	}
 	for _, c := range cases {
