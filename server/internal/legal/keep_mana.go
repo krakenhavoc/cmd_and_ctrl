@@ -21,6 +21,13 @@ import (
 // cast into one the engine refuses (#544), and never makes one
 // unaffordable: the worst it does is lock nothing.
 //
+// Nor does a lock make the payment dearer. The auto-tapper reaches for a
+// Treasure, a painland's coloured half, an energy source, a Spirit Guide
+// in hand or a once-each-turn ability only when nothing else pays, so a
+// lock that leaves nothing else would buy an untapped land with a
+// Treasure or with life (paymentDear). A lock is kept only when the
+// payment spends no more of those than it did without it.
+//
 // Greedy rather than a search over subsets. The prices already say what
 // matters most, and a lock the cast cannot afford is dropped while a
 // cheaper one after it may still fit, which is the order a player
@@ -72,6 +79,10 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 	for id, v := range base {
 		excluded[id] = v
 	}
+	dear, ok := e.paymentDear(cost, x, spend, excluded)
+	if !ok {
+		return nil
+	}
 	var locks []uuid.UUID
 	for start, groups := 0, 0; start < len(cands) && groups < maxKeepGroups; groups++ {
 		end := start + 1
@@ -81,7 +92,7 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 		for _, c := range cands[start:end] {
 			excluded[c.id] = true
 		}
-		if e.canPayExcluding(cost, x, spend, excluded) {
+		if d, ok := e.paymentDear(cost, x, spend, excluded); ok && d <= dear && e.canPayExcluding(cost, x, spend, excluded) {
 			for _, c := range cands[start:end] {
 				locks = append(locks, c.id)
 			}
@@ -93,4 +104,30 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 		start = end
 	}
 	return locks
+}
+
+// paymentDear is how many of the sources the auto-tapper would spend on
+// this payment cost more than a tap: a sacrifice, life, damage, energy,
+// a card out of hand or the turn's one use of a once-each-turn ability.
+// False when there is no plan. The cost is widened as canPayExcluding
+// widens it, through the planner the engine pays with
+// (game.AutoTapPlanToppingUpForEffect), and a pool that pays on its own
+// spends nothing.
+func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpendContext, excluded map[uuid.UUID]bool) (int, bool) {
+	spend = spend.WithX(x)
+	cost = e.g.CostAsPaidByExcludingForEffect(e.seat, spend, cost, x, excluded)
+	if e.p.ManaPool.CanPayFor(cost, x, spend) {
+		return 0, true
+	}
+	plan, ok := e.g.AutoTapPlanToppingUpForEffect(e.seat, cost, x, spend, excluded)
+	if !ok {
+		return 0, false
+	}
+	n := 0
+	for _, p := range plan {
+		if p.Sacrifices || p.Exiles || p.OncePerTurn || p.Life > 0 || p.Damage > 0 || p.Energy > 0 || p.Zone != game.ZoneBattlefield {
+			n++
+		}
+	}
+	return n, true
 }

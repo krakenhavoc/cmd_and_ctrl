@@ -527,6 +527,24 @@ func (g *Game) AutoTapPlanToppingUp(
 	return out, ok
 }
 
+// AutoTapPlanToppingUpForEffect is AutoTapPlanToppingUp for a caller
+// already under g.mu (the legal-move enumerator runs inside
+// ReadSnapshot), with no source wish. Read-only: the enumerator asks it
+// what a cast's payment would spend (#6677, #6678), never to pay.
+func (g *Game) AutoTapPlanToppingUpForEffect(
+	controller uuid.UUID,
+	cost ParsedCost,
+	xValue int,
+	spend ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+) ([]AutoTapPlanEntry, bool) {
+	plan, _, ok := g.autoTapTopUpLocked(controller, cost, xValue, spend, excluded, 0)
+	if !ok {
+		return nil, false
+	}
+	return g.describePlanLocked(controller, plan, spend), true
+}
+
 // planFundsLocked reports whether carrying out `plan` would leave
 // `p`'s pool able to pay `cost` under `ctx` (#2461). It carries the
 // plan out on a throwaway clone of the game (cloneLocked, the undo

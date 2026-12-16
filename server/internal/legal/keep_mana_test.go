@@ -118,3 +118,38 @@ func TestKeepManaSourcesLocksAGroupWholeOrNotAtAll(t *testing.T) {
 	}
 	t.Fatalf("no cast of Grizzly Bears offered: %v", labels(moves))
 }
+
+// A lock never makes the payment dearer: keeping the Mountain would
+// leave the Forest and a Treasure to pay {1}{G}, so the Treasure would
+// be cracked to keep a land untapped, and the Mountain is not locked.
+func TestKeepManaSourcesNeverCracksATreasureForALock(t *testing.T) {
+	g := newTable(t)
+	active := g.Seats[g.Turn.ActiveSeat]
+	clearHand(active)
+	bear := handCard(active, creature("Grizzly Bears", "{1}{G}", 2, 2))
+	battlefieldCard(g, active, basic("Forest", "Forest"))
+	mountain := battlefieldCard(g, active, basic("Mountain", "Mountain"))
+	battlefieldCard(g, active, game.Card{Name: "Treasure", TypeLine: "Token Artifact — Treasure", ManaAbilities: []game.ManaAbilityShape{{
+		TapCost: true, SacrificeCost: true, Produced: "{W|U|B|R|G}", Label: "{T}, Sacrifice: Add one mana of any color",
+	}}})
+	advanceTo(t, g, game.StepPrecombatMain)
+
+	moves := legal.EnumerateForWithOptions(g, active.ID, legal.Options{
+		KeepManaSources: func(_ legal.ManaKeepCast, c legal.TargetCandidate) float64 {
+			if c.ID == mountain {
+				return 1
+			}
+			return 0
+		},
+	})
+	for _, m := range moves {
+		if m.Source != bear || m.Type != legal.TypeCastSpell {
+			continue
+		}
+		if got := lockedSources(t, m); len(got) != 0 {
+			t.Errorf("locked_sources = %v, want none: keeping the Mountain would crack the Treasure", got)
+		}
+		return
+	}
+	t.Fatalf("no cast of Grizzly Bears offered: %v", labels(moves))
+}
