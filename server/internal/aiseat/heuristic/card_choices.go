@@ -216,7 +216,23 @@ func (st *state) spellKeepValue(cfg Config, c *protocol.CardView, sources int, w
 	if short := st.manaShort(c, sources, without); short > 0 {
 		v *= math.Pow(cfg.DistanceDiscount, float64(short))
 	}
-	return v
+	return v * st.deadWipeShare(cfg, c)
+}
+
+// deadWipeShare is the share of its keep value a wipe in hand keeps
+// while it would cost the bot more than its opponents (#6636,
+// Config.DeadWipeKeepShare): a Day of Judgment held by the seat that
+// leads the board is the card to give up, not a cheap answer. 1 for any
+// other card, for a wipe that helps today, and with the knob off.
+func (st *state) deadWipeShare(cfg Config, c *protocol.CardView) float64 {
+	if cfg.DeadWipeKeepShare <= 0 || !cfg.PriceSweeps || c == nil || isCreature(c) || isPermanentSpell(c) {
+		return 1
+	}
+	ps := cardPurpose(c)
+	if len(ps.sweeps) == 0 || st.sweepValueFor(cfg, ps.sweeps, 0) >= 0 {
+		return 1
+	}
+	return cfg.DeadWipeKeepShare
 }
 
 // landKeepValue is what a land in hand adds to the rest of the hand: for

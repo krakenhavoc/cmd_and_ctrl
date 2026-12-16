@@ -356,10 +356,16 @@ const partialShare = 0.5
 // little is negative. Several sweeps (two modes of Austere Command)
 // remove the union of what each removes.
 func (p *Policy) sweepValue(st *state, sweeps []protocol.SweepView, x int) float64 {
+	return st.sweepValueFor(p.cfg, sweeps, x)
+}
+
+// sweepValueFor is sweepValue under cfg, for the prices that have a
+// state and a Config but no Policy (a card's keep value in hand).
+func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int) float64 {
 	if len(sweeps) == 0 || st.evals[st.me] == nil {
 		return 0
 	}
-	if !p.cfg.PriceAttackerSweeps {
+	if !cfg.PriceAttackerSweeps {
 		sweeps = legacyAttackerSweeps(sweeps)
 	}
 	cards := st.view.Battlefield.Cards

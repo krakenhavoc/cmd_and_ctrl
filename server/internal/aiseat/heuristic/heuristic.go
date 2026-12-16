@@ -517,6 +517,13 @@ type Config struct {
 	// cardValue's flat x0.6, which keeps a 7-drop on two lands and
 	// pitches the cheap spell.
 	DiscardByDistance bool
+	// DeadWipeKeepShare is the share of its keep value a wipe in hand
+	// (a card whose purpose declares a sweep) keeps in a discard while
+	// the sweep would cost the bot more than its opponents on today's
+	// board (card_choices.go deadWipeShare, #6636). Zero (the
+	// baseline and the arena's `heuristic-keepwipes`) keeps it at its
+	// mana value like any other spell.
+	DeadWipeKeepShare float64
 	// DistanceDiscount is the factor a discard candidate is multiplied
 	// by for each mana it is short of castable.
 	DistanceDiscount float64
@@ -1443,6 +1450,7 @@ func DefaultConfig() Config {
 		DiscardByDistance:   true,
 		DistanceDiscount:    0.60,
 		DiscardSpellPerMana: 1.00,
+		DeadWipeKeepShare:   0.25,
 		DiscardLandFloor:    2.50,
 		PlanTurnMana:        true,
 		PlanMaxCards:        10,
@@ -1807,6 +1815,7 @@ func BaselineConfig() Config {
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.DiscardByDistance = false
+	c.DeadWipeKeepShare = 0
 	c.DistanceDiscount = 0
 	c.DiscardSpellPerMana = 0
 	c.DiscardLandFloor = 0

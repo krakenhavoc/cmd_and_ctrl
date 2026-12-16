@@ -550,6 +550,12 @@ const VariantNoWalkerAttacks = "nowalkerattacks"
 // NoWalkerAttacksContestant is an arena name only.
 const NoWalkerAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoWalkerAttacks
 
+// VariantKeepWipes is today's heuristic keeping a wipe in hand at its mana value when it would hit its own board, as before #6636 (Config.DeadWipeKeepShare 0), seated as `heuristic-keepwipes`.
+const VariantKeepWipes = "keepwipes"
+
+// KeepWipesContestant is an arena name only.
+const KeepWipesContestant = string(tiers.Heuristic) + "-" + VariantKeepWipes
+
 // VariantNoHoldRemoval is today's heuristic casting instant removal
 // whenever it clears the bar, as before #6596 (Config.HoldInstantRemoval
 // false), seated as `heuristic-noholdremoval`.
@@ -709,6 +715,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
+// `heuristic-keepwipes` (#3615 round 6) is one too.
 // `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
@@ -842,6 +849,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
+	case KeepWipesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWalkerAttacks}, nil
 	case NoHoldUpContestant:
@@ -1136,6 +1145,8 @@ func knownVariant(v string) bool {
 	case VariantNoPlayerChoices:
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws:
+		return true
+	case VariantKeepWipes:
 		return true
 	case VariantNoWalkerAttacks:
 		return true
@@ -1900,6 +1911,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDeathDrains:
 		h := heuristic.DefaultConfig()
 		h.DeathDrains = false
+		opt.Heuristic = &h
+	case VariantKeepWipes:
+		h := heuristic.DefaultConfig()
+		h.DeadWipeKeepShare = 0
 		opt.Heuristic = &h
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()
