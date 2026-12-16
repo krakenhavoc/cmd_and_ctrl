@@ -542,6 +542,16 @@ const VariantNoDeathDrains = "nodeathdrains"
 // NoDeathDrainsContestant is an arena name only.
 const NoDeathDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoDeathDrains
 
+// VariantNoEngines6 is today's heuristic without #6595's round-6
+// prices: a row that doubles the counters on the bot's creatures at
+// the flat ActivateBase, and a Blood Artist-style drain counting only
+// the bot's own creatures' deaths (Config.PriceTeamCounters and
+// Config.DeathsAnyCreature false), seated as `heuristic-noengines6`.
+const VariantNoEngines6 = "noengines6"
+
+// NoEngines6Contestant is an arena name only.
+const NoEngines6Contestant = string(tiers.Heuristic) + "-" + VariantNoEngines6
+
 // VariantNoWalkerAttacks is today's heuristic never attacking a
 // planeswalker, as before #6633 (Config.AttackPlaneswalkers
 // false), seated as `heuristic-nowalkerattacks`.
@@ -734,6 +744,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
+// `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
@@ -870,6 +881,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalSearch}, nil
 	case NoDeathDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
+	case NoEngines6Contestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines6}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case TappedFetchContestant:
@@ -1186,6 +1199,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines, VariantNoYield:
 		return true
 	case VariantNoFinishers, VariantNoLethalSearch, VariantNoDeathDrains:
+		return true
+	case VariantNoEngines6:
 		return true
 	case VariantFullAuraHost:
 		return true
@@ -1946,6 +1961,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDeathDrains:
 		h := heuristic.DefaultConfig()
 		h.DeathDrains = false
+		opt.Heuristic = &h
+	case VariantNoEngines6:
+		h := heuristic.DefaultConfig()
+		h.PriceTeamCounters = false
+		h.DeathsAnyCreature = false
 		opt.Heuristic = &h
 	case VariantKeepWipes:
 		h := heuristic.DefaultConfig()

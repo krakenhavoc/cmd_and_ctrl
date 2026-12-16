@@ -872,6 +872,19 @@ type Config struct {
 	// #6595). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noyield`.
 	PriceEngineYield bool
+	// PriceTeamCounters prices a row that doubles the +1/+1 counters on
+	// each of the bot's creatures (Bristly Bill, Spine Sower) by the
+	// counters it puts (team_counters.go, #6595), in place of the flat
+	// ActivateBase. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noengines6`.
+	PriceTeamCounters bool
+	// DeathsAnyCreature counts, for a death payoff that also fires on
+	// another player's creature's death (Blood Artist, Falkenrath Noble,
+	// Syr Konrad), the opponents' creatures the bot expects to die over
+	// its next turns in that payoff's yield and in Sanguine Bond's
+	// (death_drain.go, #6595). Needs DeathDrains. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noengines6`.
+	DeathsAnyCreature bool
 	// OrderDiscards prices the hand for the cleanup discard to hand size
 	// (aiseat.DiscardPricer, discard_order.go, #6592), so the enumerator's
 	// twelve subsets start with the cards the bot would miss least. Off,
@@ -1561,6 +1574,10 @@ func DefaultConfig() Config {
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
 		PriceEngineYield:         true,
+		// #6595, round 6: Bristly Bill's doubling and the deaths of the
+		// opponents' creatures for Blood Artist-style drains.
+		PriceTeamCounters: true,
+		DeathsAnyCreature: true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
 		// #6596: a shield is priced by its save, and the main phase keeps
@@ -1913,6 +1930,8 @@ func BaselineConfig() Config {
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
+	c.PriceTeamCounters = false
+	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
