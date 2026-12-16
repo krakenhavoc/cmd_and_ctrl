@@ -627,6 +627,14 @@ const VariantNoIdleCrew = "noidlecrew"
 // NoIdleCrewContestant is an arena name only.
 const NoIdleCrewContestant = string(tiers.Heuristic) + "-" + VariantNoIdleCrew
 
+// VariantNoCrewAttacks is today's heuristic pricing a crew before
+// attackers at the flat activation price, as before the round 7 sweep
+// (Config.PriceCrewAttacks false), seated as `heuristic-nocrewattacks`.
+const VariantNoCrewAttacks = "nocrewattacks"
+
+// NoCrewAttacksContestant is an arena name only.
+const NoCrewAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoCrewAttacks
+
 // VariantNoLandTempo is today's heuristic pricing the land drop without
 // this turn's mana, as before #6625 (Config.LandDropByTurnMana false),
 // seated as `heuristic-nolandtempo`.
@@ -848,7 +856,8 @@ const PinnedContestant = pinned.Name
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
-// `heuristic-noidlecrew` (#6615) is one too.
+// `heuristic-noidlecrew` (#6615) is one too, and so is
+// `heuristic-nocrewattacks` (the round 7 sweep).
 // `heuristic-nolandtempo` (#6625) is one too.
 // `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
 // `heuristic-nokeepanswers` (#6626) is one too.
@@ -1007,6 +1016,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
+	case NoCrewAttacksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrewAttacks}, nil
 	case NoLandTempoContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandTempo}, nil
 	case KeepScrewedContestant:
@@ -1338,7 +1349,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDiscardOrder:
 		return true
-	case VariantNoIdleCrew:
+	case VariantNoIdleCrew, VariantNoCrewAttacks:
 		return true
 	case VariantNoLandTempo:
 		return true
@@ -2153,6 +2164,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoIdleCrew:
 		h := heuristic.DefaultConfig()
 		h.PriceIdleCrew = false
+		opt.Heuristic = &h
+	case VariantNoCrewAttacks:
+		h := heuristic.DefaultConfig()
+		h.PriceCrewAttacks = false
 		opt.Heuristic = &h
 	case VariantNoLandTempo:
 		h := heuristic.DefaultConfig()

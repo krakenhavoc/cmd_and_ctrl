@@ -169,6 +169,12 @@ type Config struct {
 	// before cleanup ends it (idle_crew.go, #6615). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-noidlecrew`.
 	PriceIdleCrew bool
+	// PriceCrewAttacks prices a crew of the bot's own Vehicle in its own
+	// precombat main phase and beginning of combat by the attack the
+	// crewed Vehicle makes, in place of ActivateBase (crew_attack.go). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nocrewattacks`.
+	PriceCrewAttacks bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -1685,6 +1691,8 @@ func DefaultConfig() Config {
 		HoldDrawsForEndStep: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
+		// A crew before attackers is priced by the Vehicle's attack.
+		PriceCrewAttacks: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #6612: a buff Aura is worth a share of its host.
@@ -2058,6 +2066,7 @@ func BaselineConfig() Config {
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.PriceIdleCrew = false
+	c.PriceCrewAttacks = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
