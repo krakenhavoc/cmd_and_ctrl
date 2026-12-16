@@ -814,6 +814,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if kind == choicePayUnless {
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
+			// #6635: the bot's own upkeep cost (upkeep_cost.go).
+			if decline, why, ok := p.ownUpkeepCost(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			if decline, why, ok := p.taxBeforeMain(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply
 				if yes == decline {

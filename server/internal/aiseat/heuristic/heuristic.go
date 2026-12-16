@@ -524,6 +524,13 @@ type Config struct {
 	// baseline and the arena's `heuristic-keepwipes`) keeps it at its
 	// mana value like any other spell.
 	DeadWipeKeepShare float64
+	// PriceOwnUpkeep weighs a mana "unless you pay" that the bot's own
+	// permanent asks in the bot's own upkeep (cumulative upkeep, echo)
+	// against the casts the mana buys this turn, and declines when they
+	// are worth more than the permanent (upkeep_cost.go, #6635).
+	// Off (the zero value, the baseline and the arena's
+	// `heuristic-paysupkeep`) pays every such cost it can.
+	PriceOwnUpkeep bool
 	// DistanceDiscount is the factor a discard candidate is multiplied
 	// by for each mana it is short of castable.
 	DistanceDiscount float64
@@ -1451,6 +1458,7 @@ func DefaultConfig() Config {
 		DistanceDiscount:    0.60,
 		DiscardSpellPerMana: 1.00,
 		DeadWipeKeepShare:   0.25,
+		PriceOwnUpkeep:      true,
 		DiscardLandFloor:    2.50,
 		PlanTurnMana:        true,
 		PlanMaxCards:        10,
@@ -1816,6 +1824,7 @@ func BaselineConfig() Config {
 	c.LandColorNeed = 0
 	c.DiscardByDistance = false
 	c.DeadWipeKeepShare = 0
+	c.PriceOwnUpkeep = false
 	c.DistanceDiscount = 0
 	c.DiscardSpellPerMana = 0
 	c.DiscardLandFloor = 0
