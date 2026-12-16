@@ -266,6 +266,26 @@ type Expected struct {
 	Accept    []Matcher `json:"accept"`
 	Reject    []Matcher `json:"reject,omitempty"`
 	DeclineOK bool      `json:"decline_ok,omitempty"`
+	// Keep labels how a cast is PAID rather than which move is made
+	// (#6677, #6678). A position with it has no accept list: it asks the
+	// policy's aiseat.ManaKeeper, the hook the enumerator turns into a
+	// cast's `locked_sources`, and agrees when every source in Keep is
+	// priced above 0 and above the cheapest source in Spend. A policy
+	// without the hook disagrees, as a seat without it pays from every
+	// source.
+	Keep *KeepLabel `json:"keep,omitempty"`
+}
+
+// KeepLabel is a payment label: for the cast of Spell charging Mana,
+// the sources in Keep should stay untapped, and Spend lists the sources
+// that could pay in their place (any of them will do: five Forests for
+// the one Fyndhorn Elves). Every id is an untapped permanent the seat
+// controls in the frozen view.
+type KeepLabel struct {
+	Spell string   `json:"spell"`
+	Mana  string   `json:"mana"`
+	Keep  []string `json:"keep"`
+	Spend []string `json:"spend"`
 }
 
 // Position is one labelled decision window.
@@ -302,7 +322,9 @@ func (p Position) Accept() []int { return append([]int(nil), p.accept...) }
 func (p Position) Reject() []int { return append([]int(nil), p.reject...) }
 
 // Labelled reports whether anybody has answered this position yet.
-func (p Position) Labelled() bool { return len(p.Expected.Accept) > 0 || p.Expected.DeclineOK }
+func (p Position) Labelled() bool {
+	return len(p.Expected.Accept) > 0 || p.Expected.DeclineOK || p.Expected.Keep != nil
+}
 
 // Gates reports whether a miss by the named policy fails the build.
 func (p Position) Gates(policy string) bool {
@@ -445,10 +467,41 @@ func (p *Position) prepare() error {
 				"accept it, or drop decline_ok", where, p.path, pi, p.Input.Moves[pi].Label)
 		}
 	}
+	if err := p.checkKeep(where); err != nil {
+		return err
+	}
 	if err := p.checkGates(); err != nil {
 		return err
 	}
 	p.accept, p.reject = accept, reject
+	return nil
+}
+
+// checkKeep refuses a payment label that cannot grade: one beside an
+// accept list or a decline, one with nothing to keep or to spend, or one
+// naming a source the seat does not have untapped in the frozen view.
+func (p *Position) checkKeep(where string) error {
+	k := p.Expected.Keep
+	if k == nil {
+		return nil
+	}
+	if len(p.Expected.Accept) > 0 || len(p.Expected.Reject) > 0 || p.Expected.DeclineOK {
+		return fmt.Errorf("suite: position %q (%s): a keep label grades the payment alone; drop accept, reject and decline_ok", where, p.path)
+	}
+	if k.Spell == "" || k.Mana == "" || len(k.Keep) == 0 || len(k.Spend) == 0 {
+		return fmt.Errorf("suite: position %q (%s): a keep label needs a spell, its mana and sources to keep and to spend", where, p.path)
+	}
+	mine := map[string]bool{}
+	for _, c := range p.Input.View.Battlefield.Cards {
+		if c.Controller == p.Input.Seat.String() && !c.Tapped {
+			mine[c.InstanceID] = true
+		}
+	}
+	for _, id := range append(append([]string(nil), k.Keep...), k.Spend...) {
+		if !mine[id] {
+			return fmt.Errorf("suite: position %q (%s): keep label names %s, not an untapped permanent the seat controls", where, p.path, id)
+		}
+	}
 	return nil
 }
 

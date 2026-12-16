@@ -2938,6 +2938,52 @@ prevents all damage to its controller.
 heuristic without them. The measurement is in
 [bot-testing.md](bot-testing.md#mana-held-up-for-an-instant-6596-s75).
 
+### Which sources pay for a cast (#6677, #6678, S75)
+
+A cast move is sent with `auto_tap`, so the engine's auto-tapper picks the
+sources. It ranks them by its own thrift: colourless mana for generic
+first, then the fewest colours, with a Treasure and a card in hand last.
+It does not know what the bot holds next. In 12 logged games
+(652 casts on tables A and C), it spent the colour a held instant needed
+5 times. In 82 of 895 casts on the three curated tables, it tapped a land
+with an ability of its own (Strip Mine, Kessig Wolf Run, Rogue's Passage)
+or a mana creature when a plain land would have paid.
+
+`aiseat.ManaKeeper`, threaded in as `legal.Options.KeepManaSources`,
+lets the policy price its untapped sources by what keeping each one
+untapped is worth for a given cast. The enumerator names the sources
+worth keeping in the cast's `locked_sources`, the list a player's
+lock-tap sends, so the engine's payment rules are unchanged
+(`legal/keep_mana.go`). It tries them dearest first and keeps a lock only
+while the cast is still affordable without it, asking the same
+affordability probe the move was offered by. Sources priced exactly the
+same are one group, locked whole or not at all, because half a reserve
+pays nothing. A lock therefore never makes an offered cast one the
+engine refuses.
+
+The heuristic's prices (`heuristic/keep_mana.go`, `Config.KeepManaSources`,
+off in the arena's `heuristic-nokeepmana`) come in this order:
+
+1. **A held instant's or flash card's reserve:** the sources that pay it,
+   its scarcest colour first, each from the source that makes the fewest
+   colours. Between two equally flexible sources, it takes one that makes
+   none of the cast's colours. Cheaper held cards are reserved first.
+   A card is reserved for only if the sources left still pay the cast,
+   and a spell is never reserved for itself.
+2. **In the bot's own main phase, the next spells in hand,** the same way.
+   This puts the spell that needs the scarce colour ahead of the one cast
+   before it.
+3. **A mana creature,** which, once tapped for mana, cannot block until the
+   bot untaps. A creature with a restricted row (Delighted Halfling) is
+   left to the engine, which spends restricted mana first where it may.
+4. **A land or rock with a non-mana activated ability.**
+
+Inside a reserve, a creature or a utility land is taken before a plain
+source that is just as flexible, so the reserve keeps it untapped too. If
+that starves the cast, the reserve is tried again preferring the plain
+source. Treasures and other sources a cost eats are already the
+auto-tapper's last resort, and a filter (a Signet) is never priced.
+
 ### Draw instants in the end step before the bot's turn (#6593, S75)
 
 On develop every cast of Fact or Fiction, Pull from Tomorrow and Mystic
@@ -4032,6 +4078,15 @@ position would silently start grading a different move while still
 reporting a number. A matcher either still matches or it does not, and
 one that matches nothing **fails to load**, naming the position.
 
+A position can instead label how a cast is **paid** (`expected.keep`,
+#6677, #6678): the spell, its mana, the sources to `keep` untapped, and
+the sources that could pay in their place (`spend`). It has no accept
+list. It asks the policy's `aiseat.ManaKeeper` and agrees when every
+source to keep is priced above 0 and above the cheapest source in
+`spend`. A policy without the hook disagrees, since its seat pays from
+every source. Load refuses a keep label beside an accept list, and one
+naming a source the seat does not have untapped.
+
 Each position also carries `gate`: the policy names for which a miss
 **fails `go test`**. `aiseat/suite`'s own test runs the `heuristic`
 tier over the whole suite on **every CI run** — it is pure computation
@@ -4604,6 +4659,11 @@ already used (`handKeepValue` less `discardPayoff`,
 `heuristic/discard_order.go`), so the first subset offered is the one it
 scores highest. `Config.OrderDiscards`, off in the arena's
 `heuristic-nodiscardorder`.
+
+A cast's payment has one more hook (#6677, #6678): `aiseat.ManaKeeper`,
+threaded in as `legal.Options.KeepManaSources`, chooses which of the
+seat's mana sources the cast leaves untapped. See [Which sources pay for
+a cast](#which-sources-pay-for-a-cast-6677-6678-s75).
 
 The model tiers see the Ring in the board text: one `emblem:` line per
 emblem, the Ring with its count ("The Ring (tempted 3 times): …"), and

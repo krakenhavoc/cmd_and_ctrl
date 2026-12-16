@@ -175,6 +175,13 @@ import (
 // `heuristic-nolandcolours` seats, which give the same moves once the
 // seat names and the logged reasons are read the same.
 //
+// #6677, #6678 (KeepManaSources): a cast names the mana sources the bot
+// keeps in `locked_sources`. Seeds 31 and 107 play the same moves; only
+// a cast's payload gains the list (seed 31, move 155: "Cast Drake" with
+// `"locked_sources":["#5"]`), and the digests read it. Checked by
+// diffing the move logs with the arena's `heuristic-nokeepmana` seats,
+// which give the same moves once the seat names are read the same.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -216,7 +223,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 376, turns: 9, winner: -1, digest: "ed92e095b45af43c4b8429562468de75f2ebfc3172353be2a5ddf81897ff073c",
+			moves: 376, turns: 9, winner: -1, digest: "cfdddd7928bf1c92535a136d338d7a2c97ad62b468eae96948edc001fa095c83",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -229,7 +236,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 519, digest: "c33e2cfb331c101a753f80bdadf8b428ac2d60f0e6a1a407d39d420554a7b2ab",
+			opening: true, moves: 519, digest: "64031fdb1ca901fa5aec94e4a2e0567733bf1e16f456af48cfae5755031afc8e",
 		},
 	}
 	for _, c := range cases {

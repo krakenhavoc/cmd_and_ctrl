@@ -10,8 +10,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/model"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
 
 // run.go asks a policy every labelled question in the suite and
@@ -271,6 +274,12 @@ func decide(ctx context.Context, p Position, policy aiseat.Policy, tracer aiseat
 	}
 	if !p.Labelled() {
 		res.Outcome = OutcomeSkipped
+		return res
+	}
+	if p.Expected.Keep != nil {
+		started := time.Now()
+		res.Outcome, res.Label = keepGrade(p, policy)
+		res.Latency = time.Since(started)
 		return res
 	}
 
@@ -568,4 +577,52 @@ func (r Report) Markdown() string {
 		}
 	}
 	return b.String()
+}
+
+// keepGrade grades a payment label (Expected.Keep, #6677, #6678): the
+// policy's ManaKeeper must price every source to keep above 0 and above
+// the cheapest source that could pay in its place (Spend), for the
+// labelled cast. The enumerator locks the dearest first, so a keep
+// priced above a source that can pay instead is one it locks. A policy
+// without the hook, or one that prices nothing, disagrees: its seat pays
+// from every source. The label shown is the cheapest source kept and the
+// cheapest that could pay instead.
+func keepGrade(p Position, policy aiseat.Policy) (Outcome, string) {
+	k := p.Expected.Keep
+	keeper, ok := aiseat.Capability[aiseat.ManaKeeper](policy)
+	if !ok {
+		return OutcomeDisagree, "no mana kept"
+	}
+	order := keeper.ManaKeep(p.Input)
+	if order == nil {
+		return OutcomeDisagree, "no mana kept"
+	}
+	spell, err := uuid.Parse(k.Spell)
+	if err != nil {
+		return OutcomeError, "bad spell id"
+	}
+	cast := legal.ManaKeepCast{Spell: spell, Mana: k.Mana}
+	price := func(id string) float64 {
+		u, err := uuid.Parse(id)
+		if err != nil {
+			return 0
+		}
+		return order(cast, legal.TargetCandidate{ID: u})
+	}
+	minKeep, minSpend := 0.0, 0.0
+	for i, id := range k.Keep {
+		if v := price(id); i == 0 || v < minKeep {
+			minKeep = v
+		}
+	}
+	for i, id := range k.Spend {
+		if v := price(id); i == 0 || v < minSpend {
+			minSpend = v
+		}
+	}
+	label := fmt.Sprintf("keep %.2f over spend %.2f", minKeep, minSpend)
+	if minKeep > 0 && minKeep > minSpend {
+		return OutcomeAgree, label
+	}
+	return OutcomeDisagree, label
 }

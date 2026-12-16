@@ -153,6 +153,26 @@ type DiscardPricer interface {
 	DiscardPrice(in Input) legal.DiscardOrder
 }
 
+// ManaKeeper is an optional Policy extension (#6677, #6678). A policy
+// that implements it prices its own untapped mana sources by what
+// leaving each one untapped is worth, and the enumerator names the ones
+// worth keeping in a cast's `locked_sources` while the cast stays
+// affordable without them; one that does not leaves the auto-tapper to
+// choose from every source, exactly as before.
+//
+// It exists because a move cannot say which lands pay for it: the
+// policy picks the cast, and the engine's auto-tapper picks the
+// sources, by its own thrift and not by what the seat holds next. A
+// policy holding Counterspell wants the Murder paid from the other
+// lands, and only it knows that.
+//
+// `in` carries the View and the Seat and NOT the moves: it is called to
+// build the move list. The returned function is called once per source
+// per cast during that one enumeration and must not retain anything.
+type ManaKeeper interface {
+	ManaKeep(in Input) legal.ManaKeepOrder
+}
+
 // Policy decides. Decide must respect ctx — the runner imposes a
 // hard deadline and falls back when it expires — and must be safe to
 // call from one goroutine at a time per seat.

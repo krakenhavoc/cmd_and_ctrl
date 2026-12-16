@@ -789,6 +789,14 @@ const VariantNoDiscardOrder = "nodiscardorder"
 // NoDiscardOrderContestant is an arena name only.
 const NoDiscardOrderContestant = string(tiers.Heuristic) + "-" + VariantNoDiscardOrder
 
+// VariantNoKeepMana disables only #6677's and #6678's choice of the mana
+// sources a cast leaves untapped (Config.KeepManaSources false), seated
+// as `heuristic-nokeepmana`.
+const VariantNoKeepMana = "nokeepmana"
+
+// NoKeepManaContestant is an arena name only.
+const NoKeepManaContestant = string(tiers.Heuristic) + "-" + VariantNoKeepMana
+
 // VariantNoBlockCurve is today's heuristic pricing a desperate block's saved damage at the flat DesperateDamage (Config.BlockLifeCurve false) (#6570), seated as `heuristic-noblockcurve`.
 const VariantNoBlockCurve = "noblockcurve"
 
@@ -882,6 +890,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
+// `heuristic-nokeepmana` (#6677, #6678) is one too.
 // `heuristic-noidlecrew` (#6615) is one too, and so is
 // `heuristic-nocrewattacks` (the round 7 sweep).
 // `heuristic-nolandtempo` (#6625) is one too.
@@ -1045,6 +1054,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFlashHold}, nil
 	case NoDiscardOrderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
+	case NoKeepManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepMana}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
 	case NoCrewAttacksContestant:
@@ -1383,6 +1394,8 @@ func knownVariant(v string) bool {
 	case VariantNoPings:
 		return true
 	case VariantNoDiscardOrder:
+		return true
+	case VariantNoKeepMana:
 		return true
 	case VariantNoIdleCrew, VariantNoCrewAttacks:
 		return true
@@ -2205,6 +2218,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()
 		h.OrderDiscards = false
+		opt.Heuristic = &h
+	case VariantNoKeepMana:
+		h := heuristic.DefaultConfig()
+		h.KeepManaSources = false
 		opt.Heuristic = &h
 	case VariantNoIdleCrew:
 		h := heuristic.DefaultConfig()

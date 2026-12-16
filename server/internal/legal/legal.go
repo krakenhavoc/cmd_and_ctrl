@@ -776,6 +776,25 @@ type Options struct {
 	// earlier, like OrderCostFuel.
 	OrderDiscard DiscardOrder
 
+	// KeepManaSources prices the seat's own untapped mana sources by
+	// what leaving each one untapped is worth while a cast is paid
+	// (#6677, #6678): a land of the colour a held instant needs, a
+	// creature that can block, a land with an ability of its own. A
+	// cast's move then names the sources worth keeping in
+	// `locked_sources`, the lock-tap list a player sends, most valuable
+	// first and each only while the cast stays affordable without it
+	// (keepLocks), so the engine's auto-tapper pays from the rest.
+	//
+	// Nil — the default, and what every non-bot caller passes — locks
+	// nothing, and the auto-tapper chooses from every source as before.
+	//
+	// A fifth hook rather than OrderCostFuel because it asks about mana
+	// the seat KEEPS, not a cost it pays: no source it names is spent,
+	// and the engine's payment rules are untouched. Only a price above 0
+	// asks for a lock; higher is locked first, and sources priced exactly
+	// the same are locked together or not at all (a held card's reserve).
+	KeepManaSources ManaKeepOrder
+
 	// Source asks for one card's moves only (ADR 0122 §6.2): every move
 	// whose card is this instance, and every block on or by it. Naming
 	// a card also lifts every count cap — MaxExpansionPerSource, MaxX
@@ -807,6 +826,23 @@ type RingBearerOrder func(c TargetCandidate) float64
 // order. An ordering rather than a filter: every subset of the owed
 // size stays legal.
 type DiscardOrder func(c TargetCandidate) float64
+
+// ManaKeepOrder prices one of the seat's untapped mana sources (c) for a
+// cast: what leaving it untapped is worth. HIGHER is locked first; 0 or
+// less is never locked. Sources with exactly the same price are one
+// group, locked whole or not at all. The cast is named because a held
+// instant's colours are worth keeping for every cast but its own, and
+// only as far as the cast's own mana leaves room for them.
+type ManaKeepOrder func(cast ManaKeepCast, c TargetCandidate) float64
+
+// ManaKeepCast is the cast a ManaKeepOrder is asked about.
+type ManaKeepCast struct {
+	// Spell is the card being cast.
+	Spell uuid.UUID
+	// Mana is what the cast charges in mana, as the move's Cost.Mana
+	// says it: X, the commander tax and every reduction included.
+	Mana string
+}
 
 // TargetCandidate is one object a target clause could be pointed at,
 // as the ordering hook sees it: an identity and nothing else.

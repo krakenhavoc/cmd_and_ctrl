@@ -963,6 +963,16 @@ type Config struct {
 	// the hand's first two cards whatever they were. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nodiscardorder`.
 	OrderDiscards bool
+	// KeepManaSources prices the bot's untapped mana sources for each
+	// cast's payment (aiseat.ManaKeeper, keep_mana.go, #6677, #6678): a
+	// held instant's colours, the next spell's in its own main phase, a
+	// mana creature and a utility land are locked out of the auto-tapper
+	// while the cast stays payable without them. Off, the auto-tapper
+	// chose from every source and spent Counterspell's Islands on a
+	// Murder, and tapped Kessig Wolf Run with a Forest beside it. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nokeepmana`.
+	KeepManaSources bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -1720,6 +1730,8 @@ func DefaultConfig() Config {
 		PriceCrewAttacks: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
+		// #6677, #6678: a cast is paid from the sources least worth keeping.
+		KeepManaSources: true,
 		// #6612: a buff Aura is worth a share of its host.
 		ShareAuraBenefit: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -2096,6 +2108,7 @@ func BaselineConfig() Config {
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.OrderDiscards = false
+	c.KeepManaSources = false
 	c.DiscardBySources = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false

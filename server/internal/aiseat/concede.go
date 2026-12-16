@@ -37,7 +37,8 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	pricer, wantsFuel := Capability[CostFuelPricer](r.policy)
 	bearer, wantsBearer := Capability[RingBearerOrderer](r.policy)
 	discard, wantsDiscard := Capability[DiscardPricer](r.policy)
-	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard {
+	keeper, wantsKeep := Capability[ManaKeeper](r.policy)
+	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard && !wantsKeep {
 		return legal.Options{}, Input{}
 	}
 	in := Input{View: r.room.ViewFor(r.seat.String()), Seat: r.seat}
@@ -53,6 +54,9 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	}
 	if wantsDiscard {
 		opts.OrderDiscard = discard.DiscardPrice(in)
+	}
+	if wantsKeep {
+		opts.KeepManaSources = keeper.ManaKeep(in)
 	}
 	return opts, in
 }

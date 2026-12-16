@@ -104,6 +104,11 @@ type castParams struct {
 	GiftOpponent string `json:"gift_opponent,omitempty"`
 	Strict       bool   `json:"strict,omitempty"`
 	AutoTap      bool   `json:"auto_tap,omitempty"`
+	// LockedSources are the seat's mana sources the auto-tapper must
+	// leave untapped (#6677, #6678): what Options.KeepManaSources prices
+	// worth keeping, each only while the cast stays affordable without it
+	// (keepLocks). Omitted without the hook.
+	LockedSources []string `json:"locked_sources,omitempty"`
 	// Face is the printed face being cast or played (ADR 0034).
 	// Omitted — the front — for every single-faced card.
 	Face int `json:"face,omitempty"`
@@ -1523,7 +1528,7 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	}
 
 	total := e.opts.MaxExpansionPerSource
-	emit := e.castMoveEmitter(g, card, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost)
+	emit := e.castMoveEmitter(g, card, from, offer, optional, chosen, giftTo, altOpponent, teamIDs, conspireIDs, blightIDs, revealIDs, beholdType, exileIDs, returnIDs, handExile, exileCardIDs, branch, addCost, spend)
 	// #1013: the first announcement the expansion makes, kept so the
 	// ALTERNATIVE cost payments can be offered against it below.
 	var first *announcedCast
@@ -2062,6 +2067,7 @@ func (e *enumerator) castMoveEmitter(
 	exileIDs, returnIDs, handExile, exileCardIDs []uuid.UUID,
 	branch *int,
 	paying *game.AdditionalCost,
+	spend game.ManaSpendContext,
 ) castEmitter {
 	// #1918: fixed for the whole expansion — it reads the offer and the
 	// board, never the targets (a cast it applies to has none).
@@ -2206,6 +2212,21 @@ func (e *enumerator) castMoveEmitter(
 		label += targetLabel(g, targets)
 		targetsStack := targetsStackObject(g, targets)
 		answers := castAnswersOf(ownAnswers, modeSpec, modes, offer)
+		// #6677, #6678: the sources the policy would rather keep, kept
+		// away from the auto-tapper while this payment stays affordable.
+		// The exclusions are CastSpell's own for these payments
+		// (game.CastAutoTapExclusions), so the affordability asked here
+		// is the one the engine plans against.
+		locks := e.keepLocks(card.InstanceID, mana, setX, spend, game.CastAutoTapExclusions(game.CastSpellParams{
+			DiscardIDs:        discards,
+			SacrificeIDs:      sacs,
+			TeamworkIDs:       teamIDs,
+			ConspireIDs:       conspireIDs,
+			BlightIDs:         blightIDs,
+			AltCostIDs:        altPaid,
+			ReturnIDs:         returnIDs,
+			ExilePermanentIDs: exileIDs,
+		}, offer))
 		e.add(Move{
 			Type:   TypeCastSpell,
 			Player: e.seat,
@@ -2277,6 +2298,7 @@ func (e *enumerator) castMoveEmitter(
 				AltCostOpponent:    giftWire(altOpponent),
 				Strict:             true,
 				AutoTap:            true,
+				LockedSources:      idStrings(locks),
 				// ADR 0034: `card` has already had SetFace applied by
 				// the caller, so ActiveFace IS the face this move casts.
 				Face: card.ActiveFace,

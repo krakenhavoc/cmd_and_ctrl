@@ -1,0 +1,364 @@
+package heuristic
+
+import (
+	"math/bits"
+	"sort"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// keep_mana.go prices the bot's untapped mana sources by what leaving
+// each one untapped is worth while a cast is paid (#6677, #6678). The
+// enumerator turns the prices into the cast's `locked_sources`, highest
+// first, each only while the cast stays affordable without it
+// (legal.Options.KeepManaSources), so the engine's auto-tapper pays from
+// the rest. Nothing here changes what the bot casts, only which sources
+// pay for it.
+//
+// What is worth keeping, in the order it is locked:
+//
+//  1. The sources a held instant or flash card needs (#6677): its
+//     coloured symbols, the scarcest colour first and from the source
+//     that makes the fewest colours, then its generic mana from the
+//     least flexible sources left. Each held card is reserved from the
+//     sources the cards before it did not take, cheapest card first, so
+//     two cheap answers are kept over one expensive one. A card the
+//     untapped sources cannot pay in full reserves nothing, and one
+//     card's reserve shares one price, so the enumerator locks all of it
+//     or none: half a reserve pays nothing. The spell being cast is never
+//     reserved for itself.
+//  2. In the bot's own main phase, the next spell in hand the same way,
+//     below every held instant, so the spell that needs the scarce
+//     colour is not starved by the one cast before it.
+//  3. A creature that makes mana (#6678): tapped for a spell in the
+//     bot's turn it cannot block until the bot untaps, nor attack. A
+//     creature with a restricted row (Delighted Halfling) is left to the
+//     engine, which spends restricted mana first where it may.
+//  4. A land or rock with an activated ability that is not a mana
+//     ability (#6678): Kessig Wolf Run, Strip Mine, Rogue's Passage,
+//     Mind Stone. Tapped for mana it cannot use that ability this turn
+//     cycle.
+//
+// A Treasure and every other source a cost eats are already the
+// auto-tapper's last resort, and a filter (a Signet) needs mana of its
+// own to make any, so neither is priced.
+
+// ManaKeeper is implemented by Policy. See aiseat.ManaKeeper.
+var _ aiseat.ManaKeeper = (*Policy)(nil)
+
+// The prices, by rank. Only their order and their equalities matter to
+// the enumerator, which locks equal prices as one group: each held card's
+// reserve is one price a step below the card before it, and every other
+// source a price of its own (keepOwnStep apart), so two mana creatures
+// are locked one at a time.
+const (
+	keepHeldPrice     = 4.0
+	keepNextPrice     = 2.0
+	keepHeldStep      = 0.05
+	keepManaCreature  = 1.0
+	keepUtilitySource = 0.8
+	keepOwnStep       = 0.001
+)
+
+// ManaKeep implements aiseat.ManaKeeper. Nil with Config.KeepManaSources
+// off, which locks nothing.
+func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
+	if !p.cfg.KeepManaSources {
+		return nil
+	}
+	p.mu.Lock()
+	st := p.newState(in)
+	p.mu.Unlock()
+	k := st.newManaKeep(manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana})
+	if k == nil {
+		return nil
+	}
+	return func(cast legal.ManaKeepCast, c legal.TargetCandidate) float64 {
+		return k.price(cast.Spell.String(), cast.Mana, c.ID.String())
+	}
+}
+
+// keepSource is one untapped mana source the bot controls.
+type keepSource struct {
+	id    string
+	units []manaUnit
+	// colours is how many colours (and {C}) any of its units can make:
+	// the flexibility a reserve spends last.
+	colours int
+	// base is what it is worth kept for its own sake: a creature's, a
+	// utility source's, or 0.
+	base float64
+}
+
+// keepHeld is one card in hand whose mana is worth keeping.
+type keepHeld struct {
+	id      string
+	cost    manaCost
+	instant bool
+}
+
+// manaKeep is one window's prices, with each spell's reserve computed
+// on first ask.
+type manaKeep struct {
+	sources  []keepSource
+	held     []keepHeld
+	reserves map[string]map[string]float64
+}
+
+// newManaKeep reads the bot's untapped sources and the cards in hand
+// worth keeping mana for. Nil when there is no source to price.
+func (st *state) newManaKeep(mm manaModel) *manaKeep {
+	k := &manaKeep{reserves: map[string]map[string]float64{}}
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || c.Tapped || (isCreature(c) && c.ActivationSick()) {
+			continue
+		}
+		src, ok := manaSourceOf(c, mm)
+		if !ok || src.input > 0 || len(src.units) == 0 {
+			continue
+		}
+		var any manaUnit
+		for _, u := range src.units {
+			any |= u & manaAny
+		}
+		ks := keepSource{id: c.InstanceID, units: src.units, colours: bits.OnesCount32(uint32(any))}
+		own := keepOwnStep * float64(len(k.sources))
+		switch {
+		case isCreature(c):
+			if !hasRestrictedManaRow(c) {
+				ks.base = keepManaCreature - own
+			}
+		case hasNonManaAbility(c):
+			ks.base = keepUtilitySource - own
+		}
+		k.sources = append(k.sources, ks)
+	}
+	if len(k.sources) == 0 {
+		return nil
+	}
+	ownMain := st.myTurn && st.sorcerySpeed
+	if st.seat != nil {
+		for i := range st.seat.Hand.Cards {
+			c := &st.seat.Hand.Cards[i]
+			if c.ManaCost == "" || isLand(c) {
+				continue
+			}
+			instant := isType(c, "instant") || hasKeyword(c, "flash")
+			if !instant && !ownMain {
+				continue
+			}
+			cost := parseManaCost(c.ManaCost, 0)
+			if cost.total() == 0 {
+				continue
+			}
+			k.held = append(k.held, keepHeld{id: c.InstanceID, cost: cost, instant: instant})
+		}
+	}
+	// Instants before the rest, and cheapest first within each.
+	sort.SliceStable(k.held, func(i, j int) bool {
+		if k.held[i].instant != k.held[j].instant {
+			return k.held[i].instant
+		}
+		return k.held[i].cost.total() < k.held[j].cost.total()
+	})
+	return k
+}
+
+// price is what keeping source `src` untapped is worth for a cast of
+// `spell` charging `mana`: its own worth or its place in a reserve,
+// whichever is more.
+func (k *manaKeep) price(spell, mana, src string) float64 {
+	key := spell + mana
+	r, ok := k.reserves[key]
+	if !ok {
+		r = k.reserve(spell, parseManaCost(mana, 0))
+		k.reserves[key] = r
+	}
+	v := r[src]
+	for i := range k.sources {
+		if k.sources[i].id == src && k.sources[i].base > v {
+			v = k.sources[i].base
+		}
+	}
+	return v
+}
+
+// reserve is the price of each source held back for the cards in hand
+// other than `spell`, in the order the file comment gives. A card is
+// reserved for only when the sources left after its reserve still pay
+// `cast`, the spell's own mana: a reserve the cast cannot spare is one
+// the enumerator would refuse whole, and would take every price its
+// sources had of their own with it.
+func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
+	out := map[string]float64{}
+	taken := map[int]bool{}
+	step := 0.0
+	var castColours manaUnit
+	for _, sym := range cast.colored {
+		castColours |= sym & manaAny
+	}
+	for _, h := range k.held {
+		if h.id == spell {
+			continue
+		}
+		// The reserve leaves the cast payable, or it is not made. Its
+		// picks prefer a creature or a utility source between two as
+		// flexible; when that starves the cast, once more preferring the
+		// plain one (Strip Mine before Sol Ring for Beast Within's {2}
+		// left Three Visits a single land).
+		var pick []keepPick
+		ok := false
+		for _, valuable := range []bool{true, false} {
+			if pick, ok = k.payWith(h.cost, taken, castColours, valuable); !ok {
+				break
+			}
+			after := make(map[int]bool, len(taken)+len(pick))
+			for i := range taken {
+				after[i] = true
+			}
+			for _, p := range pick {
+				after[p.idx] = true
+			}
+			if _, ok = k.payWith(cast, after, 0, true); ok {
+				break
+			}
+		}
+		if !ok {
+			continue
+		}
+		v := keepNextPrice - step
+		if h.instant {
+			v = keepHeldPrice - step
+		}
+		for _, p := range pick {
+			taken[p.idx] = true
+			out[k.sources[p.idx].id] = v
+		}
+		step += keepHeldStep
+	}
+	return out
+}
+
+// keepPick is one source a reserve takes.
+type keepPick struct {
+	idx int
+}
+
+// payWith picks the sources, from those not yet taken, that pay cost:
+// each coloured symbol from the least flexible source that makes it, the
+// scarcest symbol first, then the generic from the least flexible sources
+// left, a source's extra mana counting toward it. Between two as
+// flexible, one that makes none of `spare` (the colours the cast being
+// paid needs) is taken first, then (with `valuable`) a creature or a
+// utility source before a plain one, or (without) the plain one first.
+// False when they cannot.
+func (k *manaKeep) payWith(cost manaCost, taken map[int]bool, spare manaUnit, valuable bool) ([]keepPick, bool) {
+	better := func(i, j int) bool {
+		a, b := k.sources[i], k.sources[j]
+		if a.colours != b.colours {
+			return a.colours < b.colours
+		}
+		if sa, sb := a.makes(spare), b.makes(spare); sa != sb {
+			return !sa
+		}
+		if valuable {
+			return a.base > b.base
+		}
+		return a.base < b.base
+	}
+	used := map[int]bool{}
+	free := func(i int) bool { return !taken[i] && !used[i] }
+	payers := func(sym manaUnit) int {
+		n := 0
+		for i := range k.sources {
+			if free(i) && k.sources[i].makes(sym) {
+				n++
+			}
+		}
+		return n
+	}
+	colored := append([]manaUnit(nil), cost.colored...)
+	sort.SliceStable(colored, func(i, j int) bool { return payers(colored[i]) < payers(colored[j]) })
+	var picks []keepPick
+	extra := 0
+	for _, sym := range colored {
+		// A source already picked with mana to spare pays it first.
+		if extra > 0 {
+			paid := false
+			for _, p := range picks {
+				if k.sources[p.idx].makes(sym) && len(k.sources[p.idx].units) > 1 {
+					extra--
+					paid = true
+					break
+				}
+			}
+			if paid {
+				continue
+			}
+		}
+		best := -1
+		for i := range k.sources {
+			if !free(i) || !k.sources[i].makes(sym) {
+				continue
+			}
+			if best < 0 || better(i, best) {
+				best = i
+			}
+		}
+		if best < 0 {
+			return nil, false
+		}
+		used[best] = true
+		picks = append(picks, keepPick{idx: best})
+		extra += len(k.sources[best].units) - 1
+	}
+	need := cost.generic - extra
+	for need > 0 {
+		best := -1
+		for i := range k.sources {
+			if !free(i) {
+				continue
+			}
+			if best < 0 || better(i, best) {
+				best = i
+			}
+		}
+		if best < 0 {
+			return nil, false
+		}
+		used[best] = true
+		picks = append(picks, keepPick{idx: best})
+		need -= len(k.sources[best].units)
+	}
+	return picks, true
+}
+
+// makes reports whether any of the source's mana pays sym.
+func (s keepSource) makes(sym manaUnit) bool {
+	for _, u := range s.units {
+		if u&sym&manaAny != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// hasRestrictedManaRow reports whether a mana ability of c makes mana
+// that only some spells may spend.
+func hasRestrictedManaRow(c *protocol.CardView) bool {
+	for i := range c.ManaAbilities {
+		if len(c.ManaAbilities[i].Restrictions) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// hasNonManaAbility reports whether c has an activated ability that is
+// not a mana ability: a use the source loses if it is tapped for mana.
+func hasNonManaAbility(c *protocol.CardView) bool {
+	return len(c.ActivatedAbilities) > 0
+}
