@@ -40,6 +40,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
+		// #6659: a Human for each opponent, each time its controller attacks.
+		{"38515f89-348b-4cf3-b7bd-1f6fe4ce2fba", "Adeline, Resplendent Cathar", []game.Purpose{
+			{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true},
+		}},
 	} {
 		got := rows(c.oracle, c.name)
 		if len(got) != len(c.want) {
@@ -93,6 +97,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
 		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
 		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},
+		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
+		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
+		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
 		{"doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesPlusOneCounters: true}, ""},
 		{"doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesPlusOneCounters: true}, "off the card"},
 		{"riot on a row", effects.PurposeOnActivated, game.Purpose{CreatureEntryCounters: 1}, "off the card"},

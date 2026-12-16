@@ -138,8 +138,8 @@ func (p *Policy) landfallValue(st *state, n int) float64 {
 // a permanent's cast price, what it adds to the bot's landfall per land
 // (its own rows, and its doubling of the board's, Ancient Greenwarden's)
 // times the lands the bot expects to put down while it is out
-// (expectedLandfalls). The commander is cast from the command zone,
-// whose cards carry no ability rows on the wire, so it is not repriced.
+// (expectedLandfalls). The commander is repriced too: since #6659 the
+// command zone carries its ability rows, as the hand does.
 //
 // Fetch lands. A fetch's activation keeps the flat ActivateBase it has
 // always had, and each land it puts down adds what the bot's payoffs pay

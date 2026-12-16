@@ -115,9 +115,12 @@ type PurposeView struct {
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
-	// "life_gain" or "self_attacks" (#6608), once per event. The row's other amounts are what one
+	// "life_gain", "self_attacks" (#6608) or "you_attack" (#6659), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
+	// PerOpponent: one firing does the row's amounts once for each
+	// opponent of its controller (#6659): Adeline's Human for each.
+	PerOpponent bool `json:"per_opponent,omitempty"`
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature that fired it (#6595).
 	EnteringCounters int `json:"entering_counters,omitempty"`
@@ -561,6 +564,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Aura:                        string(p.Aura),
 		FlashCleanupSacrifice:       p.FlashCleanupSacrifice,
 		Fires:                       string(p.Fires),
+		PerOpponent:                 p.PerOpponent,
 		EnteringCounters:            p.EnteringCounters,
 		DrawsAtPower:                p.DrawsAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,

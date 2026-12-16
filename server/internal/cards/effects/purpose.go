@@ -293,6 +293,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets DoublesPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595)")
 	}
 	if p.Fires == "" {
+		if p.PerOpponent {
+			fail("sets PerOpponent without Fires — it says one firing repeats for each opponent (#6659)")
+		}
 		if p.EnteringCounters != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
 			fail("sets EnteringCounters, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595)")
 		}
@@ -320,7 +323,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
 	}
 	once := p
-	once.Fires, once.Answers = "", 0
+	once.Fires, once.Answers, once.PerOpponent = "", 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	if once.IsZero() && p.EnteringCounters == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")

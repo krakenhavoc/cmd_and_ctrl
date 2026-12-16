@@ -63,7 +63,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #6659: declared, so a bot pricing her cast counts the
+			// Human she makes for each opponent every time it attacks.
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, "Adeline — a tapped and attacking Human for each opponent", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
@@ -76,7 +78,7 @@ func init() {
 					}
 				}
 				return nil
-			})),
+			})), game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}),
 		},
 	})
 }

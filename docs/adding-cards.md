@@ -3451,6 +3451,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   Toughness: 1, Keywords: []string{"trample"}}, TeamPumpMinPower: 4}`
   ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)). The
   bot reads an opponent's into the attack it expects back.
+  A trigger on "whenever you attack" (any attacker, not only the source)
+  fires `game.FiresYouAttack`, and `PerOpponent` says one firing repeats
+  for each opponent: Adeline, Resplendent Cathar's "for each opponent,
+  create a 1/1 white Human creature token that's tapped and attacking" is
+  `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
+  PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
+  ADR 0241's third amendment).
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

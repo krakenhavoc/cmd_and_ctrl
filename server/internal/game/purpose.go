@@ -196,6 +196,12 @@ type Purpose struct {
 	// LandfallPayoff, CreatureEnterPayoff, LifeGainPayoff), and on a row
 	// that declares nothing one firing does.
 	Fires TriggerFrequency
+	// PerOpponent: one firing does its amounts once for each opponent
+	// of its controller (#6659): Adeline, Resplendent Cathar's attack
+	// trigger is {Fires: you_attack, Tokens: 1, CreatureTokens: 1,
+	// PerOpponent: true}, a Human for each opponent. Refused without
+	// Fires.
+	PerOpponent bool
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature whose entering fired it (#6595): Tribute to the
 	// World Tree 2. Refused unless Fires is creature_enters.
@@ -554,12 +560,16 @@ const (
 	// The row's TeamPump is what its controller's attackers get, and
 	// the bot reads an opponent's into the attack it expects back.
 	FiresSelfAttacks TriggerFrequency = "self_attacks"
+	// FiresYouAttack: once each combat its controller attacks with any
+	// creature (#6659; Adeline, Resplendent Cathar's "whenever you
+	// attack", CR 508.1).
+	FiresYouAttack TriggerFrequency = "you_attack"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack:
 		return true
 	}
 	return false

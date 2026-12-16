@@ -42,6 +42,7 @@ package heuristic
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -179,6 +180,13 @@ type Config struct {
 	// CommanderBonus alone. Zero (the arena's
 	// `heuristic-nocommanderfirst`) prices a first cast like a recast.
 	CommanderFirstCastBonus float64
+	// PriceCommandZoneRows reads the ability rows and purpose the
+	// command zone carries (#6659), so a commander's cast is priced by
+	// what it declares, as a hand card's is: Tatyova's landfall,
+	// Adeline's Humans, Teysa's doubled death triggers. Off (the arena's
+	// `heuristic-nocommanderrows`) the bot reads its commander as the
+	// bare body it saw before the wire sent them.
+	PriceCommandZoneRows bool
 	// ActivateBase is the flat value of using an activated ability.
 	ActivateBase float64
 
@@ -1477,6 +1485,7 @@ func DefaultConfig() Config {
 		CommanderBonus: 1.50,
 		// #3615: the first cast is worth more than a recast.
 		CommanderFirstCastBonus: 1.50,
+		PriceCommandZoneRows:    true,
 		ActivateBase:            0.50,
 		RampPerMana:             1.00,
 		RampWantCap:             7,
@@ -1805,6 +1814,7 @@ func BaselineConfig() Config {
 	c.OrderLandDrops = false
 	c.LandDropByTurnMana = false
 	c.CommanderFirstCastBonus = 0
+	c.PriceCommandZoneRows = false
 	// §2, mana sources (PR 3).
 	c.Weights.ManaPerExtra = 0
 	c.RampPerMana = 0
@@ -2227,6 +2237,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		}
 		if s.ID != st.me {
 			continue
+		}
+		if !p.cfg.PriceCommandZoneRows {
+			s = withoutCommandZoneRows(s)
 		}
 		st.seat = s
 		for j := range s.Hand.Cards {
@@ -2709,4 +2722,17 @@ func indexOfType(moves []legal.Move, t string) int {
 		}
 	}
 	return -1
+}
+
+// withoutCommandZoneRows is seat s with its command zone's ability rows
+// and purpose cleared, on copies: the view is shared with the other
+// seats and is never written (Config.PriceCommandZoneRows off, #6659).
+func withoutCommandZoneRows(s *protocol.PlayerView) *protocol.PlayerView {
+	out := *s
+	out.Command.Cards = slices.Clone(s.Command.Cards)
+	for i := range out.Command.Cards {
+		out.Command.Cards[i].AbilityRows = nil
+		out.Command.Cards[i].Purpose = nil
+	}
+	return &out
 }

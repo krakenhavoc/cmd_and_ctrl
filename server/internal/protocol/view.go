@@ -13683,16 +13683,19 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 			cards[i].BattleX, cards[i].BattleY = &x, &y
 		}
 		// #2219: the art tile's ability chips, on the two zones a tile
-		// is drawn in.
+		// is drawn in. #6659: and the command zone, where a seat decides
+		// to cast its commander as it decides from the hand: without
+		// them a bot priced every commander's cast as a bare body.
+		command := z.Kind == game.ZoneCommand
 		if onBattlefield {
 			cards[i].AbilityRows = viewOfBattlefieldAbilityRowsPtr(c)
-		} else if z.Kind == game.ZoneHand {
+		} else if z.Kind == game.ZoneHand || command {
 			cards[i].AbilityRows = viewOfAbilityRowsPtr(c)
 		}
 		// ADR 0126 §6: what the card does, where a seat decides to
-		// cast it (the hand), prices it as a permanent (the
-		// battlefield) or sees it coming (the stack).
-		if onBattlefield || z.Kind == game.ZoneHand || z.Kind == game.ZoneStack {
+		// cast it (the hand and, #6659, the command zone), prices it as
+		// a permanent (the battlefield) or sees it coming (the stack).
+		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack {
 			cards[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(c))
 		}
 	}

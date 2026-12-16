@@ -92,6 +92,10 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 // over the window.
 func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.PurposeView) float64 {
 	once := st.firingValue(cfg, pp)
+	if pp.PerOpponent {
+		// #6659: one firing repeats for each opponent (Adeline's Humans).
+		once *= float64(len(st.opps))
+	}
 	switch pp.Fires {
 	case "your_upkeep":
 		return once * engineTurns
@@ -99,6 +103,15 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 		return once * float64(len(st.opps)*engineTurns)
 	case "combat_damage_to_player":
 		if !st.hasAttackers(c) {
+			return 0
+		}
+		return once * engineTurns * engineCombatShare
+	case "you_attack":
+		// #6659: it fires when the bot attacks with anything, so it
+		// needs a creature to attack with; a creature card brings its
+		// own. Priced on the share of turns its creatures deal combat
+		// damage, the nearest declared measure of how often it attacks.
+		if !isCreature(c) && !st.hasAttackers(c) {
 			return 0
 		}
 		return once * engineTurns * engineCombatShare
