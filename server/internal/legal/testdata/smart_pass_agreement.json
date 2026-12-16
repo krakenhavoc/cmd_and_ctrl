@@ -141,7 +141,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -259,7 +280,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -1000,7 +1027,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -1678,7 +1711,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -1796,7 +1850,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -2584,7 +2644,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -3327,7 +3393,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -3445,7 +3532,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -4086,7 +4179,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -4250,7 +4364,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -5013,7 +5133,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -5762,7 +5888,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -5880,7 +6027,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -6609,7 +6762,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -7443,7 +7602,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -8165,7 +8330,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -8283,7 +8469,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -8954,7 +9146,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -9072,7 +9285,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -9745,7 +9964,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -9863,7 +10103,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -10452,7 +10698,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -10570,7 +10837,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -11275,7 +11548,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -11312,7 +11606,13 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Adeline — a tapped and attacking Human for each opponent"
+                "label": "Adeline — a tapped and attacking Human for each opponent",
+                "purpose": {
+                  "tokens": 1,
+                  "creature_tokens": 1,
+                  "fires": "you_attack",
+                  "per_opponent": true
+                }
               },
               {
                 "kind": "static",
@@ -11922,7 +12222,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -12002,6 +12323,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -12510,7 +12847,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -12590,6 +12948,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -13088,7 +13462,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -13168,6 +13563,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -13570,7 +13981,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -13650,6 +14082,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -14094,7 +14542,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -14174,6 +14643,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -14618,7 +15103,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -14718,6 +15224,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -15169,7 +15691,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -15249,6 +15792,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -15671,7 +16230,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -15751,6 +16331,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -16263,7 +16859,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -16343,6 +16960,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -16783,7 +17416,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -16863,6 +17517,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -17296,7 +17966,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -17376,6 +18067,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -17699,6 +18406,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -17847,7 +18570,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -18322,7 +19066,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -18402,6 +19167,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -18913,7 +19694,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -18993,6 +19795,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -19504,7 +20322,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -19584,6 +20423,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -20077,7 +20932,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -20157,6 +21033,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
@@ -20688,7 +21580,28 @@
                 "is_commander": true,
                 "known_by_you": true,
                 "auto": true,
-                "mana_cost": "{3}{G}"
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                  }
+                ]
               }
             ]
           },
@@ -20768,6 +21681,22 @@
                   }
                 ],
                 "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
                 "abilities": [
                   "vigilance"
                 ]
