@@ -1221,6 +1221,13 @@ type Config struct {
 	// attack at a planeswalker. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nowalkerattacks`.
 	AttackPlaneswalkers bool
+	// AttackWide sends a swing of several attackers at a seat with fewer
+	// blockers when no one attacker is worth sending alone, priced by
+	// what connects after the defender's best blocks, less the blocks'
+	// kills and the defence the swing takes away (attack_wide.go,
+	// #6640). Off (the zero value, the baseline and the arena's
+	// `heuristic-nowide`) prices attackers one at a time only.
+	AttackWide bool
 	// AttackTowardKill adds NextKillBonus, shared by the gap each
 	// attacker closes, to an attack nothing at its seat can block when
 	// the attacks on offer bring that seat within what the bot can deal
@@ -1642,7 +1649,9 @@ func DefaultConfig() Config {
 		AttackKeepsBlockers: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers: true,
-		CrackBackDeath:      8.0,
+		// #6640: a swing wider than the defender's blockers.
+		AttackWide:     true,
+		CrackBackDeath: 8.0,
 		// #6608: the crack-back sees attack-trigger pumps and the
 		// trample a chump blocker soaks up.
 		CrackBackAttackPumps: true,
@@ -1812,6 +1821,7 @@ func BaselineConfig() Config {
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
 	c.AttackPlaneswalkers = false
+	c.AttackWide = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.AttackTowardKill = false

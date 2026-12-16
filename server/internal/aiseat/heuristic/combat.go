@@ -347,6 +347,17 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		home = homeBlockers(st)
 	}
 
+	// #6640: a swing under way at a seat with fewer blockers is
+	// finished first (attack_wide.go).
+	wideOK := len(push) == 0 && len(secured) == 0
+	if wideOK {
+		if wp := p.planWide(st, moves, true); wp != nil {
+			if i, why, ok := p.wideAttack(st, moves, wp); ok {
+				return aiseat.Decision{Index: i, Reason: why}, true
+			}
+		}
+	}
+
 	best, bestVal, bestReason := -1, 0.0, ""
 	for i := range moves {
 		if !plainAttack(moves[i]) {
@@ -450,6 +461,15 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			Index:  best,
 			Reason: fmt.Sprintf("attack: %s (+%.2f)", bestReason, bestVal),
 		}, true
+	}
+	// #6640: no one attacker is worth sending alone, but a swing
+	// of several may be (attack_wide.go).
+	if wideOK {
+		if wp := p.planWide(st, moves, false); wp != nil {
+			if i, why, ok := p.wideAttack(st, moves, wp); ok {
+				return aiseat.Decision{Index: i, Reason: why}, true
+			}
+		}
 	}
 	return aiseat.Decision{}, false
 }

@@ -5196,6 +5196,30 @@ exchange is read by the block side's own questions, `gangKills` and
 `losses`, asked of a group of one. `heuristic-nostrikeorder` turns it
 off in the arena; `BaselineConfig` leaves it off.
 
+### A swing wider than the defender's blockers (#6640, S75)
+
+The attack price takes one attacker at a time, and the first attacker at
+a seat is priced as if the defender blocked it. So a board of small
+creatures sent none: four Goblins, a Beetleback Chief and a Kessig
+Flamebreather sat home against a 34-life seat with one untapped 2/4.
+The defender can block only as many attackers as it has creatures
+(CR 509.1a). With `Config.AttackWide` (on, `attack_wide.go`), in a window
+where no one attacker is worth sending, the bot weighs a whole swing at
+each seat. The defender blocks as `decideBlock` would, each blocker in
+front of the attacker where it gains most while that gain is positive.
+The swing is worth what connects, threat-scaled as attack damage is,
+less what the blocks kill, plus the blockers that die, less what sending
+the swing at once costs the bot's defence until it untaps (the
+crack-back [An attacker is charged what it is worth at home](#an-attacker-is-charged-what-it-is-worth-at-home-6608-s75)
+prices, for the set). A defender those blocks would leave dead blocks to
+live instead, so then only what no set of blocks can stop counts
+(`lethalCombat`), and only that is a kill. Members are dropped while
+dropping one raises the value, and a swing of two or more worth more than `PassThreshold` is
+sent like a race plan, one declaration per window, and finished before
+anything else is declared. `BaselineConfig()` turns it off;
+`heuristic-nowide` seats today's heuristic without it. The measurement
+is in [bot-testing.md](bot-testing.md#a-swing-wider-than-the-defenders-blockers-6640-s75).
+
 ### Trample overflow on the attacking side (#1504)
 
 `lethalPush` and the race's now and next count what a blocked trampler
