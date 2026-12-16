@@ -15,7 +15,6 @@ var selesnyaTokens = decks.Deck{
 	Mainboard: []decks.Card{
 		// tokens
 		{Name: "Doubling Season", OracleID: "01546b7d-a233-4176-8843-d732074dc5b6", Identity: "G"},
-		{Name: "Scute Swarm", OracleID: "aa854d50-444c-49d9-bfb1-5476b33c1c0b", Identity: "G"},
 		{Name: "Avenger of Zendikar", OracleID: "4ba5b3f6-503b-43e6-b66e-4f8c55cffed7", Identity: "G"},
 		{Name: "Anointed Procession", OracleID: "7246d45b-2185-4cdd-981b-5419b7d52bce", Identity: "W"},
 		{Name: "Rampaging Baloths", OracleID: "2d3e6549-6cc6-434f-a189-ba3b55e64c34", Identity: "G"},
@@ -42,6 +41,7 @@ var selesnyaTokens = decks.Deck{
 		{Name: "Secure the Wastes", OracleID: "b2347910-d6c6-4681-8316-7ef27056485c", Identity: "W"},
 		{Name: "Titania, Protector of Argoth", OracleID: "d0ade00d-a496-441d-9b7e-7dc033d3292c", Identity: "G"},
 		{Name: "Glaring Fleshraker", OracleID: "0ffce5e0-6b1d-4d1a-9318-1a1a219df532", Identity: ""},
+		{Name: "Ezuri's Predation", OracleID: "d0dd425b-fdba-41b4-b9e6-f5161610bd7e", Identity: "G"},
 
 		// anthem
 		{Name: "Return of the Wildspeaker", OracleID: "2b76f9e9-cd28-4eaf-8674-215c34263f96", Identity: "G"},
@@ -102,7 +102,7 @@ var selesnyaTokens = decks.Deck{
 		{Name: "Brushland", OracleID: "5eb8b497-ec9a-4a89-ad29-1ec3ca82da7c", Identity: "WG"},
 		{Name: "Overgrown Farmland", OracleID: "709d2f10-1585-48c3-9058-ddd5f62f0452", Identity: "WG"},
 		{Name: "Fortified Village", OracleID: "56f1a16a-9f41-41fb-b580-c200bca27cd6", Identity: "WG"},
-		{Name: "Forest", Count: 14, Basic: true},
-		{Name: "Plains", Count: 11, Basic: true},
+		{Name: "Forest", Count: 15, Basic: true},
+		{Name: "Plains", Count: 10, Basic: true},
 	},
 }

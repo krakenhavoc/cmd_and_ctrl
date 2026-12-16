@@ -15,7 +15,6 @@ var jundLandfall = decks.Deck{
 	Mainboard: []decks.Card{
 		// landfall
 		{Name: "Tireless Provisioner", OracleID: "ab8d5f5c-1976-4f77-8ed2-8d28ee666741", Identity: "G"},
-		{Name: "Scute Swarm", OracleID: "aa854d50-444c-49d9-bfb1-5476b33c1c0b", Identity: "G"},
 		{Name: "Avenger of Zendikar", OracleID: "4ba5b3f6-503b-43e6-b66e-4f8c55cffed7", Identity: "G"},
 		{Name: "Lotus Cobra", OracleID: "8ad91f64-ccab-4edc-bd54-b2ee9267d614", Identity: "G"},
 		{Name: "Rampaging Baloths", OracleID: "2d3e6549-6cc6-434f-a189-ba3b55e64c34", Identity: "G"},
@@ -32,6 +31,7 @@ var jundLandfall = decks.Deck{
 		{Name: "Druid Class", OracleID: "dcbcbf42-4654-487a-acad-21f2606d229b", Identity: "G"},
 		{Name: "Ob Nixilis, the Fallen", OracleID: "154104b7-4125-4276-8bc7-9a6edfe48cb9", Identity: "B"},
 		{Name: "Earthbender Ascension", OracleID: "f8966fd5-2926-4ba0-b7d6-cfea40cd4e05", Identity: "G"},
+		{Name: "Nissa, Resurgent Animist", OracleID: "c1fc5923-c3cd-448a-98d1-c154661c2812", Identity: "G"},
 
 		// extra
 		{Name: "Explore", OracleID: "b8f566ea-8283-4afa-9ac8-737e26419283", Identity: "G"},

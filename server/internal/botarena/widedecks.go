@@ -30,7 +30,10 @@ import (
 // catalog grades full, legal in Commander, not a game changer, and
 // ranked on EDHREC, so the lists look like what players bring. Fast
 // mana, tutors, combo pieces, extra turns, land destruction, stax
-// pieces and cards that name a creature type were left out.
+// pieces and cards that name a creature type were left out, and so was
+// Scute Swarm: at six lands every landfall doubles its copies, and in
+// the first 256-game run it reached 317 copies and 194 triggers on the
+// stack by turn 9 and stalled four games at the ten-minute wall clock.
 //
 // widedecks_test.go holds them to the catalog's own per-deck rules:
 // a hundred cards, singleton, colour identity, and every non-basic card
