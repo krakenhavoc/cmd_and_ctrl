@@ -1151,6 +1151,13 @@ type Config struct {
 	// sustained pressure instead of poking whoever is momentarily
 	// cheapest.
 	FocusBonus float64
+	// FocusByDamage sizes FocusBonus by the attacker's damage: the whole
+	// bonus from FocusFullPower up, a share of it below
+	// (attack_focus.go, #6608). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-flatfocus`.
+	FocusByDamage bool
+	// FocusFullPower is the damage that earns the whole FocusBonus.
+	FocusFullPower float64
 	// FocusNeedsValue adds FocusBonus only to an attack whose own value
 	// is positive (#2675), so pressure on the focus seat never sends a
 	// creature that deals no damage, or one the defender blocks at a
@@ -1228,6 +1235,29 @@ type Config struct {
 	// attack at a planeswalker. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nowalkerattacks`.
 	AttackPlaneswalkers bool
+	// AttackFreeBlocks prices the damage a blocker that survives the
+	// block saves the defender at what the attack would have earned, so
+	// an attack a blocker stops for free is worth nothing
+	// (attack_blocks.go, #6609). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nofreeblocks`.
+	AttackFreeBlocks bool
+	// AttackDeathTriggers takes what the bot's death_payoff rows pay for
+	// an attacker's death (cards drawn, drains, and an edict at each
+	// opponent's cheapest creatures), times its death-trigger doublers,
+	// off what the defender gains by killing it (attack_blocks.go,
+	// #6609). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodeathattacks`.
+	AttackDeathTriggers bool
+	// AttackTokenTrades prices a token the defender blocks with, and
+	// loses, at TokenLossShare of its body, as BlockTradesByCard prices
+	// the bot's own (attack_blocks.go, #6609). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-notokentrades`.
+	AttackTokenTrades bool
+	// AttritionOpenSeats has the attrition plan try the seats where
+	// nothing can block its attackers first, the focus first among them
+	// (attack_open_seat.go, #6609). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-attritionfocus`.
+	AttritionOpenSeats bool
 	// AttackTowardKill adds NextKillBonus, shared by the gap each
 	// attacker closes, to an attack nothing at its seat can block when
 	// the attacks on offer bring that seat within what the bot can deal
@@ -1630,9 +1660,12 @@ func DefaultConfig() Config {
 		PriceRepeatedPumps:  true,
 		PriceSaveOthers:     true,
 
-		DamageToOpponent:   0.30,
-		DesperateDamage:    2.00,
-		FocusBonus:         1.00,
+		DamageToOpponent: 0.30,
+		DesperateDamage:  2.00,
+		FocusBonus:       1.00,
+		// #6608: sized by the damage the attack does.
+		FocusByDamage:      true,
+		FocusFullPower:     4,
 		FocusNeedsValue:    true,
 		GangAwareAttacks:   true,
 		PriceOutnumberLoss: true,
@@ -1650,6 +1683,13 @@ func DefaultConfig() Config {
 		AttackKeepsBlockers: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers: true,
+		// #6609: a free block stops the attack, a dying attacker pays
+		// its death triggers, and the attrition plan goes at an open
+		// seat.
+		AttackFreeBlocks:    true,
+		AttackDeathTriggers: true,
+		AttackTokenTrades:   true,
+		AttritionOpenSeats:  true,
 		CrackBackDeath:      8.0,
 		// #6608: the crack-back sees attack-trigger pumps and the
 		// trample a chump blocker soaks up.
@@ -1821,6 +1861,11 @@ func BaselineConfig() Config {
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
 	c.AttackPlaneswalkers = false
+	c.AttackFreeBlocks = false
+	c.AttackDeathTriggers = false
+	c.AttackTokenTrades = false
+	c.FocusByDamage = false
+	c.AttritionOpenSeats = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.AttackTowardKill = false

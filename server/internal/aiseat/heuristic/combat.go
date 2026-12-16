@@ -392,7 +392,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
-		} else if p.cfg.ThreatWeightedAttacks && !strings.HasPrefix(reason, "lethal") {
+		} else if p.cfg.ThreatWeightedAttacks && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
 			// #3615: the damage is worth what it does to the table.
 			if f := st.threatDamageScale(ap.Target); f != 1 {
 				v += float64(combatPower(atk)) * p.cfg.DamageToOpponent * (f - 1)
@@ -400,7 +400,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			}
 		}
 		if ap.Target == focus && p.focusApplies(v) {
-			v += p.cfg.FocusBonus
+			v += p.focusBonus(atk)
 			reason += " (focus)"
 		}
 		// #6609: damage that brings the seat within next turn's kill.
@@ -438,7 +438,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			ereason = "all-in for the kill, exerted"
 		}
 		if ap.Target == focus && p.focusApplies(ev) {
-			ev += p.cfg.FocusBonus
+			ev += p.focusBonus(atk)
 			ereason += " (focus)"
 		}
 		if ev > bestVal {
@@ -730,6 +730,8 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 		// value, not its body.
 		killed = max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
 	}
+	// #6609: what my death triggers pay for it (attack_blocks.go).
+	killed -= p.attackerDeathValue(st, atk)
 
 	// The defender blocks with whichever creature profits them most.
 	worst := 0.0
@@ -740,10 +742,12 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 			gain += killed
 		}
 		if attackerKills {
-			gain -= st.w.CombatValue(b)
+			gain -= p.defenderBlockerLoss(st, b)
 		}
-		// …and the damage the block saves them.
-		gain += float64(combatPower(atk)) * st.w.MarginalLife(def.Life)
+		// …and the damage the block saves them: all of it, with
+		// Config.AttackFreeBlocks, when the blocker lives
+		// (attack_blocks.go).
+		gain += p.freeBlockSaves(damage, float64(combatPower(atk))*st.w.MarginalLife(def.Life), attackerKills)
 		if gain > worst {
 			worst = gain
 		}

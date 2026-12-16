@@ -644,6 +644,42 @@ const VariantRaceFocusFirst = "racefocusfirst"
 // RaceFocusFirstContestant is an arena name only.
 const RaceFocusFirstContestant = string(tiers.Heuristic) + "-" + VariantRaceFocusFirst
 
+// VariantFlatFocus is today's heuristic pricing the focus seat's bonus flat whatever the attacker's damage, as before #6608's third slice (Config.FocusByDamage false), seated as `heuristic-flatfocus`.
+const VariantFlatFocus = "flatfocus"
+
+// FlatFocusContestant is an arena name only.
+const FlatFocusContestant = string(tiers.Heuristic) + "-" + VariantFlatFocus
+
+// VariantNoFreeBlocks is today's heuristic pricing the damage a blocker that lives saves at the defender's marginal life, as before #6609's round-5 slice (Config.AttackFreeBlocks false), seated as `heuristic-nofreeblocks`.
+const VariantNoFreeBlocks = "nofreeblocks"
+
+// NoFreeBlocksContestant is an arena name only.
+const NoFreeBlocksContestant = string(tiers.Heuristic) + "-" + VariantNoFreeBlocks
+
+// VariantNoDeathAttacks is today's heuristic pricing an attacker's death without what the bot's death triggers pay for it, as before #6609's round-5 slice (Config.AttackDeathTriggers false), seated as `heuristic-nodeathattacks`.
+const VariantNoDeathAttacks = "nodeathattacks"
+
+// NoDeathAttacksContestant is an arena name only.
+const NoDeathAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoDeathAttacks
+
+// VariantNoTokenTrades is today's heuristic pricing a defender's token blocker at its whole body, as before #6609's round-5 slice (Config.AttackTokenTrades false), seated as `heuristic-notokentrades`.
+const VariantNoTokenTrades = "notokentrades"
+
+// NoTokenTradesContestant is an arena name only.
+const NoTokenTradesContestant = string(tiers.Heuristic) + "-" + VariantNoTokenTrades
+
+// VariantAttritionFocus is today's heuristic trying the attrition plan's seats in focus order, as before #6609's round-5 slice (Config.AttritionOpenSeats false), seated as `heuristic-attritionfocus`.
+const VariantAttritionFocus = "attritionfocus"
+
+// AttritionFocusContestant is an arena name only.
+const AttritionFocusContestant = string(tiers.Heuristic) + "-" + VariantAttritionFocus
+
+// VariantNoRound6Attacks is today's heuristic with all five of round 6's attack prices off (#6608, #6609: FocusByDamage, AttackFreeBlocks, AttackDeathTriggers, AttackTokenTrades, AttritionOpenSeats), seated as `heuristic-noround6attacks`.
+const VariantNoRound6Attacks = "noround6attacks"
+
+// NoRound6AttacksContestant is an arena name only.
+const NoRound6AttacksContestant = string(tiers.Heuristic) + "-" + VariantNoRound6Attacks
+
 // VariantNoDiscardOrder disables only #6592's ordering of the hand for
 // the cleanup discard to hand size (Config.OrderDiscards false), seated
 // as `heuristic-nodiscardorder`.
@@ -746,6 +782,9 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolandtempo` (#6625) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
 // `heuristic-nonextkill` and `heuristic-racefocusfirst` (#6609) are too.
+// `heuristic-flatfocus`, `heuristic-nofreeblocks`, `heuristic-nodeathattacks`,
+// `heuristic-notokentrades`, `heuristic-attritionfocus` and
+// `heuristic-noround6attacks` (#6608, #6609) are too.
 func ParseContestant(s string) (SeatSpec, error) {
 	switch s {
 	case PinnedContestant:
@@ -898,6 +937,18 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNextKill}, nil
 	case RaceFocusFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceFocusFirst}, nil
+	case FlatFocusContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatFocus}, nil
+	case NoFreeBlocksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeBlocks}, nil
+	case NoDeathAttacksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathAttacks}, nil
+	case NoTokenTradesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTokenTrades}, nil
+	case AttritionFocusContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttritionFocus}, nil
+	case NoRound6AttacksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRound6Attacks}, nil
 	case NoResolutionManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
@@ -1196,6 +1247,8 @@ func knownVariant(v string) bool {
 	case VariantNoLandTempo:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
+		return true
+	case VariantFlatFocus, VariantNoFreeBlocks, VariantNoDeathAttacks, VariantNoTokenTrades, VariantAttritionFocus, VariantNoRound6Attacks:
 		return true
 	}
 	return false
@@ -2003,6 +2056,34 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRaceFocusFirst:
 		h := heuristic.DefaultConfig()
 		h.RaceBestSeat = false
+		opt.Heuristic = &h
+	case VariantFlatFocus:
+		h := heuristic.DefaultConfig()
+		h.FocusByDamage = false
+		opt.Heuristic = &h
+	case VariantNoFreeBlocks:
+		h := heuristic.DefaultConfig()
+		h.AttackFreeBlocks = false
+		opt.Heuristic = &h
+	case VariantNoDeathAttacks:
+		h := heuristic.DefaultConfig()
+		h.AttackDeathTriggers = false
+		opt.Heuristic = &h
+	case VariantNoTokenTrades:
+		h := heuristic.DefaultConfig()
+		h.AttackTokenTrades = false
+		opt.Heuristic = &h
+	case VariantAttritionFocus:
+		h := heuristic.DefaultConfig()
+		h.AttritionOpenSeats = false
+		opt.Heuristic = &h
+	case VariantNoRound6Attacks:
+		h := heuristic.DefaultConfig()
+		h.FocusByDamage = false
+		h.AttackFreeBlocks = false
+		h.AttackDeathTriggers = false
+		h.AttackTokenTrades = false
+		h.AttritionOpenSeats = false
 		opt.Heuristic = &h
 	}
 	if spec.Tier.NeedsModel() && spec.Deck != "" {

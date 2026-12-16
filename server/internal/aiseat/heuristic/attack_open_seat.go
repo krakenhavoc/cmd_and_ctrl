@@ -19,8 +19,9 @@ import (
 //
 // So, when an attacker has a legal seat with nothing that can block it,
 // its attacks at seats that can block it are not considered, unless the
-// whole swing kills that seat this turn (lethalPush). The race and the
-// attrition plan choose their own defender and are not affected.
+// whole swing kills that seat this turn (lethalPush). The race chooses
+// its own defender; the attrition plan tries the open seats first with
+// Config.AttritionOpenSeats (openSeatsFirst).
 
 // canBeBlockedAt reports whether the seat has an untapped creature
 // that could legally block atk (couldBlock), two of them for menace.
@@ -100,4 +101,41 @@ func (p *Policy) owedAttack(st *state, moves []legal.Move) int {
 		}
 	}
 	return best
+}
+
+// openSeatsFirst reorders the seats the attrition plan tries
+// (Config.AttritionOpenSeats, #6609): first the seats where nothing can
+// block any creature of mine that could join a swing there, then the
+// rest, each group in the order given. A judged window had Goreclaw's
+// attrition line go at the focus seat, into an untapped Adeline 4/4,
+// while a seat with no creatures was open to the same line.
+func openSeatsFirst(st *state, moves []legal.Move, order []*SeatEval) []*SeatEval {
+	open := make([]*SeatEval, 0, len(order))
+	var rest []*SeatEval
+	for _, def := range order {
+		if seatOpenToSwing(st, moves, def) {
+			open = append(open, def)
+		} else {
+			rest = append(rest, def)
+		}
+	}
+	return append(open, rest...)
+}
+
+// seatOpenToSwing reports whether def has nothing that can block any of
+// my creatures that could attack it this turn, and there is at least one.
+func seatOpenToSwing(st *state, moves []legal.Move, def *SeatEval) bool {
+	if def.Life <= 0 || def.CantLoseLife {
+		return false
+	}
+	committed, joinable := raceSwing(st, moves, def)
+	if len(committed)+len(joinable) == 0 {
+		return false
+	}
+	for _, c := range append(committed, joinable...) {
+		if canBeBlockedAt(st, def.ID, c) {
+			return false
+		}
+	}
+	return true
 }
