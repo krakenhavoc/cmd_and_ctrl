@@ -1748,6 +1748,28 @@ names) is priced by `handKeepValue` (`card_choices.go`), not
 The cast-cost discard (`DiscardCostByCard` above), the scry, the
 sacrifice and the fuel pricer still read `cardValue`.
 
+### The order of its own triggers (#6676, S75)
+
+When several of the bot's triggers wait at once, the engine asks it to
+order them (CR 603.3b) unless it can tell the order changes nothing
+(#2884). The answer lists them in resolution order, first resolves
+first. Until #6676 every ordering scored the same and the declared one
+won, so Tatyova's landfall draw resolved before Temple of Mystery's
+scry, and City of Brass's 1 damage before Y'shtola's 2 life.
+
+`Config.OrderTriggers` (`trigger_order.go`) reads each trigger from its
+label and its source's declared row purpose and prices an ordering by
+the pairs it puts the right way round: a token or creature maker before
+what counts the board or pumps the team; +1/+1 counters before what
+reads power; a draw before a discard or "put a land from your hand"; a
+scry or surveil before a draw; life gain before the bot's own life loss
+(decisively when the loss would be lethal) and before a life-total
+check; what kills before what counts the creatures that died this turn.
+A batch it cannot read keeps the declared order. Placing a trigger an
+opponent would want to respond to is not priced.
+`heuristic-notriggerorder` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 ### A wipe kept for a board worth wiping (#6658, S75)
 
 `Config.KeepWipeReserve` (`wipe_reserve.go`) charges a cast that

@@ -801,6 +801,12 @@ type Config struct {
 	// KeepCounterThreat is the price a spell needs for the bot's only
 	// counter (counter_threat.go).
 	KeepCounterThreat float64
+	// OrderTriggers orders the bot's own simultaneous triggers (CR
+	// 603.3b) so what makes tokens, counters, cards or life resolves
+	// before what reads them (trigger_order.go, #6676). Off (the
+	// baseline and the arena's `heuristic-notriggerorder`) takes the
+	// declared order, as before.
+	OrderTriggers bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1646,6 +1652,8 @@ func DefaultConfig() Config {
 		KeepWipeReserve:       keepWipeReserve,
 		PriceCounterThreat:    true,
 		KeepCounterThreat:     keepCounterThreat,
+		// #6676: producers before what reads them.
+		OrderTriggers: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2049,6 +2057,7 @@ func BaselineConfig() Config {
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
+	c.OrderTriggers = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false

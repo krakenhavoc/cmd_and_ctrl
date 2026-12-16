@@ -973,7 +973,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return v, "give up the least"
 		}
 
-	case choiceReplacementOrder, choiceTriggerOrder:
+	case choiceTriggerOrder:
+		// #6676: producers before what reads them (trigger_order.go).
+		if v, why, ok := p.triggerOrderValue(st, cp.Order); ok {
+			return v, why
+		}
+		return 0.5, "declared order"
+	case choiceReplacementOrder:
 		// Either canonical order is as good as the other at this
 		// level; take the declared one.
 		return 0.5, "declared order"
