@@ -341,6 +341,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.dividedDamageValue(p.cfg, ch, targets, cp.Distribution); ok {
 			return v, "pick target: divided damage where it kills"
 		}
+		// #6679: the bot's own trigger, by what its row declares it does
+		// to the pick (trigger_targets.go).
+		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
+			return v, "pick target: what the trigger does to it"
+		}
 		return st.targetsValue(p.cfg, targets), "pick target"
 
 	case choiceSacrifice:

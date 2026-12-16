@@ -1,0 +1,79 @@
+package heuristic
+
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// trigger_targets.go is Config.PriceTriggerTargets (#6679): the target of
+// one of the bot's own triggers is priced by what the trigger's row
+// declares it does to the pick, as a cast's or an activation's is
+// (target_purpose.go), not by targetsValue's "every opposing permanent is
+// removed".
+//
+// Niv-Mizzet, Parun's "deal 1 damage to any target" was priced like a
+// kill spell: in the round-8 logs it pinged a 6/6 Sun Titan, a 4/7 Myr
+// Battlesphere and a 1/4 Padeem, none of which the point kills, while an
+// opponent sat at 16 life and an Ophiomancer Snake was on the board. The
+// row declares its damage (`targets: [{slot: 0, damage: 1}]`), so the
+// pick is priced through pricedTargetsValue: a creature at removal only
+// if the damage kills it (DamageChip of it if not), a player at the
+// damage's strength change.
+//
+// The row is the source's triggered row with declared target entries:
+// the only one, or the one whose label the prompt's SharedTargetKey
+// names. A source with none, or one the bot does not control, keeps
+// targetsValue's price.
+
+// triggerTargetValue prices a pick_target answer for the bot's own
+// trigger by its row's declared entries. ok is false when the Config
+// does not price it or no declared row is found.
+func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, targets []targetRef) (float64, bool) {
+	if !p.cfg.PriceTriggerTargets || ch == nil || ch.PickTarget == nil || len(targets) == 0 {
+		return 0, false
+	}
+	src := st.bf[ch.Source]
+	if src == nil {
+		src = st.graveyard[ch.Source]
+	}
+	if src == nil || (src.Controller != "" && src.Controller != st.me) {
+		return 0, false
+	}
+	pu := triggerRowTargets(src, ch.SharedTargetKey)
+	if pu == nil {
+		return 0, false
+	}
+	entryOf := func(t targetRef) *protocol.TargetPurposeView {
+		// One entry: it is this pick's whatever slot the prompt asks.
+		if len(*pu.Targets) == 1 {
+			return &(*pu.Targets)[0]
+		}
+		return entryAt(pu, t.Slot)
+	}
+	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
+	return v, priced
+}
+
+// triggerRowTargets is the purpose of src's triggered row with declared
+// target entries: the only one, or the one key names. Nil when none is
+// found, or when several are and key names none of them.
+func triggerRowTargets(src *protocol.CardView, key string) *protocol.PurposeView {
+	var found *protocol.PurposeView
+	n := 0
+	for i := range src.AbilityRows {
+		r := &src.AbilityRows[i]
+		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Targets == nil || len(*r.Purpose.Targets) == 0 {
+			continue
+		}
+		if key != "" && r.Label != "" && strings.Contains(key, "|"+r.Label+"|") {
+			return r.Purpose
+		}
+		found = r.Purpose
+		n++
+	}
+	if n == 1 {
+		return found
+	}
+	return nil
+}

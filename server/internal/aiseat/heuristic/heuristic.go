@@ -819,6 +819,13 @@ type Config struct {
 	// baseline and the arena's `heuristic-notriggerorder`) takes the
 	// declared order, as before.
 	OrderTriggers bool
+	// PriceTriggerTargets prices the target of one of the bot's own
+	// triggers by what the trigger's row declares it does to the pick,
+	// as a cast's is (trigger_targets.go, #6679): Niv-Mizzet's 1 damage
+	// at a creature it does not kill is no longer a removal. Off (the
+	// baseline and the arena's `heuristic-notriggertargets`) prices it as
+	// targetsValue does, every opposing permanent removed.
+	PriceTriggerTargets bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1676,6 +1683,8 @@ func DefaultConfig() Config {
 		KeepCounterThreat:     keepCounterThreat,
 		// #6676: producers before what reads them.
 		OrderTriggers: true,
+		// #6679: a trigger's target by what its row declares.
+		PriceTriggerTargets: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2086,6 +2095,7 @@ func BaselineConfig() Config {
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
 	c.OrderTriggers = false
+	c.PriceTriggerTargets = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
