@@ -13,6 +13,9 @@ func TestLandOrderAvoidsAnEmptyBoardBounce(t *testing.T) {
 	bounce := land(cardID(11), 0)
 	bounce.Name, bounce.TypeLine = "Chamber", "Land"
 	bounce.Purpose = &protocol.PurposeView{LandEntry: "tapped", ReturnsLandOnEntry: true}
+	// A Simic Growth Chamber's {G}{U}, not the helper's Mountain {R}:
+	// #6654's colour tie-break reads the colours.
+	bounce.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{G}{U}"}}
 	spell := creature(cardID(12), 0, "One-drop", 1, 1)
 	spell.ManaCost = "{G}"
 	for _, established := range []bool{false, true} {

@@ -4860,6 +4860,28 @@ The commander now counts for #4317's untapped-land preference as well:
 an untapped land that makes the commander castable this turn beats a
 tapland.
 
+### Which land to play by the colours the hand asks for (#6654, S75)
+
+`Config.LandDropColours` (`land_order.go`, on; off in `BaselineConfig`
+and the arena's `heuristic-nolandcolours`) breaks the tie between land
+drops that the sequencing prices above leave equal. Before it the move
+order chose: a Mountain into a hand of green spells, Rogue's Passage
+over a Forest, Treasure Vault over an Island, Silent Clearing over
+Scrubland. Each land gets `landDropColourFit`, #2677's `landColorFit`
+read for a land the bot plays: for each colour its repeatable mana rows
+make, the pips the hand and the commander ask for in it (at most 3) over
+one plus the bot's sources of that colour already, and 0.1 for a colour
+nothing asks for. A land with no mana row whose ability row fetches a
+land (Evolving Wilds, Prismatic Vista) is worth its best single colour.
+The sum is scaled by 0.05 and capped at 0.20, so it stays under the
++0.25 sequencing prices of #4317 and #6625, and a land whose every
+coloured row costs life (`life_cost`: Silent Clearing, Mana Confluence)
+gives up 0.03. A bounce land held back for the turn's casts keeps its
+place. A fastland's "enters tapped unless you control two or fewer other
+lands" is a conditional entry the view does not state, so the bot does
+not yet play it early on purpose (#6654's two fastland windows are
+known misses).
+
 `land_entry: pay_life` is projected for a land whose only own
 replacement is "you may pay N life; if you don't, it enters tapped"
 (`game.Purpose.LandEntry`, the shocklands).
