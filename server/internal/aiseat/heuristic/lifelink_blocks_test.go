@@ -81,3 +81,27 @@ func TestLifelinkBlockerIsNoKill(t *testing.T) {
 		t.Fatalf("knob on: %q (%s); the lifelink block keeps seat 1 alive, so no all-in", chose(t, in, on), on.Reason)
 	}
 }
+
+// TestLifelinkBlockerBreaksTheKillSearch: seat 1 is on 6 with one 2/2
+// lifelink blocker, and the bot has three 2/2s and Lightning Strike. Two
+// 2/2s get past the blocker: 4 and the Strike's 3 is 7, a line. But the
+// block gains 2, so the seat ends on 1: with the gain counted the kill
+// search casts nothing for it.
+func TestLifelinkBlockerBreaksTheKillSearch(t *testing.T) {
+	strike := lightningStrike(cardID(3))
+	board := append(mountains(4, 40),
+		creature(cardID(10), 0, "Bear", 2, 2),
+		creature(cardID(11), 0, "Bear", 2, 2),
+		creature(cardID(12), 0, "Bear", 2, 2),
+		creature(cardID(20), 1, "Vampire", 2, 2, keywords("lifelink")),
+	)
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(strike)), newSeat(1, withLife(6)), newSeat(2, withLife(30))},
+		withBattlefield(board...), withTurn(9, 0, "precombat_main"))
+	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(3), "Cast Lightning Strike targeting Seat1", playerTarget(1))}
+	if _, why := decideOn(t, lifelinkPolicy(false), v, moves...); !strings.Contains(why, "lethal line") {
+		t.Fatalf("knob off: %s; want the old line, 4 through and the Strike's 3", why)
+	}
+	if _, why := decideOn(t, lifelinkPolicy(true), v, moves...); strings.Contains(why, "lethal line") {
+		t.Fatalf("knob on: %s; the lifelink block keeps seat 1 on 1, so no line", why)
+	}
+}
