@@ -241,6 +241,25 @@ func (g *Game) autoTapCostedLocked(
 	excluded map[uuid.UUID]bool,
 	wish *autoTapWish,
 ) (tapPlan, bool) {
+	return g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, nil)
+}
+
+// cheapSource is the candidate filter of #6779's costed retry: every
+// candidate that is not dear (dearSource).
+func cheapSource(s tapSource) bool { return !dearSource(s) }
+
+// autoTapCostedKeepingLocked is autoTapCostedLocked over the candidates
+// `keep` accepts (every candidate when it is nil). #6779's retry passes
+// cheapSource, so a painland's {C} may still fund a Signet while its
+// coloured half, which costs life, may not.
+func (g *Game) autoTapCostedKeepingLocked(
+	p *Player,
+	cost ParsedCost,
+	xValue int,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	keep func(tapSource) bool,
+) (tapPlan, bool) {
 	if p == nil || g.producesManaReplacementsExistLocked() {
 		return nil, false
 	}
@@ -256,6 +275,19 @@ func (g *Game) autoTapCostedLocked(
 		return nil, false
 	}
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	if keep != nil {
+		costed, ordinary = keepSources(costed, keep), keepSources(ordinary, keep)
+		if len(costed) == 0 {
+			return nil, false
+		}
+	}
+	// #6780: refused before the search when the costed sources, the
+	// ordinary ones and the floating pool together cannot pay the cost
+	// even with every mana ability's own cost waived.
+	all := append(append(append([]tapSource(nil), costed...), ordinary...), floatingSources(p.ManaPool)...)
+	if planCannotExist(all, cost, xValue, false) {
+		return nil, false
+	}
 	// #6690: the gather order, for the fallback in the old order.
 	unkeptCosted := append([]tapSource(nil), costed...)
 	unkeptOrdinary := append([]tapSource(nil), ordinary...)
@@ -275,6 +307,18 @@ func (g *Game) autoTapCostedLocked(
 	sortTapSources(unkeptOrdinary)
 	plan, ok, _ = g.searchCostedLocked(p, unkeptCosted, unkeptOrdinary, cost, xValue)
 	return plan, ok
+}
+
+// keepSources is the candidates of `sources` that `keep` accepts, in
+// order.
+func keepSources(sources []tapSource, keep func(tapSource) bool) []tapSource {
+	out := sources[:0:0]
+	for _, s := range sources {
+		if keep(s) {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // searchCostedLocked is autoTapCostedLocked's chain search over sources

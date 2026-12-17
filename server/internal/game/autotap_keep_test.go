@@ -134,12 +134,14 @@ func TestAutoTapPaysWithAUtilityLandBeforeAManaCreature(t *testing.T) {
 }
 
 // The colours the rest of the hand needs still come first: with a blue
-// spell in hand, the Elves pay the {1} and the Island stays open.
+// spell in hand, the Elves pay the {1} and the Island stays open. (A
+// one-mana spell: since #6777 the hold is only for a card the one source
+// left could pay.)
 func TestAutoTapKeepsAColorTheHandNeedsOverAManaCreature(t *testing.T) {
 	withKeepCatalog(t)
 	g := newActiveGame(t)
 	p := g.Seats[0]
-	pushHandSpell(p, "Counterspell", "Instant", "{U}{U}")
+	pushHandSpell(p, "Spell Pierce", "Instant", "{U}")
 	elf := pushBattlefieldForTest(g, p.ID, "Llanowar Elves", "Creature — Elf Druid", testKeepElf)
 	pushBattlefieldForTest(g, p.ID, "Island", "Basic Land — Island", "")
 

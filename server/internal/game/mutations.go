@@ -7,6 +7,7 @@ import (
 	"math/bits"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -3597,7 +3598,11 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	// clone before anything here is tapped, so a refusal leaves no land
 	// tapped and no mana floating. ADR 0074 amendment: with a plan
 	// without trigger mana as the fallback (autoTapFundedLocked).
+	auditT0 := time.Now()
 	plan, short, ok := g.autoTapFundedLocked(p, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
+	if auditOn() {
+		g.auditCast(p, card, cost, params.XValue, spendCtx, excluded, plan, ok, time.Since(auditT0))
+	}
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}
 	}

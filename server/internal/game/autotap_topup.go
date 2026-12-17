@@ -2,6 +2,7 @@ package game
 
 import (
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -465,7 +466,17 @@ func (g *Game) autoTapTopUpWithLocked(
 	// run is written out for them (#3909).
 	cost = cost.unfolded()
 	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
-		if plan, ok := g.autoTapWishedLocked(controller, short, 0, excluded, wish); ok {
+		if plan, ok, dear := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {
+			// #6779: the plan spends a Treasure, life or the like, and
+			// the costed planner is asked only when no plan exists, so a
+			// Signet that could pay instead was never considered. Ask it
+			// with every dear candidate left out, and keep its plan when
+			// the payment would fund the cost with it.
+			if dear {
+				if cplan, cok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, cheapSource); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					return cplan, cost, true
+				}
+			}
 			return plan, short, true
 		}
 	}
@@ -495,7 +506,13 @@ func (g *Game) AutoTapTopUpForEffectExcluding(
 	spend ManaSpendContext,
 	excluded map[uuid.UUID]bool,
 ) bool {
+	auditT0 := time.Now()
 	_, _, ok := g.autoTapTopUpLocked(controller, cost, xValue, spend, excluded, 0)
+	if auditOn() {
+		if d := time.Since(auditT0); !ok || d > 20*time.Millisecond {
+			g.auditProbeTimed(controller, cost, xValue, spend, excluded, d, ok)
+		}
+	}
 	return ok
 }
 
