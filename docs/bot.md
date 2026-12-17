@@ -1910,6 +1910,25 @@ position stays a known miss (its frozen move list has only X=20).
 `heuristic-maxxlife` seats today's heuristic without the hook;
 `BaselineConfig()` turns it off.
 
+### A draw each player gets (#6714, S75)
+
+Folio of Fancies' "{X}{X}, {T}: Each player draws X cards" declared only
+`value`, so it took the flat activation price whatever its X and whoever
+drew. In #3615's round 9 the group-hug seat activated it in its own
+upkeep at 6 and 7 life (X=5, X=8), holding Supreme Verdict, Propaganda
+and Ghostly Prison and a hand of 11 to 35 cards: each opponent drew as
+many as it did, and the main phase's mana was gone (five windows, judged
+wrong blind). The row now declares `each_player_draws_x`, and with
+`Config.PriceSymmetricDraws` (on, `symmetric_draw.go`) the bot's own X
+is priced as `draw_value.go` prices a draw, by the room in its hand (with
+no maximum hand size, Folio's own static, the room of a seven-card
+hand), and each live opponent's X is a gift priced by `giftsValue` at
+the opposition weights, as a draw given to a targeted opponent is. At a
+four-seat table that is never worth it, and the bot holds its mana for
+the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
+seats today's heuristic without it. Folio's mill row is still priced
+flat (`judged-51f47ea7-3285-s1` stays a known miss).
+
 ### A wipe kept for a board worth wiping (#6658, S75)
 
 `Config.KeepWipeReserve` (`wipe_reserve.go`) charges a cast that

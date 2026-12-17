@@ -157,6 +157,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DrawsIsX && p.DrawsCounted != "" {
 		fail("sets both DrawsIsX and DrawsCounted (#6593)")
 	}
+	if p.EachPlayerDrawsX && (p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
+		fail("sets EachPlayerDrawsX beside another draw of its controller's — the X it draws is the draw (#6714)")
+	}
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}

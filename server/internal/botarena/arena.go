@@ -560,6 +560,14 @@ const VariantNoDrawCount = "nodrawcount"
 // NoDrawCountContestant is an arena name only.
 const NoDrawCountContestant = string(tiers.Heuristic) + "-" + VariantNoDrawCount
 
+// VariantFreeDraws is today's heuristic pricing a draw each player gets at
+// the flat activation price, as before #6714 (Config.PriceSymmetricDraws
+// false), seated as `heuristic-freedraws`.
+const VariantFreeDraws = "freedraws"
+
+// FreeDrawsContestant is an arena name only.
+const FreeDrawsContestant = string(tiers.Heuristic) + "-" + VariantFreeDraws
+
 // VariantNoEngines is today's heuristic pricing a planeswalker's cast
 // with no loyalty and a sacrifice-outlet Altar as a mana source
 // (Config.PricePlaneswalkerLoyalty and Config.PriceSacOutlets false)
@@ -1391,6 +1399,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
 	case NoDrawCountContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawCount}, nil
+	case FreeDrawsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDraws}, nil
 	case NoEnginesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines}, nil
 	case NoYieldContestant:
@@ -1821,6 +1831,8 @@ func knownVariant(v string) bool {
 	case VariantNoBlockersAtHome:
 		return true
 	case VariantNoPlayerChoices:
+		return true
+	case VariantFreeDraws:
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX:
 		return true
@@ -2659,6 +2671,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()
 		h.PricePlayerChoices = false
+		opt.Heuristic = &h
+	case VariantFreeDraws:
+		h := heuristic.DefaultConfig()
+		h.PriceSymmetricDraws = false
 		opt.Heuristic = &h
 	case VariantNoDrawCount:
 		h := heuristic.DefaultConfig()

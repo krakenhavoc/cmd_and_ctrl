@@ -87,6 +87,12 @@ type Purpose struct {
 	// it does for TokensPerControlled. Declared on the card or a spell's
 	// mode only.
 	DrawsCounted DrawCount
+	// EachPlayerDrawsX is set when each player, its controller among
+	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
+	// {T}: Each player draws X cards". Draws is then zero. A reader
+	// prices its controller's X as its own draw and each opponent's X as
+	// a gift. Declared on the card, a spell's mode or an activated row.
+	EachPlayerDrawsX bool
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -1232,6 +1238,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsIsX:                    p.DrawsIsX || o.DrawsIsX,
 		DrawsCounted:                p.DrawsCounted,
 		PileSplit:                   p.PileSplit + o.PileSplit,
+		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,

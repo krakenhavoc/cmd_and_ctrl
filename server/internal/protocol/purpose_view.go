@@ -61,6 +61,9 @@ type PurposeView struct {
 	// the non-Human creatures its controller controls). Draws is then
 	// zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
+	// EachPlayerDrawsX: each player, its controller among them, draws the
+	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
+	EachPlayerDrawsX bool `json:"each_player_draws_x,omitempty"`
 	// PileSplit is how many cards it reveals for an opponent to split
 	// into two piles, one of which goes to its controller's hand: Fact
 	// or Fiction 5 (#6593).
@@ -577,6 +580,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsIsX:                    p.DrawsIsX,
 		DrawsCounted:                string(p.DrawsCounted),
 		PileSplit:                   p.PileSplit,
+		EachPlayerDrawsX:            p.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,

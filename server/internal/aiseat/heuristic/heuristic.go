@@ -1130,6 +1130,12 @@ type Config struct {
 	// proxy it had when it declared nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nodrawcount`.
 	PriceCountedDraws bool
+	// PriceSymmetricDraws prices a draw each player gets (Folio of
+	// Fancies, symmetric_draw.go, #6714): the bot's X by what its hand
+	// can use, each opponent's X as a gift at the opposition weights.
+	// Off (the baseline and the arena's `heuristic-freedraws`) the row
+	// keeps the flat activation price, as before.
+	PriceSymmetricDraws bool
 	// PriceDrawRoom prices a card drawn past the hand the bot can hold
 	// through its next cleanup at a quarter of a card (draw_value.go,
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
@@ -2030,6 +2036,8 @@ func DefaultConfig() Config {
 		// cards, and a card past the hand-size room by a quarter.
 		PriceCountedDraws: true,
 		PriceDrawRoom:     true,
+		// #6714: a symmetric draw gives the opponents their cards too.
+		PriceSymmetricDraws: true,
 		// #6703: a counted sweep is priced by its count.
 		CountSweeps: true,
 		// #6756.
@@ -2483,6 +2491,7 @@ func BaselineConfig() Config {
 	c.PriceGifts = false
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
+	c.PriceSymmetricDraws = false
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
 	c.LeftoverDiscardCasts = false
