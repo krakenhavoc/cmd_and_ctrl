@@ -672,6 +672,19 @@ lifts the hold, and activations are left alone (a sacrifice in response
 to the bot's own trigger can be its point). `BaselineConfig()` turns it off;
 `heuristic-castonownstack` seats today's heuristic without it.
 
+**An activation is not stacked on its own** (#6750, `AbilitiesOnStack`,
+`own_stack.go`). A targeted sink still goes with the stack busy, and
+priority comes back after each activation with the same pick at the same
+price, so the bot stacked one activation on another: Scavenging Ooze's
+exile went at one Cathar Commando 27 times in one upkeep, and four Walking
+Ballista pings at one 2/1. The first item takes the pick and the rest do
+nothing (CR 608.2b). A graveyard exile at a card the bot's own stack item
+already targets is now worth nothing, and the stack-doom read
+(`stack_doom.go`, below) counts a pending activated ability's declared
+damage or exile pick as it counts a spell's, the row matched by its label.
+`BaselineConfig()` turns it off; `heuristic-restack` seats today's
+heuristic without it.
+
 **Whether to reveal (`entry_reveal_from_hand`, #1198, CR 614.1c).** The
 one card-set pick whose answer is FREE, and the reason it is a branch
 of its own rather than a second spelling of `choose_cards`. "As this

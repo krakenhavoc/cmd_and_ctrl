@@ -7,11 +7,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 // A graveyard exile is a targeted mana sink, and sink_stack.go lets a
 // targeted sink go while the stack is busy, since it may answer the item
-// there. Priority comes back after each activation (CR 117.3c), with the
+// there. Priority comes back to the bot after each activation, with the
 // same pick on offer at the same price, so the bot stacked one exile on
 // another: in the round-11 self-play scan Scavenging Ooze's {G} exile
 // went at one Cathar Commando 27 times in one opponent's upkeep (B 13101
-// turn 7), and at one Emeria Angel 21 times the next turn. The first item
+// round 7), and at one Emeria Angel 21 times the next round. The first item
 // exiles the card; every later one finds its only target gone and does
 // nothing (CR 608.2b), its mana spent for nothing.
 //
