@@ -625,6 +625,15 @@ const VariantNoBestPick = "nobestpick"
 // NoBestPickContestant is an arena name only.
 const NoBestPickContestant = string(tiers.Heuristic) + "-" + VariantNoBestPick
 
+// VariantLandFloorAll is today's heuristic giving every land in hand
+// DiscardLandFloor below seven sources, surplus lands included, as before
+// #6768 (Config.LandFloorCountsHand false), seated as
+// `heuristic-landfloorall`.
+const VariantLandFloorAll = "landfloorall"
+
+// LandFloorAllContestant is an arena name only.
+const LandFloorAllContestant = string(tiers.Heuristic) + "-" + VariantLandFloorAll
+
 // VariantNoDeathDrains disables only #6610's and #6595's death drains:
 // in the kill search, the outlet's sacrifices, the drain trigger's
 // target and the drain and Sanguine Bond yields (Config.DeathDrains
@@ -1036,6 +1045,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopushfixes` (#6726, #6728) are too.
 // `heuristic-nofirststriketeam` (#6729) is one too.
 // `heuristic-nobestpick` (#6767) is one too.
+// `heuristic-landfloorall` (#6768) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
@@ -1212,6 +1222,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFirstStrikeTeam}, nil
 	case NoBestPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBestPick}, nil
+	case LandFloorAllContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandFloorAll}, nil
 	case NoDeathDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoEngines6Contestant:
@@ -1599,7 +1611,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
-	case VariantNoBestPick:
+	case VariantNoBestPick, VariantLandFloorAll:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2425,6 +2437,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBestPick:
 		h := heuristic.DefaultConfig()
 		h.KeepBestPick = false
+		opt.Heuristic = &h
+	case VariantLandFloorAll:
+		h := heuristic.DefaultConfig()
+		h.LandFloorCountsHand = false
 		opt.Heuristic = &h
 	case VariantNoDeathDrains:
 		h := heuristic.DefaultConfig()

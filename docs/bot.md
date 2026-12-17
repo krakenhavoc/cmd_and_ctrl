@@ -1792,6 +1792,15 @@ names) is priced by `handKeepValue` (`card_choices.go`), not
 The cast-cost discard (`DiscardCostByCard` above), the scry, the
 sacrifice and the fuel pricer still read `cardValue`.
 
+**A surplus land is not kept over a spell (#6768, S75).** The land floor
+went to every land in hand below seven sources, so at five lands with four
+more in hand the bot discarded Doom Blade and kept every land. With
+`Config.LandFloorCountsHand` (on, `surplus_land.go`) a land gets the floor
+only while the bot's sources and the other lands in its hand stay below
+`RampWantCap` without it. A surplus land is priced by what it brings the
+hand closer to castable, as above seven sources. `BaselineConfig()` turns
+it off; `heuristic-landfloorall` seats today's heuristic without it.
+
 ### The order of its own triggers (#6676, S75)
 
 When several of the bot's triggers wait at once, the engine asks it to

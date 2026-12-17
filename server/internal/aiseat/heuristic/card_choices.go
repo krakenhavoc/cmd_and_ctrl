@@ -185,9 +185,10 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		base = st.landWantedValue(cfg, sources)
 	}
 	v := max(base, st.landKeepValue(cfg, c, sources))
-	if sources < cfg.RampWantCap {
+	if sources < cfg.RampWantCap && !st.landsCoverCap(cfg, c, sources) {
 		// A Commander deck wants its seventh mana: below it, a land is a
-		// future land drop whatever the hand holds now.
+		// future land drop whatever the hand holds now, unless the other
+		// lands in hand already reach it (surplus_land.go).
 		v = max(v, cfg.DiscardLandFloor)
 	}
 	return v

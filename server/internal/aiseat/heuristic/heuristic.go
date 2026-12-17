@@ -636,6 +636,13 @@ type Config struct {
 	// to a three-mana one (1.5 against 0.6 per mana before, 2.5 against
 	// 1.0 now).
 	DiscardLandFloor float64
+	// LandFloorCountsHand gives a land in hand DiscardLandFloor only while
+	// the bot's sources and the other lands in its hand stay below
+	// RampWantCap without it (surplus_land.go, #6768). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-landfloorall`, which give every land the floor below
+	// seven sources.
+	LandFloorCountsHand bool
 	// PricePutsFromHand prices a choose_cards prompt that puts the card
 	// it names from the bot's hand onto the battlefield (#2680,
 	// puts.go): Uro's land, Eureka Moment, Growth Spiral, the
@@ -1732,6 +1739,8 @@ func DefaultConfig() Config {
 		DeadWipeKeepShare:   0.25,
 		PriceOwnUpkeep:      true,
 		DiscardLandFloor:    2.50,
+		// #6768: a surplus land is not kept over a spell.
+		LandFloorCountsHand: true,
 		PlanTurnMana:        true,
 		PlanMaxCards:        10,
 		PlanLandDropsAsRamp: true,
@@ -2226,6 +2235,7 @@ func BaselineConfig() Config {
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
+	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
