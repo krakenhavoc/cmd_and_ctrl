@@ -654,6 +654,24 @@ threatens one of the bot's permanents (`threatsTo`), when it may be an
 answer. A targeted sink (a graveyard exile) is unchanged. `BaselineConfig()`
 turns it off; `heuristic-sinkonstack` seats today's heuristic without it.
 
+**A cast waits for the bot's own stack items** (#6696,
+`CastWaitsForOwnStack`, `cast_own_stack.go`). With only the bot's own items
+on the stack there is nothing to answer, and priority comes back once they
+resolve, with whatever they add. Round 9's judged windows had the bot cast
+Dig Through Time before its own Mana Drain trigger added six mana (the
+judge let the mana arrive and cast Consecrated Sphinx), and Beast Within at
+Vile Entomber before its own Hydroid Krasis trigger drew. While one of
+the bot's own abilities on the stack adds mana or draws cards, a cast is
+held like a sink waiting for the stack (`wait for the stack to resolve:
+<move>`). Neither trigger declares a purpose, so the item's label and
+printed ability text are read ("add {C} × 6", "draw half X cards"). An
+own item that adds neither holds nothing: Havoc Eater's counters trigger
+would make a Showstopping Surprise aimed at it kill the bot's own
+commander, so it is cast now. An opponent's item anywhere on the stack
+lifts the hold, and activations are left alone (a sacrifice in response
+to the bot's own trigger can be its point). `BaselineConfig()` turns it off;
+`heuristic-castonownstack` seats today's heuristic without it.
+
 **Whether to reveal (`entry_reveal_from_hand`, #1198, CR 614.1c).** The
 one card-set pick whose answer is FREE, and the reason it is a branch
 of its own rather than a second spelling of `choose_cards`. "As this

@@ -183,6 +183,11 @@ type Config struct {
 	// the bar, as #4559 did. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-sinkonstack`.
 	SinkWaitsForStack bool
+	// CastWaitsForOwnStack holds a cast while the stack holds only the
+	// bot's own items (cast_own_stack.go, #6696): priority comes back
+	// once they resolve, with what they add. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-castonownstack`.
+	CastWaitsForOwnStack bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1843,6 +1848,8 @@ func DefaultConfig() Config {
 		HoldFlashCreatures: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
+		// #6696: a cast waits for the bot's own stack items.
+		CastWaitsForOwnStack: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2241,6 +2248,7 @@ func BaselineConfig() Config {
 	c.HoldDrawsForEndStep = false
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
+	c.CastWaitsForOwnStack = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -2752,6 +2760,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// the spells that want the mana.
 			if v > threshold && (waited < 0 || v > waitedVal) {
 				waited, waitedVal, waitedReason = i, v, reason
+			}
+			continue
+		}
+		if p.castWaitsForOwnStack(st, moves[i]) {
+			// #6696 (cast_own_stack.go): only the bot's own items are on
+			// the stack; priority comes back once they resolve.
+			if heldSink < 0 || v > heldSinkVal {
+				heldSink, heldSinkVal = i, v
 			}
 			continue
 		}

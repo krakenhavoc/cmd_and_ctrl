@@ -839,6 +839,13 @@ const VariantFreeXLife = "freexlife"
 // FreeXLifeContestant is an arena name only.
 const FreeXLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeXLife
 
+// VariantCastOnOwnStack is today's heuristic casting with only its own items on the stack, as before #6696
+// (Config.CastWaitsForOwnStack false), seated as `heuristic-castonownstack`.
+const VariantCastOnOwnStack = "castonownstack"
+
+// CastOnOwnStackContestant is an arena name only.
+const CastOnOwnStackContestant = string(tiers.Heuristic) + "-" + VariantCastOnOwnStack
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -1034,6 +1041,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-notriggerorder` (#6676) is one too.
 // `heuristic-notriggertargets` (#6679) is one too.
 // `heuristic-freexlife` (#6711) is one too.
+// `heuristic-castonownstack` (#6696) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
@@ -1244,6 +1252,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPlan}, nil
 	case FreeXLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
+	case CastOnOwnStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1588,6 +1598,8 @@ func knownVariant(v string) bool {
 	case VariantNoTriggerTargets:
 		return true
 	case VariantFreeXLife:
+		return true
+	case VariantCastOnOwnStack:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2495,6 +2507,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFreeXLife:
 		h := heuristic.DefaultConfig()
 		h.PriceXLifeSweeps = false
+		opt.Heuristic = &h
+	case VariantCastOnOwnStack:
+		h := heuristic.DefaultConfig()
+		h.CastWaitsForOwnStack = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()
