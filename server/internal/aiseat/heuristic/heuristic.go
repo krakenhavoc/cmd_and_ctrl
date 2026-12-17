@@ -188,6 +188,13 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
+	// LandBeforeHold plays a land drop priced above the bar before a
+	// pass in the turn's last main phase (land_hold.go, #6787): a hold
+	// for the end step (a flash creature, a plan's held members) passed
+	// the turn with the land in hand, and a land can't wait. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdland`.
+	LandBeforeHold bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1908,6 +1915,8 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
+		// #6787: the land drop before a hold.
+		LandBeforeHold: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2313,6 +2322,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
+	c.LandBeforeHold = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -2733,6 +2743,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {
+		// #6787 (land_hold.go): the turn's land drop is not held.
+		d, plan = d2, nil
+	}
 	p.notePlan(st, in.Moves, plan)
 	p.noteHolds(st, in.Moves, plan)
 	p.noteFreeActivation(st, in.Moves, d)

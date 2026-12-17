@@ -672,6 +672,18 @@ lifts the hold, and activations are left alone (a sacrifice in response
 to the bot's own trigger can be its point). `BaselineConfig()` turns it off;
 `heuristic-castonownstack` seats today's heuristic without it.
 
+**The land drop is not held** (#6787, `LandBeforeHold`, `land_hold.go`).
+A hold for the end step turns the decision into a pass: `flashToEndStep`
+holds a flash creature, and the turn plan holds members it would rather
+cast at instant speed. The land drop was never that decision and was
+dropped with it, so in main phase 2 the bot passed its turn with a land in
+hand (Ancient Stone Idol held six times on the mkc precon table, a
+Mountain at +8.01 unplayed). In the turn's last main phase a pass now
+plays the land drop priced highest first, when it clears the pass
+threshold; the hold is decided again with the land's mana.
+`BaselineConfig()` turns it off; `heuristic-holdland` seats today's
+heuristic without it.
+
 **Whether to reveal (`entry_reveal_from_hand`, #1198, CR 614.1c).** The
 one card-set pick whose answer is FREE, and the reason it is a branch
 of its own rather than a second spelling of `choose_cards`. "As this
