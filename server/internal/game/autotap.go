@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"sort"
 	"strings"
 
@@ -648,7 +649,23 @@ func (g *Game) solveTapPlanLocked(
 		copy(used, usedBefore)
 		plan, pain = plan[:planBefore], painBefore
 		if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
-			return nil, false
+			// #6833: the coloured pass may have booked a permanent's
+			// smaller candidate, which the recruit cannot swap (the
+			// permanent is in the plan, #779). Move each such booking
+			// onto a fuller sibling and recruit once more.
+			copy(used, usedBefore)
+			plan, pain = plan[:planBefore], painBefore
+			if !swapBookedForFullerSiblings(sources, used, consumed, booked, plan, &pain) {
+				return nil, false
+			}
+			usedSwapped, painSwapped := append([]bool(nil), used...), pain
+			if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, false, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+				copy(used, usedSwapped)
+				plan, pain = plan[:planBefore], painSwapped
+				if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+					return nil, false
+				}
+			}
 		}
 	}
 	stampTriggerColors(plan, sources, used, booked)
@@ -2788,6 +2805,102 @@ func recruitGeneric(
 		deficit -= len(sources[pick].Slots)
 	}
 	return true
+}
+
+// swapBookedForFullerSiblings moves the coloured pass's bookings off a
+// permanent's candidate and onto a sibling of the same permanent, in the
+// same generic group, that makes every booked colour in more slots
+// (#6833). A permanent taps once, so once the coloured pass has booked
+// one candidate the generic recruit cannot reach its others (#779):
+// Fanatic of Rhonas booked as {G} for a {G} strands the {G}{G}{G}{G}
+// that would have paid the {1} beside it, and a land's lone {R/G}
+// strands the [R,R] that trigger mana pins (ADR 0074 amendment, item 4).
+// The swapped-in sibling's extra slots are free for the recruit.
+//
+// A booking of one of the candidate's own slots moves only to an own
+// slot of the sibling, so an {S} or {L} paid by the source's kinds
+// (slotKinds) is never moved onto trigger mana. `plan` is rewritten in
+// place. Reports whether anything moved: the caller recruits again only
+// then.
+func swapBookedForFullerSiblings(sources []tapSource, used []bool, consumed [][]bool, booked [][]string, plan tapPlan, pain *spendBudget) bool {
+	moved := false
+	for i := range sources {
+		if !used[i] {
+			continue
+		}
+		best, bestSlots, bestMap := -1, len(sources[i].Slots), []int(nil)
+		for j := range sources {
+			if j == i || used[j] || sources[j].CardID != sources[i].CardID || len(sources[j].Slots) <= bestSlots ||
+				!sameGenericGroup(sources[i], sources[j]) {
+				continue
+			}
+			if m, ok := mapBookings(sources[i], consumed[i], booked[i], sources[j]); ok {
+				best, bestSlots, bestMap = j, len(sources[j].Slots), m
+			}
+		}
+		if best < 0 {
+			continue
+		}
+		pain.refund(sources[i])
+		if !pain.covers(sources[best]) {
+			pain.spend(sources[i])
+			continue
+		}
+		pain.spend(sources[best])
+		for k, to := range bestMap {
+			if to < 0 {
+				continue
+			}
+			consumed[best][to], booked[best][to] = true, booked[i][k]
+			consumed[i][k], booked[i][k] = false, ""
+		}
+		used[i], used[best] = false, true
+		for p := range plan {
+			if plan[p].CardID == sources[i].CardID && plan[p].Ref == sources[i].Ref {
+				plan[p] = sources[best].plannedEntry()
+				break
+			}
+		}
+		moved = true
+	}
+	return moved
+}
+
+// mapBookings places each booked slot of `from` on a distinct slot of
+// `to` that makes the colour it was booked for: out[k] is the slot of
+// `to` for slot k of `from`, -1 for a slot nothing booked. An own slot
+// goes to an own slot (see swapBookedForFullerSiblings). Small
+// backtracking: a candidate has a handful of slots.
+func mapBookings(from tapSource, consumed []bool, booked []string, to tapSource) ([]int, bool) {
+	out := make([]int, len(from.Slots))
+	taken := make([]bool, len(to.Slots))
+	var place func(k int) bool
+	place = func(k int) bool {
+		if k == len(from.Slots) {
+			return true
+		}
+		out[k] = -1
+		if !consumed[k] {
+			return place(k + 1)
+		}
+		c := booked[k]
+		if c == "" {
+			return false
+		}
+		own := k < from.ownSlots()
+		for t := range to.Slots {
+			if taken[t] || (own && t >= to.ownSlots()) || !slices.Contains(to.Slots[t].Options, c) {
+				continue
+			}
+			taken[t], out[k] = true, t
+			if place(k + 1) {
+				return true
+			}
+			taken[t], out[k] = false, -1
+		}
+		return false
+	}
+	return out, place(0)
 }
 
 // fullerSibling is the candidate of the picked permanent that pays the
