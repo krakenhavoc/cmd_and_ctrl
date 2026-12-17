@@ -3351,6 +3351,33 @@ kept off by that attacker's protection. It only makes a kill rarer.
 today's heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#lifelink-blockers-in-a-kill-6727-s75).
 
+### The all-in push: priced by the kill, and kills by commander damage or poison (#6726, #6728, S75)
+
+When `lethalPush` says the whole swing kills a seat, each attacker at
+that seat got `LethalBonus` on top of its ordinary `attackValue`. That
+price still charged what a block saves the defender, the attacker's
+power at `MarginalLife(def.Life)`, and near zero life that is more than
+the bonus. With eleven 6/6s against a seat on 2 with two blockers, every
+attack priced about −2 and the bot passed. Under an attack tax, the
+bigger the attacker the worse it priced, so the bot paid for a 1/1 and a
+3/3 over a 49/47 trampler. With `Config.PushByKill` (on,
+`push_value.go`), an attack at a seat in the push is worth
+`LethalBonus` plus what it adds past the seat's best blocks to the
+attackers already declared there (`lethalCombat` with and without it),
+less the attack tax.
+
+`lethalPush`, the trim and the winning swing counted only life. With
+`Config.KillTracksNow` (on, `kill_tracks.go`), a seat also dies to the
+swing when one of the bot's commanders gets enough damage past all of
+the seat's blockers to reach the commander-damage limit (CR 704.6c,
+903.10a), or when its infect and toxic attackers put enough poison past
+them (CR 704.5c). A seat whose life can't make it lose can still die
+this way. `BaselineConfig()` turns both off. In the arena,
+`heuristic-nopushbykill`, `heuristic-nokilltracks` and
+`heuristic-nopushfixes` (both off) seat today's heuristic without them.
+The measurement is in
+[bot-testing.md](bot-testing.md#the-all-in-push-priced-by-the-kill-and-kills-by-commander-damage-or-poison-6726-6728-s75).
+
 ### What you see in the reasons and the trace
 
 The decision's reason names what the plan did:

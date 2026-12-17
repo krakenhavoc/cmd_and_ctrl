@@ -4447,6 +4447,34 @@ near-kill comes up a few times in a hundred games. The change is kept
 for the decisions it fixes, with no regression in games or the suite
 (544 of 657 on develop `d070af96b` with the new position, the pin 369). The change also passes `judged-f2248f18-1103-s0` (#6723), whose line leaves `known-misses.txt`: the two-turn race at current2 (24 now, 16 next turn against 40) no longer counts once current2's Teval, tapped now, blocks next turn for 6. The race goes at baseline1 instead, the seat the judge picked.
 
+## The all-in push: priced by the kill, and kills by commander damage or poison (#6726, #6728, S75)
+
+From the same 220 endgame games as [the lifelink blockers](#lifelink-blockers-in-a-kill-6727-s75)
+(develop `800e46342`, seeds 7000–7443 on tables A–E):
+
+| window | before | now |
+|---|---|---|
+| `push-low-life-1f3129d4-1540-s2` (B 7120 R11) | pass: eleven 6/6s, a seat on 2 with two blockers, each attack priced −52 + 50 | all-in at the seat |
+| `push-tax-be854185-2370-s3` (E 7429 R13) | pays the {4}{2}{2}{2} tax for a Rabbit and the 3/3 Avenger | Rootbound Crag (49/47 trample) first |
+| `commander-kill-286a6d3f-1290-s3` (B 7131 R7) | Aurelia at another seat, "toward next turn's kill: commander damage 21" | Aurelia at the seat with 11 commander damage taken: 25 |
+
+`push_value_test.go` pins each, and a poison kill: 7 counters and a 3/3
+with infect.
+
+Measured on develop `800e46342` plus the change, 2026-12-17 UTC, decks
+from the `work/s82-cards` dump (35 `reversible_card` printings
+flattened), lockstep, turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `boteval strength --tables all --baseline heuristic-nopushfixes` | 1000–1011 | 120 | 59 / 59, 50.0% (41.1–58.9), Elo +0, 2 draws | none: 59 split, 1 with a draw |
+| `boteval strength --seeds 12`, against the pin | 1000–1011 | 72 | 44 / 28, 61.1% (49.6–71.5), Elo +79 (−3 to +160) | 9 current, 1 pinned, 26 split |
+
+The head to head is an exact mirror. None of the three situations came
+up on these deals. They came up three times in 220 mined games. The
+change is kept for the decisions it fixes, with no regression in the
+games or the suite.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):
