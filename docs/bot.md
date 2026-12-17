@@ -3059,6 +3059,7 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 `BaselineConfig()` turns it off; `heuristic-noflashhold` seats today's
 heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#flash-creatures-held-for-the-opponents-turns-6680-s75).
+
 ### A plus loyalty ability in the end step (#6681, S75)
 
 A loyalty ability may be activated once per turn (CR 606.3), so the
