@@ -2367,6 +2367,13 @@ export interface PendingChoiceView {
   // batch — the "Use this order again" toggle's starting state. The
   // chooser's alone.
   trigger_order_remembered?: boolean;
+  // #6689: for kind "trigger_order", the trigger_options IDs in the
+  // RESOLUTION order the game suggests (the rules the bot orders its own
+  // triggers by). The reorder list starts from it, so one click accepts
+  // it; display only. trigger_order_suggested_why names the rules it
+  // follows ("scry before draws"), absent when none moved a trigger.
+  trigger_order_suggested?: string[];
+  trigger_order_suggested_why?: string;
   // S20 sub-PR 2: populated for kind "pick_target" — a targeted
   // trigger's controller chooses its target. The client enters the
   // board-click targeting flow with this legal set (no modal) and

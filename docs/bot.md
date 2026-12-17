@@ -1768,7 +1768,10 @@ check; what kills before what counts the creatures that died this turn.
 A batch it cannot read keeps the declared order. Placing a trigger an
 opponent would want to respond to is not priced.
 `heuristic-notriggerorder` turns it off in the arena; `BaselineConfig`
-leaves it off.
+leaves it off. The rules live in `protocol/trigger_order_suggest.go`
+(#6689), where the view also uses them to pre-sort a player's
+trigger-order prompt (`trigger_order_suggested`), so a player's default
+is the order the bot would pick.
 
 ### Its own trigger's target (#6679, S75)
 

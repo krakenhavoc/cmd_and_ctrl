@@ -952,6 +952,44 @@ describe("the order kinds are sheets", () => {
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
+  // #6689: the game's suggested order is placed when the prompt opens.
+  it("trigger_order: opens on the suggested order, one click accepts it", () => {
+    const { sent } = mount(
+      snap({
+        kind: "trigger_order",
+        trigger_options: opts,
+        trigger_order_suggested: ["t1", "t2"],
+        trigger_order_suggested_why: "scry before draws",
+      }),
+    );
+    expect(sheetPanel()!.textContent).toContain("scry before draws");
+    click(barButton("Resolve in this order")!);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
+  });
+
+  it("trigger_order: Auto-order sends the suggestion; Clear order lets the player place each", () => {
+    const first = mount(
+      snap({ kind: "trigger_order", trigger_options: opts, trigger_order_suggested: ["t1", "t2"] }),
+    );
+    click(barButton("Auto-order")!);
+    expect(first.sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
+    cleanup();
+    const { sent } = mount(
+      snap({ kind: "trigger_order", trigger_options: opts, trigger_order_suggested: ["t1", "t2"] }),
+    );
+    click(barButton(L.clearTriggerOrder)!);
+    expect(barButton(L.clearTriggerOrder)).toBeFalsy();
+    click(inSheet("button.prompt-opt")[1]);
+    click(inSheet("button.prompt-opt")[0]);
+    click(barButton("Resolve in this order")!);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
+  });
+
+  it("trigger_order: a suggestion that does not name every trigger is ignored", () => {
+    mount(snap({ kind: "trigger_order", trigger_options: opts, trigger_order_suggested: ["t1"] }));
+    expect(barButton("Resolve in this order")!.disabled).toBe(true);
+  });
+
   it("replacement_order has no Auto-order", () => {
     mount(snap({ kind: "replacement_order", replacement_options: opts }));
     expect(barButton("Auto-order")).toBeFalsy();

@@ -354,7 +354,10 @@
           : preselect || searchPreselect
             ? new Set(options.map((c) => c.instance_id))
             : new Set();
-      ordered = [];
+      // #6689: a trigger-order prompt opens on the game's suggested
+      // order, so one click accepts it; the player's clicks are the
+      // deviation.
+      ordered = active?.kind === "trigger_order" ? suggestedTriggerOrder(active) : [];
       rejection = null;
       remember = false;
       rememberRefusal = null;
@@ -1298,15 +1301,28 @@
     showRememberOrder && !keepsRowsTogether(ordered, replacementOptions),
   );
 
-  // Auto-order: the order the server uses for a batch it does not ask
-  // about. A skipped batch goes on the stack in the order it was
+  // Auto-order: the game's suggested order (#6689), or, from a server
+  // that sends none, the order the server uses for a batch it does not
+  // ask about. A skipped batch goes on the stack in the order it was
   // collected, which is the order trigger_options lists, so the first
   // resolves last; the answer is resolution order, so send it reversed.
   // For a batch the engine could not tell was order-independent, the
   // player gets out without placing every row.
   function autoOrderTriggers(): void {
     if (!active || !viewerID) return;
-    answer({ order: replacementOptions.map((o) => o.id).reverse() });
+    const suggested = suggestedTriggerOrder(active);
+    answer({
+      order: suggested.length > 0 ? suggested : replacementOptions.map((o) => o.id).reverse(),
+    });
+  }
+
+  // #6689: the prompt's suggested order when it names every trigger
+  // once, else nothing (the list then starts empty, as before).
+  function suggestedTriggerOrder(c: PendingChoiceView | null | undefined): string[] {
+    const ids = (c?.trigger_options ?? []).map((o) => o.id);
+    const sug = c?.trigger_order_suggested ?? [];
+    if (sug.length !== ids.length || new Set(sug).size !== sug.length) return [];
+    return sug.every((id) => ids.includes(id)) ? [...sug] : [];
   }
 
   function positionFor(id: string): number {
@@ -2643,7 +2659,12 @@
           { disabled: ordered.length !== replacementOptions.length },
         ),
         secondary: isTriggerOrder
-          ? [{ id: "auto-order", label: "Auto-order", onPress: autoOrderTriggers }]
+          ? [
+              { id: "auto-order", label: "Auto-order", onPress: autoOrderTriggers },
+              ...(ordered.length > 0
+                ? [{ id: "clear-order", label: L.clearTriggerOrder, onPress: () => (ordered = []) }]
+                : []),
+            ]
           : [],
       };
     }
@@ -4057,7 +4078,12 @@
         </p>
       {/if}
       <p class="prompt-hint">
-        {#if isTriggerOrder}
+        {#if isTriggerOrder && active.trigger_order_suggested?.length}
+          Two or more of your abilities triggered at once. They are in a suggested order, the first
+          resolves first{active.trigger_order_suggested_why
+            ? ` (${active.trigger_order_suggested_why})`
+            : ""}. Click a trigger to take it out, and again to put it last.
+        {:else if isTriggerOrder}
           Two or more of your abilities triggered at once. Click them in the order they should
           resolve — the first you pick resolves first.
         {:else}

@@ -700,6 +700,18 @@ type PendingChoiceView struct {
 	// the seat, so it is seen only when asked by hand. The chooser's
 	// alone, like AutoAnswerKey.
 	TriggerOrderRemembered bool `json:"trigger_order_remembered,omitempty"`
+	// TriggerOrderSuggested is, on a "trigger_order" prompt, the batch's
+	// trigger IDs (TriggerOptions' IDs) in the RESOLUTION order the game
+	// suggests (#6689): the order the bot would pick by the same rules
+	// (trigger_order_suggest.go), ties kept in the order a batch the game
+	// orders itself takes. The client starts the reorder list from it, so
+	// one click accepts it. Display only: an answer is validated as any
+	// other order. Public, like the options. Absent on every other kind.
+	TriggerOrderSuggested []string `json:"trigger_order_suggested,omitempty"`
+	// TriggerOrderSuggestedWhy names the rules the suggestion follows
+	// ("scry before draws; life gain before life loss"), or is absent
+	// when no rule moved a trigger.
+	TriggerOrderSuggestedWhy string `json:"trigger_order_suggested_why,omitempty"`
 
 	// PickTarget populates the S20 "pick_target" kind: the legal
 	// players / cards a targeted trigger's controller may choose
@@ -7341,6 +7353,9 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
+		// #6689: after every zone's ability rows are stamped, which the
+		// suggestion reads.
+		stampTriggerOrderSuggestions(&view)
 		view.legalBySeat, view.legalActionsBySeat, view.legalTruncatedBySeat, view.controlledLegalActionsBySeat, view.legalPromptCutsBySeat = enumerateLegalMoves(g)
 		// ADR 0167 §8: public, the turn-long controls still waiting.
 		view.ScheduledPlayerControls = viewOfScheduledPlayerControls(g)

@@ -3163,6 +3163,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: "the toggle under the trigger-order list (#3016, ADR 0018's eighth amendment); on, the next batch of the same abilities is ordered the same way for you. Disabled on an order that splits one card's triggers apart",
   }),
+  clearTriggerOrder: label({
+    name: "Clear order",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "the secondary action on the trigger-order prompt (#6689): takes every trigger out of the suggested order the prompt opens with, so the player places each one by hand",
+  }),
   searchLibraryAndGraveyard: label({
     name: "Library and graveyard",
     kind: "text",

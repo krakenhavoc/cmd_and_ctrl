@@ -1,0 +1,481 @@
+package protocol
+
+import (
+	"math"
+	"strings"
+)
+
+// trigger_order_suggest.go — the order a "trigger_order" prompt (CR
+// 603.3b) suggests, and the rules the bot orders its own batches by
+// (#6676, #6689).
+//
+// The rules came first as the heuristic's (aiseat/heuristic,
+// trigger_order.go, PR #6683). They read only what the view carries, so
+// they live here: the heuristic prices an ordering with them, and the
+// view pre-sorts a player's prompt with them
+// (stampTriggerOrderSuggestions), so the order the player sees first is
+// the one the bot would pick and one click accepts it.
+//
+// Each trigger is read from its source's ability row (matched by label,
+// for the declared purpose), its label ("Tatyova — gain 1 life and draw a
+// card (landfall)") and the printed effect clause after its condition
+// when the view carries one. An ordering is priced by the pairs it puts
+// the right way round:
+//
+//   - a token or creature maker before what counts the board or pumps
+//     the team until end of turn (the new bodies are counted or pumped);
+//   - +1/+1 counters before what reads a creature's power;
+//   - a draw before a discard ("you may discard", a loot's second half)
+//     and before "put a land from your hand" (the new card may be one);
+//   - a scry or surveil before a draw (the draw takes the kept card);
+//   - life gain before life the controller loses or damage dealt to
+//     them, by far when the loss would otherwise take them to 0, and
+//     before what reads their life total;
+//   - what destroys or sacrifices before what counts the creatures that
+//     died this turn.
+//
+// None of it changes what a trigger does, only which resolves first, and
+// a suggestion is display: the answer is validated as any other order.
+
+// TriggerTraits is what one pending trigger does and reads, for ordering.
+type TriggerTraits struct {
+	MakesTokens    bool
+	MakesCreatures bool
+	MakesCounters  bool
+	CountsBoard    bool
+	ReadsPower     bool
+	Draws          bool
+	Discards       bool
+	LandFromHand   bool
+	Filters        bool
+	GainsLife      int
+	LosesLife      int
+	ReadsLife      bool
+	CausesDeaths   bool
+	CountsDeaths   bool
+}
+
+// TriggerTraitsOf reads a pending trigger from its declared row purpose
+// (nil when its source has no matching row) and its label and printed
+// effect text.
+func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
+	var t TriggerTraits
+	if pu != nil {
+		t.MakesTokens = pu.Tokens > 0
+		t.MakesCreatures = pu.CreatureTokens > 0
+		t.MakesCounters = pu.SourceCounters > 0 || pu.EnteringCounters > 0
+		t.CountsBoard = pu.TeamPump != nil || pu.TokensPerControlled != "" || pu.DrawsCounted != ""
+		t.ReadsPower = pu.DrawsAtPower > 0
+		t.Draws = pu.Draws > 0
+		t.Discards = pu.Discards > 0
+		t.Filters = pu.Scry > 0
+		t.GainsLife = pu.LifeGain
+		t.LosesLife = pu.ControllerLosesLife
+		t.CausesDeaths = pu.Sweep != nil
+	}
+	text := strings.ToLower(item.Label + " " + triggerEffectText(item.AbilityText))
+	has := func(s ...string) bool {
+		for _, x := range s {
+			if !strings.Contains(text, x) {
+				return false
+			}
+		}
+		return true
+	}
+	if has("create") || has("investigate") || has("amass") {
+		t.MakesTokens = true
+		if hasPowerToughness(text) || has("creature token") || has("amass") {
+			t.MakesCreatures = true
+		}
+	}
+	if has("+1/+1 counter") && !has("remove") {
+		t.MakesCounters = true
+	}
+	if has("for each creature") || has("for each artifact") || has("for each token") ||
+		has("for each other creature") || has("number of creatures") || has("number of artifacts") ||
+		has("creatures you control get") || has("each creature you control") {
+		t.CountsBoard = true
+	}
+	if has("equal to its power") || has("equal to that creature's power") || has("equal to the greatest power") ||
+		has("equal to its toughness") {
+		t.ReadsPower = true
+	}
+	if (has("draw ") || has("draws ")) && !has("opponent draws") && !has("player draws") {
+		t.Draws = true
+	}
+	if has("discard") && !has("opponent discards") && !has("player discards") && !has("each opponent") {
+		t.Discards = true
+	}
+	if has("land", "from your hand") {
+		t.LandFromHand = true
+	}
+	if has("scry") || has("surveil") {
+		t.Filters = true
+	}
+	if n := lifeAmount(text, "gain "); n > t.GainsLife && !has("opponent gains") {
+		t.GainsLife = n
+	}
+	if n := lifeAmount(text, "damage to you"); n > t.LosesLife {
+		t.LosesLife = n
+	}
+	if n := lifeAmount(text, "you lose "); n > t.LosesLife {
+		t.LosesLife = n
+	}
+	if has("life total") || has("or more life") || has("or less life") {
+		t.ReadsLife = true
+	}
+	if has("sacrifice") && !has("sacrifice it unless") || has("destroy") {
+		t.CausesDeaths = true
+	}
+	if has("died this turn") {
+		t.CountsDeaths = true
+	}
+	return t
+}
+
+// TriggerPrecedence is how much a should resolve before b, for a
+// controller at life.
+func TriggerPrecedence(a, b TriggerTraits, life int) float64 {
+	var w float64
+	for _, r := range triggerOrderRules {
+		w += r.weight(a, b, life)
+	}
+	return w
+}
+
+// triggerOrderRule is one of the pairwise rules, with the words a
+// suggestion's reason uses for it.
+type triggerOrderRule struct {
+	why    string
+	weight func(a, b TriggerTraits, life int) float64
+}
+
+var triggerOrderRules = []triggerOrderRule{
+	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
+		return b2f((a.MakesTokens || a.MakesCreatures) && b.CountsBoard)
+	}},
+	{"counters before what reads power", func(a, b TriggerTraits, _ int) float64 {
+		return b2f(a.MakesCounters && b.ReadsPower)
+	}},
+	{"draws before discards", func(a, b TriggerTraits, _ int) float64 {
+		return b2f(a.Draws && (b.Discards || b.LandFromHand))
+	}},
+	{"scry before draws", func(a, b TriggerTraits, _ int) float64 {
+		return b2f(a.Filters && b.Draws && !a.Draws)
+	}},
+	{"life gain before life loss", func(a, b TriggerTraits, life int) float64 {
+		if a.GainsLife <= 0 || b.LosesLife <= 0 {
+			return 0
+		}
+		if life <= b.LosesLife {
+			// Without the gain first the loss is lethal (CR 704.5a).
+			return 10.5
+		}
+		return 0.5
+	}},
+	{"life gain before what checks life", func(a, b TriggerTraits, _ int) float64 {
+		return b2f(a.GainsLife > 0 && b.ReadsLife)
+	}},
+	{"removal before what counts deaths", func(a, b TriggerTraits, _ int) float64 {
+		return b2f(a.CausesDeaths && b.CountsDeaths)
+	}},
+}
+
+func b2f(b bool) float64 {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// TriggerOrderScore is an ordering's price: the sum over every pair of
+// how much the earlier should resolve before the later, less the
+// reverse. traits is in resolution order.
+func TriggerOrderScore(traits []TriggerTraits, life int) float64 {
+	var score float64
+	for i := range traits {
+		for j := i + 1; j < len(traits); j++ {
+			score += TriggerPrecedence(traits[i], traits[j], life) - TriggerPrecedence(traits[j], traits[i], life)
+		}
+	}
+	return score
+}
+
+// maxExhaustiveTriggerOrder is the largest batch whose every ordering is
+// priced (6! = 720); a larger one is improved by adjacent swaps.
+const maxExhaustiveTriggerOrder = 6
+
+// SuggestTriggerOrder is the best ordering of traits, given in the base
+// resolution order, as indices into traits in resolution order. A tie
+// keeps the base order, so a batch no rule reads is returned as given.
+// sorted is whether it differs from the base order.
+func SuggestTriggerOrder(traits []TriggerTraits, life int) (order []int, sorted bool) {
+	n := len(traits)
+	order = make([]int, n)
+	for i := range order {
+		order[i] = i
+	}
+	if n < 2 {
+		return order, false
+	}
+	price := func(p []int) float64 {
+		ts := make([]TriggerTraits, len(p))
+		for i, x := range p {
+			ts[i] = traits[x]
+		}
+		return TriggerOrderScore(ts, life)
+	}
+	best := price(order)
+	if n <= maxExhaustiveTriggerOrder {
+		cur := append([]int(nil), order...)
+		bestPerm := append([]int(nil), order...)
+		permute(cur, 0, func(p []int) {
+			if s := price(p); s > best+1e-9 {
+				best = s
+				copy(bestPerm, p)
+			}
+		})
+		order = bestPerm
+	} else {
+		// Adjacent swaps that strictly improve, bounded so an
+		// intransitive batch cannot spin.
+		for pass := 0; pass < n*n; pass++ {
+			improved := false
+			for i := 0; i+1 < n; i++ {
+				a, b := traits[order[i]], traits[order[i+1]]
+				if TriggerPrecedence(b, a, life) > TriggerPrecedence(a, b, life) {
+					order[i], order[i+1] = order[i+1], order[i]
+					improved = true
+				}
+			}
+			if !improved {
+				break
+			}
+		}
+	}
+	for i, x := range order {
+		if x != i {
+			return order, true
+		}
+	}
+	return order, false
+}
+
+// permute calls f with every permutation of p[k:], the identity first.
+func permute(p []int, k int, f func([]int)) {
+	if k == len(p) {
+		f(p)
+		return
+	}
+	for i := k; i < len(p); i++ {
+		p[k], p[i] = p[i], p[k]
+		permute(p, k+1, f)
+		p[k], p[i] = p[i], p[k]
+	}
+}
+
+// TriggerOrderSuggestedWhy names the rules an ordering (in resolution
+// order) follows, "scry before draws; life gain before life loss", or ""
+// when it follows none.
+func TriggerOrderSuggestedWhy(traits []TriggerTraits, life int) string {
+	var whys []string
+	for _, r := range triggerOrderRules {
+		used := false
+		for i := range traits {
+			for j := i + 1; j < len(traits) && !used; j++ {
+				used = r.weight(traits[i], traits[j], life) > r.weight(traits[j], traits[i], life)
+			}
+		}
+		if used {
+			whys = append(whys, r.why)
+		}
+	}
+	return strings.Join(whys, "; ")
+}
+
+// TriggerOrderValue bounds a score into (0.1, 0.9) around 0.5, the price
+// the heuristic gives the declared order, so an ordering never outbids an
+// answer of another kind.
+func TriggerOrderValue(score float64) float64 {
+	return 0.5 + 0.4*score/(1+math.Abs(score))
+}
+
+// triggerEffectText is a printed trigger's effect clause: the text after
+// its condition ("Whenever another creature you control enters, Purphoros
+// deals 2 damage to each opponent." → "Purphoros deals 2 damage to each
+// opponent."). A clause with no condition is returned whole.
+func triggerEffectText(s string) string {
+	l := strings.ToLower(s)
+	for _, cond := range []string{"when", "whenever", "at the beginning", "at "} {
+		if strings.HasPrefix(l, cond) {
+			if i := strings.Index(s, ", "); i >= 0 {
+				return s[i+2:]
+			}
+			return s
+		}
+	}
+	// "Landfall — Whenever a land you control enters, ..."
+	if i := strings.Index(l, "— whenever"); i >= 0 {
+		if j := strings.Index(s[i:], ", "); j >= 0 {
+			return s[i+j+2:]
+		}
+	}
+	return s
+}
+
+// hasPowerToughness reports whether text names a creature's size, "1/1",
+// "2/2", "x/x": a token the trigger makes is a creature.
+func hasPowerToughness(text string) bool {
+	for i := 1; i+1 < len(text); i++ {
+		if text[i] != '/' || text[i+1] == '+' {
+			continue
+		}
+		if isDigitOrX(text[i-1]) && isDigitOrX(text[i+1]) {
+			return true
+		}
+	}
+	return false
+}
+
+func isDigitOrX(b byte) bool { return b >= '0' && b <= '9' || b == 'x' }
+
+// lifeAmount is the number around key in text: after "gain " ("gain 3
+// life", "gain 1 life"), before "damage to you" ("1 damage to you").
+// One when the key is there with no number, zero when it is not.
+func lifeAmount(text, key string) int {
+	i := strings.Index(text, key)
+	if i < 0 {
+		return 0
+	}
+	if key == "gain " || key == "you lose " {
+		rest := text[i+len(key):]
+		if !strings.Contains(rest, "life") {
+			return 0
+		}
+		n := leadingInt(rest)
+		if n == 0 {
+			return 1
+		}
+		return n
+	}
+	// The number before the key: "deals 1 damage to you".
+	j := i - 1
+	for j >= 0 && text[j] == ' ' {
+		j--
+	}
+	end := j + 1
+	for j >= 0 && text[j] >= '0' && text[j] <= '9' {
+		j--
+	}
+	if n := atoiSafe(text[j+1 : end]); n > 0 {
+		return n
+	}
+	return 1
+}
+
+func leadingInt(s string) int {
+	end := 0
+	for end < len(s) && s[end] >= '0' && s[end] <= '9' {
+		end++
+	}
+	return atoiSafe(s[:end])
+}
+
+func atoiSafe(s string) int {
+	n := 0
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return 0
+		}
+		n = n*10 + int(s[i]-'0')
+		if n > 1000 {
+			return 1000
+		}
+	}
+	return n
+}
+
+// stampTriggerOrderSuggestions fills TriggerOrderSuggested (and its why)
+// on every trigger_order prompt of an assembled view (#6689). The base
+// order is the one a batch the game orders itself takes: collected order
+// onto the stack, so the last collected resolves first. Each trigger's
+// source is looked up among the public zones (battlefield, graveyards,
+// exile, command zones) for its declared row purpose; a hidden source is
+// read from its label alone.
+func stampTriggerOrderSuggestions(v *GameView) {
+	for ci := range v.PendingChoices {
+		c := &v.PendingChoices[ci]
+		if c.Kind != "trigger_order" || len(c.TriggerOptions) < 2 {
+			continue
+		}
+		life := 0
+		owner := c.Chooser
+		if c.OnBehalfOf != "" {
+			owner = c.OnBehalfOf
+		}
+		for i := range v.Seats {
+			if v.Seats[i].ID == owner {
+				life = v.Seats[i].Life
+			}
+		}
+		n := len(c.TriggerOptions)
+		base := make([]string, n)
+		traits := make([]TriggerTraits, n)
+		for i := range base {
+			base[i] = c.TriggerOptions[n-1-i].ID
+			item := pendingTriggerView(v, base[i])
+			if item == nil {
+				item = &StackItemView{ID: base[i], Label: c.TriggerOptions[n-1-i].Label}
+			}
+			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
+		}
+		order, sorted := SuggestTriggerOrder(traits, life)
+		c.TriggerOrderSuggested = make([]string, n)
+		ordered := make([]TriggerTraits, n)
+		for i, x := range order {
+			c.TriggerOrderSuggested[i] = base[x]
+			ordered[i] = traits[x]
+		}
+		if sorted {
+			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
+		}
+	}
+}
+
+func pendingTriggerView(v *GameView, id string) *StackItemView {
+	for i := range v.PendingTriggers {
+		if v.PendingTriggers[i].ID == id {
+			return &v.PendingTriggers[i]
+		}
+	}
+	return nil
+}
+
+// triggerRowPurpose is the declared purpose of the triggered row on the
+// item's source whose label is the item's, read from the public zones,
+// or nil.
+func triggerRowPurpose(v *GameView, item *StackItemView) *PurposeView {
+	if item.SourceCardID == "" {
+		return nil
+	}
+	zones := []*ZoneView{&v.Battlefield, &v.Exile}
+	for i := range v.Seats {
+		zones = append(zones, &v.Seats[i].Graveyard, &v.Seats[i].Command)
+	}
+	for _, z := range zones {
+		for ci := range z.Cards {
+			c := &z.Cards[ci]
+			if c.InstanceID != item.SourceCardID {
+				continue
+			}
+			for ri := range c.AbilityRows {
+				r := &c.AbilityRows[ri]
+				if r.Kind == "triggered" && r.Label == item.Label {
+					return r.Purpose
+				}
+			}
+			return nil
+		}
+	}
+	return nil
+}
