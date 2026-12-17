@@ -599,8 +599,17 @@ func (g *Game) solveTapPlanLocked(
 	if budget <= 0 {
 		return nil, false
 	}
-	if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
-		return nil, false
+	// #6778: the recruit is greedy, so when it finds no plan it tries once
+	// more letting a pick take any fuller candidate of its permanent, a
+	// dearer one included (Ancient Tomb's {C}{C} beside its Urborg {B}),
+	// within the pain budget. A plan the first pass finds is unchanged.
+	usedBefore, planBefore, painBefore := append([]bool(nil), used...), len(plan), pain
+	if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, false, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+		copy(used, usedBefore)
+		plan, pain = plan[:planBefore], painBefore
+		if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+			return nil, false
+		}
 	}
 	stampTriggerColors(plan, sources, used, booked)
 	stampBookedColors(plan, sources, used, booked)
@@ -2652,6 +2661,7 @@ func recruitGeneric(
 	plan *tapPlan,
 	need int,
 	pain *spendBudget,
+	anySibling bool,
 	spread *colorSpread,
 	needs []handNeed,
 ) bool {
@@ -2721,6 +2731,7 @@ func recruitGeneric(
 		// above has already had its say, so this only swaps a pick for
 		// one that fits as well.
 		pick = spread.refine(sources, candidateOrder, eligible, pick, deficit)
+		pick = fullerSibling(sources, candidateOrder, eligible, pick, deficit, anySibling)
 		pain.spend(sources[pick])
 		used[pick] = true
 		entry := sources[pick].plannedEntry()
@@ -2729,6 +2740,32 @@ func recruitGeneric(
 		deficit -= len(sources[pick].Slots)
 	}
 	return true
+}
+
+// fullerSibling is the candidate of the picked permanent that pays the
+// most of the `deficit` (#6778). A permanent taps once, so its other
+// candidates are out of the plan once one is in it, and a smaller one
+// strands the rest: under Urborg a Simic Growth Chamber is both {G}{U}
+// and {B}, and recruiting its {B} for a {2} left a Forest's single mana
+// short, so a {2}{G} it could pay was refused. The overshoot fit above
+// made the same mistake with Fanatic of Rhonas's {G} beside its
+// {G}{G}{G}{G}. Only a sibling in the same group (sameGenericGroup) is
+// taken, so it never reaches for a dearer ability of the permanent, and a
+// sibling that pays no more of the deficit leaves the pick alone.
+// `anySibling` is the recruit's second pass, asked only when the first
+// found no plan: any eligible sibling, so a dearer one too (eligible
+// still holds it to the pain budget).
+func fullerSibling(sources []tapSource, order []int, eligible func(int) bool, pick, deficit int, anySibling bool) int {
+	best, cover := pick, min(len(sources[pick].Slots), deficit)
+	for _, i := range order {
+		if i == best || sources[i].CardID != sources[pick].CardID || !eligible(i) || (!anySibling && !sameGenericGroup(sources[pick], sources[i])) {
+			continue
+		}
+		if c := min(len(sources[i].Slots), deficit); c > cover {
+			best, cover = i, c
+		}
+	}
+	return best
 }
 
 // sameGenericGroup reports whether two candidates differ in nothing the
