@@ -2530,8 +2530,13 @@ func (e *enumerator) sacrificePayments(pool []uuid.UUID, spec *game.TargetSpec, 
 // whose total effective power reaches `crew` (CR 702.122a), or nil
 // when no such set exists.
 //
-// Greedy from the biggest power down, so the set is as small as the
-// board allows and the fewest blockers are spent. Summoning sickness
+// One creature that pays it alone is taken when there is one (#6663):
+// a summoning-sick one first, since it could not attack this turn
+// anyway, then the one with the least real power, so Smuggler's
+// Copter's crew 1 taps the 1/1 or the creature cast this turn, not
+// the 5/5 that would swing. Otherwise greedy from the biggest power
+// down, the summoning-sick ones first, so the set is as small as the
+// board allows and the fewest attackers and blockers are spent. Summoning sickness
 // is deliberately NOT filtered — tapping to crew is not paying a
 // {T} cost, so a creature cast this turn may crew (CR 702.122b), and
 // game.validateCrewCostLocked agrees.
@@ -2553,6 +2558,7 @@ func (e *enumerator) crewPayment(crew int, except uuid.UUID, use game.CostPowerU
 		id    uuid.UUID
 		power int
 		real  int
+		sick  bool
 	}
 	var pool []candidate
 	for i := range e.g.Battlefield.Cards {
@@ -2565,9 +2571,25 @@ func (e *enumerator) crewPayment(crew int, except uuid.UUID, use game.CostPowerU
 		if use == game.CostPowerCrew && !game.CanCrewVehicles(c) {
 			continue
 		}
-		pool = append(pool, candidate{id: c.InstanceID, power: c.CountedPower(use), real: c.CurrentPower()})
+		pool = append(pool, candidate{id: c.InstanceID, power: c.CountedPower(use), real: c.CurrentPower(), sick: game.HasSummoningSickness(c)})
+	}
+	// #6663: one creature that pays it alone, the cheapest to tap.
+	best := -1
+	for i, c := range pool {
+		if c.power < crew || c.power <= 0 {
+			continue
+		}
+		if best < 0 || cheaperCrew(c.sick, c.real, c.power, pool[best].sick, pool[best].real, pool[best].power) {
+			best = i
+		}
+	}
+	if best >= 0 {
+		return []uuid.UUID{pool[best].id}
 	}
 	sort.SliceStable(pool, func(i, j int) bool {
+		if pool[i].sick != pool[j].sick {
+			return pool[i].sick
+		}
 		if pool[i].power != pool[j].power {
 			return pool[i].power > pool[j].power
 		}
@@ -2591,6 +2613,20 @@ func (e *enumerator) crewPayment(crew int, except uuid.UUID, use game.CostPowerU
 		return nil
 	}
 	return out
+}
+
+// cheaperCrew reports whether a crew creature (sick, real power, counted
+// power) costs less to tap than another that also pays the crew alone:
+// a summoning-sick one first, then the least real power, then the least
+// counted power.
+func cheaperCrew(sick bool, real, power int, oSick bool, oReal, oPower int) bool {
+	if sick != oSick {
+		return sick
+	}
+	if real != oReal {
+		return real < oReal
+	}
+	return power < oPower
 }
 
 type manaParams struct {

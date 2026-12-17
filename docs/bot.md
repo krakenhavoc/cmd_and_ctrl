@@ -5947,6 +5947,16 @@ The view marks only creatures as summoning-sick, so "entered this turn"
 is read from the log: a zone event that put it onto the battlefield on
 this turn's `turn.seq`.
 
+The enumerator offers one crew payment (`legal.crewPayment`), and it
+used to take the creatures with the most power first, so Smuggler's
+Copter's crew 1 tapped the 5/5 that would have swung and the crew then
+cost that 5/5's attack. Since #6663's second slice a crew the board can
+pay with one creature is paid with the cheapest one to tap: a
+summoning-sick creature first (it cannot attack this turn anyway), then
+the least real power. Otherwise the greedy set is built from the
+summoning-sick creatures first. Saddle and tap-for-power costs share the
+walk.
+
 **An X paid in LIFE is priced the same way, one short of the life
 total.** Toxic Deluge is `{2}{B}` with no `{X}` in it — its X is
 announced by paying X life as an additional cost — so the affordable-X

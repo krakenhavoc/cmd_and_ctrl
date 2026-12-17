@@ -3166,6 +3166,19 @@ crewed (−1.80) by a creature that attacked for more. The strength suite is
 335 of 355 with the switch on and off. The games are noise, and the change
 is kept for the decision it fixes.
 
+**The crew payment (round 9).** The enumerator's one crew payment took the
+creatures with the most power first, so Smuggler's Copter's crew 1 tapped
+the 5/5 that would have attacked. A crew one creature can pay is now paid
+with the cheapest one to tap, summoning-sick first (`legal.crewPayment`).
+On 12 decks dealt from the dump with two to seven Vehicles each (three
+tables, 8 games each, seeds 11000, 11100 and 11200 onward, the same
+deals for both builds, lockstep, rotation), crews were taken in 39 of 62
+seat-games with one on offer (63%), against 32 of 64 (50%) on develop
+`800e46342`, and 108 crews against 62. `boteval strength --seeds 16`
+against the pin: 59 / 37, Elo +81 (+10 to +152), the same winner in all
+96 games as develop on the same deals. The suite is unchanged (518 of
+566).
+
 ## Judged positions (#3615, S75)
 
 By the end of round 3 the strength suite was saturated: today's heuristic
