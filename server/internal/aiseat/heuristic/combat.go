@@ -579,6 +579,11 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 	}
 
+	// #6723: a "whenever you attack" row's tokens join the swing
+	// (attack_tokens.go).
+	if p.cfg.AttackTokensInKill && len(attackers) > 0 {
+		attackers = append(attackers, st.attackTokens(def.ID)...)
+	}
 	// #6728: commander damage and poison kill a seat this turn too
 	// (kill_tracks.go), whatever its life.
 	if p.trackKill(st, def, attackers) {

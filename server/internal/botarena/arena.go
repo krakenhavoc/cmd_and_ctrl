@@ -636,6 +636,14 @@ const VariantNoLifelinkBlocks = "nolifelinkblocks"
 // NoLifelinkBlocksContestant is an arena name only.
 const NoLifelinkBlocksContestant = string(tiers.Heuristic) + "-" + VariantNoLifelinkBlocks
 
+// VariantNoAttackTokens is today's heuristic leaving a "whenever you
+// attack" row's tokens out of the all-in kill check, as before #6723
+// (Config.AttackTokensInKill false), seated as `heuristic-noattacktokens`.
+const VariantNoAttackTokens = "noattacktokens"
+
+// NoAttackTokensContestant is an arena name only.
+const NoAttackTokensContestant = string(tiers.Heuristic) + "-" + VariantNoAttackTokens
+
 // VariantNoKillTracks is today's heuristic without #6728's kill this
 // turn by commander damage or poison (Config.KillTracksNow false),
 // seated as `heuristic-nokilltracks`.
@@ -1215,6 +1223,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nopings` (#6610) is one too.
 // `heuristic-nolifelinkblocks` (#6727) is one too.
+// `heuristic-noattacktokens` (#6723) is one too.
 // `heuristic-nokilltracks`, `heuristic-nopushbykill` and
 // `heuristic-nopushfixes` (#6726, #6728) are too.
 // `heuristic-nofirststriketeam` (#6729) is one too.
@@ -1409,6 +1418,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPings}, nil
 	case NoLifelinkBlocksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkBlocks}, nil
+	case NoAttackTokensContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackTokens}, nil
 	case NoKillTracksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillTracks}, nil
 	case NoPushByKillContestant:
@@ -1852,7 +1863,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPushBiggest:
 		return true
-	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
+	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoAttackTokens, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
 	case VariantNoBestPick, VariantLandFloorAll:
 		return true
@@ -2701,6 +2712,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLifelinkBlocks:
 		h := heuristic.DefaultConfig()
 		h.LifelinkBlocks = false
+		opt.Heuristic = &h
+	case VariantNoAttackTokens:
+		h := heuristic.DefaultConfig()
+		h.AttackTokensInKill = false
 		opt.Heuristic = &h
 	case VariantNoKillTracks:
 		h := heuristic.DefaultConfig()

@@ -839,6 +839,11 @@ type Config struct {
 	// (kill_tracks.go, #6728). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nokilltracks`.
 	KillTracksNow bool
+	// AttackTokensInKill counts the creature tokens a "whenever you
+	// attack" row makes attacking each opponent (Adeline's) in the
+	// all-in kill check (attack_tokens.go, #6723). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noattacktokens`.
+	AttackTokensInKill bool
 	// PushByKill prices an attacker at a seat in the all-in push by
 	// LethalBonus and the damage it adds past the seat's blocks, not by
 	// what blocking it saves a seat that dies anyway (push_value.go,
@@ -1950,10 +1955,12 @@ func DefaultConfig() Config {
 		// #6727: a lifelink blocker's gain counts against a kill.
 		LifelinkBlocks: true,
 		// #6728, #6726: the all-in push.
-		KillTracksNow:  true,
-		PushByKill:     true,
-		DeathDrains:    true,
-		PriceStackDoom: true,
+		KillTracksNow: true,
+		// #6723: Adeline's Humans count toward an all-in kill.
+		AttackTokensInKill: true,
+		PushByKill:         true,
+		DeathDrains:        true,
+		PriceStackDoom:     true,
 		// #6729: a first striker holds a trampler only if they can kill it.
 		FirstStrikeTeam: true,
 		// #6767: one removal card, its best pick held, is not spent on a
@@ -2442,6 +2449,7 @@ func BaselineConfig() Config {
 	c.LifelinkBlocks = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
+	c.AttackTokensInKill = false
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
