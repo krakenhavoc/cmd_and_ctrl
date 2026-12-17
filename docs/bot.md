@@ -3518,6 +3518,19 @@ bigger the attacker the worse it priced, so the bot paid for a 1/1 and a
 attackers already declared there (`lethalCombat` with and without it),
 less the attack tax.
 
+The trim keeps the seat that needs the least so that the rest can make a
+second kill, but that price credited each attacker with all the damage
+it adds, and the focus bonus grows with power, so the biggest attacker
+went first: Yahenni (15) alone at a seat on 2, while one 2/2 killed it
+and the other 25 power killed an open seat on 24. With
+`Config.PushLeastPower` (on, `push_least.go`, #6773), an attacker at
+the push seat is credited only with the damage the seat still needs,
+less `PushOverkill` (0.05) per point past it, and gets no focus bonus,
+so the attacker that just makes the kill goes and `lethalPush` finds
+the second kill in what is left. A kill by commander damage or poison
+keeps the old price. `heuristic-pushbiggest` seats today's heuristic
+without it.
+
 `lethalPush`, the trim and the winning swing counted only life. With
 `Config.KillTracksNow` (on, `kill_tracks.go`), a seat also dies to the
 swing when one of the bot's commanders gets enough damage past all of
