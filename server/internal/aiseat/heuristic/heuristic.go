@@ -1011,6 +1011,12 @@ type Config struct {
 	// so the bot spent the −3 on a board with nothing in range. On in
 	// DefaultConfig; off in BaselineConfig.
 	PricePowerSweeps bool
+	// SurviveSavesByThreat prices a `survive` row on the bot's own
+	// creature by the threat it answers (survive_save.go, #6789):
+	// nothing against an exile or sacrifice sweep, or for a keyword
+	// counter whose keyword is already on. Off (the baseline and the arena's
+	// `heuristic-fullsurvive`) it saves the whole creature, as before.
+	SurviveSavesByThreat bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -2003,8 +2009,9 @@ func DefaultConfig() Config {
 		// #6711: Toxic Deluge's life is a price.
 		PriceXLifeSweeps: true,
 		// #3615: Aetherize answers an attack, not a board.
-		PriceAttackerSweeps: true,
-		PricePowerSweeps:    true,
+		PriceAttackerSweeps:  true,
+		PricePowerSweeps:     true,
+		SurviveSavesByThreat: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2482,6 +2489,7 @@ func BaselineConfig() Config {
 	c.PriceXLifeSweeps = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
+	c.SurviveSavesByThreat = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1

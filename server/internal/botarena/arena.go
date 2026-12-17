@@ -1050,6 +1050,13 @@ const VariantNoPowerSweeps = "nopowersweeps"
 // NoPowerSweepsContestant is an arena name only.
 const NoPowerSweepsContestant = string(tiers.Heuristic) + "-" + VariantNoPowerSweeps
 
+// VariantFullSurvive is today's heuristic pricing a survive row on its own creature at the whole creature even for a
+// keyword counter it already has or against an exile sweep, as before #6789 (Config.SurviveSavesByThreat false), seated as `heuristic-fullsurvive`.
+const VariantFullSurvive = "fullsurvive"
+
+// FullSurviveContestant is an arena name only.
+const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
+
 // VariantUpkeepActivations is today's heuristic spending mana on an activation in its own upkeep or draw step, as before #6700
 // (Config.ActivationsWaitForMain false), seated as `heuristic-upkeepactivations`.
 const VariantUpkeepActivations = "upkeepactivations"
@@ -1270,6 +1277,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-nopowersweeps` (#6788) is one too.
+// `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-rampbeforesweep` (#6722) is one too.
 // `heuristic-singletargets` (#6716) is one too.
@@ -1536,6 +1544,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockPunish}, nil
 	case NoPowerSweepsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPowerSweeps}, nil
+	case FullSurviveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1914,6 +1924,8 @@ func knownVariant(v string) bool {
 	case VariantNoPairBlocks, VariantNoBlockPunish:
 		return true
 	case VariantNoPowerSweeps:
+		return true
+	case VariantFullSurvive:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2920,6 +2932,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPowerSweeps:
 		h := heuristic.DefaultConfig()
 		h.PricePowerSweeps = false
+		opt.Heuristic = &h
+	case VariantFullSurvive:
+		h := heuristic.DefaultConfig()
+		h.SurviveSavesByThreat = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

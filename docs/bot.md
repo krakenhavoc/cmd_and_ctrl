@@ -2879,6 +2879,22 @@ the same Wrath. `survive` is still read as saving from every kind of
 removal (an exile spell is a false positive), as it is for a single
 creature.
 
+With `SurviveSavesByThreat` on (#6789, `survive_save.go`), a `survive`
+row on the bot's own creature saves nothing in two cases it used to price
+at the whole creature: a keyword counter the creature already has the
+keyword for (`redundantKeywordCounter`, CR 122.1b), and a declared sweep
+that exiles, sacrifices, bounces or shrinks it (`beyondDestroy`, the rule
+`answerSaveOthers` already had). On wide table D (seed 9062, turn 6)
+Mondrak, Glory Dominus answered Deadly Rollick with an indestructible
+counter for a Cat and a Human, then took a second one for two Myr and 4
+life (+2.16, "redundant counter": the save outweighed the penalty), and
+was exiled anyway. A targeted removal with no declared damage still saves
+the whole creature: Deadly Rollick declares no target entry, and halving
+it as `answerSaveOthers` does (`destroyShare`) would also stop an Albino
+Troll regenerating against a Murder, ADR 0142's labelled position. Off
+(`BaselineConfig` and the arena's `heuristic-fullsurvive`) it is priced as
+before.
+
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and
 spells, which declare no answers yet. A targeted grant on the threatened
