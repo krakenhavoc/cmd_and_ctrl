@@ -1082,6 +1082,10 @@ func gatherWishedSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]b
 // the hand: a Spirit Guide owes no mana. Each costed candidate carries
 // its priced cost (tapSource.Cost).
 func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
+	// #6736: a pass that prices many payments gathers each seat once.
+	if m := wish.memoFor(g); m != nil {
+		return m.gather(g, controller, excluded, wish, costed)
+	}
 	out := gatherSourcesRaw(g, controller, excluded, wish, costed)
 	stampHandDemand(g, controller, wish.paidCard(), out)
 	wish.stampReads(out)

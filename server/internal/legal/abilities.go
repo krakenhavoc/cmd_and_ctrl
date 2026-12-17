@@ -2908,7 +2908,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 			manaSpend.CostHasX = manaSpend.CostHasX || cost.XSlots > 0
 			manaCostAsPaid = g.CostAsPaidByForEffect(e.seat, manaSpend, cost, manaX)
 			sourceOnly := game.ManaActivationAutoTapExclusions(source.InstanceID, game.ManaAbilityParams{})
-			if !g.AutoTapTopUpForEffectExcluding(e.seat, manaCostAsPaid, manaX, manaSpend, sourceOnly) {
+			if !e.canAutoTap(manaCostAsPaid, manaX, manaSpend, sourceOnly) {
 				// ADR 0131 §2: a printed {B/P} on the cost, or a {B} a
 				// life-for-mana grant (K'rrik) makes payable with life,
 				// may pay what the board cannot. Mana first, then the
@@ -2924,7 +2924,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 					if !g.CanPayLifeForManaAbilityLocked(e.p, ab.LifeCost+life) {
 						break
 					}
-					if g.AutoTapTopUpForEffectExcluding(e.seat, reduced, manaX, manaSpend, sourceOnly) {
+					if e.canAutoTap(reduced, manaX, manaSpend, sourceOnly) {
 						manaCostAsPaid, manaLife, found = reduced, n, true
 						break
 					}
@@ -3034,7 +3034,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 					// tapped for it (ManaActivationAutoTapExclusions).
 					if manaCharged && (len(sacs) > 0 || len(taps) > 0 || len(exiles) > 0 ||
 						len(manaDiscardIDs) > 0 || len(manaExileIDs) > 0) &&
-						!g.AutoTapTopUpForEffectExcluding(e.seat, manaCostAsPaid, manaX, manaSpend,
+						!e.canAutoTap(manaCostAsPaid, manaX, manaSpend,
 							game.ManaActivationAutoTapExclusions(source.InstanceID, game.ManaAbilityParams{
 								SacrificeIDs: sacs, TapIDs: taps, DiscardIDs: manaDiscardIDs,
 								ExileIDs: manaExileIDs, ExilePermanentIDs: exiles,

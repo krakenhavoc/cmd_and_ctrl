@@ -2592,7 +2592,7 @@ func (e *enumerator) canPayExcluding(
 	// every engine auto-tap payer reads — {G} floating plus one Forest
 	// pays {1}{G}, where asking the pool alone and the lands alone
 	// called it unpayable twice.
-	return e.g.AutoTapTopUpForEffectExcluding(e.seat, cost, x, spend, excluded)
+	return e.canAutoTap(cost, x, spend, excluded)
 }
 
 // castPaymentSolve is one priced way to pay a cast's mana cost: the X

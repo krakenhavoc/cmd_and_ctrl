@@ -368,6 +368,10 @@ type autoTapWish struct {
 	card       *Card
 	cardLooked bool
 	memo       map[string]bool
+
+	// sources is the pass's source memo (#6736), nil outside one. Read
+	// only through memoFor, which answers from it for a neutral wish.
+	sources *ManaSourceMemo
 }
 
 // autoTapWishFor assembles the wish for a cast paid under `ctx`, with the

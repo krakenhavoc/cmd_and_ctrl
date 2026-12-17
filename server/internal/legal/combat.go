@@ -708,7 +708,7 @@ func (e *enumerator) attackTaxPayment(total game.ParsedCost) (autoTap bool, phyr
 		}
 		// ADR 0118 §1: the pool tops up, as attackTaxAffordableLocked
 		// asks it.
-		if e.g.AutoTapTopUpForEffectExcluding(e.seat, cost, 0, spend, nil) {
+		if e.canAutoTap(cost, 0, spend, nil) {
 			return true, true
 		}
 		return false, false

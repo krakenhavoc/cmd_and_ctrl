@@ -419,6 +419,23 @@ func (g *Game) autoTapTopUpWithLocked(
 	prefer ManaSourceKinds,
 	triggerMana bool,
 ) (tapPlan, ParsedCost, bool) {
+	return g.autoTapTopUpMemoLocked(controller, cost, xValue, ctx, excluded, prefer, triggerMana, nil)
+}
+
+// autoTapTopUpMemoLocked is autoTapTopUpWithLocked reading its source
+// gathers through `memo` (#6736; nil for none).
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapTopUpMemoLocked(
+	controller uuid.UUID,
+	cost ParsedCost,
+	xValue int,
+	ctx ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+	prefer ManaSourceKinds,
+	triggerMana bool,
+	memo *ManaSourceMemo,
+) (tapPlan, ParsedCost, bool) {
 	// #6227: "You can't spend mana to cast this spell" — no source
 	// could pay, so there is no plan to make and nothing to exclude it
 	// from. The floating pool answers on its own, and under NoMana it
@@ -452,6 +469,7 @@ func (g *Game) autoTapTopUpWithLocked(
 	// autotap_wish.go for the bound.
 	wish := g.autoTapWishFor(controller, ctx, prefer)
 	wish.noTriggerMana = !triggerMana
+	wish.sources = memo
 	p := g.playerByIDLocked(controller)
 	if p == nil {
 		plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish)
@@ -496,6 +514,22 @@ func (g *Game) AutoTapTopUpForEffectExcluding(
 	excluded map[uuid.UUID]bool,
 ) bool {
 	_, _, ok := g.autoTapTopUpLocked(controller, cost, xValue, spend, excluded, 0)
+	return ok
+}
+
+// AutoTapTopUpForEffectExcludingMemo is AutoTapTopUpForEffectExcluding
+// with the pass's source memo (#6736): the same answer, with the seat's
+// mana sources gathered once per pass instead of once per question. A
+// nil memo is AutoTapTopUpForEffectExcluding.
+func (g *Game) AutoTapTopUpForEffectExcludingMemo(
+	memo *ManaSourceMemo,
+	controller uuid.UUID,
+	cost ParsedCost,
+	xValue int,
+	spend ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+) bool {
+	_, _, ok := g.autoTapTopUpMemoLocked(controller, cost, xValue, spend, excluded, 0, true, memo)
 	return ok
 }
 

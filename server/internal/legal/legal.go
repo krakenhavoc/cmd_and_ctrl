@@ -1137,6 +1137,21 @@ type enumerator struct {
 	// #4734), read on first use by answerWindow: the moves of one
 	// enumeration share it.
 	window *answerWindow
+	// sources is the pass's mana-source memo (#6736), made on first use
+	// by canAutoTap: every payment probe of one enumeration shares one
+	// gather of the seat's mana sources.
+	sources *game.ManaSourceMemo
+}
+
+// canAutoTap is game.AutoTapTopUpForEffectExcluding through the pass's
+// mana-source memo (#6736). The enumeration holds g's read lock from
+// start to end and writes nothing, so a gather made for the first
+// probe is the gather every later probe of the pass would make.
+func (e *enumerator) canAutoTap(cost game.ParsedCost, x int, spend game.ManaSpendContext, excluded map[uuid.UUID]bool) bool {
+	if e.sources == nil {
+		e.sources = game.NewManaSourceMemo(e.g)
+	}
+	return e.g.AutoTapTopUpForEffectExcludingMemo(e.sources, e.seat, cost, x, spend, excluded)
 }
 
 // abilitySpend is the spend context of the activated ability row being
