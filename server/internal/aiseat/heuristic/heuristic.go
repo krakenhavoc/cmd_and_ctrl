@@ -1593,6 +1593,17 @@ type Config struct {
 	// whenever one exists. Off (the zero value) scores each block on
 	// its own, so a set of good blocks can let lethal damage through.
 	BlockSetSurvives bool
+	// BlockPairKills prices a one-creature block that does not kill the
+	// attacker as the first half of the best double block that does
+	// (block_pair.go, #6701). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nopairblocks`.
+	BlockPairKills bool
+	// BlockDeathPunish charges a block that kills the attacker for the
+	// attacking player's death triggers: its edicts (Grave Pact) and
+	// drains, doubled by Teysa Karlov (block_punish.go, #6701). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noblockpunish`.
+	BlockDeathPunish bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2030,6 +2041,10 @@ func DefaultConfig() Config {
 		HorizonRecastsSameTurn: true,
 		// #3066: the defender's blocks survive as a set.
 		BlockSetSurvives: true,
+		// #6701: a double block that kills what neither kills alone.
+		BlockPairKills: true,
+		// #6701: a kill that sets off the attacker's Grave Pact.
+		BlockDeathPunish: true,
 		LethalBonus:      25.00,
 		FinishLife:       3,
 
@@ -2206,6 +2221,8 @@ func BaselineConfig() Config {
 	c.HorizonRecastsSameTurn = false
 	// #3066: each block was scored on its own.
 	c.BlockSetSurvives = false
+	c.BlockPairKills = false
+	c.BlockDeathPunish = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false

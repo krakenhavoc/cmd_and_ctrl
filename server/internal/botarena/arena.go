@@ -897,6 +897,22 @@ const VariantFlatCounters = "flatcounters"
 // FlatCountersContestant is an arena name only.
 const FlatCountersContestant = string(tiers.Heuristic) + "-" + VariantFlatCounters
 
+// VariantNoPairBlocks is today's heuristic declaring one blocker at a
+// time without the double block that kills, as before #6701
+// (Config.BlockPairKills false), seated as `heuristic-nopairblocks`.
+const VariantNoPairBlocks = "nopairblocks"
+
+// NoPairBlocksContestant is an arena name only.
+const NoPairBlocksContestant = string(tiers.Heuristic) + "-" + VariantNoPairBlocks
+
+// VariantNoBlockPunish is today's heuristic blocking to kill without the
+// attacking player's death triggers, as before #6701
+// (Config.BlockDeathPunish false), seated as `heuristic-noblockpunish`.
+const VariantNoBlockPunish = "noblockpunish"
+
+// NoBlockPunishContestant is an arena name only.
+const NoBlockPunishContestant = string(tiers.Heuristic) + "-" + VariantNoBlockPunish
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -1096,6 +1112,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-freexlife` (#6711) is one too.
 // `heuristic-castonownstack` (#6696) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
+// `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
@@ -1320,6 +1337,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
+	case NoPairBlocksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPairBlocks}, nil
+	case NoBlockPunishContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockPunish}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1670,6 +1691,8 @@ func knownVariant(v string) bool {
 	case VariantCastOnOwnStack:
 		return true
 	case VariantFlatCounters:
+		return true
+	case VariantNoPairBlocks, VariantNoBlockPunish:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2599,6 +2622,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()
 		h.PriceCounterSaves = false
+		opt.Heuristic = &h
+	case VariantNoPairBlocks:
+		h := heuristic.DefaultConfig()
+		h.BlockPairKills = false
+		opt.Heuristic = &h
+	case VariantNoBlockPunish:
+		h := heuristic.DefaultConfig()
+		h.BlockDeathPunish = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

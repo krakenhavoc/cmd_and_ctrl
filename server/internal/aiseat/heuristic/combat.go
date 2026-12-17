@@ -1021,83 +1021,129 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	best, bestVal, bestReason := -1, 0.0, ""
 	saving, savingVal, savingReason := -1, 0.0, ""
-	for i := range moves {
-		if moves[i].Kind != legal.KindBlock {
-			continue
-		}
-		// #750: a block move is either one pair (declare_blocker) or
-		// a whole group (declare_blockers) that is legal only
-		// together, such as the two creatures a menace attacker
-		// takes. Both are scored as ONE block of one attacker by the
-		// creatures named, which is what they are.
-		atk, adding := st.blockMove(moves[i])
-		if atk == nil || len(adding) == 0 {
-			continue
-		}
-		// ADR 0224: a creature in a band is blocked only to survive
-		// (banding.go). The first block on it stops every member.
-		bandSaved := 0
-		if atk.AttackBand != 0 {
-			if !desperate {
+	// #6701 (Config.BlockPairKills): a first pass records each
+	// creature's best single block by attacker, so a double block is
+	// charged what its partner would have done elsewhere.
+	passes := 1
+	var single map[string]map[string]float64
+	if p.cfg.BlockPairKills {
+		passes, single = 2, map[string]map[string]float64{}
+	}
+	for pass := 0; pass < passes; pass++ {
+		record := passes == 2 && pass == 0
+		for i := range moves {
+			if moves[i].Kind != legal.KindBlock {
 				continue
 			}
-			if len(blockersOn(st, atk.InstanceID)) == 0 {
-				bandSaved = bandDamageSaved(st, atk)
+			// #750: a block move is either one pair (declare_blocker) or
+			// a whole group (declare_blockers) that is legal only
+			// together, such as the two creatures a menace attacker
+			// takes. Both are scored as ONE block of one attacker by the
+			// creatures named, which is what they are.
+			atk, adding := st.blockMove(moves[i])
+			if atk == nil || len(adding) == 0 {
+				continue
 			}
-		}
-		// #1548: the move adds to whatever already blocks the
-		// attacker, and is scored as the whole group against it, less
-		// what the group without it already did. A second Ogre on a
-		// Wurm one Ogre is chumping turns the chump into a kill, and
-		// the Wurm's damage still kills only one of them.
-		have := blockersOn(st, atk.InstanceID)
-		gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
-		v := 0.0
-		reason := "trade"
-		if len(adding) > 1 {
-			reason = "menace block"
-		}
-		if len(have) > 0 {
-			// Ganging up only pays if it changes the outcome: a kill,
-			// fewer losses, or less trample damage over the top.
-			reason = "gang block"
-		}
-		if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
-			if desperate {
-				v += p.desperateSaved(st, life, through, saved)
-				if len(have) == 0 {
-					reason = "chump to survive"
+			// ADR 0224: a creature in a band is blocked only to survive
+			// (banding.go). The first block on it stops every member.
+			bandSaved := 0
+			if atk.AttackBand != 0 {
+				if !desperate {
+					continue
 				}
-			} else {
-				v += float64(saved) * st.w.MarginalLife(life)
+				if len(blockersOn(st, atk.InstanceID)) == 0 {
+					bandSaved = bandDamageSaved(st, atk)
+				}
 			}
-		}
-		if gangKills(atk, gang) && !gangKills(atk, have) {
-			v += p.blockKillValue(st, atk)
+			// #1548: the move adds to whatever already blocks the
+			// attacker, and is scored as the whole group against it, less
+			// what the group without it already did. A second Ogre on a
+			// Wurm one Ogre is chumping turns the chump into a kill, and
+			// the Wurm's damage still kills only one of them.
+			have := blockersOn(st, atk.InstanceID)
+			gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
+			v := 0.0
+			reason := "trade"
+			if len(adding) > 1 {
+				reason = "menace block"
+			}
 			if len(have) > 0 {
-				reason = "gang block to kill"
+				// Ganging up only pays if it changes the outcome: a kill,
+				// fewer losses, or less trample damage over the top.
+				reason = "gang block"
 			}
-		}
-		// The attacker assigns its damage among the whole group, so
-		// the group loses whichever of them that damage can kill
-		// (losses), and this block costs what that adds to the loss
-		// the group without it was already taking.
-		v -= p.blockLossValue(st, atk, gang) - p.blockLossValue(st, atk, have)
-		// ADR 0221 / #5375: the CR 509.1d block tax (Archangel of
-		// Tithes attacking). The enumerator only offers blocks the seat
-		// can still pay for, so what is left is whether this one is
-		// worth its mana — priced like an attack tax, off the move's
-		// MoveCost.Mana, the same weight. A chump that saves the game
-		// still outweighs {1}.
-		if tax := attackTaxValue(moves[i]); tax > 0 {
-			v -= float64(tax) * p.cfg.AttackTaxPenalty
-			reason += fmt.Sprintf(" (pays %d)", tax)
-		}
-		if best < 0 || v > bestVal {
-			best, bestVal, bestReason = i, v, reason
-		}
-		if set != nil && set.after(atk, adding) == blockSurvives && (saving < 0 || v > savingVal) {
-			saving, savingVal, savingReason = i, v, reason
+			if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
+				if desperate {
+					v += p.desperateSaved(st, life, through, saved)
+					if len(have) == 0 {
+						reason = "chump to survive"
+					}
+				} else {
+					v += float64(saved) * st.w.MarginalLife(life)
+				}
+			}
+			if gangKills(atk, gang) && !gangKills(atk, have) {
+				v += p.blockKillValue(st, atk)
+				// #6701: the attacking player's death triggers.
+				v -= p.attackerDeathCost(st, atk)
+				if len(have) > 0 {
+					reason = "gang block to kill"
+				}
+			}
+			// The attacker assigns its damage among the whole group, so
+			// the group loses whichever of them that damage can kill
+			// (losses), and this block costs what that adds to the loss
+			// the group without it was already taking.
+			v -= p.blockLossValue(st, atk, gang) - p.blockLossValue(st, atk, have)
+			// #6701 (Config.BlockPairKills): the first of two blockers
+			// that kill the attacker together.
+			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {
+				pv, partner := p.pairBlockValue(st, moves, atk, adding[0], func(s int) float64 {
+					if desperate {
+						return p.desperateSaved(st, life, through, s)
+					}
+					return float64(s) * st.w.MarginalLife(life)
+				}, func(q *protocol.CardView) float64 {
+					alt := 0.0
+					for a, sv := range single[q.InstanceID] {
+						if a != atk.InstanceID {
+							alt = max(alt, sv)
+						}
+					}
+					return alt
+				})
+				if partner != nil && pv > v {
+					v = pv
+					reason = "double block to kill, with " + partner.Name
+				}
+			}
+			// ADR 0221 / #5375: the CR 509.1d block tax (Archangel of
+			// Tithes attacking). The enumerator only offers blocks the seat
+			// can still pay for, so what is left is whether this one is
+			// worth its mana — priced like an attack tax, off the move's
+			// MoveCost.Mana, the same weight. A chump that saves the game
+			// still outweighs {1}.
+			if tax := attackTaxValue(moves[i]); tax > 0 {
+				v -= float64(tax) * p.cfg.AttackTaxPenalty
+				reason += fmt.Sprintf(" (pays %d)", tax)
+			}
+			if record {
+				if len(have) == 0 && len(adding) == 1 {
+					if single[adding[0].InstanceID] == nil {
+						single[adding[0].InstanceID] = map[string]float64{}
+					}
+					if old, ok := single[adding[0].InstanceID][atk.InstanceID]; !ok || v > old {
+						single[adding[0].InstanceID][atk.InstanceID] = v
+					}
+				}
+				continue
+			}
+			if best < 0 || v > bestVal {
+				best, bestVal, bestReason = i, v, reason
+			}
+			if set != nil && set.after(atk, adding) == blockSurvives && (saving < 0 || v > savingVal) {
+				saving, savingVal, savingReason = i, v, reason
+			}
 		}
 	}
 	if saving >= 0 && (saving != best || bestVal <= 0) {
