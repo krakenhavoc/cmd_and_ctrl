@@ -54,6 +54,11 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	if p.repeatsOwnStackItem(st, m) {
+		// #6750 (own_stack.go): the same activation is already on the
+		// stack.
+		return restackedValue, "the same activation is already on the stack"
+	}
 	v, reason := p.payoffOf(st, m)
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)

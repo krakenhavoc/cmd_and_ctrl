@@ -682,6 +682,11 @@ nothing (CR 608.2b). A graveyard exile at a card the bot's own stack item
 already targets is now worth nothing, and the stack-doom read
 (`stack_doom.go`, below) counts a pending activated ability's declared
 damage or exile pick as it counts a spell's, the row matched by its label.
+An activation identical to one of the bot's own still on the stack (same
+source, row and permanents or cards picked) is priced below a pass when a
+second resolution adds nothing: not damage (summed as above), a pump or a
+change until end of turn, nor any pick of a player. Zacama destroyed one
+Thassa four times, Phyrexian Reclamation returned one card five times.
 `BaselineConfig()` turns it off; `heuristic-restack` seats today's
 heuristic without it.
 

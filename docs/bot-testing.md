@@ -4915,7 +4915,11 @@ Ooze's exile at one Cathar Commando 27 times in one upkeep (B 13101 round
 pings at one 2/1 (C 13200 round 7). `Config.AbilitiesOnStack`
 (`own_stack.go`) prices a graveyard exile at a card the bot's own stack
 item already targets at nothing, and lets the stack-doom read count a
-pending activation's declared damage or exile. The strength positions
+pending activation's declared damage or exile. A later commit prices an
+activation identical to one of the bot's own still on the stack below a
+pass when a second resolution adds nothing (Zacama's destroy at one
+Thassa four times, G 13611 round 7; Phyrexian Reclamation at one card
+five times, H 13729 round 13). The strength positions
 `restack-2a08d77e-1076-s1` and `restack-d208a937-1250-s3` pin both;
 `own_stack_test.go` has the unit tests.
 

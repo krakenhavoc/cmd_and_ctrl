@@ -85,3 +85,34 @@ func TestAbilitiesOnStackPingsAToughnessOneCreatureOnce(t *testing.T) {
 		t.Errorf("chose %q (%s); want a pass: the ping on the stack already kills the Archer", moves[i].Label, why)
 	}
 }
+
+// G 13611 round 7: Zacama's destroy went at one Thassa four times, each
+// item after the first finding Thassa gone. With an identical activation
+// on the stack, the next is not taken.
+func TestAbilitiesOnStackDoesNotRepeatADestroy(t *testing.T) {
+	const row = "{2}{G}: Destroy target artifact or enchantment."
+	zacama := creature(cardID(1), 0, "Zacama, Primal Calamity", 9, 9)
+	answers := []string{"remove"}
+	zacama.ActivatedAbilities = []protocol.ActivatedAbilityView{{Index: 0, Label: row, ManaCost: "{2}{G}",
+		Purpose: &protocol.PurposeView{Answers: &answers}}}
+	thassa := creature(cardID(40), 1, "Thassa, God of the Sea", 5, 5)
+	thassa.TypeLine = "Legendary Enchantment Creature — God"
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
+		withBattlefield(append(manaLands(9, 0, 100), zacama, thassa)...), withTurn(7, 0, "precombat_main"))
+	destroy := activateMove(t, 0, cardID(1), "Zacama: "+row+" targeting Thassa", &legal.MoveCost{Mana: "{2}{G}"}, cardTarget(cardID(40)))
+	moves := []legal.Move{passMove(0), destroy}
+	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 1 {
+		t.Fatalf("fixture: empty stack chose %q (%s); want the destroy", moves[i].Label, why)
+	}
+	withStackItems(protocol.StackItemView{
+		ID: "item-z", Kind: "activated", Controller: seatID(0).String(), SourceCardID: cardID(1), Label: row,
+		Targets: []protocol.TargetRefView{{Kind: "card", ID: cardID(40)}},
+	})(&v)
+	old := withConfig(func(c *heuristic.Config) { c.AbilitiesOnStack = false })
+	if i, _ := decideOn(t, old, v, moves...); i != 1 {
+		t.Fatalf("back-out chose %q; want it to reproduce the second destroy", moves[i].Label)
+	}
+	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 0 {
+		t.Errorf("chose %q (%s); want a pass: the destroy on the stack already takes Thassa", moves[i].Label, why)
+	}
+}

@@ -1,6 +1,11 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // own_stack.go is #6750's Config.AbilitiesOnStack: an activation at a
 // pick an ability already on the stack takes does nothing.
@@ -72,4 +77,80 @@ func (st *state) stackItemRow(it *protocol.StackItemView) (*protocol.CardView, *
 // rowTargetEntry is the declared entry for one pick of an activated row.
 func rowTargetEntry(row *protocol.ActivatedAbilityView, slot int) *protocol.TargetPurposeView {
 	return entryAt(row.Purpose, slot)
+}
+
+// restackedValue is the price of an activation identical to one of the
+// bot's own still on the stack: below a pass, so it is never taken.
+const restackedValue = -1.0
+
+// repeatsOwnStackItem reports whether m activates the same row of the same
+// source at the same permanents or cards as an activation of the bot's own
+// that is still on the stack, and the row's picks are ones a second
+// resolution adds nothing to (Config.AbilitiesOnStack). The round-11 scan
+// had Zacama destroy one Thassa four times, Phyrexian Reclamation return
+// one card five times and Lazav become one copy six times, each item after
+// the first finding its pick gone or the job done. A pick that stacks is
+// left alone: damage (stack_doom.go sums it), a pump, a change until end
+// of turn, and any pick of a player.
+func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
+	if !p.cfg.AbilitiesOnStack || m.Kind != legal.KindActivate || len(st.view.StackItems) == 0 {
+		return false
+	}
+	ap := decode[activateParams](m.Params)
+	if len(ap.Targets) == 0 {
+		return false
+	}
+	src := st.bf[ap.SourceCardID]
+	if src == nil {
+		return false
+	}
+	row := activatedRow(src, ap.AbilityIndex)
+	if row == nil || row.Label == "" || rowAnswers(row, "pump") {
+		return false
+	}
+	for _, t := range ap.Targets {
+		if t.Kind != "card" || !restackPick(entryAt(row.Purpose, t.Slot)) {
+			return false
+		}
+	}
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller == st.me && it.Kind == "activated" && it.SourceCardID == ap.SourceCardID &&
+			it.Label == row.Label && sameTargets(it.Targets, ap.Targets) {
+			return true
+		}
+	}
+	return false
+}
+
+// restackPick reports whether a second resolution at a pick its entry
+// declares adds nothing: no damage, pump or change until end of turn.
+func restackPick(e *protocol.TargetPurposeView) bool {
+	return e == nil || (e.Damage == 0 && !e.DamageIsX && e.DamagePerTapped == 0 && e.Pump == nil &&
+		!e.PumpPowerIsX && !e.PumpToughnessIsX && e.UntilEndOfTurn == "")
+}
+
+// rowAnswers reports whether row declares answer a.
+func rowAnswers(row *protocol.ActivatedAbilityView, a string) bool {
+	if row.Purpose == nil || row.Purpose.Answers == nil {
+		return false
+	}
+	return slices.Contains(*row.Purpose.Answers, a)
+}
+
+// sameTargets reports whether a stack item's picks are exactly the move's.
+func sameTargets(refs []protocol.TargetRefView, ts []targetRef) bool {
+	if len(refs) != len(ts) {
+		return false
+	}
+	ids := make([]string, 0, len(refs))
+	for _, r := range refs {
+		ids = append(ids, r.ID)
+	}
+	for _, t := range ts {
+		if !slices.Contains(ids, t.ID) {
+			return false
+		}
+	}
+	return true
 }
