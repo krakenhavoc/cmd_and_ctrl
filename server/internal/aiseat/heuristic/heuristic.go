@@ -754,6 +754,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nopings`.
 	PingKills bool
+	// LifelinkBlocks counts, in every check that asks whether a swing
+	// kills a seat, the life that seat's untapped lifelink creatures
+	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
+	LifelinkBlocks bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1694,8 +1699,10 @@ func DefaultConfig() Config {
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
 		// #6610: a kill this turn across several cards and combat.
-		SearchLethal:   true,
-		PingKills:      true,
+		SearchLethal: true,
+		PingKills:    true,
+		// #6727: a lifelink blocker's gain counts against a kill.
+		LifelinkBlocks: true,
 		DeathDrains:    true,
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
@@ -2123,6 +2130,7 @@ func BaselineConfig() Config {
 	c.PriceFinishers = false
 	c.SearchLethal = false
 	c.PingKills = false
+	c.LifelinkBlocks = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
@@ -2339,6 +2347,9 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
+	// that ask whether a swing kills a seat (lifelink_blocks.go).
+	lifelinkBlocks bool
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
@@ -2357,6 +2368,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		graveyard:   map[string]*protocol.CardView{},
 		turn:        v.Turn.Seq,
 		step:        v.Turn.Step,
+		// #6727 (lifelink_blocks.go).
+		lifelinkBlocks: p.cfg.LifelinkBlocks,
 	}
 	st.evals = st.w.Evaluate(*v)
 	st.attach = newAttachIndex(v.Battlefield.Cards)

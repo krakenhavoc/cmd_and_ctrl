@@ -625,10 +625,12 @@ func unblockedPower(st *state, defender string, attackers, blockers []*protocol.
 	})
 	for _, a := range attackers {
 		if hasKeyword(a, "trample") && combatPower(a) > 0 {
-			return max(through, trampleBound(st, defender, attackers, blockers))
+			through = max(through, trampleBound(st, defender, attackers, blockers))
+			break
 		}
 	}
-	return through
+	// #6727: a lifelink blocker's gain (lifelink_blocks.go).
+	return netOfLifelink(st, defender, through, attackers, blockers)
 }
 
 // matchBlocks is unblockedPower's matching with the edge test as a

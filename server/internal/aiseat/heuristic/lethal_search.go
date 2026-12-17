@@ -846,10 +846,12 @@ func lethalCombat(st *state, defender string, attackers, blockers []*protocol.Ca
 	})
 	for _, a := range weighted {
 		if hasKeyword(a, "trample") && combatPower(a) > 0 {
-			return max(through, trampleBound(st, defender, weighted, blockers))
+			through = max(through, trampleBound(st, defender, weighted, blockers))
+			break
 		}
 	}
-	return through
+	// #6727: a lifelink blocker's gain (lifelink_blocks.go).
+	return netOfLifelink(st, defender, through, attackers, blockers)
 }
 
 // protectionColorWords maps a colour word of a "protection from <colour>"
