@@ -220,6 +220,12 @@ type Config struct {
 	// `heuristic-nocommanderrows`) the bot reads its commander as the
 	// bare body it saw before the wire sent them.
 	PriceCommandZoneRows bool
+	// PriceGodDevotion prices the cast of a God whose devotion gate is
+	// not met as the enchantment it enters as, not the creature its
+	// printed type line names (#6659, god_devotion.go): Heliod,
+	// Sun-Crowned with three white pips out is no 5/5. Off (the arena's
+	// `heuristic-nogoddevotion`) the printed body is priced.
+	PriceGodDevotion bool
 	// ActivateBase is the flat value of using an activated ability.
 	ActivateBase float64
 
@@ -1589,6 +1595,7 @@ func DefaultConfig() Config {
 		// #3615: the first cast is worth more than a recast.
 		CommanderFirstCastBonus: 1.50,
 		PriceCommandZoneRows:    true,
+		PriceGodDevotion:        true,
 		ActivateBase:            0.50,
 		RampPerMana:             1.00,
 		RampWantCap:             7,
@@ -1945,6 +1952,7 @@ func BaselineConfig() Config {
 	c.LandDropColours = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
+	c.PriceGodDevotion = false
 	// §2, mana sources (PR 3).
 	c.Weights.ManaPerExtra = 0
 	c.RampPerMana = 0

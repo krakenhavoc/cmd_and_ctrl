@@ -34,6 +34,9 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Isn't a creature unless your devotion to blue is five or more.",
 			Layer: game.Layer4Type,
+			// #6659: the gate, for the card's purpose.
+			DevotionGateColors:    "U",
+			DevotionGateThreshold: 5,
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID &&
 					effects.DevotionTo(g, source.Controller, source.TextColor("U")) < 5

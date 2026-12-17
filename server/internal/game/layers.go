@@ -190,6 +190,14 @@ type StaticAbility struct {
 	// survive it, which is the whole of that rule's last sentence.
 	RemovesAbilities bool
 
+	// DevotionGateColors and DevotionGateThreshold are printed metadata
+	// for a God's "as long as your devotion to <colours> is less than N,
+	// this isn't a creature" (CR 700.5, #6659): the colour letters ("W",
+	// "BR") and N, set by the shared constructors. Read by the
+	// card-purpose projection only; AppliesTo is what runs.
+	DevotionGateColors    string
+	DevotionGateThreshold int
+
 	// KeepsManaAbilities narrows RemovesAbilities to "loses all
 	// abilities except mana abilities" (Blood Sun, #6246; CR 605.1a):
 	// the object's own mana abilities and a layer-6 grant of mana

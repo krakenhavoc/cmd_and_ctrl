@@ -805,6 +805,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// ADR 0152 §6: a cast of another face is priced as that face, so
 	// the cheaper converted price is not taken for the same card.
 	card = castFaceOf(card, cp.Face)
+	// #6659: a God below its devotion enters as an enchantment
+	// (god_devotion.go).
+	card = p.castAsGod(st, card)
 	if castSacrificesAll(card) {
 		return sacrificeAllDeclined, "cast declined: its cost sacrifices everything (#2097)"
 	}

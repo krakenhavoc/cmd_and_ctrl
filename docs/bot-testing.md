@@ -3782,6 +3782,20 @@ modifier, not a firing row), Grumgully and one Adeline window; #6660 for
 Council's Judgment, which declares no purpose, and the NetRemoval cap on
 a 19/4 Adeline; #3615 for a free Memnite and a Mother of Runes
 protection that makes the commander unblockable.
+
+**A God below its devotion (round 9).** Heliod, Sun-Crowned outbid
+Adeline on curve in `judged-9cd574ee-398-s3` (8.66 against 5.95)
+because a God's cast was priced as its printed 5/5 indestructible body.
+`Config.PriceGodDevotion` prices a God cast below its devotion as the
+enchantment it enters as (arena `heuristic-nogoddevotion`), and the
+window passes. On develop `800e46342` plus the change, curated tables,
+seeds 1000–1015, both seatings, lockstep, rotation, 2026-12-17 UTC, no
+stalls: against `heuristic-nogoddevotion`, 96 games, 49 / 47, 51.0%
+(41.2–60.8), Elo +7 (−62 to +76), deals won both ways 1 / 0; against the
+pin, 58 / 38, 60.4% (50.4–69.6), Elo +73 (+3 to +144), with one game of
+96 won by the other side than on develop (develop 59 / 37 on the same
+deals).
+
 ## Mulligans and the first three turns (#3615, S75)
 
 Round 7 of #3615, on the keep or mulligan and the bot's own turns 1–3.

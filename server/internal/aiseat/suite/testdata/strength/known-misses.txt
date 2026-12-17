@@ -38,7 +38,6 @@ judged-7797184a-1451-s1 judged (attack): Attack with 12-power Adeline and use Mo
 judged-7797184a-450-s0 judged (cast): 5 mana round 3: Goreclaw + Utopia Sprawl uses all mana; order free. [#6659: Goreclaw's discount is a cost modifier]; chose "Cast Phyrexian Hydra"
 judged-7b89f72a-1106-s0 judged (cast): Cast Tatyova (7) first, then crack Delta/Myriad and Nature's Lore for landfall triggers; fetching first wastes them. [#6659: Tatyova before the fetches]; chose "Cast Nature's Lore"
 judged-84c081bf-405-s1 judged (cast): 6 mana: Goreclaw then Polukranos for 2 uses everything; casting Polukranos/Baloths first wastes the discount. [#6659: Goreclaw's discount is a cost modifier]; chose "Cast Rampaging Baloths"
-judged-9cd574ee-398-s3 judged (cast): Round 3, 3 mana: Adeline on curve. [#6659]; chose "Cast Heliod, Sun-Crowned"
 judged-c3ad5edc-1189-s2 judged (targeting): Bite Down kills the 19/4 Adeline before she swings with 13 tokens; any 5+-power biter works. [#6660: the NetRemoval commander cap prices her at her tax]; chose "Cast Verdurous Gearhulk"
 
 # Judged positions, round 7 (#3615): openings, the keep or mulligan. See docs/bot-testing.md "Mulligans and the first three turns".

@@ -2,6 +2,7 @@ package effects
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -29,6 +30,9 @@ func GodUnlessDevotion(color string) game.StaticAbility {
 	return game.StaticAbility{
 		Label: "Isn't a creature unless your devotion to " + colorWords([]string{color}) + " is 5 or more.",
 		Layer: game.Layer4Type,
+		// #6659: what the card's purpose says of the gate.
+		DevotionGateColors:    color,
+		DevotionGateThreshold: 5,
 		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 			// The colour is a word of the God's text (CR 612.2).
 			return target.InstanceID == source.InstanceID &&
@@ -95,6 +99,9 @@ func GodUnlessDevotionToColors(threshold int, colors ...string) game.StaticAbili
 	return game.StaticAbility{
 		Label: fmt.Sprintf("Isn't a creature unless your devotion to %s is %d or more.", colorWords(colors), threshold),
 		Layer: game.Layer4Type,
+		// #6659: what the card's purpose says of the gate.
+		DevotionGateColors:    strings.Join(colors, ""),
+		DevotionGateThreshold: threshold,
 		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 			if target.InstanceID != source.InstanceID {
 				return false

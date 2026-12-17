@@ -422,6 +422,14 @@ const VariantNoCommanderRows = "nocommanderrows"
 // NoCommanderRowsContestant is an arena name only.
 const NoCommanderRowsContestant = string(tiers.Heuristic) + "-" + VariantNoCommanderRows
 
+// VariantNoGodDevotion prices a God's cast as its printed creature body
+// whatever its devotion, as before #6659's God slice
+// (Config.PriceGodDevotion false), seated as `heuristic-nogoddevotion`.
+const VariantNoGodDevotion = "nogoddevotion"
+
+// NoGodDevotionContestant is an arena name only.
+const NoGodDevotionContestant = string(tiers.Heuristic) + "-" + VariantNoGodDevotion
+
 // VariantNoStrikeOrder reads an attack's blockers as striking at once,
 // as before #3615 (Config.AttackStrikeOrder false), seated as
 // `heuristic-nostrikeorder`.
@@ -946,6 +954,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nokeepanswers` (#6626) is one too.
 // `heuristic-nowipereserve` (#6658) is one too.
 // `heuristic-nocounterthreat` (#6657) is one too.
+// `heuristic-nogoddevotion` (#6659) is one too.
 // `heuristic-notriggerorder` (#6676) is one too.
 // `heuristic-notriggertargets` (#6679) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
@@ -1048,6 +1057,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderFirst}, nil
 	case NoCommanderRowsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderRows}, nil
+	case NoGodDevotionContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGodDevotion}, nil
 	case NoBlockCurveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockCurve}, nil
 	case NoStrikeOrderContestant:
@@ -1414,6 +1425,8 @@ func knownVariant(v string) bool {
 	case VariantNoCommanderFirst:
 		return true
 	case VariantNoCommanderRows:
+		return true
+	case VariantNoGodDevotion:
 		return true
 	case VariantNoBlockCurve:
 		return true
@@ -2170,6 +2183,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCommanderRows:
 		h := heuristic.DefaultConfig()
 		h.PriceCommandZoneRows = false
+		opt.Heuristic = &h
+	case VariantNoGodDevotion:
+		h := heuristic.DefaultConfig()
+		h.PriceGodDevotion = false
 		opt.Heuristic = &h
 	case VariantNoBlockCurve:
 		h := heuristic.DefaultConfig()

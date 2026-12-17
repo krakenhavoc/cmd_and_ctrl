@@ -5251,6 +5251,8 @@ export interface PurposeView {
   // #6654: a fastland's "enters tapped unless you control N or fewer other
   // lands": N, with land_entry absent (the board decides).
   land_entry_other_lands_at_most?: number;
+  // #6659: a God's "isn't a creature" below this devotion to `colors`.
+  creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;

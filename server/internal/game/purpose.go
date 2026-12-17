@@ -47,6 +47,12 @@ type Purpose struct {
 	// enters tapped depends on the board. The reader counts its
 	// controller's other lands: at most N, it enters untapped.
 	LandEntryOtherLandsAtMost int
+	// CreatureAtDevotion is projected from a God's own devotion gate
+	// (#6659): "as long as your devotion to <colours> is less than N,
+	// this isn't a creature". Nil for every other card. The reader
+	// counts its controller's devotion: below N, the God is an
+	// enchantment, not a creature.
+	CreatureAtDevotion *DevotionGate
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -898,6 +904,13 @@ type LandfallPayoff struct {
 // resolution.
 type CreatureEnterPayoff LandfallPayoff
 
+// DevotionGate is Purpose.CreatureAtDevotion (#6659): the colour letters
+// of the devotion a God counts ("W", "BR") and the printed threshold.
+type DevotionGate struct {
+	Colors    string
+	Threshold int
+}
+
 // ResolutionMana is Purpose.ResolutionMana: the mana a row adds on one
 // numbered resolution of it this turn (#4980). Printed amounts, like
 // every amount in a Purpose.
@@ -1124,6 +1137,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	}
 	if len(counters) > 0 {
 		p.EntryCounters = &counters
+	}
+	for i := range d.Static {
+		if s := &d.Static[i]; s.DevotionGateThreshold > 0 {
+			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
+		}
 	}
 	if c.PrintedIsLand() {
 		if len(d.Replacements) == 0 {

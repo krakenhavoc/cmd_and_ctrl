@@ -35,8 +35,11 @@ type PurposeView struct {
 	// LandEntryOtherLandsAtMost: a fastland's "enters tapped unless you
 	// control N or fewer other lands" (#6654), N; land_entry is then
 	// empty, since the board decides.
-	LandEntryOtherLandsAtMost int  `json:"land_entry_other_lands_at_most,omitempty"`
-	ReturnsLandOnEntry        bool `json:"returns_land_on_entry,omitempty"`
+	LandEntryOtherLandsAtMost int `json:"land_entry_other_lands_at_most,omitempty"`
+	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
+	// (#6659), its colour letters and threshold.
+	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
+	ReturnsLandOnEntry bool              `json:"returns_land_on_entry,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -480,6 +483,14 @@ type CastPayoffView struct {
 // LandfallPayoffView's fields. Its life_gain is always absent.
 type LifeGainPayoffView LandfallPayoffView
 
+// DevotionGateView is game.DevotionGate on the wire (#6659): a God is a
+// creature only while its controller's devotion to `colors` is at least
+// `threshold`.
+type DevotionGateView struct {
+	Colors    string `json:"colors"`
+	Threshold int    `json:"threshold"`
+}
+
 // ResolutionManaView is game.ResolutionMana on the wire (#4980): which
 // resolution of the row this turn adds mana, counting the one resolving,
 // and the printed symbols it adds.
@@ -641,6 +652,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent}
+	}
+	if dg := p.CreatureAtDevotion; dg != nil {
+		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
 	}
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
