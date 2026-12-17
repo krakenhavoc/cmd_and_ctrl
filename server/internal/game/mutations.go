@@ -2479,7 +2479,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// S82 GAP12: how the announced loyalty splits across the cost, the
 	// first way the pool or the auto-tapper can fund (loyalty_as_mana.go).
 	params = g.chooseLoyaltyVariantLocked(p, card, params)
+	// #6698, CR 601.2f: the total cost is locked in before any mana
+	// ability is activated (601.2g) and paid after (601.2h), so the
+	// auto-tap's sacrifice of a Treasure that an affinity or a "{1} less
+	// for each artifact" counted cannot raise it. Taken before the
+	// auto-tap and paid below; a cost that does not parse is left to the
+	// payment's own refusal.
+	var lockedIn *ParsedCost
 	if params.AutoTap {
+		if cost, err := g.effectiveCostLocked(p, card, params); err == nil {
+			lockedIn = &cost
+		}
 		if err := g.applyAutoTapLocked(p, card, params); err != nil {
 			return err
 		}
@@ -2492,7 +2502,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// spends the pool; an insufficient permissive pool or a forced cast
 	// warns and keeps paper tracking without touching the pool. A cost the
 	// parser can't read rejects in every mode (#289).
-	paid, paper, err := g.applyCastCostLocked(p, card, params, cardID)
+	paid, paper, err := g.applyCastCostLocked(p, card, params, cardID, lockedIn)
 	if err != nil {
 		return err
 	}
@@ -3325,10 +3335,16 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 // paying: CastSpell refuses that earlier with ErrNoManaCost (CR
 // 118.6). An UNPARSEABLE cost rejects the cast outright, before any
 // of the three outcomes above. Caller must hold g.mu.
-func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams, cardID uuid.UUID) (PaidCost, paperNote, error) {
+//
+// lockedIn, when not nil, is the total cost CastSpell determined before
+// its auto-tap (#6698, CR 601.2f), paid in place of one worked out now.
+func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams, cardID uuid.UUID, lockedIn *ParsedCost) (PaidCost, paperNote, error) {
 	var paid PaidCost
 	var note paperNote
 	cost, err := g.effectiveCostLocked(p, card, params)
+	if err == nil && lockedIn != nil {
+		cost = *lockedIn
+	}
 	if err != nil {
 		// #289: this used to return nil, silently making the card
 		// FREE. Split and adventure cards import a joined cost

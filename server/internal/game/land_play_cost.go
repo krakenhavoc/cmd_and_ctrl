@@ -33,6 +33,6 @@ func (g *Game) payLandPlayManaCostLocked(p *Player, card Card, params CastSpellP
 			return err
 		}
 	}
-	_, _, err := g.applyCastCostLocked(p, card, params, cardID)
+	_, _, err := g.applyCastCostLocked(p, card, params, cardID, nil)
 	return err
 }
