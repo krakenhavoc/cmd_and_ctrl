@@ -3933,6 +3933,7 @@ ordering the change makes came up in a way that decided a game (the
 head-to-head runs were on `c988e7176`, before #6674 and #6675). It is
 kept for the decisions it fixes. The strength suite goes from 444 of 480
 on develop to 447 of 483, the pin 305.
+
 ## Flash creatures held for the opponents' turns (#6680, S75)
 
 Round 8 of #3615 looked at when the heuristic uses instants, flash and
