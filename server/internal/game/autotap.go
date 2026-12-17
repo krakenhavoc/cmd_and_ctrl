@@ -572,7 +572,47 @@ func (g *Game) autoTapWishedLocked(
 		return nil, false
 	}
 	stampTriggerColors(plan, sources, used, booked)
+	stampBookedColors(plan, sources, used, booked)
 	return plan, true
+}
+
+// stampBookedColors hands the executor the colour the solve booked each
+// slot of a source with a choice of colours for, as plannedTap.Slots
+// ("" for a slot the coloured pass left to generic, which stays a free
+// pick). Without it the executor re-picked greedily, source by source in
+// plan order, and the most restrictive pip came first: an Arcane Signet
+// booked for Kaust's {R/W} made the {G} a Forest was booked for, and the
+// Forest then had nothing to pay, so a cast the planner had proved
+// payable was refused (#6694). Only an entry the planner has not
+// already given its slots (a pinned candidate) is stamped, and only when
+// one of its own slots offers two or more colours.
+func stampBookedColors(plan tapPlan, sources []tapSource, used []bool, booked [][]string) {
+	for i := range sources {
+		s := &sources[i]
+		if !used[i] || !hasMultiOptionSlot(s.Slots[:s.ownSlots()]) {
+			continue
+		}
+		own := booked[i][:s.ownSlots()]
+		hasBooking := false
+		for _, c := range own {
+			hasBooking = hasBooking || c != ""
+		}
+		if !hasBooking {
+			continue
+		}
+		for p := range plan {
+			if plan[p].CardID != s.CardID {
+				continue
+			}
+			if plan[p].Slots == nil {
+				plan[p].Slots = make([]plannedSlot, len(own))
+				for k, c := range own {
+					plan[p].Slots[k] = plannedSlot{Color: c}
+				}
+			}
+			break
+		}
+	}
 }
 
 // sortTapSources orders candidates for the coloured pass: the wish
