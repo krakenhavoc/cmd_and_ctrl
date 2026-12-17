@@ -2967,6 +2967,13 @@ It does not know what the bot holds next. In 12 logged games
 with an ability of its own (Strip Mine, Kessig Wolf Run, Rogue's Passage)
 or a mana creature when a plain land would have paid.
 
+Since #6690 the auto-tapper itself pays with a plain source before a
+utility land or rock, and with either before a mana creature, for every
+player ([ADR 0136, amendment of 2026-12-17](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-17-a-plain-source-pays-before-a-utility-source-or-a-mana-creature-6690)).
+The locks below still decide what the engine's order cannot: a held
+card's reserve, and a creature or utility source that the hand's colours
+would otherwise have the engine tap.
+
 `aiseat.ManaKeeper`, threaded in as `legal.Options.KeepManaSources`,
 lets the policy price its untapped sources by what keeping each one
 untapped is worth for a given cast. The enumerator names the sources
