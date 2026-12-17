@@ -1,0 +1,116 @@
+package heuristic
+
+import (
+	"fmt"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+)
+
+// held_pick.go is #6767's Config.KeepBestPick: one removal card, two
+// prices.
+//
+// The hold rules (hold_removal.go, keep_answers.go) decide pick by pick.
+// The cast of a card at its best pick could be held for an opponent's
+// turn while the same card at a weaker pick was not, because that pick
+// was a noncreature permanent, or removing it opened an attack. The bot
+// then cast the card now, at the weaker pick, and the strong one stayed.
+// In 111 lost games against the pin (#3615 round 11, seeds 11000–11041)
+// the bot cast removal at a pick 1.5 or more below the card's best 49
+// times: Path to Exile at Gray Merchant (1.77) with Hydroid Krasis on
+// offer (10.75), Utter End at Sol Ring (3.60) over Woe Strider (9.16),
+// Void Rend at a Clue (1.56) over Tireless Tracker (6.72), Murder at Syr
+// Konrad (3.40) over Uro (11.29).
+//
+// The card is spent now either way, so it is spent at its best pick: when
+// the window's decision (its single move or the plan's first) casts the
+// card at a pick priced more than HeldPickMargin below the card's best
+// held cast, the decision casts it at that pick instead. Holding the card
+// instead was measured and lost games: a held answer often never fires
+// (#6770). A pick in combat against the bot is left alone: removing an
+// attacker now saves this combat's damage, which its price does not
+// count.
+
+// HeldPickMargin is how much less a pick may be worth than the card's
+// best held pick and still be the pick.
+const HeldPickMargin = 1.0
+
+// heldPick is one held cast's price, kept so decideGeneral does not
+// price it twice.
+type heldPick struct {
+	value  float64
+	reason string
+}
+
+// heldPickAt is a card's best held cast: its move index and price.
+type heldPickAt struct {
+	index int
+	value float64
+}
+
+// noteHeldPicks prices every cast this window holds for an opponent's
+// turn, sets st.heldPickBest to the best of them per card, and returns
+// the prices by move index.
+func (p *Policy) noteHeldPicks(st *state, moves []legal.Move) map[int]heldPick {
+	st.heldPickBest = nil
+	if !p.cfg.KeepBestPick {
+		return nil
+	}
+	var out map[int]heldPick
+	for i := range moves {
+		m := moves[i]
+		if m.Kind != legal.KindCast || !p.holdsRemoval(st, m) {
+			continue
+		}
+		v, reason := p.valueOf(st, m)
+		if out == nil {
+			out = map[int]heldPick{}
+			st.heldPickBest = map[string]heldPickAt{}
+		}
+		out[i] = heldPick{value: v, reason: reason}
+		id := decode[castParams](m.Params).InstanceID
+		if b, ok := st.heldPickBest[id]; !ok || v > b.value {
+			st.heldPickBest[id] = heldPickAt{index: i, value: v}
+		}
+	}
+	return out
+}
+
+// bestPickOf returns the index of the card's best held cast when m casts
+// the same card, is not held itself, and is priced (v) more than
+// HeldPickMargin below it.
+func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
+	if !p.cfg.KeepBestPick || len(st.heldPickBest) == 0 || m.Kind != legal.KindCast {
+		return 0, false
+	}
+	cp := decode[castParams](m.Params)
+	best, ok := st.heldPickBest[cp.InstanceID]
+	if !ok || best.value <= v+HeldPickMargin || p.holdsRemoval(st, m) {
+		return 0, false
+	}
+	for _, t := range cp.Targets {
+		if t.Kind == "card" && st.inCombatWithMe(t.ID) {
+			return 0, false
+		}
+	}
+	return best.index, true
+}
+
+// atBestPick moves decision d to the card's best held pick when d casts
+// the card at a weaker one (bestPickOf). A plan member at d's move is
+// moved with it.
+func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, []aiseat.PlanMember) {
+	if d.Index < 0 || d.Index >= len(moves) || d.Index >= len(st.generalVals) {
+		return d, plan
+	}
+	j, ok := p.bestPickOf(st, moves[d.Index], st.generalVals[d.Index])
+	if !ok {
+		return d, plan
+	}
+	for k := range plan {
+		if plan[k].Index == d.Index {
+			plan[k].Index, plan[k].Label = j, moves[j].Label
+		}
+	}
+	return aiseat.Decision{Index: j, Reason: fmt.Sprintf("%s; at the card's best pick (+%.2f)", d.Reason, st.heldPickBest[decode[castParams](moves[j].Params).InstanceID].value)}, plan
+}

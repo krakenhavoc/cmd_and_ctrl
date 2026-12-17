@@ -795,6 +795,13 @@ type Config struct {
 	// (trample.go, #6729). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-nofirststriketeam`.
 	FirstStrikeTeam bool
+	// KeepBestPick casts a removal card whose best pick is held for an
+	// opponent's turn (hold_removal.go, keep_answers.go) at that pick,
+	// not at one worth HeldPickMargin less, when the card is spent now
+	// (held_pick.go, #6767). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nobestpick`.
+	KeepBestPick bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1768,6 +1775,9 @@ func DefaultConfig() Config {
 		PriceStackDoom: true,
 		// #6729: a first striker holds a trampler only if they can kill it.
 		FirstStrikeTeam: true,
+		// #6767: one removal card, its best pick held, is not spent on a
+		// weaker one now.
+		KeepBestPick: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2208,6 +2218,7 @@ func BaselineConfig() Config {
 	c.KillTracksNow = false
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
+	c.KeepBestPick = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
@@ -2402,6 +2413,9 @@ type state struct {
 	// generalVals is decideGeneral's price of each move in this window,
 	// for HoldUpMana (holdup.go).
 	generalVals []float64
+	// heldPickBest is, per removal card, its best-priced cast this window
+	// holds for an opponent's turn (held_pick.go).
+	heldPickBest map[string]heldPickAt
 	// beforeMyUntap is the end step of a turn after which the bot's
 	// own turn comes next (ADR 0126 §5): the last window before every
 	// permanent the bot controls untaps. Stack or no stack.
@@ -2669,6 +2683,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #6680 (flash_hold.go): so does a flash creature.
 		d, plan = d2, nil
 	}
+	d, plan = p.atBestPick(st, in.Moves, d, plan)
 	p.notePlan(st, in.Moves, plan)
 	p.noteHolds(st, in.Moves, plan)
 	p.noteFreeActivation(st, in.Moves, d)
@@ -2719,6 +2734,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	heldSink, heldSinkVal := -1, 0.0
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
+	pre := p.noteHeldPicks(st, moves)
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
 			break
@@ -2726,7 +2742,13 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if moves[i].Kind == legal.KindPass || moves[i].Kind == legal.KindFinishBlocks {
 			continue
 		}
-		v, reason := p.valueOf(st, moves[i])
+		var v float64
+		var reason string
+		if pv, ok := pre[i]; ok {
+			v, reason = pv.value, pv.reason
+		} else {
+			v, reason = p.valueOf(st, moves[i])
+		}
 		vals[i] = v
 		isSink := p.cfg.SinkManaLast && p.manaSink(st, moves[i])
 		if p.holdsRemoval(st, moves[i]) {

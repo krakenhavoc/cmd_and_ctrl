@@ -3014,6 +3014,24 @@ resolves. `BaselineConfig()` turns it off; `heuristic-removalonstack` seats
 today's heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#held-removal-and-the-stack-6691-s75).
 
+### One removal card, its best pick held (#6767, S75)
+
+The hold rules decide pick by pick, so one card could be held at its best
+pick and cast now at a weaker one: a noncreature permanent, which no hold
+covers, or a creature whose removal opens an attack. The bot then spent
+Path to Exile at Gray Merchant (1.77) with Hydroid Krasis on offer (10.75),
+and Utter End at Sol Ring (3.60) over Woe Strider (9.16). With
+`Config.KeepBestPick` (on, `held_pick.go`), when the window's decision (the
+single move, or the plan's first) casts a card at a pick priced more than
+`HeldPickMargin` (1.0) below the card's best held pick, it casts the card
+at that pick instead. The card is spent now either way. Holding it for the
+better pick instead was measured first and lost games: a held answer often
+never fires (#6770). A pick in combat against the bot is left alone:
+removing an attacker now saves this combat's damage, which its price does
+not count. `BaselineConfig()` turns it off; `heuristic-nobestpick` seats
+today's heuristic without it. The measurement is in
+[bot-testing.md](bot-testing.md#lost-games-on-the-standard-tables-3615-round-11-s75).
+
 ### Mana held up for an instant (#6596, S75)
 
 The turn plan spends this turn's mana on what is worth most now, and an

@@ -617,6 +617,14 @@ const VariantNoFirstStrikeTeam = "nofirststriketeam"
 // NoFirstStrikeTeamContestant is an arena name only.
 const NoFirstStrikeTeamContestant = string(tiers.Heuristic) + "-" + VariantNoFirstStrikeTeam
 
+// VariantNoBestPick is today's heuristic casting a removal card at a
+// weaker pick while its best pick is held, as before #6767
+// (Config.KeepBestPick false), seated as `heuristic-nobestpick`.
+const VariantNoBestPick = "nobestpick"
+
+// NoBestPickContestant is an arena name only.
+const NoBestPickContestant = string(tiers.Heuristic) + "-" + VariantNoBestPick
+
 // VariantNoDeathDrains disables only #6610's and #6595's death drains:
 // in the kill search, the outlet's sacrifices, the drain trigger's
 // target and the drain and Sanguine Bond yields (Config.DeathDrains
@@ -1020,6 +1028,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nokilltracks`, `heuristic-nopushbykill` and
 // `heuristic-nopushfixes` (#6726, #6728) are too.
 // `heuristic-nofirststriketeam` (#6729) is one too.
+// `heuristic-nobestpick` (#6767) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
@@ -1193,6 +1202,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPushFixes}, nil
 	case NoFirstStrikeTeamContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFirstStrikeTeam}, nil
+	case NoBestPickContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBestPick}, nil
 	case NoDeathDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoEngines6Contestant:
@@ -1577,6 +1588,8 @@ func knownVariant(v string) bool {
 	case VariantFullAuraHost:
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
+		return true
+	case VariantNoBestPick:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2396,6 +2409,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFirstStrikeTeam:
 		h := heuristic.DefaultConfig()
 		h.FirstStrikeTeam = false
+		opt.Heuristic = &h
+	case VariantNoBestPick:
+		h := heuristic.DefaultConfig()
+		h.KeepBestPick = false
 		opt.Heuristic = &h
 	case VariantNoDeathDrains:
 		h := heuristic.DefaultConfig()

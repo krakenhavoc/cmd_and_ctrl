@@ -230,7 +230,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 376, turns: 9, winner: -1, digest: "cfdddd7928bf1c92535a136d338d7a2c97ad62b468eae96948edc001fa095c83",
+			moves: 341, turns: 9, winner: -1, digest: "df2256fa3073b9c5f96e2ba7491f462638ee23c2f8c8611722c8d1555625d475",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -243,7 +243,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 519, digest: "234812408bcb23e8873f8a18454a619914af6fe1c700bd16af5b342683ab7b85",
+			opening: true, moves: 600, digest: "3703231745791a3f86761ab2697428965db1569b3b41148a12450013a60c0c3c",
 		},
 	}
 	for _, c := range cases {
