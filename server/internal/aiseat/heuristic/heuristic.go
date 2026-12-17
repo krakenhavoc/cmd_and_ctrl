@@ -177,6 +177,12 @@ type Config struct {
 	// (flash_hold.go, #6680). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noflashhold`.
 	HoldFlashCreatures bool
+	// SinkWaitsForStack holds an untargeted mana sink while anything is
+	// on the stack and nothing there threatens the bot's permanents
+	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
+	// the bar, as #4559 did. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-sinkonstack`.
+	SinkWaitsForStack bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1797,6 +1803,8 @@ func DefaultConfig() Config {
 		HoldDrawsForEndStep: true,
 		// #6680: a flash creature waits for the opponents' turns.
 		HoldFlashCreatures: true,
+		// #6692: a mana sink waits for the stack to resolve.
+		SinkWaitsForStack: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2188,6 +2196,7 @@ func BaselineConfig() Config {
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.HoldFlashCreatures = false
+	c.SinkWaitsForStack = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -2643,6 +2652,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// so the turn plan is weighed against the best development move.
 	sink, sinkVal, sinkReason := -1, 0.0, ""
 	anySink, anySinkVal, anySinkReason := -1, 0.0, ""
+	// heldSink is the best mana sink waiting for the stack to resolve
+	// (sink_stack.go).
+	heldSink, heldSinkVal := -1, 0.0
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
 	for i := range moves {
@@ -2690,6 +2702,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// the spells that want the mana.
 			if v > threshold && (waited < 0 || v > waitedVal) {
 				waited, waitedVal, waitedReason = i, v, reason
+			}
+			continue
+		}
+		if isSink && p.sinkWaitsForStack(st, moves[i]) {
+			// #6692 (sink_stack.go): priority comes back once the stack
+			// resolves, with the same sink on offer.
+			if heldSink < 0 || v > heldSinkVal {
+				heldSink, heldSinkVal = i, v
+			}
+			if anySink < 0 || v > anySinkVal {
+				anySink, anySinkVal, anySinkReason = i, v, reason
 			}
 			continue
 		}
@@ -2795,6 +2818,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldFlash >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldFlash].Label, heldFlashVal)}, nil
+	}
+	if passIdx >= 0 && heldSink >= 0 && heldSinkVal > 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("wait for the stack to resolve: %s (+%.2f)", moves[heldSink].Label, heldSinkVal)}, nil
 	}
 	if passIdx >= 0 && waited >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("wait for the main phase: %s %s (+%.2f)", waitedReason, moves[waited].Label, waitedVal)}, nil

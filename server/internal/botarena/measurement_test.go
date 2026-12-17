@@ -89,6 +89,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-removalonstack":     {Tier: tiers.Heuristic, Variant: botarena.VariantRemovalOnStack},
 		"heuristic-nodiscardorder":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoDiscardOrder},
 		"heuristic-nokeepmana":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoKeepMana},
+		"heuristic-sinkonstack":        {Tier: tiers.Heuristic, Variant: botarena.VariantSinkOnStack},
 		"heuristic-noidlecrew":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoIdleCrew},
 		"heuristic-nolandtempo":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandTempo},
 		"heuristic-keepscrewed":        {Tier: tiers.Heuristic, Variant: botarena.VariantKeepScrewed},

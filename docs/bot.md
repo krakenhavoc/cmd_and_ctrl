@@ -639,6 +639,21 @@ before combat is not preferred to a cast for that, and one priced above
 `InstantThreshold` in a combat step can still spend mana a postcombat
 cast wanted.
 
+**A mana sink waits for the stack** (#6692, `SinkWaitsForStack`,
+`sink_stack.go`). With anything on the stack the sorcery-speed casts that
+would have outbid a sink are not on offer, so "taken only when nothing else
+clears the bar" took it in their place: Mirror Entity's `{X}` fired with the
+bot's own Wild Slash on the stack and spent the lands its turn plan had kept
+for Loxodon Warhammer and Boros Charm, and in the bot's draw step an
+opponent's Smothering Tithe trigger on the stack let it spend the main
+phase's mana (the `WaitForMain` hold above needs an empty stack). Priority
+comes back once the item resolves (CR 117.3b), with the same sink on offer.
+So an untargeted sink waits while the stack is not empty, with the reason
+`wait for the stack to resolve: <move>`, unless an opponent's item there
+threatens one of the bot's permanents (`threatsTo`), when it may be an
+answer. A targeted sink (a graveyard exile) is unchanged. `BaselineConfig()`
+turns it off; `heuristic-sinkonstack` seats today's heuristic without it.
+
 **Whether to reveal (`entry_reveal_from_hand`, #1198, CR 614.1c).** The
 one card-set pick whose answer is FREE, and the reason it is a branch
 of its own rather than a second spelling of `choose_cards`. "As this

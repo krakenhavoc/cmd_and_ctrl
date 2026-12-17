@@ -678,6 +678,14 @@ const VariantNoIdleCrew = "noidlecrew"
 // NoIdleCrewContestant is an arena name only.
 const NoIdleCrewContestant = string(tiers.Heuristic) + "-" + VariantNoIdleCrew
 
+// VariantSinkOnStack is today's heuristic taking a mana sink with
+// something on the stack, as before #6692 (Config.SinkWaitsForStack
+// false), seated as `heuristic-sinkonstack`.
+const VariantSinkOnStack = "sinkonstack"
+
+// SinkOnStackContestant is an arena name only.
+const SinkOnStackContestant = string(tiers.Heuristic) + "-" + VariantSinkOnStack
+
 // VariantNoCrewAttacks is today's heuristic pricing a crew before
 // attackers at the flat activation price, as before the round 7 sweep
 // (Config.PriceCrewAttacks false), seated as `heuristic-nocrewattacks`.
@@ -1138,6 +1146,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardOrder}, nil
 	case NoKeepManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepMana}, nil
+	case SinkOnStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkOnStack}, nil
 	case NoLoyaltyEOTContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
 	case RemovalOnStackContestant:
@@ -1470,6 +1480,8 @@ func knownVariant(v string) bool {
 	case VariantNoPlayerChoices:
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack:
+		return true
+	case VariantSinkOnStack:
 		return true
 	case VariantNoWide:
 		return true
@@ -2346,6 +2358,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoKeepMana:
 		h := heuristic.DefaultConfig()
 		h.KeepManaSources = false
+		opt.Heuristic = &h
+	case VariantSinkOnStack:
+		h := heuristic.DefaultConfig()
+		h.SinkWaitsForStack = false
 		opt.Heuristic = &h
 	case VariantNoIdleCrew:
 		h := heuristic.DefaultConfig()

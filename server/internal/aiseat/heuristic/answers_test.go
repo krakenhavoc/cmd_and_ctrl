@@ -192,10 +192,16 @@ func TestValueRowWaitsForTheStack(t *testing.T) {
 		Purpose: &protocol.PurposeView{Draws: 3, Answers: &a}}}
 	div, item := divination(1, cardID(9))
 	in := input(0, respond([]protocol.CardView{well}, div, item), passMove(0), activate(t, 0, cardID(1), "Draw", nil))
-	if got := chose(t, in, decide(t, noAnswers(), in)); got != "Draw" {
+	// #6692's sink wait would hold the draw too; it is off here so the
+	// fixture shows PriceAnswers' own hold.
+	noSinkWait := heuristic.DefaultConfig()
+	noSinkWait.SinkWaitsForStack = false
+	bare := noSinkWait
+	bare.PriceAnswers = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(bare), in)); got != "Draw" {
 		t.Fatalf("without PriceAnswers it chose %q; the test needs a row priced above the bar", got)
 	}
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(noSinkWait), in)); got != "Pass priority" {
 		t.Errorf("the heuristic chose %q, want a pass", got)
 	}
 }
