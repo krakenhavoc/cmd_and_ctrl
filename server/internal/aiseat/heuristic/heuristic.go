@@ -71,6 +71,16 @@ type Config struct {
 	// OrderLandDrops. Off in BaselineConfig and the arena's
 	// `heuristic-nolandcolours`.
 	LandDropColours bool
+	// CheckLandEntry reads a checkland's "enters tapped unless you
+	// control an Island or a Swamp" (purpose land_entry_unless_land_types,
+	// #6775) as untapped while the bot controls a land of one of those
+	// types and tapped otherwise, and a slowland's "unless you control
+	// two or more other lands" (land_entry_other_lands_at_least) by the
+	// bot's land count, needing LandDropColours. Off, the
+	// entry was unknown, so the land order took Drowned Catacomb over an
+	// Island on the colour tie-break and it entered tapped. Off is the
+	// arena's `heuristic-nocheckland`.
+	CheckLandEntry bool
 
 	Weights Weights
 
@@ -1665,7 +1675,9 @@ func DefaultConfig() Config {
 		OrderLandDrops:     true,
 		LandDropByTurnMana: true,
 		LandDropColours:    true,
-		Weights:            DefaultWeights(),
+		// #6775: a checkland's entry read off the board.
+		CheckLandEntry: true,
+		Weights:        DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -2065,6 +2077,7 @@ func BaselineConfig() Config {
 	c.OrderLandDrops = false
 	c.LandDropByTurnMana = false
 	c.LandDropColours = false
+	c.CheckLandEntry = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false

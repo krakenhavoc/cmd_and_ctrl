@@ -1685,6 +1685,18 @@ type ReplacementEffect struct {
 	// fastlands, #6654): N, set by the shared constructor. Read by the
 	// card-purpose projection; never used to execute the replacement.
 	SelfUntappedWithOtherLandsAtMost int
+	// SelfUntappedWithLandTypes is printed metadata for a land's "enters
+	// tapped unless you control a <type> or a <type>" (the checklands,
+	// the Castles): the land types it names, capitalised and
+	// space-separated ("Island Swamp"), set by the shared constructor.
+	// Read by the card-purpose projection; never used to execute the
+	// replacement.
+	SelfUntappedWithLandTypes string
+	// SelfUntappedWithOtherLandsAtLeast is printed metadata for a land's
+	// "enters tapped unless you control N or more other lands" (the
+	// slowlands): N, set by the shared constructor. Read by the
+	// card-purpose projection; never used to execute the replacement.
+	SelfUntappedWithOtherLandsAtLeast int
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount

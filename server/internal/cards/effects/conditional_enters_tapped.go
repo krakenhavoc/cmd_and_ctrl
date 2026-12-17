@@ -89,6 +89,17 @@ func EntersTappedUnlessOtherLandsAtMost(n int) game.ReplacementEffect {
 	return r
 }
 
+// EntersTappedUnlessOtherLandsAtLeast is a slowland's whole replacement:
+// "this land enters tapped unless you control n or more other lands".
+// It is EntersTappedUnless(OtherLandsAtLeast(n)) with the printed n
+// stamped on the row, so the card's purpose can say when the land
+// enters untapped without reading the condition's func.
+func EntersTappedUnlessOtherLandsAtLeast(n int) game.ReplacementEffect {
+	r := EntersTappedUnless(OtherLandsAtLeast(n))
+	r.SelfUntappedWithOtherLandsAtLeast = n
+	return r
+}
+
 // otherLandsAtMost is a fastland's condition: "unless you control
 // two or fewer other lands".
 func OtherLandsAtMost(n int) func(*game.Game, *game.Card) bool {

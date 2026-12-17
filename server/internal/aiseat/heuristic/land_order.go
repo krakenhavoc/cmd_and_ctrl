@@ -215,13 +215,48 @@ func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
 	if c == nil || c.Purpose == nil {
 		return ""
 	}
-	if c.Purpose.LandEntry != "" || !p.cfg.LandDropColours || c.Purpose.LandEntryOtherLandsAtMost <= 0 {
+	if c.Purpose.LandEntry != "" || !p.cfg.LandDropColours {
+		return c.Purpose.LandEntry
+	}
+	if types := c.Purpose.LandEntryUnlessLandTypes; types != "" && p.cfg.CheckLandEntry {
+		// A checkland (#6775): untapped while the bot controls a land of
+		// one of the types it names.
+		if st.controlsLandTyped(c.InstanceID, strings.Fields(types)) {
+			return "untapped"
+		}
+		return "tapped"
+	}
+	if n := c.Purpose.LandEntryOtherLandsAtLeast; n > 0 && p.cfg.CheckLandEntry {
+		// A slowland (#6775): untapped once the bot controls n others.
+		if st.myLands(c.InstanceID) >= n {
+			return "untapped"
+		}
+		return "tapped"
+	}
+	if c.Purpose.LandEntryOtherLandsAtMost <= 0 {
 		return c.Purpose.LandEntry
 	}
 	if st.myLands(c.InstanceID) <= c.Purpose.LandEntryOtherLandsAtMost {
 		return "untapped"
 	}
 	return "tapped"
+}
+
+// controlsLandTyped reports whether the bot controls a land, other than
+// the one with instance ID except, whose type line names one of types
+// (a shockland or a Triome counts as its basic types).
+func (st *state) controlsLandTyped(except string, types []string) bool {
+	for _, c := range st.bf {
+		if c.Controller != st.me || !isLand(c) || c.InstanceID == except {
+			continue
+		}
+		for _, t := range types {
+			if typeLineWord(c.TypeLine, t) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // myLands counts the lands the bot controls, other than the one with

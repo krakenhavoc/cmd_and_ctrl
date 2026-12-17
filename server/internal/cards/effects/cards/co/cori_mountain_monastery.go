@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "35c60b66-8c85-432e-90fe-99c19d21ed15",
 		Name:         "Cori Mountain Monastery",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnless(effects.YouControlLandTyped("plains", "island"))},
+		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnlessLandTyped("plains", "island")},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{R}",

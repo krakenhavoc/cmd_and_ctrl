@@ -32,7 +32,7 @@ func TrekB29SurveilLand(oracleID, name, colour string, mode game.ModeOption) {
 		OracleID:     oracleID,
 		Name:         name,
 		Completeness: CompletenessFull,
-		Replacements: []game.ReplacementEffect{EntersTappedUnless(OtherLandsAtLeast(2))},
+		Replacements: []game.ReplacementEffect{EntersTappedUnlessOtherLandsAtLeast(2)},
 		ManaAbilities: []ManaAbility{{
 			Cost:     ManaAbilityCost{Tap: true},
 			Produced: "{" + colour + "}",

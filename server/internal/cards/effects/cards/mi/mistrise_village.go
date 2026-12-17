@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "339f5334-b65a-445a-a016-20e997e0b4bb",
 		Name:         "Mistrise Village",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnless(effects.YouControlLandTyped("mountain", "forest"))},
+		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnlessLandTyped("mountain", "forest")},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{U}",

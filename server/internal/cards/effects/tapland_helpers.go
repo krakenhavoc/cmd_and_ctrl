@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -71,6 +73,31 @@ func SelfEntersTappedUnless(untapped func(g *game.Game, controller uuid.UUID) bo
 // Needles MUST be lowercase — containsFoldASCII folds the haystack
 // and not the needle, the trap already documented on
 // eventCardHasType.
+// SelfEntersTappedUnlessLandTyped is a checkland's whole replacement:
+// "this land enters tapped unless you control an <a> or a <b>". It is
+// SelfEntersTappedUnless(YouControlLandTyped(a, b)) with the printed
+// land types stamped on the row, so the card's purpose can say when the
+// land enters untapped without reading the condition's func. One type
+// (a Castle's "unless you control a Plains") passes it twice.
+func SelfEntersTappedUnlessLandTyped(a, b string) game.ReplacementEffect {
+	r := SelfEntersTappedUnless(YouControlLandTyped(a, b))
+	types := landTypeWord(a)
+	if !strings.EqualFold(a, b) {
+		types += " " + landTypeWord(b)
+	}
+	r.SelfUntappedWithLandTypes = types
+	return r
+}
+
+// landTypeWord is a land subtype as the type line prints it: "island"
+// is "Island".
+func landTypeWord(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
+}
+
 func YouControlLandTyped(a, b string) func(*game.Game, uuid.UUID) bool {
 	first, second := IsLandWithSubtype(a), IsLandWithSubtype(b)
 	return func(g *game.Game, controller uuid.UUID) bool {

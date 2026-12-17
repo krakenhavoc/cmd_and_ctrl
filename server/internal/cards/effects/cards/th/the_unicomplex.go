@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "b38fcf9a-464a-432a-b13c-9a206d52dcd9",
 		Name:         "The Unicomplex",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.EntersTappedUnless(effects.OtherLandsAtLeast(2))},
+		Replacements: []game.ReplacementEffect{effects.EntersTappedUnlessOtherLandsAtLeast(2)},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{B}",

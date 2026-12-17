@@ -794,6 +794,14 @@ const VariantNoLandColours = "nolandcolours"
 // NoLandColoursContestant is an arena name only.
 const NoLandColoursContestant = string(tiers.Heuristic) + "-" + VariantNoLandColours
 
+// VariantNoCheckLand is today's heuristic reading a checkland's entry as
+// unknown, as before #6775 (Config.CheckLandEntry false), seated as
+// `heuristic-nocheckland`.
+const VariantNoCheckLand = "nocheckland"
+
+// NoCheckLandContestant is an arena name only.
+const NoCheckLandContestant = string(tiers.Heuristic) + "-" + VariantNoCheckLand
+
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
 // kill Sheoldred, as before #6626 (Config.KeepAnswers false), seated as
@@ -1079,6 +1087,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocrewattacks` (the round 7 sweep).
 // `heuristic-nolandtempo` (#6625) is one too.
 // `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
+// `heuristic-nocheckland` (#6775) is one too.
 // `heuristic-nokeepanswers` (#6626) is one too.
 // `heuristic-nowipereserve` (#6658) is one too.
 // `heuristic-nocounterthreat` (#6657) is one too.
@@ -1285,6 +1294,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepScrewed}, nil
 	case NoLandColoursContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandColours}, nil
+	case NoCheckLandContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCheckLand}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
@@ -1643,6 +1654,8 @@ func knownVariant(v string) bool {
 	case VariantNoLandTempo:
 		return true
 	case VariantKeepScrewed, VariantNoLandColours:
+		return true
+	case VariantNoCheckLand:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -2554,6 +2567,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLandColours:
 		h := heuristic.DefaultConfig()
 		h.LandDropColours = false
+		opt.Heuristic = &h
+	case VariantNoCheckLand:
+		h := heuristic.DefaultConfig()
+		h.CheckLandEntry = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

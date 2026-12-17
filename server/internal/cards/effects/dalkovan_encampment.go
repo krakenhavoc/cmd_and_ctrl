@@ -39,7 +39,7 @@ func init() {
 		Name:         "Dalkovan Encampment",
 		Completeness: CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			SelfEntersTappedUnless(YouControlLandTyped("Swamp", "Mountain")),
+			SelfEntersTappedUnlessLandTyped("Swamp", "Mountain"),
 		},
 		ManaAbilities: []ManaAbility{{
 			Cost:     ManaAbilityCost{Tap: true},

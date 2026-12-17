@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "f40f374b-acaf-459d-9ccd-b0b22d1a3f28",
 		Name:         "Great Arashin City",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnless(effects.YouControlLandTyped("forest", "plains"))},
+		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnlessLandTyped("forest", "plains")},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{B}",

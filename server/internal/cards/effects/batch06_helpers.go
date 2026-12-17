@@ -76,7 +76,7 @@ func b06ExileListedCards(g *game.Game, item *game.StackItem) error {
 // youControlLandTyped with the same lowercase needle twice is exactly
 // that.
 func B06EntersTappedUnlessLandType(subtype string) game.ReplacementEffect {
-	ab := SelfEntersTappedUnless(YouControlLandTyped(subtype, subtype))
+	ab := SelfEntersTappedUnlessLandTyped(subtype, subtype)
 	ab.RowLabel = "Enters tapped unless you control " + articleFor(strings.ToLower(subtype)) + " " + subtype + "."
 	return ab
 }

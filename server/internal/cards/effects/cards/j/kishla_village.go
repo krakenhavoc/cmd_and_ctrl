@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "4eb428ab-f5b0-46ca-98dd-b3466a91ef97",
 		Name:         "Kishla Village",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnless(effects.YouControlLandTyped("island", "swamp"))},
+		Replacements: []game.ReplacementEffect{effects.SelfEntersTappedUnlessLandTyped("island", "swamp")},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{G}",

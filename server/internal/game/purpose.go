@@ -47,6 +47,17 @@ type Purpose struct {
 	// enters tapped depends on the board. The reader counts its
 	// controller's other lands: at most N, it enters untapped.
 	LandEntryOtherLandsAtMost int
+	// LandEntryUnlessLandTypes is projected from a land's own "enters
+	// tapped unless you control a <type> or a <type>" (the checklands
+	// and the Castles): the land types, space-separated ("Island
+	// Swamp"), with LandEntry left empty. The reader looks at its
+	// controller's lands: one of those types, and it enters untapped.
+	LandEntryUnlessLandTypes string
+	// LandEntryOtherLandsAtLeast is projected from a land's own "enters
+	// tapped unless you control N or more other lands" (the slowlands):
+	// N, with LandEntry left empty. The reader counts its controller's
+	// other lands: at least N, it enters untapped.
+	LandEntryOtherLandsAtLeast int
 	// CreatureAtDevotion is projected from a God's own devotion gate
 	// (#6659): "as long as your devotion to <colours> is less than N,
 	// this isn't a creature". Nil for every other card. The reader
@@ -1167,6 +1178,10 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		if len(d.Replacements) == 1 && d.Replacements[0].ActiveWhen == (Designation{}) {
 			// #6654: a fastland's only replacement.
 			p.LandEntryOtherLandsAtMost = d.Replacements[0].SelfUntappedWithOtherLandsAtMost
+			// A checkland's or a Castle's only replacement.
+			p.LandEntryUnlessLandTypes = d.Replacements[0].SelfUntappedWithLandTypes
+			// A slowland's only replacement.
+			p.LandEntryOtherLandsAtLeast = d.Replacements[0].SelfUntappedWithOtherLandsAtLeast
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {

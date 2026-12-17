@@ -5393,6 +5393,22 @@ Tower, an Island or a Snarl.
 replacement is "you may pay N life; if you don't, it enters tapped"
 (`game.Purpose.LandEntry`, the shocklands).
 
+Checklands and slowlands (#6775, `Config.CheckLandEntry`, on; off in
+`BaselineConfig` and the arena's `heuristic-nocheckland`) are stamped the
+same way: a checkland's or a Castle's "enters tapped unless you control
+an Island or a Swamp" by `effects.SelfEntersTappedUnlessLandTyped`,
+crossing as `land_entry_unless_land_types: "Island Swamp"`, and a
+slowland's "unless you control two or more other lands" by
+`effects.EntersTappedUnlessOtherLandsAtLeast`, crossing as
+`land_entry_other_lands_at_least: 2`. `landEntry` reads them against
+the bot's board: untapped while it controls a land whose type line names
+one of the types (a shockland or a Triome counts), or two other lands.
+Before, both crossed with no entry, so the colour tie-break preferred
+them as untapped duals: Deserted Beach went in tapped on turn 1 over the
+Island that cast Sol Ring, and Drowned Catacomb over the Island that cast
+the commander. On a turn whose mana buys nothing they are now the idle
+tapland (#6625).
+
 ### Removal kept for a real threat (#6626, S75)
 
 `Config.KeepAnswers` (`keep_answers.go`, on; off in `BaselineConfig`

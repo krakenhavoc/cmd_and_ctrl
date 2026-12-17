@@ -36,7 +36,7 @@ func init() {
 		OracleID:     "a8bcc930-3efe-4595-b164-f5985e1dc289",
 		Name:         "Federation Outpost",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.EntersTappedUnless(effects.OtherLandsAtLeast(2))},
+		Replacements: []game.ReplacementEffect{effects.EntersTappedUnlessOtherLandsAtLeast(2)},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{W}",

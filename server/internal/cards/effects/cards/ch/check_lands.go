@@ -42,7 +42,7 @@ func init() {
 			OracleID:      land.oracleID,
 			Name:          land.name,
 			Completeness:  effects.CompletenessFull,
-			Replacements:  []game.ReplacementEffect{effects.SelfEntersTappedUnless(effects.YouControlLandTyped(land.subA, land.subB))},
+			Replacements:  []game.ReplacementEffect{effects.SelfEntersTappedUnlessLandTyped(land.subA, land.subB)},
 			ManaAbilities: []effects.ManaAbility{effects.DualManaAbility(land.a, land.b)},
 		})
 	}

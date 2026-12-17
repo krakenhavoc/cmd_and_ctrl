@@ -44,7 +44,7 @@ func init() {
 			OracleID:      t.oracleID,
 			Name:          t.name,
 			Completeness:  effects.CompletenessFull,
-			Replacements:  []game.ReplacementEffect{effects.EntersTappedUnless(effects.OtherLandsAtLeast(2))},
+			Replacements:  []game.ReplacementEffect{effects.EntersTappedUnlessOtherLandsAtLeast(2)},
 			ManaAbilities: []effects.ManaAbility{effects.DualManaAbility(t.a, t.b)},
 		})
 	}
