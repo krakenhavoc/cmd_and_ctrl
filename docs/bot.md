@@ -5114,8 +5114,13 @@ target against what holding the spell is worth. Three parts:
 - **Divided damage kills or buys nothing.** A divided pick of opposing
   creatures and planeswalkers (Ureni's X damage) is priced by the move's
   `distribution`: a target counts only where its share is lethal, so
-  no share goes to a 7/7 it cannot kill. The enumerator still announces
-  the even split, the remainder to the first pick.
+  no share goes to a 7/7 it cannot kill. The enumerator announces the
+  even split, the remainder to the first pick, unless a lethal-first
+  split kills more of the targets (#6626, `legal/divide_lethal.go`):
+  each creature or planeswalker then takes its lethal damage, cheapest
+  first, and the rest goes to a player target or the cheapest survivor.
+  Only a division aimed wholly at the opponents is reshaped, since one
+  over the seat's own creatures is counters.
 
 ### A block priced by what its cards are worth (#6611, S75)
 

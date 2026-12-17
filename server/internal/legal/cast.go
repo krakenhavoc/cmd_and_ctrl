@@ -1772,6 +1772,7 @@ modeLoop:
 			if !ok {
 				continue
 			}
+			dist = lethalFirstDistribution(e.g, e.seat, targets, dist)
 			for _, discards := range discardSets {
 				for _, sacs := range sacSets {
 					if budget <= 0 {

@@ -3649,6 +3649,19 @@ A first version kept every instant removal, burn included; it held Gut
 Shot at a 1/1 (`TestBotPaysGutShotWithManaWhenItHasIt`). A damage pick
 is now never kept: it is priced by whether it kills.
 
+**The lethal-first split (round 9).** The enumerator now reshapes a
+divided clause aimed wholly at the opponents lethal-first whenever that
+kills more of the targets than the even split (`legal/divide_lethal.go`),
+so Ureni's X = 3 over Lion Sash and Ajani's Pridemate is offered as 1
+and 2, and `judged-7e6d0215-649-s1` passes (its frozen move carries the
+split a live enumerator now offers). The enumerator is shared by every
+seat, so there is no switch to seat against. `boteval strength --seeds
+32` against the pin on develop `800e46342` plus the change (seeds
+1000–1031, 192 games, both seatings, no stalls): 113 / 79, 58.9%
+(51.8–65.6), Elo +62 (+12 to +112), deals won both ways 26 / 9, the same
+winner in all 192 games as develop on the same deals. The suite is 519
+of 566, up one, with no new miss.
+
 ## The commander's own cast (#6659, S75)
 
 Round 7 judged the bot's play of its own commander: when to cast and

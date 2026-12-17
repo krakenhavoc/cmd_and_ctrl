@@ -707,6 +707,7 @@ func (e *enumerator) choiceMoves() bool {
 				if !ok {
 					continue
 				}
+				dist = lethalFirstDistribution(g, e.seat, set, dist)
 				p.Distribution = distributionWire(dist)
 				e.addChoice(c, reason+targetLabel(g, set), p)
 			}

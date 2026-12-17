@@ -1219,6 +1219,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 							if !ok {
 								continue
 							}
+							dist = lethalFirstDistribution(e.g, e.seat, targets, dist)
 							ccs := counterChoices
 							if game.CounterCountIsX(ab.Cost.RemoveCounters) {
 								// #6085: the counters removed are the
