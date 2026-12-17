@@ -154,3 +154,55 @@ func TestSuggestTriggerOrderSortsAWholeBatch(t *testing.T) {
 		t.Errorf("order %v: makers must resolve before what reads them", got)
 	}
 }
+
+// #6751: an ability a clause quotes (a token's, in its reminder text)
+// says what the token does later, not what the trigger does now. An
+// investigate draws nothing and sacrifices nothing as it resolves, a Food
+// gains no life, a Blood token discards nothing, so none of them is
+// ordered as a draw, a death or a life gain. The rest of a reminder is
+// what the keyword does: connive draws, then discards.
+func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
+	for _, tc := range []struct {
+		name, label, text string
+		want              TriggerTraits
+	}{
+		{"investigate", "Morska, Undersea Sleuth — investigate",
+			`At the beginning of your upkeep, investigate. (Create a Clue token. It's an artifact with "{2}, Sacrifice this token: Draw a card.")`,
+			TriggerTraits{MakesTokens: true}},
+		{"food or treasure", "Tireless Provisioner — create a Treasure (landfall)",
+			`Landfall — Whenever a land you control enters, create a Food token or a Treasure token. (Food is an artifact with "{2}, {T}, Sacrifice this token: You gain 3 life." Treasure is an artifact with "{T}, Sacrifice this token: Add one mana of any color.")`,
+			TriggerTraits{MakesTokens: true}},
+		{"blood", "Glass-Cast Heart — create a Blood token",
+			`Whenever this Equipment becomes attached to a creature, create a Blood token. (It's an artifact with "{1}, {T}, Discard a card, Sacrifice this token: Draw a card.")`,
+			TriggerTraits{MakesTokens: true}},
+		{"connive keeps its reminder", "Ledger Shredder — connive",
+			`Whenever a player casts their second spell each turn, this creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)`,
+			TriggerTraits{MakesCounters: true, Draws: true, Discards: true}},
+		{"a token's granted ability", "Ophiomancer — create a Snake",
+			`At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token with deathtouch and "When this creature dies, draw a card."`,
+			TriggerTraits{MakesTokens: true, MakesCreatures: true}},
+		{"scry keeps its words", "Temple of Mystery — scry 1",
+			`When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)`,
+			TriggerTraits{Filters: true}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := TriggerTraitsOf(&StackItemView{Label: tc.label, AbilityText: tc.text}, nil)
+			if got != tc.want {
+				t.Errorf("traits = %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+// #6751: so a Food maker is not put ahead of City of Brass's lethal ping
+// as "life gain before life loss": the Food gains nothing until it is
+// sacrificed, and the batch keeps the order it would take unasked.
+func TestSuggestTriggerOrderDoesNotReadAFoodAsLifeGain(t *testing.T) {
+	city := TriggerTraitsOf(&StackItemView{Label: "City of Brass — 1 damage to you",
+		AbilityText: "Whenever this land becomes tapped, it deals 1 damage to you."}, nil)
+	food := TriggerTraitsOf(&StackItemView{Label: "Tireless Provisioner — create a Treasure (landfall)",
+		AbilityText: `Landfall — Whenever a land you control enters, create a Food token or a Treasure token. (Food is an artifact with "{2}, {T}, Sacrifice this token: You gain 3 life." Treasure is an artifact with "{T}, Sacrifice this token: Add one mana of any color.")`}, nil)
+	if _, sorted := SuggestTriggerOrder([]TriggerTraits{city, food}, 1); sorted {
+		t.Error("the Food maker was moved ahead of the ping as if it gained life")
+	}
+}

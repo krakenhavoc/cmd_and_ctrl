@@ -19,7 +19,7 @@ import (
 // Each trigger is read from its source's ability row (matched by label,
 // for the declared purpose), its label ("Tatyova — gain 1 life and draw a
 // card (landfall)") and the printed effect clause after its condition
-// when the view carries one. An ordering is priced by the pairs it puts
+// when the view carries one, without the abilities it quotes (#6751). An ordering is priced by the pairs it puts
 // the right way round:
 //
 //   - a token or creature maker before what counts the board or pumps
@@ -73,7 +73,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.LosesLife = pu.ControllerLosesLife
 		t.CausesDeaths = pu.Sweep != nil
 	}
-	text := strings.ToLower(item.Label + " " + triggerEffectText(item.AbilityText))
+	text := strings.ToLower(item.Label + " " + withoutQuotedAbilities(triggerEffectText(item.AbilityText)))
 	has := func(s ...string) bool {
 		for _, x := range s {
 			if !strings.Contains(text, x) {
@@ -321,6 +321,34 @@ func triggerEffectText(s string) string {
 		}
 	}
 	return s
+}
+
+// withoutQuotedAbilities drops the quoted abilities from a printed
+// clause (#6751): an investigate's reminder 'It's an artifact with "{2},
+// Sacrifice this token: Draw a card."' says what the Clue does later,
+// not what the trigger does now, so the trigger is not a draw or a
+// sacrifice, a Food maker is not a life gain, and a Blood maker is not a
+// discard. The rest of a reminder stays: connive's "(Draw a card, then
+// discard a card. …)" is what the trigger does.
+func withoutQuotedAbilities(s string) string {
+	if !strings.ContainsAny(s, "\"“") {
+		return s
+	}
+	var b strings.Builder
+	quoted := false
+	for _, r := range s {
+		switch {
+		case r == '"':
+			quoted = !quoted
+		case r == '“':
+			quoted = true
+		case r == '”':
+			quoted = false
+		case !quoted:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // hasPowerToughness reports whether text names a creature's size, "1/1",
