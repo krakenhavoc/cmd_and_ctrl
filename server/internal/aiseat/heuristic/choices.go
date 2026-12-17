@@ -331,6 +331,20 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && ch.PickTarget.Beneficial {
 			return st.beneficialPickValue(p.cfg, targets, p.beneficialRepeats(st, ch.Source)), "pick target: give it to our own"
 		}
+		// #6699: a destroy does nothing to an indestructible permanent
+		// (destroy_targets.go).
+		// Its own permanent is lost to it, priced as a Harmful pick is.
+		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(ch) {
+			rest, own := st.splitOwn(st.dropIndestructible(targets))
+			if len(own) > 0 {
+				v, ok := p.triggerTargetValue(st, ch, rest)
+				if !ok {
+					v = st.targetsValue(p.cfg, rest)
+				}
+				return v + st.opponentsChoiceValue(p.cfg, st.me, own), "pick target: a destroy loses our own"
+			}
+			targets = rest
+		}
 		// #6610: a drain trigger's target player is the opponent
 		// closest to dead (death_drain.go).
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {

@@ -931,6 +931,13 @@ type Config struct {
 	// an opponent's creature wins as a removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialPicks bool
+	// PriceDestroyIndestructible prices the pick of an opposing
+	// indestructible permanent by the bot's own trigger or activated row
+	// whose text only destroys its target at nothing (destroy_targets.go,
+	// #6699): Acidic Slime at Purphoros. Off, the arena's
+	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceDestroyIndestructible bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -1783,6 +1790,8 @@ func DefaultConfig() Config {
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
 		PriceBeneficialPicks: true,
+		// #6699: no destroy at an indestructible permanent.
+		PriceDestroyIndestructible: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -2206,6 +2215,7 @@ func BaselineConfig() Config {
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
+	c.PriceDestroyIndestructible = false
 	c.PriceStackRemoval = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false

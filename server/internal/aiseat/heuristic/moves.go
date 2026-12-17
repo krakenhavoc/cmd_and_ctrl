@@ -437,7 +437,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		curveRow := false
 		// ADR 0126's amendment of 2026-10-08: a pick the row's purpose
 		// declares an entry for is priced by what the row does to it.
-		targetV, targetsPriced := p.pricedTargetsHarm(st, cp.Targets, func(t targetRef) bool {
+		rowTargets := cp.Targets
+		// #6699: a row that only destroys does nothing to an
+		// indestructible permanent (destroy_targets.go).
+		if p.cfg.PriceDestroyIndestructible && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && destroyOnlyLabel(row.Label) {
+				rowTargets = st.dropIndestructible(rowTargets)
+			}
+		}
+		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			return rowHarmful(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
