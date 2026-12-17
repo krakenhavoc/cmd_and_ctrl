@@ -636,6 +636,7 @@ const VariantNoFlashHold = "noflashhold"
 
 // NoFlashHoldContestant is an arena name only.
 const NoFlashHoldContestant = string(tiers.Heuristic) + "-" + VariantNoFlashHold
+
 // VariantNoLoyaltyEOT is today's heuristic holding a plus loyalty ability
 // to InstantThreshold in an end step, as before #6681
 // (Config.LoyaltyInEndStep false), seated as `heuristic-noloyaltyeot`.
