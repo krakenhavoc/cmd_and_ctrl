@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -108,6 +109,8 @@ type threats struct {
 	// top is the highest stack index of any threat (StackItems runs
 	// bottom to top).
 	top int
+	// items are the stack indices of the threats, one per item.
+	items []int
 	// sweep is set when any threat is a declared sweep, which names no
 	// target: hexproof, shroud and protection do nothing against it.
 	sweep bool
@@ -132,6 +135,9 @@ func (st *state) threatsTo(c *protocol.CardView, conf float64) (threats, bool) {
 	add := func(i int, kind threatKind, chance float64, amount int, src *protocol.CardView, unpreventable bool) {
 		found = true
 		t.top = max(t.top, i)
+		if !slices.Contains(t.items, i) {
+			t.items = append(t.items, i)
+		}
 		t.chance = max(t.chance, chance)
 		switch kind {
 		case threatRemoval:
@@ -269,6 +275,11 @@ func (p *Policy) answerSave(st *state, src *protocol.CardView, row *protocol.Act
 	// activations only in part, so it is counted rather than refused.
 	repeats := p.cfg.PriceRepeatedPumps && repeatablePump(pv)
 	if !repeats && st.answeredFrom(src.InstanceID, t.top) {
+		return 0, "", false
+	}
+	// #6757: a regeneration shield made after the threats arrived stands
+	// until a threat resolves.
+	if p.cfg.ShieldsStand && pv.Declares("survive") && st.shieldsStand(src, t) {
 		return 0, "", false
 	}
 	saved := t.chance * st.permanentValue(src)
@@ -500,4 +511,63 @@ func (p *Policy) exiledOutletCost(st *state, row *protocol.ActivatedAbilityView,
 		return 0, false
 	}
 	return (1 - p.dyingAnyway(st, c)) * st.permanentValue(c), true
+}
+
+// shieldsStand reports whether the bot's "survive" answers from src (a
+// regeneration shield) that resolved after the threats were put on the
+// stack number at least the threats (#6757). The shield is not on the
+// stack once it resolves, so answeredFrom no longer sees it, and a
+// shield stays until it is used, which only a threat resolving does.
+// Read off the log: the entry that put each threat on the stack (its
+// cast, trigger or activation, by source card and label) and the
+// resolutions of src's abilities after the earliest of them. False when
+// the log does not show where a threat came from, so the answer is made
+// as before.
+func (st *state) shieldsStand(src *protocol.CardView, t threats) bool {
+	if st.view == nil || len(t.items) == 0 {
+		return false
+	}
+	log := st.view.Log
+	from := len(log)
+	for _, i := range t.items {
+		it := &st.view.StackItems[i]
+		at := -1
+		for j := len(log) - 1; j >= 0; j-- {
+			e := &log[j]
+			if e.CardID != it.SourceCardID {
+				continue
+			}
+			switch e.Kind {
+			case protocol.LogCast:
+				if it.Kind == "spell" {
+					at = j
+				}
+			case protocol.LogTrigger, protocol.LogActivate:
+				if it.Kind != "spell" && (it.Label == "" || e.Label == it.Label) {
+					at = j
+				}
+			}
+			if at >= 0 {
+				break
+			}
+		}
+		if at < 0 {
+			return false
+		}
+		from = min(from, at)
+	}
+	me := -1
+	for i := range st.view.Seats {
+		if st.view.Seats[i].ID == st.me {
+			me = st.view.Seats[i].Seat
+		}
+	}
+	shields := 0
+	for j := from + 1; j < len(log); j++ {
+		e := &log[j]
+		if e.Kind == protocol.LogResolve && e.CardID == src.InstanceID && e.Seat == me {
+			shields++
+		}
+	}
+	return shields >= len(t.items)
 }

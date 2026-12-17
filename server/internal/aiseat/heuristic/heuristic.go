@@ -1046,6 +1046,11 @@ type Config struct {
 	// bot's turn, discarding a spare land. Off is the arena's
 	// `heuristic-noleftoverdiscards`.
 	LeftoverDiscardCasts bool
+	// ShieldsStand stops a "survive" answer (a regeneration shield) from
+	// being made again while one made after the threats arrived still
+	// stands (answers.go shieldsStand, #6757): Mortivore regenerated 25
+	// times in one step. Off is the arena's `heuristic-reshield`.
+	ShieldsStand bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -1852,6 +1857,8 @@ func DefaultConfig() Config {
 		CountSweeps: true,
 		// #6756.
 		LeftoverDiscardCasts: true,
+		// #6757.
+		ShieldsStand: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2268,6 +2275,7 @@ func BaselineConfig() Config {
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
 	c.LeftoverDiscardCasts = false
+	c.ShieldsStand = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
