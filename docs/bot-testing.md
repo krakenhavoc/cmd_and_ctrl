@@ -4261,7 +4261,7 @@ turned on a wipe held in hand. Three causes, each with a position:
 plan's sweep would remove after the sweep even when the body adds mana,
 when the mana on hand pays every sweep in the window without it.
 `heuristic-rampbeforesweep` seats today's heuristic without it. The suite
-goes from 624 of 742 on develop `98c3df32e` to 628 of 743 (the pin 398),
+goes from 669 of 831 on develop `cc1808b6e` to 673 of 832 (the pin 414),
 with no new miss. Wide tables (the decks with wipes), both seatings,
 lockstep, rotation, 2026-12-17 UTC, no stalls:
 
