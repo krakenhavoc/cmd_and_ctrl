@@ -101,6 +101,11 @@ type MayChoice struct {
 	// yes would continue a loop the table is already in. A hint for a bot.
 	DeclineEndsLoop bool
 
+	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713): saying yes
+	// keeps a card in the chooser's hand that no would put elsewhere
+	// (Sylvan Library). A hint for a bot.
+	AcceptKeepsCard bool
+
 	// Draws, when above zero, says the YES branch is a choice to draw
 	// that many cards, for Drawer. A player a draw limit stops drawing
 	// that many can't choose to (CR 121.2b, CR 121.3), and neither can
@@ -220,6 +225,7 @@ func (m MayChoice) Apply(ctx *Context) error {
 		DeclineLabel:    m.NoLabel,
 		LifeCost:        m.LifeCost,
 		DeclineEndsLoop: m.DeclineEndsLoop,
+		AcceptKeepsCard: m.AcceptKeepsCard,
 		GuessShown:      m.GuessShown,
 		Asked:           asked,
 		Word:            m.Word,

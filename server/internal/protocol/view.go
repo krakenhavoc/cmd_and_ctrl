@@ -937,6 +937,11 @@ type PendingChoiceView struct {
 	// Harm). A hint, not a rule: both answers stay legal, and declining
 	// is how the loop ends. Bots read it; the client may ignore it.
 	DeclineEndsLoop bool `json:"decline_ends_loop,omitempty"`
+	// AcceptKeepsCard marks a "confirm" whose accept keeps a card in the
+	// chooser's hand that the decline puts elsewhere (#6713, Sylvan
+	// Library's "pay 4 life to keep it"). A hint: a bot prices the keep
+	// by the room left in its hand. The client may ignore it.
+	AcceptKeepsCard bool `json:"accept_keeps_card,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -12490,6 +12495,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.LifeCost = c.LifeCost
 			v.PoisonCost = c.PoisonCost
 			v.DeclineEndsLoop = c.DeclineEndsLoop
+			v.AcceptKeepsCard = c.AcceptKeepsCard
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

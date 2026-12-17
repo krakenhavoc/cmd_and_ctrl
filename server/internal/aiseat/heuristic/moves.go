@@ -78,6 +78,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if refuse {
 		return suicideValue, "would pay its last life"
 	}
+	// #6713 (life_buys.go): an untap of the bot's lands is worth what
+	// the mana casts this turn, in place of the payoff and life proxy.
+	if uv, why, ok := p.lifeBuysUntap(st, m, c); ok {
+		return uv, why
+	}
 	return v + c, reason
 }
 
@@ -1114,6 +1119,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #4976: Hatred's X is paid in life and is the +X/+0 priced above.
 	if life, refuse := p.pumpXLifeCost(st, card, cp, targets); refuse {
 		return suicideValue, "cast declined: the life its X pays would take it below the floor"
+	} else {
+		v -= life
+	}
+	// #6713 (life_buys.go): Feed the Swarm's caster loses its target's
+	// mana value.
+	if life, refuse := p.lifeBuysTargetLoss(st, card, cp); refuse {
+		return suicideValue, "cast declined: the life it loses would take it below the floor"
 	} else {
 		v -= life
 	}

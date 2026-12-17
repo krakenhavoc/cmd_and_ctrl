@@ -28,6 +28,8 @@ func init() {
 		OracleID:     "5825997b-10d7-4a36-972c-a80ddd90b8ed",
 		Name:         "Feed the Swarm",
 		Completeness: effects.CompletenessFull,
+		// #6713: the life it costs its caster, declared for a bot's price.
+		Purpose: game.Purpose{LosesLifeTargetManaValue: true},
 		Targets: effects.TargetPermanent("target creature or enchantment an opponent controls",
 			effects.Or(effects.Creature(), effects.Enchantment()), effects.OpponentControls()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

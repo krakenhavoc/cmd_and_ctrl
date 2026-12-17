@@ -1557,6 +1557,7 @@ var pendingChoiceFields = plan(
 	"LifeCost", carried, "",
 	"PoisonCost", carried, "",
 	"DeclineEndsLoop", carried, "",
+	"AcceptKeepsCard", carried, "",
 	"DeclineLabel", carried, "",
 	"ChooseCards", carried, "",
 	"ChooseMin", carried, "",

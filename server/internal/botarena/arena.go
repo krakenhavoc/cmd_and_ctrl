@@ -1004,6 +1004,13 @@ const VariantFreeXLife = "freexlife"
 // FreeXLifeContestant is an arena name only.
 const FreeXLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeXLife
 
+// VariantFreeLife is today's heuristic pricing life paid as before #6713
+// (Config.PriceLifeBuys false), seated as `heuristic-freelife`.
+const VariantFreeLife = "freelife"
+
+// FreeLifeContestant is an arena name only.
+const FreeLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeLife
+
 // VariantCastOnOwnStack is today's heuristic casting with only its own items on the stack, as before #6696
 // (Config.CastWaitsForOwnStack false), seated as `heuristic-castonownstack`.
 const VariantCastOnOwnStack = "castonownstack"
@@ -1513,6 +1520,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSingleTargets}, nil
 	case FreeXLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
+	case FreeLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeLife}, nil
 	case UpkeepActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case CastOnOwnStackContestant:
@@ -1893,6 +1902,8 @@ func knownVariant(v string) bool {
 	case VariantNoTriggerTargets:
 		return true
 	case VariantFreeXLife:
+		return true
+	case VariantFreeLife:
 		return true
 	case VariantUpkeepActivations:
 		return true
@@ -2881,6 +2892,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFreeXLife:
 		h := heuristic.DefaultConfig()
 		h.PriceXLifeSweeps = false
+		opt.Heuristic = &h
+	case VariantFreeLife:
+		h := heuristic.DefaultConfig()
+		h.PriceLifeBuys = false
 		opt.Heuristic = &h
 	case VariantUpkeepActivations:
 		h := heuristic.DefaultConfig()

@@ -2601,7 +2601,9 @@ type pendingChoiceSnapshot struct {
 	LifeCost             int         `json:"lifeCost,omitempty"`
 	PoisonCost           int         `json:"poisonCost,omitempty"`
 	// DeclineEndsLoop is PendingChoice.DeclineEndsLoop (#2040).
-	DeclineEndsLoop bool   `json:"declineEndsLoop,omitempty"`
+	DeclineEndsLoop bool `json:"declineEndsLoop,omitempty"`
+	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713).
+	AcceptKeepsCard bool   `json:"acceptKeepsCard,omitempty"`
 	DeclineLabel    string `json:"declineLabel,omitempty"`
 	// Private is PendingChoice.private (ADR 0133, #4298): the prompt names a
 	// card in a hidden zone, so the wire strips its words from every viewer
@@ -4381,6 +4383,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		LifeCost:              c.LifeCost,
 		PoisonCost:            c.PoisonCost,
 		DeclineEndsLoop:       c.DeclineEndsLoop,
+		AcceptKeepsCard:       c.AcceptKeepsCard,
 		Private:               c.private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,
@@ -5695,6 +5698,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		LifeCost:              c.LifeCost,
 		PoisonCost:            c.PoisonCost,
 		DeclineEndsLoop:       c.DeclineEndsLoop,
+		AcceptKeepsCard:       c.AcceptKeepsCard,
 		private:               c.Private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,

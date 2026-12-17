@@ -565,6 +565,12 @@ already in. Channel Harm sets it when it is asked to deal damage it prevented
 from another Channel Harm. It is a hint for bots: both answers stay legal, and
 the field is omitted when false.
 
+**Keep hint (#6713):** a `confirm` pending choice may carry
+`accept_keeps_card: true` when its accept keeps a card in the chooser's hand
+that the decline puts elsewhere: Sylvan Library's "pay 4 life to keep it". A
+bot prices the keep by the room left in its hand. The field is omitted when
+false.
+
 
 `activate_mana_ability` also accepts `tap_ids?: ["<uuid>", ...]` for a
 mana ability's `tap_others_options` cost (#758, #5447). This field is
@@ -4503,6 +4509,8 @@ Every field is omitted when zero.
 | `draws_counted` | on a card or a spell's mode: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls) or `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) | Shamanic Revelation `creatures` |
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
+| `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
+| `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `each_player_draws_x` | each player, its controller among them, draws the X the move announces, so `draws` stays absent (#6714) | Folio of Fancies |
 | `discards` | cards its controller discards on resolution (a discard paid as a cost is `additional_cost`'s) | Faithless Looting 2 |
 | `entry_counters` | reliable own-entry clauses as `{kind, amount?, amount_is_x?}`; fixed `amount` or the announced X when `amount_is_x` is true. Projected from shared unconditional constructors; absent for board-dependent/conditional counts. Describes printed entry only, without other replacement effects (#4322) | Kalonian Hydra: `[{"kind":"+1/+1","amount":4}]`; Mikaeus, the Lunarch and Hydroid Krasis: `[{"kind":"+1/+1","amount_is_x":true}]` |

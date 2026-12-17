@@ -71,6 +71,12 @@ type PurposeView struct {
 	// ControllerLosesLife is the life the SOURCE'S controller loses.
 	// Any-player activated rows only (ADR 0106 §1 decision 8).
 	ControllerLosesLife int `json:"controller_loses_life,omitempty"`
+	// UntapsLands: an activated row that untaps every land its
+	// controller controls (#6713, Beledros Witherbloom).
+	UntapsLands bool `json:"untaps_lands,omitempty"`
+	// LosesLifeTargetManaValue: its controller loses life equal to its
+	// target's mana value (#6713, Feed the Swarm).
+	LosesLifeTargetManaValue bool `json:"loses_life_target_mana_value,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
 	// Lands is the land cards it puts onto the battlefield.
@@ -337,6 +343,9 @@ func (p *PurposeView) Priced() bool {
 	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature = false
+	// A row's untap and a spell's life loss are read by their own price
+	// (#6713, life_buys.go).
+	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
 	return q != PurposeView{}
 }
 
@@ -582,6 +591,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PileSplit:                   p.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife,
+		UntapsLands:                 p.UntapsLands,
+		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,

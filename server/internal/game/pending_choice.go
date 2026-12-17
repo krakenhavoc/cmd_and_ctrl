@@ -1260,6 +1260,13 @@ type PendingChoice struct {
 	// otherwise take every offer and ping-pong forever.
 	DeclineEndsLoop bool
 
+	// AcceptKeepsCard marks a confirm whose ACCEPT keeps a card in its
+	// chooser's hand that the decline puts elsewhere (#6713): Sylvan
+	// Library's "pay 4 life to keep it". A hint on the wire, like
+	// DeclineEndsLoop: a policy prices the keep by the room left in the
+	// hand, since a card kept past the hand size is discarded at cleanup.
+	AcceptKeepsCard bool
+
 	// private marks a prompt whose WORDS name a card in a hidden zone
 	// (ADR 0133: the question an opening-hand action asks names the
 	// card in the chooser's hand). The wire keeps the prompt — the

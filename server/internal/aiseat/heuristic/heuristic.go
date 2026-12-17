@@ -992,6 +992,13 @@ type Config struct {
 	// below LifeFloor (xlife_sweep.go, #6711). Off (the baseline and the
 	// arena's `heuristic-freexlife`) the X life is free, as before.
 	PriceXLifeSweeps bool
+	// PriceLifeBuys prices life the bot pays by what it buys on this
+	// board (life_buys.go, #6713): an untap of its lands by the mana its
+	// hand then spends, a card kept at a life price by the room in its
+	// hand, and a spell's own life loss (Feed the Swarm) as a price,
+	// refused below LifeFloor. Off (the baseline and the arena's
+	// `heuristic-freelife`) each is priced as before.
+	PriceLifeBuys bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1995,6 +2002,8 @@ func DefaultConfig() Config {
 		FullestTargetSets: true,
 		// #6711: Toxic Deluge's life is a price.
 		PriceXLifeSweeps: true,
+		// #6713: life is priced by what it buys.
+		PriceLifeBuys: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		PricePowerSweeps:    true,
@@ -2472,6 +2481,7 @@ func BaselineConfig() Config {
 	c.PlanSweepsPaidFirst = false
 	c.FullestTargetSets = false
 	c.PriceXLifeSweeps = false
+	c.PriceLifeBuys = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.PriceWastedTargets = false

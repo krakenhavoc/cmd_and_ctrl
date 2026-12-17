@@ -104,6 +104,16 @@ type Purpose struct {
 	// any-player activated row, where the activator and the
 	// controller differ (ADR 0106 §1 decision 8).
 	ControllerLosesLife int
+	// UntapsLands is set on an activated row that untaps every land its
+	// controller controls (#6713): Beledros Witherbloom's "Pay 10 life:
+	// Untap all lands you control". What it buys is the mana those lands
+	// make again this turn, so a reader prices it by what that mana casts.
+	UntapsLands bool
+	// LosesLifeTargetManaValue is set on a spell whose controller loses
+	// life equal to its target's mana value on resolution (#6713): Feed
+	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
+	// from the target the move names.
+	LosesLifeTargetManaValue bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -1240,6 +1250,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PileSplit:                   p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
+		UntapsLands:                 p.UntapsLands || o.UntapsLands,
+		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
