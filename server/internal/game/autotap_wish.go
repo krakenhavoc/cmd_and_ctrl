@@ -395,6 +395,17 @@ func (w *autoTapWish) restrictedSpend() *ManaSpendContext {
 	return &w.spend
 }
 
+// paidCard is the card this wish's cast pays for (#6704), uuid.Nil for
+// no wish or a payment that is not a cast. Unlike restrictedSpend it is
+// answered for the costed planner too: it decides no candidate, only
+// which cards in hand the generic recruit keeps colours for.
+func (w *autoTapWish) paidCard() uuid.UUID {
+	if w == nil || w.spend.Purpose != SpendPurposeCast {
+		return uuid.Nil
+	}
+	return w.spend.spellCard
+}
+
 // withoutRestricted is the wish with restrictedSpend switched off, for
 // the costed planner.
 func (w *autoTapWish) withoutRestricted() *autoTapWish {
