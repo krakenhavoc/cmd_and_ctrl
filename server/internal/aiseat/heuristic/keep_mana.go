@@ -28,7 +28,8 @@ import (
 //     untapped sources cannot pay in full reserves nothing, and one
 //     card's reserve shares one price, so the enumerator locks all of it
 //     or none: half a reserve pays nothing. The spell being cast is never
-//     reserved for itself.
+//     reserved for itself, and a card with an alternative cost that
+//     charges no mana (Flawless Maneuver) needs no mana kept.
 //  2. In the bot's own main phase, the next spell in hand the same way,
 //     below every held instant, so the spell that needs the scarce
 //     colour is not starved by the one cast before it.
@@ -147,7 +148,7 @@ func (st *state) newManaKeep(mm manaModel) *manaKeep {
 				continue
 			}
 			instant := isType(c, "instant") || hasKeyword(c, "flash")
-			if !instant && !ownMain {
+			if (!instant && !ownMain) || hasManalessAlternative(c) {
 				continue
 			}
 			cost := parseManaCost(c.ManaCost, 0)
@@ -351,6 +352,19 @@ func (s keepSource) makes(sym manaUnit) bool {
 func hasRestrictedManaRow(c *protocol.CardView) bool {
 	for i := range c.ManaAbilities {
 		if len(c.ManaAbilities[i].Restrictions) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// hasManalessAlternative reports whether c offers an alternative cost
+// that charges no mana (Flawless Maneuver and Fierce Guardianship with a
+// commander out, Force of Negation's pitch): a card that is cast without
+// its mana needs none kept for it.
+func hasManalessAlternative(c *protocol.CardView) bool {
+	for i := range c.AlternativeCosts {
+		if c.AlternativeCosts[i].ManaCost == "" {
 			return true
 		}
 	}

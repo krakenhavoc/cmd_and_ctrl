@@ -115,3 +115,20 @@ func TestACreatureAndAUtilityLandAreKeptOverABasic(t *testing.T) {
 		t.Errorf("Delighted Halfling priced %.2f, want 0: restricted mana is the engine's to spend first", got)
 	}
 }
+
+// A held card cast without its mana (Flawless Maneuver with a commander
+// out) keeps nothing: the Plains pays for Hammer of Nazahn's {4}.
+func TestAFreeHeldAnswerKeepsNoMana(t *testing.T) {
+	plains := manaLand(cardID(1), 0, "Plains", "Basic Land — Plains", "{W}")
+	waste := manaLand(cardID(2), 0, "Wastes", "Basic Land", "{C}")
+	maneuver := spell(cardID(10), 0, "Flawless Maneuver", "{2}{W}")
+	maneuver.AlternativeCosts = []protocol.AlternativeCostView{{Key: "free_commander", Label: "If you control a commander, you may cast this spell without paying its mana cost."}}
+	hammer := spell(cardID(11), 0, "Hammer of Nazahn", "{4}")
+	hammer.TypeLine = "Legendary Artifact — Equipment"
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(maneuver, hammer)), newSeat(1)},
+		withBattlefield(plains, waste), withTurn(6, 0, "precombat_main"))
+	price := keepPrice(t, heuristic.New(), v, hammer)
+	if got := price(plains.InstanceID); got != 0 {
+		t.Errorf("Plains priced %.2f for Hammer, want 0: Flawless Maneuver is cast free", got)
+	}
+}
