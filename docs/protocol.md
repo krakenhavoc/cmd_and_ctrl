@@ -4594,8 +4594,11 @@ into another card from its owner's hand.
   (the permanents its controller controls with `count_subtype`, Olivia's
   Wrath `Vampire`), `target_power` (the power of the creature it
   targets, Showstopping Surprise), `artifact_creatures_you_control`
-  (Battle of Wolf 359) or `domain` (the basic land types among its
-  controller's lands, Planar Despair). No X is announced for it.
+  (Battle of Wolf 359), `domain` (the basic land types among its
+  controller's lands, Planar Despair), `card_types_in_your_graveyard`
+  (the card types among the cards in its controller's graveyard, Deluge
+  of Doom) or `permanent_cards_in_your_graveyard` (Terror Tide). No X is
+  announced for it.
 - `count_subtype`: the subtype a `subtype_you_control` count counts.
 - `spares_subtype`: permanents with this subtype are spared (Olivia's
   Wrath's "each non-Vampire creature", #6703).

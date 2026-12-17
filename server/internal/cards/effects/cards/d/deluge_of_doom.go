@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "a81fcdf8-59e7-471d-96ce-f87e656572b1",
 		Name:         "Deluge of Doom",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountCounted: game.SweepCountCardTypesInYourGraveyard}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := effects.B16CardTypesInGraveyard(ctx.Game, item.Controller)
 			if x == 0 {

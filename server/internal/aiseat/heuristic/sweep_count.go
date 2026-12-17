@@ -99,6 +99,30 @@ func (st *state) sweepCount(s *protocol.SweepView, targets []targetRef) (int, bo
 			}
 		}
 		return len(seen), true
+	case "card_types_in_your_graveyard":
+		seen := map[string]bool{}
+		for _, c := range st.myGraveyardCards() {
+			for _, t := range cardTypeWords {
+				if hasCardType(c, t) {
+					seen[t] = true
+				}
+			}
+			if hasCardType(c, "tribal") {
+				seen["kindred"] = true
+			}
+		}
+		return len(seen), true
+	case "permanent_cards_in_your_graveyard":
+		n := 0
+		for _, c := range st.myGraveyardCards() {
+			for _, t := range permanentTypeWords {
+				if hasCardType(c, t) {
+					n++
+					break
+				}
+			}
+		}
+		return n, true
 	case "target_power":
 		for _, t := range targets {
 			if c := st.bf[t.ID]; c != nil && isCreature(c) {
@@ -107,6 +131,41 @@ func (st *state) sweepCount(s *protocol.SweepView, targets []targetRef) (int, bo
 		}
 	}
 	return 0, false
+}
+
+// cardTypeWords are the card types, lower case. A type line
+// that still says "Tribal" counts as kindred.
+var cardTypeWords = []string{"artifact", "battle", "creature", "enchantment", "instant", "kindred", "land", "planeswalker", "sorcery"}
+
+// permanentTypeWords are the card types a permanent card has at least
+// one of.
+var permanentTypeWords = []string{"artifact", "battle", "creature", "enchantment", "land", "planeswalker"}
+
+// hasCardType reports whether the card's type line names type t (lower
+// case) before its dash, among its supertypes and card types.
+func hasCardType(c *protocol.CardView, t string) bool {
+	before, _, _ := strings.Cut(c.TypeLine, "—")
+	for _, w := range strings.Fields(strings.ToLower(before)) {
+		if w == t {
+			return true
+		}
+	}
+	return false
+}
+
+// myGraveyardCards are the cards in the bot's own graveyard.
+func (st *state) myGraveyardCards() []*protocol.CardView {
+	var out []*protocol.CardView
+	for i := range st.view.Seats {
+		s := &st.view.Seats[i]
+		if s.ID != st.me {
+			continue
+		}
+		for j := range s.Graveyard.Cards {
+			out = append(out, &s.Graveyard.Cards[j])
+		}
+	}
+	return out
 }
 
 // basicLandTypes are the five basic land types (CR 205.3i), lower case.

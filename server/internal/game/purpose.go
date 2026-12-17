@@ -1065,12 +1065,20 @@ const (
 	// SweepCountDomain counts the basic land types among the lands its
 	// controller controls (CR 207.2c, domain).
 	SweepCountDomain SweepCount = "domain"
+	// SweepCountCardTypesInYourGraveyard counts the card types among the
+	// cards in its controller's graveyard (Deluge of Doom, round 11 of
+	// #3615).
+	SweepCountCardTypesInYourGraveyard SweepCount = "card_types_in_your_graveyard"
+	// SweepCountPermanentCardsInYourGraveyard counts the permanent cards
+	// in its controller's graveyard (Terror Tide's fathomless descent).
+	SweepCountPermanentCardsInYourGraveyard SweepCount = "permanent_cards_in_your_graveyard"
 )
 
 // SweepCounts lists every SweepCount. The registration guard reads it.
 var SweepCounts = []SweepCount{
 	SweepCountSubtypeYouControl, SweepCountTargetPower,
 	SweepCountArtifactCreaturesYouControl, SweepCountDomain,
+	SweepCountCardTypesInYourGraveyard, SweepCountPermanentCardsInYourGraveyard,
 }
 
 // SweepMatches lists every SweepMatch, in declaration order. The

@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "12be58f4-1c12-4bca-8069-1f049cd8a90c",
 		Name:         "Terror Tide",
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountCounted: game.SweepCountPermanentCardsInYourGraveyard}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.PermanentCardsInGraveyard(ctx.Game, ctx.Controller())

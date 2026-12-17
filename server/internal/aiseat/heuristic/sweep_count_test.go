@@ -89,3 +89,57 @@ func TestShowstoppingSurpriseIsPricedByItsTargetsPower(t *testing.T) {
 		t.Errorf("CountSweeps off prices the Surprise at %.2f, not below the counted %.2f", v, onBig)
 	}
 }
+
+// Round 11 of #3615: Deluge of Doom counts the card types among the cards
+// in its caster's graveyard, Terror Tide the permanent cards there. Read
+// as an X of 0, Deluge of Doom was never cast in 13 seat-games of the
+// Duskmourn precon table.
+func TestGraveyardCountedSweepsArePricedByTheGraveyard(t *testing.T) {
+	cases := []struct {
+		name, count string
+	}{
+		{"Deluge of Doom", "card_types_in_your_graveyard"},
+		{"Terror Tide", "permanent_cards_in_your_graveyard"},
+	}
+	opponents := []protocol.CardView{
+		creature(cardID(20), 1, "Grizzly Bears", 2, 2), creature(cardID(21), 1, "Hill Giant", 3, 3),
+		creature(cardID(22), 2, "Trained Armodon", 3, 3), creature(cardID(23), 3, "Centaur Courser", 3, 3),
+	}
+	yard := []protocol.CardView{
+		creature(cardID(60), 0, "Dead Bear", 2, 2),
+		{InstanceID: cardID(61), Name: "Dead Rock", TypeLine: "Artifact"},
+		{InstanceID: cardID(62), Name: "Dead Land", TypeLine: "Land"},
+		{InstanceID: cardID(63), Name: "Dead Spell", TypeLine: "Sorcery"},
+	}
+	for _, tc := range cases {
+		sweep := sorcery(cardID(1), 0, tc.name, "{2}{B}", &protocol.PurposeView{Sweep: &protocol.SweepView{
+			Matches: "creatures", How: "minus", AmountCounted: tc.count}})
+		cfg := heuristic.DefaultConfig()
+		full := graveyardSweepValue(t, cfg, sweep, yard, opponents)
+		empty := graveyardSweepValue(t, cfg, sweep, nil, opponents)
+		if full <= empty+1 {
+			t.Errorf("%s: a graveyard that kills four opposing creatures %.2f, an empty one %.2f: the count must price the kills", tc.name, full, empty)
+		}
+	}
+}
+
+// graveyardSweepValue is sweepCastValue with `yard` in seat 0's graveyard.
+func graveyardSweepValue(t *testing.T, cfg heuristic.Config, c protocol.CardView, yard, bf []protocol.CardView) float64 {
+	t.Helper()
+	bf = append([]protocol.CardView(nil), bf...)
+	for i := range 8 {
+		bf = append(bf, land(cardID(40+i), 0))
+	}
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(c), withGraveyard(yard...)), newSeat(1), newSeat(2), newSeat(3)},
+		withBattlefield(bf...), withTurn(8, 0, "precombat_main"))
+	m := legal.Move{Type: legal.TypeCastSpell, Player: seatID(0), Kind: legal.KindCast,
+		Label: "Cast " + c.Name, Source: uuid.MustParse(c.InstanceID),
+		Params: mustJSON(t, map[string]any{"instance_id": c.InstanceID, "from_zone": "hand"})}
+	for _, r := range heuristic.NewWithConfig(cfg).Rank(context.Background(), input(0, v, passMove(0), m)) {
+		if r.Index == 1 {
+			return r.Value
+		}
+	}
+	t.Fatal("cast not ranked")
+	return 0
+}

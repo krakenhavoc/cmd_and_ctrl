@@ -1667,8 +1667,10 @@ bot's own winning board is worth less than nothing.
   with `CountSweeps` on (`sweep_count.go`): the bot's permanents of
   `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its
   artifact creatures (Battle of Wolf 359), its domain (Planar Despair,
-  Drag to the Bottom's 1 plus), or the power of the creature the move
-  targets (Showstopping Surprise). The sweep then spares what it names:
+  Drag to the Bottom's 1 plus), the power of the creature the move
+  targets (Showstopping Surprise), or its own graveyard: the card types
+  among its cards (Deluge of Doom) or its permanent cards (Terror Tide),
+  round 11 (#6755). The sweep then spares what it names:
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
   creature it targets. Before, these sweeps read the move's X, which they
   announce none of, and removed nothing.
