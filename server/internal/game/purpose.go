@@ -282,6 +282,13 @@ type Purpose struct {
 	// printed number, so it is a flag the reader multiplies by the cast's
 	// X. Refused off the card.
 	LoseLifeEachOpponentX bool
+	// CounterRefundsMana is set on a counterspell whose controller later
+	// adds mana equal to the countered spell's mana value (#6657): Mana
+	// Drain's "At the beginning of your next main phase, add an amount
+	// of {C} equal to that spell's mana value." The amount is the
+	// target's, so it is a flag the reader multiplies by that spell's
+	// mana value. Refused off the card.
+	CounterRefundsMana bool
 
 	// AwakenLand is the N of "Awaken N—[cost]" (CR 702.113a, ADR 0135
 	// §3, owner decision 6): the +1/+1 counters the cast puts on a land

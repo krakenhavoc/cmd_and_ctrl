@@ -215,6 +215,9 @@ type PurposeView struct {
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
+	// CounterRefundsMana: on a counterspell, its controller later adds
+	// mana equal to the countered spell's mana value (#6657): Mana Drain.
+	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
 	// ResolutionMana is the mana an activated row of the controller's
 	// own adds on one numbered resolution of it this turn (#4980):
 	// Soulbright Seeker's {Resolution: 3, Mana: "{R}{R}{R}{R}"}. Such a
@@ -545,6 +548,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
+		CounterRefundsMana:          p.CounterRefundsMana,
 		LifeGain:                    p.LifeGain,
 		AwakenLand:                  p.AwakenLand,
 		ExtraLandDrops:              p.ExtraLandDrops,

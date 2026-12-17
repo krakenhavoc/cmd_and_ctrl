@@ -3923,6 +3923,21 @@ see, and against the pin it matches develop exactly. It is kept for the
 eleven clearly wrong counters it removes. The strength suite goes from
 433 to 444 of 480 on develop `c988e7176`, the pin 305.
 
+
+**Mana Drain's refund and the commander (round 9).** Mana Drain declares
+`counter_refunds_mana`, and the refund is priced at half of
+`SpellPerMana` a mana of the countered spell, so `judged-c5f40132-1204-s3`
+and `-1482-s3` pass. A sweep that takes the bot's commander charges its
+tax and is never a kept counter's target; `judged-b1ff2c1d-1510-s3` still
+misses, because Force of Negation pitching Counterspell prices 1.35,
+under the 1.50 instant bar. On develop `800e46342` plus the change,
+curated tables, both seatings, lockstep, rotation, 2026-12-17 UTC, no
+stalls: against `heuristic-nocounterthreat` (the whole switch, #6675 and
+this), seeds 1000–1031, 192 games, 97 / 95, 50.5% (43.5–57.5), Elo +4
+(−45 to +53), deals won both ways 8 / 7; against the pin, seeds
+1000–1015, 96 games, 60 / 36, 62.5% (52.5–71.5), Elo +89 (+17 to +160),
+develop 59 / 37 on the same deals (one game of 96 went the other way).
+
 ## Trigger ordering and trigger choices (#3615 round 8, S75)
 
 Round 8 looked at how the heuristic answers its own triggers: the order

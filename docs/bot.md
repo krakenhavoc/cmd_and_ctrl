@@ -2285,6 +2285,15 @@ Refuse on an Arcane Signet and Force of Negation on a Night's Whisper.
 `heuristic-nocounterthreat` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+Round 9 added three pieces under the same switch. Mana Drain declares
+`counter_refunds_mana`, and a counter that refunds is worth half of
+`SpellPerMana` a mana of the countered spell's mana value besides the
+counter (`counterRefundValue`), so with Counterspell, Absorb and Mana
+Drain in hand a Wurmcoil Engine gets Mana Drain. A sweep that takes the
+bot's own commander charges it two `CommanderTax` beside its body (CR
+903.8: it comes back two mana dearer), and a counter is never kept off a
+spell that would remove the bot's commander (`takesMyCommander`).
+
 ### Aetherize answers an attack (#3615, S75)
 
 Aetherize returns the creatures attacking as it resolves. The catalog

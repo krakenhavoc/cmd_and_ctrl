@@ -906,6 +906,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6595: an engine is also worth what its declared rows and
 		// counter statics yield over the next turns (engine_yield.go).
 		v += p.engineYieldValue(st, card)
+		// #6657: Mana Drain's refund, the countered spell's mana value
+		// (counter_threat.go).
+		v += st.counterRefundValue(p.cfg, card, targets)
 		// ADR 0126 §2: the ramp premium is a CAST price only. It is
 		// what one more source is worth to a seat that is short of
 		// mana now, which a card being pitched to a cost is not.

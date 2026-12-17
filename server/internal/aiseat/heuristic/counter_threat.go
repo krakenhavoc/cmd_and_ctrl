@@ -154,7 +154,7 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			continue
 		}
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
-		if !ok || war {
+		if !ok || war || st.takesMyCommander(sc) {
 			return false
 		}
 		if v >= p.cfg.KeepCounterThreat*st.threatsToCome()*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
@@ -214,6 +214,12 @@ func (st *state) sweepCostBy(s *protocol.SweepView, caster string, x int) float6
 		}
 		if t > 0 {
 			loss[c.Controller] += t * st.permanentValue(c)
+			if c.IsCommander && c.Controller == st.me && c.Owner == st.me {
+				// The bot's own commander comes back from the command
+				// zone, two mana dearer (CR 903.8): the tax is the
+				// rest of what the wipe costs it.
+				loss[c.Controller] += t * 2 * st.w.CommanderTax
+			}
 		}
 	}
 	after := make(map[string]*SeatEval, len(st.evals))
@@ -257,4 +263,79 @@ func countersAt(in aiseat.Input, stack map[string]*protocol.CardView, me string)
 		}
 	}
 	return out
+}
+
+// counterRefundShare is the share of SpellPerMana a mana of a
+// counterspell's refund (Purpose.CounterRefundsMana) is priced at: mana
+// in the bot's next main phase, colourless and gone at the end of the
+// phase, worth less than the spell it would cast.
+const counterRefundShare = 0.5
+
+// counterRefundValue is what a counterspell that refunds the countered
+// spell's mana value (Mana Drain, #6657) is worth beside the counter
+// itself: counterRefundShare of SpellPerMana for each mana of each
+// opponent's spell it targets. Mana Drain at a Wurmcoil Engine is six
+// mana next turn, which plain Counterspell and Absorb are not, so the
+// bot answers a threat with the counter that pays it back. Zero with
+// Config.PriceCounterThreat off.
+func (st *state) counterRefundValue(cfg Config, card *protocol.CardView, targets []targetRef) float64 {
+	if !cfg.PriceCounterThreat || card == nil || card.Purpose == nil || !card.Purpose.CounterRefundsMana {
+		return 0
+	}
+	var v float64
+	for _, t := range targets {
+		sc := st.stack[t.ID]
+		if t.Kind != "card" || sc == nil || sc.Controller == st.me {
+			continue
+		}
+		x := 0
+		for i := range st.view.StackItems {
+			if it := &st.view.StackItems[i]; it.SourceCardID == sc.InstanceID && it.Kind == "spell" {
+				x = it.XValue
+				break
+			}
+		}
+		v += counterRefundShare * cfg.SpellPerMana * float64(manaValue(sc.ManaCost, x))
+	}
+	return v
+}
+
+// takesMyCommander reports whether spell c, an opponent's on the stack,
+// would remove the bot's own commander: a declared sweep that takes it,
+// or a target at it. A counter is never kept off such a spell (#6657):
+// the commander is the deck's engine and comes back two mana dearer
+// (CR 903.8), so a Damnation that takes Y'shtola is the threat the
+// counter was kept for, even when it also clears small creatures for
+// the opponents (judged-b1ff2c1d-1510-s3).
+func (st *state) takesMyCommander(c *protocol.CardView) bool {
+	var item *protocol.StackItemView
+	for i := range st.view.StackItems {
+		if it := &st.view.StackItems[i]; it.SourceCardID == c.InstanceID && it.Kind == "spell" {
+			item = it
+			break
+		}
+	}
+	if item == nil {
+		return false
+	}
+	mine := func(bc *protocol.CardView) bool {
+		return bc != nil && bc.IsCommander && bc.Controller == st.me && bc.Owner == st.me
+	}
+	for _, ref := range item.Targets {
+		if ref.Kind == "card" && mine(st.bf[ref.ID]) {
+			return true
+		}
+	}
+	for _, p := range stackItemPurposes(c, item) {
+		if p.Sweep == nil {
+			continue
+		}
+		cards := st.view.Battlefield.Cards
+		for i := range cards {
+			if mine(&cards[i]) && st.sweepRemoves(&cards[i], p.Sweep, item.Controller, item.XValue) > 0 {
+				return true
+			}
+		}
+	}
+	return false
 }

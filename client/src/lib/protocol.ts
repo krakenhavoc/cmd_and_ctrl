@@ -5355,6 +5355,9 @@ export interface PurposeView {
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;
+  // #6657: on a counterspell, its controller later adds mana equal to the
+  // countered spell's mana value (Mana Drain).
+  counter_refunds_mana?: boolean;
   // #4980: on an activated row of its controller's own, the mana it adds
   // on one numbered resolution of it this turn (Soulbright Seeker: the
   // third, "{R}{R}{R}{R}"). The row carries resolved_this_turn.

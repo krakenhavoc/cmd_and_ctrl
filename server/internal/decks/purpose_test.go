@@ -79,7 +79,6 @@ var valueIsTheirTarget = map[string]string{
 	"Negate":                    "counterspell",
 	"Swan Song":                 "counterspell",
 	"An Offer You Can't Refuse": "counterspell",
-	"Mana Drain":                "counterspell",
 	"Force of Negation":         "counterspell",
 	"Fierce Guardianship":       "counterspell",
 	"Absorb":                    "counterspell",

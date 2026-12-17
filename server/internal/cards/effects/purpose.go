@@ -70,7 +70,8 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
-//   - LoseLifeEachOpponentX anywhere but the card (#6594);
+//   - LoseLifeEachOpponentX anywhere but the card (#6594), and
+//     CounterRefundsMana anywhere but the card (#6657);
 //   - ResolutionMana anywhere but an activated row of the controller's
 //     own, or one with no resolution or no fixed mana (#4980);
 //   - a Sweep with an unknown class or verb, an amount on a verb that
@@ -252,6 +253,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	checkTeamPump(p, slot, fail)
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
+	}
+	if p.CounterRefundsMana && slot != PurposeOnCard {
+		fail("sets CounterRefundsMana off the card — it is the refund of a counterspell (#6657)")
 	}
 	if p.TeamPumpPerCreature && p.TeamPump == nil {
 		fail("sets TeamPumpPerCreature without a TeamPump — it says the TeamPump's amounts are per creature (#6594)")
