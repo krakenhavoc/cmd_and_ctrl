@@ -188,15 +188,6 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
-	// AbilitiesOnStack reads what an activated ability already on the
-	// stack does to its pick (own_stack.go, #6750): a graveyard exile at a
-	// card the bot's own stack item already targets is worth nothing, and
-	// stack_doom.go counts a pending activation's declared damage or
-	// exile as it counts a spell's. Off stacked Scavenging Ooze's exile
-	// at one card 27 times in one upkeep and four Walking Ballista pings
-	// at a 2/1. On in DefaultConfig; off in BaselineConfig and the
-	// arena's `heuristic-restack`.
-	AbilitiesOnStack bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -992,6 +983,15 @@ type Config struct {
 	// to its own Anguished Unmaking. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nostackremoval`.
 	PriceStackRemoval bool
+	// AbilitiesOnStack reads what an activated ability already on the
+	// stack does to its pick (own_stack.go, #6750): a graveyard exile at a
+	// card the bot's own stack item already targets is worth nothing, and
+	// stack_doom.go counts a pending activation's declared damage or
+	// exile as it counts a spell's. Off stacked Scavenging Ooze's exile
+	// at one card 27 times in one upkeep and four Walking Ballista pings
+	// at a 2/1. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-restack`.
+	AbilitiesOnStack bool
 	// PriceUntapPicks prices a free untap pick ("untap up to five
 	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
 	// worth taking, another seat's are not (untap_pick.go, #3615).
@@ -1860,6 +1860,9 @@ func DefaultConfig() Config {
 		PriceDestroyIndestructible: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
+		// #6750: an activation is not stacked on one that already takes
+		// its pick.
+		AbilitiesOnStack: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -1917,9 +1920,6 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
-		// #6750: an activation is not stacked on one that already takes
-		// its pick.
-		AbilitiesOnStack: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2298,6 +2298,7 @@ func BaselineConfig() Config {
 	c.PriceDestroyIndestructible = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
+	c.AbilitiesOnStack = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false
 	c.PriceSurveil = false
@@ -2325,7 +2326,6 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
-	c.AbilitiesOnStack = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false

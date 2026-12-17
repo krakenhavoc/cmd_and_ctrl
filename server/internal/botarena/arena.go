@@ -234,6 +234,15 @@ const VariantXPumps = "xpumps"
 // XPumpsContestant is an arena name only.
 const XPumpsContestant = string(tiers.Heuristic) + "-" + VariantXPumps
 
+// VariantReStack is today's heuristic stacking an activation on a pick
+// an ability already on the stack takes (a graveyard exile, a ping), as
+// before #6750 (Config.AbilitiesOnStack false), seated as `heuristic-
+// restack`.
+const VariantReStack = "restack"
+
+// ReStackContestant is an arena name only.
+const ReStackContestant = string(tiers.Heuristic) + "-" + VariantReStack
+
 // VariantNoTeamPumps disables only #4320's team-pump price
 // (Config.PriceTeamPumps false): a row that pumps every creature its
 // controller controls until end of turn keeps the flat ActivateBase.
@@ -1029,6 +1038,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noresolutionmana` (#4980) is one too.
 // `heuristic-triggermana` (#4770) is one too.
 // `heuristic-xpumps` (#4976) is one too.
+// `heuristic-restack` (#6750) is one too.
 // `heuristic-noteampumps` (#4320) is one too.
 // `heuristic-cantblock` (#4977) is one too.
 // `heuristic-nohastetap` (#4981) is one too.
@@ -1112,6 +1122,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTriggerMana}, nil
 	case XPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXPumps}, nil
+	case ReStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReStack}, nil
 	case CantBlockContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCantBlock}, nil
 	case BaselineContestant:
@@ -1560,6 +1572,8 @@ func knownVariant(v string) bool {
 	case VariantNoResolutionMana, VariantTriggerMana:
 		return true
 	case VariantXPumps:
+		return true
+	case VariantReStack:
 		return true
 	case VariantCantBlock:
 		return true
@@ -2258,6 +2272,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantXPumps:
 		h := heuristic.DefaultConfig()
 		h.PriceXPumps = true
+		opt.Heuristic = &h
+	case VariantReStack:
+		h := heuristic.DefaultConfig()
+		h.AbilitiesOnStack = false
 		opt.Heuristic = &h
 	case VariantNoTeamPumps:
 		h := heuristic.DefaultConfig()

@@ -34,6 +34,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nosparemana":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoSpareMana},
 		"heuristic-noriders":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoRiders},
 		"heuristic-xpumps":          {Tier: tiers.Heuristic, Variant: botarena.VariantXPumps},
+		"heuristic-restack":         {Tier: tiers.Heuristic, Variant: botarena.VariantReStack},
 		"heuristic-noteampumps":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoTeamPumps},
 		// #3615.
 		"heuristic-nostackdoom":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoStackDoom},
@@ -103,7 +104,6 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-notriggerorder":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoTriggerOrder},
 		"heuristic-notriggertargets":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoTriggerTargets},
 		"heuristic-freexlife":               {Tier: tiers.Heuristic, Variant: botarena.VariantFreeXLife},
-		"heuristic-restack":                 {Tier: tiers.Heuristic, Variant: botarena.VariantReStack},
 		"heuristic-castonownstack":          {Tier: tiers.Heuristic, Variant: botarena.VariantCastOnOwnStack},
 		"heuristic-flatcounters":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatCounters},
 		"heuristic-nosweepplan":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepPlan},
