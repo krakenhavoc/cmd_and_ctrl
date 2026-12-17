@@ -889,6 +889,14 @@ const VariantCastOnOwnStack = "castonownstack"
 // CastOnOwnStackContestant is an arena name only.
 const CastOnOwnStackContestant = string(tiers.Heuristic) + "-" + VariantCastOnOwnStack
 
+// VariantFlatCounters is today's heuristic pricing a counter without
+// what it saves, as before #6717 (Config.PriceCounterSaves false),
+// seated as `heuristic-flatcounters`.
+const VariantFlatCounters = "flatcounters"
+
+// FlatCountersContestant is an arena name only.
+const FlatCountersContestant = string(tiers.Heuristic) + "-" + VariantFlatCounters
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -1087,6 +1095,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-notriggertargets` (#6679) is one too.
 // `heuristic-freexlife` (#6711) is one too.
 // `heuristic-castonownstack` (#6696) is one too.
+// `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
@@ -1309,6 +1318,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
 	case CastOnOwnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
+	case FlatCountersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1657,6 +1668,8 @@ func knownVariant(v string) bool {
 	case VariantFreeXLife:
 		return true
 	case VariantCastOnOwnStack:
+		return true
+	case VariantFlatCounters:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2582,6 +2595,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCastOnOwnStack:
 		h := heuristic.DefaultConfig()
 		h.CastWaitsForOwnStack = false
+		opt.Heuristic = &h
+	case VariantFlatCounters:
+		h := heuristic.DefaultConfig()
+		h.PriceCounterSaves = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

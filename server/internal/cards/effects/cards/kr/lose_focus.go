@@ -22,7 +22,7 @@ func init() {
 		OracleID:      "1cea6439-7ae5-4887-8c33-7da9fb36e2d4",
 		Name:          "Lose Focus",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 2},
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{U}", 20)},
 		Triggered:     []game.TriggeredAbility{effects.Replicate()},
 		Targets:       effects.TargetSpell("target spell"),

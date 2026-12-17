@@ -301,6 +301,13 @@ type Purpose struct {
 	// target's, so it is a flag the reader multiplies by that spell's
 	// mana value. Refused off the card.
 	CounterRefundsMana bool
+	// CounterUnlessPays is N on a counterspell that counters its target
+	// unless that spell's controller pays {N} (#6717): Spell Pierce's 2,
+	// Mana Leak's 3. It is a hard counter only while the caster cannot
+	// pay, so the heuristic spends it then rather than keeping it for a
+	// later spell its caster will have the mana to save. Refused off the
+	// card, and below zero.
+	CounterUnlessPays int
 
 	// AwakenLand is the N of "Awaken N—[cost]" (CR 702.113a, ADR 0135
 	// §3, owner decision 6): the +1/+1 counters the cast puts on a land

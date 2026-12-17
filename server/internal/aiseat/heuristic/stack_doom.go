@@ -43,6 +43,13 @@ type stackHarm struct {
 // than c's controller. ok is false when there are none. With removals
 // (Config.PriceStackRemoval) a declared removal's plain pick counts too.
 func (st *state) stackHarmTo(c *protocol.CardView, removals bool) (stackHarm, bool) {
+	return st.stackHarmToBesides(c, removals, "")
+}
+
+// stackHarmToBesides is stackHarmTo without the spell whose card is
+// except (#6717: what the stack does to a target if one spell at it is
+// countered). An empty except leaves none out.
+func (st *state) stackHarmToBesides(c *protocol.CardView, removals bool, except string) (stackHarm, bool) {
 	var h stackHarm
 	found := false
 	if c == nil {
@@ -50,7 +57,7 @@ func (st *state) stackHarmTo(c *protocol.CardView, removals bool) (stackHarm, bo
 	}
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Controller == c.Controller || it.Kind != "spell" {
+		if it.Controller == c.Controller || it.Kind != "spell" || (except != "" && it.SourceCardID == except) {
 			continue
 		}
 		card := st.stack[it.SourceCardID]

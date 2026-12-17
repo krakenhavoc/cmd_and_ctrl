@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "198fed4c-297e-41c0-a172-e471c7401fbb",
 		Name:         "Reject",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3},
 		Targets:      effects.TargetSpell("target creature or planeswalker spell", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

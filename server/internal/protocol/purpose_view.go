@@ -229,6 +229,9 @@ type PurposeView struct {
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
+	// CounterUnlessPays: on a counterspell, the {N} the countered spell's
+	// controller may pay to keep it (#6717): Spell Pierce 2.
+	CounterUnlessPays int `json:"counter_unless_pays,omitempty"`
 	// ResolutionMana is the mana an activated row of the controller's
 	// own adds on one numbered resolution of it this turn (#4980):
 	// Soulbright Seeker's {Resolution: 3, Mana: "{R}{R}{R}{R}"}. Such a
@@ -580,6 +583,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponent:          p.DamageEachOpponent,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		CounterRefundsMana:          p.CounterRefundsMana,
+		CounterUnlessPays:           p.CounterUnlessPays,
 		LifeGain:                    p.LifeGain,
 		AwakenLand:                  p.AwakenLand,
 		ExtraLandDrops:              p.ExtraLandDrops,

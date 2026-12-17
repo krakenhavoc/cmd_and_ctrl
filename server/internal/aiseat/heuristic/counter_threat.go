@@ -97,6 +97,10 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 		if bc := st.bf[ref.ID]; bc != nil {
 			if bc.Controller == st.me {
 				aimed = true
+				if cfg.PriceCounterSaves && st.savedByNothing(cfg, bc, c.InstanceID) {
+					// #6717: other removal on the stack takes it anyway.
+					continue
+				}
 				v += st.permanentValue(bc)
 			}
 			continue
@@ -110,6 +114,9 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 	case sweep || aimed:
 	case isCreature(c) || isPermanentSpell(c):
 		v = st.permanentValue(c) * st.leaderBoost(cfg, item.Controller)
+		if cfg.PriceCounterSaves && st.lateRock(cfg, c, item.Controller) {
+			v *= lateRockShare
+		}
 	default:
 		v = counterSpellShare * cfg.SpellPerMana * float64(manaValue(c.ManaCost, item.XValue))
 	}
@@ -125,8 +132,17 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 // protects a spell of the bot's is never kept. A kept cast is treated as
 // held removal (hold_removal.go): not the window's best move.
 func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
-	if !p.cfg.PriceCounterThreat || p.cfg.KeepCounterThreat <= 0 || m.Kind != legal.KindCast || !st.opponentsHoldCards() {
+	if !p.cfg.PriceCounterThreat || p.cfg.KeepCounterThreat <= 0 || m.Kind != legal.KindCast {
 		return false
+	}
+	// #6717: an empty-handed table still draws, so the reserve holds at
+	// the share one draw each is; before, it was not kept at all.
+	reserve := st.threatsToCome()
+	if !st.opponentsHoldCards() {
+		if !p.cfg.PriceCounterSaves {
+			return false
+		}
+		reserve = 1 / threatHand
 	}
 	cp := decode[castParams](m.Params)
 	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
@@ -135,6 +151,9 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 	}
 	targets := spellTargets(card, cp)
 	if len(targets) == 0 {
+		return false
+	}
+	if p.cfg.PriceCounterSaves && st.pierceNow(card, targets) {
 		return false
 	}
 	cards := 1
@@ -154,10 +173,10 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			continue
 		}
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
-		if !ok || war || st.takesMyCommander(sc) {
+		if !ok || war || st.takesMyCommander(p.cfg, sc) {
 			return false
 		}
-		if v >= p.cfg.KeepCounterThreat*st.threatsToCome()*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
+		if v >= p.cfg.KeepCounterThreat*reserve*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
 			return false
 		}
 	}
@@ -307,7 +326,11 @@ func (st *state) counterRefundValue(cfg Config, card *protocol.CardView, targets
 // (CR 903.8), so a Damnation that takes Y'shtola is the threat the
 // counter was kept for, even when it also clears small creatures for
 // the opponents (judged-b1ff2c1d-1510-s3).
-func (st *state) takesMyCommander(c *protocol.CardView) bool {
+//
+// With Config.PriceCounterSaves a target the other removal on the stack
+// takes anyway (savedByNothing) is not counted: countering this spell
+// does not keep the commander (#6717).
+func (st *state) takesMyCommander(cfg Config, c *protocol.CardView) bool {
 	var item *protocol.StackItemView
 	for i := range st.view.StackItems {
 		if it := &st.view.StackItems[i]; it.SourceCardID == c.InstanceID && it.Kind == "spell" {
@@ -322,7 +345,10 @@ func (st *state) takesMyCommander(c *protocol.CardView) bool {
 		return bc != nil && bc.IsCommander && bc.Controller == st.me && bc.Owner == st.me
 	}
 	for _, ref := range item.Targets {
-		if ref.Kind == "card" && mine(st.bf[ref.ID]) {
+		if bc := st.bf[ref.ID]; ref.Kind == "card" && mine(bc) {
+			if cfg.PriceCounterSaves && st.savedByNothing(cfg, bc, c.InstanceID) {
+				continue
+			}
 			return true
 		}
 	}

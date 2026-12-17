@@ -880,6 +880,16 @@ type Config struct {
 	// KeepCounterThreat is the price a spell needs for the bot's only
 	// counter (counter_threat.go).
 	KeepCounterThreat float64
+	// PriceCounterSaves prices a counter by what it saves (#6717,
+	// counter_saves.go): a target of the bot's that another opponent's
+	// pending removal takes anyway is saved by nothing; a mana rock for a
+	// caster who already has the mana it wants is priced at the ramp a
+	// late rock is; the kept counter's reserve still applies when the
+	// opponents' hands are empty, at the share their next draws are; and
+	// a pay-unless counter (Purpose.CounterUnlessPays) is not kept while
+	// its target's controller cannot pay. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-flatcounters`.
+	PriceCounterSaves bool
 	// OrderTriggers orders the bot's own simultaneous triggers (CR
 	// 603.3b) so what makes tokens, counters, cards or life resolves
 	// before what reads them (trigger_order.go, #6676). Off (the
@@ -1815,6 +1825,8 @@ func DefaultConfig() Config {
 		KeepWipeReserve:       keepWipeReserve,
 		PriceCounterThreat:    true,
 		KeepCounterThreat:     keepCounterThreat,
+		// #6717: a counter by what it saves.
+		PriceCounterSaves: true,
 		// #6676: producers before what reads them.
 		OrderTriggers: true,
 		// #6679: a trigger's target by what its row declares.
@@ -2260,6 +2272,7 @@ func BaselineConfig() Config {
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
+	c.PriceCounterSaves = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
