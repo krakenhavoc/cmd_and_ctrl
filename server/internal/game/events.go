@@ -809,6 +809,18 @@ const (
 	// event log it had before the kind existed.
 	EventTriggerPlaced EventKind = "trigger_placed"
 
+	// EventTriggersOrdered — the CR 603.3b drain put a seat's batch of
+	// two or more simultaneous triggers on the stack in the order they
+	// triggered without asking that seat (#6697). Actor is the seat,
+	// Amount how many triggers, Call why: TriggersOrderedIndependent
+	// (the order cannot change the game: identical copies, an
+	// all-prowess batch, a pairwise-independent batch) or
+	// TriggersOrderedNever (the seat's trigger-order mode is "never").
+	// A batch the seat ordered, by hand or by a remembered order, emits
+	// none. Projected to the public log as LogTriggersOrdered. It names
+	// no card, so nothing on it is redacted.
+	EventTriggersOrdered EventKind = "triggers_ordered"
+
 	// EventTargetsChosen — a player chose one or more targets for a
 	// spell or ability (#6228, Psychic Battle's "whenever a player
 	// chooses one or more targets"). Once per choosing, not per target:

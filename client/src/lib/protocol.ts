@@ -1282,6 +1282,10 @@ export type LogKind =
   // standing answer ("Bob paid {1} for Rhystic Study (automatic)").
   // Server-rendered `text`.
   | "auto_answer"
+  // #6697: the game put `seat`'s `amount` simultaneous triggers on the
+  // stack in the order they triggered without asking; `call` is why
+  // ("independent" or "never"). Server-rendered `text`.
+  | "triggers_ordered"
   // ADR 0193: the demonstrated-loop conversation, and a replay's one
   // line ("P1 repeats Basalt Monolith ×500: P1: library -500").
   // Server-rendered `text`.

@@ -7920,6 +7920,7 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 	// WHOLE queue until every ordering prompt is answered, so the
 	// APNAP placement below still sees all seats at once.
 	held := false
+	var selfOrdered []Event
 	for seat, items := range bySeat {
 		p := g.Seats[seat]
 		// ADR 0167 §4: the preference read is the answerer's. While
@@ -7933,6 +7934,15 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 		}
 		ask, why := g.triggerOrderAskWhyLocked(items, pref)
 		if !ask {
+			// #6697: the game orders this batch itself; it is logged
+			// once the whole drain places it.
+			if open := unorderedCount(items); open >= 2 {
+				call := TriggersOrderedIndependent
+				if pref == TriggerOrderNever {
+					call = TriggersOrderedNever
+				}
+				selfOrdered = append(selfOrdered, Event{Kind: EventTriggersOrdered, Actor: p.ID, Amount: open, Call: call})
+			}
 			continue
 		}
 		held = true
@@ -7991,9 +8001,31 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 		}
 	}
 	g.recomputeSplitSecondLocked()
+	// #6697: one line per seat whose batch the game ordered itself, in
+	// APNAP order (bySeat is a map), before anything the placement
+	// triggers.
+	for offset := 0; offset < numSeats && len(selfOrdered) > 0; offset++ {
+		id := g.Seats[g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, offset)].ID
+		for _, ev := range selfOrdered {
+			if ev.Actor == id {
+				g.EmitEvent(ev)
+			}
+		}
+	}
 	g.announcePlacedTargetsLocked(announce)
 	g.announcePlacedTriggersLocked(bySeat, numSeats)
 	return true
+}
+
+// unorderedCount is how many of items no ordering answer has placed.
+func unorderedCount(items []*StackItem) int {
+	n := 0
+	for _, t := range items {
+		if !t.Ordered {
+			n++
+		}
+	}
+	return n
 }
 
 // announcePlacedTriggersLocked emits one EventTriggerPlaced per item

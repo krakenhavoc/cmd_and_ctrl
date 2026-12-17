@@ -77,3 +77,12 @@ func restoredTriggerOrder(mode string, alwaysAsk bool) TriggerOrderMode {
 	}
 	return TriggerOrderWhenItMatters
 }
+
+// The two reasons an EventTriggersOrdered records, in Event.Call (#6697).
+const (
+	// TriggersOrderedIndependent: the order of the batch cannot change
+	// the game, so it was not asked.
+	TriggersOrderedIndependent = "independent"
+	// TriggersOrderedNever: the seat's mode is TriggerOrderNever.
+	TriggersOrderedNever = "never"
+)

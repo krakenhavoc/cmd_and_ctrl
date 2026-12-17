@@ -162,6 +162,9 @@ const LOG_TONE: Record<LogKind, string> = {
   // ADR 0127 §6: a prompt the server answered with its chooser's
   // standing answer. A decision, so toned like a cast.
   auto_answer: "tone-cast",
+  // #6697: the game ordered a batch of triggers itself; a shortcut the
+  // table is told about, quieter than a decision.
+  triggers_ordered: "tone-quiet",
   // ADR 0193: the loop conversation and a replay's one line.
   loop: "tone-cast",
   counters: "tone-quiet",

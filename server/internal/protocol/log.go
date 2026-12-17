@@ -431,6 +431,14 @@ const (
 	// redacted with the card's name. "(automatic)" is public too: CR
 	// 732.1a asks that the table understand each player's shortcut.
 	LogAutoAnswer LogKind = "auto_answer"
+	// LogTriggersOrdered — the game put a player's batch of
+	// simultaneous triggers on the stack in the order they triggered
+	// without asking them (CR 603.3b, #6697): "Alice's 3 triggers went
+	// on the stack in the order they triggered: their order can't change
+	// the game (automatic)". `Amount` is the count and `Call` why
+	// ("independent", or "never" for a player who chose not to order
+	// triggers). Names no card. Server-rendered `text`.
+	LogTriggersOrdered LogKind = "triggers_ordered"
 	// LogCounters — the count of one counter kind on one card
 	// changed (CR 122). `Label` is the kind ("+1/+1") and `Amount`
 	// the count AFTER the change, which is what the engine's event
@@ -2463,6 +2471,13 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.ability = ev.Call == game.AutoAnswerCallYes || ev.Call == game.AutoAnswerCallNo
 		return base, true
 
+	case game.EventTriggersOrdered:
+		// #6697: CR 732.1a, the table sees the shortcut the game took.
+		base.Kind = LogTriggersOrdered
+		base.Amount = ev.Amount
+		base.Call = ev.Call
+		return base, true
+
 	case game.EventCycle:
 		// CR 702.29b. The cost's discard already produced a LogZone
 		// line for the same motion; publicLogOf REPLACES it with this
@@ -3700,6 +3715,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return actor + " " + e.Label
 	case LogAutoAnswer:
 		return renderAutoAnswerText(*e, actor, cardName)
+	case LogTriggersOrdered:
+		return renderTriggersOrderedText(*e, actor)
 	case LogTrigger:
 		line := fmt.Sprintf("%s's trigger: %s", actor, abilityName(e.Label, cardName))
 		if e.Label == "" && cardName == "" {
@@ -4621,6 +4638,18 @@ func logNameOf(c *CardView) string {
 		return c.Name
 	}
 	return c.Faces[0].Name + " // " + c.Faces[1].Name
+}
+
+// renderTriggersOrderedText writes a LogTriggersOrdered line (#6697):
+//
+//	Alice's 2 triggers went on the stack in the order they triggered: their order can't change the game (automatic)
+//	Alice's 2 triggers went on the stack in the order they triggered: Alice chose not to order triggers (automatic)
+func renderTriggersOrderedText(e LogEvent, actor string) string {
+	why := "their order can't change the game"
+	if e.Call == game.TriggersOrderedNever {
+		why = actor + " chose not to order triggers"
+	}
+	return fmt.Sprintf("%s's %d triggers went on the stack in the order they triggered: %s (automatic)", actor, e.Amount, why)
 }
 
 // renderAutoAnswerText writes a LogAutoAnswer line (ADR 0127 §6, owner
