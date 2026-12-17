@@ -501,6 +501,15 @@ const VariantAttackBlocked = "attackblocked"
 // AttackBlockedContestant is an arena name only.
 const AttackBlockedContestant = string(tiers.Heuristic) + "-" + VariantAttackBlocked
 
+// VariantAttackLocked is today's heuristic attacking a seat whose life
+// total is locked or that has protection from everything (Teferi's
+// Protection), as before #6762 (Config.ReadLockedLife false), seated as
+// `heuristic-attacklocked`.
+const VariantAttackLocked = "attacklocked"
+
+// AttackLockedContestant is an arena name only.
+const AttackLockedContestant = string(tiers.Heuristic) + "-" + VariantAttackLocked
+
 // VariantNoBlockersAtHome is today's heuristic pricing an attacker without what it is worth on defence until its next untap, as before #6608 (Config.AttackKeepsBlockers false), seated as `heuristic-noblockersathome`.
 const VariantNoBlockersAtHome = "noblockersathome"
 
@@ -1056,6 +1065,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-pumpsearly` (#6598) is one too.
 // `heuristic-blockbodies` (#6611) is one too.
 // `heuristic-attackblocked` (#6609) is one too.
+// `heuristic-attacklocked` (#6762) is one too.
 // `heuristic-noblockersathome` (#6608) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
@@ -1218,6 +1228,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockBodies}, nil
 	case AttackBlockedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBlocked}, nil
+	case AttackLockedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackLocked}, nil
 	case NoBlockersAtHomeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockersAtHome}, nil
 	case NoPlayerChoicesContestant:
@@ -1614,6 +1626,8 @@ func knownVariant(v string) bool {
 	case VariantBlockBodies:
 		return true
 	case VariantAttackBlocked:
+		return true
+	case VariantAttackLocked:
 		return true
 	case VariantNoBlockersAtHome:
 		return true
@@ -2410,6 +2424,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAttackBlocked:
 		h := heuristic.DefaultConfig()
 		h.AttackOpenSeats = false
+		opt.Heuristic = &h
+	case VariantAttackLocked:
+		h := heuristic.DefaultConfig()
+		h.ReadLockedLife = false
 		opt.Heuristic = &h
 	case VariantNoBlockersAtHome:
 		h := heuristic.DefaultConfig()

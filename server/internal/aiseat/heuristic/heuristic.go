@@ -188,13 +188,6 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
-	// ReadLockedLife reads a seat's locked life total (PlayerView
-	// LifeTotalLocked) as one that can't lose to life, and its
-	// protection from everything as no damage at all, so the bot does
-	// not attack it (locked_life.go, #6762). Off, the bot swung all-in
-	// at a player under Teferi's Protection. On in DefaultConfig; off in
-	// BaselineConfig and the arena's `heuristic-attacklocked`.
-	ReadLockedLife bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -797,6 +790,13 @@ type Config struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// ReadLockedLife reads a seat's locked life total (PlayerView
+	// LifeTotalLocked) as one that can't lose to life, and its
+	// protection from everything as no damage at all, so the bot does
+	// not attack it (locked_life.go, #6762). Off, the bot swung all-in
+	// at a player under Teferi's Protection. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-attacklocked`.
+	ReadLockedLife bool
 	// KillTracksNow counts a kill this turn by commander damage or
 	// poison in the all-in push, the trim and the winning swing
 	// (kill_tracks.go, #6728). On in DefaultConfig; off in
@@ -1809,6 +1809,8 @@ func DefaultConfig() Config {
 		// #6610: a kill this turn across several cards and combat.
 		SearchLethal: true,
 		PingKills:    true,
+		// #6762: a locked life total and protection from everything.
+		ReadLockedLife: true,
 		// #6727: a lifelink blocker's gain counts against a kill.
 		LifelinkBlocks: true,
 		// #6728, #6726: the all-in push.
@@ -1915,8 +1917,6 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
-		// #6762: a locked life total and protection from everything.
-		ReadLockedLife: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2268,6 +2268,7 @@ func BaselineConfig() Config {
 	c.SearchLethal = false
 	c.PingKills = false
 	c.LifelinkBlocks = false
+	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
@@ -2322,7 +2323,6 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
-	c.ReadLockedLife = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
