@@ -37685,6 +37685,7 @@ lastStrikeStepParticipants	map:array
 lastStrikeStepParticipants{}	bool
 layerVersion	number:uint64
 loopNotice	object
+loopNotice.activated	bool
 loopNotice.controller	custom(uuid.UUID)
 loopNotice.count	number:int
 loopNotice.label	string

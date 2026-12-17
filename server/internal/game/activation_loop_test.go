@@ -151,3 +151,37 @@ func TestACastBetweenActivationsRestartsTheRun(t *testing.T) {
 		t.Error("the breaker fired on a turn with a real play in the middle of it")
 	}
 }
+
+// #6761: the notice says which shape of loop it names, and "stop here"
+// keeps it. A pass cannot feed an activation loop, so PassFeedsLoop is
+// false for one, which is what lets a bot-only table pass on after the
+// stop instead of holding priority for ever. A trigger loop's notice
+// still holds the pass.
+func TestActivationLoopNoticeDoesNotHoldPasses(t *testing.T) {
+	const threshold = 3
+	g := newActiveGame(t)
+	g.LoopThreshold = threshold
+	advanceTo(t, g, StepPrecombatMain)
+	src := pushFreeActivationSource(g, g.Seats[0])
+	for i := 0; i < threshold; i++ {
+		activateFree(t, g, src, 0)
+	}
+	if g.LoopNotice == nil || !g.LoopNotice.Activated {
+		t.Fatalf("notice = %+v, want one marked as an activation loop", g.LoopNotice)
+	}
+	if g.PassFeedsLoop() {
+		t.Error("PassFeedsLoop() = true for an activation loop")
+	}
+	answerLoopShortcut(t, g, 0)
+	if g.LoopNotice == nil || !g.LoopNotice.Activated {
+		t.Fatalf("after stop here, notice = %+v, want it back up and still an activation loop", g.LoopNotice)
+	}
+	if g.PassFeedsLoop() {
+		t.Error("PassFeedsLoop() = true after stop here: a bot-only table would stall (#6761)")
+	}
+
+	g.LoopNotice = &LoopNotice{Source: src, Label: "Free Engine — a trigger", Count: threshold}
+	if !g.PassFeedsLoop() {
+		t.Error("PassFeedsLoop() = false for a trigger loop's notice")
+	}
+}

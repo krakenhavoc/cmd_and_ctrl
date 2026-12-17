@@ -6678,11 +6678,21 @@ actions and its last iteration gave the game back exactly as it found
 it (CR 732.4, [#2506](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2506),
 ADR 0055's amendment of 2026-10-15), the notice is marked `mandatory`
 and no shortcut is asked. The runner does not hold its pass on that
-notice (`Game.MandatoryLoopStanding`): nobody has to break a loop
+notice (`Game.PassFeedsLoop`): nobody has to break a loop
 (CR 732.5), and a bot looks for no way to. If every seat passes the
 loop round once more and it comes back unchanged, the game ends in a
 draw. A loop that changes anything on the way round — a counter, a
 token, a card moved — keeps the stop above.
+
+**A bot passes through an activation loop's notice, too.** A loop fed
+one activation at a time ([#810](https://github.com/krakenhavoc/cmd_and_ctrl/issues/810))
+marks its notice `activated`. The runner holds the bot's activations of
+the permanent the notice names, and nothing else: a pass only resolves
+what is on the stack, which cannot turn that loop again. When the
+policy picks the held activation anyway, the seat passes in its place.
+Holding the pass as well left a bot-only table at rest after the
+loop's "stop here", with nobody holding a move that was not a pass
+([#6761](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6761)).
 
 **A bot accepts every demonstrated loop and never records one.** When a
 player records a loop and proposes repeating it

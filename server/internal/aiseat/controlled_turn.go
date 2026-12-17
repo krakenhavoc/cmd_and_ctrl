@@ -90,7 +90,7 @@ func (r *Runner) playWith(ctx context.Context, pol Policy, moves []legal.Move, s
 		return true, false
 	}
 	mv := moves[d.Index]
-	if mv.Kind == legal.KindPass && r.room.Game.AutoPassSuspended() && !r.room.Game.MandatoryLoopStanding() {
+	if mv.Kind == legal.KindPass && r.room.Game.PassFeedsLoop() {
 		r.log.Warn("bot holding the controlled turn: automatic passing is suspended by the loop breaker (CR 732)")
 		return true, false
 	}

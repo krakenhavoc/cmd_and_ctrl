@@ -115,6 +115,13 @@ type LoopNotice struct {
 	// gets priority; if the loop comes round once more, unchanged and
 	// with nobody having broken it, the game is a draw (#2506).
 	Mandatory bool `json:"mandatory,omitempty"`
+	// Activated says the repeating ability is an activated one, fed
+	// one activation at a time (#810's shape, TurnTally.LoopActivated)
+	// rather than a trigger that runs itself. Passing priority cannot
+	// feed such a loop, so a bot seat holds only the activation and
+	// keeps passing (PassFeedsLoop, #6761). Absent on a notice from an
+	// older snapshot, which reads as a trigger loop: the hold it had.
+	Activated bool `json:"activated,omitempty"`
 }
 
 // loopThresholdLocked is the count this game trips at: the per-game
@@ -200,6 +207,7 @@ func (g *Game) noteResolutionForLoopLocked(ev Event, key string) {
 		Controller: ev.Actor,
 		Count:      g.TurnTally.LoopRun[key],
 		Mandatory:  repeated,
+		Activated:  key != "" && key == g.TurnTally.LoopActivated,
 	}
 	g.EmitEvent(Event{
 		Kind:   EventLoopSuspected,
@@ -756,6 +764,25 @@ func (g *Game) MandatoryLoopStanding() bool {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
 	return g.LoopNotice != nil && g.LoopNotice.Mandatory
+}
+
+// PassFeedsLoop reports whether a bot seat's pass would feed the loop
+// the CR 732 breaker has flagged, which is when the seat holds it
+// instead (aiseat). A trigger loop runs itself, so every pass is one
+// more iteration. Two notices are the exception:
+//
+//   - A mandatory loop (#2506, CR 732.4) repeats unchanged and nobody
+//     has to break it; a bot-only table passes on to the draw.
+//   - An activation loop (#810) is fed by the activation, never by a
+//     pass, and the bot holds the activation. Holding the pass as well
+//     left a bot-only table at rest with other items still on the
+//     stack after "stop here" (#6761): nobody had a non-pass move, so
+//     nobody ever made a decision that would clear the notice.
+func (g *Game) PassFeedsLoop() bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	n := g.LoopNotice
+	return n != nil && !n.Mandatory && !n.Activated
 }
 
 // AutoPassSuspended reports whether the CR 732 breaker has paused

@@ -673,7 +673,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		// passes can make it worse; nobody has to break it (CR 732.5),
 		// and if every seat passes it round once more the game is a
 		// draw. Holding would leave a bot-only table at rest instead.
-		if mv.Kind == legal.KindPass && r.room.Game.AutoPassSuspended() && !r.room.Game.MandatoryLoopStanding() {
+		if mv.Kind == legal.KindPass && r.room.Game.PassFeedsLoop() {
 			r.log.Warn("bot holding: automatic passing is suspended by the loop breaker (CR 732)")
 			r.observe(in, out, &mv, 0, false, nil)
 			return true
@@ -695,12 +695,30 @@ func (r *Runner) step(ctx context.Context) bool {
 		// conservative direction — the notice means "stop feeding this
 		// card" — and it costs a bot nothing it could not do on the
 		// next turn.
+		//
+		// #6761: holding is only half of it when the pass is open. An
+		// activation loop's notice does not hold passes (PassFeedsLoop),
+		// and a seat whose policy keeps choosing the held activation
+		// would otherwise sit on it for ever, since the runner wakes
+		// only on a commit. So the seat passes in its place: the stack
+		// resolves and the turn goes on, which is the stop the loop's
+		// controller already answered.
 		if mv.Kind == legal.KindActivate {
 			if n := r.room.Game.CurrentLoopNotice(); n != nil && n.Source == mv.Source {
-				r.log.Warn("bot holding: the loop breaker named this permanent's ability (CR 732)",
+				pi := -1
+				if !r.room.Game.PassFeedsLoop() {
+					pi = PassIndex(moves)
+				}
+				if pi < 0 {
+					r.log.Warn("bot holding: the loop breaker named this permanent's ability (CR 732)",
+						"move", mv.Label, "ability", n.Label, "count", n.Count)
+					r.observe(in, out, &mv, 0, false, nil)
+					return true
+				}
+				r.log.Warn("bot passing instead: the loop breaker named this permanent's ability (CR 732)",
 					"move", mv.Label, "ability", n.Label, "count", n.Count)
-				r.observe(in, out, &mv, 0, false, nil)
-				return true
+				idx, mv = pi, moves[pi]
+				out.index = idx
 			}
 		}
 		// #2898: a seat whose only legal move is to pass has nothing to
