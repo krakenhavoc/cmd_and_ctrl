@@ -326,6 +326,7 @@ func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
 		return -1
 	}
 	var rocks []int
+	keep := 0
 	for i := range moves {
 		switch moves[i].Kind {
 		case legal.KindPass, legal.KindFinishBlocks:
@@ -336,6 +337,11 @@ func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
 			continue
 		}
 		if vals[i] > p.cfg.LeftoverThreshold {
+			if w, ok := p.waitsPastWindow(st, moves[i]); ok {
+				// idle_rock_waits.go: it is not made in this window.
+				keep = max(keep, w)
+				continue
+			}
 			return -1
 		}
 	}
@@ -351,6 +357,9 @@ func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
 		}
 		return vals[rocks[i]] > vals[rocks[j]]
 	})
+	if keep > 0 && !st.rockLeaves(moves[rocks[0]], keep) {
+		return -1
+	}
 	return rocks[0]
 }
 

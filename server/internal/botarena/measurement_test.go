@@ -103,6 +103,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-notriggerorder":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoTriggerOrder},
 		"heuristic-notriggertargets":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoTriggerTargets},
 		"heuristic-freexlife":               {Tier: tiers.Heuristic, Variant: botarena.VariantFreeXLife},
+		"heuristic-rockvetoed":              {Tier: tiers.Heuristic, Variant: botarena.VariantRockVetoed},
 		"heuristic-castonownstack":          {Tier: tiers.Heuristic, Variant: botarena.VariantCastOnOwnStack},
 		"heuristic-flatcounters":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatCounters},
 		"heuristic-nosweepplan":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepPlan},

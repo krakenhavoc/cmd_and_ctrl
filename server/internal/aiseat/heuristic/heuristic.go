@@ -1233,6 +1233,15 @@ type Config struct {
 	// §2's amendment of 2026-10-09, rocknow.go). Off (the zero value)
 	// leaves it at its §2 price, below the bar.
 	IdleLateRocks bool
+	// IdleRockPastWaits lets a move that cannot be made in that window
+	// stop vetoing the idle rock (idle_rock_waits.go, #6754): one that
+	// waits for the end step (an instant, an activation with no
+	// sorcery-speed clause) only keeps its mana, and one that is not made
+	// this turn at all is ignored. Off, Syr Konrad's +0.20 mill or
+	// Trostani's populate kept Arcane Signet in hand with the mana for
+	// both open. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-rockvetoed`.
+	IdleRockPastWaits bool
 	// PlanWeighTaxes weighs an opponent's optional mana tax (Rhystic
 	// Study's "pay {1}?", Smothering Tithe's "pay {2}?") against the
 	// turn plan's next member when paying would leave that member
@@ -1775,8 +1784,11 @@ func DefaultConfig() Config {
 		PlanRockTwoTurns:     true,
 		PlanNextTurnDiscount: 0.75,
 		IdleLateRocks:        true,
-		PlanWeighTaxes:       true,
-		PlanHoldInstants:     true,
+		// #6754: a move that waits for the end step keeps its mana and
+		// no more.
+		IdleRockPastWaits: true,
+		PlanWeighTaxes:    true,
+		PlanHoldInstants:  true,
 
 		PricePutsFromHand:      true,
 		PriceOwnPermanentPicks: true,
@@ -2227,6 +2239,7 @@ func BaselineConfig() Config {
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false
+	c.IdleRockPastWaits = false
 	c.PlanWeighTaxes = false
 	c.PlanHoldInstants = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
