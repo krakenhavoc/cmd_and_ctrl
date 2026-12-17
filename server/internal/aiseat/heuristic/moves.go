@@ -1452,7 +1452,7 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if c.Controller == st.me {
 			return cfg.OwnPermanentTarget
 		}
-		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval) {
+		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval, cfg.AbilitiesOnStack) {
 			// stack_doom.go: the stack already removes it.
 			return 0
 		}

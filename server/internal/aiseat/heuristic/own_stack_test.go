@@ -4,10 +4,11 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// own_stack_test.go — Config.ExileOnceOnStack: a graveyard exile at a
+// own_stack_test.go — Config.AbilitiesOnStack: a graveyard exile at a
 // card the bot's own stack item already targets is worth nothing. The
 // round-11 self-play scan had Scavenging Ooze's exile stacked 27 times at
 // one Cathar Commando in an opponent's upkeep (B 13101 turn 7).
@@ -21,12 +22,12 @@ func sashOnStack(target string) protocol.StackItemView {
 	}
 }
 
-func TestExileOnceOnStackPassesOnACardItAlreadyExiles(t *testing.T) {
+func TestAbilitiesOnStackPassesOnACardItAlreadyExiles(t *testing.T) {
 	v := sinkBoard("upkeep", 1)
 	withStackItems(sashOnStack(cardID(30)))(&v)
 	titan := sashMove(t, cardID(1), cardID(30), "Opposing Titan")
 	in := input(0, v, passMove(0), titan)
-	old := withConfig(func(c *heuristic.Config) { c.ExileOnceOnStack = false })
+	old := withConfig(func(c *heuristic.Config) { c.AbilitiesOnStack = false })
 	if got := chose(t, in, decide(t, old, in)); got != titan.Label {
 		t.Fatalf("back-out chose %q; want it to reproduce the stacked exile", got)
 	}
@@ -36,7 +37,7 @@ func TestExileOnceOnStackPassesOnACardItAlreadyExiles(t *testing.T) {
 	}
 }
 
-func TestExileOnceOnStackTakesAnotherCard(t *testing.T) {
+func TestAbilitiesOnStackTakesAnotherCard(t *testing.T) {
 	v := sinkBoard("upkeep", 1)
 	withStackItems(sashOnStack(cardID(30)))(&v)
 	titan := sashMove(t, cardID(1), cardID(30), "Opposing Titan")
@@ -47,5 +48,40 @@ func TestExileOnceOnStackTakesAnotherCard(t *testing.T) {
 	}
 	if v := rankValue(t, heuristic.New(), in, titan.Label); v > 0 {
 		t.Errorf("Titan priced %+.2f; want no more than its mana's cost", v)
+	}
+}
+
+// pingAt is an activation of Ballista's ping at a permanent.
+func pingAt(t *testing.T, src, target, label string) legal.Move {
+	m := activateMove(t, 0, src, label, nil, cardTarget(target))
+	m.Params = mustJSON(t, map[string]any{"source_card_id": src, "ability_index": 1,
+		"targets": []map[string]string{cardTarget(target)}})
+	return m
+}
+
+// C 13200 round 7: Walking Ballista with three counters pinged a 2/1
+// Firebrand Archer four times, the first ping already enough. With one
+// ping on the stack at the Archer, a second is worth nothing.
+func TestAbilitiesOnStackPingsAToughnessOneCreatureOnce(t *testing.T) {
+	b := ballista(cardID(1), 3)
+	archer := creature(cardID(40), 1, "Firebrand Archer", 2, 1)
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
+		withBattlefield(append(swamps(3, 40), b, archer)...), withTurn(7, 0, "precombat_main"))
+	ping := pingAt(t, cardID(1), cardID(40), "Walking Ballista: ping Firebrand Archer")
+	moves := []legal.Move{passMove(0), ping}
+	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 1 {
+		t.Fatalf("fixture: empty stack chose %q (%s); want the ping that kills the Archer", moves[i].Label, why)
+	}
+	withStackItems(protocol.StackItemView{
+		ID: "item-ping", Kind: "activated", Controller: seatID(0).String(), SourceCardID: cardID(1),
+		Label:   "Remove a +1/+1 counter from this creature: It deals 1 damage to any target.",
+		Targets: []protocol.TargetRefView{{Kind: "card", ID: cardID(40)}},
+	})(&v)
+	old := withConfig(func(c *heuristic.Config) { c.AbilitiesOnStack = false })
+	if i, _ := decideOn(t, old, v, moves...); i != 1 {
+		t.Fatalf("back-out chose %q; want it to reproduce the second ping", moves[i].Label)
+	}
+	if i, why := decideOn(t, heuristic.New(), v, moves...); i != 0 {
+		t.Errorf("chose %q (%s); want a pass: the ping on the stack already kills the Archer", moves[i].Label, why)
 	}
 }

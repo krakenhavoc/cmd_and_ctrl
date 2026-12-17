@@ -42,14 +42,17 @@ type stackHarm struct {
 // stackHarmTo sums the pending items that target c from a seat other
 // than c's controller. ok is false when there are none. With removals
 // (Config.PriceStackRemoval) a declared removal's plain pick counts too.
-func (st *state) stackHarmTo(c *protocol.CardView, removals bool) (stackHarm, bool) {
-	return st.stackHarmToBesides(c, removals, "")
+//
+// With abilities (Config.AbilitiesOnStack) a pending activated ability's
+// declared damage or exile pick counts too (own_stack.go).
+func (st *state) stackHarmTo(c *protocol.CardView, removals, abilities bool) (stackHarm, bool) {
+	return st.stackHarmToBesides(c, removals, abilities, "")
 }
 
 // stackHarmToBesides is stackHarmTo without the spell whose card is
 // except (#6717: what the stack does to a target if one spell at it is
 // countered). An empty except leaves none out.
-func (st *state) stackHarmToBesides(c *protocol.CardView, removals bool, except string) (stackHarm, bool) {
+func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bool, except string) (stackHarm, bool) {
 	var h stackHarm
 	found := false
 	if c == nil {
@@ -57,10 +60,18 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals bool, except 
 	}
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Controller == c.Controller || it.Kind != "spell" || (except != "" && it.SourceCardID == except) {
+		if it.Controller == c.Controller || (except != "" && it.SourceCardID == except) {
 			continue
 		}
-		card := st.stack[it.SourceCardID]
+		var card *protocol.CardView
+		var row *protocol.ActivatedAbilityView
+		switch {
+		case it.Kind == "spell":
+			card = st.stack[it.SourceCardID]
+		case it.Kind == "activated" && abilities:
+			// own_stack.go: an activation's declared pick (#6750).
+			card, row = st.stackItemRow(it)
+		}
 		if card == nil {
 			continue
 		}
@@ -68,8 +79,16 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals bool, except 
 			if ref.ID != c.InstanceID {
 				continue
 			}
-			cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
-			e := castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
+			var e *protocol.TargetPurposeView
+			if row != nil {
+				e = rowTargetEntry(row, ref.Slot)
+			} else {
+				cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
+				e = castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
+			}
+			if row != nil && e == nil {
+				continue
+			}
 			if removals && plainPick(e) && declaresRemoval(card) && !hasKeyword(c, "indestructible") {
 				h.removed, found = true, true
 				continue
@@ -95,8 +114,8 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals bool, except 
 // doomedOnStack reports whether the stack already removes permanent c:
 // an exile, damage enough to kill it, or with removals a declared
 // removal's pick.
-func (st *state) doomedOnStack(c *protocol.CardView, removals bool) bool {
-	h, ok := st.stackHarmTo(c, removals)
+func (st *state) doomedOnStack(c *protocol.CardView, removals, abilities bool) bool {
+	h, ok := st.stackHarmTo(c, removals, abilities)
 	if !ok {
 		return false
 	}

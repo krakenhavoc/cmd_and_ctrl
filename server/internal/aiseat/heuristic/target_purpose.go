@@ -396,10 +396,10 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// Removal on top of removal (stack_doom.go): what the stack
 			// already kills is worth nothing more, and damage already on
 			// its way counts toward this pick's kill.
-			if st.doomedOnStack(c, p.cfg.PriceStackRemoval) {
+			if st.doomedOnStack(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack) {
 				return 0, true
 			}
-			if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval); ok {
+			if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok {
 				dmg += h.damage
 			}
 		}

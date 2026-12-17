@@ -150,7 +150,7 @@ func (st *state) spellItemOf(c *protocol.CardView) *protocol.StackItemView {
 // stack anyway (stack_doom.go's read without that spell): countering
 // `except` does not save it.
 func (st *state) savedByNothing(cfg Config, bc *protocol.CardView, except string) bool {
-	h, ok := st.stackHarmToBesides(bc, cfg.PriceStackRemoval, except)
+	h, ok := st.stackHarmToBesides(bc, cfg.PriceStackRemoval, cfg.AbilitiesOnStack, except)
 	if !ok {
 		return false
 	}

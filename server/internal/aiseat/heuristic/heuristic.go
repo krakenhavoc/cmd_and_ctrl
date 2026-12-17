@@ -195,6 +195,15 @@ type Config struct {
 	// upkeep. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-reexile`.
 	ExileOnceOnStack bool
+	// AbilitiesOnStack reads what an activated ability already on the
+	// stack does to its pick (own_stack.go, #6750): a graveyard exile at a
+	// card the bot's own stack item already targets is worth nothing, and
+	// stack_doom.go counts a pending activation's declared damage or
+	// exile as it counts a spell's. Off stacked Scavenging Ooze's exile
+	// at one card 27 times in one upkeep and four Walking Ballista pings
+	// at a 2/1. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-restack`.
+	AbilitiesOnStack bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1917,6 +1926,9 @@ func DefaultConfig() Config {
 		CastWaitsForOwnStack: true,
 		// #6750: a graveyard exile is not stacked on its own pending one.
 		ExileOnceOnStack: true,
+		// #6750: an activation is not stacked on one that already takes
+		// its pick.
+		AbilitiesOnStack: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2323,6 +2335,7 @@ func BaselineConfig() Config {
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
 	c.ExileOnceOnStack = false
+	c.AbilitiesOnStack = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
