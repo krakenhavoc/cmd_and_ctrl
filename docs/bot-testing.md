@@ -4930,6 +4930,7 @@ dump, lockstep, turn budget 60, Wilson 95% intervals:
 |---|---|---:|---|---|
 | head to head, `boteval strength --tables all --baseline heuristic-restack` | 1000–1015 | 160 | 79 / 79, 50.0% (42.3–57.7), Elo +0, 2 draws | none: 79 split, 1 with a draw |
 | `boteval strength --seeds 16`, against the pin | 1000–1015 | 96 | 57 / 39, 59.4% (49.4–68.7), Elo +66 (−4 to +136) | 12 current, 3 pinned, 33 split |
+| head to head with the identical-activation commit, `boteval strength --tables precon --baseline heuristic-restack` (six precon tables) | 1000–1007 | 96 | 48 / 48, 50.0% (40.2–59.8), Elo +0 | none: 48 split |
 
 The head to head is an exact mirror: neither card stacked an activation on
 these deals. The change is kept for the decision it fixes, with no
