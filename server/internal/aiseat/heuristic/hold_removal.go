@@ -26,7 +26,7 @@ import (
 //     permanents, or blocking one of its attackers;
 //   - it is the bot's own turn before its attack, and removing the pick
 //     opens that attack: the swing cant_block.go prices (swingAt) gains
-//     more than PassThreshold at the pick's controller when the pick
+//     more than opensAttackBar at the pick's controller when the pick
 //     cannot block. That is the one reason to cast removal at sorcery
 //     speed.
 //
@@ -85,7 +85,7 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 			// remove it now, before it resolves (stack_hold.go).
 			return false
 		}
-		if opensAttack && p.cantBlockValue(st, []*protocol.CardView{bc}) > p.cfg.PassThreshold {
+		if opensAttack && p.cantBlockValue(st, []*protocol.CardView{bc}) > p.opensAttackBar() {
 			return false
 		}
 	}
@@ -117,6 +117,20 @@ func removalPick(c *protocol.CardView, cp castParams, t targetRef) bool {
 		return true
 	}
 	return removesOwn(castStatementPurpose(c, cp, t))
+}
+
+// opensAttackBar is what the swing a held removal's pick opens must be
+// worth for the bot to cast it now (#6719): Config.HoldOpensAttackMin,
+// or PassThreshold with it unset, as #6596 had it. In #3615 round 9 two
+// 1/1 Pests into a seat on 47 (0.60) released Cyclonic Rift at Lyra
+// Dawnbringer, and a 2/2 commander into a seat on 41 released it at a
+// Benevolent Hydra in answer to the bot's own Vandalblast; the blind
+// judge kept the Rift both times.
+func (p *Policy) opensAttackBar() float64 {
+	if p.cfg.HoldOpensAttackMin > 0 {
+		return p.cfg.HoldOpensAttackMin
+	}
+	return p.cfg.PassThreshold
 }
 
 // attackAhead reports whether a step of the bot's own turn comes before

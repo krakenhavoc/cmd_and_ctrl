@@ -189,6 +189,15 @@ import (
 // the end step before seat 0's turn (move 287), and its second Bolt
 // follows; the digest reads the new order.
 //
+// #6719 (HoldOpensAttackMin): held instant removal is no longer released
+// by a chip attack it opens. In seed 31 seat 1's Lightning Bolt was
+// released at move 156 because a pick at the Commander Bear opened its
+// own Bear's swing for 2, and went at the Drake, the card's best pick
+// (#6800); it is held instead, and the game runs 347 moves to the same
+// turn budget. In seed 107 seat 1's Bolt at the Commander Bear (move 506)
+// is held the same way, so the first declared attack moves from move 601
+// to 627; the opening is the 626 lines before it.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -230,7 +239,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 341, turns: 9, winner: -1, digest: "df2256fa3073b9c5f96e2ba7491f462638ee23c2f8c8611722c8d1555625d475",
+			moves: 347, turns: 9, winner: -1, digest: "51e031dc3aee5f5e024c6a88161b32cb0c26205e9291ed0a05834baf4758ed9e",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -243,7 +252,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 600, digest: "3703231745791a3f86761ab2697428965db1569b3b41148a12450013a60c0c3c",
+			opening: true, moves: 626, digest: "2ae05b3bab58d8d47d82f758341c8fb903580dc30ab4b4bcc358fcff8974f188",
 		},
 	}
 	for _, c := range cases {

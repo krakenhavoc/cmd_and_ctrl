@@ -711,6 +711,14 @@ const VariantNoHoldRemoval = "noholdremoval"
 // NoHoldRemovalContestant is an arena name only.
 const NoHoldRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoHoldRemoval
 
+// VariantChipOpenings is today's heuristic releasing held instant
+// removal for any attack its pick opens worth PassThreshold, as before
+// #6719 (Config.HoldOpensAttackMin 0), seated as `heuristic-chipopenings`.
+const VariantChipOpenings = "chipopenings"
+
+// ChipOpeningsContestant is an arena name only.
+const ChipOpeningsContestant = string(tiers.Heuristic) + "-" + VariantChipOpenings
+
 // VariantNoHoldUp is today's heuristic without #6596's mana held up in
 // its main phase for an instant worth more on the opponents' turns, and
 // pricing a shield spell (Teferi's Protection) by its mana value
@@ -1118,6 +1126,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
+// `heuristic-chipopenings` (#6719) is one too.
 // `heuristic-nowide` (#3615 round 6) is one too.
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
@@ -1306,6 +1315,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines6}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
+	case ChipOpeningsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChipOpenings}, nil
 	case NoWideContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWide}, nil
 	case TappedFetchContestant:
@@ -1680,6 +1691,8 @@ func knownVariant(v string) bool {
 	case VariantNoPlayerChoices:
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX:
+		return true
+	case VariantChipOpenings:
 		return true
 	case VariantSinkOnStack:
 		return true
@@ -2578,6 +2591,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()
 		h.HoldInstantRemoval = false
+		opt.Heuristic = &h
+	case VariantChipOpenings:
+		h := heuristic.DefaultConfig()
+		h.HoldOpensAttackMin = 0
 		opt.Heuristic = &h
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()

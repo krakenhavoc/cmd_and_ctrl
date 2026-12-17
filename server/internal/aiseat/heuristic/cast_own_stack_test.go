@@ -25,7 +25,9 @@ func ownTriggerTable(t *testing.T, theirs bool) aiseat.Input {
 	t.Helper()
 	murder := spell(cardID(1), 0, "Murder", "{1}{B}{B}")
 	murder.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}}
-	krasis := creature(cardID(10), 0, "Hydroid Krasis", 4, 4, keywords("flying", "trample"))
+	// A 6/6: removing the reach blocker opens a swing that clears
+	// HoldOpensAttackMin (#6719), so the Murder is not held for that.
+	krasis := creature(cardID(10), 0, "Hydroid Krasis", 6, 6, keywords("flying", "trample"))
 	big := creature(cardID(20), 1, "Craterhoof Behemoth", 6, 6, keywords("reach"))
 	items := []protocol.StackItemView{{ID: "item-trigger", Kind: "triggered", Controller: krasis.Controller, SourceCardID: krasis.InstanceID, Label: "Hydroid Krasis — draw half X cards"}}
 	var stack []protocol.CardView

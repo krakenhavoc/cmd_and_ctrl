@@ -144,6 +144,13 @@ type Config struct {
 	// something on the stack. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noholdremoval`.
 	HoldInstantRemoval bool
+	// HoldOpensAttackMin is what the attack a held removal's pick opens
+	// must gain for the bot to cast it in its own main phase anyway
+	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
+	// DamageToOpponent, and any kill clears it (LethalBonus). Zero (the
+	// baseline and the arena's `heuristic-chipopenings`) uses
+	// PassThreshold, as #6596 did.
+	HoldOpensAttackMin float64
 	// HoldRemovalThroughStack keeps held instant removal held through an
 	// opponent's spell or ability on the stack unless that item targets
 	// the removal's pick (stack_hold.go, #6691). Off releases it for
@@ -1934,6 +1941,8 @@ func DefaultConfig() Config {
 		DeathsAnyCreature: true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
+		// #6719: a chip attack does not spend held removal.
+		HoldOpensAttackMin: 1.50,
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
@@ -2358,6 +2367,7 @@ func BaselineConfig() Config {
 	c.PriceTeamCounters = false
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
+	c.HoldOpensAttackMin = 0
 	c.HoldRemovalThroughStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
