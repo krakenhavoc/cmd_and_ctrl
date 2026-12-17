@@ -23,6 +23,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/rules"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects" // catalog hooks
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/decks"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -503,6 +504,9 @@ func loadIndex(out io.Writer, dump string) *cards.Index {
 		return nil
 	}
 	say(out, "scryfall dump: %s (%d cards)\n", path, n)
+	// #6752: the seats' views carry each ability's printed text, as the
+	// live server's do (cmd/server installs the same source).
+	oracletext.SetSource(oracletext.FromIndex(idx))
 	return idx
 }
 
