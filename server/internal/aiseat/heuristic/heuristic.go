@@ -188,13 +188,6 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
-	// ExileOnceOnStack prices a graveyard exile at a card one of the
-	// bot's own stack items already targets at nothing (own_stack.go):
-	// the first item takes the card and the rest fizzle (CR 608.2b).
-	// Off stacked Scavenging Ooze's exile at one card 27 times in one
-	// upkeep. On in DefaultConfig; off in BaselineConfig and the
-	// arena's `heuristic-reexile`.
-	ExileOnceOnStack bool
 	// AbilitiesOnStack reads what an activated ability already on the
 	// stack does to its pick (own_stack.go, #6750): a graveyard exile at a
 	// card the bot's own stack item already targets is worth nothing, and
@@ -1924,8 +1917,6 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
-		// #6750: a graveyard exile is not stacked on its own pending one.
-		ExileOnceOnStack: true,
 		// #6750: an activation is not stacked on one that already takes
 		// its pick.
 		AbilitiesOnStack: true,
@@ -2334,7 +2325,6 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
-	c.ExileOnceOnStack = false
 	c.AbilitiesOnStack = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
