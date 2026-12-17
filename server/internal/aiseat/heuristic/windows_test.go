@@ -128,8 +128,9 @@ func TestTheCantripDoesNotBeatTheThreeDrop(t *testing.T) {
 }
 
 // A move that costs more than mana and taps keeps the normal bar: a
-// sacrifice (Harrow's land), a discard. Each cast here is worth more
-// than passing and less than InstantThreshold.
+// sacrifice (Harrow's land), and a discard with LeftoverDiscardCasts off
+// (#6756). Each cast here is worth more than passing and less than
+// InstantThreshold.
 func TestALeftoverWindowNeedsAManaAndTapsCost(t *testing.T) {
 	ramp := spell(cardID(1), 2, "Big Spell", "{4}{B}")
 	bf := withBattlefield(land(cardID(10), 2))
@@ -147,9 +148,47 @@ func TestALeftoverWindowNeedsAManaAndTapsCost(t *testing.T) {
 		if v := rankOf(t, in, "Cast it"); v <= 0 {
 			t.Fatalf("%s: priced %+.2f; the test needs a cast worth more than passing", name, v)
 		}
-		if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		pol := heuristic.New()
+		if name == "discard" {
+			cfg := heuristic.DefaultConfig()
+			cfg.LeftoverDiscardCasts = false
+			pol = heuristic.NewWithConfig(cfg)
+		}
+		if got := chose(t, in, decide(t, pol, in)); got != "Pass priority" {
 			t.Errorf("%s: chose %q, want the pass", name, got)
 		}
+	}
+}
+
+// #6756: a discard the price already charges card by card spends nothing
+// the price leaves out, so a cast whose only other cost is that discard
+// takes the leftover bar in the end step before the bot's turn: Thrill
+// of Possibility discarding a spare land. Anything else beside the
+// discard keeps the normal bar.
+func TestADiscardCostCastTakesTheLeftoverBar(t *testing.T) {
+	thrill := spell(cardID(1), 2, "Thrill of Possibility", "{1}{R}")
+	thrill.Purpose = &protocol.PurposeView{Draws: 2}
+	spare := land(cardID(30), 2)
+	bf := withBattlefield(manaLands(7, 2, 10)...)
+	cast := func(extra map[string]any) legal.Move {
+		params := map[string]any{"instance_id": cardID(1), "from_zone": "hand", "discard_ids": []string{cardID(30)}}
+		for k, v := range extra {
+			params[k] = v
+		}
+		return legal.Move{Type: legal.TypeCastSpell, Player: seatID(2), Kind: legal.KindCast, Label: "Cast it",
+			Source: uuid.MustParse(cardID(1)), Params: mustJSON(t, params)}
+	}
+	in := input(2, newView(fourSeats(thrill, spare), bf, withTurn(5, 1, "end")), passMove(2), cast(nil))
+	if v := rankOf(t, in, "Cast it"); v <= 0 || v >= heuristic.DefaultConfig().InstantThreshold {
+		t.Fatalf("priced %+.2f; the test needs a cast between passing and the instant bar", v)
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Cast it" {
+		t.Errorf("chose %q, want the cast", got)
+	}
+	in = input(2, newView(fourSeats(thrill, spare), bf, withTurn(5, 1, "end")), passMove(2),
+		cast(map[string]any{"sacrifice_ids": []string{cardID(10)}}))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("discard and sacrifice: chose %q, want the pass", got)
 	}
 }
 

@@ -117,6 +117,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-notokentrades":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoTokenTrades},
 		"heuristic-attritionfocus":          {Tier: tiers.Heuristic, Variant: botarena.VariantAttritionFocus},
 		"heuristic-noround6attacks":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoRound6Attacks},
+		"heuristic-noleftoverdiscards":      {Tier: tiers.Heuristic, Variant: botarena.VariantNoLeftoverDiscards},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

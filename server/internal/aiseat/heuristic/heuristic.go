@@ -1032,6 +1032,13 @@ type Config struct {
 	// removes nothing. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nosweepcounts`.
 	CountSweeps bool
+	// LeftoverDiscardCasts lets a cast whose only cost besides mana is a
+	// discard take LeftoverThreshold in a leftover window (ADR 0126 §5)
+	// when DiscardCostByCard already charges the discarded card in its
+	// price (#6756): Thrill of Possibility in the end step before the
+	// bot's turn, discarding a spare land. Off is the arena's
+	// `heuristic-noleftoverdiscards`.
+	LeftoverDiscardCasts bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -1833,6 +1840,8 @@ func DefaultConfig() Config {
 		PriceDrawRoom:     true,
 		// #6703: a counted sweep is priced by its count.
 		CountSweeps: true,
+		// #6756.
+		LeftoverDiscardCasts: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2247,6 +2256,7 @@ func BaselineConfig() Config {
 	c.PriceCountedDraws = false
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
+	c.LeftoverDiscardCasts = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false

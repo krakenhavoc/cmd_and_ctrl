@@ -152,6 +152,18 @@ var nonManaCastKeysBesidesSacrifice = func() []string {
 	return out
 }()
 
+// nonManaCastKeysBesidesDiscard is nonManaCastKeys without the discard,
+// for a cast whose only other cost is a discard (#6756).
+var nonManaCastKeysBesidesDiscard = func() []string {
+	var out []string
+	for _, k := range nonManaCastKeys {
+		if k != "discard_ids" {
+			out = append(out, k)
+		}
+	}
+	return out
+}()
+
 // nonManaActivateKeys are the activate_ability params that pay a cost
 // with something other than mana and tapping. Crew, waterbend and
 // station's tap_ids are taps, and are allowed.
@@ -224,6 +236,12 @@ func (p *Policy) costsOnlyManaAndTaps(st *state, m legal.Move) bool {
 	switch m.Kind {
 	case legal.KindCast:
 		if !paramsSet(m.Params, nonManaCastKeys) {
+			return true
+		}
+		if p.cfg.LeftoverDiscardCasts && p.cfg.DiscardCostByCard &&
+			!paramsSet(m.Params, nonManaCastKeysBesidesDiscard) {
+			// #6756: a discard the price already charges card by card
+			// (discardCost, ADR 0126 §7) spends nothing the price leaves out.
 			return true
 		}
 		return p.landSacrificeIsNetMana(st, m)
