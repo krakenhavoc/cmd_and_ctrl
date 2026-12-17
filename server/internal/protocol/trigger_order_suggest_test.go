@@ -206,3 +206,59 @@ func TestSuggestTriggerOrderDoesNotReadAFoodAsLifeGain(t *testing.T) {
 		t.Error("the Food maker was moved ahead of the ping as if it gained life")
 	}
 }
+
+// suggestFor is the suggested order of triggers given as label and
+// printed text, in the order they would resolve unasked.
+func suggestFor(life int, trigs ...[2]string) ([]int, bool) {
+	traits := make([]TriggerTraits, len(trigs))
+	for i, tr := range trigs {
+		traits[i] = TriggerTraitsOf(&StackItemView{Label: tr[0], AbilityText: tr[1]}, nil)
+	}
+	return SuggestTriggerOrder(traits, life)
+}
+
+// #6799: the Goblins Ainok Strike Leader makes enter attacking, so they
+// are counted by Tesak's "for each attacking creature" when they come
+// first (seed 12726, turn 11 of the #6720 audit kept Tesak first).
+func TestSuggestTriggerOrderMakesAttackersBeforeTheyAreCounted(t *testing.T) {
+	got, _ := suggestFor(34,
+		[2]string{"Tesak, Judith's Hellhound — add {R} for each attacking creature", "Whenever Tesak attacks, add {R} for each attacking creature."},
+		[2]string{"Ainok Strike Leader — a tapped and attacking Goblin for each opponent", "Whenever you attack with this creature and/or your commander, for each opponent, create a 1/1 red Goblin creature token that's tapped and attacking that player."},
+	)
+	if !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("order %v: the attacking Goblins must come before Tesak counts the attackers", got)
+	}
+}
+
+// #6799: "for each creature card in your graveyard" and "for each
+// creature destroyed this way" do not count the board, so a token maker
+// is not moved ahead of them. Ahead of Whiptongue Hydra the player's own
+// fliers would be destroyed.
+func TestSuggestTriggerOrderReadsOnlyBoardCounts(t *testing.T) {
+	hydra := [2]string{"Whiptongue Hydra — destroy all creatures with flying; put a +1/+1 counter on this creature for each one",
+		"When this creature enters, destroy all creatures with flying. Put a +1/+1 counter on this creature for each creature destroyed this way."}
+	thopter := [2]string{"Sai, Master Thopterist — create a Thopter",
+		"Whenever you cast an artifact spell, create a 1/1 colorless Thopter artifact creature token with flying."}
+	spider := [2]string{"Skyfisher Spider — you may gain 1 life for each creature card in your graveyard",
+		"When this creature dies, you may gain 1 life for each creature card in your graveyard. If you do, exile this card from your graveyard."}
+	rat := [2]string{"Ogre Slumlord — create a Rat", "Whenever another nontoken creature dies, you may create a 1/1 black Rat creature token."}
+	for name, batch := range map[string][][2]string{
+		"Whiptongue Hydra": {hydra, thopter},
+		"Skyfisher Spider": {spider, rat},
+	} {
+		if got, sorted := suggestFor(30, batch...); sorted {
+			t.Errorf("%s: order %v, a token maker moved ahead of a count that is not the board", name, got)
+		}
+	}
+}
+
+// #6799: a Gold token is not an attacking creature, so Curse of
+// Opulence is not moved ahead of Tesak's count of attackers.
+func TestSuggestTriggerOrderCountsOnlyCreatureTokensForACreatureCount(t *testing.T) {
+	if got, sorted := suggestFor(19,
+		[2]string{"Tesak, Judith's Hellhound — add {R} for each attacking creature", "Whenever Tesak attacks, add {R} for each attacking creature."},
+		[2]string{"Curse of Opulence — create a Gold token", "Whenever enchanted player is attacked, create a Gold token. (It's an artifact with \"Sacrifice this token: Add one mana of any color.\")"},
+	); sorted {
+		t.Errorf("order %v: a Gold token moved ahead of a count of attacking creatures", got)
+	}
+}

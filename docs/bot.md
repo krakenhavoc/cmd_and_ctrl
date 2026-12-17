@@ -1797,7 +1797,14 @@ opponent would want to respond to is not priced.
 leaves it off. The rules live in `protocol/trigger_order_suggest.go`
 (#6689), where the view also uses them to pre-sort a player's
 trigger-order prompt (`trigger_order_suggested`), so a player's default
-is the order the bot would pick.
+is the order the bot would pick. An ability the printed clause quotes (a
+token's, in its reminder text) is not read as the trigger's own, so an
+investigate is no draw and a Food maker no life gain (#6751). A count of
+cards in a graveyard or of what the trigger itself destroyed is no board
+count, "for each attacking creature" is one, and a count of creatures
+puts only creature makers first (#6799). The expert check behind both is
+in bot-testing.md, [Trigger prompts a player
+sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 
 ### Its own trigger's target (#6679, S75)
 

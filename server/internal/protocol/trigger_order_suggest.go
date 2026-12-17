@@ -43,16 +43,19 @@ type TriggerTraits struct {
 	MakesCreatures bool
 	MakesCounters  bool
 	CountsBoard    bool
-	ReadsPower     bool
-	Draws          bool
-	Discards       bool
-	LandFromHand   bool
-	Filters        bool
-	GainsLife      int
-	LosesLife      int
-	ReadsLife      bool
-	CausesDeaths   bool
-	CountsDeaths   bool
+	// CountsCreatures narrows CountsBoard to creatures (#6799): "for
+	// each attacking creature" counts no Treasure.
+	CountsCreatures bool
+	ReadsPower      bool
+	Draws           bool
+	Discards        bool
+	LandFromHand    bool
+	Filters         bool
+	GainsLife       int
+	LosesLife       int
+	ReadsLife       bool
+	CausesDeaths    bool
+	CountsDeaths    bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -91,9 +94,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("+1/+1 counter") && !has("remove") {
 		t.MakesCounters = true
 	}
-	if has("for each creature") || has("for each artifact") || has("for each token") ||
-		has("for each other creature") || has("number of creatures") || has("number of artifacts") ||
-		has("creatures you control get") || has("each creature you control") {
+	if counts, creatures := boardCount(text); counts {
+		t.CountsCreatures = creatures && !t.CountsBoard
 		t.CountsBoard = true
 	}
 	if has("equal to its power") || has("equal to that creature's power") || has("equal to the greatest power") ||
@@ -133,6 +135,39 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	return t
 }
 
+// boardCount reports whether a trigger reads how many creatures,
+// artifacts or tokens are on the battlefield, so one that makes them
+// should resolve first, and whether it counts only creatures (#6799).
+// "For each creature card in your graveyard" counts cards, not the
+// board, and "for each creature destroyed this way" counts what the
+// trigger itself did: a token made first is only one more thing for it
+// to destroy.
+func boardCount(text string) (counts, creaturesOnly bool) {
+	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
+		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control")
+	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
+	if !strings.Contains(text, " this way") {
+		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
+		others = others || countsKind(text, "for each artifact")
+	}
+	return creatures || others, creatures && !others
+}
+
+// countsKind reports whether text has "for each <kind>" not followed by
+// " card" (a card in a graveyard or a library is not on the board).
+func countsKind(text, phrase string) bool {
+	for rest := text; ; {
+		i := strings.Index(rest, phrase)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(phrase):]
+		if !strings.HasPrefix(rest, " card") {
+			return true
+		}
+	}
+}
+
 // TriggerPrecedence is how much a should resolve before b, for a
 // controller at life.
 func TriggerPrecedence(a, b TriggerTraits, life int) float64 {
@@ -152,6 +187,10 @@ type triggerOrderRule struct {
 
 var triggerOrderRules = []triggerOrderRule{
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
+		if b.CountsCreatures {
+			// #6799: a Treasure is not counted as a creature.
+			return b2f(a.MakesCreatures && b.CountsBoard)
+		}
 		return b2f((a.MakesTokens || a.MakesCreatures) && b.CountsBoard)
 	}},
 	{"counters before what reads power", func(a, b TriggerTraits, _ int) float64 {
