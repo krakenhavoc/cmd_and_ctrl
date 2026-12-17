@@ -234,6 +234,14 @@ const VariantXPumps = "xpumps"
 // XPumpsContestant is an arena name only.
 const XPumpsContestant = string(tiers.Heuristic) + "-" + VariantXPumps
 
+// VariantMaxXLife is today's heuristic offered only the largest X for a
+// sweep whose X is paid in life, as before #6711's second half
+// (Config.OfferXLifeSteps false), seated as `heuristic-maxxlife`.
+const VariantMaxXLife = "maxxlife"
+
+// MaxXLifeContestant is an arena name only.
+const MaxXLifeContestant = string(tiers.Heuristic) + "-" + VariantMaxXLife
+
 // VariantReStack is today's heuristic stacking an activation on a pick
 // an ability already on the stack takes (a graveyard exile, a ping), as
 // before #6750 (Config.AbilitiesOnStack false), seated as `heuristic-
@@ -1158,6 +1166,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTriggerMana}, nil
 	case XPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXPumps}, nil
+	case MaxXLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantMaxXLife}, nil
 	case ReStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReStack}, nil
 	case CantBlockContestant:
@@ -1616,6 +1626,8 @@ func knownVariant(v string) bool {
 	case VariantNoResolutionMana, VariantTriggerMana:
 		return true
 	case VariantXPumps:
+		return true
+	case VariantMaxXLife:
 		return true
 	case VariantReStack:
 		return true
@@ -2318,6 +2330,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTriggerMana:
 		h := heuristic.DefaultConfig()
 		h.PlanTriggerMana = true
+		opt.Heuristic = &h
+	case VariantMaxXLife:
+		h := heuristic.DefaultConfig()
+		h.OfferXLifeSteps = false
 		opt.Heuristic = &h
 	case VariantXPumps:
 		h := heuristic.DefaultConfig()

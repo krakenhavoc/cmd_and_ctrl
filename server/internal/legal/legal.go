@@ -795,6 +795,21 @@ type Options struct {
 	// the same are locked together or not at all (a held card's reserve).
 	KeepManaSources ManaKeepOrder
 
+	// OfferX names more X values to announce for a cast whose X is paid
+	// in life and whose mana cost has no {X} (#6711: Toxic Deluge). The
+	// enumerator announces the largest X the life allows and stops there,
+	// so a policy that wants X=5 at 34 life was handed X=33. Each value it
+	// returns inside the move's open X range is offered as one more move,
+	// the same cast at the same price with another x_value, out of the
+	// budget the target walk left, as the all-life and full delve
+	// payments are (#1013).
+	//
+	// Nil, the default and what every non-bot caller passes, offers the
+	// one announcement as before. A sixth hook rather than OrderTargets
+	// because it asks for moves the enumerator would not make, not an
+	// order among those it would.
+	OfferX XOffer
+
 	// Source asks for one card's moves only (ADR 0122 §6.2): every move
 	// whose card is this instance, and every block on or by it. Naming
 	// a card also lifts every count cap — MaxExpansionPerSource, MaxX
@@ -834,6 +849,11 @@ type DiscardOrder func(c TargetCandidate) float64
 // instant's colours are worth keeping for every cast but its own, and
 // only as far as the cast's own mana leaves room for them.
 type ManaKeepOrder func(cast ManaKeepCast, c TargetCandidate) float64
+
+// XOffer names the X values worth announcing for `card`, a cast whose X is
+// paid in life, inside the open range lo..hi (Options.OfferX, #6711).
+// Values outside the range, and the one already announced, are ignored.
+type XOffer func(card uuid.UUID, lo, hi int) []int
 
 // ManaKeepCast is the cast a ManaKeepOrder is asked about.
 type ManaKeepCast struct {

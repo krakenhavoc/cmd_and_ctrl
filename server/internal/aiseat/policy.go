@@ -173,6 +173,22 @@ type ManaKeeper interface {
 	ManaKeep(in Input) legal.ManaKeepOrder
 }
 
+// XOfferer is an optional Policy extension (#6711). A policy that
+// implements it names the X values worth announcing for a cast whose X
+// is paid in life (Toxic Deluge), and the enumerator offers each as one
+// more move; one that does not is offered the largest X, as before.
+//
+// It exists because the bot chooses among moves and cannot fill a
+// move's open X range: offered only X = life - 1, it paid 20 of 34 life
+// for a sweep that X=5 would have done.
+//
+// `in` carries the View and the Seat and NOT the moves: it is called to
+// build the move list. The returned function is called once per such
+// cast during that one enumeration and must not retain anything.
+type XOfferer interface {
+	XOffer(in Input) legal.XOffer
+}
+
 // Policy decides. Decide must respect ctx — the runner imposes a
 // hard deadline and falls back when it expires — and must be safe to
 // call from one goroutine at a time per seat.

@@ -1969,6 +1969,29 @@ modeLoop:
 			emit(altCostSets[0], first.modes, first.targets, first.delveFull.x, first.life, first.delveFull.cost, first.dist, first.discards, first.sacs, first.delveFull.ids, nil)
 		}
 	}
+	// #6711: more announcements of an X paid in life, named by the
+	// policy (Options.OfferX), out of the leftover budget for the #1013
+	// reason. Only where the mana cost has no {X} slot, so the price the
+	// first announcement solved is the price of every one; the move's
+	// open range (ADR 0122 §6.2) already says each is payable with the
+	// rest of its params unchanged.
+	if e.opts.OfferX != nil && first.xv != nil && first.xv.Min != nil && first.xv.Max != nil &&
+		addCost != nil && addCost.PayLifeX && first.cost.XSlots == 0 {
+		lo, hi := *first.xv.Min, *first.xv.Max
+		seen := map[int]bool{first.x: true}
+		for _, x := range e.opts.OfferX(card.InstanceID, lo, hi) {
+			if x < lo || x > hi || seen[x] {
+				continue
+			}
+			seen[x] = true
+			if budget <= 0 {
+				e.budgetSpent()
+				break
+			}
+			budget--
+			emit(altCostSets[0], first.modes, first.targets, x, first.life, first.cost, first.dist, first.discards, first.sacs, first.delve, first.xv)
+		}
+	}
 	for i, altPaid := range altCostSets[1:] {
 		if budget <= 0 {
 			e.budgetSpent()

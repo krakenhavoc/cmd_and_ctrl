@@ -34,6 +34,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nosparemana":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoSpareMana},
 		"heuristic-noriders":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoRiders},
 		"heuristic-xpumps":          {Tier: tiers.Heuristic, Variant: botarena.VariantXPumps},
+		"heuristic-maxxlife":        {Tier: tiers.Heuristic, Variant: botarena.VariantMaxXLife},
 		"heuristic-restack":         {Tier: tiers.Heuristic, Variant: botarena.VariantReStack},
 		"heuristic-noteampumps":     {Tier: tiers.Heuristic, Variant: botarena.VariantNoTeamPumps},
 		// #3615.

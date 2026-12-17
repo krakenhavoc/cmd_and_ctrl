@@ -38,6 +38,7 @@ type capabilities struct {
 	ringBearer    bool // concede.go — legal.Options.OrderRingBearer (ADR 0114 §7)
 	discardPricer bool // concede.go — legal.Options.OrderDiscard (#6592)
 	manaKeeper    bool // concede.go — legal.Options.KeepManaSources (#6677)
+	xOfferer      bool // concede.go — legal.Options.OfferX (#6711)
 	conceder      bool // concede.go — the seat scoops
 	tracer        bool // runner.go — DecideTraced for the decision log
 	improviser    bool // improvise.go — ADR 0033 §8 (#686)
@@ -51,6 +52,7 @@ func capabilitiesOf(p aiseat.Policy) capabilities {
 	_, c.ringBearer = aiseat.Capability[aiseat.RingBearerOrderer](p)
 	_, c.discardPricer = aiseat.Capability[aiseat.DiscardPricer](p)
 	_, c.manaKeeper = aiseat.Capability[aiseat.ManaKeeper](p)
+	_, c.xOfferer = aiseat.Capability[aiseat.XOfferer](p)
 	_, c.conceder = aiseat.Capability[aiseat.Conceder](p)
 	_, c.tracer = aiseat.Capability[aiseat.Tracer](p)
 	_, c.improviser = aiseat.Capability[aiseat.Improviser](p)
@@ -72,14 +74,14 @@ func TestEveryShippedTierForwardsItsOptionalHooks(t *testing.T) {
 	want := map[aiseat.Tier]capabilities{
 		aiseat.TierRandom: {},
 		aiseat.TierHeuristic: {
-			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, manaKeeper: true, conceder: true, tracer: true,
+			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
 		},
 		aiseat.TierAssisted: {
-			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, manaKeeper: true, conceder: true, tracer: true,
+			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
 			improviser: true, spender: true,
 		},
 		aiseat.TierStrong: {
-			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, manaKeeper: true, conceder: true, tracer: true,
+			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
 			improviser: true, spender: true,
 		},
 	}

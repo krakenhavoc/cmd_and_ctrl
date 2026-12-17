@@ -237,3 +237,41 @@ func effectsWithPayLifeX() []payLifeXSpec {
 	}
 	return out
 }
+
+// #6711: a policy's Options.OfferX names more X values for a cast whose
+// X is paid in life, and each one inside the open range is offered as
+// the same cast at another X. One outside the range, or the one already
+// announced, is not offered twice.
+func TestToxicDelugeOffersThePolicysXValues(t *testing.T) {
+	g := newTable(t)
+	active := g.Seats[g.Turn.ActiveSeat]
+	deluge := delugeInHand(t, g, active)
+	active.Life = 34
+
+	var asked uuid.UUID
+	opts := legal.Options{OfferX: func(card uuid.UUID, lo, hi int) []int {
+		asked = card
+		// The life allows 33; Options.MaxX (20) caps the range.
+		if lo != 1 || hi != 20 {
+			t.Errorf("OfferX asked for %d..%d at 34 life, want 1..20", lo, hi)
+		}
+		return []int{5, 2, 20, 40, 5}
+	}}
+	casts := castMovesFor(legal.EnumerateForWithOptions(g, active.ID, opts), deluge)
+	if asked != deluge {
+		t.Errorf("OfferX was asked about %v, want the Deluge %v", asked, deluge)
+	}
+	got := map[int]int{}
+	for _, m := range casts {
+		got[xValueOf(t, m)]++
+	}
+	if len(got) != 3 || got[20] != 1 || got[5] != 1 || got[2] != 1 {
+		t.Errorf("casts at X %v, want one each at 20, 5 and 2", got)
+	}
+	dispatchAll(t, g, active.ID, legal.EnumerateForWithOptions(g, active.ID, opts))
+
+	// Without the hook, the one largest X, as before.
+	if n := len(castMovesFor(legal.EnumerateFor(g, active.ID), deluge)); n > 1 {
+		t.Errorf("%d casts without OfferX, want at most 1", n)
+	}
+}
