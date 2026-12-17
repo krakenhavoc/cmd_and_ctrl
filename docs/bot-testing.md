@@ -4405,7 +4405,7 @@ flattened, lockstep, turn budget 60, Wilson 95% intervals:
 No stall. The head to head is noise: a lifelink blocker in front of a
 near-kill comes up a few times in a hundred games. The change is kept
 for the decisions it fixes, with no regression in games or the suite
-(519 of 567 with the new position, the pin 352).
+(543 of 624 on develop `da738eb9e` with the new position, the pin 365).
 
 ## Test knobs
 
