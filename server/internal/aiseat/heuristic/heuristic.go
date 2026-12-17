@@ -801,18 +801,6 @@ type Config struct {
 	// #6726). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nopushbykill`.
 	PushByKill bool
-	// PushLeastPower credits an attacker in the push only with the
-	// damage the seat still needs, less PushOverkill per point past it,
-	// and gives it no focus bonus, so the smallest attacker that makes
-	// the kill goes and the bigger ones are left for a second kill this
-	// turn (push_least.go, #6773). Needs PushByKill. Off sent a 15/13 at
-	// a seat on 2 that a 2/2 killed, and the open seat on 24 the rest
-	// would have killed lived. On in DefaultConfig; off in
-	// BaselineConfig and the arena's `heuristic-pushbiggest`.
-	PushLeastPower bool
-	// PushOverkill is what PushLeastPower charges per point of an
-	// attacker's damage past what the seat still needs.
-	PushOverkill float64
 	// FirstStrikeTeam credits a first-strike blocker with holding a
 	// trampler in full, in the trample bound of a kill check, only when
 	// the first strikers that could block it can kill it together
@@ -866,6 +854,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolethaltrim`.
 	TrimLethalPush bool
+	// PushLeastPower credits an attacker in the push only with the
+	// damage the seat still needs, less PushOverkill per point past it,
+	// and gives it no focus bonus, so the smallest attacker that makes
+	// the kill goes and the bigger ones are left for a second kill this
+	// turn (push_least.go, #6773). Needs PushByKill. Off sent a 15/13 at
+	// a seat on 2 that a 2/2 killed, and the open seat on 24 the rest
+	// would have killed lived. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-pushbiggest`.
+	PushLeastPower bool
+	// PushOverkill is what PushLeastPower charges per point of an
+	// attacker's damage past what the seat still needs.
+	PushOverkill float64
 	// PriceCounterRelevance prices countering an opponent's spell at
 	// nothing when a counter from another seat already targets it, or
 	// when its every target belongs to a seat that is neither the bot
@@ -1817,11 +1817,8 @@ func DefaultConfig() Config {
 		// #6727: a lifelink blocker's gain counts against a kill.
 		LifelinkBlocks: true,
 		// #6728, #6726: the all-in push.
-		KillTracksNow: true,
-		PushByKill:    true,
-		// #6773: the least power that makes the kill.
-		PushLeastPower: true,
-		PushOverkill:   0.05,
+		KillTracksNow:  true,
+		PushByKill:     true,
 		DeathDrains:    true,
 		PriceStackDoom: true,
 		// #6729: a first striker holds a trampler only if they can kill it.
@@ -1833,6 +1830,9 @@ func DefaultConfig() Config {
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
 		PriceUtilityBodies: true,
+		// #6773: the least power that makes the kill.
+		PushLeastPower: true,
+		PushOverkill:   0.05,
 		// #3615: one all-in kill at a time, and no overkill.
 		TrimLethalPush: true,
 		// #3615: no counter for a spell that spares the bot.
@@ -2276,8 +2276,6 @@ func BaselineConfig() Config {
 	c.LifelinkBlocks = false
 	c.KillTracksNow = false
 	c.PushByKill = false
-	c.PushLeastPower = false
-	c.PushOverkill = 0
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.LandFloorCountsHand = false
@@ -2286,6 +2284,8 @@ func BaselineConfig() Config {
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
 	c.TrimLethalPush = false
+	c.PushLeastPower = false
+	c.PushOverkill = 0
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false

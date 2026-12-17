@@ -560,6 +560,15 @@ const VariantFullAuraHost = "fullaurahost"
 // FullAuraHostContestant is an arena name only.
 const FullAuraHostContestant = string(tiers.Heuristic) + "-" + VariantFullAuraHost
 
+// VariantPushBiggest is today's heuristic crediting an attacker in the
+// all-in push with all the damage it adds, so its biggest attacker goes
+// at the seat that needs the least, as before #6773
+// (Config.PushLeastPower false), seated as `heuristic-pushbiggest`.
+const VariantPushBiggest = "pushbiggest"
+
+// PushBiggestContestant is an arena name only.
+const PushBiggestContestant = string(tiers.Heuristic) + "-" + VariantPushBiggest
+
 // VariantNoLethalSearch disables only #6610's search for a kill this
 // turn that takes several cards and combat, and its game-winning swing
 // (Config.SearchLethal false), seated as `heuristic-nolethalsearch`.
@@ -1063,6 +1072,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noyield` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
+// `heuristic-pushbiggest` (#6773) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nopings` (#6610) is one too.
 // `heuristic-nolifelinkblocks` (#6727) is one too.
@@ -1232,6 +1242,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
 	case FullAuraHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
+	case PushBiggestContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPushBiggest}, nil
 	case NoLethalSearchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLethalSearch}, nil
 	case NoPingsContestant:
@@ -1640,6 +1652,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines6:
 		return true
 	case VariantFullAuraHost:
+		return true
+	case VariantPushBiggest:
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
@@ -2440,6 +2454,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullAuraHost:
 		h := heuristic.DefaultConfig()
 		h.ShareAuraBenefit = false
+		opt.Heuristic = &h
+	case VariantPushBiggest:
+		h := heuristic.DefaultConfig()
+		h.PushLeastPower = false
 		opt.Heuristic = &h
 	case VariantNoLethalSearch:
 		h := heuristic.DefaultConfig()
