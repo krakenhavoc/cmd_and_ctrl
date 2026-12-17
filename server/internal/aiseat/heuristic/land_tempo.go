@@ -71,7 +71,10 @@ func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool
 			continue
 		}
 		alt := st.castSource(decode[castParams](other.Params).InstanceID)
-		if alt == nil || !p.landEntersUntapped(st, alt) || len(alt.ManaAbilities) == 0 {
+		if alt == nil || len(alt.ManaAbilities) == 0 {
+			continue
+		}
+		if !p.landEntersUntapped(st, alt) && !p.shockOverTapland(st, alt, c) {
 			continue
 		}
 		if !p.landUnlocksSpell(st, alt) && !p.landUnlocksCommander(st, alt) {
@@ -136,4 +139,18 @@ func bounceCostsACast(st *state) bool {
 		}
 	}
 	return false
+}
+
+// shockOverTapland reports that alt is a shockland that could enter
+// untapped for its life while c only ever gives no mana this turn: a
+// tapland or a fetch that finds a tapped land (#6776,
+// Config.IdleTaplandBeforeShock). On a turn whose mana buys nothing the
+// tapland goes first, and the shockland is kept for a turn that needs
+// it untapped. Played now, the shockland enters tapped (its life is
+// not worth paying for nothing) and the tapland still enters tapped
+// next turn: a mana lost. Round 11's seeds 15002 and 15004 played
+// Hallowed Fountain tapped on turn 1 and Bojuka Bog on turn 2, and
+// Arcane Signet waited a turn.
+func (p *Policy) shockOverTapland(st *state, alt, c *protocol.CardView) bool {
+	return p.cfg.IdleTaplandBeforeShock && p.landEntry(st, alt) == "pay_life" && p.landEntry(st, c) != "pay_life"
 }

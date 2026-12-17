@@ -802,6 +802,14 @@ const VariantNoCheckLand = "nocheckland"
 // NoCheckLandContestant is an arena name only.
 const NoCheckLandContestant = string(tiers.Heuristic) + "-" + VariantNoCheckLand
 
+// VariantShockFirst is today's heuristic playing a shockland tapped
+// before a tapland on a turn whose mana buys nothing, as before #6776
+// (Config.IdleTaplandBeforeShock false), seated as `heuristic-shockfirst`.
+const VariantShockFirst = "shockfirst"
+
+// ShockFirstContestant is an arena name only.
+const ShockFirstContestant = string(tiers.Heuristic) + "-" + VariantShockFirst
+
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
 // kill Sheoldred, as before #6626 (Config.KeepAnswers false), seated as
@@ -1096,6 +1104,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolandtempo` (#6625) is one too.
 // `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
 // `heuristic-nocheckland` (#6775) is one too.
+// `heuristic-shockfirst` (#6776) is one too.
 // `heuristic-nokeepanswers` (#6626) is one too.
 // `heuristic-nowipereserve` (#6658) is one too.
 // `heuristic-nocounterthreat` (#6657) is one too.
@@ -1305,6 +1314,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandColours}, nil
 	case NoCheckLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCheckLand}, nil
+	case ShockFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockFirst}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
@@ -1666,7 +1677,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantKeepScrewed, VariantNoLandColours:
 		return true
-	case VariantNoCheckLand:
+	case VariantNoCheckLand, VariantShockFirst:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -2584,6 +2595,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCheckLand:
 		h := heuristic.DefaultConfig()
 		h.CheckLandEntry = false
+		opt.Heuristic = &h
+	case VariantShockFirst:
+		h := heuristic.DefaultConfig()
+		h.IdleTaplandBeforeShock = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

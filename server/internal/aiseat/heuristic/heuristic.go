@@ -81,6 +81,13 @@ type Config struct {
 	// Island on the colour tie-break and it entered tapped. Off is the
 	// arena's `heuristic-nocheckland`.
 	CheckLandEntry bool
+	// IdleTaplandBeforeShock plays a land that only ever enters tapped
+	// before a shockland on a turn whose mana buys nothing (#6776,
+	// land_tempo.go's shockOverTapland), needing LandDropByTurnMana.
+	// Off is the arena's `heuristic-shockfirst`: the shockland went in
+	// tapped on the colour tie-break, and the tapland cost next turn's
+	// mana.
+	IdleTaplandBeforeShock bool
 
 	Weights Weights
 
@@ -1687,7 +1694,9 @@ func DefaultConfig() Config {
 		LandDropColours:    true,
 		// #6775: a checkland's entry read off the board.
 		CheckLandEntry: true,
-		Weights:        DefaultWeights(),
+		// #6776: Bojuka Bog before Hallowed Fountain on an idle turn.
+		IdleTaplandBeforeShock: true,
+		Weights:                DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -2090,6 +2099,7 @@ func BaselineConfig() Config {
 	c.LandDropByTurnMana = false
 	c.LandDropColours = false
 	c.CheckLandEntry = false
+	c.IdleTaplandBeforeShock = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false

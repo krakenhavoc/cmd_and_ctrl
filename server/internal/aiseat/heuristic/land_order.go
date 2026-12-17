@@ -52,6 +52,10 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 		}
 	}
 	if p.cfg.LandDropByTurnMana && p.idleTapland(st, m, c) {
+		if p.cfg.IdleTaplandBeforeShock && p.landEntry(st, c) != "pay_life" {
+			// Before an idle shockland too, whatever the colours.
+			return v + 0.25 + taplandOverShock, "land drop: this turn's mana goes unused, the tapped land now"
+		}
 		return v + 0.25, "land drop: this turn's mana goes unused, the tapped land now"
 	}
 	if p.landEntersUntapped(st, c) && (p.landUnlocksSpell(st, c) || p.cfg.LandDropByTurnMana && p.landUnlocksCommander(st, c)) {
@@ -283,6 +287,13 @@ func (p *Policy) fastlandWhileUntapped(st *state, c *protocol.CardView) bool {
 	n := c.Purpose.LandEntryOtherLandsAtMost
 	return n > 0 && st.myLands(c.InstanceID) <= n
 }
+
+// taplandOverShock is what a land that only ever enters tapped adds
+// over an idle shockland on a turn whose mana buys nothing
+// (Config.IdleTaplandBeforeShock): more than the colour tie-break's cap
+// (landDropColourCap), so a shockland of the colour the hand wants
+// still waits for the turn it can enter untapped.
+const taplandOverShock = 0.25
 
 // fastlandFirst is what fastlandWhileUntapped adds to a land drop: less
 // than a colour the hand lacks (landDropColourFit), more than a tie.

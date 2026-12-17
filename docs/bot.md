@@ -5377,6 +5377,16 @@ The commander now counts for #4317's untapped-land preference as well:
 an untapped land that makes the commander castable this turn beats a
 tapland.
 
+`Config.IdleTaplandBeforeShock` (#6776, on; off in `BaselineConfig` and
+the arena's `heuristic-shockfirst`) treats a shockland as the untapped
+land a tapland goes before. On such a turn a land that only ever enters
+tapped (or a fetch that finds a tapped land) gets +0.25 over a shockland
+whose mana buys nothing, plus `taplandOverShock` (0.25) so the colour
+tie-break (capped at 0.20) cannot put the shockland first. The
+shockland waits for a turn it can enter untapped for its life. Before
+this, Hallowed Fountain went in tapped on turn 1 beside Bojuka Bog, and
+the Bog entered tapped on turn 2 as well.
+
 ### A God below its devotion (#6659, S75)
 
 `Config.PriceGodDevotion` (`god_devotion.go`, on; off in `BaselineConfig`
