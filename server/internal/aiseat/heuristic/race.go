@@ -127,7 +127,8 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 	best := (*racePlan)(nil)
 	across := p.cfg.RaceBestSeat && p.cfg.RaceEndsSoonest
 	for _, def := range focusFirst(st.opps, focus) {
-		if def.Life <= 0 {
+		if def.Life <= 0 || (p.cfg.ReadLockedLife && (def.CantLoseLife || def.NoDamage)) {
+			// locked_life.go: no race ends at a seat life can't finish.
 			continue
 		}
 		committed, joinable := raceSwing(st, moves, def)

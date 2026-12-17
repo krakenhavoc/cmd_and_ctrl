@@ -376,7 +376,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if atk == nil || def == nil {
 			continue
 		}
-		if secured[ap.Target] {
+		if secured[ap.Target] || def.NoDamage {
+			// locked_life.go: no damage reaches a seat with protection
+			// from everything.
 			continue
 		}
 		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) {
@@ -553,7 +555,7 @@ func (p *Policy) lethalPush(st *state, def *SeatEval) bool {
 // of the same instance ID (a flip that pumps it, face_up_pump.go). A nil
 // `as` is the board as it is.
 func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) bool {
-	if def.Life <= 0 {
+	if def.Life <= 0 || def.NoDamage {
 		return false
 	}
 	blockers := defenderBlockers(st, def.ID)
@@ -745,7 +747,7 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 		}
 	}
 	if free <= 0 && !exposed {
-		if declaredPower+combatPower(atk) >= def.Life {
+		if declaredPower+combatPower(atk) >= def.Life && !(p.cfg.ReadLockedLife && def.CantLoseLife) {
 			return damage + p.cfg.LethalBonus, "lethal, unblockable"
 		}
 		if len(blockers) == 0 {

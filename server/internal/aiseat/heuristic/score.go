@@ -330,6 +330,12 @@ type SeatEval struct {
 	// clamps it — a seat damage can't finish is not a lethal target,
 	// is not hopeless, and is not in more danger at −10 than at 0.
 	CantLoseLife bool
+	// NoDamage is true while damage to this player is prevented: the
+	// player has protection from everything (Teferi's Protection, The
+	// One Ring), so an attack at it does nothing at all, commander
+	// damage included (locked_life.go, #6762). Set only with
+	// Config.ReadLockedLife.
+	NoDamage bool
 
 	// Creatures is the creature portion of Board; Board is every
 	// permanent this seat controls.
