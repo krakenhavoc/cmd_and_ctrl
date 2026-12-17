@@ -3220,6 +3220,28 @@ loss it is: returning its own Sun Titan three times was the mode proxy,
 heuristic without them. The measurement is in
 [bot-testing.md](bot-testing.md#pings-toward-a-kill-6610-s75).
 
+### A wipe that sets off the opponents' death drains (#6712, S75)
+
+A sweep was priced by what it removes and by the wipe it no longer holds
+([#6658](#a-wipe-kept-for-a-board-worth-wiping-6658-s75)). It was never
+priced by what its deaths set off. With `Config.PriceSweepDrains` (on,
+`sweep_drains.go`), a declared sweep that kills creatures (destroy,
+damage, −N/−N or sacrifice; an exile or a bounce is no death) pays for
+the life the opponents' declared death drains
+([below](#death-drains-6610-6595-s75)) take from the bot. That is each
+row's each-opponent loss and damage, times the deaths it sees (every
+creature's for Syr Konrad and Blood Artist, its controller's own
+otherwise), times one plus that controller's `death_extra_triggers`. A
+target drain counts when the bot is the opponent closest to dead. The
+triggers look back (CR 603.10a), so a payoff the sweep kills still
+counts. The cast pays `LifeCostValue` of that loss and is refused when
+the loss is the bot's whole life. Before this, the bot cast Wrath of God
+at 8 life into an opponent's Syr Konrad and seven other creatures and
+fell to 1 (lost game A 5018, #3615 round 9). A drain that the catalog
+does not declare (Vengeful Bloodwitch, Kokusho) is still unpriced.
+`BaselineConfig()` turns it off. `heuristic-nosweepdrains` seats
+today's heuristic without it.
+
 ### Death drains (#6610, #6595, S75)
 
 An aristocrats deck kills by sacrificing creatures to its death

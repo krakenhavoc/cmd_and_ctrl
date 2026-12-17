@@ -920,6 +920,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6658 (wipe_reserve.go): a wipe spent now is not kept for
 		// the board the opponents' hands still hold.
 		v -= st.wipeReserve(p.cfg, ps.sweeps)
+		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
+		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
+			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {
+				return suicideValue, "cast declined: the death drains it sets off would kill the bot"
+			} else {
+				v -= dv
+			}
+		}
 		if r := p.rampPremium(st, card); r > 0 {
 			v += r
 			reason = "cast mana source"

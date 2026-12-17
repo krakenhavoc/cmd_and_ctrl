@@ -833,6 +833,12 @@ type Config struct {
 	// baseline and the arena's `heuristic-notriggertargets`) prices it as
 	// targetsValue does, every opposing permanent removed.
 	PriceTriggerTargets bool
+	// PriceSweepDrains charges a sweep the life the opponents' declared
+	// death drains take from the bot when the creatures it kills die,
+	// and refuses one whose drains would kill it (sweep_drains.go,
+	// #6712). Off (the baseline and the arena's
+	// `heuristic-nosweepdrains`) a sweep is priced without them.
+	PriceSweepDrains bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1699,6 +1705,8 @@ func DefaultConfig() Config {
 		OrderTriggers: true,
 		// #6679: a trigger's target by what its row declares.
 		PriceTriggerTargets: true,
+		// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
+		PriceSweepDrains: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2115,6 +2123,7 @@ func BaselineConfig() Config {
 	c.PriceCounterThreat = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
+	c.PriceSweepDrains = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
