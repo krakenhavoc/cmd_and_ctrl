@@ -9253,11 +9253,16 @@ func phyrexianSymbolsIn(g *game.Game, payer uuid.UUID, costStr string) (total, g
 // mana abilities" is live (Karn's Sylex, #5660), so the client offers no
 // "or 2 life" payment the engine refuses. A mana ability's cost, a tax
 // and a pay-unless cost keep phyrexianSymbolsIn.
+//
+// The world rule is a walk of the battlefield, and the view asks this per
+// ability row, so it is asked only for a cost that has a symbol to zero
+// (#6753): nearly none do.
 func lifePayableSymbolsIn(g *game.Game, payer uuid.UUID, costStr string) (total, granted int) {
-	if g.CantPayLifeToCastOrActivateForEffect() {
+	total, granted = phyrexianSymbolsIn(g, payer, costStr)
+	if (total > 0 || granted > 0) && g.CantPayLifeToCastOrActivateForEffect() {
 		return 0, 0
 	}
-	return phyrexianSymbolsIn(g, payer, costStr)
+	return total, granted
 }
 
 // castableNow is `castable_here` for a card in a graveyard, on a

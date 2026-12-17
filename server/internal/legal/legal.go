@@ -1169,12 +1169,26 @@ type enumerator struct {
 	// by canAutoTap: every payment probe of one enumeration shares one
 	// gather of the seat's mana sources.
 	sources *game.ManaSourceMemo
+	// costBars is the pass's answer to the "players can't pay life or
+	// sacrifice …" world rules (#6753), asked once on first use: the
+	// enumeration asks it per activated ability, and each ask walked the
+	// battlefield.
+	costBars *game.WorldCostBars
 }
 
 // canAutoTap is game.AutoTapTopUpForEffectExcluding through the pass's
 // mana-source memo (#6736). The enumeration holds g's read lock from
 // start to end and writes nothing, so a gather made for the first
 // probe is the gather every later probe of the pass would make.
+// worldBars is the pass's WorldCostBars, walked once.
+func (e *enumerator) worldBars() game.WorldCostBars {
+	if e.costBars == nil {
+		b := e.g.WorldCostBarsForEffect()
+		e.costBars = &b
+	}
+	return *e.costBars
+}
+
 func (e *enumerator) canAutoTap(cost game.ParsedCost, x int, spend game.ManaSpendContext, excluded map[uuid.UUID]bool) bool {
 	if e.sources == nil {
 		e.sources = game.NewManaSourceMemo(e.g)

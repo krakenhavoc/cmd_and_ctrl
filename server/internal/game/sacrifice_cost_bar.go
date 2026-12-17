@@ -109,3 +109,88 @@ func (g *Game) sacrificeCostBarredLocked(c *Card) bool {
 func (g *Game) SacrificeCostBarredForEffect(cardID uuid.UUID) bool {
 	return g.sacrificeCostBarredLocked(findBattlefieldCard(g, cardID))
 }
+
+// WorldCostBars is what the battlefield's "players can't pay life or
+// sacrifice …" world rules say for one read-only pass (#6753): Yasharn's
+// nonland rule, Angel of Jubilation's creature rule, and the life-only
+// rule (Karn's Sylex). Each is a walk of the whole battlefield through
+// every permanent's layered view, and a caller that asks once per
+// candidate (the auto-tap gather per sacrifice source, the legal
+// enumeration per activated ability) made a pass O(permanents²). One
+// WorldCostBars answers the whole pass with one walk.
+//
+// Only for a pass that does not change the game: a sacrifice or a
+// permanent entering can change the answer.
+type WorldCostBars struct {
+	nonland, creatures, life bool
+}
+
+// worldCostBarsLocked walks the battlefield once for all three rules.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) worldCostBarsLocked() WorldCostBars {
+	var b WorldCostBars
+	if g == nil || g.Battlefield == nil {
+		return b
+	}
+	for i := range g.Battlefield.Cards {
+		eff := g.Battlefield.Cards[i].Effective()
+		b.nonland = b.nonland || eff.ExtraRestrictions.Has(PlayersCantPayLifeOrSacrificeNonlandToCastOrActivate)
+		b.creatures = b.creatures || eff.ThirdRestrictions.Has(PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate)
+		b.life = b.life || eff.Restrictions.Has(PlayersCantPayLifeToCastOrActivate)
+	}
+	return b
+}
+
+// WorldCostBarsForEffect is worldCostBarsLocked for the legal-move
+// enumerator.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) WorldCostBarsForEffect() WorldCostBars {
+	return g.worldCostBarsLocked()
+}
+
+// CantPayLifeToCastOrActivate is cantPayLifeToCastOrActivateLocked
+// answered from the pass's bars.
+func (b WorldCostBars) CantPayLifeToCastOrActivate() bool {
+	return b.life || b.nonland || b.creatures
+}
+
+// sacrificeCostBarredWithLocked is sacrificeCostBarredLocked with the
+// world rules answered from the pass's bars.
+//
+// Caller must hold g.mu.
+func (g *Game) sacrificeCostBarredWithLocked(c *Card, b WorldCostBars) bool {
+	if c == nil {
+		return false
+	}
+	if g.permanentCantBeSacrificedStaticLocked(c) {
+		return true
+	}
+	if b.nonland && !c.IsLand() {
+		return true
+	}
+	return b.creatures && c.IsCreature()
+}
+
+// SacrificeCostBarredWith is SacrificeCostBarredForEffect answered from
+// the pass's bars.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) SacrificeCostBarredWith(cardID uuid.UUID, b WorldCostBars) bool {
+	return g.sacrificeCostBarredWithLocked(findBattlefieldCard(g, cardID), b)
+}
+
+// CanPayLifeToCastOrActivateWith is CanPayLifeToCastOrActivateLocked
+// answered from the pass's bars.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) CanPayLifeToCastOrActivateWith(p *Player, amount int, b WorldCostBars) bool {
+	if amount <= 0 {
+		return true
+	}
+	if b.CantPayLifeToCastOrActivate() {
+		return false
+	}
+	return g.CanPayLifeLocked(p, amount)
+}

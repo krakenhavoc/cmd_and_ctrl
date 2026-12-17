@@ -1158,6 +1158,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	}
 	var out []tapSource
 	restrictions := g.activeUntapStepRestrictionsLocked()
+	var bars *WorldCostBars
 	p := g.playerByIDLocked(controller)
 	identity := commanderIdentityFor(g, p)
 	// #1222: does anything on this board replace a mana production?
@@ -1265,8 +1266,15 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			}
 			// #3275: nor is one that can't be sacrificed, for an ability
 			// that sacrifices it (the executor's validator refuses it).
-			if picked.SacrificeCost && g.sacrificeCostBarredLocked(&c) {
-				continue
+			// #6753: the world rules are asked once per gather.
+			if picked.SacrificeCost {
+				if bars == nil {
+					b := g.worldCostBarsLocked()
+					bars = &b
+				}
+				if g.sacrificeCostBarredWithLocked(&c, *bars) {
+					continue
+				}
 			}
 			// #540: CR 302.6. A mana creature that entered this turn
 			// cannot pay a {T} cost, and the auto-tapper is not a way
