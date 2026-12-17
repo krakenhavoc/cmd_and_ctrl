@@ -12,11 +12,14 @@ import (
 // issue6722Positions are #6722's wipes held in lost games: Olivia's Wrath
 // against Avenger of Zendikar's Plants (D 5007 sw) and against a board
 // the bot's Vampires then swing through (D 5014 sw), and Blasphemous Act
-// displaced by Kynaios and Tiro, which it would have killed (E 5009 un).
+// displaced by Kynaios and Tiro, which it would have killed, and E 5022
+// un's top-ranked Austere Command, which the two-turn rock comparison put
+// off for the same Kynaios.
 var issue6722Positions = map[string]bool{
-	"judged-42119cdf-2417-s2": true,
-	"judged-f3a8da02-2746-s1": true,
-	"judged-f855b256-1803-s3": true,
+	"judged-42119cdf-2417-s2":     true,
+	"judged-f3a8da02-2746-s1":     true,
+	"judged-f855b256-1803-s3":     true,
+	"plan-sweep-f1022c92-2018-s0": true,
 }
 
 // TestTheWipeThatSavesItIsCast pins #6722. The two Olivia's Wrath windows
@@ -26,7 +29,9 @@ var issue6722Positions = map[string]bool{
 // the turn plan kept the commander before the sweep that kills it. The
 // pinned heuristic misses both Wrath windows; it casts the Act, from
 // before the turn plan reordered a sweep at all, so that window is
-// checked against the switch instead.
+// checked against the switch instead. The Austere Command window passes
+// by #6710's PlanKeepsSweeps (a line holding a sweep is not deferred),
+// merged after the games were played.
 func TestTheWipeThatSavesItIsCast(t *testing.T) {
 	all, err := Load(strengthDir)
 	if err != nil {
