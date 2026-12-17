@@ -46,16 +46,22 @@ type TriggerTraits struct {
 	// CountsCreatures narrows CountsBoard to creatures (#6799): "for
 	// each attacking creature" counts no Treasure.
 	CountsCreatures bool
-	ReadsPower      bool
-	Draws           bool
-	Discards        bool
-	LandFromHand    bool
-	Filters         bool
-	GainsLife       int
-	LosesLife       int
-	ReadsLife       bool
-	CausesDeaths    bool
-	CountsDeaths    bool
+	// CountsSubtype narrows it further to one creature type, "a +1/+1
+	// counter on each Vampire you control" (#6766), and Creates is what
+	// a maker's text says it creates, so only a Vampire maker comes
+	// first.
+	CountsSubtype string
+	Creates       string
+	ReadsPower    bool
+	Draws         bool
+	Discards      bool
+	LandFromHand  bool
+	Filters       bool
+	GainsLife     int
+	LosesLife     int
+	ReadsLife     bool
+	CausesDeaths  bool
+	CountsDeaths  bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -98,12 +104,25 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.CountsCreatures = creatures && !t.CountsBoard
 		t.CountsBoard = true
 	}
+	if t.CountsCreatures {
+		t.CountsSubtype = countedSubtype(text)
+	}
+	if i := strings.Index(text, "create"); i >= 0 && t.MakesTokens {
+		t.Creates = text[i:]
+	}
 	if has("equal to its power") || has("equal to that creature's power") || has("equal to the greatest power") ||
 		has("equal to its toughness") {
 		t.ReadsPower = true
 	}
-	if (has("draw ") || has("draws ")) && !has("opponent draws") && !has("player draws") {
+	// "Each player draws" includes the controller (#6766); "target
+	// player draws" may not.
+	if (has("draw ") || has("draws ")) && !has("opponent draws") && (!has("player draws") || has("each player draws")) {
 		t.Draws = true
+	}
+	if has("connive") {
+		// Connive is a draw, then a discard, whether or
+		// not its reminder text is printed (#6766).
+		t.Draws, t.Discards = true, true
 	}
 	if has("discard") && !has("opponent discards") && !has("player discards") && !has("each opponent") {
 		t.Discards = true
@@ -144,13 +163,34 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 // to destroy.
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
-		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control")
+		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
+		// "A +1/+1 counter on each Vampire you control" (#6766).
+		strings.Contains(text, "+1/+1 counter on each")
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// countedSubtype is the creature type a "+1/+1 counter on each <type>"
+// counts, "vampire" (#6766), or "" when it counts every creature.
+func countedSubtype(text string) string {
+	const key = "+1/+1 counter on each "
+	i := strings.Index(text, key)
+	if i < 0 {
+		return ""
+	}
+	word := text[i+len(key):]
+	if j := strings.IndexAny(word, " ,."); j >= 0 {
+		word = word[:j]
+	}
+	switch word {
+	case "", "creature", "other", "attacking", "nontoken", "token":
+		return ""
+	}
+	return word
 }
 
 // countsKind reports whether text has "for each <kind>" not followed by
@@ -187,6 +227,10 @@ type triggerOrderRule struct {
 
 var triggerOrderRules = []triggerOrderRule{
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
+		if b.CountsSubtype != "" {
+			// #6766: a Saproling gets no counter "on each Plant".
+			return b2f(a.MakesCreatures && strings.Contains(a.Creates, b.CountsSubtype))
+		}
 		if b.CountsCreatures {
 			// #6799: a Treasure is not counted as a creature.
 			return b2f(a.MakesCreatures && b.CountsBoard)

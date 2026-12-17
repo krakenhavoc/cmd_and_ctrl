@@ -187,6 +187,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := TriggerTraitsOf(&StackItemView{Label: tc.label, AbilityText: tc.text}, nil)
+			got.Creates = "" // what a maker creates, read for #6766
 			if got != tc.want {
 				t.Errorf("traits = %+v, want %+v", got, tc.want)
 			}
@@ -260,5 +261,57 @@ func TestSuggestTriggerOrderCountsOnlyCreatureTokensForACreatureCount(t *testing
 		[2]string{"Curse of Opulence — create a Gold token", "Whenever enchanted player is attacked, create a Gold token. (It's an artifact with \"Sacrifice this token: Add one mana of any color.\")"},
 	); sorted {
 		t.Errorf("order %v: a Gold token moved ahead of a count of attacking creatures", got)
+	}
+}
+
+// #6766: the round-10 judged positions, read from their labels alone as
+// the recorded views carry them. The surveil filters the card "each
+// player draws" (judged-1689e581-1598-s0); Clavileño's Vampire Demon is
+// on the battlefield for Cordial Vampire's counters
+// (judged-1b6d3b51-1161-s3); Rhystic Study's draw gives connive's
+// discard one more card to choose from (judged-23bbdda8-1696-s2).
+func TestSuggestTriggerOrderRoundTenJudgedBatches(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		labels []string
+		first  int
+		before [2]int
+	}{
+		{"surveil before each player draws", []string{
+			"Morska, Undersea Sleuth — investigate",
+			"Scrawling Crawler — each player draws a card",
+			"Case of the Shifting Visage — surveil 1",
+		}, -1, [2]int{2, 1}},
+		{"Vampire token before the counters on each Vampire", []string{
+			"Cordial Vampire — a +1/+1 counter on each Vampire you control",
+			"Clavileño — draw a card and create a tapped 4/3 white and black Vampire Demon creature token with flying",
+			"Cordial Vampire — a +1/+1 counter on each Vampire you control",
+		}, 1, [2]int{}},
+		{"a Saproling is no Plant", []string{
+			"Avenger of Zendikar — +1/+1 counter on each Plant (landfall)",
+			"Sporemound — create a 1/1 green Saproling",
+		}, 0, [2]int{}},
+		{"draw before connive", []string{
+			"Ledger Shredder — connive",
+			"Rhystic Study — draw unless caster pays {1}",
+		}, 1, [2]int{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			trigs := make([][2]string, len(tc.labels))
+			for i, l := range tc.labels {
+				trigs[i] = [2]string{l, ""}
+			}
+			got, _ := suggestFor(20, trigs...)
+			pos := make(map[int]int, len(got))
+			for i, x := range got {
+				pos[x] = i
+			}
+			if tc.first >= 0 && got[0] != tc.first {
+				t.Errorf("order %v: %q must resolve first", got, tc.labels[tc.first])
+			}
+			if tc.first < 0 && pos[tc.before[0]] > pos[tc.before[1]] {
+				t.Errorf("order %v: %q must resolve before %q", got, tc.labels[tc.before[0]], tc.labels[tc.before[1]])
+			}
+		})
 	}
 }
