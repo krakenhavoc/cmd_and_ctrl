@@ -45,7 +45,7 @@ func (p *Policy) trimLethalPush(st *state, push map[string]bool) (secured map[st
 	}
 	secured = map[string]bool{}
 	for _, o := range st.opps {
-		if committedKill(st, o) {
+		if committedKill(st, o) || p.trackKill(st, o, committedAttackers(st, o)) {
 			secured[o.ID] = true
 			delete(push, o.ID)
 		}
@@ -140,6 +140,15 @@ func committedKill(st *state, def *SeatEval) bool {
 // committedPower is the damage the creatures already attacking a seat
 // put through its best blocks.
 func committedPower(st *state, def *SeatEval) int {
+	attackers := committedAttackers(st, def)
+	if len(attackers) == 0 {
+		return 0
+	}
+	return unblockedPower(st, def.ID, attackers, defenderBlockers(st, def.ID))
+}
+
+// committedAttackers is the bot's creatures already attacking def.
+func committedAttackers(st *state, def *SeatEval) []*protocol.CardView {
 	var attackers []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
@@ -147,8 +156,5 @@ func committedPower(st *state, def *SeatEval) int {
 			attackers = append(attackers, c)
 		}
 	}
-	if len(attackers) == 0 {
-		return 0
-	}
-	return unblockedPower(st, def.ID, attackers, defenderBlockers(st, def.ID))
+	return attackers
 }

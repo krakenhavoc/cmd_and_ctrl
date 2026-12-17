@@ -567,6 +567,29 @@ const VariantNoLifelinkBlocks = "nolifelinkblocks"
 // NoLifelinkBlocksContestant is an arena name only.
 const NoLifelinkBlocksContestant = string(tiers.Heuristic) + "-" + VariantNoLifelinkBlocks
 
+// VariantNoKillTracks is today's heuristic without #6728's kill this
+// turn by commander damage or poison (Config.KillTracksNow false),
+// seated as `heuristic-nokilltracks`.
+const VariantNoKillTracks = "nokilltracks"
+
+// NoKillTracksContestant is an arena name only.
+const NoKillTracksContestant = string(tiers.Heuristic) + "-" + VariantNoKillTracks
+
+// VariantNoPushByKill is today's heuristic pricing an attacker in the
+// all-in push as before #6726 (Config.PushByKill false), seated as
+// `heuristic-nopushbykill`.
+const VariantNoPushByKill = "nopushbykill"
+
+// NoPushByKillContestant is an arena name only.
+const NoPushByKillContestant = string(tiers.Heuristic) + "-" + VariantNoPushByKill
+
+// VariantNoPushFixes turns both of #6726's and #6728's push changes
+// off, seated as `heuristic-nopushfixes`.
+const VariantNoPushFixes = "nopushfixes"
+
+// NoPushFixesContestant is an arena name only.
+const NoPushFixesContestant = string(tiers.Heuristic) + "-" + VariantNoPushFixes
+
 // VariantNoDeathDrains disables only #6610's and #6595's death drains:
 // in the kill search, the outlet's sacrifices, the drain trigger's
 // target and the drain and Sanguine Bond yields (Config.DeathDrains
@@ -951,6 +974,8 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolethalsearch` (#6610) is one too.
 // `heuristic-nopings` (#6610) is one too.
 // `heuristic-nolifelinkblocks` (#6727) is one too.
+// `heuristic-nokilltracks`, `heuristic-nopushbykill` and
+// `heuristic-nopushfixes` (#6726, #6728) are too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
@@ -1112,6 +1137,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPings}, nil
 	case NoLifelinkBlocksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkBlocks}, nil
+	case NoKillTracksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillTracks}, nil
+	case NoPushByKillContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPushByKill}, nil
+	case NoPushFixesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPushFixes}, nil
 	case NoDeathDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDeathDrains}, nil
 	case NoEngines6Contestant:
@@ -1489,7 +1520,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFullAuraHost:
 		return true
-	case VariantNoPings, VariantNoLifelinkBlocks:
+	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2284,6 +2315,19 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLifelinkBlocks:
 		h := heuristic.DefaultConfig()
 		h.LifelinkBlocks = false
+		opt.Heuristic = &h
+	case VariantNoKillTracks:
+		h := heuristic.DefaultConfig()
+		h.KillTracksNow = false
+		opt.Heuristic = &h
+	case VariantNoPushByKill:
+		h := heuristic.DefaultConfig()
+		h.PushByKill = false
+		opt.Heuristic = &h
+	case VariantNoPushFixes:
+		h := heuristic.DefaultConfig()
+		h.KillTracksNow = false
+		h.PushByKill = false
 		opt.Heuristic = &h
 	case VariantNoDeathDrains:
 		h := heuristic.DefaultConfig()

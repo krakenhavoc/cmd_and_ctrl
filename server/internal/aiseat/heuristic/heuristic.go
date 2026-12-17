@@ -765,6 +765,17 @@ type Config struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// KillTracksNow counts a kill this turn by commander damage or
+	// poison in the all-in push, the trim and the winning swing
+	// (kill_tracks.go, #6728). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nokilltracks`.
+	KillTracksNow bool
+	// PushByKill prices an attacker at a seat in the all-in push by
+	// LethalBonus and the damage it adds past the seat's blocks, not by
+	// what blocking it saves a seat that dies anyway (push_value.go,
+	// #6726). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nopushbykill`.
+	PushByKill bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1715,6 +1726,9 @@ func DefaultConfig() Config {
 		PingKills:    true,
 		// #6727: a lifelink blocker's gain counts against a kill.
 		LifelinkBlocks: true,
+		// #6728, #6726: the all-in push.
+		KillTracksNow:  true,
+		PushByKill:     true,
 		DeathDrains:    true,
 		PriceStackDoom: true,
 		// #3615: a toughness pump with nothing to stop waits.
@@ -2146,6 +2160,8 @@ func BaselineConfig() Config {
 	c.SearchLethal = false
 	c.PingKills = false
 	c.LifelinkBlocks = false
+	c.KillTracksNow = false
+	c.PushByKill = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false

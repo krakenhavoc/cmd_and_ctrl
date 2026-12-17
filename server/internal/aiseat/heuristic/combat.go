@@ -400,7 +400,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			v -= float64(tax) * p.cfg.AttackTaxPenalty
 			reason += fmt.Sprintf(" (pays %d)", tax)
 		}
-		if push[ap.Target] {
+		if push[ap.Target] && p.cfg.PushByKill {
+			// #6726: priced by what it adds to the kill (push_value.go).
+			v = p.pushAttackValue(st, atk, ap.Target) - float64(attackTaxValue(moves[i]))*p.cfg.AttackTaxPenalty
+			reason = "all-in for the kill"
+		} else if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
 		} else if p.cfg.ThreatWeightedAttacks && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
@@ -552,11 +556,6 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	if def.Life <= 0 {
 		return false
 	}
-	// ADR 0057 Decision 6: damage can't finish a seat whose life
-	// can't make it lose, so an all-in swing at it is never lethal.
-	if def.CantLoseLife {
-		return false
-	}
 	blockers := defenderBlockers(st, def.ID)
 	// The swing is what is already committed to this seat plus
 	// everything still able to join it.
@@ -578,6 +577,16 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 	}
 
+	// #6728: commander damage and poison kill a seat this turn too
+	// (kill_tracks.go), whatever its life.
+	if p.trackKill(st, def, attackers) {
+		return true
+	}
+	// ADR 0057 Decision 6: damage can't finish a seat whose life
+	// can't make it lose, so an all-in swing at it is never lethal.
+	if def.CantLoseLife {
+		return false
+	}
 	if p.cfg.SearchLethal {
 		// #6610: double strike and protection count (lethal_search.go).
 		return lethalCombat(st, def.ID, attackers, blockers) >= def.Life
