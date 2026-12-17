@@ -28,8 +28,8 @@ import (
 
 // orderBodiesAfterSweeps moves a candidate permanent that one of the
 // window's declared sweeps would remove after the sweeps, by giving it
-// §4's last class. A mana source keeps its place: the sweep may need its
-// mana.
+// §4's last class. A mana source keeps its place when the sweep may need
+// its mana; with Config.PlanSweepsPaidFirst (#6722), only then.
 func (p *Policy) orderBodiesAfterSweeps(st *state, cands []*planCandidate) {
 	if !p.cfg.PlanKeepsSweeps {
 		return
@@ -49,8 +49,13 @@ func (p *Policy) orderBodiesAfterSweeps(st *state, cands []*planCandidate) {
 	if len(sweeps) == 0 {
 		return
 	}
+	// #6722: a body that adds mana keeps its place only when a sweep needs
+	// that mana. When the mana on hand pays every sweep, the body is cast
+	// after them too: Kynaios and Tiro's end-step land put it first, and
+	// Blasphemous Act then killed the commander it had just cast.
+	sweepsPaid := p.cfg.PlanSweepsPaidFirst && sweepsPayable(st.manaAvailable(p.manaModel(st)), cands)
 	for _, c := range cands {
-		if c.sweep || c.class == 2 || len(c.adds) > 0 || !isPermanentSpell(c.card) || isLand(c.card) {
+		if c.sweep || c.class == 2 || (len(c.adds) > 0 && !sweepsPaid) || !isPermanentSpell(c.card) || isLand(c.card) {
 			continue
 		}
 		body := *c.card
@@ -69,6 +74,20 @@ func (p *Policy) orderBodiesAfterSweeps(st *state, cands []*planCandidate) {
 			}
 		}
 	}
+}
+
+// sweepsPayable reports whether the mana in base pays each of the
+// candidates' sweeps on its own, without what any other candidate adds.
+func sweepsPayable(base []manaUnit, cands []*planCandidate) bool {
+	for _, c := range cands {
+		if !c.sweep {
+			continue
+		}
+		if _, ok := payMana(append([]manaUnit(nil), base...), c.cost, nil); !ok {
+			return false
+		}
+	}
+	return true
 }
 
 // lineHoldsSweep reports whether the turn's line casts a declared sweep

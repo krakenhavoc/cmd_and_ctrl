@@ -2943,6 +2943,16 @@ declared sweep whole, in two ways:
 heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#a-wipe-in-the-plan-6710-s75).
 
+**A ramp body after the sweep (#6722).** The order above left a body
+that adds mana in its place, since the sweep might need that mana. With
+`Config.PlanSweepsPaidFirst` (on) that holds only when the mana on hand
+cannot pay every sweep in the window by itself. Kynaios and Tiro of
+Meletis reads as ramp (its end-step land), so the plan cast it before
+Blasphemous Act and the Act then killed it (`judged-f855b256-1803-s3`,
+from #3615's round-9 lost games). `heuristic-rampbeforesweep` seats today's
+heuristic without the switch; the measurement is in
+[bot-testing.md](bot-testing.md#the-wipe-that-saves-it-6722-s75).
+
 ### Two spells over one
 
 Because the plan compares sets, two cheaper spells beat one expensive

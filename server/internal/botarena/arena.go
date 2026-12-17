@@ -880,6 +880,13 @@ const NoSweepDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoSweepDr
 // (Config.PlanKeepsSweeps false), seated as `heuristic-nosweepplan`.
 const VariantNoSweepPlan = "nosweepplan"
 
+// VariantRampBeforeSweep is today's heuristic keeping a ramp body before its own sweep even when the sweep is paid without it, as before #6722
+// (Config.PlanSweepsPaidFirst false), seated as `heuristic-rampbeforesweep`.
+const VariantRampBeforeSweep = "rampbeforesweep"
+
+// RampBeforeSweepContestant is an arena name only.
+const RampBeforeSweepContestant = string(tiers.Heuristic) + "-" + VariantRampBeforeSweep
+
 // NoSweepPlanContestant is an arena name only.
 const NoSweepPlanContestant = string(tiers.Heuristic) + "-" + VariantNoSweepPlan
 
@@ -1123,6 +1130,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-nosweepplan` (#6710) is one too.
+// `heuristic-rampbeforesweep` (#6722) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
@@ -1342,6 +1350,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPlan}, nil
+	case RampBeforeSweepContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRampBeforeSweep}, nil
 	case FreeXLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
 	case CastOnOwnStackContestant:
@@ -1708,6 +1718,8 @@ func knownVariant(v string) bool {
 	case VariantNoPairBlocks, VariantNoBlockPunish:
 		return true
 	case VariantNoSweepPlan:
+		return true
+	case VariantRampBeforeSweep:
 		return true
 	case VariantNoSweepDrains:
 		return true
@@ -2651,6 +2663,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()
 		h.PlanKeepsSweeps = false
+		opt.Heuristic = &h
+	case VariantRampBeforeSweep:
+		h := heuristic.DefaultConfig()
+		h.PlanSweepsPaidFirst = false
 		opt.Heuristic = &h
 	case VariantNoSweepDrains:
 		h := heuristic.DefaultConfig()

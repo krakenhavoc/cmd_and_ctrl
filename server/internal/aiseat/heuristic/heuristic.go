@@ -927,6 +927,13 @@ type Config struct {
 	// baseline and the arena's `heuristic-nosweepplan`) orders the plan
 	// as before.
 	PlanKeepsSweeps bool
+	// PlanSweepsPaidFirst casts the bot's own sweep before a body it
+	// would remove even when the body adds mana, when the mana on hand
+	// pays the sweep without it (plan_sweep.go, #6722): Kynaios and
+	// Tiro, whose end-step land read as ramp, went before Blasphemous
+	// Act and died to it. Off (the baseline and the arena's
+	// `heuristic-rampbeforesweep`) a mana source keeps its place.
+	PlanSweepsPaidFirst bool
 	// PriceXLifeSweeps charges a sweep whose X is paid in life (Toxic
 	// Deluge) the life it pays, and refuses one that would leave the bot
 	// below LifeFloor (xlife_sweep.go, #6711). Off (the baseline and the
@@ -1858,6 +1865,8 @@ func DefaultConfig() Config {
 		PriceSweepDrains: true,
 		// #6710: a wipe before the bot's own bodies, and never deferred.
 		PlanKeepsSweeps: true,
+		// #6722: and before a ramp body it would kill, when it is paid without it.
+		PlanSweepsPaidFirst: true,
 		// #6711: Toxic Deluge's life is a price.
 		PriceXLifeSweeps: true,
 		// #3615: Aetherize answers an attack, not a board.
@@ -2307,6 +2316,7 @@ func BaselineConfig() Config {
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
 	c.PlanKeepsSweeps = false
+	c.PlanSweepsPaidFirst = false
 	c.PriceXLifeSweeps = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
