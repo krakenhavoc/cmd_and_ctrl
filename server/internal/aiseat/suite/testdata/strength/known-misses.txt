@@ -128,3 +128,14 @@ judged-ffca1b8d-1726-s2 judged (cast): At 6 life facing huge boards, pass the up
 judged-fff0e27c-2354-s3 judged (choices): -2/-2 kills the opponent's Lotus Cobra [#6715]; chose "Liliana of the Dark Realms — +X/+X or -X/-X, where X is the number of Swamps you control?: +X/+X"
 judged-3ac0ec11-1221-s1 judged (cast): Supreme Verdict at 18 life kills nine creatures in front of Cruel Celebrant and Vengeful Bloodwitch; the Bloodwitch row declares no drain, so the price counts 7 of the 14 life it costs (#6712); chose "Cast Supreme Verdict"
 judged-cb617918-1012-s2 judged (cast): Austere Command wipes the same board for mana alone; Toxic Deluge for X=20 pays 20 of 34 life when X=5 would do (the enumerator offers only the largest X, #6711); chose "Cast Toxic Deluge for X=20"
+
+# Round 9 judged priority windows (#3615): when to pass and when to act. See docs/bot-testing.md "Priority windows, judged".
+judged-033c5c40-2011-s0 judged (own-stack): Let the Krasis trigger resolve; Beast Within on your own creatures is pointless and Konrad is no urgent threat, so keep the instant. [#6696]; chose "Cast Beast Within targeting Vile Entomber"
+judged-048b60bb-2057-s2 judged (response): Grave Pact alongside Dictate of Erebos and Teysa would wipe your board many times over; a free Force of Negation is exactly for this. [#6696]; chose "Pass priority"
+judged-2474832b-1063-s2 judged (response): Flashing Archivist in response to Harrow means it sees the search, giving you a card and a life immediately. [#6696]; chose "Pass priority"
+judged-5b100a3a-218-s3 judged (eot-next): Bolting a face at 40 life or a lone Carrion Feeder wastes premium removal; keep it. [#6696]; chose "Cast Lightning Bolt targeting Carrion Feeder"
+judged-5b100a3a-509-s0 judged (eot-other): An end-step Harrow ramps two untapped lands and still leaves Swan Song mana up; sacrifice the basic Forest or the Temple, not Tropical Island. [#6696]; chose "Pass priority"
+judged-8aa5d3bb-658-s2 judged (main-hold): Cast Vedalken Archmage first so Jhoira's Familiar with the remaining four mana draws a card and makes a Thopter. [#6696]; chose "Cast Mulldrifter"
+judged-9685ef5d-1759-s3 judged (own-stack): Let the Mana Drain trigger resolve first; then you have six colorless plus your lands to cast Consecrated Sphinx and keep counters up. [#6696]; chose "Cast Dig Through Time"
+judged-9685ef5d-1999-s2 judged (main-hold): With 2 cards in library, any land triggers mill and draw that could deck you. Hold Swan Song up and swing with Overrun next turn. [#6696]; chose "Play Reflecting Pool from graveyard"
+judged-b345af12-1926-s3 judged (response): At 4 life, paying life to sacrifice creatures in response gains nothing; let Rhystic Study's trigger and Damn resolve. [#6696]; chose "Yawgmoth, Thran Physician: Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card. (sacrificing Teysa Karlov) targeting Murmuring Mystic"
