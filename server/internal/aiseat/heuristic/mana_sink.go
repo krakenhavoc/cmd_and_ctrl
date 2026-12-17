@@ -100,6 +100,10 @@ func (p *Policy) graveyardExileValue(st *state, t targetRef, e *protocol.TargetP
 	if c == nil {
 		return 0, false
 	}
+	if p.cfg.ExileOnceOnStack && st.ownStackTargets(t.ID) {
+		// own_stack.go: the item already there exiles it.
+		return 0, true
+	}
 	var v float64
 	if c.Owner == st.me {
 		v = -p.fuelValue(st, t.ID)

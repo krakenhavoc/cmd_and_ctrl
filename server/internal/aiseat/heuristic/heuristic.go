@@ -188,6 +188,13 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
+	// ExileOnceOnStack prices a graveyard exile at a card one of the
+	// bot's own stack items already targets at nothing (own_stack.go):
+	// the first item takes the card and the rest fizzle (CR 608.2b).
+	// Off stacked Scavenging Ooze's exile at one card 27 times in one
+	// upkeep. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-reexile`.
+	ExileOnceOnStack bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1908,6 +1915,8 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
+		// #6750: a graveyard exile is not stacked on its own pending one.
+		ExileOnceOnStack: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2313,6 +2322,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
+	c.ExileOnceOnStack = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
