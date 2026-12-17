@@ -858,6 +858,11 @@ type Config struct {
 	// baseline and the arena's `heuristic-nosweepplan`) orders the plan
 	// as before.
 	PlanKeepsSweeps bool
+	// PriceXLifeSweeps charges a sweep whose X is paid in life (Toxic
+	// Deluge) the life it pays, and refuses one that would leave the bot
+	// below LifeFloor (xlife_sweep.go, #6711). Off (the baseline and the
+	// arena's `heuristic-freexlife`) the X life is free, as before.
+	PriceXLifeSweeps bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1731,6 +1736,8 @@ func DefaultConfig() Config {
 		PriceSweepDrains: true,
 		// #6710: a wipe before the bot's own bodies, and never deferred.
 		PlanKeepsSweeps: true,
+		// #6711: Toxic Deluge's life is a price.
+		PriceXLifeSweeps: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2151,6 +2158,7 @@ func BaselineConfig() Config {
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
 	c.PlanKeepsSweeps = false
+	c.PriceXLifeSweeps = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false

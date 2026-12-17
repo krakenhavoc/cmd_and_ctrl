@@ -1086,6 +1086,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else {
 		v -= life
 	}
+	// #6711 (xlife_sweep.go): Toxic Deluge's X is paid in life.
+	if life, refuse := p.xLifeSweepCost(st, card, cp); refuse {
+		return suicideValue, "cast declined: the life its X pays would take it below the floor"
+	} else {
+		v -= life
+	}
 	if cp.FromZone == "command" {
 		// Each cast from the command zone makes the next one cost
 		// {2} more (CR 903.8); the tax is already in the score, this

@@ -1797,6 +1797,23 @@ kills, damage at a player is that seat's strength change. A row that
 declares no entries keeps the old price. `heuristic-notriggertargets`
 turns it off in the arena; `BaselineConfig` leaves it off.
 
+### A sweep whose X is paid in life (#6711, S75)
+
+Toxic Deluge ("as an additional cost to cast this spell, pay X life")
+declares a sweep of X, and the move is priced by what −X/−X removes at
+the move's X. The life is not in the move's declared cost
+(`legal.MoveCost.Life` counts only fixed and Phyrexian life), and the
+enumerator offers only the largest X the life allows, life − 1. Before
+this the X was free: the bot paid 20 of 34 life for a Deluge whose
+largest toughness on the board was 5, and 7 of 8 life into an opponent's
+Cauldron of Essence, which then drained it out (#3615 round 9, five lost
+games). With `Config.PriceXLifeSweeps` (on, `xlife_sweep.go`) such a cast
+pays `LifeCostValue` for its X, as `pumpXLifeCost` charges a pump of X,
+without the `LifePayoff` proxy, and a cast that would leave the bot below
+`LifeFloor` is refused. Choosing a smaller X is still open: the bot plays
+the X it is offered (#6711). `BaselineConfig()` turns it off.
+`heuristic-freexlife` seats today's heuristic without it.
+
 ### A wipe kept for a board worth wiping (#6658, S75)
 
 `Config.KeepWipeReserve` (`wipe_reserve.go`) charges a cast that

@@ -775,6 +775,13 @@ const VariantNoSweepPlan = "nosweepplan"
 // NoSweepPlanContestant is an arena name only.
 const NoSweepPlanContestant = string(tiers.Heuristic) + "-" + VariantNoSweepPlan
 
+// VariantFreeXLife is today's heuristic leaving the life a sweep's X pays (Toxic Deluge) free, as before #6711
+// (Config.PriceXLifeSweeps false), seated as `heuristic-freexlife`.
+const VariantFreeXLife = "freexlife"
+
+// FreeXLifeContestant is an arena name only.
+const FreeXLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeXLife
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -966,6 +973,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nogoddevotion` (#6659) is one too.
 // `heuristic-notriggerorder` (#6676) is one too.
 // `heuristic-notriggertargets` (#6679) is one too.
+// `heuristic-freexlife` (#6711) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
@@ -1160,6 +1168,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPlan}, nil
+	case FreeXLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1500,6 +1510,8 @@ func knownVariant(v string) bool {
 	case VariantNoTriggerOrder:
 		return true
 	case VariantNoTriggerTargets:
+		return true
+	case VariantFreeXLife:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2374,6 +2386,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTriggerTargets:
 		h := heuristic.DefaultConfig()
 		h.PriceTriggerTargets = false
+		opt.Heuristic = &h
+	case VariantFreeXLife:
+		h := heuristic.DefaultConfig()
+		h.PriceXLifeSweeps = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()
