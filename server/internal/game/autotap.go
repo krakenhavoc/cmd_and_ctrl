@@ -599,7 +599,7 @@ func (g *Game) solveTapPlanLocked(
 	if budget <= 0 {
 		return nil, false
 	}
-	if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, newColorSpread(wish, cost, sources, used), handColorDemand(g, controller, wish.paidCard())) {
+	if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
 		return nil, false
 	}
 	stampTriggerColors(plan, sources, used, booked)
@@ -2649,7 +2649,7 @@ func recruitGeneric(
 	need int,
 	pain *spendBudget,
 	spread *colorSpread,
-	demand map[string]int,
+	needs []handNeed,
 ) bool {
 	if need <= 0 {
 		return true
@@ -2678,8 +2678,8 @@ func recruitGeneric(
 	for deficit > 0 {
 		// #6704: what the hand still needs, against what is left untapped
 		// after the sources this plan already spends.
-		if demand != nil {
-			stampScarceDemand(sources, used, *plan, demand)
+		if needs != nil {
+			stampScarceDemand(sources, used, *plan, needs, deficit)
 			candidateOrder = orderUnusedByGenericPreference(sources, used)
 		}
 		pick := -1
@@ -2750,11 +2750,22 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.Keep == b.Keep
 }
 
-// handColorDemand is, per colour, the most symbols of it that any one
-// card in the controller's hand or command zone prints in its cost
-// (#3604; the most for one card since #6704, the sum before). A hybrid
-// symbol counts for each colour it prints. Printed cost only: it is a
-// hint for tie-breaking, not a price. Nil when the hand wants no colour.
+// handNeed is one card in the controller's hand or command zone, as the
+// generic recruit's colour hold reads it (#3604, #6704, #6777): how many
+// symbols of each colour (WUBRG) its printed cost has, a hybrid symbol
+// counting for each colour it prints, and the mana the board's untapped
+// sources must still make for it to be cast this turn: its printed mana
+// value (X as zero), less a land the controller can still play from hand
+// this turn.
+type handNeed struct {
+	pips [5]int
+	mv   int
+}
+
+// handNeedsFor is the cards whose colours the generic recruit may hold
+// sources back for: every card in the controller's hand or command zone
+// with a printed mana cost that prints a colour. Printed cost only: it is
+// a hint for tie-breaking, not a price. Nil when no card prints a colour.
 //
 // The spell being cast (`paid`, uuid.Nil for a payment that is not a
 // cast) is still in the hand when the planner runs, and is left out
@@ -2762,12 +2773,23 @@ func sameGenericGroup(a, b tapSource) bool {
 // was paid by whatever did not make them: a Strip Mine or an Elf ahead of
 // the Swamp beside it, for a black spell that was already being paid
 // for. The coloured pass has already booked its coloured sources.
-func handColorDemand(g *Game, controller, paid uuid.UUID) map[string]int {
+func handNeedsFor(g *Game, controller, paid uuid.UUID) []handNeed {
 	p := g.playerByIDLocked(controller)
 	if p == nil {
 		return nil
 	}
-	var demand map[string]int
+	// #6777: a land still to be played this turn is one more source.
+	slack := 0
+	if g.activePlayerIDLocked() == controller && p.Hand != nil {
+		lands := 0
+		for _, c := range p.Hand.Cards {
+			if c.IsLand() {
+				lands++
+			}
+		}
+		slack = min(lands, g.LandDropsRemainingLocked(controller))
+	}
+	var out []handNeed
 	count := func(z *Zone) {
 		if z == nil {
 			return
@@ -2780,28 +2802,56 @@ func handColorDemand(g *Game, controller, paid uuid.UUID) map[string]int {
 			if err != nil {
 				continue
 			}
-			var own [5]int
+			var n handNeed
+			colored := false
 			for _, r := range parsed.Required {
 				for _, opt := range r.Options {
 					if len(opt) == 1 {
 						if k := strings.Index("WUBRG", opt); k >= 0 {
-							own[k]++
+							n.pips[k]++
+							colored = true
 						}
 					}
 				}
 			}
-			for k, n := range own {
-				if col := "WUBRG"[k : k+1]; n > demand[col] {
-					if demand == nil {
-						demand = map[string]int{}
-					}
-					demand[col] = n
-				}
+			if !colored {
+				continue
 			}
+			n.mv = parsed.Generic + parsed.requiredCount() - slack
+			out = append(out, n)
 		}
 	}
 	count(p.Hand)
 	count(p.Command)
+	return out
+}
+
+// handColorDemand is, per colour, the most symbols of it that any one
+// card handNeedsFor names prints (the most for one card since #6704, the
+// sum before). Nil when the hand wants no colour. The gather's coarse
+// stamp (stampHandDemand) reads it.
+func handColorDemand(g *Game, controller, paid uuid.UUID) map[string]int {
+	return demandOf(handNeedsFor(g, controller, paid), -1)
+}
+
+// demandOf is the most symbols of each colour any one of `needs` prints,
+// counting only the cards whose mana value is at most `affordable` (every
+// card when it is negative). Nil when none prints a colour.
+func demandOf(needs []handNeed, affordable int) map[string]int {
+	var demand map[string]int
+	for _, n := range needs {
+		if affordable >= 0 && n.mv > affordable {
+			continue
+		}
+		for k, c := range n.pips {
+			if col := "WUBRG"[k : k+1]; c > demand[col] {
+				if demand == nil {
+					demand = map[string]int{}
+				}
+				demand[col] = c
+			}
+		}
+	}
 	return demand
 }
 
@@ -2838,38 +2888,58 @@ func stampHandDemand(g *Game, controller, paid uuid.UUID, sources []tapSource) {
 // stampScarceDemand re-sets HandDemand on each candidate the plan has not
 // spent (#6704): the colours it makes that the hand would run short of.
 // A colour is short when the permanents still untapped that can make it
-// are no more than the most of it one card in hand needs (`demand`, from
-// handColorDemand), so tapping one more for generic leaves that card
-// unpayable. With five Swamps and a Village Rites in hand a Swamp pays
-// the generic before a Strip Mine; with two, the Strip Mine pays and the
-// second Swamp stays for the Rites.
+// are no more than the most of it one card in hand needs, so tapping one
+// more for generic leaves that card unpayable. With five Swamps and a
+// Village Rites in hand a Swamp pays the generic before a Strip Mine;
+// with two, the Strip Mine pays and the second Swamp stays for the Rites.
+//
+// #6777: a card counts only when the mana left after this payment could
+// still pay for it at all: its mana value is no more than the mana the
+// untapped sources make, less the `deficit` the recruit has still to
+// pay. Every source untaps in its controller's next untap step, so
+// holding a Swamp back for a five-drop that two lands cannot cast keeps
+// nothing for anyone, and taps the Strip Mine beside it for nothing.
 //
 // The generic recruit asks it before each pick, so it counts what the
 // coloured pass and the picks before have taken. The candidates of one
-// permanent are one source. The costed planner (#2455) keeps the gather's
-// coarser stamp: any colour the hand prints.
-func stampScarceDemand(sources []tapSource, used []bool, plan tapPlan, demand map[string]int) {
+// permanent are one source, and a candidate makes every colour its
+// permanent's other candidates make (#6777): tapping a painland for its
+// {C} spends the {U} it could have made too. The costed planner (#2455)
+// keeps the gather's coarser stamp: any colour the hand prints.
+func stampScarceDemand(sources []tapSource, used []bool, plan tapPlan, needs []handNeed, deficit int) {
 	var left [5]int
-	seen := make(map[uuid.UUID][5]bool, len(sources))
+	colors := make(map[uuid.UUID][5]bool, len(sources))
+	slots := make(map[uuid.UUID]int, len(sources))
 	for i := range sources {
+		had := colors[sources[i].CardID]
+		for _, k := range sourceColorIdx(sources[i]) {
+			had[k] = true
+		}
+		colors[sources[i].CardID] = had
 		if used[i] || plan.hasCard(sources[i].CardID) {
 			continue
 		}
-		had := seen[sources[i].CardID]
-		for _, k := range sourceColorIdx(sources[i]) {
-			if !had[k] {
-				had[k] = true
+		slots[sources[i].CardID] = max(slots[sources[i].CardID], sources[i].ownSlots())
+	}
+	mana := -deficit
+	for id, n := range slots {
+		mana += n
+		for k, ok := range colors[id] {
+			if ok {
 				left[k]++
 			}
 		}
-		seen[sources[i].CardID] = had
 	}
+	demand := demandOf(needs, max(mana, 0))
 	for i := range sources {
 		if used[i] {
 			continue
 		}
 		n := 0
-		for _, k := range sourceColorIdx(sources[i]) {
+		for k, ok := range colors[sources[i].CardID] {
+			if !ok {
+				continue
+			}
 			if need := demand["WUBRG"[k:k+1]]; need > 0 && left[k] <= need {
 				n++
 			}
@@ -2947,11 +3017,12 @@ func orderUnusedByGenericPreference(sources []tapSource, used []bool) []int {
 		slotCnt    int
 	}
 	out := make([]rank, 0, len(sources))
+	tiers := permanentGenericTiers(sources)
 	for i, s := range sources {
 		if used[i] {
 			continue
 		}
-		t := tierForGeneric(s)
+		t := tiers[s.CardID]
 		out = append(out, rank{
 			idx:        i,
 			wanted:     s.Wanted,
@@ -3121,6 +3192,39 @@ func tierForGeneric(s tapSource) int {
 		}
 	}
 	return n
+}
+
+// permanentGenericTiers is tierForGeneric read per permanent (#6777):
+// the colours any of its candidates makes. A permanent taps once, so
+// recruiting one of its candidates spends every colour the others could
+// have made: under Urborg a Hallowed Fountain's {B} candidate makes one
+// colour, but tapping it for that {B} also spends its {W} and {U}, and
+// it ranks with the duals. A painland's {C} ranks with its coloured
+// half for the same reason.
+func permanentGenericTiers(sources []tapSource) map[uuid.UUID]int {
+	colors := make(map[uuid.UUID][5]bool, len(sources))
+	for i := range sources {
+		had := colors[sources[i].CardID]
+		for _, slot := range sources[i].Slots {
+			for _, opt := range slot.Options {
+				if k := strings.Index("WUBRG", opt); k >= 0 && len(opt) == 1 {
+					had[k] = true
+				}
+			}
+		}
+		colors[sources[i].CardID] = had
+	}
+	out := make(map[uuid.UUID]int, len(colors))
+	for id, had := range colors {
+		n := 0
+		for _, ok := range had {
+			if ok {
+				n++
+			}
+		}
+		out[id] = n
+	}
+	return out
 }
 
 // intersectColors returns the elements of `a` that also appear in

@@ -103,12 +103,14 @@ func TestAutoTapSpendsAPlentifulColorBeforeAUtilityLand(t *testing.T) {
 }
 
 // The count is the most one card needs: a {B}{B} card keeps two Swamps.
+// (A three-drop: since #6777 the hold is only for a card the three
+// sources left could pay.)
 func TestAutoTapKeepsAsManyOfAColorAsOneCardNeeds(t *testing.T) {
 	withKeepCatalog(t)
 	g := newActiveGame(t)
 	p := g.Seats[0]
 	spell := pushHandSpell(p, "Warren Soultrader", "Creature — Zombie Rogue", "{2}{B}")
-	pushHandSpell(p, "Gray Merchant of Asphodel", "Creature — Zombie", "{3}{B}{B}")
+	pushHandSpell(p, "Pawn of Ulamog", "Creature — Vampire Shaman", "{1}{B}{B}")
 	strip := pushBattlefieldForTest(g, p.ID, "Strip Mine", "Land", testKeepStripMine)
 	mind := pushBattlefieldForTest(g, p.ID, "Mind Stone", "Artifact", testKeepMindStone)
 	for range 4 {
@@ -116,7 +118,7 @@ func TestAutoTapKeepsAsManyOfAColorAsOneCardNeeds(t *testing.T) {
 	}
 
 	// {B} from a Swamp leaves three; one more Swamp for the generic
-	// leaves the two Gray Merchant needs, so the second generic is the
+	// leaves the two Pawn of Ulamog needs, so the second generic is the
 	// Strip Mine's or the Mind Stone's.
 	got := paidDemandPlan(t, g, p, spell, "{2}{B}")
 	if len(got) != 3 || (got[strip] == got[mind]) {

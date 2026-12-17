@@ -3060,6 +3060,9 @@ or a mana creature when a plain land would have paid.
 Since #6690 the auto-tapper itself pays with a plain source before a
 utility land or rock, and with either before a mana creature, for every
 player ([ADR 0136, amendment of 2026-12-17](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-17-a-plain-source-pays-before-a-utility-source-or-a-mana-creature-6690)).
+Since #6777 the engine keeps a colour back only for a card the mana
+left after the payment could still pay, and reads a permanent's colours
+across all of its mana abilities.
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.

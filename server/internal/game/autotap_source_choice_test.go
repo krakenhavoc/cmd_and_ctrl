@@ -110,7 +110,9 @@ func TestAutoTapFitDoesNotCrackATreasure(t *testing.T) {
 
 // Omnath: a Forest paying Skullclamp's {1} leaves no green for the second
 // green spell. With a green spell in hand the Mountain pays; with a red
-// one the Forest does.
+// one the Forest does. (A land waits in hand too: since #6777 the hold is
+// only for a card the mana left this turn could pay, and the land drop
+// makes the second source.)
 func TestAutoTapGenericSparesTheColourTheHandNeeds(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -125,6 +127,7 @@ func TestAutoTapGenericSparesTheColourTheHandNeeds(t *testing.T) {
 			forest := pushBattlefieldForTest(g, p.ID, "Forest", "Basic Land — Forest", "")
 			mountain := pushBattlefieldForTest(g, p.ID, "Mountain", "Basic Land — Mountain", "")
 			pushTypedCardToHandWithCost(p, "Waiting", "Instant", tc.handCost)
+			pushTypedCardToHandWithCost(p, "Wastes", "Basic Land", "")
 
 			got := planOf(t, g, p, "{1}")
 			if got[forest] != tc.wantForest || got[mountain] == tc.wantForest {
@@ -134,14 +137,16 @@ func TestAutoTapGenericSparesTheColourTheHandNeeds(t *testing.T) {
 	}
 }
 
-// A commander in the command zone is part of "what the hand needs".
+// A commander in the command zone is part of "what the hand needs". (A
+// one-drop: since #6777 the hold is only for a card the one source left
+// could pay.)
 func TestAutoTapGenericSparesTheCommandersColour(t *testing.T) {
 	g, p := choiceTable(t)
 	forest := pushBattlefieldForTest(g, p.ID, "Forest", "Basic Land — Forest", "")
 	mountain := pushBattlefieldForTest(g, p.ID, "Mountain", "Basic Land — Mountain", "")
 	cmd := NewCard("Commander", p.ID)
 	cmd.TypeLine = "Legendary Creature"
-	cmd.ManaCost = "{2}{G}{G}"
+	cmd.ManaCost = "{G}"
 	p.Command.PushTop(cmd)
 
 	got := planOf(t, g, p, "{1}")
