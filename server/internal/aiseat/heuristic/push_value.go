@@ -26,7 +26,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 func (p *Policy) pushAttackValue(st *state, atk *protocol.CardView, seat string) float64 {
 	committed := committedAttackers(st, st.evals[seat])
 	blockers := defenderBlockers(st, seat)
-	gain := lethalCombat(st, seat, append(committed[:len(committed):len(committed)], atk), blockers) -
-		lethalCombat(st, seat, committed, blockers)
+	base := lethalCombat(st, seat, committed, blockers)
+	gain := lethalCombat(st, seat, append(committed[:len(committed):len(committed)], atk), blockers) - base
+	if p.cfg.PushLeastPower {
+		// push_least.go: damage past the kill is worth nothing here.
+		if need, ok := pushNeed(st, seat, base); ok && gain > need {
+			return p.cfg.LethalBonus + float64(need)*p.cfg.DamageToOpponent - float64(gain-need)*p.cfg.PushOverkill
+		}
+	}
 	return p.cfg.LethalBonus + float64(max(gain, 0))*p.cfg.DamageToOpponent
 }

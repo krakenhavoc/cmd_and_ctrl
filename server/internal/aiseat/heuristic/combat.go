@@ -414,7 +414,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				reason += fmt.Sprintf(" (threat ×%.2f)", f)
 			}
 		}
-		if ap.Target == focus && p.focusApplies(v) {
+		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) {
 			v += p.focusBonus(atk)
 			reason += " (focus)"
 		}
