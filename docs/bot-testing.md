@@ -4298,8 +4298,8 @@ Both runs used develop `800e46342` with this change and #6692 (a mana sink
 waits for the stack); the head to head differs only in this switch. By table
 it is −22 (A), −11 (B), +22 (C). The games cannot tell it from noise; it is
 kept for the casts it stops, with no regression. The strength suite gains four
-`stack-hold-*` positions (gated): today's heuristic passes 545 of 627, the
-pin 365 (develop `160630315`: 541 of 623). The opening-roll pin's seed 107 keeps its 519
+`stack-hold-*` positions (gated): today's heuristic passes 546 of 660, the
+pin 369 (develop `cf40c656b`: 542 of 656). The opening-roll pin's seed 107 keeps its 519
 moves; one Lightning Bolt moves from a response to the end step.
 
 ## Test knobs
