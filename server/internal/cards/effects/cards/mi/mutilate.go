@@ -22,7 +22,7 @@ func init() {
 		OracleID: "698e79ec-c2bc-4973-a095-f3c57b50e39c",
 		Name:     "Mutilate",
 		// The amount is counted at resolution, like an X (AmountIsX).
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountCounted: game.SweepCountSubtypeYouControl, CountSubtype: "Swamp"}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.SwampsControlledBy(ctx.Game, ctx.Controller(), ctx.TextSubtype("Swamp"))

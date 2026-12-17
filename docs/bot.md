@@ -1648,6 +1648,15 @@ bot's own winning board is worth less than nothing.
 - A sweep marked `partial` takes half of each permanent it matches,
   because the view does not say which ones it spares.
 - `opponents_only` spares the bot's own permanents.
+- A counted amount (`amount_counted`, #6703) is counted on today's board
+  with `CountSweeps` on (`sweep_count.go`): the bot's permanents of
+  `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its
+  artifact creatures (Battle of Wolf 359), its domain (Planar Despair,
+  Drag to the Bottom's 1 plus), or the power of the creature the move
+  targets (Showstopping Surprise). The sweep then spares what it names:
+  `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
+  creature it targets. Before, these sweeps read the move's X, which they
+  announce none of, and removed nothing.
 
 A wipe gets no `SpellFloor`.
 

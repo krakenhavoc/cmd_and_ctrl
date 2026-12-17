@@ -4586,6 +4586,18 @@ into another card from its owner's hand.
   `minus` (−N/−N) or `sacrifice`.
 - `amount`: the damage or the N, for `damage` and `minus`. Absent with
   `amount_is_x`, when the amount is the spell's or ability's X.
+- `amount_counted`: the amount is a count taken as it resolves (#6703),
+  and `amount`, when present, is added to it: `subtype_you_control`
+  (the permanents its controller controls with `count_subtype`, Olivia's
+  Wrath `Vampire`), `target_power` (the power of the creature it
+  targets, Showstopping Surprise), `artifact_creatures_you_control`
+  (Battle of Wolf 359) or `domain` (the basic land types among its
+  controller's lands, Planar Despair). No X is announced for it.
+- `count_subtype`: the subtype a `subtype_you_control` count counts.
+- `spares_subtype`: permanents with this subtype are spared (Olivia's
+  Wrath's "each non-Vampire creature", #6703).
+- `spares_target`: the creature it targets is spared ("each other
+  creature", Showstopping Surprise, #6703).
 - `opponents_only`: only permanents its controller's opponents control
   ("creatures your opponents control", "target player controls").
 - `partial`: some permanents of the class are spared by a condition

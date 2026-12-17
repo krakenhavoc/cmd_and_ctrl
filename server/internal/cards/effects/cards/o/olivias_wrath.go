@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "9aebd891-c8c5-4309-a07b-6cab1b204172",
 		Name:         "Olivia's Wrath",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountCounted: game.SweepCountSubtypeYouControl, CountSubtype: "Vampire", SparesSubtype: "Vampire"}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

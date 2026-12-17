@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "c4d7a200-7401-4c9a-a7cf-6c98fa8eb61a",
 		Name:         "Drag to the Bottom",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, AmountCounted: game.SweepCountDomain, Partial: true}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := 1 + effects.DomainCount(ctx.Game, ctx.Controller())
 			return effects.BoostUntilEOT{

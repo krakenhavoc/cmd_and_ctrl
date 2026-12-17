@@ -21,7 +21,7 @@ func init() {
 		OracleID: "1ba36042-8902-4abb-a4ae-a8d26d81a0de",
 		Name:     "Planar Despair",
 		// The amount is counted at resolution, like an X (AmountIsX).
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountCounted: game.SweepCountDomain}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.DomainCount(ctx.Game, ctx.Controller())

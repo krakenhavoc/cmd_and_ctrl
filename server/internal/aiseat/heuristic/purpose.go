@@ -84,6 +84,10 @@ type purposeSet struct {
 	creatureTokens int
 	tokensPer      string
 	sweeps         []protocol.SweepView
+	// sweepSpares are the permanents a counted sweep spares on this cast
+	// (#6703): Showstopping Surprise's target, which deals the damage to
+	// each other creature. Set by valueOfCast under Config.CountSweeps.
+	sweepSpares map[string]bool
 	// targetsPriced is set by a cast or an activation whose targets a
 	// declared entry prices (PriceTargetPurposes, target_purpose.go):
 	// what it does is then declared, so the proxy goes. Never set on a
@@ -280,7 +284,7 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		v += st.impulseValue(ps.impulse)
 	}
 	if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
-		s := p.sweepValue(st, ps.sweeps, x)
+		s := p.sweepValue(st, ps.sweeps, x, ps.sweepSpares)
 		if clampSweep && s < 0 {
 			s = 0
 		}
@@ -355,13 +359,13 @@ const partialShare = 0.5
 // and one that takes the bot's own board while the opponents have
 // little is negative. Several sweeps (two modes of Austere Command)
 // remove the union of what each removes.
-func (p *Policy) sweepValue(st *state, sweeps []protocol.SweepView, x int) float64 {
-	return st.sweepValueFor(p.cfg, sweeps, x)
+func (p *Policy) sweepValue(st *state, sweeps []protocol.SweepView, x int, spares map[string]bool) float64 {
+	return st.sweepValueFor(p.cfg, sweeps, x, spares)
 }
 
 // sweepValueFor is sweepValue under cfg, for the prices that have a
 // state and a Config but no Policy (a card's keep value in hand).
-func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int) float64 {
+func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, spares map[string]bool) float64 {
 	if len(sweeps) == 0 || st.evals[st.me] == nil {
 		return 0
 	}
@@ -372,6 +376,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int) f
 	share := make(map[string]float64, len(cards))
 	for i := range cards {
 		c := &cards[i]
+		if spares[c.InstanceID] {
+			continue
+		}
 		var s float64
 		for j := range sweeps {
 			if t := st.sweepShare(c, &sweeps[j], x); t > s {
@@ -422,6 +429,10 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 		return 0
 	}
 	if !sweepMatches(c, s.Matches) {
+		return 0
+	}
+	// #6703: Olivia's Wrath spares the Vampires it counts.
+	if s.SparesSubtype != "" && hasSubtypeWord(c, strings.ToLower(s.SparesSubtype)) {
 		return 0
 	}
 	var share float64

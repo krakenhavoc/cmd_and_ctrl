@@ -5458,6 +5458,10 @@ export interface SweepView {
   how: string;
   amount?: number;
   amount_is_x?: boolean;
+  amount_counted?: string;
+  count_subtype?: string;
+  spares_subtype?: string;
+  spares_target?: boolean;
   opponents_only?: boolean;
   partial?: boolean;
 }

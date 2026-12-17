@@ -229,7 +229,7 @@ func (st *state) deadWipeShare(cfg Config, c *protocol.CardView) float64 {
 		return 1
 	}
 	ps := cardPurpose(c)
-	if len(ps.sweeps) == 0 || st.sweepValueFor(cfg, ps.sweeps, 0) >= 0 {
+	if len(ps.sweeps) == 0 || st.sweepValueFor(cfg, ps.sweeps, 0, nil) >= 0 {
 		return 1
 	}
 	return cfg.DeadWipeKeepShare

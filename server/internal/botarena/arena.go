@@ -728,6 +728,14 @@ const VariantNoTriggerTargets = "notriggertargets"
 // NoTriggerTargetsContestant is an arena name only.
 const NoTriggerTargetsContestant = string(tiers.Heuristic) + "-" + VariantNoTriggerTargets
 
+// VariantNoSweepCounts is today's heuristic reading a counted sweep's
+// amount as the move's X, which is none, as before #6703
+// (Config.CountSweeps false), seated as `heuristic-nosweepcounts`.
+const VariantNoSweepCounts = "nosweepcounts"
+
+// NoSweepCountsContestant is an arena name only.
+const NoSweepCountsContestant = string(tiers.Heuristic) + "-" + VariantNoSweepCounts
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -917,6 +925,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocounterthreat` (#6657) is one too.
 // `heuristic-notriggerorder` (#6676) is one too.
 // `heuristic-notriggertargets` (#6679) is one too.
+// `heuristic-nosweepcounts` (#6703) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
 // `heuristic-nonextkill` and `heuristic-racefocusfirst` (#6609) are too.
 // `heuristic-flatfocus`, `heuristic-nofreeblocks`, `heuristic-nodeathattacks`,
@@ -1096,6 +1105,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTriggerOrder}, nil
 	case NoTriggerTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTriggerTargets}, nil
+	case NoSweepCountsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepCounts}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1434,6 +1445,8 @@ func knownVariant(v string) bool {
 	case VariantNoTriggerOrder:
 		return true
 	case VariantNoTriggerTargets:
+		return true
+	case VariantNoSweepCounts:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
 		return true
@@ -2290,6 +2303,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTriggerTargets:
 		h := heuristic.DefaultConfig()
 		h.PriceTriggerTargets = false
+		opt.Heuristic = &h
+	case VariantNoSweepCounts:
+		h := heuristic.DefaultConfig()
+		h.CountSweeps = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

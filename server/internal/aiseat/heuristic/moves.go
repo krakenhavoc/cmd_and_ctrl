@@ -872,6 +872,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// hard-cast one is not.
 		ps := castPurpose(card, cp)
 		ps.targetsPriced = targetsPriced
+		if p.cfg.CountSweeps && len(ps.sweeps) > 0 {
+			// #6703: a counted sweep at its count on this board, and the
+			// target it spares.
+			ps.sweeps, ps.sweepSpares = st.countedSweeps(ps.sweeps, cp.Targets)
+		}
 		// #2469: a land swap is priced by what it nets. The lands that
 		// replace the sacrificed ones are untapped lands, ManaSource
 		// each, outside the purpose; the rest are the ramp, with the

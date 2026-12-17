@@ -497,6 +497,15 @@ type SweepView struct {
 	Amount int `json:"amount,omitempty"`
 	// AmountIsX: the amount is the spell's or ability's X.
 	AmountIsX bool `json:"amount_is_x,omitempty"`
+	// AmountCounted names what a counted amount counts as it resolves
+	// (game.SweepCounts, #6703); Amount is then added to the count.
+	AmountCounted string `json:"amount_counted,omitempty"`
+	// CountSubtype is the subtype a subtype_you_control count counts.
+	CountSubtype string `json:"count_subtype,omitempty"`
+	// SparesSubtype: permanents with this subtype are spared.
+	SparesSubtype string `json:"spares_subtype,omitempty"`
+	// SparesTarget: the creature it targets is spared.
+	SparesTarget bool `json:"spares_target,omitempty"`
 	// OpponentsOnly: only permanents its controller's opponents
 	// control are removed.
 	OpponentsOnly bool `json:"opponents_only,omitempty"`
@@ -663,6 +672,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			How:           string(s.How),
 			Amount:        s.Amount,
 			AmountIsX:     s.AmountIsX,
+			AmountCounted: string(s.AmountCounted),
+			CountSubtype:  s.CountSubtype,
+			SparesSubtype: s.SparesSubtype,
+			SparesTarget:  s.SparesTarget,
 			OpponentsOnly: s.OpponentsOnly,
 			Partial:       s.Partial,
 		}

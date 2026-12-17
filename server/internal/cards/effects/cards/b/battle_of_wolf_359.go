@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// A -X/-X sweep that spares artifact creatures; X is counted, as
 		// Nuclear Fallout's and Martyr of Ashes' are.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountIsX: true, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, AmountCounted: game.SweepCountArtifactCreaturesYouControl, Partial: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

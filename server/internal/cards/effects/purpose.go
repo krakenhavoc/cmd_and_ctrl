@@ -538,13 +538,25 @@ func checkSweep(s game.Sweep, fail func(string)) {
 		fail(fmt.Sprintf("sweeps in an unknown way %q", s.How))
 	}
 	sized := s.How == game.SweepDamage || s.How == game.SweepMinus
+	counted := s.AmountCounted != ""
 	switch {
-	case sized && s.Amount == 0 && !s.AmountIsX:
-		fail(fmt.Sprintf("sweeps by %s with no amount — set Amount, or AmountIsX for an X", s.How))
+	case sized && s.Amount == 0 && !s.AmountIsX && !counted:
+		fail(fmt.Sprintf("sweeps by %s with no amount — set Amount, AmountIsX for an X, or AmountCounted for a count", s.How))
 	case sized && s.Amount != 0 && s.AmountIsX:
 		fail("sets both Amount and AmountIsX")
-	case !sized && (s.Amount != 0 || s.AmountIsX):
+	case !sized && (s.Amount != 0 || s.AmountIsX || counted):
 		fail(fmt.Sprintf("gives an amount to a %s sweep, which has none", s.How))
+	}
+	// #6703: a counted amount is not an X, and names a count the reader
+	// knows; only the subtype count names a subtype.
+	if counted && s.AmountIsX {
+		fail("sets both AmountIsX and AmountCounted — a counted sweep announces no X (#6703)")
+	}
+	if counted && !slices.Contains(game.SweepCounts, s.AmountCounted) {
+		fail(fmt.Sprintf("counts an unknown amount %q (#6703)", s.AmountCounted))
+	}
+	if (s.AmountCounted == game.SweepCountSubtypeYouControl) != (s.CountSubtype != "") {
+		fail("sets CountSubtype without AmountCounted subtype_you_control, or that count without a subtype (#6703)")
 	}
 }
 

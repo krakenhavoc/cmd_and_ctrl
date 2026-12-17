@@ -937,6 +937,13 @@ type Config struct {
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodrawcount`.
 	PriceDrawRoom bool
+	// CountSweeps prices a sweep whose amount the catalog declares as a
+	// count (Olivia's Wrath's Vampires, Showstopping Surprise's target's
+	// power) by that count on this board (sweep_count.go, #6703). Off,
+	// such a sweep reads the X the move announces, which is none, and
+	// removes nothing. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nosweepcounts`.
+	CountSweeps bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -1718,6 +1725,8 @@ func DefaultConfig() Config {
 		// cards, and a card past the hand-size room by a quarter.
 		PriceCountedDraws: true,
 		PriceDrawRoom:     true,
+		// #6703: a counted sweep is priced by its count.
+		CountSweeps: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2112,6 +2121,7 @@ func BaselineConfig() Config {
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
 	c.PriceDrawRoom = false
+	c.CountSweeps = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false

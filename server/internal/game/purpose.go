@@ -945,6 +945,28 @@ type Sweep struct {
 	// (Earthquake, Toxic Deluge, Crypt Rats). Amount is then zero, and
 	// a reader takes the X the move names.
 	AmountIsX bool
+	// AmountCounted is set when the amount is a count taken as it
+	// resolves, and names what is counted (#6703), as Purpose.DrawsCounted
+	// does for a draw: SweepCountSubtypeYouControl for "where X is the
+	// number of Vampires you control" (Olivia's Wrath) or "for each Swamp
+	// you control" (Mutilate), SweepCountTargetPower for "it deals damage
+	// equal to its power to each other creature" (Showstopping Surprise),
+	// SweepCountArtifactCreaturesYouControl (Battle of Wolf 359) and
+	// SweepCountDomain (Planar Despair). Amount is then what is added to
+	// the count ("1 plus the number of basic land types", Drag to the
+	// Bottom), usually zero, and AmountIsX is false: no X is announced.
+	AmountCounted SweepCount
+	// CountSubtype is the subtype SweepCountSubtypeYouControl counts
+	// ("Vampire", "Swamp"). Empty for every other count.
+	CountSubtype string
+	// SparesSubtype names a subtype the sweep spares: Olivia's Wrath's
+	// "each non-Vampire creature" spares "Vampire" (#6703). A sweep that
+	// spares nothing else then needs no Partial.
+	SparesSubtype string
+	// SparesTarget is set when the sweep spares the creature it targets:
+	// Showstopping Surprise's target "deals damage equal to its power to
+	// each other creature" (#6703).
+	SparesTarget bool
 	// OpponentsOnly is set when only permanents its controller's
 	// opponents control are removed: "creatures your opponents
 	// control", "you don't control", and "target player controls",
@@ -992,6 +1014,30 @@ const (
 	// mono-blue-artifacts decks (#3615).
 	SweepAttackingCreatures SweepMatch = "attacking_creatures"
 )
+
+// SweepCount is Sweep.AmountCounted: what a counted sweep's amount
+// counts (#6703).
+type SweepCount string
+
+const (
+	// SweepCountSubtypeYouControl counts the permanents its controller
+	// controls with Sweep.CountSubtype.
+	SweepCountSubtypeYouControl SweepCount = "subtype_you_control"
+	// SweepCountTargetPower is the power of the creature it targets.
+	SweepCountTargetPower SweepCount = "target_power"
+	// SweepCountArtifactCreaturesYouControl counts the artifact
+	// creatures its controller controls.
+	SweepCountArtifactCreaturesYouControl SweepCount = "artifact_creatures_you_control"
+	// SweepCountDomain counts the basic land types among the lands its
+	// controller controls (CR 207.2c, domain).
+	SweepCountDomain SweepCount = "domain"
+)
+
+// SweepCounts lists every SweepCount. The registration guard reads it.
+var SweepCounts = []SweepCount{
+	SweepCountSubtypeYouControl, SweepCountTargetPower,
+	SweepCountArtifactCreaturesYouControl, SweepCountDomain,
+}
 
 // SweepMatches lists every SweepMatch, in declaration order. The
 // registration guard and the wire documentation read it.
