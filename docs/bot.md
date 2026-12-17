@@ -3583,6 +3583,7 @@ and off in `BaselineConfig()`:
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `IdleLateRocks` | on | The idle late rock (ADR 0126 §2). |
+| `IdleRockPastWaits` | on | A move the window does not make (an instant or an instant-speed activation, which waits for the end step) no longer vetoes the idle late rock; it keeps its mana (#6754, `idle_rock_waits.go`). |
 | `PlanWeighTaxes` | on | An opponent's tax weighed against the plan. |
 | `PlanHoldInstants` | on | Held ramp and draw instants, and Harrow as a member (§5). |
 
