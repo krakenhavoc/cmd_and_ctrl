@@ -263,3 +263,27 @@ describe("ChoicePromptModal — an opponent chooses the mode (#5771, CR 700.2e)"
     expect(text(container)).toContain("CR 603.3c");
   });
 });
+
+describe("ChoicePromptModal — a mode_pick with one answer (#6805, CR 700.2)", () => {
+  it("answers a choose-one prompt with one choosable bullet without a click", async () => {
+    const { sent } = mount({
+      reason: "Choose one that hasn't been chosen this turn",
+      mode_options: ["Create a 2/2 black Zombie Druid creature token."],
+      mode_indexes: [2],
+      mode_min: 1,
+      mode_max: 1,
+    });
+    await Promise.resolve();
+    expect(sent).toEqual([
+      { type: "resolve_choice", params: { choice_id: "choice-1", modes: [2] } },
+    ]);
+  });
+
+  it("still asks with two bullets, or with 'choose up to one'", async () => {
+    const two = mount({ mode_options: ["a", "b"], mode_indexes: [0, 1], mode_min: 1, mode_max: 1 });
+    const upTo = mount({ mode_options: ["a"], mode_indexes: [0], mode_max: 1 });
+    await Promise.resolve();
+    expect(two.sent).toEqual([]);
+    expect(upTo.sent).toEqual([]);
+  });
+});

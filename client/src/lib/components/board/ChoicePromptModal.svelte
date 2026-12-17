@@ -184,6 +184,7 @@
   } from "../../freeCastRequest";
   import { promptTimer, promptTimerText, timerLeftNow } from "../../wallTimers";
   import Icon from "../Icon.svelte";
+  import { loneMode } from "../../loneMode";
 
   interface Props {
     snap: GameView;
@@ -1648,6 +1649,17 @@
     if (!canConfirmModes) return;
     answer({ modes: modePicks });
   }
+  // #6805: a choose-one trigger with one bullet it can take has one
+  // answer (CR 700.2), sent as the click would send it (loneMode). Once
+  // per prompt: if the server refuses it, the re-opened prompt waits for
+  // the player.
+  const autoModeAnswered = new Set<string>();
+  $effect(() => {
+    const idx = loneMode(active);
+    if (idx === null || !active || autoModeAnswered.has(active.id)) return;
+    autoModeAnswered.add(active.id);
+    answer({ modes: [idx] });
+  });
 
   // #804 loop_shortcut — CR 732. The loop breaker has fired and this
   // viewer controls the ability that is repeating, so they get the
