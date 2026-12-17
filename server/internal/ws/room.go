@@ -521,6 +521,18 @@ func (r *Room) pushUndoLocked(e undoEntry) {
 // question again.
 const maxAutoAnswersPerCommit = 64
 
+// autoAnswerLocked gives the prompt NextAutoAnswer named its automatic
+// answer. A "never" seat's trigger order (#6721) is answered with the
+// order the view suggests, which only the protocol layer can compute;
+// every other prompt is answered by the game alone. Caller MUST hold
+// r.mu.
+func (r *Room) autoAnswerLocked(choiceID uuid.UUID) (uint64, error) {
+	if r.Game.TriggerOrderSuggested(choiceID) {
+		return r.Game.AutoAnswerTriggerOrder(choiceID, protocol.SuggestedTriggerOrder(r.Game, choiceID))
+	}
+	return r.Game.AutoAnswer(choiceID)
+}
+
 // autoAnswerThenCaptureLocked answers, one commit each, every prompt a
 // seat has a standing answer for (ADR 0127 §4), then captures the
 // frame the caller returns. Each automatic answer is its own commit:
@@ -552,7 +564,7 @@ func (r *Room) autoAnswerThenCaptureLocked() (protocol.GameView, uint64, error) 
 			return protocol.GameView{}, 0, err
 		}
 		pre := r.Game.Clone()
-		seq, err := r.Game.AutoAnswer(choiceID)
+		seq, err := r.autoAnswerLocked(choiceID)
 		if err != nil {
 			// Should not happen: NextAutoAnswer just named it under the
 			// same lock. Put the game back and ask the player instead,

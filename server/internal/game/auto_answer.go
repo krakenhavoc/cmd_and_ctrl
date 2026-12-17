@@ -50,6 +50,13 @@ const (
 // it.
 const autoAnswerRemembered AutoAnswer = "remembered"
 
+// autoAnswerSuggested is the rule a "never" seat's trigger order is
+// (#6721, ADR 0018's #1968 owner decision 2 as amended): the seat's
+// TriggerOrderNever mode, answered with the order the view suggests
+// (protocol.SuggestedTriggerOrder). It is read from the mode, not
+// filed under a key, so it is never Valid either.
+const autoAnswerSuggested AutoAnswer = "suggested"
+
 // Valid reports whether a is one of the two standing answers.
 func (a AutoAnswer) Valid() bool { return a == AutoAnswerAlways || a == AutoAnswerNever }
 
@@ -364,6 +371,9 @@ func (g *Game) NextAutoAnswer() (choiceID, chooser uuid.UUID, ok bool) {
 // still in the game with a rule for that key, and it is not asked by
 // hand. Caller must hold g.mu.
 func (g *Game) autoAnswerRuleLocked(c *PendingChoice) (AutoAnswer, bool) {
+	if g.triggerOrderSuggestedLocked(c) {
+		return autoAnswerSuggested, true
+	}
 	if c == nil || c.AutoAnswerKey == "" || c.AskedByHand != "" {
 		return "", false
 	}
@@ -400,6 +410,12 @@ func (g *Game) autoAnswerHandReasonLocked(c *PendingChoice, answer AutoAnswer) A
 	if answer == autoAnswerRemembered {
 		return g.triggerOrderHandReasonLocked(c)
 	}
+	if answer == autoAnswerSuggested {
+		if _, ok := g.pendingTriggersByIDLocked(c.TriggerOrderIDs); !ok {
+			return AskedByHandChanged
+		}
+		return ""
+	}
 	if answer != AutoAnswerAlways {
 		return ""
 	}
@@ -427,7 +443,9 @@ func (g *Game) autoAnswerHandReasonLocked(c *PendingChoice, answer AutoAnswer) A
 func (g *Game) MarkAskedByHand(choiceID uuid.UUID, reason AskedByHand) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if _, c := g.findChoiceLocked(choiceID); c != nil && c.AutoAnswerKey != "" {
+	// #6721: a "never" seat's trigger order has no key, and is marked
+	// so an undo of its automatic answer asks the player by hand.
+	if _, c := g.findChoiceLocked(choiceID); c != nil && (c.AutoAnswerKey != "" || c.Kind == PendingChoiceTriggerOrder) {
 		c.AskedByHand = reason
 	}
 }
@@ -442,6 +460,17 @@ func (g *Game) MarkAskedByHand(choiceID uuid.UUID, reason AskedByHand) {
 // top undo entry (the owner's 2026-10-07 amendment). Takes the write
 // lock.
 func (g *Game) AutoAnswer(choiceID uuid.UUID) (uint64, error) {
+	return g.AutoAnswerTriggerOrder(choiceID, nil)
+}
+
+// AutoAnswerTriggerOrder is AutoAnswer with the order a "never" seat's
+// trigger-order prompt is answered with (#6721): the room passes the
+// view's suggestion (protocol.SuggestedTriggerOrder), in resolution
+// order, the first resolving first. An order that is not exactly the
+// prompt's items, nil included, answers it in the order the batch
+// triggered, which is how a "never" batch went on the stack before.
+// order is ignored for every other prompt. Takes the write lock.
+func (g *Game) AutoAnswerTriggerOrder(choiceID uuid.UUID, order []uuid.UUID) (uint64, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.State != StateActive {
@@ -492,6 +521,9 @@ func (g *Game) AutoAnswer(choiceID uuid.UUID) (uint64, error) {
 			ev.Label = o.Others[0]
 		}
 	case PendingChoiceTriggerOrder:
+		if answer == autoAnswerSuggested {
+			return g.autoAnswerSuggestedOrderLocked(idx, c, order, ev), nil
+		}
 		// ADR 0018's eighth amendment: the remembered ranking, applied
 		// by a stable sort. Label names the rows in the order they will
 		// resolve, as the stack is about to show them.
@@ -576,3 +608,90 @@ func (g *Game) canPayCostLocked(p *Player, cost ParsedCost, source uuid.UUID) bo
 // marked "(automatic)": CR 732.1a asks that the table understand each
 // player's shortcut.
 const EventAutoAnswer EventKind = "auto_answer"
+
+// --- #6721: a "never" seat's trigger order ------------------------------
+
+// triggerOrderSuggestedLocked reports whether c is a trigger-order
+// prompt the room answers with the suggested order: its chooser's mode
+// is TriggerOrderNever and neverSeatGetsSuggestionLocked holds, and it
+// is not asked by hand. Caller must hold g.mu.
+func (g *Game) triggerOrderSuggestedLocked(c *PendingChoice) bool {
+	if c == nil || c.Kind != PendingChoiceTriggerOrder || c.AskedByHand != "" {
+		return false
+	}
+	p := g.playerByIDLocked(c.Chooser)
+	return p != nil && !p.Eliminated && p.TriggerOrder == TriggerOrderNever && g.neverSeatGetsSuggestionLocked(p)
+}
+
+// neverSeatGetsSuggestionLocked reports whether p, a seat in "never"
+// mode, has its order-sensitive batches answered with the suggested
+// order (#6721) rather than placed in the order they triggered: p is a
+// human seat no one else controls (ADR 0167 §4: the controller's own
+// mode decides, and the order is theirs), and no loop notice is up
+// (ADR 0127 §7: nothing is answered automatically then). Caller must
+// hold g.mu.
+func (g *Game) neverSeatGetsSuggestionLocked(p *Player) bool {
+	return p != nil && !p.IsBot && g.LoopNotice == nil && g.ControllerOfPlayerLocked(p.ID) == p.ID
+}
+
+// TriggerOrderSuggested reports whether choiceID is a trigger-order
+// prompt the room answers with the view's suggested order (#6721), so
+// the room computes the suggestion before AutoAnswerTriggerOrder. Takes
+// the read lock.
+func (g *Game) TriggerOrderSuggested(choiceID uuid.UUID) bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	_, c := g.findChoiceLocked(choiceID)
+	return g.triggerOrderSuggestedLocked(c)
+}
+
+// autoAnswerSuggestedOrderLocked answers c, a "never" seat's
+// trigger-order prompt at idx, with order (resolution order), or with
+// the order the batch triggered when order is not a permutation of its
+// items. ev is the EventAutoAnswer AutoAnswer built; it is written with
+// Call AutoAnswerCallOrder, no key (no standing answer was filed, so
+// there is no "Ask me next time" to offer) and the items' labels in
+// resolution order, a run of one label named once. It returns the
+// event's Seq. Caller must hold g.mu.
+func (g *Game) autoAnswerSuggestedOrderLocked(idx int, c *PendingChoice, order []uuid.UUID, ev Event) uint64 {
+	if !samePermutation(order, c.TriggerOrderIDs) {
+		// The order it triggered: placement order is the queue order,
+		// so the last collected resolves first.
+		order = make([]uuid.UUID, len(c.TriggerOrderIDs))
+		for i, id := range c.TriggerOrderIDs {
+			order[len(order)-1-i] = id
+		}
+	}
+	items, _ := g.pendingTriggersByIDLocked(order)
+	var labels []string
+	for i, t := range items {
+		if i == 0 || items[i-1].Label != t.Label {
+			labels = append(labels, t.Label)
+		}
+	}
+	ev.Call = AutoAnswerCallOrder
+	ev.AnswerKey = ""
+	ev.Label = strings.Join(labels, TriggerOrderLabelJoin)
+	g.EmitEvent(ev)
+	seq := g.eventSeq
+	g.applyTriggerOrderLocked(idx, order, true)
+	return seq
+}
+
+// samePermutation reports whether a holds exactly b's IDs, each once.
+func samePermutation(a, b []uuid.UUID) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	want := make(map[uuid.UUID]int, len(b))
+	for _, id := range b {
+		want[id]++
+	}
+	for _, id := range a {
+		if want[id] == 0 {
+			return false
+		}
+		want[id]--
+	}
+	return true
+}

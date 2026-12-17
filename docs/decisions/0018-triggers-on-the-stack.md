@@ -3498,6 +3498,9 @@ Issue [#1968](https://github.com/krakenhavoc/cmd_and_ctrl/issues/1968). Builds o
    - **Never ask: order them for me** (`never`): no CR 603.3b prompt for this seat at all.
 2. When the game orders a seat's triggers, it uses **the order they triggered in**: the order the batch was
    collected in, which is what every skipped batch has always used.
+   **Amended 2026-12-17 (#6721, below):** a `never` seat's batch whose order could change the game now goes on
+   the stack in the order the view suggests, as an ADR 0127 automatic answer. A batch the game skips for every
+   mode keeps the order it triggered in.
 3. The default skip widens to copies of the same ability with no targets and no modes, from different source
    objects too: two Soul Wardens, or a set of tokens with the same trigger.
 
@@ -5254,3 +5257,70 @@ The change only removes reactor matches. No batch that skipped its prompt before
 **Back-outs.** Making `entryWatchSetAsideLocked` return false fails `TestTatyovaAndProvisionerOnOneLandDoNotAsk` and
 `TestUrosLandDropIntoLandfallDoesNotAsk`. Making `boardChangesTypesLocked` return false fails
 `TestALandfallBatchStillAsksBesideATypeChangingStatic`.
+
+## Amendment 2026-12-17 — a "never" seat's batch takes the suggested order (#6721) · Accepted · S75
+
+Issue [#6721](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6721). Amends owner decision 2 of the #1968
+amendment above for `never` seats.
+
+### What was wrong
+
+Since #6695 every trigger-order prompt carries `trigger_order_suggested`: the batch sorted by the rules the bot
+orders its own batches with (`protocol/trigger_order_suggest.go`: a scry before the draw it improves, life gain
+before lethal damage, tokens before what counts them). A `never` seat was never prompted, so its batch went on
+the stack in the order it triggered and never got that benefit: Temple of Mystery's scry could resolve after
+Tatyova's draw.
+
+### Owner decision (2026-12-17)
+
+Option (a) of the issue: a `never` seat gets each batch in the view's suggested order, applied as an ADR 0127
+automatic answer and logged "(automatic)". Manual ordering stays available by switching mode. Rejected: moving
+the trait reading into a leaf package the engine can import (b), and a fourth mode beside `never` (c).
+
+### Decision
+
+1. **The drain queues the prompt.** For a `never` seat, `drainPendingTriggersAPNAPLocked` asks the default mode's
+   question (`triggerOrderAskWhyLocked(items, when_it_matters)`). A batch the default would skip (one trigger,
+   identical copies, a source-blind or independent batch) still goes on in the order it triggered, logged as
+   before (`triggers_ordered`, call `never`). A batch whose order could change the game is queued as an ordinary
+   `trigger_order` prompt, with its reason sentence, and holds the drain like any other (CR 603.3b is APNAP). It
+   is not counted in `cmdctrl_trigger_order_prompts_total`, since the player never sees it.
+2. **The room answers it at once.** `autoAnswerRuleLocked` has a third rule beside a standing answer and a
+   remembered order: `autoAnswerSuggested`, read from the chooser's mode rather than filed under a key, so it
+   comes before the memory and `set_auto_answers` cannot set it. `Room.autoAnswerLocked` sees it
+   (`Game.TriggerOrderSuggested`), asks the view for the order (`protocol.SuggestedTriggerOrder`, the
+   `trigger_order_suggested` the prompt would show), and answers with `Game.AutoAnswerTriggerOrder`. The engine
+   cannot import `protocol`, which is why the room computes it. An order that is not exactly the prompt's items,
+   or none (a caller with no view, such as `effectstest.AutoAnswerAll`), answers in the order the batch
+   triggered: the old behaviour.
+3. **It is an automatic answer.** Its own commit, the chooser's free undo, and an `auto_answer` log line with call
+   `order` and the labels in resolution order: "Alice ordered Temple of Mystery — scry 1, then Tatyova, Benthic
+   Druid — gain 1 life and draw a card (landfall) (automatic)". It carries **no** `auto_answer_key`, because no
+   standing answer was filed: the chooser's notice, which needs a key, does not appear, and nothing offers an
+   "Ask me next time" that would forget an unrelated rule. Undoing it marks the prompt asked by hand
+   (`MarkAskedByHand` now marks an unkeyed trigger-order prompt too), so the player orders that batch themselves,
+   with the suggestion preselected. A remembered order is not applied to a `never` seat, as before.
+4. **Who gets it.** A human seat no one else controls, with no loop notice up (ADR 0127 §7): `neverSeatGetsSuggestionLocked`.
+   A bot seat never sets the mode; if one did, it keeps the old path. A controlled seat's batch is ordered by its
+   controller's mode (ADR 0167 §4), and a controller in `never` keeps the old path too, since the room's automatic
+   answers are never given for a controlled chooser.
+5. **Manual control.** Switching to "Ask only when the order matters" or "Always ask" gets the prompt back. CR
+   603.3b gives the order to the controller; this changes which order the game picks for a player who asked it
+   to pick, not what any player may choose.
+
+**Snapshot and wire.** No new field. The prompt is an ordinary `trigger_order` prompt, open only inside the commit
+that raised it; a restore point taken between the two commits restores it, and the next commit answers it.
+No closure route is added.
+
+### Tests
+
+- `ws/trigger_order_never_test.go`: a `never` seat with Tatyova, Benthic Druid playing Temple of Mystery gets the
+  scry above the draw with an `(automatic)` order line and no key, a free undo, and after the undo a prompt asked
+  by hand with the scry suggested first; a batch whose scry was collected first is reordered (this test fails
+  without the change); an `always` seat is still asked; a one-trigger batch raises no prompt and no automatic
+  answer.
+- `game/trigger_order_mode_test.go`: the three modes on two different triggers (a `never` seat's prompt is
+  answered for it, in the order they triggered when no order is given), APNAP beside a default seat, a `never` bot
+  seat keeps the old path, and a given order is placed and logged with no key.
+  `trigger_order_memory_test.go`: `never` still leaves a remembered order unused.
+  `trigger_order_logged_test.go`: a `never` seat's skipped batch is still logged as its choice.

@@ -397,7 +397,8 @@ func TestRememberedTriggerOrderIgnoresABot(t *testing.T) {
 }
 
 // "Never" asks nothing and learns nothing; a remembered order stays,
-// unused (E).
+// unused (E). Since #6721 the batch is a prompt the room answers with
+// the view's suggestion, not with the memory.
 func TestNeverModeLeavesTheMemoryUnused(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
@@ -409,8 +410,16 @@ func TestNeverModeLeavesTheMemoryUnused(t *testing.T) {
 	}
 	queueRowForTest(g, me, uuid.New(), "plunderer", "Plunderer — Treasure", &log)
 	queueRowForTest(g, me, uuid.New(), "noble", "Noble — drain 1", &log)
-	if !drainForTest(g) || findTriggerOrderPrompt(g, me.ID) != nil {
-		t.Fatal("never mode asked")
+	drainForTest(g)
+	prompt := findTriggerOrderPrompt(g, me.ID)
+	if prompt == nil || !g.TriggerOrderSuggested(prompt.ID) {
+		t.Fatalf("never mode: prompt %+v, want one answered with the suggestion", prompt)
+	}
+	if _, err := g.AutoAnswer(prompt.ID); err != nil {
+		t.Fatal(err)
+	}
+	if findTriggerOrderPrompt(g, me.ID) != nil {
+		t.Fatal("never mode left the prompt open")
 	}
 	if _, ok := me.TriggerOrderMemory[key]; !ok {
 		t.Error("never mode dropped the memory")

@@ -156,7 +156,7 @@ func (r *Room) settleAutoAnswersLocked() {
 		if !ok {
 			return
 		}
-		if _, err := r.Game.AutoAnswer(choiceID); err != nil {
+		if _, err := r.autoAnswerLocked(choiceID); err != nil {
 			r.Game.MarkAskedByHand(choiceID, game.AskedByHandUndone)
 			continue
 		}

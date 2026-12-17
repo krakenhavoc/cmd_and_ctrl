@@ -37,8 +37,10 @@ func TestTwoValkyrieGainsForTwoAngelsAsk(t *testing.T) {
 	}
 }
 
-// "Never ask" is the seat's choice and wins over the board; the batch
-// resolves in collected order.
+// "Never ask" is the seat's choice and wins over the board: the seat is
+// not asked. Since #6721 the batch is a prompt the room answers for it
+// with the view's suggestion; with no room here, the automatic answer
+// takes the collected order.
 func TestTwoValkyrieGainsDoNotAskWhenTheSeatNeverAsks(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
@@ -52,7 +54,15 @@ func TestTwoValkyrieGainsDoNotAskWhenTheSeatNeverAsks(t *testing.T) {
 	life := me.Life
 	enterTogether(g, me.ID, a, b)
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
-		t.Fatalf("a seat that never asks was asked: %+v", ch)
+		if !g.TriggerOrderSuggested(ch.ID) {
+			t.Fatalf("a seat that never asks was asked: %+v", ch)
+		}
+		if n := effectstest.AutoAnswerAll(t, g); n != 1 {
+			t.Fatalf("%d automatic answers, want 1", n)
+		}
+		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+			t.Fatalf("asked again after the automatic answer: %+v", ch)
+		}
 	}
 	if me.Life != life+5 {
 		t.Errorf("life %d → %d, want +5", life, me.Life)

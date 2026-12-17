@@ -39,14 +39,17 @@ func TestABatchTheGameOrdersIsLogged(t *testing.T) {
 	}
 }
 
+// A never seat's batch whose order can't change the game is logged as
+// the seat's choice. (One whose order can is answered with the
+// suggested order instead, #6721.)
 func TestANeverSeatsBatchIsLoggedAsItsChoice(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
 	if err := g.SetTriggerOrderPreference(me.ID, TriggerOrderNever); err != nil {
 		t.Fatal(err)
 	}
-	var log []string
-	queueTwoDifferentForTest(g, me, &log)
+	queueProwessForTest(g, me)
+	queueProwessForTest(g, me)
 	if !drainForTest(g) {
 		t.Fatal("held behind a prompt")
 	}

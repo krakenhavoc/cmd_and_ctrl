@@ -76,11 +76,11 @@ func TestTriggerOrderPromptIsCountedOnceByReason(t *testing.T) {
 	var log []string
 	queueTwoDifferentForTest(g, me, &log)
 	before := metricstest.Value(t, "cmdctrl_trigger_order_prompts_total", nil)
-	if !drainForTest(g) {
-		t.Fatal("never: the batch was held")
-	}
+	drainForTest(g)
+	// #6721: the never seat's prompt is answered for it, so it is not a
+	// prompt the player saw.
 	if got := metricstest.Value(t, "cmdctrl_trigger_order_prompts_total", nil) - before; got != 0 {
-		t.Errorf("a skipped batch moved the counter by %v", got)
+		t.Errorf("a never seat's batch moved the counter by %v", got)
 	}
 }
 

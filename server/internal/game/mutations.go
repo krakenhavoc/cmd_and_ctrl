@@ -7949,6 +7949,16 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 			}
 		}
 		ask, why := g.triggerOrderAskWhyLocked(items, pref)
+		// #6721 (ADR 0018's #1968 owner decision 2, amended): a "never"
+		// seat's batch whose order could change the game is queued as a
+		// prompt anyway, and the room answers it at once with the
+		// view's suggested order as an ADR 0127 automatic answer. The
+		// seat orders it no more than before; it just gets the order a
+		// careful player would pick instead of the order it triggered.
+		suggest := pref == TriggerOrderNever && g.neverSeatGetsSuggestionLocked(p)
+		if suggest {
+			ask, why = g.triggerOrderAskWhyLocked(items, TriggerOrderWhenItMatters)
+		}
 		if !ask {
 			// #6697: the game orders this batch itself; it is logged
 			// once the whole drain places it.
@@ -7968,8 +7978,11 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 		// ADR 0018's #3013 amendment, sub-PR 1: count each prompt once,
 		// as it is queued, by why it was asked. A held drain runs again
 		// at every boundary until it is answered; those passes find the
-		// prompt already open and stop above.
-		metrics.TriggerOrderPrompt(string(why.reason))
+		// prompt already open and stop above. A "never" seat's prompt is
+		// answered for it (#6721), so it is not a prompt the player saw.
+		if !suggest {
+			metrics.TriggerOrderPrompt(string(why.reason))
+		}
 		ids := make([]uuid.UUID, len(items))
 		for i, t := range items {
 			ids[i] = t.ID

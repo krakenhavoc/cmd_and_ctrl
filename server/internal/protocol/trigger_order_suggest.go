@@ -3,6 +3,10 @@ package protocol
 import (
 	"math"
 	"strings"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // trigger_order_suggest.go — the order a "trigger_order" prompt (CR
@@ -476,6 +480,34 @@ func triggerRowPurpose(v *GameView, item *StackItemView) *PurposeView {
 			}
 			return nil
 		}
+	}
+	return nil
+}
+
+// SuggestedTriggerOrder is the order the view suggests for the
+// trigger-order prompt choiceID (TriggerOrderSuggested, #6689), as
+// stack-item IDs in resolution order, or nil when g has no such prompt.
+// The room answers a "never" seat's prompt with it (#6721, ADR 0018's
+// #1968 owner decision 2 as amended): the game cannot read the row
+// purposes and labels the suggestion is made from, so it asks the view.
+// Takes g's read lock; caller must not hold it.
+func SuggestedTriggerOrder(g *game.Game, choiceID uuid.UUID) []uuid.UUID {
+	view := ViewOfGame(g)
+	want := choiceID.String()
+	for i := range view.PendingChoices {
+		c := &view.PendingChoices[i]
+		if c.ID != want || c.Kind != string(game.PendingChoiceTriggerOrder) {
+			continue
+		}
+		out := make([]uuid.UUID, 0, len(c.TriggerOrderSuggested))
+		for _, s := range c.TriggerOrderSuggested {
+			id, err := uuid.Parse(s)
+			if err != nil {
+				return nil
+			}
+			out = append(out, id)
+		}
+		return out
 	}
 	return nil
 }

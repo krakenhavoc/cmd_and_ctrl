@@ -44,6 +44,8 @@ func TestTriggerOrderModesOnTwoDifferentTriggers(t *testing.T) {
 	}{
 		{TriggerOrderWhenItMatters, true},
 		{TriggerOrderAlways, true},
+		// #6721: a never seat is not asked; its prompt is the room's to
+		// answer with the suggestion (here none, so the triggered order).
 		{TriggerOrderNever, false},
 	} {
 		g := newActiveGame(t)
@@ -61,10 +63,13 @@ func TestTriggerOrderModesOnTwoDifferentTriggers(t *testing.T) {
 			}
 			continue
 		}
-		if !drained || prompt != nil {
-			t.Fatalf("mode %q: drained=%v prompt=%+v, want no prompt", c.mode, drained, prompt)
+		if drained || prompt == nil || !g.TriggerOrderSuggested(prompt.ID) {
+			t.Fatalf("mode %q: drained=%v prompt=%+v, want a prompt answered for the seat", c.mode, drained, prompt)
 		}
-		// Owner decision 2: the order they triggered in. The first
+		if _, err := g.AutoAnswer(prompt.ID); err != nil {
+			t.Fatalf("mode %q: %v", c.mode, err)
+		}
+		// Owner decision 2: with no suggestion, the order they triggered in. The first
 		// collected goes on the stack first, so it resolves last.
 		if a.Seq >= b.Seq {
 			t.Errorf("mode %q: placed A at %d and B at %d, want the collected order", c.mode, a.Seq, b.Seq)
@@ -132,8 +137,11 @@ func TestTriggerOrderModesAreDecidedPerSeat(t *testing.T) {
 	if drainForTest(g) {
 		t.Fatal("drained while the default seat's prompt is open")
 	}
-	if findTriggerOrderPrompt(g, active.ID) != nil {
-		t.Error("the never seat was asked")
+	// #6721: the never seat's prompt is answered for it.
+	if p := findTriggerOrderPrompt(g, active.ID); p == nil || !g.TriggerOrderSuggested(p.ID) {
+		t.Fatalf("the never seat's prompt = %+v, want one answered for it", p)
+	} else if _, err := g.AutoAnswer(p.ID); err != nil {
+		t.Fatal(err)
 	}
 	prompt := findTriggerOrderPrompt(g, other.ID)
 	if prompt == nil {
@@ -406,5 +414,59 @@ func TestSourceBlindCopiesNeedNothingChosenPerItem(t *testing.T) {
 	other := &StackItem{ID: uuid.New(), SourceCardID: uuid.New(), Label: "Other"}
 	if !seatNeedsTriggerOrder([]*StackItem{items[0], items[1], other}, TriggerOrderWhenItMatters) {
 		t.Error("copies plus a different trigger did not ask")
+	}
+}
+
+// #6721: a never seat that is a bot keeps the triggered order with no
+// prompt (neverSeatGetsSuggestionLocked): the bot seat is unchanged.
+func TestNeverSeatBotKeepsTheTriggeredOrder(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	if err := g.SetTriggerOrderPreference(me.ID, TriggerOrderNever); err != nil {
+		t.Fatal(err)
+	}
+	me.IsBot = true
+	var log []string
+	a, b := queueTwoDifferentForTest(g, me, &log)
+	if !drainForTest(g) || findTriggerOrderPrompt(g, me.ID) != nil {
+		t.Fatal("a never bot seat was held behind a prompt")
+	}
+	if a.Seq >= b.Seq {
+		t.Errorf("placed A at %d and B at %d, want the collected order", a.Seq, b.Seq)
+	}
+}
+
+// #6721: a never seat's prompt answered with an order is placed in it,
+// with an EventAutoAnswer that names the labels and carries no key.
+func TestNeverSeatPromptTakesTheGivenOrder(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	if err := g.SetTriggerOrderPreference(me.ID, TriggerOrderNever); err != nil {
+		t.Fatal(err)
+	}
+	var log []string
+	a, b := queueTwoDifferentForTest(g, me, &log)
+	drainForTest(g)
+	prompt := findTriggerOrderPrompt(g, me.ID)
+	if prompt == nil {
+		t.Fatal("no prompt")
+	}
+	// A resolves first: the reverse of the triggered order.
+	if _, err := g.AutoAnswerTriggerOrder(prompt.ID, []uuid.UUID{a.ID, b.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if a.Seq <= b.Seq {
+		t.Errorf("placed A at %d and B at %d, want A on top", a.Seq, b.Seq)
+	}
+	var ev *Event
+	g.WithWriteLock(func() {
+		for i := range g.Events {
+			if g.Events[i].Kind == EventAutoAnswer {
+				ev = &g.Events[i]
+			}
+		}
+	})
+	if ev == nil || ev.Call != AutoAnswerCallOrder || ev.AnswerKey != "" || ev.Label != "A"+TriggerOrderLabelJoin+"B" {
+		t.Errorf("auto answer event = %+v, want order A then B with no key", ev)
 	}
 }
