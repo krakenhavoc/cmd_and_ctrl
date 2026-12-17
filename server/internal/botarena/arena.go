@@ -786,6 +786,23 @@ const VariantKeepScrewed = "keepscrewed"
 // KeepScrewedContestant is an arena name only.
 const KeepScrewedContestant = string(tiers.Heuristic) + "-" + VariantKeepScrewed
 
+// VariantOldKeeps is today's heuristic counting every land in an opening
+// hand and keeping a no-land hand at the mulligan stops, as before #6702
+// (Config.KeepCountsManaLands false, Config.MulliganNoLandTo 0), seated
+// as `heuristic-oldkeeps`.
+const VariantOldKeeps = "oldkeeps"
+
+// OldKeepsContestant is an arena name only.
+const OldKeepsContestant = string(tiers.Heuristic) + "-" + VariantOldKeeps
+
+// VariantShipTwoLands is today's heuristic shipping a two-land seven with
+// no ramp on the free mulligan (Config.KeepTwoLandsNeedRamp, #6702's
+// third bullet), seated as `heuristic-shiptwolands`.
+const VariantShipTwoLands = "shiptwolands"
+
+// ShipTwoLandsContestant is an arena name only.
+const ShipTwoLandsContestant = string(tiers.Heuristic) + "-" + VariantShipTwoLands
+
 // VariantNoLandColours is today's heuristic choosing between land drops
 // without the colours its hand needs, as before #6654
 // (Config.LandDropColours false), seated as `heuristic-nolandcolours`.
@@ -1094,6 +1111,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noidlecrew` (#6615) is one too, and so is
 // `heuristic-nocrewattacks` (the round 7 sweep).
 // `heuristic-nolandtempo` (#6625) is one too.
+// `heuristic-oldkeeps` and `heuristic-shiptwolands` (#6702) are too.
 // `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
 // `heuristic-nocheckland` (#6775) is one too.
 // `heuristic-nokeepanswers` (#6626) is one too.
@@ -1301,6 +1319,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandTempo}, nil
 	case KeepScrewedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepScrewed}, nil
+	case OldKeepsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldKeeps}, nil
+	case ShipTwoLandsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShipTwoLands}, nil
 	case NoLandColoursContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandColours}, nil
 	case NoCheckLandContestant:
@@ -1663,6 +1685,8 @@ func knownVariant(v string) bool {
 	case VariantNoIdleCrew, VariantNoCrewAttacks:
 		return true
 	case VariantNoLandTempo:
+		return true
+	case VariantOldKeeps, VariantShipTwoLands:
 		return true
 	case VariantKeepScrewed, VariantNoLandColours:
 		return true
@@ -2576,6 +2600,15 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepScrewed:
 		h := heuristic.DefaultConfig()
 		h.KeepNeedsColour = false
+		opt.Heuristic = &h
+	case VariantOldKeeps:
+		h := heuristic.DefaultConfig()
+		h.KeepCountsManaLands = false
+		h.MulliganNoLandTo = 0
+		opt.Heuristic = &h
+	case VariantShipTwoLands:
+		h := heuristic.DefaultConfig()
+		h.KeepTwoLandsNeedRamp = true
 		opt.Heuristic = &h
 	case VariantNoLandColours:
 		h := heuristic.DefaultConfig()

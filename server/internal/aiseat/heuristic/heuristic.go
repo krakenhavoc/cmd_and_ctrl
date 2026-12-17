@@ -1636,6 +1636,23 @@ type Config struct {
 	// was free and the hand sat at the land floor (KeepNeedsCast).
 	// Off is the arena's `heuristic-keepscrewed`.
 	KeepNeedsColour bool
+	// KeepCountsManaLands counts, for the land floor and the colour and
+	// cast checks, only the lands that make mana by themselves (#6702,
+	// mulligan.go's makesManaAlone): Cabal Coffers and a filter land do
+	// not. Off counts every land, as before.
+	KeepCountsManaLands bool
+	// MulliganNoLandTo mulligans a hand with no land that makes mana
+	// while the hand the mulligan leads to holds at least this many
+	// cards, past MaxMulligans and the stop at six (#6702): a seven
+	// with no land casts nothing, and any five is better. 0 keeps such
+	// a hand by those stops, as before.
+	MulliganNoLandTo int
+	// KeepTwoLandsNeedRamp ships, on a free mulligan, a hand at the
+	// KeepMinLands floor with no ramp its lands can cast (a rock, a
+	// dork or a land search; mulligan.go's hasRamp), whatever else it
+	// can cast (#6702's third bullet). Off is the default: see
+	// docs/bot-testing.md for the measurement.
+	KeepTwoLandsNeedRamp bool
 	// MaxMulligans caps how far the bot will dig. London mulligans
 	// cost a card each; three is already a losing hand.
 	MaxMulligans int
@@ -2054,6 +2071,10 @@ func DefaultConfig() Config {
 		KeepCastReach: 0,
 		// #6653: and a hand whose lands cast nothing is mulliganed.
 		KeepNeedsColour: true,
+		// #6702: a land that makes no mana alone is no land drop, and a
+		// hand with none is mulliganed down to five.
+		KeepCountsManaLands: true,
+		MulliganNoLandTo:    5,
 
 		BlockChumpLife: 8,
 		AttackReserve:  1,
@@ -2350,6 +2371,9 @@ func BaselineConfig() Config {
 	c.KeepCastReach = 0
 	// #6653: a colour-screwed hand was kept when its mulligan cost a card.
 	c.KeepNeedsColour = false
+	// #6702: every land counted, and a no-land hand kept at six.
+	c.KeepCountsManaLands = false
+	c.MulliganNoLandTo = 0
 	return c
 }
 
@@ -3027,16 +3051,20 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 	if mull < 0 || st.seat == nil {
 		return aiseat.Decision{Index: keep, Reason: "keep (no mulligan on offer)"}
 	}
+	size := len(st.seat.Hand.Cards)
+	lands, manaLands := p.handLands(st.seat.Hand.Cards)
+	next := decode[mulliganParams](moves[mull].Params).HandSize
+	// #6702: a hand with no land that makes mana casts nothing at all;
+	// it digs past the stops below while the next hand is big enough.
+	if manaLands == 0 && size > 0 && p.cfg.MulliganNoLandTo > 0 && next >= p.cfg.MulliganNoLandTo {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: no land that makes mana in %d, to %d", size, next),
+		}
+	}
 	if st.seat.MulligansTaken >= p.cfg.MaxMulligans {
 		return aiseat.Decision{Index: keep, Reason: "keep (out of mulligans)"}
 	}
-	lands, size := 0, len(st.seat.Hand.Cards)
-	for i := range st.seat.Hand.Cards {
-		if isLand(&st.seat.Hand.Cards[i]) {
-			lands++
-		}
-	}
-	next := decode[mulliganParams](moves[mull].Params).HandSize
 	if next <= 5 {
 		// Digging below six costs more than a bad hand does.
 		return aiseat.Decision{Index: keep, Reason: "keep (not digging past six)"}
@@ -3049,8 +3077,9 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		hi = eff - 1
 	}
 	// Bottoming can shed up to `bottom` lands but never adds one, so
-	// the kept hand's lands run from lands-bottom to lands.
-	if lands < lo || lands-bottom > hi {
+	// the kept hand's lands run from lands-bottom to lands. The floor
+	// counts the lands that make mana (#6702), the ceiling every land.
+	if manaLands < lo || lands-bottom > hi {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d, keeping %d", lands, size, eff),
@@ -3060,16 +3089,22 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 	// value, is mulliganed even when the mulligan costs a card. Two
 	// Plains and a hand of black spells is a six-card hand that waits
 	// for a black source; a fresh seven less one is better.
-	if p.cfg.KeepNeedsColour && !castableAtAll(st.seat.Hand.Cards) && hasSpell(st.seat.Hand.Cards) {
+	if p.cfg.KeepNeedsColour && !p.castableAtAll(st.seat.Hand.Cards) && hasSpell(st.seat.Hand.Cards) {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d cast none of its spells", lands, size),
 		}
 	}
-	if p.cfg.KeepNeedsCast && lands == lo && next >= eff && !p.castableSoon(st.seat.Hand.Cards, lands) {
+	if p.cfg.KeepNeedsCast && manaLands == lo && next >= eff && !p.castableSoon(st.seat.Hand.Cards, manaLands) {
 		return aiseat.Decision{
 			Index:  mull,
-			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by %d mana", lands, size, lands+p.cfg.KeepCastReach),
+			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by %d mana", manaLands, size, manaLands+p.cfg.KeepCastReach),
+		}
+	}
+	if p.cfg.KeepTwoLandsNeedRamp && manaLands == lo && next >= eff && !hasRamp(st.seat.Hand.Cards, manaLands) {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: %d lands in %d and no ramp, free", manaLands, size),
 		}
 	}
 	return aiseat.Decision{Index: keep, Reason: fmt.Sprintf("keep: %d lands in %d", lands, size)}

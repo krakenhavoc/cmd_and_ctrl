@@ -22,7 +22,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // A card with no mana cost cannot be cast for one and does not count;
 // an X spell counts at X = 0, as manaShort reads it.
 func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
-	return castableBy(hand, lands+p.cfg.KeepCastReach)
+	return castableBy(hand, lands+p.cfg.KeepCastReach, p.cfg.KeepCountsManaLands)
 }
 
 // castableAtAll reports whether the hand's lands can pay the coloured
@@ -32,19 +32,21 @@ func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
 // #6653 (KeepNeedsColour): two Plains and a hand of black spells
 // casts nothing until it draws a black source, and the lands it draws
 // are no more likely to be black than the deck's share.
-func castableAtAll(hand []protocol.CardView) bool {
-	return castableBy(hand, -1)
+func (p *Policy) castableAtAll(hand []protocol.CardView) bool {
+	return castableBy(hand, -1, p.cfg.KeepCountsManaLands)
 }
 
 // castableBy is castableSoon's test with the mana-value cap explicit:
 // a spell counts when its mana value is at most maxMV (any, when maxMV
-// is negative) and the hand's lands cover its coloured pips.
-func castableBy(hand []protocol.CardView, maxMV int) bool {
+// is negative) and the hand's lands cover its coloured pips. With
+// manaOnly, a land that makes no mana by itself (makesManaAlone, #6702)
+// pays nothing.
+func castableBy(hand []protocol.CardView, maxMV int, manaOnly bool) bool {
 	have := map[string]int{}
 	wild := 0
 	for i := range hand {
 		c := &hand[i]
-		if !isLand(c) {
+		if !isLand(c) || (manaOnly && !makesManaAlone(c)) {
 			continue
 		}
 		colors := producedColors(c)
@@ -107,6 +109,86 @@ func colorlessOnly(c *protocol.CardView) bool {
 func hasSpell(hand []protocol.CardView) bool {
 	for i := range hand {
 		if !isLand(&hand[i]) && hand[i].ManaCost != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// makesManaAlone reports whether a land in an opening hand makes mana by
+// itself (#6702): it has a {T} mana ability with no mana in its cost and
+// no sacrifice, or no mana ability on the view at all, as a fetch land
+// has. Cabal Coffers ("{2}, {T}: Add {B} for each Swamp you control")
+// and a filter land ("{1}, {T}: Add {U}{B}") make nothing until another
+// source pays them, so the hand cannot count them as a land drop's mana.
+//
+// A land that enters tapped still counts: by the turn the hand wants
+// its second land's mana, Myriad Landscape's {C} or Evolving Wilds'
+// basic is there. A colourless one counts as the colourless mana it
+// makes; colorlessOnly keeps it off coloured pips.
+func makesManaAlone(c *protocol.CardView) bool {
+	if len(c.ManaAbilities) == 0 {
+		return true
+	}
+	for i := range c.ManaAbilities {
+		ab := &c.ManaAbilities[i]
+		if !ab.TapCost || ab.SacrificeCost || ab.ExileSelf || ab.AddsNoMana || ab.UntapCost {
+			continue
+		}
+		if ab.ManaCost == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// handLands counts the hand's lands two ways: every land (what a keep
+// can bottom, and what makes a hand all lands) and the ones that make
+// mana by themselves (what the hand can cast with). Without
+// KeepCountsManaLands both are every land.
+func (p *Policy) handLands(hand []protocol.CardView) (all, mana int) {
+	for i := range hand {
+		c := &hand[i]
+		if !isLand(c) {
+			continue
+		}
+		all++
+		if !p.cfg.KeepCountsManaLands || makesManaAlone(c) {
+			mana++
+		}
+	}
+	return all, mana
+}
+
+// hasRamp reports whether the hand holds a mana source its own lands can
+// cast: a nonland card with a repeatable mana ability (a rock or a dork)
+// or a spell that puts lands onto the battlefield (Rampant Growth,
+// Cultivate), whose mana value is at most lands and whose coloured
+// pips those lands cover.
+func hasRamp(hand []protocol.CardView, lands int) bool {
+	var ramp []protocol.CardView
+	for i := range hand {
+		c := &hand[i]
+		if isLand(c) {
+			ramp = append(ramp, *c)
+			continue
+		}
+		if c.ManaCost == "" || manaValue(c.ManaCost, 0) > lands {
+			continue
+		}
+		if repeatableManaSource(c) || (c.Purpose != nil && c.Purpose.Lands > 0) {
+			ramp = append(ramp, *c)
+		}
+	}
+	return len(ramp) > 0 && hasSpell(ramp) && castableBy(ramp, lands, true)
+}
+
+// repeatableManaSource reports whether a nonland card has a {T} mana
+// ability with no sacrifice: a mana rock or a mana creature.
+func repeatableManaSource(c *protocol.CardView) bool {
+	for i := range c.ManaAbilities {
+		ab := &c.ManaAbilities[i]
+		if ab.TapCost && !ab.SacrificeCost && !ab.ExileSelf && !ab.AddsNoMana && ab.ManaCost == "" {
 			return true
 		}
 	}

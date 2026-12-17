@@ -1927,6 +1927,24 @@ Ring) counts as castable, as does any spell when a land names no colour
 (a fetch land). Round 7's games kept 4 of the 6 such hands they were
 dealt in 757 keep windows.
 
+`KeepCountsManaLands` (#6702, on) counts, for the land floor and both
+cast checks, only the lands that make mana by themselves
+(`makesManaAlone`, `mulligan.go`): a land with a {T} mana ability that
+costs no mana, or with no mana ability on the view (a fetch land).
+Cabal Coffers ("{2}, {T}: Add {B} for each Swamp you control") and a
+filter land make nothing until another source pays them, so Myriad
+Landscape, Cabal Coffers and two rocks is a one-land hand. A land that
+enters tapped still counts: its mana is there on the turn the hand
+wants it. The ceiling (`KeepMaxLands`) still counts every land.
+`MulliganNoLandTo` (5) mulligans a hand with no such land while the
+next hand holds at least five cards, past `MaxMulligans` and the stop
+at six: seven spells and no land cast nothing. The arena's
+`heuristic-oldkeeps` turns both off. `KeepTwoLandsNeedRamp` (off;
+`heuristic-shiptwolands`) ships a hand at the land floor with no rock,
+dork or land search its lands can cast on the free mulligan; see
+[bot-testing.md](bot-testing.md#openings-and-mulligans-round-11-6702)
+for why it stays off.
+
 ### Which land a search takes (#2677)
 
 A library search scores each answer by `cardValue`, and every land is
