@@ -72,7 +72,9 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
-//   - LoseLifeEachOpponentX anywhere but the card (#6594), and
+//   - LoseLifeEachOpponentX anywhere but the card (#6594),
+//     DevotionDrain anywhere but the card, beside it, or
+//     naming a letter outside WUBRG (#6724), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
 //     (#6657, #6717), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
@@ -262,6 +264,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	checkTeamPump(p, slot, fail)
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
+	}
+	if d := p.DevotionDrain; d != "" {
+		if slot != PurposeOnCard {
+			fail("sets DevotionDrain off the card — it is a permanent's enters drain (#6724)")
+		}
+		if strings.Trim(d, "WUBRG") != "" {
+			fail("names a DevotionDrain colour outside WUBRG (#6724)")
+		}
+		if p.LoseLifeEachOpponentX {
+			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
+		}
 	}
 	if p.CounterRefundsMana && slot != PurposeOnCard {
 		fail("sets CounterRefundsMana off the card — it is the refund of a counterspell (#6657)")

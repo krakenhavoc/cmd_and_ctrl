@@ -234,6 +234,10 @@ type PurposeView struct {
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
+	// DevotionDrain: as it enters, each opponent loses X life, X its
+	// controller's devotion to these colour letters with it on the
+	// battlefield (#6724): Gray Merchant of Asphodel "B".
+	DevotionDrain string `json:"devotion_drain,omitempty"`
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
@@ -592,6 +596,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
+		DevotionDrain:               p.DevotionDrain,
 		CounterRefundsMana:          p.CounterRefundsMana,
 		CounterUnlessPays:           p.CounterUnlessPays,
 		LifeGain:                    p.LifeGain,

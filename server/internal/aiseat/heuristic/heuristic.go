@@ -777,6 +777,13 @@ type Config struct {
 	// Craterhoof a 5/5 body. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nofinishers`.
 	PriceFinishers bool
+	// DevotionDrains counts a permanent's enters drain by devotion
+	// (Purpose.DevotionDrain, Gray Merchant of Asphodel)
+	// at the bot's devotion with the card on the battlefield, in the
+	// kill search and in the drain's price (devotion_drain.go, #6724).
+	// Off (the baseline and the arena's `heuristic-nodevotiondrains`)
+	// the drain is not seen, as before.
+	DevotionDrains bool
 	// SearchLethal looks, in the bot's own main phase before combat (or
 	// after it, for burn alone), for a set of its castable spells whose
 	// burn, drains, cast triggers and team pumps kill an opponent this
@@ -1811,6 +1818,8 @@ func DefaultConfig() Config {
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
+		// #6724: Gray Merchant's drain is a kill on board.
+		DevotionDrains: true,
 		// #6610: a kill this turn across several cards and combat.
 		SearchLethal: true,
 		PingKills:    true,
@@ -2269,6 +2278,7 @@ func BaselineConfig() Config {
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
+	c.DevotionDrains = false
 	c.SearchLethal = false
 	c.PingKills = false
 	c.LifelinkBlocks = false

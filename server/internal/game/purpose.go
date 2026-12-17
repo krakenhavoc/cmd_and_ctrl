@@ -305,6 +305,14 @@ type Purpose struct {
 	// printed number, so it is a flag the reader multiplies by the cast's
 	// X. Refused off the card.
 	LoseLifeEachOpponentX bool
+	// DevotionDrain is set on a permanent whose enters
+	// effect makes each opponent lose X life, X its controller's
+	// devotion (CR 700.5) to these colour letters, counted with the
+	// permanent itself on the battlefield (#6724): Gray Merchant of
+	// Asphodel "B". The amount is no printed number, so it names what
+	// the reader counts. Refused off the card and on a letter outside
+	// WUBRG.
+	DevotionDrain string
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount

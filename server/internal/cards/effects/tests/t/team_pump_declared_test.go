@@ -36,6 +36,11 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"per creature with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpPerCreature: true}}, "without a TeamPump"},
 		{"an X drain on the card", effects.Spec{Purpose: game.Purpose{LoseLifeEachOpponentX: true}}, ""},
 		{"an X drain on a row", effects.Spec{Activated: row(game.Purpose{LoseLifeEachOpponentX: true})}, "off the card"},
+		// #6724: Gray Merchant's drain by devotion.
+		{"a devotion drain on the card", effects.Spec{Purpose: game.Purpose{DevotionDrain: "B"}}, ""},
+		{"a devotion drain on a row", effects.Spec{Activated: row(game.Purpose{DevotionDrain: "B"})}, "off the card"},
+		{"a devotion drain of no colour", effects.Spec{Purpose: game.Purpose{DevotionDrain: "C"}}, "outside WUBRG"},
+		{"a devotion drain beside an X drain", effects.Spec{Purpose: game.Purpose{DevotionDrain: "B", LoseLifeEachOpponentX: true}}, "both"},
 		{"on a triggered row", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		// #6608: an attack trigger's pump (Goreclaw).
 		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
@@ -210,6 +215,7 @@ func TestFinishersDeclareWhatTheyDo(t *testing.T) {
 		{"Craterhoof Behemoth", "8c52bd39-0586-48ca-b263-17210cf9feb6",
 			game.Purpose{TeamPump: &game.Pump{Power: 1, Toughness: 1, Keywords: []string{"trample"}}, TeamPumpPerCreature: true}},
 		{"Exsanguinate", "8164b1e8-3350-465e-8a17-75f57d326344", game.Purpose{LoseLifeEachOpponentX: true}},
+		{"Gray Merchant of Asphodel", "38f3b157-0df4-409b-89cc-086e1531cd5b", game.Purpose{DevotionDrain: "B"}},
 	} {
 		s, ok := effects.Lookup(c.oracle)
 		if !ok {
@@ -217,7 +223,7 @@ func TestFinishersDeclareWhatTheyDo(t *testing.T) {
 			continue
 		}
 		got := s.Purpose
-		if got.LoseLifeEachOpponentX != c.want.LoseLifeEachOpponentX || got.TeamPumpPerCreature != c.want.TeamPumpPerCreature ||
+		if got.LoseLifeEachOpponentX != c.want.LoseLifeEachOpponentX || got.DevotionDrain != c.want.DevotionDrain || got.TeamPumpPerCreature != c.want.TeamPumpPerCreature ||
 			(got.TeamPump == nil) != (c.want.TeamPump == nil) ||
 			(got.TeamPump != nil && (got.TeamPump.Power != c.want.TeamPump.Power || got.TeamPump.Toughness != c.want.TeamPump.Toughness ||
 				!slices.Equal(got.TeamPump.Keywords, c.want.TeamPump.Keywords))) {

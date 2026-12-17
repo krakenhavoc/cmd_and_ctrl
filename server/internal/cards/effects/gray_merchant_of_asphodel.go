@@ -73,6 +73,8 @@ func init() {
 		OracleID:     "38f3b157-0df4-409b-89cc-086e1531cd5b",
 		Name:         "Gray Merchant of Asphodel",
 		Completeness: CompletenessFull,
+		// #6724: the drain, so the bot counts the kill it makes.
+		Purpose: game.Purpose{DevotionDrain: "B"},
 		Triggered: []game.TriggeredAbility{
 			WhenThisEnters("Gray Merchant of Asphodel — drain for your devotion to black", func(g *game.Game, item *game.StackItem) error {
 				return B21DrainEachOpponentAndGainTheTotal(g, item, DevotionTo(g, item.Controller, NewContext(g, item).TextColor("B")))

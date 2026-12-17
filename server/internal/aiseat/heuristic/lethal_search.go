@@ -337,6 +337,8 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		}
 		k.tokens += pv.CreatureTokens
 	}
+	// #6724: Gray Merchant's drain counts the bot's devotion with it.
+	k.eachOpp += p.devotionDrain(st, card)
 	for _, t := range cp.Targets {
 		e := entryAtX(castEntryFor(card, cp, t), cp.XValue, false)
 		if e == nil && t.Kind != "player" {
