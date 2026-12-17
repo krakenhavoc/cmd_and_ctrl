@@ -37,8 +37,39 @@ import (
 // waitsForMain reports whether m is a cast held for the bot's main phase
 // (Config.WaitForMain).
 func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
+	if p.activationWaitsForMain(st, m) {
+		return true
+	}
 	return p.cfg.WaitForMain && st.beforeMyMain && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&
 		!(p.cfg.KeepAnswers && p.removesDrawPunisher(st, m))
+}
+
+// activationWaitsForMain is #6700's Config.ActivationsWaitForMain: the
+// owner's gate above, for an activated ability that costs mana.
+//
+// Round 9's judged windows had the bot spend its own upkeep's mana on
+// activations: Treasure Vault for X=3 (six mana and the land for three
+// Treasures, with Karn and Liquimetal Torque's Statuary in hand), and
+// Academy Ruins putting an Ornithopter on top of its library in place of
+// its draw; four #6714 windows had Folio of Fancies draw for the whole
+// table there. The premise is the casts': a land tapped before the first
+// main phase stays tapped through both, and the same activation is on
+// offer in the main phase beside every sorcery-speed use of that mana.
+// A mana sink already waits there (#4559); this is every other
+// activation with a mana cost. One that costs no mana (a sacrifice
+// outlet, a free loyalty-less row) spends nothing the main phase wants
+// and is priced as before.
+func (p *Policy) activationWaitsForMain(st *state, m legal.Move) bool {
+	if !p.cfg.ActivationsWaitForMain || !st.beforeMyMain || m.Kind != legal.KindActivate {
+		return false
+	}
+	ap := decode[activateParams](m.Params)
+	src := st.bf[ap.SourceCardID]
+	if src == nil {
+		return false
+	}
+	row := activatedRow(src, ap.AbilityIndex)
+	return row != nil && !row.SorcerySpeed && row.ManaCost != "" && row.ManaCost != "{0}"
 }
 
 // removesDrawPunisher reports whether m, cast in the bot's own upkeep,

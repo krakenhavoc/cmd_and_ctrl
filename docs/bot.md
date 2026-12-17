@@ -1238,8 +1238,13 @@ owner's gate on [#2457](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2457)
 an instant cast there with an empty stack waits for the main phase,
 where the same cast is still on offer beside every sorcery-speed use of
 that mana. Its reason reads `wait for the main phase: …`. A cast in
-answer to something on the stack, and an activated ability, are not
-held.
+answer to something on the stack is not held. With
+`ActivationsWaitForMain` (#6700) an instant-speed activated ability with a
+mana cost waits the same way: round 9's judged windows had Treasure Vault
+for X=3 (six mana and the land for three Treasures) and Academy Ruins
+putting an Ornithopter on top in place of the draw, both in the bot's own
+upkeep. An activation that costs no mana is not held.
+`heuristic-upkeepactivations` seats today's heuristic without it.
 
 Two prices go with the windows:
 

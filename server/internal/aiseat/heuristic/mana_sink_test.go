@@ -193,6 +193,10 @@ func TestManaSinkWaitsForTheMainPhase(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.SinkManaLast = false
+	// #6700's ActivationsWaitForMain holds any activation with a mana
+	// cost in the upkeep, a sink or not; off, so the control shows the
+	// sink rule's own hold.
+	cfg.ActivationsWaitForMain = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != titan.Label {
 		t.Errorf("SinkManaLast off chose %q; want the exile in the upkeep", got)
 	}

@@ -137,6 +137,12 @@ type Config struct {
 	// sorcery-speed use of that mana. Off (the zero value) casts it there
 	// whenever it clears InstantThreshold.
 	WaitForMain bool
+	// ActivationsWaitForMain extends WaitForMain to an activated ability
+	// that costs mana (waitmain.go, #6700): Treasure Vault and Academy
+	// Ruins in the bot's own upkeep spent the main phase's mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-upkeepactivations`.
+	ActivationsWaitForMain bool
 	// HoldInstantRemoval keeps an instant that removes an opposing
 	// creature for an opponent's turn when casting it now clears no
 	// blocker for this turn's attack (hold_removal.go, #6596): it waits
@@ -2042,6 +2048,8 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
+		// #6700: an activation that costs mana waits for the main phase.
+		ActivationsWaitForMain: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -2474,6 +2482,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
+	c.ActivationsWaitForMain = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
