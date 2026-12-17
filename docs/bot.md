@@ -2889,7 +2889,8 @@ an opponent's turn: <move> (+x.xx)`. It is cast when one of these holds
   untaps next (ADR 0126 §5's leftover window);
 - a pick attacks the bot or one of its permanents, or blocks;
 - an opponent's spell or ability is on the stack (the bot's own trigger
-  is no reason);
+  is no reason; since #6691, only an item that targets the pick, see
+  [Held removal and the stack](#held-removal-and-the-stack-6691-s75));
 - it is the bot's own turn before its attack, and removing the pick
   opens that attack: the swing `cant_block.go` prices (`swingAt`, plus
   `LethalBonus` when it turns into a kill) gains more than
@@ -2906,6 +2907,24 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 "removal is cast as a member like any other" for this one case, as
 #6596 asked. The measurement is in
 [bot-testing.md](bot-testing.md#instant-speed-interaction-6596-s75).
+
+### Held removal and the stack (#6691, S75)
+
+The hold above released the removal for anything of an opponent's on the
+stack. Killing a creature does not counter a spell or an ability already on
+the stack (CR 113.7a), and in 48 decision-logged games most of those casts
+answered nothing there: Go for the Throat in response to a fetch land's
+search, Swords to Plowshares at Mulldrifter in response to its own draw
+trigger, Chaos Warp at Emeria Angel in response to Dragonlord Atarka's cast,
+which left nothing for the Atarka. With `Config.HoldRemovalThroughStack`
+(on, `stack_hold.go`) an opponent's item releases it only when the item
+targets one of the removal's picks (an Aura, an equip, a pump or a
+protection spell on it, a fight), since removing the pick then leaves the
+item without its target. Every other release is #6596's. An opponent's
+creature spell is a reason to wait: it may be the better target once it
+resolves. `BaselineConfig()` turns it off; `heuristic-removalonstack` seats
+today's heuristic without it. The measurement is in
+[bot-testing.md](bot-testing.md#held-removal-and-the-stack-6691-s75).
 
 ### Mana held up for an instant (#6596, S75)
 

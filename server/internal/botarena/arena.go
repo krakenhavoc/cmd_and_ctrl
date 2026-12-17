@@ -645,6 +645,15 @@ const VariantNoLoyaltyEOT = "noloyaltyeot"
 // NoLoyaltyEOTContestant is an arena name only.
 const NoLoyaltyEOTContestant = string(tiers.Heuristic) + "-" + VariantNoLoyaltyEOT
 
+// VariantRemovalOnStack is today's heuristic releasing held instant
+// removal for any opponent's spell or ability on the stack, as before
+// #6691 (Config.HoldRemovalThroughStack false), seated as
+// `heuristic-removalonstack`.
+const VariantRemovalOnStack = "removalonstack"
+
+// RemovalOnStackContestant is an arena name only.
+const RemovalOnStackContestant = string(tiers.Heuristic) + "-" + VariantRemovalOnStack
+
 // VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
 // flat activation price clears passing, as before #6615
 // (Config.PriceIdleCrew false), seated as `heuristic-noidlecrew`.
@@ -1085,6 +1094,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepMana}, nil
 	case NoLoyaltyEOTContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
+	case RemovalOnStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRemovalOnStack}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
 	case NoCrewAttacksContestant:
@@ -1404,7 +1415,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPlayerChoices:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack:
 		return true
 	case VariantNoWide:
 		return true
@@ -2255,6 +2266,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLoyaltyEOT:
 		h := heuristic.DefaultConfig()
 		h.LoyaltyInEndStep = false
+		opt.Heuristic = &h
+	case VariantRemovalOnStack:
+		h := heuristic.DefaultConfig()
+		h.HoldRemovalThroughStack = false
 		opt.Heuristic = &h
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()

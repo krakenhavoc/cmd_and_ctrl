@@ -32,6 +32,7 @@ import (
 //
 // With an opponent's spell or ability on the stack the cast is not held:
 // it may answer what is there. The bot's own trigger is no such reason.
+// Since #6691 (stack_hold.go) only an item that targets the pick is.
 // A flash creature, a sweep, a burn spell at a face and removal at a
 // noncreature permanent are not held. Nor is anything in the bot's
 // upkeep or draw step, where WaitForMain already holds it.
@@ -55,10 +56,10 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 	if !p.cfg.HoldInstantRemoval || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
-	if st.opponentOnStack() {
+	cp := decode[castParams](m.Params)
+	if !p.cfg.HoldRemovalThroughStack && st.opponentOnStack() {
 		return false
 	}
-	cp := decode[castParams](m.Params)
 	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return false
@@ -77,6 +78,11 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 			return false
 		}
 		if st.inCombatWithMe(bc.InstanceID) {
+			return false
+		}
+		if p.cfg.HoldRemovalThroughStack && st.opponentTargetsOnStack(bc.InstanceID) {
+			// The stack item would do something to or with the pick:
+			// remove it now, before it resolves (stack_hold.go).
 			return false
 		}
 		if opensAttack && p.cantBlockValue(st, []*protocol.CardView{bc}) > p.cfg.PassThreshold {

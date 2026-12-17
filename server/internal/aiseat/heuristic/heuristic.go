@@ -134,6 +134,13 @@ type Config struct {
 	// something on the stack. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noholdremoval`.
 	HoldInstantRemoval bool
+	// HoldRemovalThroughStack keeps held instant removal held through an
+	// opponent's spell or ability on the stack unless that item targets
+	// the removal's pick (stack_hold.go, #6691). Off releases it for
+	// anything of an opponent's on the stack, as #6596 did. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-removalonstack`.
+	HoldRemovalThroughStack bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -1737,8 +1744,11 @@ func DefaultConfig() Config {
 		DeathsAnyCreature: true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
-		KeepAnswers:        true,
-		KeepAnswerThreat:   keepAnswerThreat,
+		// #6691: an opponent's stack item releases it only when the item
+		// targets its pick.
+		HoldRemovalThroughStack: true,
+		KeepAnswers:             true,
+		KeepAnswerThreat:        keepAnswerThreat,
 		// #6596: a shield is priced by its save, and the main phase keeps
 		// mana open for an instant worth more on the opponents' turns.
 		PriceShieldSaves: true,
@@ -2128,6 +2138,7 @@ func BaselineConfig() Config {
 	c.PriceTeamCounters = false
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
+	c.HoldRemovalThroughStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false

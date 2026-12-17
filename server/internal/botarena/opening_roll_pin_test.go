@@ -182,6 +182,13 @@ import (
 // diffing the move logs with the arena's `heuristic-nokeepmana` seats,
 // which give the same moves once the seat names are read the same.
 //
+// #6691 (HoldRemovalThroughStack): held instant removal is no longer
+// released by an opponent's stack item that does not target its pick.
+// Seed 107's opening keeps its 519 moves, but seat 0's Lightning Bolt at
+// the Bear (#13) moves from seat 3's Bear cast on the stack (move 263) to
+// the end step before seat 0's turn (move 287), and its second Bolt
+// follows; the digest reads the new order.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -236,7 +243,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 519, digest: "64031fdb1ca901fa5aec94e4a2e0567733bf1e16f456af48cfae5755031afc8e",
+			opening: true, moves: 519, digest: "234812408bcb23e8873f8a18454a619914af6fe1c700bd16af5b342683ab7b85",
 		},
 	}
 	for _, c := range cases {

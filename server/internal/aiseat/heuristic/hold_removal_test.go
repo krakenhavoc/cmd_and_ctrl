@@ -72,7 +72,7 @@ func TestInstantRemovalWaitsForAnOpponentsTurn(t *testing.T) {
 		{"the Ogre attacks another seat", 1, "declare_attackers", []func(*protocol.GameView){attackingOther}, true},
 		{"the end step before my turn", 2, "end", nil, false},
 		{"the Ogre attacks me", 1, "declare_attackers", []func(*protocol.GameView){attacking}, false},
-		{"an opponent's spell on the stack", 1, "precombat_main", []func(*protocol.GameView){theirSpell}, false},
+		{"an opponent's spell on the stack that does not target the Ogre", 1, "precombat_main", []func(*protocol.GameView){theirSpell}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in, label := holdTable(t, tc.active, tc.step, tc.opts...)

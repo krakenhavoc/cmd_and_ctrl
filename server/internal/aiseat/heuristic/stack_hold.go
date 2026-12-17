@@ -1,0 +1,40 @@
+package heuristic
+
+// stack_hold.go is #6691's Config.HoldRemovalThroughStack: held instant
+// removal is released by an opponent's stack item only when the item
+// picks the removal's own target.
+//
+// #6596 held instant creature removal for an opponent's turn and
+// released it whenever anything of an opponent's was on the stack, on
+// the premise that the removal "may answer what is there". In 30
+// decision-logged games most such casts answered nothing on the stack:
+// Go for the Throat in response to a fetch land's search, Swords to
+// Plowshares at Mulldrifter in response to its own draw trigger, Chaos
+// Warp at Emeria Angel in response to Dragonlord Atarka's cast, which
+// left nothing for Atarka once it resolved. Killing a creature does not
+// counter a spell or an ability that is already on the stack (CR 113.7a);
+// what it can stop is an item that needs the creature to be there: an
+// Aura, an Equipment's attach, a pump or a protection spell on it, a
+// fight. So with the switch on, the stack releases a held cast only when
+// an opponent's item targets one of its picks. Everything else keeps it
+// for the windows #6596 lists: the end step before the bot's turn, a pick
+// in combat with the bot, or an attack it opens. An opponent's creature
+// spell is a reason to wait, not to fire: it may be the better target
+// once it resolves.
+
+// opponentTargetsOnStack reports whether an opponent's spell or ability
+// on the stack targets the permanent id.
+func (st *state) opponentTargetsOnStack(id string) bool {
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller == st.me {
+			continue
+		}
+		for _, t := range it.Targets {
+			if t.ID == id {
+				return true
+			}
+		}
+	}
+	return false
+}
