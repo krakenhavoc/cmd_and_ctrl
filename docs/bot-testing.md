@@ -3934,6 +3934,30 @@ head-to-head runs were on `c988e7176`, before #6674 and #6675). It is
 kept for the decisions it fixes. The strength suite goes from 444 of 480
 on develop to 447 of 483, the pin 305.
 
+## Trigger prompts a player sees (#6720, S75)
+
+How often a seat is asked a trigger question, and whether any of those
+answers is forced. Decision logs of 20 all-heuristic four-seat games,
+4 each on curated tables A, B and C and wide tables D and E (seeds
+11000–11003, 11100–11103, 11200–11203, 11300–11303, 11400–11403,
+`--rotate --lockstep --decision-log`), decks from the `work/s82-cards`
+dump with its 35 `reversible_card` printings flattened, 2026-12-17 UTC.
+Each prompt a seat owed was counted once (by game and choice id), as a
+human in that seat would see it.
+
+| prompt | count | per game | forced? |
+|---|---:|---:|---|
+| `trigger_order` (CR 603.3b) | 131 (449 triggers) | 6.6 | none. No batch of identical copies was asked (#1968 skips them); 107 named a row the engine cannot describe, 17 a permanent that reacts, 7 another conflict |
+| `pick_target` for a trigger (CR 603.3d) | 124 | 6.2 | none. No prompt had one legal candidate and a minimum of 1; the smallest had 2 |
+| `trigger_prompt` ("you may") | 71 | 3.6 | 54 offer a standing answer (ADR 0127); the 17 that do not each carry a real choice (Sun Titan's and Ob Nixilis' targets, Reclamation Sage or Noxious Gearhulk destroying one of yours, Hammer of Nazahn's attach) |
+
+No forced trigger prompt was left to remove. On the first 12 games
+(tables A–C), the 79 order prompts held 296 triggers: placed by hand
+that is 375 clicks, and one click each since #6689 pre-sorts the prompt
+(`trigger_order_suggested`). The game ordered 59 more batches itself
+(151 triggers), which #6697 now logs. A seat in "never" mode still gets
+the triggered order rather than the suggested one (#6721).
+
 ## Flash creatures held for the opponents' turns (#6680, S75)
 
 Round 8 of #3615 looked at when the heuristic uses instants, flash and
