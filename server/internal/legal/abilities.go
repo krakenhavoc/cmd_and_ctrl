@@ -937,7 +937,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			// #5458 (S82): an X the text defines as one opponent's count
 			// (Bargaining Table) is a short list of values, so it walks the
 			// ladder below too, keeping only the counts.
-			if game.StepsBoundByX(steps) || ab.Cost.DefinedX != nil {
+			// #6760: a target count defined by the mana {X} ("Untap X
+			// target lands", Magus of the Candelabra) walks the ladder too,
+			// each X with exactly X targets, the count the engine's
+			// resolveStepCountsFromX pins the activation to.
+			xCountedByMana := ab.Cost.XSlots() > 0 && len(stepsCountedByX(steps)) > 0
+			if game.StepsBoundByX(steps) || ab.Cost.DefinedX != nil || xCountedByMana {
 				// #1723: an X-bound target clause ("with mana value
 				// X") is NOT monotonic in X the way "X or less" is —
 				// a larger X can have FEWER legal targets, not more —
@@ -1013,6 +1018,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					continue
 				}
 				floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
+				// X = 0 on an X-counted clause names no targets: an
+				// activation that does nothing (#810's rule, as cast.go's
+				// openXCountedSteps keeps for spells).
+				if xCountedByMana {
+					floor = max(floor, 1)
+				}
 				// #5458 (S82), CR 107.3c: "X is the number of cards in an
 				// opponent's hand" (Bargaining Table) — only the counts.
 				allowedX := g.DefinedXValuesForEffect(e.seat, ab.Cost.DefinedX)
@@ -1023,7 +1034,16 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					xs := game.AnnouncedClauses(ab.Targets, ab.Modes, modes)
 					g.BindDivideAmountsForEffect(xs, game.DivideAmountArgs{Controller: e.seat, Source: source.InstanceID, Unattached: unattach})
 					game.BindStepsXForEffect(xs, x)
-					for _, ts := range e.legalStepSets(abilitySrc, xs, budget) {
+					pinXCountedSteps(xs, x)
+					sets := e.legalStepSets(abilitySrc, xs, budget)
+					// The X-counted sets grow with X, so the low rungs would
+					// spend the whole budget before a larger X is offered:
+					// each affordable X gets its share.
+					if xCountedByMana {
+						share := max(1, budget/max(1, basePay.xValue-floor+1))
+						sets = sets[:min(len(sets), share)]
+					}
+					for _, ts := range sets {
 						announcements = append(announcements, announcement{sel: si, modes: modes, targets: ts, steps: xs, xValue: x})
 					}
 				}
@@ -1419,6 +1439,22 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				}
 			}
 		}
+	}
+}
+
+// pinXCountedSteps pins every X-counted clause of `steps` to the count an
+// announced X defines (#6760): exactly X targets (times the clause's
+// factor), or up to that many for an "up to X" clause. It is the
+// engine's resolveStepCountsFromX, applied before the targets are chosen.
+func pinXCountedSteps(steps []game.AnnouncedClause, x int) {
+	for _, i := range stepsCountedByX(steps) {
+		c := &steps[i].Clause
+		n := x * game.XFactorOf(c)
+		c.Min, c.Max = n, n
+		if c.UpToX {
+			c.Min = 0
+		}
+		c.CountFromX = false
 	}
 }
 

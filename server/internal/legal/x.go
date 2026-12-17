@@ -35,13 +35,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // search below takes the LARGEST affordable X: a rider's X=0 is
 // offered exactly when no larger announcement can be paid for.
 //
-// ONE GAP LEFT, and it is "the enumerator is not choosing X here":
+// CountFromX on an ACTIVATED ability with {X} in its mana cost ("Untap X
+// target lands", Magus of the Candelabra) walks the X ladder in
+// abilities.go, each X pinned to X targets (#6760), the count the
+// engine's resolveStepCountsFromX holds the activation to.
 //
-//   - CountFromX on an ACTIVATED ability. The engine resolves an
-//     X-defined target count for casts only (game/mutations.go), so
-//     the tie in cast.go has no ability-side twin to mirror.
-//
-// The other one — X announced by a cost that is not the mana cost —
+// The gap left — X announced by a cost that is not the mana cost —
 // is closed for the "pay X life" half by xCeilingFromCost below
 // (#957). Waterbender's Restoration's waterbend TapPermanentsCost is
 // still unpriced; cast.go declines to enumerate that cast rather than
