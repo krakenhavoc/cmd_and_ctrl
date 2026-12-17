@@ -22,11 +22,13 @@ import (
 // unaffordable: the worst it does is lock nothing.
 //
 // Nor does a lock make the payment dearer. The auto-tapper reaches for a
-// Treasure, a painland's coloured half, an energy source, a Spirit Guide
-// in hand or a once-each-turn ability only when nothing else pays, so a
-// lock that leaves nothing else would buy an untapped land with a
-// Treasure or with life (paymentDear). A lock is kept only when the
-// payment spends no more of those than it did without it.
+// Treasure, an energy source, a Spirit Guide in hand or a once-each-turn
+// ability only when nothing else pays, so a lock that leaves nothing else
+// would buy an untapped land with a Treasure (paymentDear). A lock is
+// kept only when the payment spends no more of those than it did without
+// it. Life is not counted: a painland's coloured half for a held answer
+// is a point of life a player pays, and refusing it kept Pongify's Island
+// tapped for Uro with Yavimaya Coast beside it.
 //
 // Greedy rather than a search over subsets. The prices already say what
 // matters most, and a lock the cast cannot afford is dropped while a
@@ -107,8 +109,9 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 }
 
 // paymentDear is how many of the sources the auto-tapper would spend on
-// this payment cost more than a tap: a sacrifice, life, damage, energy,
-// a card out of hand or the turn's one use of a once-each-turn ability.
+// this payment cost more than a tap and a point of life: a sacrifice,
+// energy, a card out of hand or the turn's one use of a once-each-turn
+// ability.
 // False when there is no plan. The cost is widened as canPayExcluding
 // widens it, through the planner the engine pays with
 // (game.AutoTapPlanToppingUpForEffect), and a pool that pays on its own
@@ -125,7 +128,7 @@ func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpe
 	}
 	n := 0
 	for _, p := range plan {
-		if p.Sacrifices || p.Exiles || p.OncePerTurn || p.Life > 0 || p.Damage > 0 || p.Energy > 0 || p.Zone != game.ZoneBattlefield {
+		if p.Sacrifices || p.Exiles || p.OncePerTurn || p.Energy > 0 || p.Zone != game.ZoneBattlefield {
 			n++
 		}
 	}

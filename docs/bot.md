@@ -2959,7 +2959,11 @@ while the cast is still affordable without it, asking the same
 affordability probe the move was offered by. Sources priced exactly the
 same are one group, locked whole or not at all, because half a reserve
 pays nothing. A lock therefore never makes an offered cast one the
-engine refuses.
+engine refuses. Nor does it make the payment dearer: a lock is kept only
+when the engine's plan for the payment spends no more Treasures, energy,
+cards out of hand or once-a-turn abilities than it did without it (a
+painland's point of life for a held answer is allowed)
+(`game.AutoTapPlanToppingUpForEffect`, the preview's planner, read-only).
 
 The heuristic's prices (`heuristic/keep_mana.go`, `Config.KeepManaSources`,
 off in the arena's `heuristic-nokeepmana`) come in this order:
