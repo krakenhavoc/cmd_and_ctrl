@@ -2,8 +2,8 @@ package botarena
 
 import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/decks"
 
-// precondecks.go is the precon tables: twelve Commander decks shaped
-// like the preconstructed decks of three Commander sets, one table per
+// precondecks.go is the precon tables: twenty-four Commander decks
+// shaped like the preconstructed decks of six Commander sets, one table per
 // set, so a heuristic change tuned on the curated and wide decks can be
 // checked on lists nobody tuned it on, at the power level most players
 // bring.
@@ -12,8 +12,21 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/decks"
 // commander: Bloomburrow Commander (Animated Army, Family Matters,
 // Peace Offering, Squirreled Away), The Lost Caverns of Ixalan
 // Commander (Blood Rites, Explorers of the Deep, Ahoy Mateys,
-// Veloci-Ramp-Tor) and Murders at Karlov Manor Commander (Blame Game,
-// Deep Clue Sea, Revenant Recon, Deadly Disguise).
+// Veloci-Ramp-Tor), Murders at Karlov Manor Commander (Blame Game,
+// Deep Clue Sea, Revenant Recon, Deadly Disguise), Outlaws of Thunder
+// Junction Commander (Most Wanted, Desert Bloom, Grand Larceny, Quick
+// Draw), Duskmourn: House of Horror Commander (Endless Punishment,
+// Miracle Worker, Death Toll, Jump Scare!) and Modern Horizons 3
+// Commander (Tricky Terrain, Graveyard Overdrive, Eldrazi Incursion,
+// Creative Energy).
+//
+// The otc, dsc and m3c tables (#3615, round 11) were dealt by the same
+// recipe with these differences: up to thirty of the set's own cards,
+// ranked by the precon's theme before colour and EDHREC rank; ramp,
+// draw, removal and wipe quotas counted over the whole list so far;
+// up to eleven Commander-set taplands in the identity; and Stella Lee,
+// whose only printing in the dump is a Secret Lair one, leads Quick
+// Draw by name.
 //
 // # How they were dealt
 //
@@ -43,6 +56,9 @@ var PreconStrengthTables = [][]string{
 	{"blc-animated-army", "blc-family-matters", "blc-peace-offering", "blc-squirreled-away"},
 	{"lcc-blood-rites", "lcc-explorers-of-the-deep", "lcc-ahoy-mateys", "lcc-veloci-ramp-tor"},
 	{"mkc-blame-game", "mkc-deep-clue-sea", "mkc-revenant-recon", "mkc-deadly-disguise"},
+	{"otc-most-wanted", "otc-desert-bloom", "otc-grand-larceny", "otc-quick-draw"},
+	{"dsc-endless-punishment", "dsc-miracle-worker", "dsc-death-toll", "dsc-jump-scare"},
+	{"m3c-tricky-terrain", "m3c-graveyard-overdrive", "m3c-eldrazi-incursion", "m3c-creative-energy"},
 }
 
 // preconDecks is the precon tables' registry, in table order.
@@ -59,6 +75,18 @@ var preconDecks = []decks.Deck{
 	preconMkcDeepClueSea,
 	preconMkcRevenantRecon,
 	preconMkcDeadlyDisguise,
+	preconOtcMostWanted,
+	preconOtcDesertBloom,
+	preconOtcGrandLarceny,
+	preconOtcQuickDraw,
+	preconDscEndlessPunishment,
+	preconDscMiracleWorker,
+	preconDscDeathToll,
+	preconDscJumpScare,
+	preconM3cTrickyTerrain,
+	preconM3cGraveyardOverdrive,
+	preconM3cEldraziIncursion,
+	preconM3cCreativeEnergy,
 }
 
 // PreconDecks returns the precon tables' decks, in table order. The

@@ -1533,7 +1533,14 @@ commanders: Bloomburrow Commander (`blc-animated-army` Bello,
 `lcc-ahoy-mateys` Admiral Brass, `lcc-veloci-ramp-tor` Pantlaza) and
 Murders at Karlov Manor Commander (`mkc-blame-game` Nelly Borca,
 `mkc-deep-clue-sea` Morska, `mkc-revenant-recon` Mirko,
-`mkc-deadly-disguise` Kaust). They measure the bot at the power level
+`mkc-deadly-disguise` Kaust), and since round 11 three more:
+Outlaws of Thunder Junction Commander (`otc-most-wanted` Olivia,
+`otc-desert-bloom` Yuma, `otc-grand-larceny` Gonti, `otc-quick-draw`
+Stella Lee), Duskmourn Commander (`dsc-endless-punishment` Valgavoth,
+`dsc-miracle-worker` Aminatou, `dsc-death-toll` Winter,
+`dsc-jump-scare` Zimone) and Modern Horizons 3 Commander
+(`m3c-tricky-terrain` Omo, `m3c-graveyard-overdrive` Disa,
+`m3c-eldrazi-incursion` Ulalek, `m3c-creative-energy` Satya). They measure the bot at the power level
 most players bring, on lists nobody tuned it on. The dump holds one
 printing per card, so a precon's reprints are not under its set code:
 a script dealt each list from the set's own cards in the commander's
@@ -1543,7 +1550,7 @@ legal in Commander and not game changers, with 36 lands. They live in
 `server/internal/botarena/precondecks.go`, one file per deck, under the
 wide decks' offline and dump tests (`precondecks_test.go`). `--tables
 all` does not include them, so its numbers still compare.
-`--tables precon --seeds N` plays 3 × N × 2 games of about 25 seconds
+`--tables precon --seeds N` plays 6 × N × 2 games of about 25 seconds
 each.
 
 **Every night (#6571).** The `bot-strength` job in
