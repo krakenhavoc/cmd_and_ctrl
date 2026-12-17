@@ -55,6 +55,7 @@ func TestSweepReaches(t *testing.T) {
 		{game.SweepCreaturesManaValue3OrLess, false},
 		{game.SweepCreaturesManaValue4OrMore, false},
 		{game.SweepAttackingCreatures, false},
+		{game.SweepCreaturesPower4OrMore, false},
 		{game.SweepEnchantments, false},
 		{game.SweepArtifacts, true},
 		{game.SweepArtifactsAndEnchantments, true},
@@ -84,6 +85,15 @@ func TestSweepReaches(t *testing.T) {
 	g.Battlefield.Cards[len(g.Battlefield.Cards)-1].AttackingTarget = opp
 	if !sweepReaches(g, seat, game.SweepAttackingCreatures) {
 		t.Error("sweepReaches(attacking_creatures) = false with an attacking creature of the seat's")
+	}
+	// #6788: Elspeth, Sun's Champion's −3 reaches a creature of power 4
+	// or more, and not the 2/2 Bear.
+	if sweepReaches(g, seat, game.SweepCreaturesPower4OrMore) {
+		t.Error("a creature with no power is not in the power-4-or-more class")
+	}
+	g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Controller: seat, Owner: seat, TypeLine: "Creature — Wurm", ManaCost: "{6}", Power: 6, Toughness: 6})
+	if !sweepReaches(g, seat, game.SweepCreaturesPower4OrMore) {
+		t.Error("sweepReaches(creatures_power_4_or_greater) = false with a 6/6 of the seat's")
 	}
 }
 

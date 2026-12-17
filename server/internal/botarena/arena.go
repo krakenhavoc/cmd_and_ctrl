@@ -939,6 +939,13 @@ const VariantNoBlockPunish = "noblockpunish"
 // NoBlockPunishContestant is an arena name only.
 const NoBlockPunishContestant = string(tiers.Heuristic) + "-" + VariantNoBlockPunish
 
+// VariantNoPowerSweeps is today's heuristic reading Elspeth, Sun's Champion's −3 as every creature, partially,
+// as before #6788 (Config.PricePowerSweeps false), seated as `heuristic-nopowersweeps`.
+const VariantNoPowerSweeps = "nopowersweeps"
+
+// NoPowerSweepsContestant is an arena name only.
+const NoPowerSweepsContestant = string(tiers.Heuristic) + "-" + VariantNoPowerSweeps
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -1142,6 +1149,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-castonownstack` (#6696) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
+// `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
@@ -1376,6 +1384,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPairBlocks}, nil
 	case NoBlockPunishContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockPunish}, nil
+	case NoPowerSweepsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPowerSweeps}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1734,6 +1744,8 @@ func knownVariant(v string) bool {
 	case VariantFlatCounters:
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish:
+		return true
+	case VariantNoPowerSweeps:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2683,6 +2695,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBlockPunish:
 		h := heuristic.DefaultConfig()
 		h.BlockDeathPunish = false
+		opt.Heuristic = &h
+	case VariantNoPowerSweeps:
+		h := heuristic.DefaultConfig()
+		h.PricePowerSweeps = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

@@ -372,6 +372,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	if !cfg.PriceAttackerSweeps {
 		sweeps = legacyAttackerSweeps(sweeps)
 	}
+	if !cfg.PricePowerSweeps {
+		sweeps = legacyPowerSweeps(sweeps)
+	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
 	for i := range cards {
@@ -495,6 +498,8 @@ func sweepMatches(c *protocol.CardView, m string) bool {
 		return isCreature(c) && manaValue(c.ManaCost, 0) <= 3
 	case "creatures_mana_value_4_or_greater":
 		return isCreature(c) && manaValue(c.ManaCost, 0) >= 4
+	case "creatures_power_4_or_greater":
+		return isCreature(c) && c.Power >= 4
 	case "attacking_creatures":
 		return isCreature(c) && c.AttackingTarget != ""
 	}
@@ -600,6 +605,29 @@ func legacyAttackerSweeps(sweeps []protocol.SweepView) []protocol.SweepView {
 		}
 		out[i].Matches = "creatures"
 		out[i].OpponentsOnly = true
+		out[i].Partial = true
+	}
+	if out == nil {
+		return sweeps
+	}
+	return out
+}
+
+// legacyPowerSweeps reads a "power 4 or greater" sweep the way the
+// catalog declared Elspeth, Sun's Champion's −3 and Retribution of the
+// Meek before #6788: every creature, partially. Only the arena's
+// `heuristic-nopowersweeps` reads it, to measure Config.PricePowerSweeps
+// against what it replaced.
+func legacyPowerSweeps(sweeps []protocol.SweepView) []protocol.SweepView {
+	var out []protocol.SweepView
+	for i, s := range sweeps {
+		if s.Matches != "creatures_power_4_or_greater" {
+			continue
+		}
+		if out == nil {
+			out = append([]protocol.SweepView(nil), sweeps...)
+		}
+		out[i].Matches = "creatures"
 		out[i].Partial = true
 	}
 	if out == nil {

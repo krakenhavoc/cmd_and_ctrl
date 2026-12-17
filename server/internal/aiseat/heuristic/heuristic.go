@@ -946,6 +946,13 @@ type Config struct {
 	// creature, partially, so the bot cast Aetherize in its own main
 	// phase. On in DefaultConfig; off in BaselineConfig.
 	PriceAttackerSweeps bool
+	// PricePowerSweeps reads a "power 4 or greater" sweep (Elspeth,
+	// Sun's Champion's −3) as the creatures with power 4 or more now
+	// (#6788). Off, the arena's `heuristic-nopowersweeps`, it is
+	// read as the catalog declared it before: every creature, partially,
+	// so the bot spent the −3 on a board with nothing in range. On in
+	// DefaultConfig; off in BaselineConfig.
+	PricePowerSweeps bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -1880,6 +1887,7 @@ func DefaultConfig() Config {
 		PriceXLifeSweeps: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
+		PricePowerSweeps:    true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2331,6 +2339,7 @@ func BaselineConfig() Config {
 	c.PlanKeepsSweeps = false
 	c.PriceXLifeSweeps = false
 	c.PriceAttackerSweeps = false
+	c.PricePowerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1

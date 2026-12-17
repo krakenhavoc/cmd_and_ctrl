@@ -1059,6 +1059,11 @@ const (
 	// esper-control deck.
 	SweepCreaturesManaValue3OrLess SweepMatch = "creatures_mana_value_3_or_less"
 	SweepCreaturesManaValue4OrMore SweepMatch = "creatures_mana_value_4_or_greater"
+	// Elspeth, Sun's Champion's −3 and Retribution of the Meek: the
+	// creatures with power 4 or greater as it resolves. Added for the
+	// wide superfriends and tokens decks (#3615 round 11); before it
+	// they declared every creature, partial.
+	SweepCreaturesPower4OrMore SweepMatch = "creatures_power_4_or_greater"
 	// Aetherize: the creatures attacking as it resolves, whoever
 	// controls them. Attacking is combat state (Card.AttackingTarget),
 	// not a characteristic, so outside combat the class is empty.
@@ -1105,7 +1110,7 @@ var SweepMatches = []SweepMatch{
 	SweepCreatures, SweepNonlandPermanents, SweepArtifacts, SweepEnchantments,
 	SweepArtifactsAndEnchantments, SweepAllPermanents,
 	SweepCreaturesManaValue3OrLess, SweepCreaturesManaValue4OrMore,
-	SweepAttackingCreatures,
+	SweepAttackingCreatures, SweepCreaturesPower4OrMore,
 }
 
 // SweepHow is how a sweep removes what it matches.

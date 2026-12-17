@@ -4587,7 +4587,8 @@ into another card from its owner's hand.
   `enchantments`, `artifacts_and_enchantments`, `all_permanents`,
   `creatures_mana_value_3_or_less`, `creatures_mana_value_4_or_greater`,
   `attacking_creatures` (the creatures attacking as it resolves, every
-  seat's: none outside combat).
+  seat's: none outside combat), `creatures_power_4_or_greater` (power
+  as it resolves).
 - `how`: `destroy`, `exile`, `bounce` (to the owners' hands), `damage`,
   `minus` (−N/−N) or `sacrifice`.
 - `amount`: the damage or the N, for `damage` and `minus`. Absent with

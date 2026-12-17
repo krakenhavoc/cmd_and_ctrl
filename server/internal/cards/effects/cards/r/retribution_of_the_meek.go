@@ -20,7 +20,7 @@ func init() {
 		OracleID: "61f2083b-3018-43a4-8852-8e6d2a97d5d6",
 		Name:     "Retribution of the Meek",
 		// ADR 0126 §6: a creature with power 3 or less is spared.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreaturesPower4OrMore, How: game.SweepDestroy}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.PowerGE(4)), CantBeRegenerated: true}.Apply(ctx)

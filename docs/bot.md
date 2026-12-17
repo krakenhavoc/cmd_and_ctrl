@@ -2439,6 +2439,23 @@ declaration, which is what `heuristic-noattackersweeps` seats in the
 arena and `BaselineConfig` keeps. Smart auto-pass reads the class too
 (`legal.sweepReaches`).
 
+### Elspeth's −3 destroys only power 4 or more (#6788, S75)
+
+Elspeth, Sun's Champion's −3 ("Destroy all creatures with power 4 or
+greater") and Retribution of the Meek declared a destroy sweep of every
+creature, `partial`, so `sweepShare` priced them at half of every creature
+on the board (`partialShare`) whatever its power. On wide table D (seed
+9021, turn 6) the bot took the −3 at +1.62 with nothing of power 4 on the
+board, fell to 1 loyalty and lost Elspeth the next turn. Their sweep now
+matches `creatures_power_4_or_greater` (`game.SweepCreaturesPower4OrMore`,
+power as it resolves), Austere Command's mana-value split's sibling:
+`sweepMatches` reads it as a creature of power 4 or more, and
+`legal.sweepReaches` the same. With nothing in range the −3 is worth
+nothing and the +1 is taken. `Config.PricePowerSweeps` is the switch: off,
+`legacyPowerSweeps` reads the class as the old declaration, which is what
+`heuristic-nopowersweeps` seats in the arena and `BaselineConfig` keeps.
+The pinned heuristic does not know the class and reads it as no sweep.
+
 ### Who leads the table: the threat model (#3615, S75)
 
 `table_threat.go` is one shared read of who is winning a four-player

@@ -273,6 +273,8 @@ func sweepClassHolds(c *protocol.CardView, m string) bool {
 		return isCreature(c) && manaValue(c.ManaCost, 0) <= 3
 	case "creatures_mana_value_4_or_greater":
 		return isCreature(c) && manaValue(c.ManaCost, 0) >= 4
+	case "creatures_power_4_or_greater":
+		return isCreature(c) && c.Power >= 4
 	case "attacking_creatures":
 		return isCreature(c) && c.AttackingTarget != ""
 	}
