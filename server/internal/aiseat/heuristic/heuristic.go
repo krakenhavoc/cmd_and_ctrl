@@ -188,13 +188,6 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
-	// LandBeforeHold plays a land drop priced above the bar before a
-	// pass in the turn's last main phase (land_hold.go, #6787): a hold
-	// for the end step (a flash creature, a plan's held members) passed
-	// the turn with the land in hand, and a land can't wait. On in
-	// DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-holdland`.
-	LandBeforeHold bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -1131,6 +1124,13 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodiscardsources`.
 	DiscardBySources bool
+	// LandBeforeHold plays a land drop priced above the bar before a
+	// pass in the turn's last main phase (land_hold.go, #6787): a hold
+	// for the end step (a flash creature, a plan's held members) passed
+	// the turn with the land in hand, and a land can't wait. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdland`.
+	LandBeforeHold bool
 	// ThreatWeightedAttacks prices an ordinary attack's damage by the
 	// defender's part of the opponents' total threat (table_threat.go,
 	// #3615): a point at the leader is worth up to 1.5 of the flat
@@ -1915,8 +1915,6 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
-		// #6787: the land drop before a hold.
-		LandBeforeHold: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// A crew before attackers is priced by the Vehicle's attack.
@@ -1931,6 +1929,8 @@ func DefaultConfig() Config {
 		KeepManaSources: true,
 		// #6612: a buff Aura is worth a share of its host.
 		ShareAuraBenefit: true,
+		// #6787: the land drop before a hold.
+		LandBeforeHold: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2322,7 +2322,6 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
-	c.LandBeforeHold = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -2330,6 +2329,7 @@ func BaselineConfig() Config {
 	c.OrderDiscards = false
 	c.KeepManaSources = false
 	c.DiscardBySources = false
+	c.LandBeforeHold = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	// #4980: a row's mana on its nth resolution was not priced.

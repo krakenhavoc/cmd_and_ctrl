@@ -661,6 +661,14 @@ const VariantNoWalkerAttacks = "nowalkerattacks"
 // NoWalkerAttacksContestant is an arena name only.
 const NoWalkerAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoWalkerAttacks
 
+// VariantHoldLand is today's heuristic letting a hold in the turn's last
+// main phase pass with the land drop unplayed, as before #6787
+// (Config.LandBeforeHold false), seated as `heuristic-holdland`.
+const VariantHoldLand = "holdland"
+
+// HoldLandContestant is an arena name only.
+const HoldLandContestant = string(tiers.Heuristic) + "-" + VariantHoldLand
+
 // VariantKeepWipes is today's heuristic keeping a wipe in hand at its mana value when it would hit its own board, as before #6636 (Config.DeadWipeKeepShare 0), seated as `heuristic-keepwipes`.
 const VariantKeepWipes = "keepwipes"
 
@@ -1079,6 +1087,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
 // `heuristic-keepwipes` (#3615 round 6) is one too.
 // `heuristic-nowalkerattacks` (#6633) is one too.
+// `heuristic-holdland` (#6787) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
@@ -1266,6 +1275,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWalkerAttacks}, nil
+	case HoldLandContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
 	case NoHoldUpContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldUp}, nil
 	case NoEOTDrawsContestant:
@@ -1632,6 +1643,8 @@ func knownVariant(v string) bool {
 	case VariantKeepWipes:
 		return true
 	case VariantNoWalkerAttacks:
+		return true
+	case VariantHoldLand:
 		return true
 	case VariantNoEngines, VariantNoYield:
 		return true
@@ -2510,6 +2523,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()
 		h.AttackPlaneswalkers = false
+		opt.Heuristic = &h
+	case VariantHoldLand:
+		h := heuristic.DefaultConfig()
+		h.LandBeforeHold = false
 		opt.Heuristic = &h
 	case VariantNoHoldUp:
 		h := heuristic.DefaultConfig()
