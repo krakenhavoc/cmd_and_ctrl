@@ -66,8 +66,8 @@ func TestFolioDoesNotFeedEveryOpponent(t *testing.T) {
 			t.Errorf("%s: activated Folio for X=5, feeding each opponent five cards", tc.name)
 		}
 	}
-	// The old price activated it.
-	in := input(0, folioBoard(6, 11, 4, "upkeep"), passMove(0), folioMove(t, cardID(1), 5))
+	// The old price activated it in the main phase.
+	in := input(0, folioBoard(9, 8, 4, "precombat_main"), passMove(0), folioMove(t, cardID(1), 5))
 	off := heuristic.DefaultConfig()
 	off.PriceSymmetricDraws = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != folioDraw {
