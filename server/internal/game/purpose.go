@@ -360,6 +360,14 @@ type Purpose struct {
 	// board's, so it is a flag the reader counts from the view. Refused
 	// off an activated row of its controller's own.
 	DoublesTeamCounters bool
+	// TeamBaseX: the row sets each creature its controller controls to
+	// base power and toughness X/X until end of turn, X the activation's
+	// announced X (#6693): Mirror Entity's "{X}: Until end of turn,
+	// creatures you control have base power and toughness X/X". It is no
+	// TeamPump, which adds printed amounts: X/X shrinks a creature bigger
+	// than X, and the reader prices each creature by X less its power.
+	// Refused off an activated row of its controller's own.
+	TeamBaseX bool
 	// CreatureEntryCounters is the +1/+1 counters each nontoken creature
 	// its controller casts can enter with because of this permanent
 	// (#6595): Rhythm of the Wild's riot 1 (the creature may take haste

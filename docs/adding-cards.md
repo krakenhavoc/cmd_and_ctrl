@@ -3451,6 +3451,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   Toughness: 1, Keywords: []string{"trample"}}, TeamPumpMinPower: 4}`
   ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)). The
   bot reads an opponent's into the attack it expects back.
+  A row whose whole effect is "until end of turn, creatures you control
+  have base power and toughness X/X", X the activation's own, declares
+  `TeamBaseX` instead (no `TeamPump`: X/X replaces the base, so it shrinks
+  a creature bigger than X): Mirror Entity's row is
+  `game.Purpose{Answers: game.AnswerPump, TeamBaseX: true}`
+  ([#6693](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6693)). The
+  bot prices it creature by creature after blocks. An X the text defines
+  ("where X is the number of cards in your hand") declares none.
   A trigger on "whenever you attack" (any attacker, not only the source)
   fires `game.FiresYouAttack`, and `PerOpponent` says one firing repeats
   for each opponent: Adeline, Resplendent Cathar's "for each opponent,

@@ -511,6 +511,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.teamCountersValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (double the team's counters)", true
 			}
+			// #6693: a team's base X/X until end of turn (team_base_x.go),
+			// priced by the combat it changes, in place of the {X} proxy.
+			if bv, ok := p.teamBaseXValue(st, src, row, cp.XValue); ok {
+				v, reason, purposed = bv, "activate (team X/X)", true
+			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
 			if rmOK {

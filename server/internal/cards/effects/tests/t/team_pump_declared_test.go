@@ -45,6 +45,10 @@ func TestTeamPumpGuard(t *testing.T) {
 			Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		{"a shrink", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{Power: -1}})}, "takes power or toughness away"},
 		{"a pump that gives nothing", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{}})}, "gives nothing"},
+		// #6693: Mirror Entity's team X/X.
+		{"a team X/X on an activated row", effects.Spec{Activated: row(game.Purpose{TeamBaseX: true})}, ""},
+		{"a team X/X on the card", effects.Spec{Purpose: game.Purpose{TeamBaseX: true}}, "off an activated row"},
+		{"a team X/X beside a pump", effects.Spec{Activated: row(game.Purpose{TeamBaseX: true, TeamPump: pump})}, "beside a TeamPump"},
 		{"a capitalised keyword", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{Keywords: []string{"Haste"}}})}, "not lowercase"},
 	}
 	for _, c := range cases {

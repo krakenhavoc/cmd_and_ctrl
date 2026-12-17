@@ -31,8 +31,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Label: "{X}: Until end of turn, creatures you control have base power and toughness X/X and gain all creature types.",
+			// #6693: the team's X/X, which the bot prices creature by
+			// creature (X less each one's power).
+			Purpose: game.Purpose{Answers: game.AnswerPump, TeamBaseX: true},
 			Cost:    effects.ManaCost("{X}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

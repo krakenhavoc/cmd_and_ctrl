@@ -62,6 +62,8 @@ import (
 //   - DeathPayoffAnyCreature without DeathPayoff, and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own (#6595);
+//   - TeamBaseX anywhere but an activated row of the controller's own,
+//     or beside a TeamPump (#6693);
 //   - LoseLifeEachOpponent anywhere but a triggered row that says what
 //     one death (DeathPayoff) or one firing (Fires) does (#6610);
 //   - TeamPump anywhere but an activated row of the controller's own,
@@ -202,6 +204,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DoublesTeamCounters && slot != PurposeOnActivated {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own — it doubles the counters on the activator's creatures (#6595)")
+	}
+	if p.TeamBaseX && slot != PurposeOnActivated {
+		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
+	}
+	if p.TeamBaseX && p.TeamPump != nil {
+		fail("sets TeamBaseX beside a TeamPump — X/X replaces base power and toughness, a TeamPump adds to them (#6693)")
 	}
 	if p.DiscardPayoff != nil && slot != PurposeOnTriggered {
 		fail("sets DiscardPayoff off a triggered row")

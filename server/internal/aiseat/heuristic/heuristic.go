@@ -195,6 +195,13 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noloyaltyeot`.
 	LoyaltyInEndStep bool
+	// PriceTeamBaseX prices a row that sets the bot's creatures to base
+	// X/X until end of turn (Mirror Entity, Purpose.TeamBaseX) by the
+	// combat it changes after blocks, creature by creature
+	// (team_base_x.go, #6693). Off prices it by the {X} proxy. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nobasex`.
+	PriceTeamBaseX bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -1803,6 +1810,8 @@ func DefaultConfig() Config {
 		PriceCrewAttacks: true,
 		// #6681: a plus loyalty ability is used in the end step.
 		LoyaltyInEndStep: true,
+		// #6693: Mirror Entity's X/X is priced after blocks.
+		PriceTeamBaseX: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #6677, #6678: a cast is paid from the sources least worth keeping.
@@ -2191,6 +2200,7 @@ func BaselineConfig() Config {
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
+	c.PriceTeamBaseX = false
 	c.OrderDiscards = false
 	c.KeepManaSources = false
 	c.DiscardBySources = false

@@ -670,6 +670,14 @@ const VariantRemovalOnStack = "removalonstack"
 // RemovalOnStackContestant is an arena name only.
 const RemovalOnStackContestant = string(tiers.Heuristic) + "-" + VariantRemovalOnStack
 
+// VariantNoBaseX is today's heuristic pricing Mirror Entity's team X/X
+// by the {X} proxy, as before #6693 (Config.PriceTeamBaseX false), seated
+// as `heuristic-nobasex`.
+const VariantNoBaseX = "nobasex"
+
+// NoBaseXContestant is an arena name only.
+const NoBaseXContestant = string(tiers.Heuristic) + "-" + VariantNoBaseX
+
 // VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
 // flat activation price clears passing, as before #6615
 // (Config.PriceIdleCrew false), seated as `heuristic-noidlecrew`.
@@ -1142,6 +1150,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
 	case RemovalOnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRemovalOnStack}, nil
+	case NoBaseXContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBaseX}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
 	case NoCrewAttacksContestant:
@@ -1469,7 +1479,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPlayerChoices:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX:
 		return true
 	case VariantNoWide:
 		return true
@@ -2338,6 +2348,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRemovalOnStack:
 		h := heuristic.DefaultConfig()
 		h.HoldRemovalThroughStack = false
+		opt.Heuristic = &h
+	case VariantNoBaseX:
+		h := heuristic.DefaultConfig()
+		h.PriceTeamBaseX = false
 		opt.Heuristic = &h
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()

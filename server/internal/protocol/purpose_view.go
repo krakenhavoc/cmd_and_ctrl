@@ -206,6 +206,10 @@ type PurposeView struct {
 	// doubles the +1/+1 counters on each creature its controller
 	// controls, once (#6595): Bristly Bill, Spine Sower.
 	DoublesTeamCounters bool `json:"doubles_team_counters,omitempty"`
+	// TeamBaseX: an activated row of the controller's own sets each
+	// creature its controller controls to base power and toughness X/X
+	// until end of turn, X the activation's X (#6693): Mirror Entity.
+	TeamBaseX bool `json:"team_base_x,omitempty"`
 	// TeamPump is what an activated row of the controller's own gives
 	// each creature its controller controls until end of turn, with no
 	// target (#4320): Purphoros, God of the Forge's {2}{R} row
@@ -311,6 +315,8 @@ func (p *PurposeView) Priced() bool {
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
+	// So is a team's X/X (team_base_x.go).
+	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature = false
 	return q != PurposeView{}
@@ -585,6 +591,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,
 		DoublesTeamCounters:         p.DoublesTeamCounters,
+		TeamBaseX:                   p.TeamBaseX,
 		Scry:                        p.Scry,
 		Learn:                       p.Learn,
 		Discover:                    p.Discover,
