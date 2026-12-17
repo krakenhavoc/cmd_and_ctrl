@@ -967,6 +967,13 @@ type Config struct {
 	// Act and died to it. Off (the baseline and the arena's
 	// `heuristic-rampbeforesweep`) a mana source keeps its place.
 	PlanSweepsPaidFirst bool
+	// FullestTargetSets asks the enumerator to offer a multi-target
+	// clause's fullest set on each side of the table, ranked by
+	// TargetOrder, ahead of its per-source cap (#6716,
+	// legal.Options.FullestTargetSets): Lord Windgrace's −11 names six
+	// opposing permanents, not one. Off (the baseline and the arena's
+	// `heuristic-singletargets`) the clause is offered as before.
+	FullestTargetSets bool
 	// PriceXLifeSweeps charges a sweep whose X is paid in life (Toxic
 	// Deluge) the life it pays, and refuses one that would leave the bot
 	// below LifeFloor (xlife_sweep.go, #6711). Off (the baseline and the
@@ -1956,6 +1963,8 @@ func DefaultConfig() Config {
 		PlanKeepsSweeps: true,
 		// #6722: and before a ramp body it would kill, when it is paid without it.
 		PlanSweepsPaidFirst: true,
+		// #6716: an "up to six targets" clause is offered its six.
+		FullestTargetSets: true,
 		// #6711: Toxic Deluge's life is a price.
 		PriceXLifeSweeps: true,
 		// #3615: Aetherize answers an attack, not a board.
@@ -2427,6 +2436,7 @@ func BaselineConfig() Config {
 	c.PriceSweepDrains = false
 	c.PlanKeepsSweeps = false
 	c.PlanSweepsPaidFirst = false
+	c.FullestTargetSets = false
 	c.PriceXLifeSweeps = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false

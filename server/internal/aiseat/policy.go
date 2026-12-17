@@ -189,6 +189,16 @@ type XOfferer interface {
 	XOffer(in Input) legal.XOffer
 }
 
+// FullestSetsOfferer is an optional Policy extension (#6716). A policy
+// that implements it and answers true has the enumerator offer a
+// multi-target clause's fullest set on each side of the table, ranked by
+// its TargetOrderer, ahead of the per-source cap
+// (legal.Options.FullestTargetSets). Without it an "up to six targets"
+// clause over a busy board is offered single picks only.
+type FullestSetsOfferer interface {
+	FullestTargetSets() bool
+}
+
 // Policy decides. Decide must respect ctx — the runner imposes a
 // hard deadline and falls back when it expires — and must be safe to
 // call from one goroutine at a time per seat.

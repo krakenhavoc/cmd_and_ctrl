@@ -68,6 +68,12 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	}
 }
 
+// FullestTargetSets is aiseat.FullestSetsOfferer (#6716):
+// Config.FullestTargetSets.
+func (p *Policy) FullestTargetSets() bool { return p.cfg.FullestTargetSets }
+
+var _ aiseat.FullestSetsOfferer = (*Policy)(nil)
+
 // compile-time proof that the heuristic really is a TargetOrderer.
 // Without it the runner's type assertion would silently answer false
 // after a signature change and the ordering would quietly stop

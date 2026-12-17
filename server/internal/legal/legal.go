@@ -725,6 +725,14 @@ type Options struct {
 	// second scorer that could disagree with the first.
 	OrderTargets TargetOrder
 
+	// FullestTargetSets, with OrderTargets, also offers a multi-target
+	// clause's fullest set on each side of the table ahead of the
+	// per-source cap (#6716, fullestSets in cast.go): Lord Windgrace's
+	// "up to six target nonland permanents" is offered six opposing
+	// permanents, not only single picks. False, the default and what
+	// every non-bot caller passes, enumerates as before.
+	FullestTargetSets bool
+
 	// OrderCostFuel prices the cards a CARD-SHAPED COST would eat —
 	// the blue card Force of Will pitches, the five cards an Uro
 	// escapes with — so the payment the enumerator offers first is the

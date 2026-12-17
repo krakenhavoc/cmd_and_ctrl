@@ -6,6 +6,7 @@
 **Amended:** 2026-09-19 · #1013: a bot chooses WHICH cards an alternative cost eats — the payments are priced through a second injected hook and the cap rises to three (see the amendment at the end)
 **Amended:** 2026-10-12 · #2980: hosted model calls are capped per day and per month, behind an admin kill switch; over the cap the model tiers fall back to the heuristic and leave the picker (see the last amendment)
 **Amended:** 2026-09-19 · #1060 / #735: an optional Policy extension survives being wrapped — a wrapper declares what it wraps and the lookup walks the chain — and a game's model spend is one record, split into deciding and improvising (see the amendment at the end)
+**Amended:** 2026-12-17 · #6716: with a bot's ranking, an "up to N targets" clause is also offered its fullest set on each side of the table, inside the per-source cap (see the amendment at the end)
 **Supersedes:** the architecture section of [S31](../sprints.md#s31--ai-bot-seat-legal-move-enumeration--tiered-policy) (heuristic-only, gated behind S27–S30).
 **Depends on:** [ADR 0010](0010-card-effect-catalog.md) (effect specs), [ADR 0019](0019-structured-targeting.md) (target specs), [ADR 0020](0020-activated-abilities.md).
 
@@ -1563,3 +1564,37 @@ path in this repository checks entitlement, and one must not be added.
 | the `errors.Is(cerr, ErrBudgetExceeded)` branch in `Policy.Decide` | a refused call becomes a counted error and a warning per window |
 | `Gate` in `FactoryOptions` | the picker keeps offering the model tiers over a cap |
 | the `SaveTokens` call in `Record` | a restart forgets the day's spend |
+
+## Amendment (2026-12-17, #6716): an "up to N targets" clause is offered its fullest set
+
+**What broke.** §1's per-source cap (`MaxExpansionPerSource`, 12) is spent
+in walk order: the empty set, every 1-set, then every 2-set, and so on.
+Over a busy board the 1-sets alone fill it. Lord Windgrace's −11 ("Destroy
+up to six target nonland permanents") was offered "none" and eleven single
+targets, never six, and in four of the games #3615's round 9 lost to the
+pin the bot destroyed one permanent with it where six would have won.
+OrderTargets (#687) decides WHICH singles survive the cap; it cannot make
+a larger set survive it.
+
+**Decision.** A third `legal.Options` field next to the two hooks,
+`FullestTargetSets`, opted into by a policy through an optional extension
+(`aiseat.FullestSetsOfferer`, looked up through wrappers like the others).
+With it and a ranking, a clause that takes two or more targets is also
+offered, after the empty set and before the walk, its fullest set on each
+side of the table: the best-ranked candidates the seat does not control,
+as many as the clause takes, and the same of those it does (its own
+permanents and cards, and itself). Each set is built in ranking order and
+skips a pick a set rule refuses, so it is one the engine accepts. A side
+with fewer than two candidates, or fewer than the clause's minimum, adds
+nothing. The walk skips a set already offered.
+
+**What it is not.** No set the engine would refuse is offered, and no
+legal set is removed from the rules' point of view: with a cap big enough
+for the walk to reach them, these sets were already in the list. The
+split by controller is a fact of the board, not a policy: which side a
+clause wants is left to the policy's price of the move, so a pump's
+"up to two target creatures" gets the seat's own best two and a removal
+the opponents' best. Without the field (every non-bot caller, the
+browser's list, the wire, and the pinned heuristic) the enumeration is
+unchanged. `heuristic-singletargets` seats today's heuristic without it.
+

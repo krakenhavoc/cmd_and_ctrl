@@ -5047,6 +5047,28 @@ The sort is stable, so equal scores keep the engine's order and two
 enumerations of one board produce the same move list — which is what
 makes a decision log replayable.
 
+### An "up to N targets" clause's fullest set (#6716, S75)
+
+The ordering decides which single picks survive the cap, but the walk
+spends the cap on every 1-set before any 2-set, so over a busy board a
+multi-target clause was offered single picks only. Lord Windgrace's −11
+("Destroy up to six target nonland permanents") destroyed one permanent
+in four of the games #3615's round 9 lost to the pin, where six would
+have won.
+
+With `Config.FullestTargetSets` (on) the heuristic is an
+`aiseat.FullestSetsOfferer`, and the runner sets
+`legal.Options.FullestTargetSets`. A clause that takes two or more
+targets is then also offered, ahead of the walk, its fullest set on each
+side of the table: the opponents' best-ranked candidates, as many as it
+takes, and the seat's own. `Decide` prices each set as it prices any
+move, so the −11 names six opposing permanents and never its own
+Windgrace. The enumerator half is [ADR 0033's amendment of
+2026-12-17](decisions/0033-ai-bot-seat.md#amendment-2026-12-17-6716-an-up-to-n-targets-clause-is-offered-its-fullest-set).
+`heuristic-singletargets` seats today's heuristic without it; the
+measurement is in
+[bot-testing.md](bot-testing.md#an-up-to-n-targets-clauses-fullest-set-6716-s75).
+
 ### A wrapper forwards what it wraps (#1060)
 
 Both hooks are **optional Policy extensions**, found by type assertion

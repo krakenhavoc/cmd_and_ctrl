@@ -3097,6 +3097,9 @@ func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt g
 	if lo == 0 {
 		out = append(out, nil)
 	}
+	// #6716: an "up to N" clause's fullest sets, ahead of the walk.
+	full := e.fullestSets(cands, lo, hi, keys)
+	out = append(out, full...)
 	if lo < 1 {
 		lo = 1
 	}
@@ -3110,7 +3113,9 @@ func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt g
 				return
 			}
 			if len(cur) == k {
-				out = append(out, append([]game.TargetRef(nil), cur...))
+				if !isOneOfSets(full, cur) {
+					out = append(out, append([]game.TargetRef(nil), cur...))
+				}
 				return
 			}
 			for i := start; i < len(cands); i++ {
@@ -3123,6 +3128,84 @@ func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt g
 		rec(0, nil)
 	}
 	return out
+}
+
+// fullestSets is #6716's answer to a multi-target clause under the cap.
+// The walk below offers every 1-set before any 2-set, so a clause of
+// "up to six target nonland permanents" over a busy board filled the
+// cap with single picks: Lord Windgrace's −11 destroyed one permanent
+// when it could have destroyed six. With Options.OrderTargets (a bot's
+// ranking, ADR 0033 §1), the clause also offers, first, its fullest set
+// on each side of the table: the best-ranked candidates the seat does
+// not control, as many as the clause takes, and the same of the
+// candidates it does (its own permanents and cards, and itself). Each
+// set is built in ranking order and skips a pick a set rule refuses, so
+// it is one the engine accepts. A side with fewer than two candidates,
+// or fewer than the clause's minimum, offers no set: its 1-sets are in
+// the walk. Without a ranking it offers nothing, so a human's list and
+// every non-bot caller's are as they were. The sets are legal ones the
+// walk would reach with a cap big enough; they only move inside it.
+func (e *enumerator) fullestSets(cands []game.TargetRef, lo, hi int, keys setRuleKeys) [][]game.TargetRef {
+	if !e.opts.FullestTargetSets || e.opts.OrderTargets == nil || hi < 2 {
+		return nil
+	}
+	var mine, theirs []game.TargetRef
+	for _, c := range cands {
+		if e.candidateIsOwn(c) {
+			mine = append(mine, c)
+		} else {
+			theirs = append(theirs, c)
+		}
+	}
+	var out [][]game.TargetRef
+	for _, side := range [][]game.TargetRef{theirs, mine} {
+		var set []game.TargetRef
+		for _, c := range side {
+			if len(set) == hi {
+				break
+			}
+			if keys.breaks(set, c) {
+				continue
+			}
+			set = append(set, c)
+		}
+		if len(set) >= 2 && len(set) >= lo {
+			out = append(out, set)
+		}
+	}
+	return out
+}
+
+// candidateIsOwn reports whether a target candidate is on the
+// enumerating seat's side: the seat itself, or a card it controls.
+func (e *enumerator) candidateIsOwn(c game.TargetRef) bool {
+	if c.Kind == game.TargetPlayer {
+		return c.ID == e.seat
+	}
+	ctl, ok := e.g.ControllerOfCardForEffect(c.ID)
+	return ok && ctl == e.seat
+}
+
+// isOneOfSets reports whether set holds the same picks, in the same
+// order, as one of sets. fullestSets builds in the walk's candidate
+// order, so a set the walk reaches again compares equal.
+func isOneOfSets(sets [][]game.TargetRef, set []game.TargetRef) bool {
+	for _, s := range sets {
+		if len(s) != len(set) {
+			continue
+		}
+		same := true
+		for i := range s {
+			if s[i].Kind != set[i].Kind || s[i].ID != set[i].ID {
+				same = false
+				break
+			}
+		}
+		if same {
+			return true
+		}
+	}
+	return false
 }
 
 // setRuleKeys is a clause's set-rule keys, per legal card: `different`

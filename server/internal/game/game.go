@@ -3430,6 +3430,16 @@ func (g *Game) ControllerOfCard(instanceID uuid.UUID) (uuid.UUID, bool) {
 	return z.Cards[pos].Controller, true
 }
 
+// ControllerOfCardForEffect is ControllerOfCard for a caller that
+// already holds g.mu (the legal enumerator, #6716).
+func (g *Game) ControllerOfCardForEffect(instanceID uuid.UUID) (uuid.UUID, bool) {
+	z, pos := g.locateCardLocked(instanceID)
+	if z == nil {
+		return uuid.Nil, false
+	}
+	return z.Cards[pos].Controller, true
+}
+
 // playerByIDLocked is the unlocked variant of PlayerByID. The caller
 // must already hold g.mu (read or write).
 func (g *Game) playerByIDLocked(id uuid.UUID) *Player {

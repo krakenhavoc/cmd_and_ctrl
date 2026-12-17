@@ -39,6 +39,7 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	discard, wantsDiscard := Capability[DiscardPricer](r.policy)
 	keeper, wantsKeep := Capability[ManaKeeper](r.policy)
 	xer, wantsX := Capability[XOfferer](r.policy)
+	fullest, wantsFullest := Capability[FullestSetsOfferer](r.policy)
 	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard && !wantsKeep && !wantsX {
 		return legal.Options{}, Input{}
 	}
@@ -46,6 +47,8 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	var opts legal.Options
 	if wantsOrder {
 		opts.OrderTargets = orderer.TargetOrder(in)
+		// #6716: and the fullest set of an "up to N targets" clause.
+		opts.FullestTargetSets = wantsFullest && fullest.FullestTargetSets()
 	}
 	if wantsFuel {
 		opts.OrderCostFuel = pricer.CostFuelPrice(in)
