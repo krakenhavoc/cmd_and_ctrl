@@ -39,7 +39,7 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView) float64 {
 	if c.Purpose != nil && c.Purpose.LandEntry == "tapped" {
 		return -(st.w.ManaSource - st.w.TappedManaSource)
 	}
-	if landEntersUntapped(c) && p.landUnlocksSpell(st, c) {
+	if p.landEntersUntapped(st, c) && p.landUnlocksSpell(st, c) {
 		return landUnlockBonus
 	}
 	return 0

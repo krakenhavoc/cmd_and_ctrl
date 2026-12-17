@@ -5248,6 +5248,9 @@ export interface PurposeView {
   entry_counters?: { kind: string; amount?: number; amount_is_x?: boolean }[];
   // #4317: own catalog entry only; conditional entries remain absent.
   land_entry?: "tapped" | "untapped" | "pay_life";
+  // #6654: a fastland's "enters tapped unless you control N or fewer other
+  // lands": N, with land_entry absent (the board decides).
+  land_entry_other_lands_at_most?: number;
   returns_land_on_entry?: boolean;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;

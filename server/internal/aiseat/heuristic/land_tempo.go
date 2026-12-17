@@ -31,11 +31,11 @@ const bounceAfterCasts = 0.25
 // a search that puts its land onto the battlefield tapped (Evolving
 // Wilds, Terramorphic Expanse). A bounce land is not one: it returns a
 // land, which bounceCostsACast prices.
-func landGivesNoManaNow(c *protocol.CardView) bool {
+func (p *Policy) landGivesNoManaNow(st *state, c *protocol.CardView) bool {
 	if c.Purpose == nil || c.Purpose.ReturnsLandOnEntry {
 		return false
 	}
-	switch c.Purpose.LandEntry {
+	switch p.landEntry(st, c) {
 	case "tapped", "pay_life":
 		return true
 	case "untapped":
@@ -63,7 +63,7 @@ func landGivesNoManaNow(c *protocol.CardView) bool {
 // turn: no spell in hand and not the commander (tax included) becomes
 // castable with it.
 func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool {
-	if !landGivesNoManaNow(c) {
+	if !p.landGivesNoManaNow(st, c) {
 		return false
 	}
 	for _, other := range st.landChoices {
@@ -71,7 +71,7 @@ func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool
 			continue
 		}
 		alt := st.castSource(decode[castParams](other.Params).InstanceID)
-		if alt == nil || !landEntersUntapped(alt) || len(alt.ManaAbilities) == 0 {
+		if alt == nil || !p.landEntersUntapped(st, alt) || len(alt.ManaAbilities) == 0 {
 			continue
 		}
 		if !p.landUnlocksSpell(st, alt) && !p.landUnlocksCommander(st, alt) {

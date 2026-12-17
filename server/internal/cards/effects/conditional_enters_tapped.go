@@ -78,6 +78,17 @@ func countOtherLandsControlled(g *game.Game, src *game.Card) int {
 	return n
 }
 
+// EntersTappedUnlessOtherLandsAtMost is a fastland's whole replacement:
+// "this land enters tapped unless you control n or fewer other lands".
+// It is EntersTappedUnless(OtherLandsAtMost(n)) with the printed n
+// stamped on the row, so the card's purpose can say when the land
+// enters untapped (#6654) without reading the condition's func.
+func EntersTappedUnlessOtherLandsAtMost(n int) game.ReplacementEffect {
+	r := EntersTappedUnless(OtherLandsAtMost(n))
+	r.SelfUntappedWithOtherLandsAtMost = n
+	return r
+}
+
 // otherLandsAtMost is a fastland's condition: "unless you control
 // two or fewer other lands".
 func OtherLandsAtMost(n int) func(*game.Game, *game.Card) bool {

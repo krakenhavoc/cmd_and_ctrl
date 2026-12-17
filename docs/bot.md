@@ -5103,9 +5103,15 @@ The sum is scaled by 0.05 and capped at 0.20, so it stays under the
 coloured row costs life (`life_cost`: Silent Clearing, Mana Confluence)
 gives up 0.03. A bounce land held back for the turn's casts keeps its
 place. A fastland's "enters tapped unless you control two or fewer other
-lands" is a conditional entry the view does not state, so the bot does
-not yet play it early on purpose (#6654's two fastland windows are
-known misses).
+lands" is stamped on its replacement
+(`effects.EntersTappedUnlessOtherLandsAtMost`, metadata the replacement
+never executes) and crosses as `land_entry_other_lands_at_most: 2` with
+no `land_entry`. Under the same switch the bot reads it by its own land
+count (`landEntry`): untapped with two or fewer other lands, tapped after,
+in every land-entry price. A fastland that still enters untapped also
+gets +0.05 (`fastlandWhileUntapped`), so it is played before a land that
+enters untapped whenever it is played: Spirebluff Canal before Command
+Tower, an Island or a Snarl.
 
 `land_entry: pay_life` is projected for a land whose only own
 replacement is "you may pay N life; if you don't, it enters tapped"

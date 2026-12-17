@@ -3850,6 +3850,21 @@ the suite is 399 positions: develop passes 363, this change and
 three seeds play the same moves; only the logged land-drop prices
 change, so their digests are re-pinned.
 
+
+**The fastland (round 9).** A fastland's "enters tapped unless you
+control two or fewer other lands" now crosses as
+`land_entry_other_lands_at_most`, and the land order reads it by the
+bot's own land count and plays a fastland while it still enters
+untapped. `judged-287e7f5a-334-s0` and `judged-2485a7fe-231-s0` pass, so
+all seven of the issue's windows do; the frozen views showing a fastland
+carry the new field, as a live view does (additive). On develop
+`800e46342` plus the change, curated tables, both seatings, lockstep,
+rotation, 2026-12-17 UTC, no stalls: against `heuristic-nolandcolours`
+(the whole `LandDropColours` switch), seeds 1000–1015, 96 games, 50 / 46,
+52.1% (42.2–61.8), Elo +14 (−55 to +84), deals won both ways 7 / 5;
+against the pin, the same seeds, 59 / 37, Elo +81 (+10 to +152), the same
+winner in all 96 games as develop on the same deals.
+
 ## Wipes and the stack, judged (#3615 round 7, S75)
 
 The round-7 judged set looks at two areas only: casting a mass wipe, and

@@ -41,6 +41,12 @@ type Purpose struct {
 	// other unknown/conditional entry (#4317).
 	// It is not a prediction of other permanents' replacement effects.
 	LandEntry string
+	// LandEntryOtherLandsAtMost is projected from a land's own
+	// "enters tapped unless you control N or fewer other lands" (the
+	// fastlands, #6654): N, with LandEntry left empty, since whether it
+	// enters tapped depends on the board. The reader counts its
+	// controller's other lands: at most N, it enters untapped.
+	LandEntryOtherLandsAtMost int
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -1124,6 +1130,10 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntry = "untapped"
 		}
 		payLife := len(d.Replacements) > 0
+		if len(d.Replacements) == 1 && d.Replacements[0].ActiveWhen == (Designation{}) {
+			// #6654: a fastland's only replacement.
+			p.LandEntryOtherLandsAtMost = d.Replacements[0].SelfUntappedWithOtherLandsAtMost
+		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {
 				p.LandEntry = "tapped"

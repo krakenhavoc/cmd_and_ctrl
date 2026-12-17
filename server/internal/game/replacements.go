@@ -1680,6 +1680,11 @@ type ReplacementEffect struct {
 	// replacement, set by the shared constructor (#4317). Read by the
 	// card-purpose projection; never used to execute the replacement.
 	SelfEntersTapped bool
+	// SelfUntappedWithOtherLandsAtMost is printed metadata for a land's
+	// "enters tapped unless you control N or fewer other lands" (the
+	// fastlands, #6654): N, set by the shared constructor. Read by the
+	// card-purpose projection; never used to execute the replacement.
+	SelfUntappedWithOtherLandsAtMost int
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount

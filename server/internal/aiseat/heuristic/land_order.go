@@ -16,6 +16,9 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			if b := st.landDropColourFit(c); b != 0 {
 				v += b
 			}
+			if p.fastlandWhileUntapped(st, c) {
+				v += fastlandFirst
+			}
 		}
 	}
 	return v, why
@@ -51,13 +54,13 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 	if p.cfg.LandDropByTurnMana && p.idleTapland(st, m, c) {
 		return v + 0.25, "land drop: this turn's mana goes unused, the tapped land now"
 	}
-	if landEntersUntapped(c) && (p.landUnlocksSpell(st, c) || p.cfg.LandDropByTurnMana && p.landUnlocksCommander(st, c)) {
+	if p.landEntersUntapped(st, c) && (p.landUnlocksSpell(st, c) || p.cfg.LandDropByTurnMana && p.landUnlocksCommander(st, c)) {
 		for _, other := range st.landChoices {
 			if other.Kind != legal.KindLand || other.Source == m.Source {
 				continue
 			}
 			alt := st.castSource(decode[castParams](other.Params).InstanceID)
-			if alt != nil && alt.Purpose != nil && alt.Purpose.LandEntry == "tapped" {
+			if alt != nil && p.landEntry(st, alt) == "tapped" {
 				return v + 0.25, "land drop: unlocks a spell's mana cost"
 			}
 		}
@@ -65,9 +68,9 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 	return v, "land drop"
 }
 
-func landEntersUntapped(c *protocol.CardView) bool {
-	if c.Purpose != nil && c.Purpose.LandEntry != "" {
-		return c.Purpose.LandEntry == "untapped"
+func (p *Policy) landEntersUntapped(st *state, c *protocol.CardView) bool {
+	if e := p.landEntry(st, c); e != "" {
+		return e == "untapped"
 	}
 	// Basic lands need no catalog registration. Other unknown and
 	// conditional entries keep the old price; never parse oracle text.
@@ -203,3 +206,49 @@ func colouredManaCostsLife(c *protocol.CardView) bool {
 	}
 	return seen
 }
+
+// landEntry is the land's own entry as the bot would play it now: its
+// purpose's land_entry, or for a fastland (land_entry_other_lands_at_most
+// N, #6654) "untapped" while the bot controls N or fewer lands and
+// "tapped" after, with Config.LandDropColours on. Empty when unknown.
+func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
+	if c == nil || c.Purpose == nil {
+		return ""
+	}
+	if c.Purpose.LandEntry != "" || !p.cfg.LandDropColours || c.Purpose.LandEntryOtherLandsAtMost <= 0 {
+		return c.Purpose.LandEntry
+	}
+	if st.myLands(c.InstanceID) <= c.Purpose.LandEntryOtherLandsAtMost {
+		return "untapped"
+	}
+	return "tapped"
+}
+
+// myLands counts the lands the bot controls, other than the one with
+// instance ID except.
+func (st *state) myLands(except string) int {
+	n := 0
+	for _, c := range st.bf {
+		if c.Controller == st.me && isLand(c) && c.InstanceID != except {
+			n++
+		}
+	}
+	return n
+}
+
+// fastlandWhileUntapped is the land-drop bonus for a fastland that
+// enters untapped now (#6654): with N or fewer other lands it is as good
+// as any untapped land this turn, and once the bot has more it is a
+// tapland, so it goes before a land that enters untapped whenever it is
+// played. Spirebluff Canal is played before Command Tower or a Snarl.
+func (p *Policy) fastlandWhileUntapped(st *state, c *protocol.CardView) bool {
+	if c == nil || c.Purpose == nil || c.Purpose.LandEntry != "" || !p.cfg.LandDropColours {
+		return false
+	}
+	n := c.Purpose.LandEntryOtherLandsAtMost
+	return n > 0 && st.myLands(c.InstanceID) <= n
+}
+
+// fastlandFirst is what fastlandWhileUntapped adds to a land drop: less
+// than a colour the hand lacks (landDropColourFit), more than a tie.
+const fastlandFirst = 0.05

@@ -318,6 +318,7 @@ var familyLabelExemptions = map[string]string{
 	"EveB1HatchlingCounters":                "delegates to B10EntersWithCounters, which sets the Label from its label argument",
 	"AvB18CanAttackAsThoughNoDefenderWhile": "delegates to DefenderWaiverStatic, which sets the Label from its label argument",
 	"EquippedCanAttackAsThoughNoDefender":   "delegates to DefenderWaiverStatic, which sets the Label from its label argument",
+	"EntersTappedUnlessOtherLandsAtMost":    "delegates to EntersTappedUnless, which sets the RowLabel",
 }
 
 // familyLabelPending are constructors that should carry wording and do

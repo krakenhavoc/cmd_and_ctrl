@@ -31,8 +31,12 @@ type PurposeView struct {
 
 	// LandEntry describes the land's own unconditional entry, not other
 	// permanents' replacements. Empty for unknown/conditional entry.
-	LandEntry          string `json:"land_entry,omitempty"`
-	ReturnsLandOnEntry bool   `json:"returns_land_on_entry,omitempty"`
+	LandEntry string `json:"land_entry,omitempty"`
+	// LandEntryOtherLandsAtMost: a fastland's "enters tapped unless you
+	// control N or fewer other lands" (#6654), N; land_entry is then
+	// empty, since the board decides.
+	LandEntryOtherLandsAtMost int  `json:"land_entry_other_lands_at_most,omitempty"`
+	ReturnsLandOnEntry        bool `json:"returns_land_on_entry,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -531,6 +535,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	v := &PurposeView{
 		LandEntry:                   p.LandEntry,
+		LandEntryOtherLandsAtMost:   p.LandEntryOtherLandsAtMost,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
