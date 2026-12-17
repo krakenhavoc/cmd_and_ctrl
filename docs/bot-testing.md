@@ -7,7 +7,7 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval suite run [--dir DIR] [--policy heuristic|assisted|strong] [--max-think 20s] [--think] [--max-tokens N] [--note text] [--parallel N] [--out report.json] [--md]` — asks a policy every labelled position in `server/internal/aiseat/suite/testdata/positions/` and reports agreement overall and per tag, plus reject-hits, malformed replies, out-of-range indices and timeouts. Exits non-zero on a gated miss. The `heuristic` run is also an ordinary Go test and runs on every CI run.
 - `boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/ [--escalated] [--disagree] [--fallback a,b] [--layer A,B,C] [--seat 0,1] [--tag block,attack] [--limit N] [--seed N]` — pulls candidate windows out of decision logs into an inbox of UNLABELLED positions. Deterministic under `--seed`.
 - `boteval suite render --pos path/to/position.json [--deck ID]` — prints the exact prompt a model would see for one position and the move list with `<- accept / reject / heuristic / model@capture` markers. This is the labelling screen. See [docs/bot.md](bot.md#position-suite).
-- `boteval strength [--tables curated|wide|all|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
+- `boteval strength [--tables curated|wide|precon|all|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
 ## "Can't block" priced by the attack it opens (#4977, S75)
@@ -1523,6 +1523,28 @@ games are longer, about 20 seconds of CPU each.
 ```
 go run ./cmd/boteval strength --tables wide --dump "$CMDCTRL_SCRYFALL_DUMP" --seeds 64 --out /tmp/strength-wide
 ```
+
+**The precon tables (#3615).** `--tables precon` runs three more
+tables, each one Commander set's four precons under their face
+commanders: Bloomburrow Commander (`blc-animated-army` Bello,
+`blc-family-matters` Zinnia, `blc-peace-offering` Ms. Bumbleflower,
+`blc-squirreled-away` Hazel), The Lost Caverns of Ixalan Commander
+(`lcc-blood-rites` Clavileño, `lcc-explorers-of-the-deep` Hakbal,
+`lcc-ahoy-mateys` Admiral Brass, `lcc-veloci-ramp-tor` Pantlaza) and
+Murders at Karlov Manor Commander (`mkc-blame-game` Nelly Borca,
+`mkc-deep-clue-sea` Morska, `mkc-revenant-recon` Mirko,
+`mkc-deadly-disguise` Kaust). They measure the bot at the power level
+most players bring, on lists nobody tuned it on. The dump holds one
+printing per card, so a precon's reprints are not under its set code:
+a script dealt each list from the set's own cards in the commander's
+identity, then Sol Ring, Arcane Signet and two more rocks, ramp, draw,
+removal and wipes to a quota, then theme filler, all from catalog cards
+legal in Commander and not game changers, with 36 lands. They live in
+`server/internal/botarena/precondecks.go`, one file per deck, under the
+wide decks' offline and dump tests (`precondecks_test.go`). `--tables
+all` does not include them, so its numbers still compare.
+`--tables precon --seeds N` plays 3 × N × 2 games of about 25 seconds
+each.
 
 **Every night (#6571).** The `bot-strength` job in
 `.github/workflows/e2e-nightly.yml` runs

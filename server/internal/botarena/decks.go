@@ -624,6 +624,9 @@ func CuratedDeck(idx *cards.Index, id string) ([]game.Card, error) {
 	if d, ok := wideDeck(id); ok {
 		return loadWideDeck(idx, d)
 	}
+	if d, ok := preconDeck(id); ok {
+		return loadWideDeck(idx, d)
+	}
 	list, err := decks.Load(idx, id)
 	if err != nil {
 		return nil, fmt.Errorf("botarena: %w", err)

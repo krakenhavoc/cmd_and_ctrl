@@ -41,6 +41,10 @@ func TestParseStrength(t *testing.T) {
 	if o, err = parseStrength([]string{"--tables", "wide"}, io.Discard); err != nil || len(o.tables) != len(botarena.WideStrengthTables) || !needsDump(o.tables) {
 		t.Errorf("--tables wide: %v, %v", o.tables, err)
 	}
+	// The precon tables run on their own; "all" stays curated then wide.
+	if o, err = parseStrength([]string{"--tables", "precon"}, io.Discard); err != nil || len(o.tables) != len(botarena.PreconStrengthTables) || !needsDump(o.tables) {
+		t.Errorf("--tables precon: %v, %v", o.tables, err)
+	}
 	if o, err = parseStrength([]string{"--tables", "all"}, io.Discard); err != nil || len(o.tables) != len(botarena.DefaultStrengthTables)+len(botarena.WideStrengthTables) {
 		t.Errorf("--tables all: %v, %v", o.tables, err)
 	} else if strings.Join(o.tables[0], ",") != strings.Join(botarena.DefaultStrengthTables[0], ",") || strings.Join(o.tables[3], ",") != strings.Join(botarena.WideStrengthTables[0], ",") {
