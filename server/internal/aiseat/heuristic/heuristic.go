@@ -789,6 +789,12 @@ type Config struct {
 	// #6726). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nopushbykill`.
 	PushByKill bool
+	// FirstStrikeTeam credits a first-strike blocker with holding a
+	// trampler in full, in the trample bound of a kill check, only when
+	// the first strikers that could block it can kill it together
+	// (trample.go, #6729). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nofirststriketeam`.
+	FirstStrikeTeam bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1744,6 +1750,8 @@ func DefaultConfig() Config {
 		PushByKill:     true,
 		DeathDrains:    true,
 		PriceStackDoom: true,
+		// #6729: a first striker holds a trampler only if they can kill it.
+		FirstStrikeTeam: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2179,6 +2187,7 @@ func BaselineConfig() Config {
 	c.LifelinkBlocks = false
 	c.KillTracksNow = false
 	c.PushByKill = false
+	c.FirstStrikeTeam = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
@@ -2401,6 +2410,9 @@ type state struct {
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
+	// firstStrikeTeam is Config.FirstStrikeTeam for trampleBound
+	// (trample.go, #6729).
+	firstStrikeTeam bool
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
@@ -2421,6 +2433,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		step:        v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
+		// #6729 (trample.go).
+		firstStrikeTeam: p.cfg.FirstStrikeTeam,
 	}
 	st.evals = st.w.Evaluate(*v)
 	st.attach = newAttachIndex(v.Battlefield.Cards)

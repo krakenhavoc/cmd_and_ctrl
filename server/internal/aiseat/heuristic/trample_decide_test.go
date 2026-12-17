@@ -47,9 +47,11 @@ func TestLethalPushCountsTrampleOverAChump(t *testing.T) {
 
 // TestLethalPushTrampleStopsWhereTheBlockersDo is the other side of the
 // same count: the defender is at 6, one point more than a chump lets
-// through, and at 5 it has a first striker instead — which may kill the
+// through, and at 5 it has a first striker instead — which kills the
 // Wurm before it assigns any damage, so nothing is counted over it. A
 // lethal check that over-counts is an alpha strike into the crack-back.
+// (#6729: the first striker has the power to kill the Wurm. A 2-power
+// one does not, absorbs its 2 toughness, and 5 go over.)
 func TestLethalPushTrampleStopsWhereTheBlockersDo(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
@@ -57,7 +59,7 @@ func TestLethalPushTrampleStopsWhereTheBlockersDo(t *testing.T) {
 		blocker protocol.CardView
 	}{
 		{"one point short", 6, creature(cardID(20), 1, "Bear", 2, 2)},
-		{"a first striker", 5, creature(cardID(20), 1, "Knight", 2, 2, keywords("first strike"))},
+		{"a first striker", 5, creature(cardID(20), 1, "Knight", 7, 2, keywords("first strike"))},
 		{"no trample", 5, creature(cardID(20), 1, "Bear", 2, 2)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

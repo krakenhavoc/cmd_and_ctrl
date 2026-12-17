@@ -40,6 +40,12 @@ func trampleAbsorb(a, b *protocol.CardView) int {
 	if firstStrikes(b) && !firstStrikes(a) {
 		return a.Power
 	}
+	return toughAbsorb(a, b)
+}
+
+// toughAbsorb is trampleAbsorb without the first-strike rule: what the
+// engine assigns blocker b before a's overflow goes over.
+func toughAbsorb(a, b *protocol.CardView) int {
 	if hasKeyword(a, "deathtouch") {
 		return 1
 	}
@@ -101,12 +107,46 @@ func overflowPast(a, b *protocol.CardView, left int) int {
 // only asks when a trampler is in the swing; without one there are no
 // slots and the answer is the matching's.
 func trampleBound(st *state, defender string, attackers, blockers []*protocol.CardView) int {
-	return trampleBoundBy(attackers, blockers, func(a, b *protocol.CardView) bool { return couldBlock(st, defender, a, b) })
+	return trampleBoundTeam(attackers, blockers, func(a, b *protocol.CardView) bool { return couldBlock(st, defender, a, b) }, st != nil && st.firstStrikeTeam)
 }
 
-// trampleBoundBy is trampleBound over the blocks blockable allows: the
-// race's free answer asks it about the free blocks alone (#2400).
+// trampleBoundBy is trampleBoundTeam without #6729's first-strike team
+// test.
 func trampleBoundBy(attackers, blockers []*protocol.CardView, blockable func(a, b *protocol.CardView) bool) int {
+	return trampleBoundTeam(attackers, blockers, blockable, false)
+}
+
+// firstStrikeTeamKills is #6729's test (Config.FirstStrikeTeam): can the
+// first-strike blockers able to block trampler t kill it, all of them
+// together, before it deals damage? Only then does one of them hold it
+// in full. Every first striker (or double striker) that could block it
+// and is not stopped by its protection adds its power, and one with
+// deathtouch kills it outright; an indestructible trampler is never
+// killed. When no first striker can, each absorbs its toughness like
+// any blocker (CR 510.1c-d, 702.19b): B seed 7134 read 19 trample damage
+// through Danitha and Thalia (2 first-strike damage each) as 9.
+func firstStrikeTeamKills(t *protocol.CardView, blockers []*protocol.CardView, blockable func(a, b *protocol.CardView) bool) bool {
+	if firstStrikes(t) || hasKeyword(t, "indestructible") {
+		return false
+	}
+	dmg := 0
+	for _, b := range blockers {
+		if !firstStrikes(b) || !blockable(t, b) || protectedFrom(t, b) || combatPower(b) <= 0 {
+			continue
+		}
+		if hasKeyword(b, "deathtouch") {
+			return true
+		}
+		dmg += combatPower(b)
+	}
+	return dmg >= effectiveToughness(t)
+}
+
+// trampleBoundTeam is trampleBound over the blocks blockable allows: the
+// race's free answer asks it about the free blocks alone (#2400). With
+// team set, a first striker holds a trampler in full only when the
+// first strikers together can kill it (firstStrikeTeamKills).
+func trampleBoundTeam(attackers, blockers []*protocol.CardView, blockable func(a, b *protocol.CardView) bool, team bool) int {
 	// profit[bi] is what blocker bi saves in each target: first the
 	// non-tramplers, then every trampler's slots. Zero is no edge.
 	profit := make([][]int, len(blockers))
@@ -138,11 +178,16 @@ func trampleBoundBy(attackers, blockers []*protocol.CardView, blockable func(a, 
 	for _, t := range tramplers {
 		credit := make([]int, len(blockers))
 		least, able := 0, 0
+		weak := team && !firstStrikeTeamKills(t, blockers, blockable)
 		for bi, b := range blockers {
 			if !blockable(t, b) {
 				continue
 			}
-			credit[bi] = min(t.Power, trampleAbsorb(t, b))
+			if weak {
+				credit[bi] = min(t.Power, toughAbsorb(t, b))
+			} else {
+				credit[bi] = min(t.Power, trampleAbsorb(t, b))
+			}
 			if able == 0 || credit[bi] < least {
 				least = credit[bi]
 			}
