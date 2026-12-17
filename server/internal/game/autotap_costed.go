@@ -255,9 +255,32 @@ func (g *Game) autoTapCostedLocked(
 	if len(costed) == 0 {
 		return nil, false
 	}
-	sortTapSources(costed)
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	// #6690: the gather order, for the fallback in the old order.
+	unkeptCosted := append([]tapSource(nil), costed...)
+	unkeptOrdinary := append([]tapSource(nil), ordinary...)
+	sortTapSources(costed)
 	sortTapSources(ordinary)
+	plan, ok, exhausted := g.searchCostedLocked(p, costed, ordinary, cost, xValue)
+	if ok || !exhausted {
+		return plan, ok
+	}
+	// #6690: the search budget ran out in the Keep order. The candidates
+	// are the same either way, so a plan the old order found within its
+	// budget is looked for again in that order.
+	if kc, ko := withoutKeep(unkeptCosted), withoutKeep(unkeptOrdinary); !kc && !ko {
+		return nil, false
+	}
+	sortTapSources(unkeptCosted)
+	sortTapSources(unkeptOrdinary)
+	plan, ok, _ = g.searchCostedLocked(p, unkeptCosted, unkeptOrdinary, cost, xValue)
+	return plan, ok
+}
+
+// searchCostedLocked is autoTapCostedLocked's chain search over sources
+// already gathered and sorted. exhausted reports a failure that ran out
+// of search budget rather than of candidates.
+func (g *Game) searchCostedLocked(p *Player, costed, ordinary []tapSource, cost ParsedCost, xValue int) (tapPlan, bool, bool) {
 	floating := floatingSources(p.ManaPool)
 
 	budget := AutoTapBudget
@@ -301,13 +324,13 @@ func (g *Game) autoTapCostedLocked(
 	}
 	for size := 1; size <= len(costed) && size <= maxCostedChain; size++ {
 		if plan, ok := try(size); ok {
-			return plan, true
+			return plan, true, false
 		}
 		if budget <= 0 {
 			break
 		}
 	}
-	return nil, false
+	return nil, false, budget <= 0
 }
 
 // netPositiveCosted drops a costed candidate that makes fewer mana

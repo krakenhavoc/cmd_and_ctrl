@@ -1,0 +1,67 @@
+package game
+
+// autotap_keep.go — #6690: which of two equally good sources an
+// auto-tapped payment leaves untapped.
+//
+// A player who taps by hand pays with a plain land before a land or rock
+// that has a use besides its mana (Strip Mine, Kessig Wolf Run, Mind
+// Stone), and with either before a creature's own mana ability (Llanowar
+// Elves), which could otherwise attack or block. tapSource.Keep carries
+// that rank into both comparators: sortTapSources and
+// orderUnusedByGenericPreference.
+//
+// ORDERING ONLY, the bound #1212 set for the wish: no candidate is added
+// or dropped on its account, and it sits below every thrift tier (the
+// wish, the once-a-turn, hand, sacrifice, energy, pain and frozen tiers),
+// the spell's own riders and restricted mana, so it never reaches for a
+// Treasure or a point of life to keep an Elf untapped. In the generic
+// recruit it also sits below the colours the rest of the hand needs
+// (#3604): an Island kept for a held Counterspell is worth more than an
+// untapped Elf.
+//
+// It sits ABOVE restrictiveness in the coloured pass, so a dual land pays
+// a {G} before an Elf that makes only {G}. The solver backtracks, so the
+// order cannot change whether a plan exists except through the shared
+// search and pain budgets. For those, autoTapWishedLocked and
+// autoTapCostedLocked try once more in the old order when the new one
+// finds nothing (withoutKeep): a cost the planner paid before still pays.
+
+const (
+	// keepPlain is a source with nothing to lose by tapping but its mana.
+	keepPlain int8 = 0
+	// keepUtility is a noncreature permanent with an activated ability
+	// that is not a mana ability: tapped for mana, it cannot use that
+	// ability until it untaps.
+	keepUtility int8 = 1
+	// keepManaCreature is a creature tapped for its own mana: it cannot
+	// attack, or block until its controller untaps. A creature's GRANTED
+	// mana (Cryptolith Rite) is already a last resort (GrantedCreature).
+	keepManaCreature int8 = 2
+)
+
+// autoTapKeepRank is how much leaving c untapped is worth, for the
+// ordering above. Read off the permanent as it is now (layers applied),
+// so an animated manland is a creature and a land that lost its
+// abilities has none to keep.
+func autoTapKeepRank(c *Card) int8 {
+	if c.IsCreature() {
+		return keepManaCreature
+	}
+	if len(activatedAbilitiesOf(c)) > 0 {
+		return keepUtility
+	}
+	return keepPlain
+}
+
+// withoutKeep clears every candidate's Keep and reports whether any was
+// set: the planner's fallback to the order it used before #6690.
+func withoutKeep(sources []tapSource) bool {
+	any := false
+	for i := range sources {
+		if sources[i].Keep != keepPlain {
+			sources[i].Keep = keepPlain
+			any = true
+		}
+	}
+	return any
+}
