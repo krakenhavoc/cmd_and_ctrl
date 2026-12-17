@@ -522,6 +522,11 @@ func (g *Game) autoTapWishedLocked(
 	if len(sources) == 0 && (len(cost.Required) > 0 || cost.GenericWithX(xValue) > 0) {
 		return nil, false
 	}
+	// #6780: a cost the board cannot pay at all is refused before the
+	// search, which would otherwise spend its whole budget learning it.
+	if planCannotExist(sources, cost, xValue, true) {
+		return nil, false
+	}
 	// #6690: the gather order, kept for the fallback below only when a
 	// candidate carries a Keep rank (a board with a mana creature or a
 	// utility land).

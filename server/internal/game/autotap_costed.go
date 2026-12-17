@@ -256,6 +256,13 @@ func (g *Game) autoTapCostedLocked(
 		return nil, false
 	}
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	// #6780: refused before the search when the costed sources, the
+	// ordinary ones and the floating pool together cannot pay the cost
+	// even with every mana ability's own cost waived.
+	all := append(append(append([]tapSource(nil), costed...), ordinary...), floatingSources(p.ManaPool)...)
+	if planCannotExist(all, cost, xValue, false) {
+		return nil, false
+	}
 	// #6690: the gather order, for the fallback in the old order.
 	unkeptCosted := append([]tapSource(nil), costed...)
 	unkeptOrdinary := append([]tapSource(nil), ordinary...)
