@@ -84494,6 +84494,7 @@ pendingChoices[].optionObjects	array
 pendingChoices[].optionObjects[]	object
 pendingChoices[].optionObjects[].epoch	number:int
 pendingChoices[].optionObjects[].id	custom(uuid.UUID)
+pendingChoices[].optionSubject	custom(uuid.UUID)
 pendingChoices[].optionalItem	custom(uuid.UUID)
 pendingChoices[].optionalSubject	custom(uuid.UUID)
 pendingChoices[].optionalTradeFor	custom(uuid.UUID)

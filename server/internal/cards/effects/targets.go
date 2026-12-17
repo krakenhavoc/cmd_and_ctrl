@@ -823,8 +823,9 @@ func Harmful(spec *game.TargetSpec) *game.TargetSpec {
 // (game.TargetSpec.Beneficial, #6572): Bristly Bill's "put a +1/+1
 // counter on target creature". A bot then gives the pick to its own
 // permanent rather than pricing an opponent's as a removal target. A
-// clause that picks a permanent only, and never a Harmful one; Register
-// refuses either.
+// clause that picks a permanent or a player (Fertilid's "target player
+// searches their library for a basic land", #6715), and never a Harmful
+// one; Register refuses either.
 //
 //	Beneficial(TargetCreature("target creature"))
 func Beneficial(spec *game.TargetSpec) *game.TargetSpec {

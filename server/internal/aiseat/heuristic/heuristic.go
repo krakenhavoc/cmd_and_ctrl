@@ -938,6 +938,15 @@ type Config struct {
 	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceDestroyIndestructible bool
+	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
+	// activations (#6715, beneficial_pick.go): a pick of an activated
+	// row's Beneficial clause that helps an opponent, a permanent or a
+	// player (Qarsi Revenant's Renew, Fertilid), is priced below nothing.
+	// It also answers an option pick of "+X/+X or -X/-X" by whose
+	// creature its subject is (pump_sign.go). Off, the arena's
+	// `heuristic-nobeneficialrows`, both are priced as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceBeneficialRows bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -1792,6 +1801,8 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
+		// #6715: and an activation's, and Liliana's sign.
+		PriceBeneficialRows: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -2216,6 +2227,7 @@ func BaselineConfig() Config {
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
+	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false

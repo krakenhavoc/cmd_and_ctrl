@@ -1378,6 +1378,13 @@ type PendingChoice struct {
 	// every other prompt.
 	OptionCarry []uuid.UUID
 
+	// OptionSubject is the one permanent an option pick's question is
+	// about, when the card names it (OptionPickPrompt.Subject, #6715):
+	// the creature Liliana of the Dark Realms' −3 targets, asked
+	// "+X/+X or -X/-X". Projected as the prompt's `subject` while the
+	// card is public. Zero on every other prompt.
+	OptionSubject uuid.UUID
+
 	// PayCauseController and PayCauseItem are the cause (#4279) a
 	// KEYED pay-unless was queued under: the controller and the stack
 	// item ID of the spell or ability whose resolution asked, captured

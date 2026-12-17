@@ -76,6 +76,10 @@ type PickOption struct {
 	// it waits. Required (#4253 retired the closure form).
 	ThenKey game.OptionPickThen
 	Carry   []uuid.UUID
+	// Subject is the one permanent the question is about, shown as the
+	// prompt's subject (game.OptionPickPrompt.Subject, #6715): Liliana
+	// of the Dark Realms' target. Optional.
+	Subject uuid.UUID
 	// WithItem hands the keyed continuation a Context rebuilt from the
 	// resolving item (carried as data, game.AskedItem) instead of the
 	// stand-in built from the controller and source: for a continuation
@@ -144,6 +148,7 @@ func (p PickOption) Apply(ctx *Context) error {
 		Options:    p.Options,
 		ThenKey:    p.ThenKey,
 		Carry:      carry,
+		Subject:    p.Subject,
 		Asked:      asked,
 		Words:      p.Words,
 		Nums:       p.Nums,

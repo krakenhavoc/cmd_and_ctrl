@@ -15,7 +15,8 @@ import (
 //	 creature. Activate only as a sorcery."
 //
 // Renew is renew.go, Kheru Goldkeeper's shape: each counter is a keyword
-// counter (CR 122.1b). A target that has left by resolution is illegal and
+// counter (CR 122.1b). The target is declared Beneficial (#6715): the
+// counters help the creature they go on. A target that has left by resolution is illegal and
 // nothing happens (CR 608.2b).
 //
 // No simplification.
@@ -27,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "deathtouch", "lifelink"},
 		Activated: []effects.ActivatedAbility{
 			effects.Renew("{2}{B}", "Put a flying counter, a deathtouch counter, and a lifelink counter on target creature.",
-				effects.TargetCreature("target creature"), qarsiRevenantRenew),
+				effects.Beneficial(effects.TargetCreature("target creature")), qarsiRevenantRenew),
 		},
 	})
 }

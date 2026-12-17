@@ -2695,6 +2695,8 @@ type pendingChoiceSnapshot struct {
 	// #2854: the IDs a keyed option pick's continuation is handed
 	// (option_pick_keyed.go). Its key rides pickThen.
 	OptionCarry []uuid.UUID `json:"optionCarry,omitempty"`
+	// #6715: the permanent an option pick's question is about. Additive.
+	OptionSubject uuid.UUID `json:"optionSubject,omitempty"`
 	// #4279: the cause a keyed pay-unless was queued under (the
 	// resolving item's controller and ID). Additive within v7.
 	PayCauseController uuid.UUID `json:"payCauseController,omitempty"`
@@ -4407,6 +4409,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ChooseMax:             c.ChooseMax,
 		PickOptions:           cloneChoiceOptions(c.PickOptions),
 		OptionCarry:           copyUUIDs(c.OptionCarry),
+		OptionSubject:         c.OptionSubject,
 		PayCauseController:    c.PayCauseController,
 		PayCauseItem:          c.PayCauseItem,
 		PayCauseTriggered:     c.PayCauseTriggered,
@@ -5720,6 +5723,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ChooseMax:             c.ChooseMax,
 		PickOptions:           cloneChoiceOptions(c.PickOptions),
 		OptionCarry:           copyUUIDs(c.OptionCarry),
+		OptionSubject:         c.OptionSubject,
 		PayCauseController:    c.PayCauseController,
 		PayCauseItem:          c.PayCauseItem,
 		PayCauseTriggered:     c.PayCauseTriggered,

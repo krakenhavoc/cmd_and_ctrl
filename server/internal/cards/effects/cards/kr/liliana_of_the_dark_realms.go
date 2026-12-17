@@ -138,6 +138,8 @@ func lilianaDarkRealmsAskSign(g *game.Game, item *game.StackItem) error {
 		},
 		ThenKey: lilianaDarkRealmsPump,
 		Carry:   []uuid.UUID{target},
+		// #6715: whose creature it is decides the sign.
+		Subject: target,
 	}.Apply(ctx)
 }
 

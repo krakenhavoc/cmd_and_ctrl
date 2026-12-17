@@ -3,6 +3,7 @@ package heuristic
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // beneficial_pick.go is #6572's Config.PriceBeneficialPicks: a trigger's
@@ -118,4 +119,64 @@ func (st *state) beneficialPickValue(cfg Config, targets []targetRef, repeats ma
 		}
 	}
 	return v
+}
+
+// #6715: an activated row's target clause declared Beneficial (Qarsi
+// Revenant's Renew, Fertilid's "target player searches") is priced the
+// same way when the bot activates it. Without it the pick of an
+// opponent's creature or of an opponent was priced as removal, so Renew's
+// flying, deathtouch and lifelink went on an opponent's Massacre Wurm and
+// Fertilid ramped an opponent's artifact deck. An opponent's pick of such
+// a clause is priced below nothing by beneficialPickValue; the bot's own
+// keeps the price the row always gave it.
+
+// clauseBeneficial is clauseHarmful's mirror for Beneficial.
+func clauseBeneficial(first *protocol.LegalTargetsView, clauses []protocol.LegalTargetsView, slot int) bool {
+	if len(clauses) > 0 {
+		return slot >= 0 && slot < len(clauses) && clauses[slot].Beneficial
+	}
+	return slot == 0 && first != nil && first.Beneficial
+}
+
+// rowBeneficial is clauseBeneficial for one pick of an activated row:
+// a battlefield row, or one activated from another zone (Renew from the
+// graveyard, the card's zone_abilities).
+func rowBeneficial(src *protocol.CardView, index int, t targetRef) bool {
+	if t.Mode != 0 || src == nil {
+		return false
+	}
+	row := rowAt(src, index)
+	if row == nil {
+		for i := range src.ZoneAbilities {
+			if src.ZoneAbilities[i].Index == index {
+				row = &src.ZoneAbilities[i]
+				break
+			}
+		}
+	}
+	return row != nil && clauseBeneficial(row.LegalTargets, row.Clauses, t.Slot)
+}
+
+// splitBeneficialOpposing splits a row's picks into those it prices as
+// before and the picks of a Beneficial clause that help an opponent: an
+// opponent's permanent, or an opponent.
+func (st *state) splitBeneficialOpposing(src *protocol.CardView, index int, targets []targetRef) (rest, opposing []targetRef) {
+	for _, t := range targets {
+		if rowBeneficial(src, index, t) && st.helpsAnOpponent(t) {
+			opposing = append(opposing, t)
+			continue
+		}
+		rest = append(rest, t)
+	}
+	return rest, opposing
+}
+
+// helpsAnOpponent reports whether t is an opponent or an opponent's
+// permanent.
+func (st *state) helpsAnOpponent(t targetRef) bool {
+	if t.Kind == "player" {
+		return t.ID != st.me
+	}
+	c := st.bf[t.ID]
+	return c != nil && c.Controller != st.me
 }

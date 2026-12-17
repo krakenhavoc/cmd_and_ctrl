@@ -409,6 +409,10 @@ type OptionPickPrompt struct {
 	ThenKey OptionPickThen
 	Carry   []uuid.UUID
 
+	// Subject is the one permanent the question is about, when the card
+	// names it (PendingChoice.OptionSubject, #6715). Optional.
+	Subject uuid.UUID
+
 	// dice is a paused dice roll (#4307, dice_roll.go), written with the
 	// prompt; set only by the dice flow, with a ThenKey.
 	dice *diceRollPause
@@ -474,6 +478,7 @@ func (g *Game) QueueOptionPickForEffect(p OptionPickPrompt) uuid.UUID {
 		PickOptions: options,
 		// #3615: what a "choose a player" does to the seat it names.
 		ControlPurpose: p.Purpose,
+		OptionSubject:  p.Subject,
 	}
 	// #2055's markers: an opponent-target chooser's (#4361 slice 6) and a
 	// trigger walk's (S14b), both keyed.

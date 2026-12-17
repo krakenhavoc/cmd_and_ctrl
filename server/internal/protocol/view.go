@@ -574,7 +574,10 @@ type PendingChoiceView struct {
 	// Subject populates a "trigger_prompt" whose question is about one
 	// card (game.TriggerOptionalPrompt.ShowSubject, #4877): the creature
 	// card Lazav, Dimir Mastermind would become a copy of, so the dialog
-	// can show it and several prompts at once can be told apart. It is
+	// can show it and several prompts at once can be told apart. An
+	// "option_pick" carries it too when the card names the permanent its
+	// question is about (game.OptionPickPrompt.Subject, #6715): the
+	// creature Liliana of the Dark Realms' −3 pumps or shrinks. It is
 	// set only while that card is face up in a public zone (a
 	// graveyard, exile, the battlefield or the command zone), so it
 	// shows nothing any seat could not already see. Absent on every
@@ -12679,6 +12682,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		}
 		if c.Kind == game.PendingChoiceEntryController || c.Kind == game.PendingChoiceOptionPick {
 			v.ControlPurpose = string(c.ControlPurpose)
+		}
+		// #6715: the permanent an option pick asks about (Liliana of the
+		// Dark Realms' "+X/+X or -X/-X"), while it is public.
+		if c.Kind == game.PendingChoiceOptionPick && c.OptionSubject != uuid.Nil {
+			v.Subject = publicSubjectView(g, c.OptionSubject)
 		}
 		if c.Kind == game.PendingChoiceAuraHost {
 			v.AuraPurpose = string(g.AuraHostPurpose(c))

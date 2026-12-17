@@ -445,11 +445,24 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #6715: a Beneficial clause's pick that helps an opponent
+		// (beneficial_pick.go).
+		var benefitV float64
+		if p.cfg.PriceBeneficialRows && !across {
+			bsrc := src
+			if bsrc == nil {
+				bsrc = st.graveyard[cp.SourceCardID]
+			}
+			var opposing []targetRef
+			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
+			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
+		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			return rowHarmful(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
+		targetV += benefitV
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))

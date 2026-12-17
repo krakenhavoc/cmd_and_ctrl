@@ -1050,14 +1050,16 @@ type TargetSpec struct {
 	// refuses it on a clause that cannot pick a permanent.
 	Harmful bool
 
-	// Beneficial says the clause's effect helps the permanent it picks:
-	// Bristly Bill's "put a +1/+1 counter on target creature" (#6572).
+	// Beneficial says the clause's effect helps the permanent or the
+	// player it picks: Bristly Bill's "put a +1/+1 counter on target
+	// creature" (#6572), Fertilid's "target player searches" (#6715).
 	// The mirror of Harmful: nothing else on a pick_target prompt says
 	// which way the pick cuts, and a bot would otherwise price an
 	// opponent's creature as a removal target and grow it. Read by the
 	// wire only (LegalTargetsView.Beneficial), never by a rule. Build it
 	// with effects.Beneficial; Register refuses it on a clause that
-	// cannot pick a permanent, and together with Harmful.
+	// can pick neither a permanent nor a player, and together with
+	// Harmful.
 	Beneficial bool
 
 	// ControlledByChooser is "… they control" on a ChosenByOpponent

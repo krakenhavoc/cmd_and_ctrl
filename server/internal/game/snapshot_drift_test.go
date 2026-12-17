@@ -1599,6 +1599,9 @@ var pendingChoiceFields = plan(
 	// continuation: a restored prompt that forgot them would answer
 	// about nothing.
 	"OptionCarry", carried, "",
+	// #6715: the permanent the option pick asks about, projected as the
+	// prompt's subject.
+	"OptionSubject", carried, "",
 	"PayCauseController", carried, "",
 	"PayCauseItem", carried, "",
 	"PayCauseTriggered", carried, "",

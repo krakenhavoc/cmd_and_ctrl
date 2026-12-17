@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // awbLibraryOrder is the library's cards top to bottom, by instance,
@@ -141,6 +142,23 @@ func TestLilianaDarkRealmsMinusThreeBothSignsAndLiveCount(t *testing.T) {
 			// A third Swamp arrives in response: X counts it.
 			effectstest.AwbSwamps(g, me.ID, 1)
 			effectstest.PassPriorityAroundTable(t, g)
+			// #6715: the prompt names the creature it is about, so the
+			// sign can be chosen by whose creature it is.
+			if pc := effectstest.LatestOptionPickFor(g, me.ID); pc == nil || pc.OptionSubject != bear {
+				t.Fatalf("the sign prompt does not name its target as its subject: %+v", pc)
+			}
+			var subject *protocol.CardView
+			for _, pc := range protocol.FilterViewFor(protocol.ViewOfGame(g), me.ID.String()).PendingChoices {
+				if pc.Kind == "option_pick" {
+					subject = pc.Subject
+				}
+			}
+			if subject == nil || subject.InstanceID != bear.String() {
+				t.Fatalf("the option_pick's subject is %+v, want the Bear", subject)
+			}
+			if pc := effectstest.LatestOptionPickFor(effectstest.RestoreRoundTrip(t, g, true), me.ID); pc == nil || pc.OptionSubject != bear {
+				t.Fatalf("a restored table forgot the sign prompt's subject: %+v", pc)
+			}
 			effectstest.AnswerOptionPick(t, g, me.ID, tc.answer)
 
 			if got := effectstest.EffectivePower(t, g, bear); got != 5+tc.want {

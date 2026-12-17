@@ -217,6 +217,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.choosePlayerValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #6715: "+X/+X or -X/-X" by whose creature it is (pump_sign.go).
+		if v, why, ok := st.pumpSignValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 	case choiceEntryRiot:
 		return st.riotValue(ch, cp.Apply)
 	case choiceTurnSkipOrder:
