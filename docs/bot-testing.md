@@ -4473,7 +4473,8 @@ flattened), lockstep, turn budget 60, Wilson 95% intervals:
 The head to head is an exact mirror. None of the three situations came
 up on these deals. They came up three times in 220 mined games. The
 change is kept for the decisions it fixes, with no regression in the
-games or the suite.
+games or the suite: 545 of 659 on develop `738d6a5e0` with the three
+new positions, the pin 369.
 
 ## Test knobs
 
