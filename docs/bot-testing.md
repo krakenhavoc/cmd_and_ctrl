@@ -4634,3 +4634,29 @@ regression in the games or the suite. The suite is 547 of 661 on develop
 
     Raise them on a loaded runner rather than editing a test. The nightly `bot-soak-4p` and `bot-soak-2p` jobs set `AISEAT_STALL=30s` and `AISEAT_WALLCLOCK=300s`, and both are `workflow_dispatch` inputs.
   - `CMDCTRL_SCRYFALL_DUMP=<path>` — gates the manual bot-deck test that validates the four curated decks against the real Scryfall dump. Also used by other packages.
+
+## Sweeps counted in the graveyard (#6755, S75)
+
+Deluge of Doom (−X/−X, X the card types among the cards in its caster's
+graveyard) declared `AmountIsX` and announces no X, so the heuristic read
+X = 0 and never cast it: 0 of 17 seat-games of `dsc-death-toll`, 210
+offers, on the Duskmourn precon table. Two new `amount_counted` values,
+`card_types_in_your_graveyard` (Deluge of Doom) and
+`permanent_cards_in_your_graveyard` (Terror Tide), are counted on the
+bot's own graveyard under `CountSweeps` (#6703's switch;
+`heuristic-nosweepcounts` turns both off). Two strength positions
+(`counted-sweep-b2753bb9-861-s2`, `counted-sweep-c8c46d3b-1585-s0`,
+area `targeting`) pass; develop and the pin cast nothing there.
+
+Measured on develop `98c3df32e`, the dsc precon table, both seatings,
+lockstep, rotation, Wilson 95%:
+
+| run | seeds | games | result | deal pairs won both ways (this / other) |
+|---|---|---:|---|---|
+| head to head against `heuristic-nosweepcounts` | 1000–1023 | 48 | 24 / 24, 50.0% (36.4–63.6) | 1 / 1 |
+| against the pin | 1000–1011 | 24 | 10 / 14, 41.7% (24.5–61.2) | 1 / 3 |
+| develop against the pin, same deals | 1000–1011 | 24 | 10 / 14, 41.7% (24.5–61.2) | — |
+
+The games cannot separate it from noise: the card is one of 99 in one
+deck. It is kept because it removes a clearly wrong price with no
+regression in the suite (626 of 744, the pin 398) or the games.
