@@ -4929,8 +4929,9 @@ dump, lockstep, turn budget 60, Wilson 95% intervals:
 
 The head to head is an exact mirror: neither card stacked an activation on
 these deals. The change is kept for the decision it fixes, with no
-regression in the games or the suite: 626 of 744 with the two new
-positions (624 of 744 on develop with them, both misses), the pin 398.
+regression in the games or the suite: 667 of 831 on develop `92e2f6c21`
+with the two new positions (665 without the change, both misses), the
+pin 414.
 
 ## Test knobs
 
