@@ -4902,6 +4902,36 @@ The suite gains the Doom Blade window (`judged-7a9007b9-585-s1`, passes)
 and three blind-judged discards that are known misses (the removal still
 goes before Jegantha or Lightning Greaves).
 
+## A stacked activation (#6750, S75)
+
+From the round-11 self-play scan: 320 all-heuristic four-seat games on
+develop `98c3df32e`, seeds 13000 upward on the curated, wide and precon
+tables (40 games each), `--rotate --lockstep --block-grace 0`, decks from
+the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened. Priority comes back after each activation with the same pick at
+the same price, so the bot stacked one activation on another: Scavenging
+Ooze's exile at one Cathar Commando 27 times in one upkeep (B 13101 round
+7), at one Emeria Angel 21 times the next round, and four Walking Ballista
+pings at one 2/1 (C 13200 round 7). `Config.AbilitiesOnStack`
+(`own_stack.go`) prices a graveyard exile at a card the bot's own stack
+item already targets at nothing, and lets the stack-doom read count a
+pending activation's declared damage or exile. The strength positions
+`restack-2a08d77e-1076-s1` and `restack-d208a937-1250-s3` pin both;
+`own_stack_test.go` has the unit tests.
+
+Measured on develop `98c3df32e` plus the change, 2026-12-17 UTC, the same
+dump, lockstep, turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `boteval strength --tables all --baseline heuristic-restack` | 1000–1015 | 160 | 79 / 79, 50.0% (42.3–57.7), Elo +0, 2 draws | none: 79 split, 1 with a draw |
+| `boteval strength --seeds 16`, against the pin | 1000–1015 | 96 | 57 / 39, 59.4% (49.4–68.7), Elo +66 (−4 to +136) | 12 current, 3 pinned, 33 split |
+
+The head to head is an exact mirror: neither card stacked an activation on
+these deals. The change is kept for the decision it fixes, with no
+regression in the games or the suite: 626 of 744 with the two new
+positions (624 of 744 on develop with them, both misses), the pin 398.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):
