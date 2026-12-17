@@ -78,6 +78,10 @@ func (p *Policy) decideRockNow(ctx context.Context, st *state, moves []legal.Mov
 		}
 		lineMask |= 1 << k
 	}
+	// #6710 (plan_sweep.go): a sweep is priced by the board now.
+	if p.lineHoldsSweep(st, cands, moves, line) {
+		return aiseat.Decision{}, nil, false
+	}
 	base := st.manaAvailable(p.manaModel(st))
 	want := st.rampWants()
 	sources := st.manaSourcesTotal()

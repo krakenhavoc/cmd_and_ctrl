@@ -521,6 +521,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		}
 		c.sweep = p.cfg.PriceSweeps && len(ps.sweeps) > 0
 	}
+	// #6710 (plan_sweep.go): the bot's own bodies after its sweep.
+	p.orderBodiesAfterSweeps(st, out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out

@@ -839,6 +839,14 @@ type Config struct {
 	// #6712). Off (the baseline and the arena's
 	// `heuristic-nosweepdrains`) a sweep is priced without them.
 	PriceSweepDrains bool
+	// PlanKeepsSweeps keeps a declared sweep whole in the turn plan
+	// (plan_sweep.go, #6710): a creature the sweep would remove is cast
+	// after it, not before (Mulldrifter, then Damnation, killed the bot's
+	// own Mulldrifter), and the two-turn rock comparison never puts a
+	// sweep off to next turn, whose board it cannot price. Off (the
+	// baseline and the arena's `heuristic-nosweepplan`) orders the plan
+	// as before.
+	PlanKeepsSweeps bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1707,6 +1715,8 @@ func DefaultConfig() Config {
 		PriceTriggerTargets: true,
 		// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
 		PriceSweepDrains: true,
+		// #6710: a wipe before the bot's own bodies, and never deferred.
+		PlanKeepsSweeps: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps: true,
 		// #3615: no removal at what it cannot remove.
@@ -2124,6 +2134,7 @@ func BaselineConfig() Config {
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
+	c.PlanKeepsSweeps = false
 	c.PriceAttackerSweeps = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false

@@ -752,6 +752,13 @@ const VariantNoSweepDrains = "nosweepdrains"
 // NoSweepDrainsContestant is an arena name only.
 const NoSweepDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoSweepDrains
 
+// VariantNoSweepPlan is today's heuristic ordering its turn plan with a sweep as before #6710: a drawing creature cast before its own wipe, and a wipe put off by the two-turn rock comparison
+// (Config.PlanKeepsSweeps false), seated as `heuristic-nosweepplan`.
+const VariantNoSweepPlan = "nosweepplan"
+
+// NoSweepPlanContestant is an arena name only.
+const NoSweepPlanContestant = string(tiers.Heuristic) + "-" + VariantNoSweepPlan
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -941,6 +948,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocounterthreat` (#6657) is one too.
 // `heuristic-notriggerorder` (#6676) is one too.
 // `heuristic-notriggertargets` (#6679) is one too.
+// `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-nosweepdrains` (#6712) is one too.
 // `heuristic-nosweepcounts` (#6703) is one too.
 // `heuristic-noattackpumps` and `heuristic-nocrackbacktrample` (#6608) are too.
@@ -1128,6 +1136,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepCounts}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
+	case NoSweepPlanContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPlan}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1466,6 +1476,8 @@ func knownVariant(v string) bool {
 	case VariantNoTriggerOrder:
 		return true
 	case VariantNoTriggerTargets:
+		return true
+	case VariantNoSweepPlan:
 		return true
 	case VariantNoSweepDrains:
 		return true
@@ -2330,6 +2342,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTriggerTargets:
 		h := heuristic.DefaultConfig()
 		h.PriceTriggerTargets = false
+		opt.Heuristic = &h
+	case VariantNoSweepPlan:
+		h := heuristic.DefaultConfig()
+		h.PlanKeepsSweeps = false
 		opt.Heuristic = &h
 	case VariantNoSweepDrains:
 		h := heuristic.DefaultConfig()
