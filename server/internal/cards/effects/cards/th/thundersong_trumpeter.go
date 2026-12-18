@@ -24,7 +24,7 @@ func init() {
 			Label:   "{T}: Target creature can't attack or block this turn.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
-			Purpose: effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRestrict),
 			Effect:  effects.NemTargetRestrictedThisTurn(game.CantAttackOrBlock, "Thundersong Trumpeter — can't attack or block this turn"),
 		}},
 	})

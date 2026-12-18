@@ -6360,6 +6360,33 @@ for Adeline on curve next turn, a two-turn plan), `judged-2031b6dd-1843-s3`
 (an artifact land for the Construct) and `judged-af32aa6c-300-s1`
 (Tatyova before Three Visits).
 
+## A flashback card cast from hand (#6639, S75)
+
+`Config.PriceHandFlashback` ([bot.md](bot.md#a-flashback-card-cast-from-hand-6639-s75))
+reads the new `flashback_cost` on a hand card
+([protocol.md](protocol.md#a-hand-cards-flashback-cost-6639)). The judged
+window `judged-7f1eb202-49-s2` (turn 1, Strike It Rich the only cast,
+passed) stays a known miss: its frozen view predates the field. The new
+gated position `hand-flashback-6a522776-86-s0` is the same window from a
+live game (table A, seed 16000, captured with the switch off), where the
+cast is now +1.48 and was +0.10. The leftover window of the second main
+phase already cast the card in those games, so the change mostly moves
+the cast earlier.
+
+Develop `fc6fbe719` plus the change, `boteval strength`, two seatings,
+rotated, lockstep, turn budget 60, 2026-12-18 UTC, no stalls:
+
+| run | seeds | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---|---:|---|---|---|---|
+| against `heuristic-nohandflashback`, tables A–E | 1000–1015 | 160 | 77 / 79, 4 draws | 49.4% (41.6–57.1) | −4 (−59 to +50) | 1 / 2 / 75, 2 with a draw |
+| this change against the pin, curated | 1000–1023 | 144 | 87 / 57 | 60.4% (52.3–68.0) | +73 (+16 to +131) | 19 / 4 / 49 |
+| develop against the pin, same deals | 1000–1023 | 144 | 86 / 58 | 59.7% (51.6–67.4) | +68 (+11 to +126) | 18 / 4 / 50 |
+
+The head to head is noise. The change is kept for the window it fixes,
+with no regression: the suite is 749 of 915 against develop `633c0de8c`'s
+748 of 914 (the new position), and no other position changes. The
+whole-game graveyard-cast and escape tests (`AISEAT_GAME_TESTS=1`) pass.
+
 ## Ninjutsu priced by the swap (#6808, S75)
 
 `Config.PriceNinjutsu` is described in [bot.md](bot.md), beside
@@ -6408,3 +6435,25 @@ it removes (no ninjutsu ever taken, a labelled position) with no
 regression in the suite: 749 of 915 after the rebase onto develop
 `633c0de8c` (develop passes the same 748 and misses the new position; the
 pin 428).
+
+## An X spell after the land drop (#6902, S75)
+
+A cast with X is offered at the most the bot's mana pays, so a cast made
+before the turn's land drop left the land's mana out of X (#3615 round
+11, judged: Jacked Rabbit for X=7 with a Forest in hand,
+blc-peace-offering, seed 24505). `Config.LandBeforeX`
+(`land_hold.go`, beside #6787's land before a hold) plays an untapped
+land drop priced above the bar first, in the bot's own main phase with an
+empty stack; the cast is decided again with the land's mana. Off in
+`BaselineConfig` and as the arena's `heuristic-xbeforeland`.
+`TestXSpellWaitsForTheLandDrop` pins the judged window.
+
+| run | seeds | games | result | same policy won both seatings |
+|---|---|---:|---|---|
+| head to head, `boteval strength --baseline heuristic-xbeforeland` (curated) | 1000–1031 | 192 | 95 / 97, 49.5% (42.5–56.5), Elo −4 | 0 / 1, 95 split |
+| head to head, `--tables precon --baseline heuristic-xbeforeland` | 1000–1007 | 96 | 47 / 49, 49.0% (39.2–58.8), Elo −7 | 0 / 1, 47 split |
+| `boteval strength` against the pin (curated) | 1000–1023 | 144 | 94 / 50, 65.3% (57.2–72.6), Elo +110 | 28 / 6, 38 split |
+
+The rule changes few games: one deal in 96 and one in 48 went
+differently, inside noise. The strength suite passes one more judged
+position (472 of 680) and loses none.

@@ -45,3 +45,40 @@ func (p *Policy) landBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("land drop before the hold (%s) (+%.2f)", d.Reason, bestVal)}, true
 }
+
+// landBeforeX is #6902's Config.LandBeforeX: an X spell waits for the
+// turn's untapped land drop.
+//
+// A cast with X is offered at the most the bot's mana pays, so a cast
+// made before the land drop leaves the land's mana out of X; the land is
+// played after it anyway. In #3615's round-11 judged study Jacked Rabbit
+// was cast for X=7 with a Forest in hand (blc-peace-offering, seed 24505):
+// the Forest first casts it for X=8.
+//
+// With the switch on, in the bot's own main phase with an empty stack,
+// when the decision casts a spell with X and a land drop that enters
+// untapped is priced above the pass threshold, the best such land is
+// played instead. The cast is decided again in the next window, with the
+// land's mana counted.
+func (p *Policy) landBeforeX(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
+	if !p.cfg.LandBeforeX || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) ||
+		moves[d.Index].Kind != legal.KindCast || len(st.generalVals) != len(moves) ||
+		decode[castParams](moves[d.Index].Params).XValue <= 0 {
+		return d, false
+	}
+	best, bestVal := -1, p.cfg.PassThreshold
+	for i := range moves {
+		if moves[i].Kind != legal.KindLand || st.generalVals[i] <= bestVal {
+			continue
+		}
+		c := st.castSource(decode[castParams](moves[i].Params).InstanceID)
+		if c == nil || !p.landEntersUntapped(st, c) {
+			continue
+		}
+		best, bestVal = i, st.generalVals[i]
+	}
+	if best < 0 {
+		return d, false
+	}
+	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("land drop before the X spell (%s) (+%.2f)", d.Reason, bestVal)}, true
+}

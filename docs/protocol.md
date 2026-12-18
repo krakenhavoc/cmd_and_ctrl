@@ -3598,6 +3598,25 @@ as it did.
   `exile_play`. The bit was still PUBLIC after #1015; #1055 below is
   where it stopped being.
 
+## A hand card's flashback cost (#6639)
+
+One additive field on `CardView`. A client that ignores it behaves exactly
+as it did.
+
+- **`CardView.flashback_cost`** (string, omitted when empty) is the printed
+  flashback cost (CR 702.34a) of a card in a HAND, in `mana_cost`'s brace
+  notation: Strike It Rich in hand carries `"{2}{R}"`. In hand that cost is
+  not an offer (it is claimable only from a graveyard), so
+  `alternative_costs` leaves it out; this says the card is a cast again once
+  it is there. It is read off the catalog's `flashback` alternative cost,
+  and only a cost that is mana alone crosses: Cabal Therapy's
+  "Flashback—Sacrifice a creature" and Conflagrate's discard do not. It is
+  printed on the card, so a viewer shown the card reads it too, and an
+  unknown card never carries it. Absent in every other zone, where the
+  offer itself is the answer. The heuristic bot credits a cast from hand
+  with what the graveyard cast keeps (`Config.PriceHandFlashback`,
+  docs/bot.md). Computed on every view, never stored, so no snapshot change.
+
 ## The cost picker's own clock: `printed_cost_timing_closed` and `timing_closed` (#1686, 2026-09-28)
 
 Two additive fields, and a fix to a HAND-zone gap the ones above never

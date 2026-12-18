@@ -39,6 +39,7 @@ func init() {
 				Label:   "{C}, {T}: Target creature can't attack or block this turn.",
 				Cost:    effects.Plus(effects.ManaCost("{C}"), effects.TapCost()),
 				Targets: effects.TargetCreature("target creature"),
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRestrict),
 				Effect:  effects.NemTargetRestrictedThisTurn(game.CantAttackOrBlock, name+" — can't attack or block this turn"),
 			},
 			{

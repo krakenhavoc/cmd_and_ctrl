@@ -26,7 +26,7 @@ func init() {
 			Label:   "{W}, {T}, Discard a card: Target creature can't attack this turn.",
 			Cost:    effects.NemSpellshaperCost("{W}"),
 			Targets: effects.TargetCreature("target creature"),
-			Purpose: effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRestrict),
 			Effect:  effects.NemTargetRestrictedThisTurn(game.CantAttack, "Netter en-Dal — can't attack this turn"),
 		}},
 	})

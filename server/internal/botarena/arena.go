@@ -358,6 +358,15 @@ const VariantNoFreeChoiceValue = "nofreechoicevalue"
 // NoFreeChoiceValueContestant is an arena name only.
 const NoFreeChoiceValueContestant = string(tiers.Heuristic) + "-" + VariantNoFreeChoiceValue
 
+// VariantNoTargetOutcomes prices a trigger's fight, undeclared ping,
+// Terastodon, Druid Class and Bojuka Bog picks as before #6763
+// (Config.PriceTargetOutcomes false), seated as
+// `heuristic-notargetoutcomes`.
+const VariantNoTargetOutcomes = "notargetoutcomes"
+
+// NoTargetOutcomesContestant is an arena name only.
+const NoTargetOutcomesContestant = string(tiers.Heuristic) + "-" + VariantNoTargetOutcomes
+
 // VariantNoBeneficialRows prices an activation's Beneficial pick and
 // Liliana's "+X/+X or -X/-X" as before #6715
 // (Config.PriceBeneficialRows false), seated as
@@ -805,6 +814,14 @@ const VariantHoldLand = "holdland"
 // HoldLandContestant is an arena name only.
 const HoldLandContestant = string(tiers.Heuristic) + "-" + VariantHoldLand
 
+// VariantXBeforeLand is today's heuristic casting an X spell before the
+// untapped land drop that would raise its X, as before #6902
+// (Config.LandBeforeX false), seated as `heuristic-xbeforeland`.
+const VariantXBeforeLand = "xbeforeland"
+
+// XBeforeLandContestant is an arena name only.
+const XBeforeLandContestant = string(tiers.Heuristic) + "-" + VariantXBeforeLand
+
 // VariantKeepOneShots is today's heuristic charging a one-shot source
 // (Wayfarer's Bauble) its board value in every window, as before #6759
 // (Config.CrackOneShots false), seated as `heuristic-keeponeshots`.
@@ -1028,6 +1045,14 @@ const VariantKeepOneLand = "keeponeland"
 
 // KeepOneLandContestant is an arena name only.
 const KeepOneLandContestant = string(tiers.Heuristic) + "-" + VariantKeepOneLand
+
+// VariantNoHandFlashback is today's heuristic charging a flashback card
+// cast from hand the whole card, as before #6639
+// (Config.PriceHandFlashback false), seated as `heuristic-nohandflashback`.
+const VariantNoHandFlashback = "nohandflashback"
+
+// NoHandFlashbackContestant is an arena name only.
+const NoHandFlashbackContestant = string(tiers.Heuristic) + "-" + VariantNoHandFlashback
 
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
@@ -1457,6 +1482,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-nofreecounters` (#6809) is one too.
 // `heuristic-holdland` (#6787) is one too.
+// `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-keeponeshots` (#6759) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
@@ -1576,6 +1602,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialRows}, nil
 	case NoFreeChoiceValueContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
+	case NoTargetOutcomesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTargetOutcomes}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -1702,6 +1730,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeCounters}, nil
 	case HoldLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
+	case XBeforeLandContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -1744,6 +1774,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandSpendOff}, nil
 	case KeepOneLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
+	case NoHandFlashbackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHandFlashback}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
@@ -2065,7 +2097,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes:
 		return true
 	case VariantNoTaxBeforeMain:
 		return true
@@ -2133,7 +2165,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoFreeCounters:
 		return true
-	case VariantHoldLand:
+	case VariantHoldLand, VariantXBeforeLand:
 		return true
 	case VariantKeepOneShots:
 		return true
@@ -2166,6 +2198,8 @@ func knownVariant(v string) bool {
 	case VariantKeepScrewed, VariantNoLandColours:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff:
+		return true
+	case VariantNoHandFlashback:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -2872,6 +2906,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceFreeChoiceValue = false
 		opt.Heuristic = &h
+	case VariantNoTargetOutcomes:
+		h := heuristic.DefaultConfig()
+		h.PriceTargetOutcomes = false
+		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()
 		h.TutorWeight = 1.00
@@ -3132,6 +3170,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.LandBeforeHold = false
 		opt.Heuristic = &h
+	case VariantXBeforeLand:
+		h := heuristic.DefaultConfig()
+		h.LandBeforeX = false
+		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()
 		h.CrackOneShots = false
@@ -3217,6 +3259,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepOneLand:
 		h := heuristic.DefaultConfig()
 		h.MulliganOneLandTo = 0
+		opt.Heuristic = &h
+	case VariantNoHandFlashback:
+		h := heuristic.DefaultConfig()
+		h.PriceHandFlashback = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

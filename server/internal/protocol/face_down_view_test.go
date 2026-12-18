@@ -495,6 +495,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		// the prices this cast may claim. Redacted with the offer
 		// list it is only meaningful beside.
 		AlternativeCostRequired: true,
+		// #6639: a hand card's printed flashback cost.
+		FlashbackCost: "{2}{R}",
 		// #1686: the printed cost's own timing-closed signal — see the
 		// field doc for why it is independent of AlternativeCostRequired
 		// (both may be true at once on a real card; this fixture just
@@ -959,6 +961,9 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	"Modes":                   surfacePublicPile,
 	"AlternativeCosts":        surfacePublicPile,
 	"AlternativeCostRequired": surfacePublicPile,
+	// #6639: the flashback cost is printed on the card, so a viewer
+	// shown the hand card reads it as it reads the mana cost.
+	"FlashbackCost": surfacePublicAnywhere,
 	// #1686: derived from whose turn it is, the stack, and the
 	// battlefield's own grants — all public, the same reasoning
 	// ActivatedAbilityView.TimingClosed's doc gives.

@@ -1176,6 +1176,19 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// PriceTargetOutcomes prices the pick of the bot's own trigger by
+	// what its label says happens to the pick, for five texts no row
+	// declares (target_outcomes.go, #6763): a fight by whether the bot's
+	// creature kills and survives, a plain "N damage to any target" as
+	// its damage, Terastodon's Elephant as given to the permanent's
+	// controller, Druid Class's animated land by whether it can attack,
+	// and Bojuka Bog by the graveyard's contents; and an activated
+	// "+X/+X or -X/-X" (Liliana of the Dark Realms) as removal only where
+	// -X/-X kills. It also gives declared damage at an opponent at or
+	// under DangerLife the danger premium an undeclared pick gets. Off,
+	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceTargetOutcomes bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -1362,6 +1375,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdland`.
 	LandBeforeHold bool
+	// LandBeforeX plays an untapped land drop priced above the bar before
+	// a cast with X in the bot's own main phase, so X counts the land's
+	// mana (land_hold.go, #6902). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-xbeforeland`.
+	LandBeforeX bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -1533,6 +1551,13 @@ type Config struct {
 	// real card and it is not a card in hand: it needs its own cost,
 	// its own window, and it can be exiled out from under the plan.
 	FuelRecast float64
+	// PriceHandFlashback credits a cast from hand with what its
+	// graveyard cast keeps when the card has flashback (#6639,
+	// hand_flashback.go): the card leaves the hand, not the game.
+	// Off charged the whole hand card, so Strike It Rich on turn 1 was
+	// priced below passing. Off is the arena's
+	// `heuristic-nohandflashback`.
+	PriceHandFlashback bool
 	// LifePayoff is the value proxy for one point of life a move's
 	// cost charges — the life-cost twin of SpellPerMana, and there
 	// for the same reason. No oracle text reaches a policy, so what
@@ -2240,6 +2265,8 @@ func DefaultConfig() Config {
 		PriceDestroyIndestructible: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
+		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
+		PriceTargetOutcomes: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2328,7 +2355,9 @@ func DefaultConfig() Config {
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
 		LandBeforeHold: true,
-		CrackOneShots:  true,
+		// #6902: the land drop before an X spell.
+		LandBeforeX:   true,
+		CrackOneShots: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2355,9 +2384,11 @@ func DefaultConfig() Config {
 		FuelFloor:  0.05,
 		FuelIdle:   0.30,
 		FuelRecast: 0.55,
-		LifePayoff: 0.35,
-		LifeFloor:  1,
-		ManaFloat:  -0.50,
+		// #6639: a flashback card cast from hand keeps its second cast.
+		PriceHandFlashback: true,
+		LifePayoff:         0.35,
+		LifeFloor:          1,
+		ManaFloat:          -0.50,
 
 		SpecialActionValue: 1.00,
 
@@ -2519,6 +2550,7 @@ func BaselineConfig() Config {
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
+	c.PriceHandFlashback = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false
@@ -2757,6 +2789,7 @@ func BaselineConfig() Config {
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
 	c.PriceFreeChoiceValue = false
+	c.PriceTargetOutcomes = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
@@ -2800,6 +2833,7 @@ func BaselineConfig() Config {
 	c.KeepManaSources = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
+	c.LandBeforeX = false
 	c.CrackOneShots = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
@@ -3255,6 +3289,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {
 		// #6787 (land_hold.go): the turn's land drop is not held.
+		d, plan = d2, nil
+	} else if d2, ok := p.landBeforeX(st, in.Moves, d); ok {
+		// #6902 (land_hold.go): an X spell's X counts the land drop.
 		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)
