@@ -365,6 +365,16 @@ const VariantNoKillDrains = "nokilldrains"
 // NoKillDrainsContestant is an arena name only.
 const NoKillDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoKillDrains
 
+// VariantNoVictimDies prices a one-target kill as the body gone, without
+// the creature tokens its own death makes, and Twitching Doll's counted
+// Spiders at the flat activation price (Config.PriceVictimDies and
+// Config.PriceCountedTokens false, #6917, #6665), seated as
+// `heuristic-novictimdies`.
+const VariantNoVictimDies = "novictimdies"
+
+// NoVictimDiesContestant is an arena name only.
+const NoVictimDiesContestant = string(tiers.Heuristic) + "-" + VariantNoVictimDies
+
 // VariantNoFreeChoiceValue answers Agitator Ant's counters, explore's
 // confirm and Brainstorm's put-back order as before #6764
 // (Config.PriceFreeChoiceValue false), seated as
@@ -2079,6 +2089,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDestroyIndestructible}, nil
 	case NoKillDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillDrains}, nil
+	case NoVictimDiesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoVictimDies}, nil
 	case NoBeneficialRowsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialRows}, nil
 	case NoPassingControlContestant:
@@ -2667,6 +2679,8 @@ func knownVariant(v string) bool {
 	case VariantXPumps:
 		return true
 	case VariantNoKillDrains:
+		return true
+	case VariantNoVictimDies:
 		return true
 	case VariantMaxXLife:
 		return true
@@ -3564,6 +3578,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoKillDrains:
 		h := heuristic.DefaultConfig()
 		h.PriceKillDrains = false
+		opt.Heuristic = &h
+	case VariantNoVictimDies:
+		h := heuristic.DefaultConfig()
+		h.PriceVictimDies = false
+		h.PriceCountedTokens = false
 		opt.Heuristic = &h
 	case VariantNoBeneficialRows:
 		h := heuristic.DefaultConfig()

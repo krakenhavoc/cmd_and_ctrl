@@ -62,6 +62,9 @@ func init() {
 				return effects.CardDied(ev, source)
 			},
 			Key: "Hangarback Walker — create a Thopter for each +1/+1 counter it had",
+			// #6917: a Thopter per +1/+1 counter, so a bot's kill of it is
+			// priced less what it leaves.
+			Purpose: game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				info, _ := ctx.TriggeringPermanent()

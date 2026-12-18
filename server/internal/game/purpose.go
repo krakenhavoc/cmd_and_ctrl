@@ -192,6 +192,17 @@ type Purpose struct {
 	// since no printed number would be true; the reader counts from the
 	// view (#3165). Refused off a triggered or activated row.
 	TokensPerControlled string
+	// TokensCounted makes the creature tokens an amount its source's own
+	// state counts (#6917, #6665): "source_plus_one_counters" (Hangarback
+	// Walker's Thopter for each +1/+1 counter on it), "source_counters"
+	// (Twitching Doll's Spider for each counter of any kind) or
+	// "source_power" (Elenda, the Dusk Rose's Vampire for each point of
+	// her power). Each token is CreatureTokenPower/CreatureTokenToughness,
+	// which it requires; Tokens and CreatureTokens stay 0, since no
+	// printed number would be true. Allowed on a triggered row that fires
+	// on its source's death (self_dies) and on an activated row of its
+	// controller's own.
+	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
 	// ("you get {E} for each creature you control") is not declared.
@@ -786,6 +797,30 @@ const (
 func (f TriggerFrequency) Known() bool {
 	switch f {
 	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks:
+		return true
+	}
+	return false
+}
+
+// TokenCount is Purpose.TokensCounted: what of its source counts the
+// creature tokens a row makes (#6917).
+type TokenCount string
+
+const (
+	// TokenCountSourcePlusOneCounters is the +1/+1 counters on its
+	// source.
+	TokenCountSourcePlusOneCounters TokenCount = "source_plus_one_counters"
+	// TokenCountSourceCounters is every counter on its source, of any
+	// kind.
+	TokenCountSourceCounters TokenCount = "source_counters"
+	// TokenCountSourcePower is its source's power.
+	TokenCountSourcePower TokenCount = "source_power"
+)
+
+// Known reports whether c is one of the declared token counts.
+func (c TokenCount) Known() bool {
+	switch c {
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower:
 		return true
 	}
 	return false

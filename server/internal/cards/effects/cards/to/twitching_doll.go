@@ -48,6 +48,9 @@ func init() {
 			Label:        "{T}, Sacrifice this creature: Create a 2/2 green Spider creature token with reach for each counter on this creature.",
 			Cost:         effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			SorcerySpeed: true,
+			// #6665: a 2/2 Spider per counter, so the bot prices the row by
+			// the Spiders it makes.
+			Purpose: game.Purpose{TokensCounted: game.TokenCountSourceCounters, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				n := 0

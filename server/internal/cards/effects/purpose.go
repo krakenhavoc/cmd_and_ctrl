@@ -66,6 +66,9 @@ import (
 //     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
+//   - TokensCounted of an unknown count, anywhere but an activated row
+//     of the controller's own or a self_dies trigger, beside a printed
+//     Tokens, or without the token's size (#6917);
 //   - TeamCounters below zero or anywhere but an activated row of the
 //     controller's own or a DeathPayoff trigger (#6665, #6899), and
 //     TeamSubtype without TeamCounters (#6899);
@@ -283,6 +286,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if t := p.TokensPerControlled; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
 		fail("names a TokensPerControlled subtype that is not one lowercase word (#3165)")
+	}
+	if c := p.TokensCounted; c != "" {
+		if !c.Known() {
+			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters or source_power (#6917)", c))
+		}
+		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfDies) {
+			fail("sets TokensCounted off an activated row of its controller's own or a self_dies trigger — it counts its source's own state (#6917)")
+		}
+		if p.Tokens != 0 || p.CreatureTokens != 0 || p.TokensPerControlled != "" || p.CreatureTokenToughness <= 0 || p.CreatureTokenPower < 0 {
+			fail("sets TokensCounted beside Tokens, CreatureTokens or TokensPerControlled, or without each token's CreatureTokenPower/CreatureTokenToughness (#6917)")
+		}
 	}
 	onSource := slot == PurposeOnTriggered || slot == PurposeOnFaceUp || slot == PurposeOnActivated || slot == PurposeOnAnyPlayerActivated
 	if p.Pump != nil && !onSource {

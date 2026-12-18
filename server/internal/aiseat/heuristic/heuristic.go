@@ -1474,6 +1474,20 @@ type Config struct {
 	// a kill is priced as before. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceKillDrains bool
+	// PriceVictimDies prices a kill of one opposing creature less the
+	// creature tokens its own declared self_dies rows make for its
+	// controller (victim_dies.go, #6917): Wurmcoil Engine's two 3/3s,
+	// Hangarback Walker's Thopters, Elenda's Vampires. Off, the arena's
+	// `heuristic-novictimdies`, a kill is priced as the body gone. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceVictimDies bool
+	// PriceCountedTokens prices an activated row of the bot's own whose
+	// creature tokens its source's state counts (Twitching Doll's Spider
+	// per counter, #6665) by each token's declared size
+	// (victim_dies.go). Off, the arena's `heuristic-novictimdies`, the
+	// row keeps the flat activation price. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceCountedTokens bool
 	// PriceFreeChoiceValue answers three prompts by what they give the
 	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
 	// creature you control" by the counters, explore's "put it into your
@@ -2829,6 +2843,10 @@ func DefaultConfig() Config {
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
 		PriceKillDrains: true,
+		// #6917: and less what its own death makes.
+		PriceVictimDies: true,
+		// #6665: Twitching Doll's Spiders by their size.
+		PriceCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
 		// #6923: Living Death by whose creatures come back.
@@ -3463,6 +3481,8 @@ func BaselineConfig() Config {
 	c.FoodByLife = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
+	c.PriceVictimDies = false
+	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.PriceMassReturns = false
 	c.PriceTargetOutcomes = false

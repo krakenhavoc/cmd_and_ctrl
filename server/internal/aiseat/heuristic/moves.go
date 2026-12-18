@@ -606,6 +606,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team)", true
 			}
+			// #6665: creature tokens its source's counters count
+			// (victim_dies.go): Twitching Doll's Spiders.
+			if tv, ok := p.countedTokensRowValue(st, src, row); ok {
+				if !purposed {
+					v, purposed = 0, true
+				}
+				v += tv
+				reason = "activate (tokens its source counts)"
+			}
 			// #6693: a team's base X/X until end of turn (team_base_x.go),
 			// priced by the combat it changes, in place of the {X} proxy.
 			if bv, ok := p.teamBaseXValue(st, src, row, cp.XValue); ok {

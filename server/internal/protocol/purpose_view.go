@@ -124,6 +124,12 @@ type PurposeView struct {
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
 	TokensPerControlled string `json:"tokens_per_controlled,omitempty"`
+	// TokensCounted names what of its source counts the creature tokens
+	// a row makes, each CreatureTokenPower/CreatureTokenToughness
+	// (#6917): "source_plus_one_counters" (Hangarback Walker's dies
+	// trigger), "source_counters" (Twitching Doll's sacrifice row),
+	// "source_power" (Elenda, the Dusk Rose's dies trigger).
+	TokensCounted string `json:"tokens_counted,omitempty"`
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).
 	Energy int `json:"energy,omitempty"`
@@ -430,6 +436,9 @@ func (p *PurposeView) Priced() bool {
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness = 0, 0
+	// Tokens its source counts are read by their own price (#6917,
+	// victim_dies.go).
+	q.TokensCounted = ""
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -771,6 +780,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		TokensPerControlled:         p.TokensPerControlled,
+		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,

@@ -4549,10 +4549,32 @@ controller's `death_extra_triggers`; the victim's own `self_dies` drain
 Swords to Plowshares' life and Path to Exile's land mark an exile, which
 is no death. Before this, Niv-Mizzet, Parun pinged creatures into
 Falkenrath Noble under Teysa Karlov until the bot was dead (lost game
-C 13011 sw, #3615 round 13). A creature's own value on dying (Hangarback
-Walker's Thopters, Elenda's Vampires) is not declared yet, so it is not
-counted. `BaselineConfig()` turns it off; `heuristic-nokilldrains` seats
-today's heuristic without it.
+C 13011 sw, #3615 round 13). `BaselineConfig()` turns it off;
+`heuristic-nokilldrains` seats today's heuristic without it.
+
+### A kill priced less what the victim's own death makes (#6917, S75)
+
+With `Config.PriceVictimDies` (on, `victim_dies.go`), the same kills are
+worth less by the creature tokens the victim's own `self_dies` rows
+declare for its controller: a printed number (Wurmcoil Engine's two 3/3s)
+or a count its state gives (`tokens_counted`: Hangarback Walker's +1/+1
+counters, Elenda, the Dusk Rose's power), each at the `CreatureValue` of a
+token of the declared size, on the removal's scale (`RemovalConfidence`
+× `removalBoost`), as a declared gift is (`net_removal.go`). An exile is
+no death and keeps its full price. Before this, Feed the Swarm went at
+Elenda at 24 power and made 24 lifelink Vampires (D 13005 ns), Generous
+Gift went at a five-counter Hangarback Walker over a Mycoloth (C 13017
+ns), and Wurmcoil Engine was the top pick of one-for-one destroy removal
+in six games of six (#3615 round 12). Reveillark's returns are not
+declared, so they are not counted.
+
+`Config.PriceCountedTokens` (on) prices an activated row of the bot's own
+whose tokens its source counts by the same token value: Twitching Doll's
+"{T}, Sacrifice: a 2/2 Spider for each counter" was priced at a flat token
+weight that knows no size, below the Doll, and never used (#6665). It now
+pays for the sacrificed Doll and the tap like any purpose-priced row.
+`BaselineConfig()` turns both off; `heuristic-novictimdies` seats today's
+heuristic without either.
 
 ### Living Death, by whose creatures come back (#6923, S75)
 
