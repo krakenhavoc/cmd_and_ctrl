@@ -58,7 +58,7 @@ func TestParseStrength(t *testing.T) {
 }
 
 func TestStrengthSuiteReportsByArea(t *testing.T) {
-	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir)
+	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir, botarena.SeatSpec{})
 	if err != nil {
 		t.Fatal(err)
 	}
