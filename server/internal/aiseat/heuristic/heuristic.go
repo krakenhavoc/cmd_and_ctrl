@@ -1255,6 +1255,16 @@ type Config struct {
 	// every payoff counts its own death, as before. On in DefaultConfig;
 	// off in BaselineConfig.
 	DrainOthersOnly bool
+	// PriceOwnPickGain prices a trigger's pick among the bot's own
+	// creatures by what the effect adds to each (own_pick_gain.go,
+	// #6895): nothing on a Saga creature past its last chapter, for a
+	// keyword it has or for growth on a creature already lethal; a
+	// shield by what losing the creature costs. It also sets
+	// PriceBeneficialPicks' tiebreak. Off, the arena's
+	// `heuristic-flatownpicks`, every own creature is priced the same
+	// and the first listed wins. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceOwnPickGain bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -2408,6 +2418,8 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// #6918: Syr Konrad does not see his own death.
 		DrainOthersOnly: true,
+		// #6895: and to the creature it helps most.
+		PriceOwnPickGain: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6764: counters, explore and Brainstorm's top card.
@@ -2962,6 +2974,7 @@ func BaselineConfig() Config {
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.DrainOthersOnly = false
+	c.PriceOwnPickGain = false
 	c.PriceDestroyIndestructible = false
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false

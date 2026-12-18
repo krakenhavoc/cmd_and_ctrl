@@ -1358,6 +1358,12 @@ const VariantFullSurvive = "fullsurvive"
 // FullSurviveContestant is an arena name only.
 const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
 
+// VariantFlatOwnPicks is today's heuristic pricing a trigger's pick among its own creatures flat, the first listed winning, as before #6895 (Config.PriceOwnPickGain false), seated as `heuristic-flatownpicks`.
+const VariantFlatOwnPicks = "flatownpicks"
+
+// FlatOwnPicksContestant is an arena name only.
+const FlatOwnPicksContestant = string(tiers.Heuristic) + "-" + VariantFlatOwnPicks
+
 // VariantOwnSeatFirst is today's heuristic ranking its own seat by its threat among a spell's targets and keeping a kill piece that damages its own face, as before #6848
 // (Config.OwnSeatLast false), seated as `heuristic-ownseatfirst`.
 const VariantOwnSeatFirst = "ownseatfirst"
@@ -1642,6 +1648,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
+// `heuristic-flatownpicks` (#6895) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
 // `heuristic-ownseatfirst` (#6848) is one too.
 // `heuristic-baremodes` (#6849) is one too.
@@ -1988,6 +1995,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOneShotCasts}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
+	case FlatOwnPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatOwnPicks}, nil
 	case OwnSeatFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnSeatFirst}, nil
 	case BareModesContestant:
@@ -2408,6 +2417,8 @@ func knownVariant(v string) bool {
 	case VariantNoOneShotCasts:
 		return true
 	case VariantFullSurvive:
+		return true
+	case VariantFlatOwnPicks:
 		return true
 	case VariantOwnSeatFirst:
 		return true
@@ -3577,6 +3588,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
 		h.SurviveSavesByThreat = false
+		opt.Heuristic = &h
+	case VariantFlatOwnPicks:
+		h := heuristic.DefaultConfig()
+		h.PriceOwnPickGain = false
 		opt.Heuristic = &h
 	case VariantOwnSeatFirst:
 		h := heuristic.DefaultConfig()
