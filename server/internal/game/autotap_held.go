@@ -136,6 +136,18 @@ type heldJudge struct {
 	lands      [][]string
 	base       map[uuid.UUID]bool
 	solves     int
+	// sources is the source memo every solve gathers through
+	// (ManaSourceMemo, #6736). A solve's wish is neutral, so its gather
+	// is the board's sources less the solve's exclusions: one walk of the
+	// battlefield per payment instead of one per solve. Nothing writes
+	// the game while a payment is planned, so the kept gather stays
+	// current for the judge's life.
+	sources *ManaSourceMemo
+}
+
+// solveWish is the neutral wish a solve plans under, reading the memo.
+func (j *heldJudge) solveWish() *autoTapWish {
+	return &autoTapWish{sources: j.sources}
 }
 
 // payable reports whether `h` could be paid for from the sources not in
@@ -146,7 +158,7 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	}
 	solve := func(c ParsedCost) bool {
 		j.solves++
-		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, &autoTapWish{}); ok {
+		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, j.solveWish()); ok {
 			return true
 		}
 		// #6858: a Signet or another source whose ability costs mana is
@@ -155,7 +167,7 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// the payment's, so it pays nothing here.
 		if p := j.g.playerByIDLocked(j.controller); p != nil {
 			j.solves++
-			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, &autoTapWish{}, cheapSource)
+			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource)
 			return ok
 		}
 		return false
@@ -353,7 +365,8 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if len(held) == 0 && !keeps && !over {
 		return plan
 	}
-	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded}
+	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+		sources: heldSourceMemo(g, wish)}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
 	if bestScore.payable == len(held) && bestScore.keep == 0 && !over {
@@ -388,6 +401,16 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 			})
 	}
 	return best
+}
+
+// heldSourceMemo is the memo a payment's held-card solves gather
+// through: the pass's own when the payment runs inside one (the
+// enumerator's), else one for this payment alone.
+func heldSourceMemo(g *Game, wish *autoTapWish) *ManaSourceMemo {
+	if wish != nil && wish.sources != nil && wish.sources.g == g {
+		return wish.sources
+	}
+	return NewManaSourceMemo(g)
 }
 
 // climbHeldLocked is keepHeldCardsLocked's hill-climb: from `best`, it

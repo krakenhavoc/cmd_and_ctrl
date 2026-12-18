@@ -1174,6 +1174,11 @@ type enumerator struct {
 	// enumeration asks it per activated ability, and each ask walked the
 	// battlefield.
 	costBars *game.WorldCostBars
+	// imposed is the pass's answer to "does any permanent impose a
+	// sacrifice?" (Drought, #6205), asked once on first use: the
+	// enumeration asks it per activated and per mana ability, and each
+	// ask walked the battlefield (game.ImposedSacrificeGate).
+	imposed game.ImposedSacrificeGate
 }
 
 // canAutoTap is game.AutoTapTopUpForEffectExcluding through the pass's

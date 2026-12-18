@@ -1320,6 +1320,9 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	var out []tapSource
 	restrictions := g.activeUntapStepRestrictionsLocked()
 	var bars *WorldCostBars
+	// The board's imposed sacrifices (Drought), asked once per gather
+	// rather than once per mana ability: see ImposedSacrificeGate.
+	var imposed ImposedSacrificeGate
 	p := g.playerByIDLocked(controller)
 	identity := commanderIdentityFor(g, p)
 	// #1222: does anything on this board replace a mana production?
@@ -1383,9 +1386,9 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		}
 		var cands []autoTapCandidate
 		if costed {
-			cands = g.autoTapCostedAbilitiesFor(controller, c)
+			cands = g.autoTapCostedAbilitiesGatedFor(controller, c, &imposed)
 		} else {
-			cands = g.autoTapAbilitiesFor(controller, c, wish.restrictedSpend())
+			cands = g.autoTapAbilitiesGatedFor(controller, c, wish.restrictedSpend(), &imposed)
 		}
 		for _, cand := range cands {
 			picked := &cand.ab
@@ -2057,6 +2060,15 @@ type autoTapCandidate struct {
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapAbilitiesFor(asker uuid.UUID, source Card, spend *ManaSpendContext) []autoTapCandidate {
+	return g.autoTapAbilitiesGatedFor(asker, source, spend, nil)
+}
+
+// autoTapAbilitiesGatedFor is autoTapAbilitiesFor inside a gather, which
+// asks the board's imposed sacrifices once for every source it walks
+// (ImposedSacrificeGate). A nil gate asks per ability.
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapAbilitiesGatedFor(asker uuid.UUID, source Card, spend *ManaSpendContext, gate *ImposedSacrificeGate) []autoTapCandidate {
 	abilities, origins := ManaAbilitiesWithOrigins(source)
 	var out []autoTapCandidate
 	for i := range abilities {
@@ -2067,7 +2079,7 @@ func (g *Game) autoTapAbilitiesFor(asker uuid.UUID, source Card, spend *ManaSpen
 		if o.Borrowed && o.Lent != nil && o.Lent.EachOncePerTurn {
 			continue
 		}
-		if !g.autoTapAbilityAcceptsFor(asker, source, abilities[i], spend) {
+		if !g.autoTapAbilityAcceptsGatedFor(asker, source, abilities[i], spend, gate) {
 			continue
 		}
 		// ADR 0155 §11: a borrowed row is planned like a granted one.
@@ -2127,7 +2139,15 @@ func (g *Game) autoTapAbilityAccepts(asker uuid.UUID, source Card, a ManaAbility
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapAbilityAcceptsFor(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext) bool {
-	if !g.autoTapAcceptsBesidesManaCost(asker, source, a, spend) {
+	return g.autoTapAbilityAcceptsGatedFor(asker, source, a, spend, nil)
+}
+
+// autoTapAbilityAcceptsGatedFor is autoTapAbilityAcceptsFor with the
+// board's imposed sacrifices read through a gather's gate.
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapAbilityAcceptsGatedFor(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext, gate *ImposedSacrificeGate) bool {
+	if !g.autoTapAcceptsBesidesManaCost(asker, source, a, spend, gate) {
 		return false
 	}
 	// #5382: asked of a tap-only ability too — an activation cost
@@ -2158,7 +2178,10 @@ func (g *Game) autoTapAbilityAcceptsFor(asker uuid.UUID, source Card, a ManaAbil
 // planned.
 //
 // Caller must hold g.mu.
-func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext) bool {
+//
+// `gate` answers "does anything impose a sacrifice?" for the pass (nil
+// asks the board each time).
+func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext, gate *ImposedSacrificeGate) bool {
 	// CR 113.6 (#1228): an ability that functions only from a
 	// HAND is not a battlefield permanent's mana ability, even
 	// when the card somehow reaches the battlefield — a Simian
@@ -2191,7 +2214,7 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	}
 	// #6205: nor a row the board makes cost a sacrifice (Drought on a
 	// filter land): the permanents are the player's choice.
-	if folded, _ := g.ImposedSacrificeManaAbilityForEffect(asker, source, a); folded.SacrificeOther != nil {
+	if folded, _ := g.ImposedSacrificeManaAbilityWith(gate, asker, source, a); folded.SacrificeOther != nil {
 		return false
 	}
 	// ADR 0130 §4 (owner decision 3): an exert is a cost the PLAYER

@@ -104,10 +104,10 @@ const maxCostedChain = 4
 // makes besides the mana cost is made here too.
 //
 // Caller must hold g.mu.
-func (g *Game) autoTapCostedCost(asker uuid.UUID, source Card, a ManaAbilityShape) (ParsedCost, bool) {
+func (g *Game) autoTapCostedCost(asker uuid.UUID, source Card, a ManaAbilityShape, gate *ImposedSacrificeGate) (ParsedCost, bool) {
 	// #5382: a tap-only ability an activation cost increase taxes owes
 	// mana as surely as a Signet does.
-	if !g.ManaAbilityChargesManaForEffect(asker, source, a) || !g.autoTapAcceptsBesidesManaCost(asker, source, a, nil) {
+	if !g.ManaAbilityChargesManaForEffect(asker, source, a) || !g.autoTapAcceptsBesidesManaCost(asker, source, a, nil, gate) {
 		return ParsedCost{}, false
 	}
 	return g.autoTapCostedPrice(asker, source, a)
@@ -150,6 +150,14 @@ func (g *Game) autoTapCostedPrice(asker uuid.UUID, source Card, a ManaAbilitySha
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapCostedAbilitiesFor(asker uuid.UUID, source Card) []autoTapCandidate {
+	return g.autoTapCostedAbilitiesGatedFor(asker, source, nil)
+}
+
+// autoTapCostedAbilitiesGatedFor is autoTapCostedAbilitiesFor inside a
+// gather, with the board's imposed sacrifices read through its gate.
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapCostedAbilitiesGatedFor(asker uuid.UUID, source Card, gate *ImposedSacrificeGate) []autoTapCandidate {
 	abilities, origins := ManaAbilitiesWithOrigins(source)
 	var out []autoTapCandidate
 	for i := range abilities {
@@ -157,7 +165,7 @@ func (g *Game) autoTapCostedAbilitiesFor(asker uuid.UUID, source Card) []autoTap
 		if o.Borrowed && o.Lent != nil && o.Lent.EachOncePerTurn {
 			continue
 		}
-		cost, ok := g.autoTapCostedCost(asker, source, abilities[i])
+		cost, ok := g.autoTapCostedCost(asker, source, abilities[i], gate)
 		if !ok {
 			continue
 		}

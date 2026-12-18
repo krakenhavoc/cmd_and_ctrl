@@ -307,7 +307,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// folded as the activation folds it. A cost the fold can't join
 		// can't be activated now.
 		var foldOK bool
-		if ab.Cost, foldOK = g.ImposedSacrificeAbilityCostForEffect(e.seat, *source, ab.Cost); !foldOK {
+		if ab.Cost, foldOK = g.ImposedSacrificeAbilityCostWith(&e.imposed, e.seat, *source, ab.Cost); !foldOK {
 			continue
 		}
 		idx, wireIndex, wireRef := row, row, origins.Ref(row)
@@ -2822,7 +2822,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 		// land's {B/R}) folds into the row's sacrifice clause, as
 		// ActivateManaAbility folds it.
 		var foldOK bool
-		if ab, foldOK = g.ImposedSacrificeManaAbilityForEffect(e.seat, *source, ab); !foldOK {
+		if ab, foldOK = g.ImposedSacrificeManaAbilityWith(&e.imposed, e.seat, *source, ab); !foldOK {
 			continue
 		}
 		// CR 113.6 (#1228): the ability has to function from the zone
