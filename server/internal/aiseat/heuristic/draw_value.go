@@ -20,6 +20,8 @@ import (
 //     its non-Human creatures;
 //   - DrawsCounted "greatest_power": the greatest power among all its
 //     creatures (#6790, Garruk, Primal Hunter's −3, an activated row);
+//   - DrawsCounted "sacrificed_power": the power of the creature the
+//     activation's cost sacrifices (#6790, Greater Good);
 //   - PileSplit n: the pile the bot keeps of an opponent's split. The
 //     bot takes the pile worth more, so whatever the split, it keeps at
 //     least half of what the n cards are worth: n/2 cards, 2.5 of 5
@@ -55,6 +57,8 @@ func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 		// #6790: Garruk, Primal Hunter's −3.
 		n += float64(st.greatestPower(false))
 	}
+	// "sacrificed_power" counts nothing here: the activation reads it
+	// off its sacrifice pick first (countSacrificedDraws).
 	switch {
 	case ps.pileSplit > 1 && pileHalf:
 		n += float64(ps.pileSplit) / 2
@@ -148,4 +152,21 @@ func (st *state) drawRoom(self *protocol.CardView) float64 {
 		plays = 1
 	}
 	return float64(st.seat.MaxHandSize - held + plays)
+}
+
+// countSacrificedDraws turns a "sacrificed_power" count (#6790: Greater
+// Good's "draw cards equal to the sacrificed creature's power") into the
+// cards the move's sacrifice pick draws: the picked creature's power,
+// none with no pick.
+func (st *state) countSacrificedDraws(ps *purposeSet, sacrificed []string) {
+	if ps.drawsCounted != "sacrificed_power" {
+		return
+	}
+	ps.drawsCounted = ""
+	for _, id := range sacrificed {
+		if c := st.bf[id]; c != nil && isCreature(c) {
+			ps.draws += max(c.Power, 0)
+			return
+		}
+	}
 }

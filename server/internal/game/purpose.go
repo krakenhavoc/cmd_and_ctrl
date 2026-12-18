@@ -802,6 +802,11 @@ const (
 	// DrawCountGreatestPower is the greatest power among the creatures
 	// its controller controls (#6790: Garruk, Primal Hunter's −3).
 	DrawCountGreatestPower DrawCount = "greatest_power"
+	// DrawCountSacrificedPower is the power of the creature its cost
+	// sacrifices (#6790: Greater Good). Only an activated row whose cost
+	// sacrifices a creature declares it; a reader counts it from the
+	// move's sacrifice pick.
+	DrawCountSacrificedPower DrawCount = "sacrificed_power"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
@@ -1157,7 +1162,8 @@ type LandfallPayoff struct {
 	// opponent: Sabotender 1.
 	DamageEachOpponent int
 	// Mills is the cards its controller mills (#6696): Icetill Explorer
-	// 1. Not a payoff the bot prices, but cards the library loses, which
+	// 1. Valakut Exploration's exile of its top card declares it too
+	// (#6790): not a mill, but a card the library loses. Not a payoff the bot prices, but cards the library loses, which
 	// a nearly empty library cannot spare.
 	Mills int
 	// TeamCounters is the +1/+1 counters it puts on each creature its

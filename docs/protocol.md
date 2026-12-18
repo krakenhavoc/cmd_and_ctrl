@@ -4566,7 +4566,7 @@ Every field is omitted when zero.
 |---|---|---|
 | `draws` | cards its controller draws (on an `any_player` row, the activator) | Night's Whisper 2 |
 | `draws_is_x` | on a card or a spell's mode: its controller draws the X the cast announces, so `draws` stays absent (#6593) | Pull from Tomorrow, Sphinx's Revelation |
-| `draws_counted` | on a card, a spell's mode or an activated row: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls), `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) or `greatest_power` (the greatest power among its creatures: Garruk, Primal Hunter's −3, #6790) | Shamanic Revelation `creatures` |
+| `draws_counted` | on a card, a spell's mode or an activated row: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls), `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593), `greatest_power` (the greatest power among its creatures: Garruk, Primal Hunter's −3, #6790) or `sacrificed_power` (the power of the creature an activated row's cost sacrifices: Greater Good, #6790) | Shamanic Revelation `creatures` |
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
@@ -4758,7 +4758,8 @@ controller for each land, as printed amounts:
   Untamed 1).
 - `damage_each_opponent`: damage its source deals to each opponent
   (Sabotender 1).
-- `mills`: cards its controller mills (Icetill Explorer 1,
+- `mills`: cards its controller mills (Icetill Explorer 1; Valakut
+  Exploration's exile of its top card 1, #6790,
   [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696)). Not a
   payoff; a bot counts it, with `draws`, against the cards left in its
   library.

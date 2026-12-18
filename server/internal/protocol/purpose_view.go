@@ -63,7 +63,9 @@ type PurposeView struct {
 	// controls) or "greatest_power_non_human" (the greatest power among
 	// the non-Human creatures its controller controls) or
 	// "greatest_power" (the greatest power among its controller's
-	// creatures, #6790). Draws is then zero.
+	// creatures, #6790) or "sacrificed_power" (the power of the creature
+	// an activated row's cost sacrifices: Greater Good, #6790). Draws is
+	// then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.

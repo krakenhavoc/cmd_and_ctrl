@@ -73,6 +73,10 @@ import (
 // double-counted or yanked off the stack (CR 608.2b).
 //
 // No simplification.
+//
+// Its landfall row declares LandfallPayoff{Mills: 1} (#6790): the top
+// card leaves the library on every land drop, so the heuristic's
+// landfall deck-out guard counts it.
 
 const ValakutExplorationOracle = "d6861319-ae16-4e6c-af87-a264f667d694"
 
@@ -93,7 +97,11 @@ func init() {
 		Name:         "Valakut Exploration",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall(valakutExplorationExileLabel, valakutExplorationLandfall),
+			// #6790: the exile is not a mill, but it is a card the
+			// library loses per land, which a nearly empty library
+			// cannot spare: declared as LandfallPayoff.Mills so the
+			// heuristic's landfall deck-out guard counts it.
+			effects.LandfallPaying(valakutExplorationExileLabel, game.LandfallPayoff{Mills: 1}, valakutExplorationLandfall),
 			{
 				Watches: []game.EventKind{game.EventBeginEndStep},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
