@@ -1027,6 +1027,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 		life = st.myEval.Life
 	}
 	desperate := life-through <= p.cfg.BlockChumpLife
+	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
+	// combat leaves is inside the attackers' next swing.
+	nextLethal := !desperate && p.nextAttackLethal(life, through, incoming)
 
 	// #3066 (Config.BlockSetSurvives): when finishing now would kill
 	// the bot, a block after which no way of spending the free
@@ -1098,6 +1101,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
+				} else if nextLethal && allSpareTokens(adding) {
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump before the next attack"
 				} else {
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}

@@ -1811,6 +1811,12 @@ type Config struct {
 	// (block_credits.go, #6796). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockcredits`.
 	BlockCommanderDamage bool
+	// BlockNextAttack prices the damage a block of spare creature tokens
+	// saves at the desperate rate when the life this combat leaves is no
+	// more than the power attacking the bot (block_next_attack.go,
+	// #6791). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nonextattack`.
+	BlockNextAttack bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2329,8 +2335,10 @@ func DefaultConfig() Config {
 		// #6796: commander damage and the blocker's own death value.
 		BlockDeathCredits:    true,
 		BlockCommanderDamage: true,
-		LethalBonus:          25.00,
-		FinishLife:           3,
+		// #6791: spare tokens chump inside the next attack.
+		BlockNextAttack: true,
+		LethalBonus:     25.00,
+		FinishLife:      3,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -2517,6 +2525,7 @@ func BaselineConfig() Config {
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
+	c.BlockNextAttack = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false

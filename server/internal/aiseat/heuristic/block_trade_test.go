@@ -201,3 +201,34 @@ func TestADiesRowIsDoubledByTeysa(t *testing.T) {
 		t.Fatalf("with BlockDeathCredits off chose %q; want the old No blocks", got)
 	}
 }
+
+// #6791 (Dn-9027): at 53 life with ten 4/4s attacking, 13 life left is
+// inside their next swing, so a spare Warrior token chumps; a creature
+// card does not, and at 60 against five the token does not.
+func TestSpareTokensChumpInsideTheNextAttack(t *testing.T) {
+	var atks []protocol.CardView
+	for i := 0; i < 10; i++ {
+		atks = append(atks, asToken(creature(cardID(900+i), 1, "Vampire", 4, 4)))
+	}
+	b := blockTable{
+		life:      53,
+		attackers: atks,
+		blockers:  []protocol.CardView{asToken(creature(cardID(1), 0, "Warrior", 1, 1))},
+	}
+	if got := b.decide(t, nil); got != "Block Vampire with Warrior" {
+		t.Fatalf("chose %q; want the chump", got)
+	}
+	if got := b.decide(t, func(c *heuristic.Config) { c.BlockNextAttack = false }); got != "No blocks" {
+		t.Fatalf("with BlockNextAttack off chose %q; want the old No blocks", got)
+	}
+	b.blockers = []protocol.CardView{creature(cardID(1), 0, "Grizzly Bears", 2, 2)}
+	if got := b.decide(t, nil); got != "No blocks" {
+		t.Fatalf("a card: chose %q; want No blocks", got)
+	}
+	b.blockers = []protocol.CardView{asToken(creature(cardID(1), 0, "Warrior", 1, 1))}
+	b.attackers = atks[:5]
+	b.life = 60
+	if got := b.decide(t, nil); got != "No blocks" {
+		t.Fatalf("20 of 60 with 20 power attacking: chose %q; want No blocks", got)
+	}
+}
