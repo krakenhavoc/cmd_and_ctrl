@@ -2973,6 +2973,28 @@ Troll regenerating against a Murder, ADR 0142's labelled position. Off
 (`BaselineConfig` and the arena's `heuristic-fullsurvive`) it is priced as
 before.
 
+**Ninjutsu (#6808, `ninjutsu.go`).** With `PriceNinjutsu` on, a ninjutsu or
+commander ninjutsu row (CR 702.49a, 702.49c) is priced by the swap it
+makes, in place of the flat `ActivateBase` that no combat window's bar
+cleared (dimir-ninjas used none of 222 offers in 40 games). In the
+declare-blockers step it is worth the Ninja's body as casting it would be
+(`resolvedValueFor`, less the card from hand), its damage over the
+returned attacker's at `DamageToOpponent` a point, and one card
+(`Weights.Hand`) for each hit trigger it gains over the returned attacker
+(`hitTriggers`: the triggered rows of a Ninja with power, none for any
+other creature, so Yuriko sent back for a 1/1 Mistblade Shinobi gives up
+her reveal), less the returned attacker
+(`selfReturnCost`: half of it, all of a token), plus the mana the
+ninjutsu cost saves over the Ninja's mana cost and, from the command
+zone, the commander tax, at `SpellPerMana` a mana. After combat damage
+the hit and the triggers are gone and the Ninja can still be cast in the
+main phase, so only the mana saved and the returned attacker count. A
+swap that turns a lethal unblocked attack at that player into a
+non-lethal one is declined. Off (`BaselineConfig` and the arena's
+`heuristic-noninjutsu`) the row keeps `ActivateBase`. Not covered: holding
+a Ninja in hand for ninjutsu rather than casting it in the main phase,
+and another permanent's "whenever a Ninja deals combat damage" trigger.
+
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and
 spells, which declare no answers yet. A targeted grant on the threatened
