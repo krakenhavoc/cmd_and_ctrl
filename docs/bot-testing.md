@@ -6457,3 +6457,45 @@ empty stack; the cast is decided again with the land's mana. Off in
 The rule changes few games: one deal in 96 and one in 48 went
 differently, inside noise. The strength suite passes one more judged
 position (472 of 680) and loses none.
+
+## A Ninja waits in hand for ninjutsu (#6879, S75)
+
+`Config.HoldNinjas` (`ninja_hold.go`, see bot.md's ninjutsu section), off in
+`heuristic-castninjas`. Wide table E (`jund-landfall`,
+`atraxa-superfriends`, `group-hug`, `dimir-ninjas`), seeds 13400–13423,
+#6878's branch `9822012a8` plus the change, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+`--rotate --lockstep --block-grace 0`, turn budget 60, 2026-12-18 UTC, no
+stalls. Intervals are Wilson 95%.
+
+**Offered and taken.** These are all-heuristic games, 24 with every seat `heuristic-castninjas` and
+24 with every seat `heuristic`, read from the arena's Cards section for
+`dimir-ninjas` (windows offered / taken):
+
+| row | before | this change |
+|---|---:|---:|
+| Yuriko, the Tiger's Shadow: commander ninjutsu | 4 / 4 | 38 / 14 |
+| Fallen Shinobi: ninjutsu | 0 / 0 | 6 / 6 |
+| Ninja of the Deep Hours: ninjutsu | 7 / 2 | 7 / 5 |
+| Moon-Circuit Hacker: ninjutsu | 2 / 0 | 28 / 2 |
+| Ingenious Infiltrator: ninjutsu | 0 / 0 | 7 / 2 |
+| Mistblade Shinobi: ninjutsu | 27 / 0 | 77 / 0 |
+| Sakashima's Student: ninjutsu | 7 / 0 | 57 / 0 |
+| **all ninjutsu rows** | **47 / 6** | **220 / 29** |
+| `dimir-ninjas` wins | 4 of 23 decided | 6 of 24 |
+
+A Ninja kept in hand is offered its ninjutsu in every later combat, so
+offers grow more than takes. Mistblade Shinobi and Sakashima's Student
+are still never taken: their swaps price under `InstantThreshold`
+(#6879's other half).
+
+**Games.**
+
+| measurement | seeds | games | result | deals won both seatings (current / other) |
+|---|---|---:|---|---|
+| `boteval strength --baseline heuristic-castninjas` | 13400–13423 | 48 | 24 / 23, 1 draw, 51.1% (37.2–64.7), Elo +7 (−91 to +105); `dimir-ninjas` won 6 holding, 4 casting | 3 / 2, 18 split |
+| this change against the pin | 13400–13423 | 48 | 27 / 19, 2 draws, 58.7% (44.3–71.7), Elo +61 (−40 to +162) | 7 / 2, 13 split |
+| #6878 against the pin, same deals (its PR) | 13400–13423 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44 | 4 / 1 |
+
+The games are noise. **Suite:** develop `009b43f68` and this change both
+pass 799 of 1003; no position changes.
