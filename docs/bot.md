@@ -2110,7 +2110,10 @@ its library, the drop is priced as a loss. In #3615's round 9
 and Icetill Explorer's mill, and played Reflecting Pool from its
 graveyard. Icetill Explorer now declares its mill, and Valakut
 Exploration declares its exile of the top card as `mills` 1 (#6790): not
-a mill, but a card the library loses per land. Off (`BaselineConfig`
+a mill, but a card the library loses per land. Greater Good declares its
+draw as `draws_counted: sacrificed_power` (#6790), which the activation
+reads off its sacrifice pick (`countSacrificedDraws`), so the clock and
+the draw price see the sacrificed creature's power in cards. Off (`BaselineConfig`
 and the arena's `heuristic-landfalldecks`) the drop keeps its price. Not
 covered: a search (Kodama's Reach, a fetch land) that takes the last
 cards, whose lands then set off the same rows.

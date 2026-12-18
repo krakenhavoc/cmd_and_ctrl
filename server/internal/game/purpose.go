@@ -786,6 +786,11 @@ const (
 	// DrawCountGreatestPower is the greatest power among the creatures
 	// its controller controls (#6790: Garruk, Primal Hunter's −3).
 	DrawCountGreatestPower DrawCount = "greatest_power"
+	// DrawCountSacrificedPower is the power of the creature its cost
+	// sacrifices (#6790: Greater Good). Only an activated row whose cost
+	// sacrifices a creature declares it; a reader counts it from the
+	// move's sacrifice pick.
+	DrawCountSacrificedPower DrawCount = "sacrificed_power"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.

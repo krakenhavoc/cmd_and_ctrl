@@ -502,6 +502,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
 			ps.targetsPriced = targetsPriced
+			// #6790: Greater Good draws the sacrificed creature's power.
+			st.countSacrificedDraws(&ps, cp.SacrificeIDs)
 			row := rowAt(src, cp.AbilityIndex)
 			// #6809: every land card in the bot's graveyard, counted from
 			// the view (graveyard_lands.go).
