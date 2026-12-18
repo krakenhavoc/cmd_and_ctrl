@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/pinned"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/suite"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
@@ -59,6 +60,7 @@ type strengthOpts struct {
 	out       string
 	printJSON bool
 	baseline  botarena.SeatSpec
+	current   botarena.SeatSpec
 	failElo   float64
 }
 
@@ -80,12 +82,21 @@ func parseStrength(args []string, out io.Writer) (strengthOpts, error) {
 	fs.BoolVar(&o.printJSON, "json", false, "print the JSON report instead of Markdown")
 	fs.Float64Var(&o.failElo, "fail-elo", 0, "exit 1 on the games only when the regression is significant AND the Elo point estimate is at least this many points below the baseline; 0 fails on significance alone (the nightly passes 100, see docs/bot-testing.md)")
 	base := fs.String("baseline", botarena.PinnedContestant, "the games' opponent: heuristic-pinned (default), or any arena contestant, e.g. heuristic-baseline (the heuristic before S66)")
+	cur := fs.String("current", "heuristic", "the games' current side: heuristic (default), or any heuristic arena contestant, e.g. heuristic-lookahead against --baseline heuristic")
 	if err := fs.Parse(args); err != nil {
 		return o, err
 	}
 	if fs.NArg() > 0 {
 		return o, fmt.Errorf("unexpected argument %q", fs.Arg(0))
 	}
+	cspec, err := botarena.ParseContestant(strings.TrimSpace(*cur))
+	if err != nil {
+		return o, fmt.Errorf("--current: %w", err)
+	}
+	if cspec.Tier.NeedsModel() {
+		return o, fmt.Errorf("--current %s needs a model; strength measures heuristic seats only", *cur)
+	}
+	o.current = cspec
 	spec, err := botarena.ParseContestant(strings.TrimSpace(*base))
 	if err != nil {
 		return o, fmt.Errorf("--baseline: %w", err)
@@ -146,7 +157,7 @@ func runStrength(args []string) int {
 
 	var res strengthOutput
 	if !o.noSuite {
-		rep, err := strengthSuite(ctx, o.suiteDir)
+		rep, err := strengthSuite(ctx, o.suiteDir, o.current)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "boteval strength: %v\n", err)
 			return 1
@@ -156,6 +167,7 @@ func runStrength(args []string) int {
 	if !o.noGames {
 		sc := botarena.StrengthConfig{
 			Baseline: o.baseline,
+			Current:  o.current,
 			Tables:   o.tables,
 			Seeds:    o.seeds,
 			Seed:     o.seed,
@@ -184,7 +196,7 @@ func runStrength(args []string) int {
 			sc.Base.Index = idx
 		}
 		fmt.Fprintf(os.Stderr, "strength: %s vs %s (the pin is %s), %d tables × %d deals × 2 seatings\n",
-			tiers.Heuristic, o.baseline.Contestant(), pinned.Commit, len(o.tables), o.seeds)
+			o.current.Contestant(), o.baseline.Contestant(), pinned.Commit, len(o.tables), o.seeds)
 		rep, err := botarena.RunStrength(ctx, sc)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "boteval strength: %v\n", err)
@@ -274,7 +286,7 @@ type missRow struct {
 	Known bool `json:"known"`
 }
 
-func strengthSuite(ctx context.Context, dir string) (suiteAreaReport, error) {
+func strengthSuite(ctx context.Context, dir string, current botarena.SeatSpec) (suiteAreaReport, error) {
 	positions, err := suite.Load(dir)
 	if err != nil {
 		return suiteAreaReport{}, err
@@ -282,7 +294,14 @@ func strengthSuite(ctx context.Context, dir string) (suiteAreaReport, error) {
 	if len(positions) == 0 {
 		return suiteAreaReport{}, fmt.Errorf("no positions in %s", dir)
 	}
-	cur, err := tiers.New(tiers.Heuristic, tiers.Options{})
+	var opts tiers.Options
+	if current.Variant == botarena.VariantLookahead {
+		// The lookahead (#6642): the suite asks the current side's
+		// policy, configured as the arena seats it.
+		h := heuristic.LookaheadConfig()
+		opts.Heuristic = &h
+	}
+	cur, err := tiers.New(tiers.Heuristic, opts)
 	if err != nil {
 		return suiteAreaReport{}, err
 	}
