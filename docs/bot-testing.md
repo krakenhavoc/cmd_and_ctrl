@@ -6323,9 +6323,7 @@ seatings), Wilson 95% intervals, no stalls:
 
 Table A runs no bite, so both policies play it alike and it was left out
 of the head to head. The head to head is noise; the change is kept
-because it removes a clearly wrong decision with no regression. The
-known-miss line of `judged-88b1c169-1151-s3` (Terastodon), which develop
-already passes since #6886, is deleted in the same change.
+because it removes a clearly wrong decision with no regression.
 
 ## A discard cost in the leftover windows (#6756, S75)
 
