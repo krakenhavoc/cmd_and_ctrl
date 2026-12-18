@@ -3585,6 +3585,9 @@ across all of its mana abilities.
 Since #6856 a permanent the cast sacrifices as a cost (Harrow's land,
 Deadly Dispute's artifact) is tapped for its mana first, since it is
 leaving anyway ([ADR 0135, amendment of 2026-12-18](decisions/0135-alternative-costs-that-tap-discard-awaken-and-emerge.md#amendment-2026-12-18-6856-the-permanent-being-sacrificed-pays-first)).
+Since #6931 a payment that would tap the last lands and leave a Signet
+with nothing to pay its {1} taps a land into the Signet instead, so a land
+stays untapped ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-does-not-strand-a-signet-6931)).
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.
