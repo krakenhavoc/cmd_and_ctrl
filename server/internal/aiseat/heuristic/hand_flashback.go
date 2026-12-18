@@ -27,13 +27,13 @@ func (p *Policy) handFlashbackKept(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	if p.cfg.PriceHandFlashback && c.FlashbackCost != "" {
-		return p.cfg.FuelRecast * (st.w.Hand + p.resolvedValue(st, c, 0))
+		return p.cfg.FuelRecast * (st.w.Hand + p.resolvedValue(st, c))
 	}
 	if p.cfg.PriceHandRecastDiscard && (c.JumpStartCost != "" || c.RetraceCost != "") {
 		// #6639: jump-start's and retrace's graveyard casts discard a
 		// card as well, so the second cast pays its own card: the spell
 		// is kept, the card it replaces is not.
-		return p.cfg.FuelRecast * p.resolvedValue(st, c, 0)
+		return p.cfg.FuelRecast * p.resolvedValue(st, c)
 	}
 	return 0
 }
