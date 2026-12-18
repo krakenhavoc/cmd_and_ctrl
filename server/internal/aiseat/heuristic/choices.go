@@ -193,7 +193,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return v, why
 		}
 		// ADR 0146: a ballot (vote.go).
-		if v, why, ok := st.voteValue(ch, cp.OptionIndex); ok {
+		if v, why, ok := st.voteValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
 		// #2854: options that cost mana (costed_options.go). An option

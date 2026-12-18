@@ -61,7 +61,7 @@ import (
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff, and
 //     DoublesTeamCounters anywhere but an activated row of the
-//     controller's own (#6595);
+//     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693);
 //   - LoseLifeEachOpponent anywhere but a triggered row that says what
@@ -210,8 +210,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffAnyCreature && !p.DeathPayoff {
 		fail("sets DeathPayoffAnyCreature without DeathPayoff — it widens a death payoff to every creature's death (#6595)")
 	}
-	if p.DoublesTeamCounters && slot != PurposeOnActivated {
-		fail("sets DoublesTeamCounters off an activated row of its controller's own — it doubles the counters on the activator's creatures (#6595)")
+	// #6921: Kalonian Hydra's attack trigger doubles them too, on its
+	// triggered row, which says it fires on the attack.
+	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
+		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
@@ -323,6 +325,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkLifeGainPayoff(p.LifeGainPayoff, fail)
 	checkSweep(p.Sweep, fail)
+	checkPickedRemoval(p.PickedRemoval, slot, fail)
 	checkRiders(p, slot, fail)
 	checkResolutionMana(p.ResolutionMana, slot, fail)
 	if (p.Kicked != nil || p.FaceUp != nil) && slot != PurposeOnCard {
@@ -574,6 +577,27 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	checkLandfallPayoff(&l, fail)
 	if g.LifeGain != 0 {
 		fail("is a lifegain payoff that gains life — it would trigger itself; leave LifeGain out (#4979)")
+	}
+}
+
+// checkPickedRemoval is checkPurpose's half for a declared
+// PickedRemoval (#6921): on the card only, a known class, a way that
+// takes no amount, and who picks.
+func checkPickedRemoval(r game.PickedRemoval, slot PurposeSlot, fail func(string)) {
+	if r.IsZero() {
+		return
+	}
+	if slot != PurposeOnCard {
+		fail("sets PickedRemoval off the card — it is what a spell removes as it resolves (#6921)")
+	}
+	if !slices.Contains(game.SweepMatches, r.Matches) {
+		fail(fmt.Sprintf("picks from an unknown class %q", r.Matches))
+	}
+	if !slices.Contains(game.SweepHows, r.How) || r.How == game.SweepDamage || r.How == game.SweepMinus {
+		fail(fmt.Sprintf("removes its pick in a way %q that is not destroy, exile, bounce or sacrifice", r.How))
+	}
+	if !slices.Contains(game.PickedBys, r.By) {
+		fail(fmt.Sprintf("names an unknown picker %q", r.By))
 	}
 }
 

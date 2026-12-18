@@ -782,6 +782,19 @@ type Config struct {
 	// Pridemate's +1/+1 counter. Off (the zero value) prices the grant by
 	// its life alone.
 	PriceLifeGainPayoffs bool
+	// PricePickedRemoval prices a cast whose card declares an
+	// untargeted pick (Purpose.PickedRemoval, #6921, picked_removal.go)
+	// as removal of the best permanent it may pick, and scores an object
+	// vote by the same removal price: Council's Judgment. Off (the zero
+	// value) leaves such a cast at the cast floor and votes by the
+	// permanent's board value.
+	PricePickedRemoval bool
+	// RemovalSeesAttackGrowth prices removing an opponent's creature
+	// whose own attack trigger doubles its +1/+1 counters (Kalonian
+	// Hydra, Purpose.DoublesTeamCounters on a self_attacks row) at the
+	// size its next attack makes it (#6921, picked_removal.go). Off (the
+	// zero value) prices it at its size now.
+	RemovalSeesAttackGrowth bool
 	// PriceSpareTokens prices a spare creature token sacrificed to pay a
 	// cost at the blocker it is rather than its body (#4991,
 	// spare_token.go): a token is spare when the bot still controls
@@ -2190,6 +2203,9 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
+		// #6921: Council's Judgment is removal at its best pick.
+		PricePickedRemoval:      true,
+		RemovalSeesAttackGrowth: true,
 		// #4991: spare tokens stay at their board value (the price lost
 		// in the arena); two copies kept when it is turned on.
 		SpareTokenKeep: 2,
@@ -2766,6 +2782,8 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
+	c.PricePickedRemoval = false
+	c.RemovalSeesAttackGrowth = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
 	c.SpareTokenKeep = 0

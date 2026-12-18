@@ -22,7 +22,9 @@ import (
 // once. With nothing to vote for, nothing happens.
 //
 // A bot votes for the most valuable permanent its own seat doesn't
-// control (aiseat/heuristic/vote.go).
+// control (aiseat/heuristic/vote.go). The card declares that pick
+// (Purpose.PickedRemoval, #6921), so the bot prices the cast as removal
+// of the permanent it would vote for, which no target names.
 //
 // No simplification.
 func init() {
@@ -30,6 +32,9 @@ func init() {
 		OracleID:     "acf4d685-a718-42f7-9a7a-dee069ae8db2",
 		Name:         "Council's Judgment",
 		Completeness: effects.CompletenessFull,
+		Purpose: game.Purpose{PickedRemoval: game.PickedRemoval{
+			Matches: game.SweepNonlandPermanents, How: game.SweepExile, By: game.PickedByVote, NotYours: true,
+		}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, c := range ctx.Game.Battlefield.Cards {
