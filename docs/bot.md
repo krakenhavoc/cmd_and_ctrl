@@ -4259,6 +4259,26 @@ Walker's Thopters, Elenda's Vampires) is not declared yet, so it is not
 counted. `BaselineConfig()` turns it off; `heuristic-nokilldrains` seats
 today's heuristic without it.
 
+### Living Death, by whose creatures come back (#6923, S75)
+
+Living Death had no declared purpose and was cast at a flat 1.80. It now
+declares a Sweep that sacrifices every creature (priced as any sweep,
+with [#6712's drains](#a-wipe-that-sets-off-the-opponents-death-drains-6712-s75))
+and `returns_graveyard_creatures`. With `Config.PriceMassReturns` (on,
+`mass_return.go`) the cast adds each seat's returned board (its
+graveyard's creature cards, as `ScoreEval` reads the change), and pays
+`LifeCostValue` of the damage the opponents' declared `creature_enter_payoff`
+rows deal the bot as those creatures enter: a payoff that survives the
+sacrifice (Purphoros while it is not a creature) sees each of its
+controller's returns, and a returning payoff (Witty Roastmaster) each of
+the others, since they enter together (CR 603.6a), when its view carries its rows (a graveyard card's does not yet). A loss that is the
+bot's life refuses the cast. Before this, the bot cast it right after
+Day of Judgment had filled an opponent's graveyard, and six returns into
+Purphoros and Witty Roastmaster killed two seats (lost game A 13012 sw,
+#3615 round 13). `BaselineConfig()` turns it off;
+`heuristic-nomassreturns` seats today's heuristic with the returns
+priced at nothing.
+
 ### Death drains (#6610, #6595, S75)
 
 An aristocrats deck kills by sacrificing creatures to its death

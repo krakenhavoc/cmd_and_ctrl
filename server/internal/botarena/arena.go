@@ -374,6 +374,14 @@ const VariantNoFreeChoiceValue = "nofreechoicevalue"
 // NoFreeChoiceValueContestant is an arena name only.
 const NoFreeChoiceValueContestant = string(tiers.Heuristic) + "-" + VariantNoFreeChoiceValue
 
+// VariantNoMassReturns prices Living Death's returns at nothing, as
+// before #6923 (Config.PriceMassReturns false), seated as
+// `heuristic-nomassreturns`.
+const VariantNoMassReturns = "nomassreturns"
+
+// NoMassReturnsContestant is an arena name only.
+const NoMassReturnsContestant = string(tiers.Heuristic) + "-" + VariantNoMassReturns
+
 // VariantNoTargetOutcomes prices a trigger's fight, undeclared ping,
 // Terastodon, Druid Class and Bojuka Bog picks as before #6763
 // (Config.PriceTargetOutcomes false), seated as
@@ -1850,6 +1858,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingControl}, nil
 	case NoFreeChoiceValueContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
+	case NoMassReturnsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMassReturns}, nil
 	case NoTargetOutcomesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTargetOutcomes}, nil
 	case NoPickedRemovalContestant:
@@ -2386,6 +2396,8 @@ func knownVariant(v string) bool {
 	case VariantNoHasteTap:
 		return true
 	case VariantNoStackDoom, VariantNoIdlePumps:
+		return true
+	case VariantNoMassReturns:
 		return true
 	case VariantNoUtilityBodies, VariantNoLethalTrim:
 		return true
@@ -3251,6 +3263,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFreeChoiceValue:
 		h := heuristic.DefaultConfig()
 		h.PriceFreeChoiceValue = false
+		opt.Heuristic = &h
+	case VariantNoMassReturns:
+		h := heuristic.DefaultConfig()
+		h.PriceMassReturns = false
 		opt.Heuristic = &h
 	case VariantNoTargetOutcomes:
 		h := heuristic.DefaultConfig()

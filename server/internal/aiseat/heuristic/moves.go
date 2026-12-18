@@ -1020,6 +1020,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #6923 (mass_return.go): Living Death's returns, by whose
+		// creatures come back and what their entries deal the bot.
+		if mv, refuse := p.massReturnValue(st, card); refuse {
+			return suicideValue, "cast declined: the creatures it returns would deal the bot its last life"
+		} else {
+			v += mv
+		}
 		if r := p.rampPremium(st, card); r > 0 {
 			v += r
 			reason = "cast mana source"

@@ -4606,6 +4606,36 @@ offered, the same 2 of 6 with `heuristic-nodeathdrains`. The life its
 drains gain adds about 1 to its price, short of the creatures it loses
 to.
 
+## Living Death, by whose creatures come back (#6923, S75)
+
+From #3615's round 13 lost games: Living Death was cast at a flat 1.80
+right after Day of Judgment had filled an opponent's graveyard. Its six
+creatures came back into Purphoros and Witty Roastmaster and killed two
+seats in one resolution (A 13012 sw). The card now declares a sacrifice
+sweep and `returns_graveyard_creatures`, and `Config.PriceMassReturns`
+prices the returns (bot.md [Living Death, by whose creatures come
+back](bot.md#living-death-by-whose-creatures-come-back-6923-s75)).
+`mass_return_test.go` pins it both ways: refused at 7 life into 17 entry
+damage (the undeclared card was cast there), and cast when the bot's own
+graveyard holds four 6/6s. `mass-return-6cbdd795-1300-s3` is the A 13012
+sw window, replayed on develop `2c5df9b77` with decision logs and Living
+Death's view carrying the new declaration. It passes, and the pin misses
+it. A graveyard card's view carries no ability rows, so a returning
+payoff (Witty Roastmaster) is not counted; Purphoros alone takes the bot's
+life there.
+
+Measured on develop `a50bef6da` plus the change, 2026-12-18 UTC, table A
+(mono-red-aggro, simic-ramp, esper-control, mono-black-aristocrats, the
+deck with Living Death), the same dump and settings as #6918 above:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `--baseline heuristic-nomassreturns` | 1000–1015 | 32 | 16 / 16, 50.0% (33.6–66.4), Elo +0 | none: 16 split |
+
+An exact mirror: no deal reached a Living Death decision that changed.
+The change is kept for the decision it fixes, with no regression in the
+games or the suite.
+
 ## Every creature's death and a counter doubling (#6595, S75)
 
 Gruul-counters' `never` list carried Bristly Bill, Spine Sower's
