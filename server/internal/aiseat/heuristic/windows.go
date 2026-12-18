@@ -261,6 +261,13 @@ func (p *Policy) costsOnlyManaAndTaps(st *state, m legal.Move) bool {
 			return false
 		}
 		row := activatedRow(src, ap.AbilityIndex)
+		if row != nil && p.crackedFree(st, src) {
+			// #6759 (one_shot.go): the sacrifice of a one-shot source
+			// spends nothing the bot would keep.
+			r := *row
+			r.SacrificeSelf = false
+			return rowCostsOnlyManaAndTaps(&r)
+		}
 		return row != nil && rowCostsOnlyManaAndTaps(row)
 	}
 	return false

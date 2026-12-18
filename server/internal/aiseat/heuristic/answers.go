@@ -498,6 +498,11 @@ func (p *Policy) valueWaits(st *state, src *protocol.CardView, row *protocol.Act
 // Config.PriceSpareManaSources, spare_mana.go) is worth
 // SpareManaSourceCost here: Mind Stone's draw late in the game.
 func (p *Policy) selfSacrificeCost(st *state, src *protocol.CardView) float64 {
+	// #6759: a one-shot source (Wayfarer's Bauble) cracked with mana
+	// that would otherwise go unused (one_shot.go).
+	if p.crackedFree(st, src) {
+		return 0
+	}
 	v := p.spareManaCost(st, src, nil, st.permanentValue(src))
 	if !p.cfg.PriceAnswers || !p.cfg.SacrificeDyingAnyway {
 		return v

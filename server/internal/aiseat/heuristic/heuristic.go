@@ -1259,6 +1259,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdland`.
 	LandBeforeHold bool
+	// CrackOneShots charges nothing for a permanent whose only use is a
+	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
+	// is made in a leftover window, where its mana would otherwise go
+	// unused (one_shot.go, #6759). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-keeponeshots`.
+	CrackOneShots bool
 	// ThreatWeightedAttacks prices an ordinary attack's damage by the
 	// defender's part of the opponents' total threat (table_threat.go,
 	// #3615): a point at the leader is worth up to 1.5 of the flat
@@ -2138,6 +2144,7 @@ func DefaultConfig() Config {
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
 		LandBeforeHold: true,
+		CrackOneShots:  true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2571,6 +2578,7 @@ func BaselineConfig() Config {
 	c.KeepManaSources = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
+	c.CrackOneShots = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	// #4980: a row's mana on its nth resolution was not priced.
@@ -3060,7 +3068,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			v, reason = p.valueOf(st, moves[i])
 		}
 		vals[i] = v
-		isSink := p.cfg.SinkManaLast && p.manaSink(st, moves[i])
+		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
 		if p.holdsRemoval(st, moves[i]) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this

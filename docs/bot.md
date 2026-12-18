@@ -3495,6 +3495,24 @@ threshold; the hold is decided again with the land's mana.
 `BaselineConfig()` turns it off; `heuristic-holdland` seats today's
 heuristic without it.
 
+**A one-shot permanent is cracked with mana that would go unused**
+(#6759, `CrackOneShots`, `one_shot.go`). Wayfarer's Bauble ("{2}, {T},
+Sacrifice: search for a basic land, put it onto the battlefield tapped")
+paid its own board value (1.20) to its row, and one land is 1.00 once the
+hand's deficit is closed, so the row priced −0.20 in every window and the
+Bauble was activated in 21 of the 94 seat-games it was cast in. A
+permanent that does nothing but sacrifice itself (noncreature, nonland,
+not a commander, attached to nothing, no mana ability, no triggered or
+static row, every activated row sacrificing it) is worth no more than
+that activation; waiting keeps only the mana. In ADR 0126 §5's leftover
+windows (the end step before the bot's turn, its own last main phase)
+its sacrifice now costs nothing, the row gets the leftover bar, and it is
+taken like a mana sink: only when nothing else clears its bar, so a
+Thrill of Possibility in the same window goes first. Elsewhere it keeps
+its board value. Burnished Hart is a creature and keeps `PriceRampCurve`'s
+rules. `BaselineConfig()` turns it off; `heuristic-keeponeshots` seats
+today's heuristic without it.
+
 ### A plus loyalty ability in the end step (#6681, S75)
 
 A loyalty ability may be activated once per turn (CR 606.3), so the
