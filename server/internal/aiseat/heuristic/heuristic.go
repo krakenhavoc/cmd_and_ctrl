@@ -1635,6 +1635,11 @@ type Config struct {
 	// both open. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-rockvetoed`.
 	IdleRockPastWaits bool
+	// IdleRockFirstMain makes the turn's first main phase an idle-rock
+	// window too (idle_rock_first_main.go, #6835), the rock leaving the
+	// mana for every instant and flash card in hand. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-lateidlerock`.
+	IdleRockFirstMain bool
 	// SpareManaKeep is the least mana a turn the bot's other sources must
 	// still make for a rock to be spare under PriceSpareManaSources.
 	SpareManaKeep int
@@ -2675,6 +2680,8 @@ func DefaultConfig() Config {
 		// #6754: a move that waits for the end step keeps its mana and
 		// no more.
 		IdleRockPastWaits: true,
+		// #6835: and in the first main phase too.
+		IdleRockFirstMain: true,
 		// #5085: a spare mana rock costs what is left of it, so Mind
 		// Stone is cashed in for a card late and kept early.
 		PriceSpareManaSources: true,
@@ -3186,6 +3193,7 @@ func BaselineConfig() Config {
 	// #5085: every sacrificed mana rock cost its board value.
 	c.PriceSpareManaSources = false
 	c.IdleRockPastWaits = false
+	c.IdleRockFirstMain = false
 	c.SpareManaKeep = 0
 	c.SpareManaSourceCost = 0
 	// #4976: a pump of the announced X was a benefit with no amount.
