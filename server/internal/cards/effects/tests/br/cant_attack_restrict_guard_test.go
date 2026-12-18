@@ -1,4 +1,4 @@
-package testsu
+package testsbr
 
 import (
 	"os"
