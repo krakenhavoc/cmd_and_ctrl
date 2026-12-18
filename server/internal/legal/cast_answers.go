@@ -72,6 +72,36 @@ func castAnswersOf(own game.Answers, modeSpec *game.ModeSpec, modes []int, offer
 	return out
 }
 
+// castDraws reports whether one cast announcement draws its controller
+// cards (#6965): the declared Purpose's Draws, DrawsIsX, DrawsCounted
+// or EachPlayerDrawsX, read where castAnswersOf reads the answers: the
+// alternative cost's purpose when it changes the spell, else each chosen
+// mode's (the card's own for a mode that declares nothing), else the
+// card's own.
+func castDraws(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
+	if offer != nil && offerChangesTheSpell(offer) {
+		return purposeDraws(offer.Purpose)
+	}
+	if modeSpec == nil || len(modes) == 0 {
+		return purposeDraws(own)
+	}
+	for _, i := range modes {
+		p := own
+		if i >= 0 && i < len(modeSpec.Options) && !modeSpec.Options[i].Purpose.IsZero() {
+			p = modeSpec.Options[i].Purpose
+		}
+		if purposeDraws(p) {
+			return true
+		}
+	}
+	return false
+}
+
+// purposeDraws is whether a declared purpose draws its controller cards.
+func purposeDraws(p game.Purpose) bool {
+	return p.Draws > 0 || p.DrawsIsX || p.DrawsCounted != "" || p.EachPlayerDrawsX
+}
+
 // offerChangesTheSpell reports whether casting for this alternative cost
 // makes the spell something other than the card's own effect, so the
 // card's declaration does not speak for it.

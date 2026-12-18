@@ -1907,6 +1907,30 @@ ninjutsu activation matches while the seat controls an unblocked attacker
 `TestAnswersNowNinjutsuWithAnUnblockedAttacker` (internal/legal) pins the
 window and the survive row it leaves alone.
 
+### Amendment of 2026-12-18 (#6965): an opponent's empty end step holds a draw instant
+
+**Problem.** The #6860 amendment above covers a cast that declares
+`makes_blocker`. A draw instant that also declares another kind fell
+between it and #2877: Intellectual Offering draws three and declares
+`combat_grant`, which matches no combat at an opponent's end step, so its
+cast carried `answers_now: false` and smart auto-pass passed the window a
+careful player casts it in (the passaudit routine, seeds 20609 turn 13 and
+20621 turn 9). An undeclared or `value`-only draw spell already stopped
+there.
+
+**The rule.** At an opponent's end step with nothing on the stack, a cast
+whose announcement draws its controller cards (the declared purpose's
+`draws`, `draws_is_x`, `draws_counted` or `each_player_draws_x`, read from
+the chosen modes or a spell-changing alternative cost as the answers are)
+matches, whatever else it declares (`castDraws`, `castAnswersNow`). The
+limits of the #6860 amendment hold: activations are unchanged, and with an
+opponent's item on the stack the cast is judged as before.
+
+**Fixture.** `smart_pass_agreement.json` gains
+`opponent_end_step_draw_instant` (Intellectual Offering, "stop").
+`TestAnswersNowDrawCastAtAnOpponentsEndStep` (internal/legal) pins the
+window and what it leaves out.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

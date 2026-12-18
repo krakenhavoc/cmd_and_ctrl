@@ -1882,7 +1882,14 @@ Atrocity) resolves before the ones it would copy (#6862). An untap
 land you control to its owner's hand", so the land can be tapped for mana
 before the return (#6962). A pump until end of turn ("it gets +2/+2")
 resolves before what reads power, and a fight reads power, so Trail of
-Mystery's +2/+2 comes before Temur War Shaman's fight (#6963). The expert check behind these is
+Mystery's +2/+2 comes before Temur War Shaman's fight (#6963). A mill or a
+sacrifice (an annihilator, an edict) resolves before what counts the
+cards or card types in a graveyard (Annihilator before Altar of the
+Goyf), and Mimic Vat's optional imprint before a dying card's own "put
+it on the bottom of its owner's library" (Murderous Rider) (#6964). A
+surveil is not moved ahead of a graveyard count such as Cemetery
+Tampering's: the cards it keeps on top are what the mill then takes, so
+that order is left to the player. The expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 

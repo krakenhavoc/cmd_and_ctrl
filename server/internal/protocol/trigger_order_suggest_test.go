@@ -554,3 +554,55 @@ func TestSuggestTriggerOrderPumpsBeforeAFight(t *testing.T) {
 		t.Errorf("Altar of the Goyf read as %+v: a pump that reads no power", altar)
 	}
 }
+
+// #6964: what only adds to a graveyard resolves before what counts it,
+// and Mimic Vat's optional imprint before a dying card's own move to the
+// bottom of its library. The labels are the engine's own stack labels.
+// A surveil is not moved ahead of Cemetery Tampering: surveilling first
+// can bring the graveyard to twenty, but the cards it keeps on top are
+// what the mill then takes, so neither order is always better.
+func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
+	annihilator := [2]string{"Annihilator 2 — defending player sacrifices 2 permanents", ""}
+	altar := [2]string{"Altar of the Goyf — the lone attacker gets +X/+X until end of turn, where X is the number of card types among cards in all graveyards",
+		"Whenever a creature you control attacks alone, it gets +X/+X until end of turn, where X is the number of card types among cards in all graveyards."}
+	vat := [2]string{"Mimic Vat — exile that card; if you do, return each other card exiled with this artifact to its owner's graveyard",
+		"Imprint — Whenever a nontoken creature dies, you may exile that card. If you do, return each other card exiled with this artifact to its owner's graveyard."}
+	rider := [2]string{"Murderous Rider — put it on the bottom of its owner's library",
+		"When this creature dies, put it on the bottom of its owner's library."}
+	tampering := [2]string{"Cemetery Tampering — you may mill three cards; then if there are twenty or more cards in your graveyard, you may play the exiled card",
+		"At the beginning of your upkeep, you may mill three cards. Then if there are twenty or more cards in your graveyard, you may play the exiled card without paying its mana cost."}
+	surveil := [2]string{"Aminatou, Veil Piercer — surveil 2", "At the beginning of your upkeep, surveil 2."}
+	mill := [2]string{"Sidisi, Brood Tyrant — mill three cards", "Whenever Sidisi enters or attacks, mill three cards."}
+	for _, tc := range []struct {
+		name   string
+		batch  [][2]string // in the order they would resolve unasked
+		first  string      // "" for a batch the pre-sort must leave as given
+		reason string
+	}{
+		{"Annihilator before Altar of the Goyf", [][2]string{altar, annihilator}, annihilator[0], "graveyard feeders before what counts the graveyard"},
+		{"Mimic Vat before Murderous Rider", [][2]string{rider, vat}, vat[0], "an optional take of a dying card before its own move"},
+		{"a mill before Cemetery Tampering", [][2]string{tampering, mill}, mill[0], "graveyard feeders before what counts the graveyard"},
+		{"Aminatou's surveil and Cemetery Tampering kept as given", [][2]string{tampering, surveil}, "", ""},
+		{"Cemetery Tampering and Aminatou's surveil kept as given", [][2]string{surveil, tampering}, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, sorted := suggestFor(30, tc.batch...)
+			if tc.first == "" {
+				if sorted {
+					t.Errorf("order %v: the pre-sort moved a batch no rule settles", got)
+				}
+				return
+			}
+			if tc.batch[got[0]][0] != tc.first {
+				t.Errorf("order %v: %q must resolve first", got, tc.first)
+			}
+			traits := make([]TriggerTraits, len(got))
+			for i, x := range got {
+				traits[i] = TriggerTraitsOf(&StackItemView{Label: tc.batch[x][0], AbilityText: tc.batch[x][1]}, nil)
+			}
+			if why := TriggerOrderSuggestedWhy(traits, 30); !strings.Contains(why, tc.reason) {
+				t.Errorf("why %q does not name %q", why, tc.reason)
+			}
+		})
+	}
+}
