@@ -1477,9 +1477,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if isCreature(c) {
 			base = st.w.CreatureValue(c)
 		}
-		// #2679: a commander comes back from the command zone.
-		base = st.commanderRemovalValue(cfg, c, base)
-		return base * cfg.RemovalConfidence * st.leaderBoost(cfg, c.Controller)
+		// #2679: a commander comes back from the command zone, unless
+		// its next hit kills the bot (removal_threat.go, #6660).
+		return st.threatRemovalValue(cfg, c, base)
 	}
 	if c := st.stack[id]; c != nil {
 		if c.Controller == st.me {

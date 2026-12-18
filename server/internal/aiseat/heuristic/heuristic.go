@@ -863,6 +863,17 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobestpick`.
 	KeepBestPick bool
+	// RemovalByThreat prices a removal pick by the threat its controller
+	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
+	// goes to the table threat model's leader, and an opposing commander
+	// whose next hit kills the bot by commander damage loses #2679's cap
+	// and is worth at least LethalClockFloor. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noremovalthreat`.
+	RemovalByThreat bool
+	// LethalClockFloor is the least a removal pick of an opposing
+	// commander one hit from lethal commander damage is worth
+	// (RemovalByThreat).
+	LethalClockFloor float64
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1985,6 +1996,9 @@ func DefaultConfig() Config {
 		// #6767: one removal card, its best pick held, is not spent on a
 		// weaker one now.
 		KeepBestPick: true,
+		// #6719, #6660: removal priced by the threat to the bot.
+		RemovalByThreat:  true,
+		LethalClockFloor: lethalClockFloor,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2477,6 +2491,7 @@ func BaselineConfig() Config {
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
+	c.RemovalByThreat = false
 	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false

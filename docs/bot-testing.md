@@ -5477,6 +5477,31 @@ The suite gains the Doom Blade window (`judged-7a9007b9-585-s1`, passes)
 and three blind-judged discards that are known misses (the removal still
 goes before Jegantha or Lightning Greaves).
 
+## Removal priced by the threat to the bot (#6719, #6660, S75)
+
+`Config.RemovalByThreat` (bot.md [Removal priced by the threat to the
+bot](bot.md#removal-priced-by-the-threat-to-the-bot-6719-6660-s75)) gives a
+removal pick's `LeaderBoost` to the table threat model's leader and lifts
+#2679's commander cap for a commander one hit from lethal commander
+damage. `removal_threat_lethal_test.go` pins both: an opposing 5/5
+commander at 19 commander damage is removed over a 5/5 cast (and still
+capped at 10), and removal goes at the 40-life seat's Serra Angel rather
+than the 12-life seat's Ogre.
+
+Measured on develop `fc6fbe719` plus the change, 2026-12-18 UTC, the
+curated tables, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, turn budget 60,
+Wilson 95% intervals, no stalls:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head against `heuristic-noremovalthreat` | 1000–1023 | 144 | 77 / 67, 53.5% (45.3–61.4), Elo +24 (−32 to +81) | 5 current, 0 baseline, 67 split |
+| strength suite | | 896 positions | 729, as develop (no new miss) | |
+
+The head to head leans toward the change without leaving noise. Neither
+#6660 known miss passes: Council's Judgment declares no purpose, and the
+Adeline window had dealt the bot no commander damage (#6660's diagnosis).
+
 ## Lost games on the wide tables (#3615 round 11, S75)
 
 Round 11 learned from games lost to the pin on the wide tables D and E

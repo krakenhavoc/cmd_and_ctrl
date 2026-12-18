@@ -692,6 +692,15 @@ const VariantNoBestPick = "nobestpick"
 // NoBestPickContestant is an arena name only.
 const NoBestPickContestant = string(tiers.Heuristic) + "-" + VariantNoBestPick
 
+// VariantNoRemovalThreat is today's heuristic pricing a removal pick with
+// LeaderBoost at Weights.Threat's leader and every opposing commander at
+// #2679's cap, as before #6719's threat slice (Config.RemovalByThreat
+// false), seated as `heuristic-noremovalthreat`.
+const VariantNoRemovalThreat = "noremovalthreat"
+
+// NoRemovalThreatContestant is an arena name only.
+const NoRemovalThreatContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalThreat
+
 // VariantLandFloorAll is today's heuristic giving every land in hand
 // DiscardLandFloor below seven sources, surplus lands included, as before
 // #6768 (Config.LandFloorCountsHand false), seated as
@@ -1455,6 +1464,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFirstStrikeTeam}, nil
 	case NoBestPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBestPick}, nil
+	case NoRemovalThreatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalThreat}, nil
 	case LandFloorAllContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandFloorAll}, nil
 	case NoDeathDrainsContestant:
@@ -1896,7 +1907,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoAttackTokens, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
-	case VariantNoBestPick, VariantLandFloorAll:
+	case VariantNoBestPick, VariantLandFloorAll, VariantNoRemovalThreat:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2776,6 +2787,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBestPick:
 		h := heuristic.DefaultConfig()
 		h.KeepBestPick = false
+		opt.Heuristic = &h
+	case VariantNoRemovalThreat:
+		h := heuristic.DefaultConfig()
+		h.RemovalByThreat = false
 		opt.Heuristic = &h
 	case VariantLandFloorAll:
 		h := heuristic.DefaultConfig()
