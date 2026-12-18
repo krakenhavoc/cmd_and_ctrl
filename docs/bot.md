@@ -3335,6 +3335,25 @@ phase is never held. Off (`BaselineConfig` and the arena's
 `heuristic-castninjas`) the Ninja is cast whenever it clears the bar, as
 before.
 
+With `NinjutsuPassBar` (#6879, `ninjutsu.go`), a ninjutsu in the
+declare-blockers step clears `PassThreshold`, not `InstantThreshold`: the
+swap is offered once, before combat damage, so the instant bar's premium
+for holding mana counted a wait that does not exist (Mistblade Shinobi's
+`{U}` swap, about +1, was taken 0 of 77 times on table E). The lower bar
+is only for a swap that gains a hit: the Ninja brings more hit triggers
+than the attacker it returns, or enters as a copy. A swap of one Ninja's
+hit for another's (Yuriko sent back for Mistblade Shinobi) gains only the
+mana it saves and keeps the instant bar.
+
+A Ninja that enters as a copy (Sakashima's Student, whose static row reads
+"May enter as a copy of another permanent.") is priced as the best
+creature on the battlefield it could copy, by `copyTargetValue`'s measure,
+and its damage is that creature's power. It is declined when there is
+nothing to copy.
+
+Off (`BaselineConfig` and the arena's `heuristic-ninjutsubar`) the swap
+keeps the instant bar and the old price.
+
 With `BenefitsNoThreat` on (#6757, `answers.go`), an opponent's spell or
 ability aimed at the bot's creature is not presumed removal when its
 declared entry for that target is a benefit, until end of turn

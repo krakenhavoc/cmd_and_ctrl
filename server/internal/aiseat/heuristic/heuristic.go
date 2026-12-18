@@ -1266,6 +1266,11 @@ type Config struct {
 	// (ninja_hold.go, #6879). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-castninjas`.
 	HoldNinjas bool
+	// NinjutsuPassBar lets a ninjutsu before combat damage clear
+	// PassThreshold instead of InstantThreshold (ninjutsu.go, #6879):
+	// the swap has no later window. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-ninjutsubar`.
+	NinjutsuPassBar bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -2560,6 +2565,8 @@ func DefaultConfig() Config {
 		PricePhaseOut:  true,
 		// #6758, #6667: a copy is priced by what it does.
 		PriceCopies: true,
+		// #6879: a swap before damage has no later window.
+		NinjutsuPassBar: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -3160,6 +3167,7 @@ func BaselineConfig() Config {
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false
+	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
@@ -3874,6 +3882,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// with mana the rest of the turn does not need.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", spare mana in combat"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.ninjutsuNow(st, moves[i]) {
+			// #6879 (ninjutsu.go): the swap is offered once, before
+			// combat damage, and never again this combat.
+			bar = p.cfg.PassThreshold
+			reason += ", ninjutsu has no later window"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
 			// #6657 (counter_bar.go): a counter at a spell aimed at the
 			// bot has no later window for that spell.

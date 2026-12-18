@@ -3,6 +3,7 @@ package heuristic
 import (
 	"strings"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -15,7 +16,9 @@ import (
 // The swap is priced by what it changes:
 //
 //   - the Ninja's body comes onto the battlefield, priced as casting it
-//     would be (resolvedValueFor), less the card it spends from hand;
+//     would be (resolvedValueFor), less the card it spends from hand; a
+//     Ninja that enters as a copy (Sakashima's Student) is priced as the
+//     best creature it could copy (Config.NinjutsuPassBar, #6879);
 //   - before combat damage (the declare-blockers step), the Ninja deals
 //     its damage in place of the returned attacker's, and its own
 //     "deals combat damage to a player" triggers fire in place of the
@@ -91,7 +94,17 @@ func (p *Policy) ninjutsuValue(st *state, cp activateParams) (float64, string, b
 	}
 
 	body := p.resolvedValueFor(st, ninja, 0, castPurpose(ninja, castParams{}), false, false) - st.w.Hand
-	damage := float64(combatPower(ninja)-combatPower(ret)) * p.cfg.DamageToOpponent
+	power := combatPower(ninja)
+	if p.cfg.NinjutsuPassBar && entersAsCopy(ninja) {
+		// #6879: Sakashima's Student is a 0/0 in hand; it enters as a
+		// copy of the best creature on the battlefield.
+		cv, cp, ok := st.bestCopyBody(ret)
+		if !ok {
+			return ninjutsuDeclined, "ninjutsu declined: nothing for the Ninja to copy", true
+		}
+		body, power = cv-st.w.Hand, cp
+	}
+	damage := float64(power-combatPower(ret)) * p.cfg.DamageToOpponent
 	trigger := st.w.Hand * float64(hitTriggers(ninja)-hitTriggers(ret))
 	return body + damage + trigger + manaV - returnV, "ninjutsu: swap an unblocked attacker for the Ninja and its hit", true
 }
@@ -140,4 +153,60 @@ func (st *state) ninjutsuLosesKill(ninja, ret *protocol.CardView) bool {
 		}
 	}
 	return total >= ev.Life && total-combatPower(ret)+combatPower(ninja) < ev.Life
+}
+
+// ninjutsuNow reports whether m is a ninjutsu of the bot's own in the
+// declare-blockers step that gains a hit, under Config.NinjutsuPassBar
+// (#6879). That swap is offered once: after combat damage the hit is
+// gone, so holding it for a later window buys nothing, and
+// InstantThreshold's premium for holding mana counted a wait that does
+// not exist. Mistblade Shinobi's {U} swap, priced about +1 (its body is
+// a 1/1 and its hit one card's worth), was taken 0 of 77 times on table
+// E under the 1.50 bar; Moon-Circuit Hacker's 2 of 28.
+//
+// It gains a hit when the Ninja brings more hit triggers than the
+// attacker it returns, or enters as a copy (Sakashima's Student). A
+// swap of one Ninja's hit for another's (Yuriko sent back for
+// Mistblade) gains only the mana it saves, and keeps the instant bar.
+func (p *Policy) ninjutsuNow(st *state, m legal.Move) bool {
+	if !p.cfg.NinjutsuPassBar || !p.cfg.PriceNinjutsu || m.Kind != legal.KindActivate || st.step != "declare_blockers" {
+		return false
+	}
+	cp := decode[activateParams](m.Params)
+	ninja, _, ok := st.ninjutsuSource(cp)
+	if !ok {
+		return false
+	}
+	ret := st.bf[cp.ReturnIDs[0]]
+	return ret != nil && (entersAsCopy(ninja) || hitTriggers(ninja) > hitTriggers(ret))
+}
+
+// entersAsCopy reports whether c enters as a copy of another permanent:
+// the static row the catalog's "enters as a copy" replacement stamps
+// (effects.EntersAsCopyOf's RowLabel), the way ninjutsuSource reads a
+// ninjutsu row by its label.
+func entersAsCopy(c *protocol.CardView) bool {
+	for _, r := range c.AbilityRows {
+		if strings.HasPrefix(r.Label, "May enter as a copy of") {
+			return true
+		}
+	}
+	return false
+}
+
+// bestCopyBody is the creature on the battlefield a copy entering now
+// would take (copyTargetValue's pick: any controller's, not `except`,
+// not a legend the bot already has): its value and power, and false
+// with none.
+func (st *state) bestCopyBody(except *protocol.CardView) (float64, int, bool) {
+	best, power, ok := 0.0, 0, false
+	for _, c := range st.bf {
+		if !isCreature(c) || c == except || st.legendaryIControl(c) {
+			continue
+		}
+		if v, _ := st.copyTargetValue([]string{c.InstanceID}, func(string) *protocol.CardView { return c }); !ok || v > best {
+			best, power, ok = v, combatPower(c), true
+		}
+	}
+	return best, power, ok
 }
