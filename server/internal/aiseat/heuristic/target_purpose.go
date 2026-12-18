@@ -221,7 +221,16 @@ func tapsNoneForDamage(c *protocol.CardView, cp castParams) bool {
 // return replaces the generic helpful-pick price and is purpose-priced.
 func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, self, source *protocol.CardView) (float64, bool) {
 	v, priced := p.pricedTargetsGross(st, targets, entryOf, self, source)
-	return v - p.removalReturnsValue(st, targets, entryOf), priced
+	v -= p.removalReturnsValue(st, targets, entryOf)
+	// #6917 (kill_drains.go): and what the kills' deaths drain from the
+	// bot.
+	dv, refuse := p.killDrainCost(st, targets, func(t targetRef, c *protocol.CardView) bool {
+		return entryKills(entryOf(t), c, source)
+	})
+	if refuse {
+		return v + suicideValue, true
+	}
+	return v - dv, priced
 }
 
 // pricedTargetsGross is pricedTargetsValue before the returns.

@@ -1243,6 +1243,14 @@ type Config struct {
 	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	PriceTargetOutcomes bool
+	// PriceKillDrains charges a kill of one opposing creature (a removal
+	// or damage pick, a fight, a trigger's ping) what the opponents'
+	// declared death drains take from the bot when it dies, and refuses
+	// the pick when that is the bot's life (kill_drains.go, #6917): #6712's
+	// sweep price for one death. Off, the arena's `heuristic-nokilldrains`,
+	// a kill is priced as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceKillDrains bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2350,6 +2358,8 @@ func DefaultConfig() Config {
 		PriceFreeChoiceValue: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
+		// #6917: a kill pays the death drains it sets off.
+		PriceKillDrains: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2891,6 +2901,7 @@ func BaselineConfig() Config {
 	c.PriceDestroyIndestructible = false
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
+	c.PriceKillDrains = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
