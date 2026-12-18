@@ -532,6 +532,14 @@ const VariantNoSacrificeLoss = "nosacrificeloss"
 // NoSacrificeLossContestant is an arena name only.
 const NoSacrificeLossContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificeLoss
 
+// VariantNoDoomedLife keeps a sacrifice outlet that costs life off the
+// dying-anyway bar, as before the mixed-table study (Config.
+// DoomedLifeOutlets false), seated as `heuristic-nodoomedlife`.
+const VariantNoDoomedLife = "nodoomedlife"
+
+// NoDoomedLifeContestant is an arena name only.
+const NoDoomedLifeContestant = string(tiers.Heuristic) + "-" + VariantNoDoomedLife
+
 // VariantNoSurveil disables only #3615's price of a surveil as a scry into the graveyard (Config.PriceSurveil
 // false), seated as `heuristic-nosurveil`.
 const VariantNoSurveil = "nosurveil"
@@ -2025,6 +2033,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSelection}, nil
 	case NoSacrificeLossContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificeLoss}, nil
+	case NoDoomedLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDoomedLife}, nil
 	case NoSurveilContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSurveil}, nil
 	case NoPilesContestant:
@@ -2599,6 +2609,8 @@ func knownVariant(v string) bool {
 	case VariantNoSacrificeLoss:
 		return true
 	case VariantNoPassingControl:
+		return true
+	case VariantNoDoomedLife:
 		return true
 	case VariantNoSurveil:
 		return true
@@ -3526,6 +3538,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSacrificeLoss:
 		h := heuristic.DefaultConfig()
 		h.PriceSacrificeLoss = false
+		opt.Heuristic = &h
+	case VariantNoDoomedLife:
+		h := heuristic.DefaultConfig()
+		h.DoomedLifeOutlets = false
 		opt.Heuristic = &h
 	case VariantNoSurveil:
 		h := heuristic.DefaultConfig()

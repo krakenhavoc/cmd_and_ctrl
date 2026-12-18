@@ -337,6 +337,14 @@ type Config struct {
 	// spends nothing the bot would otherwise keep. Off (the zero value)
 	// charges the whole board value, the pre-S66 price.
 	SacrificeDyingAnyway bool
+	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
+	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
+	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
+	// does, while the life it leaves is comfortable
+	// (doomed_life_outlet.go). The life is still priced. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodoomedlife`.
+	DoomedLifeOutlets bool
 	// DoomedCounters charges counters a cost removes from a permanent
 	// the bot is about to lose only for the share it would keep, and
 	// gives such a move the dying-anyway bar (doomed_counters.go, #6682):
@@ -2898,8 +2906,10 @@ func DefaultConfig() Config {
 		DevourPermanent:    0.25,
 
 		SacrificeDyingAnyway: true,
-		DoomedCounters:       true,
-		DoomedCounterBar:     -1.00,
+		// The mixed-table study (#3615): Warren Soultrader's 1 life.
+		DoomedLifeOutlets: true,
+		DoomedCounters:    true,
+		DoomedCounterBar:  -1.00,
 		// #6850: and certainly when an exile is taking it.
 		SacrificeExiledAnyway: true,
 		DeathPayoff:           0.60,
@@ -3124,6 +3134,7 @@ func BaselineConfig() Config {
 	c.LastLandDiscard = 0
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
+	c.DoomedLifeOutlets = false
 	c.DoomedCounters = false
 	c.SacrificeExiledAnyway = false
 	c.DeathPayoff = 0
