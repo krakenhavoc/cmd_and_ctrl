@@ -367,6 +367,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if cp.XValue == 0 && st.abilityDemandsX(cp.SourceCardID, cp.AbilityIndex) {
 			return zeroXActivation, "activate for X=0"
 		}
+		// #6808: ninjutsu is priced by the swap it makes (ninjutsu.go).
+		if p.cfg.PriceNinjutsu {
+			if v, why, ok := p.ninjutsuValue(st, cp); ok {
+				return v, why
+			}
+		}
 		v := p.cfg.ActivateBase
 		reason := "activate"
 		// ADR 0106 §1 decision 8 (owner decision 2): an "Any player may

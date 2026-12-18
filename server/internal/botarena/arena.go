@@ -1188,6 +1188,13 @@ const VariantInstantCounterBar = "instantcounterbar"
 // InstantCounterBarContestant is an arena name only.
 const InstantCounterBarContestant = string(tiers.Heuristic) + "-" + VariantInstantCounterBar
 
+// VariantNoNinjutsu is today's heuristic pricing a ninjutsu row at the flat ActivateBase, as before #6808
+// (Config.PriceNinjutsu false), seated as `heuristic-noninjutsu`.
+const VariantNoNinjutsu = "noninjutsu"
+
+// NoNinjutsuContestant is an arena name only.
+const NoNinjutsuContestant = string(tiers.Heuristic) + "-" + VariantNoNinjutsu
+
 // VariantUpkeepActivations is today's heuristic spending mana on an activation in its own upkeep or draw step, as before #6700
 // (Config.ActivationsWaitForMain false), seated as `heuristic-upkeepactivations`.
 const VariantUpkeepActivations = "upkeepactivations"
@@ -1419,6 +1426,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
 // `heuristic-instantcounterbar` (#6657) is one too.
+// `heuristic-noninjutsu` (#6808) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-rampbeforesweep` (#6722) is one too.
 // `heuristic-singletargets` (#6716) is one too.
@@ -1719,6 +1727,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
 	case InstantCounterBarContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantCounterBar}, nil
+	case NoNinjutsuContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNinjutsu}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -2108,7 +2118,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFullSurvive:
 		return true
-	case VariantNoOpenFree, VariantInstantCounterBar:
+	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -3184,6 +3194,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantInstantCounterBar:
 		h := heuristic.DefaultConfig()
 		h.CounterBarAtMe = false
+		opt.Heuristic = &h
+	case VariantNoNinjutsu:
+		h := heuristic.DefaultConfig()
+		h.PriceNinjutsu = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

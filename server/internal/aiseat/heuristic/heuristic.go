@@ -1103,6 +1103,12 @@ type Config struct {
 	// counter whose keyword is already on. Off (the baseline and the arena's
 	// `heuristic-fullsurvive`) it saves the whole creature, as before.
 	SurviveSavesByThreat bool
+	// PriceNinjutsu prices a ninjutsu or commander ninjutsu row by the
+	// swap it makes (ninjutsu.go, #6808): the Ninja's body, its damage
+	// and hit triggers before combat damage, the returned attacker and
+	// the mana saved over a cast. Off (the baseline and the arena's
+	// `heuristic-noninjutsu`) it is a flat ActivateBase, as before.
+	PriceNinjutsu bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -2165,6 +2171,7 @@ func DefaultConfig() Config {
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
 		SurviveSavesByThreat: true,
+		PriceNinjutsu:        true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2675,6 +2682,7 @@ func BaselineConfig() Config {
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.SurviveSavesByThreat = false
+	c.PriceNinjutsu = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1
