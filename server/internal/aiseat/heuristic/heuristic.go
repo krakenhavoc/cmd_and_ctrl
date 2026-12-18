@@ -2320,6 +2320,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noblockpunish`.
 	BlockDeathPunish bool
+	// BlockDeathGrowth charges a block for the +1/+1 counters its
+	// deaths put on an opposing team through a declared death_payoff
+	// row (Cordial Vampire; block_growth.go, #6899). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noblockgrowth`.
+	BlockDeathGrowth bool
 	// BlockTradeCosts prices what a block costs beyond the bodies at a
 	// total that does not need it (block_trade.go, #6797): a token
 	// attacker killed at TokenLossShare, an attacker's own dies row, a
@@ -3077,6 +3083,7 @@ func DefaultConfig() Config {
 		BlockPairKills: true,
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
+		BlockDeathGrowth: true,
 		// #6797: trades at a comfortable total.
 		BlockTradeCosts:    true,
 		BlockCardTradeLife: 20,
@@ -3297,6 +3304,7 @@ func BaselineConfig() Config {
 	c.BlockSetSurvives = false
 	c.BlockPairKills = false
 	c.BlockDeathPunish = false
+	c.BlockDeathGrowth = false
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false

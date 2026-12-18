@@ -62,6 +62,9 @@ func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *proto
 			continue
 		}
 		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk) - p.blockLossValue(st, atk, pair) - alt(q)
+		if p.cfg.BlockDeathGrowth {
+			v -= p.deathGrowthCost(st, blockDeaths(st, atk, nil, pair, nil))
+		}
 		if s := connects(atk, nil) - connects(atk, pair); s > 0 {
 			v += saved(s)
 		}

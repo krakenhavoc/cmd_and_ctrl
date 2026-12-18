@@ -1616,6 +1616,12 @@ const VariantFullSurvive = "fullsurvive"
 // FullSurviveContestant is an arena name only.
 const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
 
+// VariantNoBlockGrowth is today's heuristic with #6899's block growth price off (Config.BlockDeathGrowth false), seated as `heuristic-noblockgrowth`.
+const VariantNoBlockGrowth = "noblockgrowth"
+
+// NoBlockGrowthContestant is an arena name only.
+const NoBlockGrowthContestant = string(tiers.Heuristic) + "-" + VariantNoBlockGrowth
+
 // VariantFlatChoices is today's heuristic with #6901's choice prices off (Config.SacrificeDiesCredit, DamageByKills and FoodByLife false), seated as `heuristic-flatchoices`.
 const VariantFlatChoices = "flatchoices"
 
@@ -1961,6 +1967,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocopies` (#6758) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-flatchoices` (#6901) is one too.
+// `heuristic-noblockgrowth` (#6899) is one too.
 // `heuristic-flatdefenders` (#6897) is one too.
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
@@ -2378,6 +2385,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case FlatChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatChoices}, nil
+	case NoBlockGrowthContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockGrowth}, nil
 	case FlatDefendersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatDefenders}, nil
 	case IgnoreWardContestant:
@@ -2848,6 +2857,8 @@ func knownVariant(v string) bool {
 	case VariantFullSurvive:
 		return true
 	case VariantFlatChoices:
+		return true
+	case VariantNoBlockGrowth:
 		return true
 	case VariantFlatDefenders:
 		return true
@@ -4158,6 +4169,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
 		h.SurviveSavesByThreat = false
+		opt.Heuristic = &h
+	case VariantNoBlockGrowth:
+		h := heuristic.DefaultConfig()
+		h.BlockDeathGrowth = false
 		opt.Heuristic = &h
 	case VariantFlatChoices:
 		h := heuristic.DefaultConfig()

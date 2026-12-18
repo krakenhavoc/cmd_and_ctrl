@@ -67,7 +67,8 @@ import (
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TeamCounters below zero or anywhere but an activated row of the
-//     controller's own (#6665);
+//     controller's own or a DeathPayoff trigger (#6665, #6899), and
+//     TeamSubtype without TeamCounters (#6899);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
@@ -237,8 +238,11 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
 	}
-	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated) {
-		fail("sets TeamCounters off an activated row of its controller's own, or below zero — it is the counters a row puts on the activator's creatures (#6665)")
+	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.DeathPayoff)) {
+		fail("sets TeamCounters off an activated row of its controller's own or a death_payoff trigger, or below zero — it is the counters a row puts on its controller's creatures (#6665, #6899)")
+	}
+	if p.TeamSubtype != "" && p.TeamCounters == 0 {
+		fail("sets TeamSubtype without TeamCounters — it narrows the creatures a team counter reaches (#6899)")
 	}
 	if p.EachOpponentDiscards < 0 || (p.EachOpponentDiscards != 0 && slot != PurposeOnActivated) {
 		fail("sets EachOpponentDiscards off an activated row of its controller's own, or below zero — it is what the activator's opponents discard (#6665)")

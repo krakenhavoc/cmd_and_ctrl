@@ -498,8 +498,14 @@ type Purpose struct {
 	// Leyline of Abundance's "{6}{G}{G}: Put a +1/+1 counter on each
 	// creature you control." 1. The creatures are the board's, so the
 	// reader counts them from the view, as it does DoublesTeamCounters'.
-	// Refused off an activated row of its controller's own.
+	// A triggered DeathPayoff row may declare it too, as what one death
+	// puts (#6899): Cordial Vampire's 1 on each Vampire. Refused on
+	// every other slot.
 	TeamCounters int
+	// TeamSubtype narrows TeamCounters to its controller's creatures of
+	// this subtype ("Vampire"); empty is every creature (#6899). Refused
+	// without TeamCounters.
+	TeamSubtype string
 	// LandsFromGraveyard: an activated row puts every land card in its
 	// controller's graveyard onto the battlefield (#6809): Aftermath
 	// Analyst's "{3}{G}, Sacrifice this creature: Return all land cards
