@@ -1,7 +1,10 @@
 package heuristic
 
 import (
+	"context"
 	"fmt"
+
+	"sort"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -127,7 +130,7 @@ func (p *Policy) holdsDraw(st *state, m legal.Move) bool {
 // endStepDraw is the main-phase half: when the decision d, the line's
 // only cast this turn, is a draw instant whose cards the bot could not
 // play this turn, it returns a pass that holds it.
-func (p *Policy) endStepDraw(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
+func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
 	if !p.cfg.HoldDrawsForEndStep || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) {
 		return d, false
 	}
@@ -153,7 +156,89 @@ func (p *Policy) endStepDraw(st *state, moves []legal.Move, d aiseat.Decision, p
 	if pass < 0 {
 		return d, false
 	}
+	if d2, ok := p.drawLadder(ctx, st, moves, card); ok {
+		return d2, true
+	}
 	return aiseat.Decision{Index: pass, Reason: fmt.Sprintf("hold for the end step before my turn: %s (%s)", m.Label, d.Reason)}, true
+}
+
+// drawLadderRungs is how many of a held X draw's X values drawLadder
+// prices: the largest, and the rest spread evenly below it.
+const drawLadderRungs = 8
+
+// drawLadder is Config.EndStepDrawLadder (#6770). The turn plan keeps
+// one candidate per card, its most valuable move, so an X draw enters it
+// at its largest X: Pull from Tomorrow for 18 on twenty lands is worth
+// more than a 6/6 for five alone, and the main phase held the draw and
+// cast nothing, where the 6/6 and Pull from Tomorrow for 13 together are
+// worth more than either. So each X the draw (card) is offered at is
+// held as a reserve beside the best set of this turn's other casts that
+// leaves it open (holdSet, as HoldUpMana weighs a hold), and when the
+// best of those is worth more than the draw alone at its best X by
+// PassThreshold, the bot makes that set's first cast. The draw is still
+// held: the next window finds it again, at the X the rest of the mana
+// leaves.
+func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, card *protocol.CardView) (aiseat.Decision, bool) {
+	vals := st.generalVals
+	if !p.cfg.EndStepDrawLadder || len(vals) != len(moves) || ctx.Err() != nil {
+		return aiseat.Decision{}, false
+	}
+	var devs []*planCandidate
+	for _, c := range p.eligibleCasts(st, moves, vals) {
+		if !sameCard(c.card, card) {
+			devs = append(devs, c)
+		}
+	}
+	if len(devs) == 0 {
+		return aiseat.Decision{}, false
+	}
+	type rung struct {
+		index int
+		cost  manaCost
+	}
+	var rungs []rung
+	alone := 0.0
+	for i := range moves {
+		c, cp, ok := isEndStepDraw(p.cfg, st, moves[i])
+		if !ok || !sameCard(c, card) {
+			continue
+		}
+		cost, ok := st.planCastCost(moves[i], c, cp)
+		if !ok || vals[i] <= p.cfg.PassThreshold {
+			continue
+		}
+		rungs = append(rungs, rung{i, cost})
+		alone = max(alone, vals[i])
+	}
+	if len(rungs) == 0 {
+		return aiseat.Decision{}, false
+	}
+	sort.SliceStable(rungs, func(a, b int) bool { return rungs[a].cost.total() > rungs[b].cost.total() })
+	if n := len(rungs); n > drawLadderRungs {
+		picked := make([]rung, 0, drawLadderRungs)
+		for k := range drawLadderRungs {
+			picked = append(picked, rungs[k*(n-1)/(drawLadderRungs-1)])
+		}
+		rungs = picked
+	}
+	base := st.manaAvailable(p.manaModel(st))
+	var best holdChoice
+	var bestRung rung
+	for _, r := range rungs {
+		if ctx.Err() != nil {
+			return aiseat.Decision{}, false
+		}
+		hc := &planCandidate{index: -1, card: card, value: vals[r.index], cost: r.cost, instant: true, annotated: true, class: 3, baseClass: 3}
+		c, ok := p.holdSet(ctx, st, devs, hc, nil, base, "")
+		if ok && c.first != nil && (best.cands == nil || c.value > best.value) {
+			best, bestRung = c, r
+		}
+	}
+	if best.cands == nil || best.value <= alone+p.cfg.PassThreshold {
+		return aiseat.Decision{}, false
+	}
+	return aiseat.Decision{Index: best.first.index, Reason: fmt.Sprintf("develop before the end-step draw: %s first, %s held (+%.2f over +%.2f alone)",
+		best.first.card.Name, moves[bestRung.index].Label, best.value, alone)}, true
 }
 
 // landDropFindable reports whether a card drawn now could be this turn's

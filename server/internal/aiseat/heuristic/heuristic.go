@@ -239,6 +239,13 @@ type Config struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
+	// from Tomorrow) weigh each X it could be held at beside the best
+	// development the rest of the mana casts, and develop first when
+	// that is worth more than the draw at its largest X alone
+	// (eot_draws.go, #6770). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nodrawladder`.
+	EndStepDrawLadder bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -2755,6 +2762,8 @@ func DefaultConfig() Config {
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
+		// #6770: the held draw's X leaves room for development.
+		EndStepDrawLadder: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -3316,6 +3325,7 @@ func BaselineConfig() Config {
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.EndStepDrawLadder = false
 	c.HoldSelectionForEndStep = false
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
@@ -3797,7 +3807,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #6596 (holdup.go): the mana is kept open for an instant worth
 		// more on the opponents' turns than what it develops now.
 		d, plan = d2, nil
-	} else if d2, ok := p.endStepDraw(st, in.Moves, d, plan); ok {
+	} else if d2, ok := p.endStepDraw(ctx, st, in.Moves, d, plan); ok {
 		// #6593 (eot_draws.go): a draw instant that would tap the bot
 		// out waits for the end step before its turn.
 		d, plan = d2, nil

@@ -1457,6 +1457,14 @@ const VariantNoBlockSaves = "noblocksaves"
 // NoBlockSavesContestant is an arena name only.
 const NoBlockSavesContestant = string(tiers.Heuristic) + "-" + VariantNoBlockSaves
 
+// VariantNoDrawLadder is today's heuristic holding an X draw for the end
+// step at its largest X alone, as before #6770 (Config.EndStepDrawLadder
+// false), seated as `heuristic-nodrawladder`.
+const VariantNoDrawLadder = "nodrawladder"
+
+// NoDrawLadderContestant is an arena name only.
+const NoDrawLadderContestant = string(tiers.Heuristic) + "-" + VariantNoDrawLadder
+
 // VariantNoNextAttack is today's heuristic pricing a spare token's chump
 // without #6791's next attack (Config.BlockNextAttack false), seated as
 // `heuristic-nonextattack`.
@@ -2239,6 +2247,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockPick}, nil
 	case NoBlockSavesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockSaves}, nil
+	case NoDrawLadderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawLadder}, nil
 	case NoTapKeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTapKeep}, nil
 	case NoPowerSweepsContestant:
@@ -2700,7 +2710,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep:
 		return true
-	case VariantNoBlockPick, VariantNoBlockSaves:
+	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder:
 		return true
 	case VariantNoPowerSweeps:
 		return true
@@ -3950,6 +3960,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBlockSaves:
 		h := heuristic.DefaultConfig()
 		h.BlockKillSaves = false
+		opt.Heuristic = &h
+	case VariantNoDrawLadder:
+		h := heuristic.DefaultConfig()
+		h.EndStepDrawLadder = false
 		opt.Heuristic = &h
 	case VariantNoTapKeep:
 		h := heuristic.DefaultConfig()
