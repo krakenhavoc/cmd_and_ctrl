@@ -486,3 +486,71 @@ func TestSuggestTriggerOrderResolvesACopyAllTriggerFirst(t *testing.T) {
 		t.Errorf("order %v: two copy-all triggers were reordered", got)
 	}
 }
+
+// #6962: a bounce land entering tapped under Amulet of Vigor. With the
+// untap first the land can be tapped for mana before its own return
+// resolves (and then be the land returned); with the return first the
+// untap finds it gone or does nothing for the mana. The passaudit run
+// kept the return first in all four such batches (seeds 20101 turn 2,
+// 20106 turn 15, 20107 turn 9, 20121 turn 8).
+func TestSuggestTriggerOrderUntapsBeforeABounceLandReturns(t *testing.T) {
+	amulet := [2]string{"Amulet of Vigor — untap it", "Whenever a permanent you control enters tapped, untap it."}
+	for _, karoo := range [][2]string{
+		{"Orzhov Basilica — return a land you control", "When this land enters, return a land you control to its owner's hand."},
+		{"Simic Growth Chamber — return a land you control", "When this land enters, return a land you control to its owner's hand."},
+	} {
+		got, sorted := suggestFor(40, karoo, amulet)
+		if !reflect.DeepEqual(got, []int{1, 0}) || !sorted {
+			t.Errorf("%s: order %v (sorted %v): Amulet of Vigor's untap must resolve before the return", karoo[0], got, sorted)
+		}
+		why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(amulet), traitsOf(karoo)}, 40)
+		if !strings.Contains(why, "untap before a land returns to hand") {
+			t.Errorf("%s: why %q does not name the untap rule", karoo[0], why)
+		}
+	}
+	// Junk Winder taps an opponent's permanent: "doesn't untap" is no untap.
+	winder := traitsOf([2]string{"Junk Winder — tap target nonland permanent an opponent controls; it doesn't untap during its controller's next untap step",
+		"Whenever a token you control enters, tap target nonland permanent an opponent controls. It doesn't untap during its controller's next untap step."})
+	if winder.Untaps {
+		t.Error("Junk Winder's tap read as an untap")
+	}
+	// An untap and a scry land: no rule moves either.
+	if got, sorted := suggestFor(40, [2]string{"Temple of Mystery — scry 1", "When this land enters, scry 1."}, amulet); sorted {
+		t.Errorf("Temple of Mystery and Amulet of Vigor reordered to %v", got)
+	}
+}
+
+func traitsOf(tr [2]string) TriggerTraits {
+	return TriggerTraitsOf(&StackItemView{Label: tr[0], AbilityText: tr[1]}, nil)
+}
+
+// #6963: Trail of Mystery's +2/+2 and Temur War Shaman's fight trigger
+// together when a creature is turned face up. The fight resolving first
+// is fought by the unpumped creature; the passaudit run kept that order
+// in both such batches (seed 20400, turns 7 and 9).
+func TestSuggestTriggerOrderPumpsBeforeAFight(t *testing.T) {
+	shaman := [2]string{"Temur War Shaman — have it fight target creature you don't control",
+		"Whenever a permanent you control is turned face up, if it's a creature, you may have it fight target creature you don't control."}
+	trail := [2]string{"Trail of Mystery — it gets +2/+2 until end of turn",
+		"Whenever a permanent you control is turned face up, if it's a creature, it gets +2/+2 until end of turn."}
+	got, sorted := suggestFor(33, shaman, trail)
+	if !reflect.DeepEqual(got, []int{1, 0}) || !sorted {
+		t.Fatalf("order %v (sorted %v): Trail of Mystery's pump must resolve before the fight", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(trail), traitsOf(shaman)}, 33); !strings.Contains(why, "pumps before what reads power") {
+		t.Errorf("why %q does not name the pump rule", why)
+	}
+	// An evolve counter goes before a fight too ("counters before what
+	// reads power"), and a pump that reads power itself is not moved.
+	evolve := [2]string{"Evolve — Apex Altisaur entered", ""}
+	altisaur := [2]string{"Apex Altisaur — it fights up to one target creature you don't control",
+		"When this creature enters, it fights up to one target creature you don't control."}
+	if got, _ := suggestFor(40, altisaur, evolve); !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("order %v: the evolve counter must resolve before the fight", got)
+	}
+	altar := traitsOf([2]string{"Altar of the Goyf — the lone attacker gets +X/+X until end of turn, where X is the number of card types among cards in all graveyards",
+		"Whenever a creature you control attacks alone, it gets +X/+X until end of turn, where X is the number of card types among cards in all graveyards."})
+	if !altar.Pumps || altar.ReadsPower {
+		t.Errorf("Altar of the Goyf read as %+v: a pump that reads no power", altar)
+	}
+}

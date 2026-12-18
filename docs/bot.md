@@ -1877,7 +1877,12 @@ what proliferates them, doubles them or counts the creatures with one,
 and evolve is a counter maker (#6863: Avenger of Zendikar before
 Evolution Sage, Scurry Oak's evolve before Armorcraft Judge). A trigger
 that copies its controller's other triggered abilities (Ulalek, Fused
-Atrocity) resolves before the ones it would copy (#6862). The expert check behind these is
+Atrocity) resolves before the ones it would copy (#6862). An untap
+(Amulet of Vigor's "untap it") resolves before a bounce land's "return a
+land you control to its owner's hand", so the land can be tapped for mana
+before the return (#6962). A pump until end of turn ("it gets +2/+2")
+resolves before what reads power, and a fight reads power, so Trail of
+Mystery's +2/+2 comes before Temur War Shaman's fight (#6963). The expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 
