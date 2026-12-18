@@ -447,6 +447,10 @@ type TargetPurposeView struct {
 	// end with the turn (a counter, a type) cuts for the picked
 	// permanent's controller (#6757). Absent when the entry declares none.
 	Lasting string `json:"lasting,omitempty"`
+	// Bites: the picked creature deals damage equal to its power to the
+	// move's picks in the other slots, as their damage's source (#6700,
+	// Bite Down). Declared on the biter's slot.
+	Bites bool `json:"bites,omitempty"`
 }
 
 // TargetReturnView is game.TargetReturn on the wire: what a removal
@@ -753,7 +757,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
-				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting),
+				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

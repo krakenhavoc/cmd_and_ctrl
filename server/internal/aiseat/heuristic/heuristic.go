@@ -1353,6 +1353,13 @@ type Config struct {
 	// had Mortivore regenerate in answer. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-benefitthreats`.
 	BenefitsNoThreat bool
+	// PriceBites prices a cast whose target entry declares a biter
+	// (bites.go, #6700): the other pick takes damage equal to the
+	// biter's power from the biter, so a recipient with protection from
+	// creatures takes nothing, and the biter itself is not removed. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nobites`.
+	PriceBites bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -2371,6 +2378,8 @@ func DefaultConfig() Config {
 		ShieldsStand: true,
 		// #6757: a benefit aimed at the bot's creature is no threat.
 		BenefitsNoThreat: true,
+		// #6700: a bite's damage comes from the biter.
+		PriceBites: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2890,6 +2899,7 @@ func BaselineConfig() Config {
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
+	c.PriceBites = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false

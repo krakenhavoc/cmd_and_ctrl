@@ -816,6 +816,15 @@ type TargetPurpose struct {
 	// The zero value is "not declared". A change that also removes,
 	// damages or exiles the target declares nothing here.
 	Lasting TargetEffect
+	// Bites is set when the picked creature deals damage equal to its
+	// power to the move's picks in the other slots (#6700): Bite Down's
+	// "target creature you control deals damage equal to its power to
+	// target creature or planeswalker you don't control". The creature
+	// is the damage's source, so its protection, deathtouch
+	// and power decide what the other pick takes, and a recipient with
+	// protection from creatures takes nothing (CR 702.16e). Declared on
+	// the biter's slot; the biter itself is not harmed.
+	Bites bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -876,7 +885,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == ""
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

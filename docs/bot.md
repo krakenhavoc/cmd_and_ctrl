@@ -3153,6 +3153,19 @@ answered with a regeneration shield. An item that declares nothing is
 still presumed removal. Off (`BaselineConfig` and the arena's
 `heuristic-benefitthreats`) every such item is a threat, as before.
 
+With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
+declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
+#6700; Bite Down and the other `effects.BitingSpell` cards) is priced by
+the biter's damage. The biter's own pick costs nothing, and the other
+pick is priced as damage equal to the biter's power from the biter:
+removal if it kills, a chip if it does not, and nothing when the
+recipient has protection from the biter (CR 702.16e). In #3615's round 9
+the bot cast Bite Down with Elvish Mystic at Aurelia, the Law Above, who
+has protection from creatures (`judged-a8d07aa9-807-s2`). Off
+(`BaselineConfig` and the arena's `heuristic-nobites`) both picks keep the
+removal price. Not covered: two-sided fights cast as spells, a bite that
+deals twice its power, and a bite inside a mode, which declare nothing.
+
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and
 spells, which declare no answers yet. A targeted grant on the threatened
