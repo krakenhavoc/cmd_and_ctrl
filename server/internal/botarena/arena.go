@@ -397,7 +397,6 @@ const VariantNoOthersOnly = "noothersonly"
 // NoOthersOnlyContestant is an arena name only.
 const NoOthersOnlyContestant = string(tiers.Heuristic) + "-" + VariantNoOthersOnly
 
-
 // VariantNoBeneficialRows prices an activation's Beneficial pick and
 // Liliana's "+X/+X or -X/-X" as before #6715
 // (Config.PriceBeneficialRows false), seated as
