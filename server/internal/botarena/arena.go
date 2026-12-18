@@ -2372,6 +2372,7 @@ func knownVariant(v string) bool {
 	case VariantNoPowerSweeps:
 		return true
 	case VariantNoOneShotCasts:
+		return true
 	case VariantWalkerMisuse:
 		return true
 	case VariantFullSurvive:
@@ -3525,6 +3526,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOneShotCasts:
 		h := heuristic.DefaultConfig()
 		h.PriceOneShotCasts = false
+		opt.Heuristic = &h
 	case VariantWalkerMisuse:
 		h := heuristic.DefaultConfig()
 		h.CastBeforeLoot = false
