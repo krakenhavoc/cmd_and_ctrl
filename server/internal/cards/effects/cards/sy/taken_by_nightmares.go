@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "e5557c9f-e4c2-41af-9fcc-371409e1dec6",
 		Name:         "Taken by Nightmares",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.ExileTheFirstTargetIfLegal(ctx); err != nil {

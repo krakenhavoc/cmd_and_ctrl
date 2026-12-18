@@ -42,6 +42,7 @@ func init() {
 		Name:         "Fertile Ground",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana(
 				"Fertile Ground — add an additional one mana of any color",

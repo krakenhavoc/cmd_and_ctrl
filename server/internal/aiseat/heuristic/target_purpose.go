@@ -221,7 +221,16 @@ func tapsNoneForDamage(c *protocol.CardView, cp castParams) bool {
 // return replaces the generic helpful-pick price and is purpose-priced.
 func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, self, source *protocol.CardView) (float64, bool) {
 	v, priced := p.pricedTargetsGross(st, targets, entryOf, self, source)
-	return v - p.removalReturnsValue(st, targets, entryOf), priced
+	v -= p.removalReturnsValue(st, targets, entryOf)
+	// #6917 (kill_drains.go): and what the kills' deaths drain from the
+	// bot.
+	dv, refuse := p.killDrainCost(st, targets, func(t targetRef, c *protocol.CardView) bool {
+		return entryKills(entryOf(t), c, source)
+	})
+	if refuse {
+		return v + suicideValue, true
+	}
+	return v - dv, priced
 }
 
 // pricedTargetsGross is pricedTargetsValue before the returns.
@@ -235,9 +244,18 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	var cards float64
 	priced := false
 	var noBlock []*protocol.CardView // #4977: can't-block picks, priced together
+	biter := p.biterOf(st, targets, entryOf)
 	for _, t := range targets {
 		e := entryOf(t)
 		if t.Kind != "player" {
+			// #6700: a bite's picks, by the biter's damage (bites.go).
+			if biter != nil {
+				if v, ok := p.biteValue(st, biter, t); ok {
+					cards += v
+					priced = true
+					continue
+				}
+			}
 			if v, ok := p.ownRemovalReturnValue(st, t, e); ok {
 				cards += v
 				priced = true
@@ -265,6 +283,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// with the move's other such picks (cant_block.go).
 			if c, ok := p.cantBlockPick(st, t, e); ok {
 				noBlock = append(noBlock, c)
+				priced = true
+				continue
+			}
+			// #6788: a phase-out, by the turns its pick is gone
+			// (phase_out.go).
+			if v, ok := p.phaseOutValue(st, t, e); ok {
+				cards += v
 				priced = true
 				continue
 			}

@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1be3eea4-eaff-469c-9689-abadac1e848c",
 		Name:         "Final Death",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

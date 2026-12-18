@@ -156,6 +156,11 @@ type answerWindow struct {
 	// ability the seat controls (#6523), else uuid.Nil: the item a move
 	// that targets it answers (ownTriggerVerdict).
 	ownTopTrigger uuid.UUID
+	// ownUnblocked is set in the declare blockers and first-strike damage
+	// steps when the seat controls an unblocked attacker: the window a
+	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
+	// amendment of 2026-12-18, #6941).
+	ownUnblocked bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -205,6 +210,23 @@ func ownTopTrigger(g *game.Game, seat uuid.UUID) uuid.UUID {
 		return uuid.Nil
 	}
 	return top.ID
+}
+
+// ninjutsuVerdict is ADR 0009's amendment of 2026-12-18 (#6941), laid
+// over a move's verdict: a ninjutsu activation (CR 702.49a, commander
+// ninjutsu included) matches in the declare blockers and first-strike
+// damage steps while the seat controls an unblocked attacker. Its row
+// declares `survive` (ADR 0142's retag: the return pulls an attacker out
+// of reach), which matches only a blocked or blocking creature there, so
+// before this the move carried false in the one window the keyword is
+// for, and smart auto-pass passed the step and the ninjutsu with it. Any
+// other move keeps `v`.
+func (w *answerWindow) ninjutsuVerdict(ninjutsu bool, v *bool) *bool {
+	if !ninjutsu || !w.ownUnblocked {
+		return v
+	}
+	yes := true
+	return &yes
 }
 
 // ownTriggerVerdict is #6523's match, laid over a move's verdict: a cast
@@ -413,6 +435,8 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 				attacking = true
 				if g.BlockedAttackerForEffect(c.InstanceID) {
 					blocked = true
+				} else if g.UnblockedAttackerForEffect(c.InstanceID) {
+					w.ownUnblocked = true
 				}
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {

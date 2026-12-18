@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "f60fb81a-969a-476c-a227-5231bbed4ad4",
 		Name:         "Forsake the Worldly",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstTarget(ctx.Game, item)

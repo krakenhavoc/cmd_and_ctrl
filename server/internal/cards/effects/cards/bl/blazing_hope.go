@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "b8d87d15-0ab4-46e3-8258-8ca267f354fd",
 		Name:         "Blazing Hope",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets: effects.TargetCreature("target creature with power greater than or equal to your life total",
 			func(g *game.Game, caster uuid.UUID, c game.Card) bool {
 				p := g.PlayerByIDForEffect(caster)

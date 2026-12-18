@@ -37,7 +37,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EndureN(effects.NewContext(g, item), item.SourceCardID, 2, "Anafenza, Unyielding Lineage")
 				}),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

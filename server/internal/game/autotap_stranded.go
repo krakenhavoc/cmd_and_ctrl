@@ -114,6 +114,13 @@ func strandsCosted(plan tapPlan, ordinary, costed []tapSource) bool {
 // plan for the whole of `cost` that funds the stranded source, or false
 // when there is none or it is no better.
 //
+// #6953: it also runs when `plan` leaves a held card unpayable (the
+// held-card check, #6857, tries only the ordinary planner's plans), and
+// then a costed plan is taken when it leaves more held cards payable.
+// The costed planner's first plan funds the Signet from whichever land
+// its order meets first, so the plans with one more of its ordinary
+// sources left out are tried too, at most heldSearchCap of them.
+//
 // Caller must hold g.mu.
 func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
 	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
@@ -124,19 +131,58 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		return nil, false
 	}
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
-	if !strandsCosted(plan, ordinary, costed) {
-		return nil, false
-	}
-	cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource)
-	if !ok || manaLeftAfter(cplan, ordinary, costed) <= manaLeftAfter(plan, ordinary, costed) {
-		return nil, false
-	}
 	j := &heldJudge{g: g, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
 	all := append(append([]tapSource(nil), ordinary...), costed...)
+	stranded := strandsCosted(plan, ordinary, costed)
 	was, wasThrift := j.judge(plan, all)
-	now, nowThrift := j.judge(cplan, all)
-	if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
+	if !stranded && was.payable == len(j.held) {
 		return nil, false
 	}
-	return cplan, true
+	wasLeft := manaLeftAfter(plan, ordinary, costed)
+	var best tapPlan
+	var bestScore heldScore
+	bestLeft := 0
+	consider := func(c tapPlan) {
+		now, nowThrift := j.judge(c, all)
+		left := manaLeftAfter(c, ordinary, costed)
+		if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
+			return
+		}
+		if now.payable == was.payable && left <= wasLeft {
+			return
+		}
+		if best == nil || now.payable > bestScore.payable || (now.payable == bestScore.payable && left > bestLeft) {
+			best, bestScore, bestLeft = c, now, left
+		}
+	}
+	cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource)
+	if !ok {
+		return nil, false
+	}
+	consider(cplan)
+	if !stranded && was.payable < len(j.held) {
+		isCosted := make(map[uuid.UUID]bool, len(costed))
+		for _, s := range costed {
+			isCosted[s.CardID] = true
+		}
+		tries := 0
+		for _, e := range cplan {
+			if isCosted[e.CardID] || tries >= heldSearchCap {
+				continue
+			}
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			tries++
+			ex := make(map[uuid.UUID]bool, len(excluded)+1)
+			for id, full := range excluded {
+				ex[id] = full
+			}
+			ex[e.CardID] = true
+			if alt, aok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, plainSource); aok {
+				consider(alt)
+			}
+		}
+	}
+	return best, best != nil
 }

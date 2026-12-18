@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "d6239ada-c72a-49b2-882c-6dae1dd366e3",
 		Name:         "Wanderer's Strike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(effects.ExileChosenTarget{}, effects.Proliferate{}),
 	})

@@ -33,7 +33,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // sweepDrainLoss is the life the opponents' declared death drains take
 // from the bot when the sweeps resolve at X.
-func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int) int {
+func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, othersOnly bool) int {
 	if len(sweeps) == 0 || st.view == nil {
 		return 0
 	}
@@ -80,6 +80,11 @@ func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int) int {
 			n := dies[c.Controller]
 			if r.any {
 				n = total
+			}
+			// #6918: an "another creature" row does not see its own
+			// source's death.
+			if othersOnly && r.othersOnly && killed[i] {
+				n--
 			}
 			per := r.each
 			if r.target > 0 && st.closestToDeadFor(c.Controller) {
@@ -138,7 +143,7 @@ func (p *Policy) sweepDrainCost(st *state, sweeps []protocol.SweepView, x int) (
 	if !p.cfg.PriceSweepDrains {
 		return 0, false
 	}
-	loss := st.sweepDrainLoss(sweeps, x)
+	loss := st.sweepDrainLoss(sweeps, x, p.cfg.DrainOthersOnly)
 	if loss <= 0 {
 		return 0, false
 	}

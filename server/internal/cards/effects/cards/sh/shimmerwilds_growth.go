@@ -23,6 +23,7 @@ func init() {
 		Name:         "Shimmerwilds Growth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		AsEnters:     effects.ChooseColorAsEnters(game.ColorForMana, "Shimmerwilds Growth"),
 		Static: []game.StaticAbility{{
 			Label:                 "Enchanted land is the chosen color.",

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "d6a9746c-eba5-4735-aec1-e70edba2c686",
 		Name:         "Secure the Scene",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve:    effects.S82M21B1ExileThenItsControllerCreates("1/1 white Soldier"),
 	})

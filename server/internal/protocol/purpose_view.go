@@ -44,6 +44,9 @@ type PurposeView struct {
 	// LandEntryOtherLandsAtLeast: a slowland's "enters tapped unless you
 	// control two or more other lands", N; land_entry is then empty.
 	LandEntryOtherLandsAtLeast int `json:"land_entry_other_lands_at_least,omitempty"`
+	// LandEntryBasicsAtLeast: a battle land's "enters tapped unless you
+	// control two or more basic lands", N; land_entry is then empty.
+	LandEntryBasicsAtLeast int `json:"land_entry_basics_at_least,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -120,6 +123,9 @@ type PurposeView struct {
 	// DeathPayoffAnyCreature: the death_payoff row also fires when a
 	// creature another player controls dies (#6595): Blood Artist.
 	DeathPayoffAnyCreature bool `json:"death_payoff_any_creature,omitempty"`
+	// DeathPayoffOthersOnly: the death_payoff row does not fire on its
+	// own source's death, "another creature" (#6918): Syr Konrad.
+	DeathPayoffOthersOnly bool `json:"death_payoff_others_only,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -150,8 +156,8 @@ type PurposeView struct {
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
-	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659) or
-	// "self_dies" (#6712), once per event. The row's other amounts are what one
+	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
+	// "self_dies" (#6712) or "creature_attacks" (#6724), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
@@ -194,6 +200,10 @@ type PurposeView struct {
 	DamageToCreature int `json:"damage_to_creature,omitempty"`
 	// DamageEachOpponent is the damage it deals to each opponent.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// DamageDefender is the damage one firing of a creature_attacks row
+	// deals the player the attacking creature attacks (#6724):
+	// Hellrider's 1.
+	DamageDefender int `json:"damage_defender,omitempty"`
 	// LifeGain is the life its controller gains.
 	LifeGain int `json:"life_gain,omitempty"`
 	// AwakenLand is the N of "Awaken N—[cost]": the +1/+1 counters put
@@ -362,7 +372,7 @@ func (p *PurposeView) Priced() bool {
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
-	q.DeathPayoffAnyCreature = false
+	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -371,6 +381,9 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift = false, false
+	// And a ping for each attacker, by the swing it adds to (#6724,
+	// attack_pings.go): the card's cast is priced as before.
+	q.DamageDefender = 0
 	return q != PurposeView{}
 }
 
@@ -424,6 +437,9 @@ type TargetPurposeView struct {
 	Reanimates bool `json:"reanimates,omitempty"`
 	// Exiles: the effect exiles the picked graveyard card (#4559).
 	Exiles bool `json:"exiles,omitempty"`
+	// PhasesOut: the clause phases the picked permanent out until its
+	// controller's next untap step (CR 702.26, #6788).
+	PhasesOut bool `json:"phases_out,omitempty"`
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
@@ -447,6 +463,10 @@ type TargetPurposeView struct {
 	// end with the turn (a counter, a type) cuts for the picked
 	// permanent's controller (#6757). Absent when the entry declares none.
 	Lasting string `json:"lasting,omitempty"`
+	// Bites: the picked creature deals damage equal to its power to the
+	// move's picks in the other slots, as their damage's source (#6700,
+	// Bite Down). Declared on the biter's slot.
+	Bites bool `json:"bites,omitempty"`
 }
 
 // TargetReturnView is game.TargetReturn on the wire: what a removal
@@ -621,6 +641,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryOtherLandsAtMost:   p.LandEntryOtherLandsAtMost,
 		LandEntryUnlessLandTypes:    p.LandEntryUnlessLandTypes,
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
+		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
@@ -646,12 +667,14 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Energy:                      p.Energy,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
+		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
+		DamageDefender:              p.DamageDefender,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		DevotionDrain:               p.DevotionDrain,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
@@ -753,7 +776,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
-				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting),
+				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
+				PhasesOut: t.PhasesOut, // #6788
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

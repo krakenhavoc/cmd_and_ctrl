@@ -1697,6 +1697,11 @@ type ReplacementEffect struct {
 	// slowlands): N, set by the shared constructor. Read by the
 	// card-purpose projection; never used to execute the replacement.
 	SelfUntappedWithOtherLandsAtLeast int
+	// SelfUntappedWithBasicsAtLeast is printed metadata for a land's
+	// "enters tapped unless you control N or more basic lands" (the
+	// battle lands): N, set by the shared constructor. Read by the
+	// card-purpose projection; never used to execute the replacement.
+	SelfUntappedWithBasicsAtLeast int
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount

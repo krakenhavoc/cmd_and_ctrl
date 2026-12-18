@@ -58,6 +58,11 @@ type Purpose struct {
 	// N, with LandEntry left empty. The reader counts its controller's
 	// other lands: at least N, it enters untapped.
 	LandEntryOtherLandsAtLeast int
+	// LandEntryBasicsAtLeast is projected from a land's own "enters
+	// tapped unless you control N or more basic lands" (the battle
+	// lands): N, with LandEntry left empty. The reader counts its
+	// controller's basic lands: at least N, it enters untapped.
+	LandEntryBasicsAtLeast int
 	// CreatureAtDevotion is projected from a God's own devotion gate
 	// (#6659): "as long as your devotion to <colours> is less than N,
 	// this isn't a creature". Nil for every other card. The reader
@@ -191,6 +196,11 @@ type Purpose struct {
 	// Its amounts are still what one death does. Refused without
 	// DeathPayoff.
 	DeathPayoffAnyCreature bool
+	// DeathPayoffOthersOnly: a DeathPayoff row that does not fire on
+	// its own source's death, "whenever another creature dies" (#6918):
+	// Syr Konrad, the Grim, Pitiless Plunderer. Refused without
+	// DeathPayoff.
+	DeathPayoffOthersOnly bool
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -325,6 +335,10 @@ type Purpose struct {
 	// Resolute Survivors' 1. (DiscardPayoff.DamageEachOpponent is the
 	// same amount PER discarded card, on a discard payoff.)
 	DamageEachOpponent int
+	// DamageDefender is the damage one firing of a creature_attacks row
+	// deals the player or planeswalker the attacking creature attacks
+	// (#6724): Hellrider's 1. Refused on any other row.
+	DamageDefender int
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
 	// LoseLifeEachOpponent is the life each opponent loses, on a
@@ -670,12 +684,17 @@ const (
 	// The row's amounts are what that one death does; the bot charges
 	// an opponent's into a sweep that kills the source.
 	FiresSelfDies TriggerFrequency = "self_dies"
+	// FiresCreatureAttacks: once for each creature its controller
+	// attacks with (#6724; Hellrider's "whenever a creature you control
+	// attacks"). The row's DamageDefender is what one firing deals the
+	// player that creature attacks.
+	FiresCreatureAttacks TriggerFrequency = "creature_attacks"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks:
 		return true
 	}
 	return false
@@ -816,6 +835,23 @@ type TargetPurpose struct {
 	// The zero value is "not declared". A change that also removes,
 	// damages or exiles the target declares nothing here.
 	Lasting TargetEffect
+	// Bites is set when the picked creature deals damage equal to its
+	// power to the move's picks in the other slots (#6700): Bite Down's
+	// "target creature you control deals damage equal to its power to
+	// target creature or planeswalker you don't control". The creature
+	// is the damage's source, so its protection, deathtouch
+	// and power decide what the other pick takes, and a recipient with
+	// protection from creatures takes nothing (CR 702.16e). Declared on
+	// the biter's slot; the biter itself is not harmed.
+	Bites bool
+	// PhasesOut is set when the clause phases its picked permanent out
+	// (CR 702.26): Teferi, Master of Time's "−3: Target creature you don't
+	// control phases out." The permanent is treated as though it does not
+	// exist until it phases in during its controller's next untap step
+	// (CR 702.26a, 702.26b), so a reader prices the pick by the turns it
+	// is gone, not as removal (#6788). Declared only on a clause that can
+	// pick a permanent, and on no other change to the same pick.
+	PhasesOut bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -876,7 +912,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == ""
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -1264,6 +1300,8 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntryUnlessLandTypes = d.Replacements[0].SelfUntappedWithLandTypes
 			// A slowland's only replacement.
 			p.LandEntryOtherLandsAtLeast = d.Replacements[0].SelfUntappedWithOtherLandsAtLeast
+			// A battle land's only replacement.
+			p.LandEntryBasicsAtLeast = d.Replacements[0].SelfUntappedWithBasicsAtLeast
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {
@@ -1312,6 +1350,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Sweep:                       p.Sweep,
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
+		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,
@@ -1324,6 +1363,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
 		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent + o.DamageEachOpponent,
+		DamageDefender:              p.DamageDefender + o.DamageDefender,
 		LifeGain:                    p.LifeGain + o.LifeGain,
 		AwakenLand:                  p.AwakenLand + o.AwakenLand,
 		ExtraLandDrops:              p.ExtraLandDrops + o.ExtraLandDrops,

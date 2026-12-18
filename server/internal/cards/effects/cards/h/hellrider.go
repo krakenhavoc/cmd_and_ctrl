@@ -49,6 +49,9 @@ func init() {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && ev.Target != uuid.Nil
 			},
 			Key: "Hellrider — 1 damage to the defending player",
+			// #6724: declared, so a bot's kill search counts a ping for
+			// each creature it attacks with.
+			Purpose: game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DealDamage{
 					Source: item.SourceCardID,

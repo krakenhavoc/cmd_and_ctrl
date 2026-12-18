@@ -3369,7 +3369,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   and puts a buff on an opponent's creature (#6612).
   `TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit` (in
   `internal/cards/effects/tests/a`) fails on an Aura whose static rows
-  are all attachment buffs and that declares neither.
+  are all attachment buffs and that declares neither. An "Enchant land" Aura
+  whose triggered mana ability adds mana for the land's controller
+  (Wild Growth) declares `AuraBenefit` too
+  (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
 - **A board wipe always declares its `Sweep`** (ADR 0126 owner decision
   2): `Matches` (the class), `How` (destroy, exile, bounce, damage,
   minus, sacrifice), `Amount` for damage and minus, or `AmountIsX` when
@@ -3466,6 +3469,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  A trigger on "whenever a creature you control attacks" that damages the
+  player that creature attacks fires `game.FiresCreatureAttacks`, once per
+  attacker, and `DamageDefender` is what one firing deals: Hellrider is
+  `game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1}`
+  ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
+  ADR 0241's fourth amendment). A trigger narrower than every creature
+  (Sanctum Seeker's Vampires) declares none.
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

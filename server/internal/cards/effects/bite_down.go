@@ -35,7 +35,10 @@ func BitingSpell(oracleID, name string) Spec {
 		OracleID:     oracleID,
 		Name:         name,
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: one-sided fight, damages a creature or planeswalker
+		// #4734: one-sided fight, damages a creature or planeswalker.
+		// #6700: slot 0 is the damage's source, so a bot prices slot 1
+		// by the biter's power and the recipient's protection.
+		Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Bites: true})},
 		Targets: Clauses(
 			TargetCreature("target creature you control", YouControl()),
 			TargetPermanent("target creature or planeswalker you don't control",

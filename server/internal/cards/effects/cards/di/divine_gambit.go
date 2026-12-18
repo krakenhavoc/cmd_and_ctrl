@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact, creature, or enchantment an opponent controls",
 			effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.OpponentControls()),
-		Purpose: game.Purpose{Answers: game.AnswerRemove},
+		Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

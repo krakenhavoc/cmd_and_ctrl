@@ -185,3 +185,79 @@ func TestBaselineDoesNotHoldDrawsForTheEndStep(t *testing.T) {
 		t.Error("DefaultConfig does not hold draws for the end step (#6593)")
 	}
 }
+
+// digTable is seat 0 with Dig Through Time (an instant that takes two
+// chosen cards of seven: a declared Tutors 2) and eight Mountains, in
+// seat `active`'s `step`. delve, when set, casts it delving three
+// graveyard cards for {3}{R}{R}.
+func digTable(t *testing.T, active int, step string, delve bool) aiseat.Input {
+	t.Helper()
+	dig := sorcery(cardID(20), 0, "Dig Through Time", "{6}{R}{R}", &protocol.PurposeView{Tutors: 2, Answers: &[]string{"value"}})
+	dig.TypeLine = "Instant"
+	v := newView(
+		[]protocol.PlayerView{
+			newSeat(0, withHand(dig)),
+			newSeat(1, withHandCount(4)), newSeat(2, withHandCount(4)), newSeat(3, withHandCount(4)),
+		},
+		withBattlefield(manaLands(8, 0, 100)...),
+		withTurn(9, active, step),
+	)
+	v.Turn.PriorityHolder = 0
+	m := castMove(t, 0, dig.InstanceID, "Cast Dig Through Time")
+	if delve {
+		m.Label = "Cast Dig Through Time delving 3"
+		m.Params = mustJSON(t, map[string]any{"instance_id": dig.InstanceID, "from_zone": "hand",
+			"delve_ids": []string{cardID(50), cardID(51), cardID(52)}})
+		m.Cost = &legal.MoveCost{Mana: "{3}{R}{R}"}
+		// Delve's three graveyard cards are lands, which nothing else uses.
+		for i := range 3 {
+			gy := land(cardID(50+i), 0)
+			v.Seats[0].Graveyard.Cards = append(v.Seats[0].Graveyard.Cards, gy)
+			v.Seats[0].Graveyard.Count++
+		}
+	}
+	return input(0, v, passMove(0), m)
+}
+
+// #6593 round 13: card selection (a declared Tutors, delve paid or not)
+// waits through an opponent's turn for the end step before the bot's,
+// as a draw does.
+func TestSelectionInstantWaitsForTheEndStepBeforeMyTurn(t *testing.T) {
+	off := heuristic.DefaultConfig()
+	off.HoldSelectionForEndStep = false
+	for _, delve := range []bool{false, true} {
+		in := digTable(t, 1, "precombat_main", delve)
+		want := in.Moves[1].Label
+		if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != want {
+			t.Fatalf("delve %v: without the hold the heuristic chose %q (%s): the test shows nothing", delve, got, decide(t, heuristic.NewWithConfig(off), in).Reason)
+		}
+		d := decide(t, heuristic.New(), in)
+		if got := chose(t, in, d); got != "Pass priority" || !strings.HasPrefix(d.Reason, "hold for the end step before my turn") {
+			t.Errorf("delve %v: chose %q (%q), want Dig Through Time held for the end step", delve, got, d.Reason)
+		}
+		in = digTable(t, 3, "end", delve)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != want {
+			t.Errorf("delve %v: chose %q in the end step before my turn, want %q", delve, got, want)
+		}
+	}
+}
+
+// In the bot's own main phase, the only cast and tapping it out, the
+// selection spell waits too.
+func TestSelectionInstantThatTapsOutWaitsInMyMainPhase(t *testing.T) {
+	in := digTable(t, 0, "precombat_main", false)
+	in.View.Seats[0].LandDropsPerTurn, in.View.Seats[0].LandsPlayedThisTurn = 1, 1
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Pass priority" || !strings.HasPrefix(d.Reason, "hold for the end step before my turn") {
+		t.Errorf("chose %q (%q), want Dig Through Time held for the end step", got, d.Reason)
+	}
+}
+
+func TestSelectionSwitchesAreOnOnlyInDefaultConfig(t *testing.T) {
+	if d := heuristic.DefaultConfig(); !d.HoldSelectionForEndStep || !d.PricePileHalf {
+		t.Error("DefaultConfig does not hold selection for the end step or price the pile at half; want both on")
+	}
+	if b := heuristic.BaselineConfig(); b.HoldSelectionForEndStep || b.PricePileHalf {
+		t.Error("BaselineConfig holds selection or prices the pile at half; want both off")
+	}
+}

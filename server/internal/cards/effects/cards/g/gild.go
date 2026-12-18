@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a5530fac-0bae-451d-921d-0dd4865ec91d",
 		Name:         "Gild",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.ExileFirstLegalCardTarget(ctx.Game, item); err != nil {

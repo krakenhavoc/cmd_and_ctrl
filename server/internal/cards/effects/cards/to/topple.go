@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "75eb30cc-688d-400a-abe3-5319b79fcbae",
 		Name:         "Topple",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature with the greatest power among creatures on the battlefield", effects.OldB679GreatestPowerAmongAllCreatures()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

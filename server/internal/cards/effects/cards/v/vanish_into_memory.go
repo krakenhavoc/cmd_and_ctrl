@@ -28,7 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d3beb624-f589-4ed5-97a0-11ad61481250",
 		Name:         "Vanish into Memory",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
+		Purpose:      game.Purpose{RemovesByExile: true, Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.VanishIntoMemoryResolve,

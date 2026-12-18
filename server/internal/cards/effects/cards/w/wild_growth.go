@@ -50,6 +50,7 @@ func init() {
 		Name:         "Wild Growth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana("Wild Growth — add an additional {G}", "{G}"),
 		},

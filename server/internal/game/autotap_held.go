@@ -20,6 +20,11 @@ import (
 // colour, so a utility rock is tapped to keep back a Plains the land drop
 // would have replaced (#6858).
 //
+// #6933: the check also runs when the plan makes more mana than the
+// cost asks for (overshoots), with no held card at stake: Sol Ring tapped
+// for a lone {1} floats a {C} that empties at the end of the step, where
+// two lands would have paid in full and left the Sol Ring's two.
+//
 // So once the planner has a plan, keepHeldCardsLocked asks the question a
 // player paying by hand asks: after this payment, which of the cards I
 // hold could I still pay for? It tries the plans the planner finds with
@@ -27,8 +32,9 @@ import (
 //
 //  1. leaves more held cards payable, or as many while tapping fewer
 //     utility lands, rocks and mana creatures (#6690's Keep), or as many
-//     of both while leaving more untapped sources of a colour a held card
-//     needs; and
+//     of both while leaving more mana to make (manaLeftAfter, #6933),
+//     or as much while leaving more untapped sources of a colour a held
+//     card needs; and
 //  2. spends nothing the first plan did not: no more Treasures, cards,
 //     life, energy or once-a-turn abilities (dearSource), no more sources
 //     than it taps, no frozen source it did not tap, no fewer of the
@@ -202,6 +208,7 @@ func lessEachColoredSymbol(cost ParsedCost, made []string) []ParsedCost {
 type heldScore struct {
 	payable  int // held cards still payable
 	keep     int // Keep sources tapped (fewer is better)
+	left     int // mana the untapped sources can still make (#6933)
 	coverage int // untapped sources of a colour a held card needs
 }
 
@@ -211,6 +218,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.keep != b.keep {
 		return a.keep < b.keep
+	}
+	if a.left != b.left {
+		return a.left > b.left
 	}
 	return a.coverage > b.coverage
 }
@@ -277,6 +287,13 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			sc.keep++
 		}
 	}
+	// #6933: mana left counts only for a plan that spends nothing dear.
+	// A dear source (a Treasure, a costless once-each-turn ability) is a
+	// last resort by owner decision (#1621), so a plan is never preferred
+	// for leaving an ordinary source untapped by leaning on one harder.
+	if t.dear == 0 {
+		sc.left = manaLeftAfter(plan, sources, nil)
+	}
 	var need [5]bool
 	for _, h := range j.held {
 		if j.payable(h, out) {
@@ -320,13 +337,14 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 			keeps = true
 		}
 	}
-	if len(held) == 0 && !keeps {
+	over := overshoots(plan, sources, short)
+	if len(held) == 0 && !keeps && !over {
 		return plan
 	}
 	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
-	if bestScore.payable == len(held) && bestScore.keep == 0 {
+	if bestScore.payable == len(held) && bestScore.keep == 0 && !over {
 		return plan
 	}
 	firstThrift := bestThrift
@@ -375,6 +393,31 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		}
 	}
 	return best
+}
+
+// overshoots reports whether `plan` makes more mana than `short` asks for
+// (#6933): Sol Ring tapped for a lone {1}, or a land tapped beside a
+// Thran Dynamo that pays the generic alone. The rest floats and empties
+// at the end of the step, so a plan of the same cost that uses its mana
+// in full may leave more for later.
+//
+// A plan that spends a dear source (dearSource: a Treasure, life, a card,
+// a costless once-each-turn ability such as Vivi Ornitier's {0}) does not
+// count: those are last resorts by owner decision (#1621), and a plan
+// that floats their surplus is the one that reached for them last.
+func overshoots(plan tapPlan, sources []tapSource, short ParsedCost) bool {
+	made := 0
+	for _, e := range plan {
+		s, ok := sourceFor(sources, e)
+		if !ok {
+			continue
+		}
+		if dearSource(s) {
+			return false
+		}
+		made += len(s.Slots)
+	}
+	return made > short.Generic+len(short.Required)
 }
 
 // samePlan reports whether two plans tap the same abilities.

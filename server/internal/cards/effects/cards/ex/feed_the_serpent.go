@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "ad404b46-dee7-41bb-969d-35b4cbaadece",
 		Name:         "Feed the Serpent",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileTheFirstTargetIfLegal(ctx)

@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "9ef676f0-53c5-4efe-9341-e960d00dbc69",
 		Name:         "Consuming Ashes",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

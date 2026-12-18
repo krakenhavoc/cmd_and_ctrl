@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d6b478d1-5015-49ba-b1aa-cbc2b08107a6",
 		Name:         "Vindictive Triumph",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove},
+		Purpose:      game.Purpose{RemovesByExile: true, Answers: game.AnswerSurvive | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

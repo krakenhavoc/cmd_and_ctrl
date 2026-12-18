@@ -63,6 +63,12 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		if p.cfg.SacrificeDyingAnyway {
 			keep -= p.dyingAnyway(st, c)
 		}
+		// #6850 (sacrifice_exiled.go): an exile takes it for certain, and
+		// its own death triggers with it.
+		if p.exiledAnyway(st, c) {
+			keep = 0
+			v -= p.cfg.DeathPayoff * float64(ownDeathRows(c))
+		}
 		// #4991: a spare creature token costs the blocker it is, not
 		// its body (spare_token.go).
 		lost := p.sacrificedValue(st, c)
@@ -359,6 +365,12 @@ func (p *Policy) dyingAnywayEligible(st *state, m legal.Move) bool {
 		}
 	}
 	switch m.Kind {
+	case legal.KindMana:
+		// #6850: an Altar's sacrifice of what an exile is taking.
+		if !p.cfg.SacrificeExiledAnyway {
+			return false
+		}
+		ids = manaSacrificeIDs(m)
 	case legal.KindCast:
 		if paramsSet(m.Params, without(nonManaCastKeys, "sacrifice_ids")) {
 			return false

@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "0236ad13-d8e4-49b4-b397-fe2f6136665d",
 		Name:         "Astarion's Thirst",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

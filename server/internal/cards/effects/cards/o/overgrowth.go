@@ -28,6 +28,7 @@ func init() {
 		Name:         "Overgrowth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana("Overgrowth — add an additional {G}{G}", "{G}{G}"),
 		},

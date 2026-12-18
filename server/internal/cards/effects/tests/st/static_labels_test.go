@@ -321,6 +321,7 @@ var familyLabelExemptions = map[string]string{
 	"EntersTappedUnlessOtherLandsAtMost":    "delegates to EntersTappedUnless, which sets the RowLabel",
 	"EntersTappedUnlessOtherLandsAtLeast":   "delegates to EntersTappedUnless, which sets the RowLabel",
 	"SelfEntersTappedUnlessLandTyped":       "delegates to SelfEntersTappedUnless, which sets the RowLabel",
+	"SelfEntersTappedUnlessTwoOrMoreBasics": "delegates to SelfEntersTappedUnless, which sets the RowLabel",
 }
 
 // familyLabelPending are constructors that should carry wording and do

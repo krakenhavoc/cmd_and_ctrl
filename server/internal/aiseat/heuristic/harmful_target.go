@@ -71,8 +71,9 @@ func rowHarmful(src *protocol.CardView, index int, t targetRef) bool {
 // card that declares nothing is priced exactly as before.
 func (p *Policy) pricedTargetsHarm(st *state, targets []targetRef, harmful func(targetRef) bool, entryOf func(targetRef) *protocol.TargetPurposeView, self, source *protocol.CardView) (float64, bool) {
 	var own, rest []targetRef
+	biter := p.biterOf(st, targets, entryOf) // #6700: the biter is not harmed
 	for _, t := range targets {
-		if t.Kind == "card" && harmful(t) {
+		if t.Kind == "card" && harmful(t) && (biter == nil || t.ID != biter.InstanceID) {
 			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
 				own = append(own, t)
 				continue

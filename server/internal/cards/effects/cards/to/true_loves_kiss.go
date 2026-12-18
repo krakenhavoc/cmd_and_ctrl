@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "9506aba2-5e1d-48c5-ace8-4beb824ad8af",
 		Name:         "True Love's Kiss",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, Draws: 1},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.ExileFirstTarget(ctx.Game, ctx.Item) }),

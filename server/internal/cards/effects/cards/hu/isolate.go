@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "f42d4556-5be2-4861-9f88-1b630b43eff2",
 		Name:         "Isolate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target permanent with mana value 1", effects.ManaValueGE(1), effects.ManaValueLE(1)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)
