@@ -5350,6 +5350,9 @@ export interface PurposeView {
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;
+  // #6665: an activated row whose controller's opponents each discard
+  // this many cards (Tinybones, Bauble Burglar 1).
+  each_opponent_discards?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
   // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:

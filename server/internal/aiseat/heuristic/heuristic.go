@@ -888,6 +888,11 @@ type Config struct {
 	// tapped, and below passing with none. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noengines7`.
 	PriceGraveyardLands bool
+	// PriceOpponentDiscards prices a row whose opponents each discard
+	// (Purpose.EachOpponentDiscards) by what the discards take from each
+	// opponent with a card in hand (#6665, opponent_discard.go). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines8`.
+	PriceOpponentDiscards bool
 	// PriceTeamPumps prices an activated row of the bot's own that
 	// declares a team pump until end of turn (Purpose.TeamPump, #4320,
 	// team_pump.go): Purphoros, God of the Forge's "{2}{R}: Creatures you
@@ -2401,6 +2406,8 @@ func DefaultConfig() Config {
 		PriceSorcerySourceCounters: true,
 		// #6809: Aftermath Analyst's lands, counted in the graveyard.
 		PriceGraveyardLands: true,
+		// #6665: Tinybones' discard.
+		PriceOpponentDiscards: true,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
@@ -3020,6 +3027,7 @@ func BaselineConfig() Config {
 	c.PriceUntappedSourceCounters = false
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
+	c.PriceOpponentDiscards = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false

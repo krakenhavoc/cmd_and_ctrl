@@ -67,6 +67,8 @@ import (
 //     controller's own (#6665);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
+//   - EachOpponentDiscards below zero or anywhere but an activated row
+//     of the controller's own (#6665);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693);
 //   - LoseLifeEachOpponent anywhere but a triggered row that says what
@@ -225,6 +227,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated) {
 		fail("sets TeamCounters off an activated row of its controller's own, or below zero — it is the counters a row puts on the activator's creatures (#6665)")
+	}
+	if p.EachOpponentDiscards < 0 || (p.EachOpponentDiscards != 0 && slot != PurposeOnActivated) {
+		fail("sets EachOpponentDiscards off an activated row of its controller's own, or below zero — it is what the activator's opponents discard (#6665)")
 	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")

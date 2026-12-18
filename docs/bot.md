@@ -2384,6 +2384,17 @@ Storyteller's draw (`draws: 1`) are declared amounts the existing
 purpose price reads. `heuristic-noengines7` seats today's heuristic
 with the outlast and graveyard-land switches off.
 
+Tinybones, Bauble Burglar's "{3}{B}, {T}: Each opponent discards a card"
+declares `each_opponent_discards: 1` (#6665), and under
+`PriceOpponentDiscards` (`opponent_discard.go`) is priced as a targeted
+discard's entry is (`giftsValue`): each opponent with a card in hand
+loses `DiscardWeight`, at the opposition weights' share; with every
+opponent's hand empty it is below passing. `heuristic-noengines8` seats
+today's heuristic without it. Twitching Doll's Spider per counter is
+left out: declared creature tokens are priced at the flat `TokenWeight`,
+which knows no power or toughness, so three 2/2 Spiders priced below the
+2/2 Doll they replace.
+
 ### Mana on a counted resolution (#4980)
 
 Soulbright Seeker's "{R}: Target creature you control gains trample

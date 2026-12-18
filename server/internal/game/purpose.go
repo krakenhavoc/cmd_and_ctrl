@@ -470,6 +470,12 @@ type Purpose struct {
 	// Lands with none entering untapped. Refused off an activated row of
 	// its controller's own.
 	LandsFromGraveyard bool
+	// EachOpponentDiscards is how many cards each opponent of its
+	// controller discards, with no target (#6665): Tinybones, Bauble
+	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
+	// target player's discard is that row's Targets entry instead.
+	// Refused off an activated row of its controller's own.
+	EachOpponentDiscards int
 	// TeamBaseX: the row sets each creature its controller controls to
 	// base power and toughness X/X until end of turn, X the activation's
 	// announced X (#6693): Mirror Entity's "{X}: Until end of turn,

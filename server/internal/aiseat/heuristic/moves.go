@@ -501,6 +501,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 				ps.lands += n
 			}
+
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
 			if answerOnly && len(st.view.StackItems) == 0 {
@@ -575,6 +576,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// creatures (team_counters.go), in place of ActivateBase.
 			if cv, ok := p.teamCountersValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (double the team's counters)", true
+			}
+			// #6665: each opponent discards (opponent_discard.go).
+			if dv, ok := p.opponentsDiscardValue(st, row); ok {
+				if !purposed {
+					v, purposed = 0, true
+				}
+				v += dv
+				reason = "activate (each opponent discards)"
 			}
 			// #6665: a +1/+1 counter on each of the bot's creatures.
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
