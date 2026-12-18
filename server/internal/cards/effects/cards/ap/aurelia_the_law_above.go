@@ -33,6 +33,10 @@ const (
 // damage goes to Aurelia's controller's opponents whoever attacked,
 // as printed.
 //
+// Both rows declare when they fire (Fires player_attacks with
+// AttackersAtLeast 3 and 5) and what one firing does, so a bot sees the
+// attacker that sets them off (#6922).
+//
 // Declared weaker than printed: with an extra combat in the same
 // turn the abilities would not fire again. The engine has no extra
 // combats, so nothing reaches it today.
@@ -43,12 +47,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16PlayerAttackedWithAtLeast(ev, source, g, 3, b16AureliaDrawLabel)
 			}, b16AureliaDrawLabel, effects.Do(effects.DrawCards{N: 1}))),
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				game.Purpose{Fires: game.FiresPlayerAttacks, AttackersAtLeast: 3, Draws: 1}),
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16PlayerAttackedWithAtLeast(ev, source, g, 5, b16AureliaDamageLabel)
 			}, b16AureliaDamageLabel, effects.Do(effects.DamageEachOpponent{N: 3}, effects.GainLife{Amount: 3}))),
+				game.Purpose{Fires: game.FiresPlayerAttacks, AttackersAtLeast: 5, DamageEachOpponent: 3, LifeGain: 3}),
 		},
 	})
 }

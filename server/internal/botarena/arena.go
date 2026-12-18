@@ -383,6 +383,13 @@ const VariantNoTargetOutcomes = "notargetoutcomes"
 // NoTargetOutcomesContestant is an arena name only.
 const NoTargetOutcomesContestant = string(tiers.Heuristic) + "-" + VariantNoTargetOutcomes
 
+// VariantNoAttackPunishers reads Aurelia, the Law Above as a body as before #6922
+// (Config.AttackPunishers false), seated as `heuristic-noattackpunishers`.
+const VariantNoAttackPunishers = "noattackpunishers"
+
+// NoAttackPunishersContestant is an arena name only.
+const NoAttackPunishersContestant = string(tiers.Heuristic) + "-" + VariantNoAttackPunishers
+
 // VariantNoPickedRemoval leaves Council's Judgment at the cast floor,
 // votes by board value and prices Kalonian Hydra at its size now, as
 // before #6921 (Config.PricePickedRemoval and RemovalSeesAttackGrowth
@@ -1833,6 +1840,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
 	case NoTargetOutcomesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTargetOutcomes}, nil
+	case NoAttackPunishersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPunishers}, nil
 	case NoPickedRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickedRemoval}, nil
 	case NoLifelinkDrainContestant:
@@ -2383,6 +2392,8 @@ func knownVariant(v string) bool {
 	case VariantNoPickedRemoval:
 		return true
 	case VariantNoLifelinkDrain:
+		return true
+	case VariantNoAttackPunishers:
 		return true
 	case VariantNoDrawPunishers:
 		return true
@@ -3230,6 +3241,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTargetOutcomes:
 		h := heuristic.DefaultConfig()
 		h.PriceTargetOutcomes = false
+		opt.Heuristic = &h
+	case VariantNoAttackPunishers:
+		h := heuristic.DefaultConfig()
+		h.AttackPunishers = false
 		opt.Heuristic = &h
 	case VariantNoPickedRemoval:
 		h := heuristic.DefaultConfig()
