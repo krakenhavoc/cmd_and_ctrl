@@ -25,6 +25,7 @@ func init() {
 		Name:         "Spawning Grounds",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: spawningGroundsGrant,
 			Activated: []effects.ActivatedAbility{{

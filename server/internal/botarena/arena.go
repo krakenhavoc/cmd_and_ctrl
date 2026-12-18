@@ -414,6 +414,14 @@ const VariantNoShrinkPicks = "noshrinkpicks"
 // NoShrinkPicksContestant is an arena name only.
 const NoShrinkPicksContestant = string(tiers.Heuristic) + "-" + VariantNoShrinkPicks
 
+// VariantNoTapPicks prices a tap-only ability's pick of an opposing
+// creature as removal, already tapped or not, as before #6968
+// (Config.PriceTapPicks false), seated as `heuristic-notappicks`.
+const VariantNoTapPicks = "notappicks"
+
+// NoTapPicksContestant is an arena name only.
+const NoTapPicksContestant = string(tiers.Heuristic) + "-" + VariantNoTapPicks
+
 // VariantNoBeneficialRows prices an activation's Beneficial pick and
 // Liliana's "+X/+X or -X/-X" as before #6715
 // (Config.PriceBeneficialRows false), seated as
@@ -1833,6 +1841,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
 	case NoShrinkPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShrinkPicks}, nil
+	case NoTapPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTapPicks}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -2368,7 +2378,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks:
 		return true
 	case VariantNoPickedRemoval:
 		return true
@@ -3235,6 +3245,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoShrinkPicks:
 		h := heuristic.DefaultConfig()
 		h.PriceShrinkPicks = false
+		opt.Heuristic = &h
+	case VariantNoTapPicks:
+		h := heuristic.DefaultConfig()
+		h.PriceTapPicks = false
 		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()

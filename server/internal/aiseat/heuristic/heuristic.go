@@ -1359,6 +1359,14 @@ type Config struct {
 	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceShrinkPicks bool
+	// PriceTapPicks prices the pick of an ability of the bot's own whose
+	// text only taps its target (Drowner of Hope's "Sacrifice an Eldrazi
+	// Scion: Tap target creature.") by what the tap stops: a blocker
+	// before the bot's own blocks, an attacker before its controller's
+	// attack, nothing on a creature already tapped (tap_targets.go,
+	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
+	// priced as removal. On in DefaultConfig; off in BaselineConfig.
+	PriceTapPicks bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2518,6 +2526,8 @@ func DefaultConfig() Config {
 		PriceTargetOutcomes: true,
 		// #6699: -1/-1 counters on the creature they cost least.
 		PriceShrinkPicks: true,
+		// #6968: a tap is worth what it stops.
+		PriceTapPicks: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -3085,6 +3095,7 @@ func BaselineConfig() Config {
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
 	c.PriceShrinkPicks = false
+	c.PriceTapPicks = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

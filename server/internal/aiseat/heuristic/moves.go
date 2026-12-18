@@ -470,6 +470,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if p.cfg.PriceTargetOutcomes && !across && src != nil {
 			rowTargets = st.dropUnkilledShrinks(src, rowAt(src, cp.AbilityIndex), rowTargets)
 		}
+		// #6968: a row that only taps its pick is worth what the tap
+		// stops, not removal (tap_targets.go).
+		var tapV float64
+		if p.cfg.PriceTapPicks && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && tapOnlyLabel(row.Label) {
+				var picks []*protocol.CardView
+				rowTargets, picks = st.splitTapPicks(rowTargets)
+				tapV = p.tapPicksValue(st, picks)
+			}
+		}
 		// #6715: a Beneficial clause's pick that helps an opponent
 		// (beneficial_pick.go).
 		var benefitV float64
@@ -487,7 +497,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
-		targetV += benefitV
+		targetV += benefitV + tapV
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
