@@ -4120,6 +4120,19 @@ together off in `heuristic-noselection`:
   the five are worth; 2 is the smaller pile of a near-even split, which it
   never takes.
 
+**The end step's cast is worth more (#6593, last slice).**
+`Config.EndStepDrawEdge` (1.0 in `DefaultConfig`, 0 in `BaselineConfig()`
+and the arena's `heuristic-noeotedge`) is the share of a draw instant's
+cast price that HoldUpMana (`holdup.go`) adds when it weighs keeping the
+draw's mana open against this turn's other casts. Cast in the end step
+before the bot's turn, the draw chooses with the opponents' turns seen,
+and the open mana threatens an answer through them. Priced at exactly its
+main-phase cast, the hold never won: Fact or Fiction (+1.80) lost every
+turn to a 3/3 for four (+2.71), and was cast in under half the games it
+was offered in. With the edge it is held over that 3/3, not over a 4/4
+(+4.02). A line that casts the draw itself keeps the plain price; whether
+to hold that one is `endStepDraw`'s call, above.
+
 ### Flash creatures wait for the opponents' turns (#6680, S75)
 
 In 48 decision-logged games the bot cast 34 of its 37 flash permanents in

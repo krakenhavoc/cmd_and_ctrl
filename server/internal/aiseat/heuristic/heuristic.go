@@ -259,6 +259,17 @@ type Config struct {
 	// #6593 round 13). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-noselection`.
 	HoldSelectionForEndStep bool
+	// EndStepDrawEdge is the share of a draw instant's cast price that
+	// holding it for the end step before the bot's turn adds, when
+	// HoldUpMana weighs keeping its mana open against this turn's
+	// development (holdup.go, #6593's last slice). Cast there, the draw
+	// sees the opponents' turns before it chooses and its open mana
+	// threatens an answer through them; priced at exactly its main-phase
+	// cast, the hold lost every tie to a land-drop turn's creature, and
+	// Fact or Fiction and Pull from Tomorrow were cast in under half of
+	// their games. 0 prices the hold at the cast, as before; 0 in
+	// BaselineConfig and the arena's `heuristic-noeotedge`.
+	EndStepDrawEdge float64
 	// PricePileHalf prices the pile the bot keeps of an opponent's split
 	// of n cards (Fact or Fiction) at n/2 cards: it takes the pile worth
 	// more, so it keeps at least half of what the cards are worth. Off,
@@ -2904,6 +2915,9 @@ func DefaultConfig() Config {
 		HoldDrawsForEndStep: true,
 		// #6770: the held draw's X leaves room for development.
 		EndStepDrawLadder: true,
+		// #6593: the end step's cast of a held draw is worth more than
+		// the main phase's.
+		EndStepDrawEdge: 1.0,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -3492,6 +3506,7 @@ func BaselineConfig() Config {
 	c.HoldDrawsForEndStep = false
 	c.EndStepDrawLadder = false
 	c.HoldSelectionForEndStep = false
+	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false

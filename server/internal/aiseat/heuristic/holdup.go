@@ -29,7 +29,8 @@ import (
 //     and the chance it is cast before the bot's next untap:
 //   - a draw instant (Fact or Fiction, Pull from Tomorrow): its cast
 //     price, for sure: the end step before the bot's turn casts it with
-//     the mana left (ADR 0126 §5);
+//     the mana left (ADR 0126 §5), plus Config.EndStepDrawEdge's share
+//     of it for choosing with the opponents' turns seen (#6593);
 //   - a counterspell: holdCounterShare of CounterValue less the card,
 //     at the chance an
 //     opponent casts a spell before the bot's turn, one minus
@@ -132,6 +133,23 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	lineCands, lineVal, ok := p.lineCandidates(st, moves, vals, line)
 	if !ok {
 		return d, false
+	}
+	// #6593: Config.EndStepDrawEdge weighs the end step's cast of a draw
+	// against other casts this turn. A line that casts the draw itself
+	// is endStepDraw's to hold or not (eot_draws.go), so there the draw
+	// keeps its plain price.
+	if p.cfg.EndStepDrawEdge > 0 {
+		for i := range holds {
+			if holds[i].kind != holdSure || holds[i].pick != "" {
+				continue
+			}
+			for _, c := range lineCands {
+				if sameCard(c.card, holds[i].card) {
+					holds[i].value /= 1 + p.cfg.EndStepDrawEdge
+					break
+				}
+			}
+		}
 	}
 	devs := p.eligibleCasts(st, moves, vals)
 	best := holdChoice{}
@@ -447,7 +465,9 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			}
 		case len(spellTargets(card, cp)) == 0 && castPurpose(card, cp).drawsAny():
 			if vals[i] > p.cfg.PassThreshold {
-				add(holdCard{card: card, cost: cost, kind: holdSure, value: vals[i], chance: 1})
+				// #6593: the end step's cast is worth more than this
+				// main phase's (Config.EndStepDrawEdge).
+				add(holdCard{card: card, cost: cost, kind: holdSure, value: vals[i] * (1 + p.cfg.EndStepDrawEdge), chance: 1})
 			}
 		}
 	}
