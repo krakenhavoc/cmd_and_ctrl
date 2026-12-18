@@ -782,6 +782,11 @@ type Config struct {
 	// Pridemate's +1/+1 counter. Off (the zero value) prices the grant by
 	// its life alone.
 	PriceLifeGainPayoffs bool
+	// PriceDrawPunishers charges each card a move draws for the bot the
+	// life its opponents' declared per-draw punishers make it lose
+	// (#6920, draw_punisher.go): Sheoldred, the Apocalypse's 2. Off (the
+	// zero value) prices a draw by its cards alone.
+	PriceDrawPunishers bool
 	// PriceSpareTokens prices a spare creature token sacrificed to pay a
 	// cost at the blocker it is rather than its body (#4991,
 	// spare_token.go): a token is spare when the bot still controls
@@ -2190,6 +2195,8 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
+		// #6920: a card drawn under Sheoldred costs 2 life.
+		PriceDrawPunishers: true,
 		// #4991: spare tokens stay at their board value (the price lost
 		// in the arena); two copies kept when it is turned on.
 		SpareTokenKeep: 2,
@@ -2766,6 +2773,7 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
+	c.PriceDrawPunishers = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
 	c.SpareTokenKeep = 0

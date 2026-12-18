@@ -110,6 +110,14 @@ func landfallExtraTriggers(c *protocol.CardView) int {
 // landfallRowValue prices one row's payoff for one land.
 func (st *state) landfallRowValue(cfg Config, l *protocol.LandfallPayoffView) float64 {
 	v := st.w.Hand * float64(l.Draws)
+	// #6920: an opponent's Sheoldred charges each card
+	// (draw_punisher.go). A draw that would kill the bot is worth less
+	// than none: it is a reason not to make the payoff fire.
+	if punish, dies := st.drawPunishCost(cfg, float64(l.Draws)); dies {
+		v -= cfg.LethalBonus
+	} else {
+		v -= punish
+	}
 	if l.LifeGain > 0 && st.myEval != nil {
 		v += float64(l.LifeGain) * st.w.MarginalLife(st.myEval.Life)
 	}

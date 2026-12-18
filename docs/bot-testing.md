@@ -6097,6 +6097,21 @@ dying-anyway bar at `LeftoverThreshold`, which the ping's own price
 that comment's "a doomed source's own activation needs a floor" asked
 for.
 
+## Draws under an opponent's Sheoldred (#6920, S75)
+
+With `PriceDrawPunishers` each card a draw move or a payoff row draws for
+the bot costs the life an opponent's `opponent_draw` row with
+`drawer_loses_life` makes it lose (`draw_punisher.go`).
+`judged-104cc90b-2027-s2` is A-13005-sw R10 replayed: at 5 life under
+Sheoldred, the bot no longer casts Pull from Tomorrow for X=5 (+4.20 on
+develop) or Divination. Replayed against the pin the deal now goes to the
+current side (current3 at turn 11; baseline1 won at turn 12 before).
+
+Head to head on table A, `heuristic` against `heuristic-nodrawpunishers`,
+seeds 13000–13047, both seatings: 49 / 47 (51.0%, 41.2–60.8), Elo +7
+(−62 to +76); same policy won both seatings in 2 deals for the change
+and 1 against.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):

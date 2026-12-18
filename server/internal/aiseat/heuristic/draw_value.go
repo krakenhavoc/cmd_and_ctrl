@@ -90,6 +90,17 @@ func (p *Policy) drawsValue(st *state, n float64, self *protocol.CardView) float
 	if n <= 0 {
 		return 0
 	}
+	// #6920: an opponent's Sheoldred charges each card (draw_punisher.go).
+	punish, dies := st.drawPunishCost(p.cfg, n)
+	if dies {
+		return suicideValue
+	}
+	return p.drawsValueUnpunished(st, n, self) - punish
+}
+
+// drawsValueUnpunished is drawsValue before the opponents' per-draw
+// punishers.
+func (p *Policy) drawsValueUnpunished(st *state, n float64, self *protocol.CardView) float64 {
 	// #6790 (library_clock.go): a draw past the library's last card
 	// loses the game, and the cards under the clock's floor buy nothing.
 	n, decks := p.libraryDraws(st, n)
