@@ -54,6 +54,11 @@ func (p *Policy) heldTeamPump(st *state, pump *protocol.PumpView, lethal bool) (
 		if st.attackersBlockable() {
 			return 0, true
 		}
+		// #6919: with nothing left to block, the attack is what it
+		// will be, and lifelink's life and drain are priced on it.
+		if p.cfg.LifelinkTeamDrain && grantsLifelink(pump) {
+			return p.pumpAfterBlocks(st, pump), true
+		}
 	case "declare_blockers":
 		return p.pumpAfterBlocks(st, pump), true
 	}
@@ -117,7 +122,7 @@ func (p *Policy) pumpAfterBlocks(st *state, pump *protocol.PumpView) float64 {
 		before[a.AttackingTarget] += was
 		after[a.AttackingTarget] += now
 		v += float64(now-was) * p.cfg.DamageToOpponent
-		if hasKeyword(up, "lifelink") && st.myEval != nil {
+		if hasKeyword(up, "lifelink") && st.myEval != nil && !(p.cfg.LifelinkTeamDrain && grantsLifelink(pump)) {
 			v += float64(combatPower(up)-combatPower(a)) * st.w.MarginalLife(st.myEval.Life)
 		}
 		if len(blockers) == 0 {
@@ -136,11 +141,18 @@ func (p *Policy) pumpAfterBlocks(st *state, pump *protocol.PumpView) float64 {
 			v += st.permanentValue(a)
 		}
 	}
+	killed := false
 	for def, n := range after {
 		if e := st.evals[def]; e != nil && !e.CantLoseLife && before[def] < e.Life && n >= e.Life {
 			v += p.cfg.LethalBonus
+			killed = true
 			break
 		}
+	}
+	// #6919: lifelink gains the damage dealt, blocked or not, and a
+	// drain payoff makes an opponent lose it again (lifelink_drain.go).
+	if lv, ok := p.lifelinkAttackGain(st, pump, after, killed); ok {
+		v += lv
 	}
 	if v > 0 {
 		v += p.cfg.CombatGrant
