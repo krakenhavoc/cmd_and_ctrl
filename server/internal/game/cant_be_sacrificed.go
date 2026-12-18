@@ -135,12 +135,26 @@ func (g *Game) sacrificeableLocked(ids []uuid.UUID) []uuid.UUID {
 // with no key can never be part of the payment (CR 201.2b), so it is no
 // candidate either.
 //
+// The world rules (Yasharn's, Angel of Jubilation's) are read once for
+// the whole walk (WorldCostBars, #6753), not once per candidate: the view
+// asks this for every sacrifice-cost ability on the board, so a walk of
+// the battlefield per candidate made each view cubic in the board, and
+// a 237-permanent precon board slowed every move (#6997).
+//
 // Caller must hold g.mu (read or write).
 func (g *Game) SacrificeCostCandidatesForEffect(playerID, sourceID uuid.UUID, spec *TargetSpec) []uuid.UUID {
 	var out []uuid.UUID
+	var bars *WorldCostBars
 	for _, id := range g.costCandidatesLocked(playerID, sourceID, spec).Cards {
 		c := findBattlefieldCard(g, id)
-		if c == nil || c.Controller != playerID || g.sacrificeCostBarredLocked(c) {
+		if c == nil || c.Controller != playerID {
+			continue
+		}
+		if bars == nil {
+			b := g.worldCostBarsLocked()
+			bars = &b
+		}
+		if g.sacrificeCostBarredWithLocked(c, *bars) {
 			continue
 		}
 		if spec != nil && spec.Different != nil {
