@@ -2025,7 +2025,11 @@ declared draws (`drawsValue`):
   dredge, a mill cost and an exile-the-top cost (`DredgeLibraryFloor`,
   10) rise to it.
 
-Tezzeret's Gambit now declares its two draws. `BaselineConfig()` turns
+Tezzeret's Gambit now declares its two draws, and so do Teferi, Time
+Raveler's −3 and Vraska, Betrayal's Sting's 0 (one each) and Garruk, Primal
+Hunter's −3 (`draws_counted: greatest_power`, #6790). A "you may draw"
+prompt the library can't cover is declined (`may_draw.go`). Greater Good's
+draw (the sacrificed creature's power) is still undeclared. `BaselineConfig()` turns
 the switch off; `heuristic-nolibraryclock` seats today's heuristic
 without it. Not yet seen: a trigger's exile per land drop (Valakut
 Exploration) and an opponent's mill.
@@ -2905,9 +2909,15 @@ bot's life price (`LifeCostValue`). It is charged on a draw spell or row
 (`drawsValue`: Pull from Tomorrow's X, Divination, Read the Bones) and on a
 payoff row's draw (`landfallRowValue`: Tatyova's landfall card), and a
 draw whose life is all the bot has left is refused. A "you may draw"
-prompt (Rhystic Study's offer, Solemn Simulacrum's death trigger) says
-nothing on the wire about drawing and is not charged yet.
-`heuristic-nodrawpunishers` turns it off; `BaselineConfig` leaves it off.
+prompt (Rhystic Study's offer, Solemn Simulacrum's death trigger) now says
+how many cards its yes draws (`accept_draws`), and `may_draw.go` answers it
+the same way: declined when the punisher's life is all the bot has, when
+the library can't cover it (`Config.PriceLibraryClock`), or when the cards
+under the clock's floor are worth less than the life; otherwise answered as
+before. Nekusar, the Mindrazer's ping declares `drawer_loses_life` 1.
+Orcish Bowmasters is not declared: its 1 damage goes to any target, not
+necessarily the drawer. `heuristic-nodrawpunishers` turns it off;
+`BaselineConfig` leaves it off.
 
 With `Config.PriceShrinkPicks` (`shrink_picks.go`, #6699), a Harmful
 `pick_target` of the bot's own creature whose label puts -1/-1 counters

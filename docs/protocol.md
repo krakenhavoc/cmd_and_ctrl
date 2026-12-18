@@ -571,6 +571,13 @@ that the decline puts elsewhere: Sylvan Library's "pay 4 life to keep it". A
 bot prices the keep by the room left in its hand. The field is omitted when
 false.
 
+**Draw hint (#6920):** a `confirm` or `trigger_prompt` pending choice may carry
+`accept_draws: N` when its "yes" draws N cards for the chooser: Rhystic
+Study's "draw a card?", Solemn Simulacrum's death trigger, Moon-Circuit
+Hacker's hit. A bot charges the draw what an opponent's per-draw punisher
+takes and declines one its library can't cover. The field is omitted when the
+prompt declares no draw.
+
 
 `activate_mana_ability` also accepts `tap_ids?: ["<uuid>", ...]` for a
 mana ability's `tap_others_options` cost (#758, #5447). This field is
@@ -4530,7 +4537,7 @@ Every field is omitted when zero.
 |---|---|---|
 | `draws` | cards its controller draws (on an `any_player` row, the activator) | Night's Whisper 2 |
 | `draws_is_x` | on a card or a spell's mode: its controller draws the X the cast announces, so `draws` stays absent (#6593) | Pull from Tomorrow, Sphinx's Revelation |
-| `draws_counted` | on a card or a spell's mode: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls) or `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) | Shamanic Revelation `creatures` |
+| `draws_counted` | on a card, a spell's mode or an activated row: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls), `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) or `greatest_power` (the greatest power among its creatures: Garruk, Primal Hunter's −3, #6790) | Shamanic Revelation `creatures` |
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |

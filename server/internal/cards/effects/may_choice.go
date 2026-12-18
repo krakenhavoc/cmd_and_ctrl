@@ -217,7 +217,14 @@ func (m MayChoice) Apply(ctx *Context) error {
 			})
 		}
 	}
+	// #6920: the prompt says how many cards a yes draws, when the
+	// chooser is the one who draws them.
+	acceptDraws := 0
+	if m.Draws > 0 && (m.Drawer == uuid.Nil || m.Drawer == chooser) {
+		acceptDraws = m.Draws
+	}
 	_, err := ctx.Game.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
+		AcceptDraws:     acceptDraws,
 		Chooser:         chooser,
 		Source:          ctx.Source(),
 		Question:        m.Question,

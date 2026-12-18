@@ -61,8 +61,9 @@ type PurposeView struct {
 	// DrawsCounted names what a draw counted at resolution counts
 	// (#6593): "creatures" (a card for each creature its controller
 	// controls) or "greatest_power_non_human" (the greatest power among
-	// the non-Human creatures its controller controls). Draws is then
-	// zero.
+	// the non-Human creatures its controller controls) or
+	// "greatest_power" (the greatest power among its controller's
+	// creatures, #6790). Draws is then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.

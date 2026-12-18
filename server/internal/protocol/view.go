@@ -942,6 +942,11 @@ type PendingChoiceView struct {
 	// Library's "pay 4 life to keep it"). A hint: a bot prices the keep
 	// by the room left in its hand. The client may ignore it.
 	AcceptKeepsCard bool `json:"accept_keeps_card,omitempty"`
+	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
+	// "you may draw" confirm or trigger_prompt (#6920: Rhystic Study's
+	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
+	// an opponent's per-draw punisher. Absent when none is declared.
+	AcceptDraws int `json:"accept_draws,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -12530,6 +12535,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.PoisonCost = c.PoisonCost
 			v.DeclineEndsLoop = c.DeclineEndsLoop
 			v.AcceptKeepsCard = c.AcceptKeepsCard
+		}
+		// #6920: a "you may draw" says how many it draws.
+		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt {
+			v.AcceptDraws = c.AcceptDraws
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

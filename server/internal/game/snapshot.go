@@ -2603,8 +2603,10 @@ type pendingChoiceSnapshot struct {
 	// DeclineEndsLoop is PendingChoice.DeclineEndsLoop (#2040).
 	DeclineEndsLoop bool `json:"declineEndsLoop,omitempty"`
 	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713).
-	AcceptKeepsCard bool   `json:"acceptKeepsCard,omitempty"`
-	DeclineLabel    string `json:"declineLabel,omitempty"`
+	AcceptKeepsCard bool `json:"acceptKeepsCard,omitempty"`
+	// AcceptDraws is PendingChoice.AcceptDraws (#6920).
+	AcceptDraws  int    `json:"acceptDraws,omitempty"`
+	DeclineLabel string `json:"declineLabel,omitempty"`
 	// Private is PendingChoice.private (ADR 0133, #4298): the prompt names a
 	// card in a hidden zone, so the wire strips its words from every viewer
 	// but the chooser. Carried since the opening-hand offer is keyed.
@@ -4384,6 +4386,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		PoisonCost:            c.PoisonCost,
 		DeclineEndsLoop:       c.DeclineEndsLoop,
 		AcceptKeepsCard:       c.AcceptKeepsCard,
+		AcceptDraws:           c.AcceptDraws,
 		Private:               c.private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,
@@ -5699,6 +5702,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		PoisonCost:            c.PoisonCost,
 		DeclineEndsLoop:       c.DeclineEndsLoop,
 		AcceptKeepsCard:       c.AcceptKeepsCard,
+		AcceptDraws:           c.AcceptDraws,
 		private:               c.Private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,

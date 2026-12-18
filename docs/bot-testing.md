@@ -6331,6 +6331,17 @@ seeds 13000–13047, both seatings: 49 / 47 (51.0%, 41.2–60.8), Elo +7
 (−62 to +76); same policy won both seatings in 2 deals for the change
 and 1 against.
 
+**"You may draw" prompts (#6920, #6790).** A confirm or trigger prompt
+whose yes draws now says so (`accept_draws`), and `may_draw.go` charges it
+the same punisher life and library clock. `may_draw_test.go` pins Rhystic
+Study's offer and Solemn Simulacrum's death draw at 2 life under Sheoldred
+(declined; `heuristic-nodrawpunishers` draws), at 30 life (taken), with no
+punisher (taken), at an empty library (declined) and at 1 life under
+Nekusar (declined). Head to head on table A against
+`heuristic-nodrawpunishers`, seeds 13000–13023, both seatings: 24 / 24
+(50.0%, 36.4–63.6), every deal split. Strength suite: 831 of 1010, no new
+misses.
+
 ## Council's Judgment at its pick (#6921, S75)
 
 Council's Judgment names no target, so the removal price never reached it:
@@ -6351,7 +6362,6 @@ seeds 13000–13047, both seatings: 46 / 50 (47.9%, 38.2–57.8), Elo −14
 Council's Judgment cast at Adeline on turn 3, at Usher of the Fallen and
 at Terastodon, and its ballots following the cast; no wrong pick was
 found, so they are read as noise.
-
 
 ## Test knobs
 

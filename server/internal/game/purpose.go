@@ -89,8 +89,9 @@ type Purpose struct {
 	// cards equal to the greatest power among non-Human creatures you
 	// control" (Return of the Wildspeaker). Draws is then zero, since no
 	// printed number would be true; the reader counts from the view, as
-	// it does for TokensPerControlled. Declared on the card or a spell's
-	// mode only.
+	// it does for TokensPerControlled. Declared on the card, a spell's
+	// mode or an activated row (#6790: Garruk, Primal Hunter's −3,
+	// DrawCountGreatestPower).
 	DrawsCounted DrawCount
 	// EachPlayerDrawsX is set when each player, its controller among
 	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
@@ -715,6 +716,9 @@ const (
 	// DrawCountGreatestPowerNonHuman is the greatest power among the
 	// non-Human creatures its controller controls.
 	DrawCountGreatestPowerNonHuman DrawCount = "greatest_power_non_human"
+	// DrawCountGreatestPower is the greatest power among the creatures
+	// its controller controls (#6790: Garruk, Primal Hunter's −3).
+	DrawCountGreatestPower DrawCount = "greatest_power"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.

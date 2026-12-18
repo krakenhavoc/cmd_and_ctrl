@@ -154,8 +154,11 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		fail("has a negative amount")
 	}
 	drawSlot := slot == PurposeOnCard || slot == PurposeOnSpellMode
-	if (p.DrawsIsX || p.DrawsCounted != "" || p.PileSplit != 0) && !drawSlot {
-		fail("sets DrawsIsX, DrawsCounted or PileSplit off the card or a spell's mode — they are what a spell draws (#6593)")
+	if (p.DrawsIsX || p.PileSplit != 0) && !drawSlot {
+		fail("sets DrawsIsX or PileSplit off the card or a spell's mode — they are what a spell draws (#6593)")
+	}
+	if p.DrawsCounted != "" && !drawSlot && slot != PurposeOnActivated {
+		fail("sets DrawsCounted off the card, a spell's mode or an activated row (#6593, #6790)")
 	}
 	if p.DrawsIsX && p.DrawsCounted != "" {
 		fail("sets both DrawsIsX and DrawsCounted (#6593)")
@@ -166,8 +169,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
-	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman {
-		fail("names a DrawsCounted other than creatures or greatest_power_non_human (#6593)")
+	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower {
+		fail("names a DrawsCounted other than creatures, greatest_power_non_human or greatest_power (#6593, #6790)")
 	}
 	if p.LandsUntapped > p.Lands {
 		fail("says more lands enter untapped (LandsUntapped) than it puts onto the battlefield (Lands) (ADR 0136 §2)")
