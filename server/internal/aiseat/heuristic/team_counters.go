@@ -37,6 +37,32 @@ func (p *Policy) teamCountersValue(st *state, src *protocol.CardView, row *proto
 	return float64(n*st.counterMultiplier()) * (st.w.Power + st.w.Toughness), true
 }
 
+// #6665: Leyline of Abundance's "{6}{G}{G}: Put a +1/+1 counter on each
+// creature you control" declared only that it answers with a pump, and
+// was offered in 3 seat-games and used in none. It now declares
+// `team_counters: 1` (Purpose.TeamCounters), and under the same switch
+// it is worth the counters it puts: one per creature the bot controls
+// that can have counters, times its counter doublers, at the same
+// weights. With no such creature it is worth less than passing.
+
+// teamCountersPutValue prices a row of the bot's own that puts +1/+1
+// counters on each creature it controls, and whether row is such a row.
+func (p *Policy) teamCountersPutValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView) (float64, bool) {
+	if !p.cfg.PriceTeamCounters || src == nil || row == nil || row.Purpose == nil || row.Purpose.TeamCounters <= 0 || src.Controller != st.me {
+		return 0, false
+	}
+	n := 0
+	for _, b := range st.bf {
+		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
+			n++
+		}
+	}
+	if n == 0 {
+		return idleCounterDoubling, true
+	}
+	return float64(n*row.Purpose.TeamCounters*st.counterMultiplier()) * (st.w.Power + st.w.Toughness), true
+}
+
 // teamPlusOneCounters is the +1/+1 counters on the creatures the bot
 // controls.
 func (st *state) teamPlusOneCounters() int {

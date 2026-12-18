@@ -63,6 +63,10 @@ import (
 //     DeathPayoffOthersOnly without it (#6918), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
+//   - TeamCounters below zero or anywhere but an activated row of the
+//     controller's own (#6665);
+//   - LandsFromGraveyard anywhere but an activated row of the
+//     controller's own (#6809);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693);
 //   - LoseLifeEachOpponent anywhere but a triggered row that says what
@@ -218,6 +222,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	// triggered row, which says it fires on the attack.
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
+	}
+	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated) {
+		fail("sets TeamCounters off an activated row of its controller's own, or below zero — it is the counters a row puts on the activator's creatures (#6665)")
+	}
+	if p.LandsFromGraveyard && slot != PurposeOnActivated {
+		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")

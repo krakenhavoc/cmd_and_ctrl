@@ -2360,6 +2360,30 @@ energy buys a lasting +1/+1. On an opponent's turn it stays under
 `BaselineConfig()` turns it off; `heuristic-nofreecounters` seats today's
 heuristic without it.
 
+`PriceSorcerySourceCounters` (#6665, on by default) prices it too for a
+row that may be activated only as a sorcery, tap or not: outlast (Abzan
+Falconer's "Outlast {W}"), whose 0.20 left it unused in every seat-game
+it was offered in. A sorcery-speed row has no end step to wait for, so
+the case against the switch does not apply; its tap is still charged by
+`tapCreatureCost` (the attack before combat, the blocker after).
+`RprB04Outlast` declares `source_counters: 1` for every outlast card.
+
+Two more activated rows that declared only what they answer are priced
+by what they put (#6665, #6809). Leyline of Abundance's "{6}{G}{G}: Put
+a +1/+1 counter on each creature you control" declares `team_counters:
+1` and, under `PriceTeamCounters` (`team_counters.go`), is worth a
+counter on each of the bot's creatures that can have one, times its
+counter doublers, and less than passing with no creature. Aftermath
+Analyst's "{3}{G}, Sacrifice this creature: Return all land cards from
+your graveyard to the battlefield tapped" declares
+`lands_from_graveyard`, and under `PriceGraveyardLands`
+(`graveyard_lands.go`) is priced as that many tapped lands, counted in
+the bot's graveyard, less its sacrificed source, and less than passing
+with none. Chivalric Alliance's Knight (`tokens: 1`) and Staff of the
+Storyteller's draw (`draws: 1`) are declared amounts the existing
+purpose price reads. `heuristic-noengines7` seats today's heuristic
+with the outlast and graveyard-land switches off.
+
 ### Mana on a counted resolution (#4980)
 
 Soulbright Seeker's "{R}: Target creature you control gains trample

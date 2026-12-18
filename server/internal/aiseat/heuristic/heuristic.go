@@ -876,6 +876,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nofreecounters`.
 	PriceUntappedSourceCounters bool
+	// PriceSorcerySourceCounters prices those counters for a row that
+	// may be activated only as a sorcery, whatever PriceSourceCounters
+	// says (#6665, source_counter.go): outlast (Abzan Falconer) was never
+	// used. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noengines7`.
+	PriceSorcerySourceCounters bool
+	// PriceGraveyardLands prices a row that returns every land card from
+	// the bot's graveyard (Purpose.LandsFromGraveyard, #6809,
+	// graveyard_lands.go) as that many lands put onto the battlefield
+	// tapped, and below passing with none. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines7`.
+	PriceGraveyardLands bool
 	// PriceTeamPumps prices an activated row of the bot's own that
 	// declares a team pump until end of turn (Purpose.TeamPump, #4320,
 	// team_pump.go): Purphoros, God of the Forge's "{2}{R}: Creatures you
@@ -2384,6 +2396,11 @@ func DefaultConfig() Config {
 		// #6809: a row that does not tap its source is priced by its
 		// counter anyway.
 		PriceUntappedSourceCounters: true,
+		// #6665: so is a sorcery-speed row (outlast), which has no end
+		// step to wait for.
+		PriceSorcerySourceCounters: true,
+		// #6809: Aftermath Analyst's lands, counted in the graveyard.
+		PriceGraveyardLands: true,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
@@ -3001,6 +3018,8 @@ func BaselineConfig() Config {
 	// #5083: a row's counter on its own source was the flat ActivateBase.
 	c.PriceSourceCounters = false
 	c.PriceUntappedSourceCounters = false
+	c.PriceSorcerySourceCounters = false
+	c.PriceGraveyardLands = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false

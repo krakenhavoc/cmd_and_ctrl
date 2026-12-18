@@ -248,6 +248,14 @@ type PurposeView struct {
 	// doubles the +1/+1 counters on each creature its controller
 	// controls, once (#6595): Bristly Bill, Spine Sower.
 	DoublesTeamCounters bool `json:"doubles_team_counters,omitempty"`
+	// TeamCounters is the +1/+1 counters an activated row of the
+	// controller's own puts on each creature its controller controls
+	// (#6665): Leyline of Abundance 1.
+	TeamCounters int `json:"team_counters,omitempty"`
+	// LandsFromGraveyard: an activated row of the controller's own puts
+	// every land card in its controller's graveyard onto the battlefield
+	// (#6809): Aftermath Analyst.
+	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
 	// TeamBaseX: an activated row of the controller's own sets each
 	// creature its controller controls to base power and toughness X/X
 	// until end of turn, X the activation's X (#6693): Mirror Entity.
@@ -372,6 +380,10 @@ func (p *PurposeView) Priced() bool {
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
+	// So are counters on the team (team_counters.go, #6665).
+	q.TeamCounters = 0
+	// And the lands a graveyard holds (graveyard_lands.go, #6809).
+	q.LandsFromGraveyard = false
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
@@ -708,6 +720,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,
 		DoublesTeamCounters:         p.DoublesTeamCounters,
+		TeamCounters:                p.TeamCounters,
+		LandsFromGraveyard:          p.LandsFromGraveyard,
 		TeamBaseX:                   p.TeamBaseX,
 		Scry:                        p.Scry,
 		Learn:                       p.Learn,

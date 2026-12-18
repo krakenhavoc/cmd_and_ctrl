@@ -34,7 +34,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}{G}{G}: Put a +1/+1 counter on each creature you control.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, TeamCounters: 1},
 			Cost:    effects.ManaCost("{6}{G}{G}"),
 			Effect:  effects.B11PutCounterOnEachCreatureYouControl,
 		}},

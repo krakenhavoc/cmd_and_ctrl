@@ -493,6 +493,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			ps.add(rowPurpose(src, cp.AbilityIndex))
 			ps.targetsPriced = targetsPriced
 			row := rowAt(src, cp.AbilityIndex)
+			// #6809: every land card in the bot's graveyard, counted from
+			// the view (graveyard_lands.go).
+			if n, ok := p.graveyardLands(st, row); ok {
+				if n == 0 {
+					return idleGraveyardLands, "return lands: none in the graveyard"
+				}
+				ps.lands += n
+			}
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
 			if answerOnly && len(st.view.StackItems) == 0 {
@@ -567,6 +575,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// creatures (team_counters.go), in place of ActivateBase.
 			if cv, ok := p.teamCountersValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (double the team's counters)", true
+			}
+			// #6665: a +1/+1 counter on each of the bot's creatures.
+			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
+				v, reason, purposed = cv, "activate (counters on the team)", true
 			}
 			// #6693: a team's base X/X until end of turn (team_base_x.go),
 			// priced by the combat it changes, in place of the {X} proxy.
