@@ -389,14 +389,6 @@ const VariantNoDrawPunishers = "nodrawpunishers"
 // NoDrawPunishersContestant is an arena name only.
 const NoDrawPunishersContestant = string(tiers.Heuristic) + "-" + VariantNoDrawPunishers
 
-// VariantNoOthersOnly counts an "another creature" death payoff's own
-// death, as before #6918 (Config.DrainOthersOnly false), seated as
-// `heuristic-noothersonly`.
-const VariantNoOthersOnly = "noothersonly"
-
-// NoOthersOnlyContestant is an arena name only.
-const NoOthersOnlyContestant = string(tiers.Heuristic) + "-" + VariantNoOthersOnly
-
 // VariantNoBeneficialRows prices an activation's Beneficial pick and
 // Liliana's "+X/+X or -X/-X" as before #6715
 // (Config.PriceBeneficialRows false), seated as
@@ -1705,8 +1697,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkDrain}, nil
 	case NoDrawPunishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
-	case NoOthersOnlyContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOthersOnly}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -3054,10 +3044,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDrawPunishers:
 		h := heuristic.DefaultConfig()
 		h.PriceDrawPunishers = false
-		opt.Heuristic = &h
-	case VariantNoOthersOnly:
-		h := heuristic.DefaultConfig()
-		h.DrainOthersOnly = false
 		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()
