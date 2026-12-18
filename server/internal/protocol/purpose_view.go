@@ -77,6 +77,11 @@ type PurposeView struct {
 	// LosesLifeTargetManaValue: its controller loses life equal to its
 	// target's mana value (#6713, Feed the Swarm).
 	LosesLifeTargetManaValue bool `json:"loses_life_target_mana_value,omitempty"`
+	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
+	// controller's upkeep before dealing damage equal to its counters to
+	// each player, its controller among them (#6793, Descent into
+	// Avernus 2).
+	UpkeepDamageEachPlayerGrows int `json:"upkeep_damage_each_player_grows,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
 	// Lands is the land cards it puts onto the battlefield.
@@ -355,6 +360,8 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
+	q.UpkeepDamageEachPlayerGrows = 0
 	return q != PurposeView{}
 }
 
@@ -612,6 +619,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
+		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,

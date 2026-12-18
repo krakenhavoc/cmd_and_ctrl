@@ -28,15 +28,23 @@ import (
 //
 //   - a token or creature maker before what counts the board or pumps
 //     the team until end of turn (the new bodies are counted or pumped);
-//   - +1/+1 counters before what reads a creature's power;
+//   - +1/+1 counters before what reads a creature's power, and before
+//     what proliferates or doubles them or counts the creatures with one
+//     (#6863; evolve is a counter maker);
 //   - a draw before a discard ("you may discard", a loot's second half)
-//     and before "put a land from your hand" (the new card may be one);
-//   - a scry or surveil before a draw (the draw takes the kept card);
+//     and before "put a land from your hand" or "put a creature card from
+//     your hand onto the battlefield" (the new card may be one), and such
+//     a put is itself a creature maker (#6864);
+//   - a scry or surveil before a draw (the draw takes the kept card), and
+//     "reveal the top card of your library and put it into your hand" is
+//     a draw (#6864);
 //   - life gain before life the controller loses or damage dealt to
 //     them, by far when the loss would otherwise take them to 0, and
 //     before what reads their life total;
 //   - what destroys or sacrifices before what counts the creatures that
-//     died this turn.
+//     died this turn;
+//   - a trigger that copies its controller's other triggered abilities
+//     before the ones it would copy (#6862, Ulalek, Fused Atrocity).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -57,6 +65,10 @@ type TriggerTraits struct {
 	CountsSubtype string
 	Creates       string
 	ReadsPower    bool
+	// ReadsCounters is a trigger whose result grows with the +1/+1
+	// counters already there (#6863): proliferate, "double the +1/+1
+	// counters", "for each creature … with a +1/+1 counter".
+	ReadsCounters bool
 	Draws         bool
 	Discards      bool
 	LandFromHand  bool
@@ -66,6 +78,10 @@ type TriggerTraits struct {
 	ReadsLife     bool
 	CausesDeaths  bool
 	CountsDeaths  bool
+	// CopiesTriggers is a trigger that copies its controller's other
+	// triggered abilities on the stack as it resolves (#6862, Ulalek,
+	// Fused Atrocity): it copies only what has not resolved yet.
+	CopiesTriggers bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -101,8 +117,18 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			t.MakesCreatures = true
 		}
 	}
-	if has("+1/+1 counter") && !has("remove") {
+	if has("+1/+1 counter") && !has("remove") &&
+		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
+	}
+	// #6863: evolve puts a +1/+1 counter on its creature; its stack
+	// label is "Evolve — <creature> entered", with no clause to read.
+	if strings.HasPrefix(text, "evolve") {
+		t.MakesCounters = true
+	}
+	if has("proliferate") || has("double the number of +1/+1 counters") || has("double its +1/+1 counters") ||
+		has("double the +1/+1 counters") || has("with a +1/+1 counter") {
+		t.ReadsCounters = true
 	}
 	if counts, creatures := boardCount(text); counts {
 		t.CountsCreatures = creatures && !t.CountsBoard
@@ -110,6 +136,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	if t.CountsCreatures {
 		t.CountsSubtype = countedSubtype(text)
+	}
+	// #6864: "Alandra and Drakes you control each get +X/+X until end
+	// of turn" pumps the Drakes there when it resolves.
+	if kind, ok := pumpedKind(text); ok && !t.CountsBoard {
+		t.CountsBoard, t.CountsCreatures, t.CountsSubtype = true, true, kind
 	}
 	if i := strings.Index(text, "create"); i >= 0 && t.MakesTokens {
 		t.Creates = text[i:]
@@ -134,6 +165,23 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("land", "from your hand") {
 		t.LandFromHand = true
 	}
+	// #6864: "put a permanent card … from your hand onto the
+	// battlefield" (Kodama of the East Tree), "put any number of
+	// creature cards from your hand onto the battlefield" (Ghalta) put
+	// a body onto the battlefield as a maker does, and choose from the
+	// hand as "put a land from your hand" does, so a draw goes first.
+	if has("from your hand onto the battlefield") {
+		t.LandFromHand = true
+		if has("creature card") || has("permanent card") {
+			t.MakesCreatures = true
+		}
+	}
+	// "Reveal the top card of your library and put it into your hand"
+	// (Twilight Prophet) is a draw for ordering: a scry or surveil
+	// before it picks the card it takes.
+	if has("reveal the top card of your library") && has("into your hand") {
+		t.Draws = true
+	}
 	if has("scry") || has("surveil") {
 		t.Filters = true
 	}
@@ -154,6 +202,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	if has("died this turn") {
 		t.CountsDeaths = true
+	}
+	if has("copy all") && has("triggered abilities you control") {
+		t.CopiesTriggers = true
 	}
 	return t
 }
@@ -176,6 +227,38 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// pumpedKind reads a team pump by creature type, "drakes you control
+// each get +x/+x" or "goblins you control get +1/+0", as the type
+// ("drake"), and "creatures you control each get +1/+1" as "" (every
+// creature). ok is false for a text with no such pump, or one that
+// pumps a kind that is not a creature type (artifacts, lands, tokens).
+func pumpedKind(text string) (kind string, ok bool) {
+	for _, verb := range []string{" you control each get +", " you control get +"} {
+		i := strings.Index(text, verb)
+		if i < 0 {
+			continue
+		}
+		head := strings.TrimSpace(text[:i])
+		if j := strings.LastIndexAny(head, " ,"); j >= 0 {
+			head = head[j+1:]
+		}
+		switch head {
+		case "creatures":
+			return "", true
+		case "", "artifacts", "lands", "enchantments", "permanents", "tokens", "planeswalkers":
+			return "", false
+		}
+		switch {
+		case strings.HasSuffix(head, "ves"): // elves, wolves, dwarves
+			return strings.TrimSuffix(head, "ves") + "f", true
+		case strings.HasSuffix(head, "s"):
+			return strings.TrimSuffix(head, "s"), true
+		}
+		return "", false
+	}
+	return "", false
 }
 
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
@@ -230,6 +313,12 @@ type triggerOrderRule struct {
 }
 
 var triggerOrderRules = []triggerOrderRule{
+	{"a copy of every trigger before the triggers it copies", func(a, b TriggerTraits, _ int) float64 {
+		// #6862: whatever resolves before Ulalek's trigger is not
+		// there to copy. Weighed above the other rules: the copy
+		// repeats the whole of what it copies.
+		return 2 * b2f(a.CopiesTriggers && !b.CopiesTriggers)
+	}},
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
 		if b.CountsSubtype != "" {
 			// #6766: a Saproling gets no counter "on each Plant".
@@ -243,6 +332,11 @@ var triggerOrderRules = []triggerOrderRule{
 	}},
 	{"counters before what reads power", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.MakesCounters && b.ReadsPower)
+	}},
+	{"counters before what reads them", func(a, b TriggerTraits, _ int) float64 {
+		// #6863: a doubling or a proliferate both makes and reads
+		// counters; a plain maker goes before it, not the reverse.
+		return b2f(a.MakesCounters && !a.ReadsCounters && b.ReadsCounters)
 	}},
 	{"draws before discards", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))

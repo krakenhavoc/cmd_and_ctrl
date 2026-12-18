@@ -2595,6 +2595,75 @@ Goblin at home saves one poison of the pumped Hydra's 8, worth less
 than the focus bonus on a Goblin's attack. The games are noise; the
 change is kept for the judged mistake it removes, with no regression.
 
+## A lookahead that compares like with like, and the keep-home price on table B (#6642, #6652, S75)
+
+Both are measurements, with no change to the bot. All runs: develop
+`fc6fbe719`, 2026-12-18 UTC, four seats, both seatings of every deal,
+`--rotate --lockstep`, turn budget 60, Wilson 95%, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened
+to their front face.
+
+### The lookahead (#6642)
+
+The spike lost because its forecast sees one channel, board combat: a
+creature or a removal pick changes it, a land, a rock, a draw spell or a
+drain does not, so it was a bonus to any body over any other move.
+A second version, rebased on develop, removes that bias:
+
+- no adjustment while a land drop is on offer;
+- only casts the forecast models (a creature, or removal its declared
+  purpose aims at an opposing permanent) are re-ranked, only against
+  today's best cast, and only when that cast is modelled itself, so a
+  move it cannot see is never pushed down;
+- a candidate's adjustment is its forecast less the best cast's, so the
+  best cast keeps today's price;
+- across every kind of cast, `CrackBackDeath` for each lethal
+  crack-back a cast stops (the one channel nothing else prices).
+
+Asked every logged decision of 12 all-heuristic games (4 per curated
+table, seeds 11000–11003, 11100–11103 and 11200–11203), it changes **5 of 4,595
+precombat main-phase decisions** and none elsewhere (the spike: 29 of
+5,275, 12 of them a cast before the land drop). Without the survival
+term it changes 3. The strength suite is identical with it on and off
+(729 of 896, no new misses).
+
+| run | seeds | games | result | deal pairs won both ways (lookahead / off) |
+|---|---|---:|---|---|
+| head to head, `heuristic-lookahead` against `heuristic`, curated A–C | 1000–1063 | 384 | 192 / 192, 50.0% (45.0–55.0), Elo +0 (−35 to +35) | 6 / 6, 180 split |
+
+It no longer loses (the spike: −7 and −33), but it cannot win: once it
+compares like with like it rarely disagrees with today's price, and a
+change in one decision of a thousand is far below what 384 games
+resolve. Within the heuristic's own board model there is no lookahead
+left to buy. It is not shipped; the code is on branch
+`feat/bot-r11-lookahead-ref-lookahead` for reference. What remains is
+the spike's second recommendation: a local forward term priced inside
+today's score for each known miss class.
+
+### The keep-home price on table B (#6652)
+
+Table B is mono-green-stompy, mono-white-weenie, boros-voltron and
+wubrg-dragons. Seeds 1000–1191, 384 games a run.
+
+| run | result | deal pairs won both ways (this / other) | weenie, then stompy: wins with this side holding it / with the other side holding it |
+|---|---|---|---|
+| `heuristic` against `heuristic-noblockersathome` | 189 / 195, 49.2% (44.3–54.2), Elo −5 (−40 to +29) | 16 / 19, 157 split | 67 / 66, 32 / 37 |
+| `heuristic` against `heuristic-pinned` | 206 / 177, 1 draw, 53.8% (48.8–58.7), Elo +26 (−8 to +61) | 47 / 33, 111 split | 75 / 69, 28 / 30 |
+| an aggressor's share, against today's price | 194 / 190, 50.5% (45.5–55.5), Elo +4 (−31 to +38) | 2 / 0, 190 split | 71 / 70, 35 / 35 |
+
+The 192-game lean #6652 reported (weenie 34 / 41) is gone at 384 games
+on today's develop: weenie wins 67 with today's price and 66 with it
+off, and today's heuristic leads the pin on table B (+26). The share variant (`Config.KeepHomeRaceShare` 0.5: an attacker of
+a bot with more creatures and more power than any one opponent pays
+half the crack-back's life cost, a lethal crack-back in full) changed
+the result of 2 deals of 192. It applies only when the bot outnumbers
+every opponent, and then its blockers at home usually stop each
+attacker of the crack-back already, so the keep-home price is near zero
+and the share has little to discount. Stompy is a few games behind in
+both runs (32 / 37 against the switch off, 28 / 30 against the pin),
+inside the noise. The price is kept as it is; the variant is on branch
+`feat/bot-r11-lookahead-ref-keephome` for reference.
+
 ## Team pumps before blocks (#6598, S75)
 
 The bot activated Purphoros, God of the Forge's team pump in its first
@@ -4794,6 +4863,35 @@ castable below four, is already shipped on the free mulligan by
 `KeepNeedsCast`; that position's hand casts Lightning Greaves and
 Ripples of Undeath on turn 2.
 
+## A one-land six mulliganed to five (#6702, S75)
+
+`Config.MulliganOneLandTo` ([bot.md](bot.md#the-mulligan-checks-for-something-to-cast-2693)). Round 11's
+wide-table losses kept two one-land sixes after the free mulligan and a
+second one: `judged-d9da91c1-6-s2` (Forest, Llanowar Elves and five
+spells) and `judged-db20d5e1-6-s2` (a lone Swamp), both judged a
+mulligan. The keep stopped at `MaxMulligans`, which counts the free
+mulligan, and at the stop at six. The rule ships a hand with exactly one
+land that makes mana only where those stops would keep it, while the
+next hand holds five; at seven or eight cards the land floor already
+ships it with its own reason, so the seeded arena pins
+(`opening_roll_pin_test.go`) are unchanged.
+
+Develop `fc6fbe719` plus the change, `boteval strength`, two seatings,
+rotated, lockstep, turn budget 60, 2026-12-18 UTC, no stalls:
+
+| run | seeds | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---|---:|---|---|---|---|
+| against `heuristic-keeponeland`, tables A–E | 1000–1015 | 160 | 79 / 77, 4 draws | 50.6% (42.9–58.4) | +4 (−50 to +59) | 3 / 2 / 73, 2 with a draw |
+| against `heuristic-keeponeland`, precon tables | 1000–1007 | 96 | 49 / 47 | 51.0% (41.2–60.8) | +7 (−62 to +76) | 2 / 1 / 45 |
+| this change against the pin, curated | 1000–1023 | 144 | 90 / 54 | 62.5% (54.4–70.0) | +89 (+30 to +147) | 21 / 3 / 48 |
+| develop against the pin, same deals | 1000–1023 | 144 | 86 / 58 | 59.7% (51.6–67.4) | +68 (+11 to +126) | 18 / 4 / 50 |
+
+The head to head is noise: one-land sixes at the stop are rare. Against
+the pin the change wins four games more than develop on the same deals,
+also inside the noise. It is kept for the decision it fixes, with no
+regression: the suite is 734 of 897 against develop `8044301db`'s 732,
+the two windows pass, and no other position changes.
+
 ## Wipes and the stack, judged (#3615 round 7, S75)
 
 The round-7 judged set looks at two areas only: casting a mass wipe, and
@@ -5629,6 +5727,65 @@ mistake class: the 51 disagreements, with the bot's move as a reject and
 a line in `known-misses.txt` naming the issue, the 25 windows only the pin
 misses, and one agreement per kind. The judged area is 531 positions;
 today's heuristic passes 362 and the pin 204.
+## Judged positions, round 11 (#3615, S75)
+
+The round-10 method repeated on develop `2c5df9b77`: 64 all-heuristic
+four-seat games, 8 on each of curated tables A–C, wide tables D–E and the
+precon tables blc, lcc and mkc (seeds 24000–24007, 24100–24107, …
+24700–24707, `--rotate --lockstep --block-grace 0`, turn budget 60, no
+stalls), decks dealt from the `work/s82-cards` dump (its 35
+`reversible_card` printings flattened). Layer A's windows were skipped;
+the same eleven kinds were sampled, 40 each, five per table, at most one
+per game per kind where it could, with attacks and blocks taken at the
+first declaration of a step: 440 windows. Ten blind passes judged them on
+round 10's sheet (board, commander damage, attackers' targets, stack,
+recent log, oracle text, the moves without mana taps). The 67 windows the
+heuristic got wrong were re-derived by a second reviewer with the chosen
+move shown: 51 kept, 4 extended, 12 dropped. Two more were dropped
+because every move was accepted. That left **207 judged** windows (60
+trivial, 171 arguable). The in-game picks matched `suite run` on every
+window.
+
+| area | judged | heuristic | heuristic-pinned | round 10 heuristic |
+|---|---:|---|---|---|
+| mulligan | 15 | 14 (93%, 70–99) | 14 (93%, 70–99) | 30/34 (88%) |
+| land | 24 | 19 (79%, 60–91) | 12 (50%, 31–69) | 25/32 (78%) |
+| cast | 16 | 13 (81%, 57–93) | 14 (88%, 64–97) | 25/31 (81%) |
+| tapping | 21 | 17 (81%, 60–92) | 15 (71%, 50–86) | 27/30 (90%) |
+| trigger order | 1 (39 of 40 arguable) | **0** | 0 | 1/4 |
+| attack | 33 | **26 (79%, 62–89)** | 23 (70%, 53–83) | 30/33 (91%) |
+| block | 23 | **18 (78%, 58–90)** | 17 (74%, 54–87) | 33/35 (94%) |
+| target | 21 | **7 (33%, 17–55)** | 5 (24%, 11–45) | 18/29 (62%) |
+| pass / hold | 15 | 14 (93%, 70–99) | 9 (60%, 36–80) | 26/29 (90%) |
+| politics | 26 | 21 (81%, 62–91) | 20 (77%, 58–89) | 21/23 (91%) |
+| choice | 12 | **7 (58%, 32–81)** | 7 (58%, 32–81) | 11/18 (61%) |
+| **all** | **207** | **156 (75%, 69–81)** | **136 (66%, 59–72)** | 247/298 (83%) |
+
+Each column is a new sample, not a before-and-after, and this round's
+judges marked far more windows arguable (171 of 440, against 95 of 484),
+which leaves the harder windows in the judged set. Overall agreement is
+below round 10's (75% against 83%, intervals just overlapping); today's
+heuristic still leads the pin by 20 windows. Targeting is the weakest kind
+again and lower than before. Of the 51 misses, 46 are shared with the pin;
+the pin misses 25 that today's heuristic gets right, 8 of them land drops
+and 5 pass/hold. New kinds of miss are filed: own buffs where they add
+nothing (#6895), a ward target it can't pay for (#6896), the attack's
+defender (#6897: a planeswalker near its ultimate, an attack tax paid,
+the healthiest seat), the blocker picked (#6899), a land's own text
+(#6900: Exotic Orchard, Bojuka Bog, City of Brass), choice prompts
+(#6901), an X spell cast before the land that raises X (#6902) and casts a
+cost reduction or a fetch unlocks (#6903). The rest are windows on #6763,
+#6715, #6699, #6767, #6765, #6702, #6724, #6791, #6835, #6764 and #6713,
+and six single windows on #3615.
+
+**In the suite.** 86 more `judged` positions, their second tag the kind
+and the third the reviewer's cause (`pin-miss` for a window only the pin
+misses, `agree` for an agreement): the 51 disagreements, with the bot's
+move as a reject and a line in `known-misses.txt` naming the issue, the 25
+windows only the pin misses, and one agreement per kind (none for trigger
+order). The judged area is 680 positions; today's heuristic passes 471
+and the pin 233.
+
 ## Self-play anomaly scan (#3615 round 11, S75)
 
 320 all-heuristic four-seat games on develop `98c3df32e`, 40 on each of
@@ -6133,3 +6290,52 @@ known misses on #6765: `judged-640ed4c9-235-s3` (its frozen view predates
 for Adeline on curve next turn, a two-turn plan), `judged-2031b6dd-1843-s3`
 (an artifact land for the Construct) and `judged-af32aa6c-300-s1`
 (Tatyova before Three Visits).
+
+## Ninjutsu priced by the swap (#6808, S75)
+
+`Config.PriceNinjutsu` is described in [bot.md](bot.md), beside
+`SurviveSavesByThreat`. Found by #3615's round 11 self-play scan: in 40
+games of wide table E, `dimir-ninjas` had a ninjutsu on offer 222 times
+and took none, every row at the flat `ActivateBase` (+0.50), under every
+combat window's bar. `ninjutsu-a1a9f6b8-208-s1` (area `combat`) is the
+turn 2 window where Yuriko's commander ninjutsu over an unblocked Siren
+Stormtamer was passed; develop and the pin miss it, this change passes it.
+All runs: develop `fc6fbe719`, table E (`jund-landfall`,
+`atraxa-superfriends`, `group-hug`, `dimir-ninjas`), the dump from
+`work/s82-cards` with its 35 `reversible_card` printings flattened,
+lockstep, rotation, block grace 0, turn budget 60, 2026-12-18 UTC.
+Intervals are Wilson 95% over decided games.
+
+Ninjutsu offered and taken by `dimir-ninjas`, all four seats `heuristic`,
+seeds 13400–13423 (24 games):
+
+| run | offered | taken | in declare blockers, taken | after combat damage, taken | deck's wins |
+|---|---:|---:|---|---|---:|
+| develop | 173 | 0 | — | — | 4 of 24 |
+| this change | 140 | 17 | 15 of 23 (first version, logged) | 0 of 54 (first version, logged) | 4 of 23 |
+
+Of the 17, Yuriko's commander ninjutsu is 8 of 12 offers, mostly over an
+Ornithopter, a Siren Stormtamer or a Faerie Mastermind. The first version
+also returned Yuriko for a 1/1 Mistblade Shinobi, giving up her own hit,
+so a returned Ninja's hit trigger is now subtracted
+(`TestTheBotDoesNotTradeANinjasHitForAnotherOfTheSameSize`). The
+declare-blockers offers still passed are Mistblade Shinobi and
+Moon-Circuit Hacker at about +1 (under `InstantThreshold`) and two lost
+to a hold for an opponent's turn; Sakashima's Student (a 0/0 in hand) and
+Ingenious Infiltrator are never taken.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-noninjutsu` (first version) | 13400–13447 | 96 | 48 / 47, 50.5% (40.6–60.4), Elo +4, 1 draw; `dimir-ninjas` won 10 / 9 of 48 | 2 / 2, 43 split |
+| head to head against `heuristic-noninjutsu` (this change) | 13400–13447 | 96 | 48 / 47, 50.5% (40.6–60.4), Elo +4, 1 draw; `dimir-ninjas` won 9 / 9 of 48 | 2 / 2, 43 split |
+| `boteval strength` against the pin, develop | 13400–13423 | 48 | 26 / 22, 54.2% (40.3–67.4), Elo +29; `dimir-ninjas` won 5 of 24 | 4 / 2, 18 split |
+| `boteval strength` against the pin, this change | 13400–13423 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44; `dimir-ninjas` won 1 of 24 | 4 / 1, 19 split |
+
+The games cannot separate the change from noise. Over the three runs that
+seat it against develop's pricing, `dimir-ninjas` won 14 of 95 games
+with the change and 18 of 96 without; the pin runs' 1 against 5 is the
+largest gap, on 24 games each. It is kept for the clearly wrong decision
+it removes (no ninjutsu ever taken, a labelled position) with no
+regression in the suite: 749 of 915 after the rebase onto develop
+`633c0de8c` (develop passes the same 748 and misses the new position; the
+pin 428).

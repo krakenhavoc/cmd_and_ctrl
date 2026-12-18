@@ -799,6 +799,12 @@ func sortTapSources(sources []tapSource) {
 		if sources[i].Pain != sources[j].Pain {
 			return sources[i].Pain < sources[j].Pain
 		}
+		// #6856: a permanent the cast sacrifices, before every other
+		// source that costs only its tap. Below the cost tiers, so a
+		// doomed painland's coloured half still costs its point of life.
+		if sources[i].Doomed != sources[j].Doomed {
+			return sources[i].Doomed
+		}
 		if sources[i].Frozen != sources[j].Frozen {
 			return !sources[i].Frozen
 		}
@@ -1103,6 +1109,13 @@ type tapSource struct {
 	// Never set on a source that is not a permanent.
 	Keep int8
 
+	// Doomed marks a candidate whose permanent this cast's own cost
+	// sacrifices (#6856): it is named FALSE in the exclusions (ADR 0135
+	// §4), so its mana abilities that do not sacrifice it are still
+	// candidates. Tapping it costs nothing, since it leaves the
+	// battlefield as the cost is paid; see autotap_doomed.go.
+	Doomed bool
+
 	// PinnedSlots fixes the colour of each of the source's own slots
 	// for a candidate the planner expanded per pick (ADR 0074 amendment,
 	// item 4): a source with two or more picks whose trigger mana
@@ -1166,11 +1179,14 @@ func gatherWishedSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]b
 func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
 	// #6736: a pass that prices many payments gathers each seat once.
 	if m := wish.memoFor(g); m != nil {
-		return m.gather(g, controller, excluded, wish, costed)
+		out := m.gather(g, controller, excluded, wish, costed)
+		stampDoomed(out, excluded)
+		return out
 	}
 	out := gatherSourcesRaw(g, controller, excluded, wish, costed)
 	stampHandDemand(g, controller, wish.paidCard(), out)
 	wish.stampReads(out)
+	stampDoomed(out, excluded)
 	return out
 }
 
@@ -2965,7 +2981,8 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.RiderRank == b.RiderRank &&
 		a.ReadsColor == b.ReadsColor &&
 		a.HandDemand == b.HandDemand &&
-		a.Keep == b.Keep
+		a.Keep == b.Keep &&
+		a.Doomed == b.Doomed
 }
 
 // handNeed is one card in the controller's hand or command zone, as the
@@ -3231,6 +3248,7 @@ func orderUnusedByGenericPreference(sources []tapSource, used []bool) []int {
 		restricted bool // #3874: restricted mana this cast may spend
 		demand     int  // #3604: distinct colours the hand still wants
 		keep       int8 // #6690: a utility source or a mana creature
+		doomed     bool // #6856: the cast sacrifices its permanent
 		tier       int  // 0 = colorless-only, else how many colours (#2278)
 		slotCnt    int
 	}
@@ -3257,6 +3275,7 @@ func orderUnusedByGenericPreference(sources []tapSource, used []bool) []int {
 			restricted: s.Restricted,
 			demand:     s.HandDemand,
 			keep:       s.Keep,
+			doomed:     s.Doomed,
 			tier:       t,
 			slotCnt:    len(s.Slots),
 		})
@@ -3327,6 +3346,11 @@ func orderUnusedByGenericPreference(sources []tapSource, used []bool) []int {
 		}
 		if out[a].pain != out[b].pain {
 			return out[a].pain < out[b].pain
+		}
+		// #6856: the permanent the cast sacrifices, as in the coloured
+		// comparator: above the frozen tier, the hand's demand and Keep.
+		if out[a].doomed != out[b].doomed {
+			return out[a].doomed
 		}
 		if out[a].frozen != out[b].frozen {
 			return !out[a].frozen

@@ -114,6 +114,13 @@ type Purpose struct {
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
 	// from the target the move names.
 	LosesLifeTargetManaValue bool
+	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
+	// beginning of its controller's upkeep, puts this many counters on
+	// itself and then deals damage equal to its counters to each player,
+	// its controller among them (#6793): Descent into Avernus 2. The
+	// damage grows each upkeep and hits every player alike, so whoever
+	// has the least life dies to it first. Declared on the card only.
+	UpkeepDamageEachPlayerGrows int
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -1271,6 +1278,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
+		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,

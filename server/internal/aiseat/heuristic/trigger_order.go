@@ -32,15 +32,23 @@ import (
 //
 //   - a token or creature maker before what counts the board or pumps
 //     the team until end of turn (the new bodies are counted or pumped);
-//   - +1/+1 counters before what reads a creature's power;
+//   - +1/+1 counters before what reads a creature's power, and before
+//     what proliferates or doubles them or counts the creatures with one
+//     (#6863; evolve is a counter maker);
 //   - a draw before a discard ("you may discard", a loot's second half)
-//     and before "put a land from your hand" (the new card may be one);
-//   - a scry or surveil before a draw (the draw takes the kept card);
+//     and before "put a land from your hand" or "put a creature card from
+//     your hand onto the battlefield" (the new card may be one), and such
+//     a put is itself a creature maker (#6864);
+//   - a scry or surveil before a draw (the draw takes the kept card), and
+//     "reveal the top card of your library and put it into your hand" is
+//     a draw (#6864);
 //   - life gain before life the bot loses or damage dealt to it, by far
 //     when the loss would otherwise take it to 0, and before what reads
 //     its life total;
 //   - what destroys or sacrifices before what counts the creatures that
-//     died this turn.
+//     died this turn;
+//   - a trigger that copies its controller's other triggered abilities
+//     before the ones it would copy (#6862, Ulalek, Fused Atrocity).
 //
 // Nothing here changes what any trigger does, only which resolves
 // first, so a batch it cannot read keeps the declared order.

@@ -367,6 +367,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if cp.XValue == 0 && st.abilityDemandsX(cp.SourceCardID, cp.AbilityIndex) {
 			return zeroXActivation, "activate for X=0"
 		}
+		// #6808: ninjutsu is priced by the swap it makes (ninjutsu.go).
+		if p.cfg.PriceNinjutsu {
+			if v, why, ok := p.ninjutsuValue(st, cp); ok {
+				return v, why
+			}
+		}
 		v := p.cfg.ActivateBase
 		reason := "activate"
 		// ADR 0106 §1 decision 8 (owner decision 2): an "Any player may
@@ -1138,6 +1144,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return suicideValue, "cast declined: the life it loses would take it below the floor"
 	} else {
 		v -= life
+	}
+	// #6793 (symmetric_damage.go): Descent into Avernus kills whoever
+	// has the least life first.
+	if p.symmetricDamageLoses(st, card) {
+		return suicideValue, "cast declined: its upkeep damage kills the bot before the table"
 	}
 	// #6711 (xlife_sweep.go): Toxic Deluge's X is paid in life.
 	if life, refuse := p.xLifeSweepCost(st, card, cp); refuse {

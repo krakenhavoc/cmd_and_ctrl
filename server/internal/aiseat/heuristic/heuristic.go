@@ -1089,6 +1089,12 @@ type Config struct {
 	// refused below LifeFloor. Off (the baseline and the arena's
 	// `heuristic-freelife`) each is priced as before.
 	PriceLifeBuys bool
+	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
+	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
+	// kills the bot no later than it kills every live opponent. Off (the
+	// baseline and the arena's `heuristic-freedamage`) it is priced as
+	// the Treasures it makes, as before.
+	PriceSymmetricDamage bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -1109,6 +1115,12 @@ type Config struct {
 	// counter whose keyword is already on. Off (the baseline and the arena's
 	// `heuristic-fullsurvive`) it saves the whole creature, as before.
 	SurviveSavesByThreat bool
+	// PriceNinjutsu prices a ninjutsu or commander ninjutsu row by the
+	// swap it makes (ninjutsu.go, #6808): the Ninja's body, its damage
+	// and hit triggers before combat damage, the returned attacker and
+	// the mana saved over a cast. Off (the baseline and the arena's
+	// `heuristic-noninjutsu`) it is a flat ActivateBase, as before.
+	PriceNinjutsu bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -1147,6 +1159,14 @@ type Config struct {
 	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceDestroyIndestructible bool
+	// PriceFreeChoiceValue answers three prompts by what they give the
+	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
+	// creature you control" by the counters, explore's "put it into your
+	// graveyard?" as a scry of the revealed card, and the card a put-back
+	// (Brainstorm) leaves on top by drawValue. Off, the arena's
+	// `heuristic-nofreechoicevalue`, they are answered as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceFreeChoiceValue bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -1913,6 +1933,14 @@ type Config struct {
 	// with no land casts nothing, and any five is better. 0 keeps such
 	// a hand by those stops, as before.
 	MulliganNoLandTo int
+	// MulliganOneLandTo mulligans a hand with exactly one land that
+	// makes mana while the hand the mulligan leads to holds at least
+	// this many cards, past MaxMulligans (the free mulligan counts
+	// toward it) and the stop at six (#6702): a six-card keep with one land casts one-drops and waits
+	// on the draws, and a five is better (round 11's wide-table losses,
+	// judged-d9da91c1-6-s2 and judged-db20d5e1-6-s2). 0 keeps it by the
+	// stop at six, as before; off is the arena's `heuristic-keeponeland`.
+	MulliganOneLandTo int
 	// KeepTwoLandsNeedRamp ships, on a free mulligan, a hand at the
 	// KeepMinLands floor with no ramp its lands can cast (a rock, a
 	// dork or a land search; mulligan.go's hasRamp), whatever else it
@@ -2169,10 +2197,13 @@ func DefaultConfig() Config {
 		PriceXLifeSweeps: true,
 		// #6713: life is priced by what it buys.
 		PriceLifeBuys: true,
+		// #6793: a symmetric damage engine is a race the bot must win.
+		PriceSymmetricDamage: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
 		SurviveSavesByThreat: true,
+		PriceNinjutsu:        true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2183,6 +2214,8 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
+		// #6764: counters, explore and Brainstorm's top card.
+		PriceFreeChoiceValue: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2418,6 +2451,8 @@ func DefaultConfig() Config {
 		// hand with none is mulliganed down to five.
 		KeepCountsManaLands: true,
 		MulliganNoLandTo:    5,
+		// #6702: a one-land six is mulliganed to five.
+		MulliganOneLandTo: 5,
 
 		BlockChumpLife: 8,
 		AttackReserve:  1,
@@ -2681,14 +2716,17 @@ func BaselineConfig() Config {
 	c.FullestTargetSets = false
 	c.PriceXLifeSweeps = false
 	c.PriceLifeBuys = false
+	c.PriceSymmetricDamage = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.SurviveSavesByThreat = false
+	c.PriceNinjutsu = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
+	c.PriceFreeChoiceValue = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
@@ -2754,6 +2792,7 @@ func BaselineConfig() Config {
 	// #6702: every land counted, and a no-land hand kept at six.
 	c.KeepCountsManaLands = false
 	c.MulliganNoLandTo = 0
+	c.MulliganOneLandTo = 0
 	return c
 }
 
@@ -3472,6 +3511,17 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: no land that makes mana in %d, to %d", size, next),
+		}
+	}
+	stops := st.seat.MulligansTaken >= p.cfg.MaxMulligans || next <= 5
+	if manaLands == 1 && stops && p.cfg.MulliganOneLandTo > 0 && next >= p.cfg.MulliganOneLandTo {
+		// #6702: one land in a six-card keep is a hand that waits on
+		// its draws; the five the mulligan leads to is better. Only
+		// where the stops below would keep it: before them the land
+		// floor ships it, with its own reason.
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: one land that makes mana in %d, to %d", size, next),
 		}
 	}
 	if st.seat.MulligansTaken >= p.cfg.MaxMulligans {

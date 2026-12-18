@@ -1,0 +1,388 @@
+package game
+
+import (
+	"strings"
+
+	"github.com/google/uuid"
+)
+
+// autotap_held.go — #6857 and #6858: the payment as a whole, against the
+// cards the player still holds.
+//
+// The planner ranks sources one at a time. The generic recruit's colour
+// hold (#3604, #6704, #6777) asks, colour by colour, whether the sources
+// left could still make what one held card prints, so it misses a card
+// that needs two colours from two different sources (Terminate's {B}{R}
+// with a Mountain and a Talisman of Indulgence left), the coloured pass
+// pays a hybrid with whichever colour it meets first (Boros Reckoner's
+// {R/W} with the Plains Seal of Cleansing needs), and a land the player
+// can still play this turn is counted as mana but not as a source of its
+// colour, so a utility rock is tapped to keep back a Plains the land drop
+// would have replaced (#6858).
+//
+// So once the planner has a plan, keepHeldCardsLocked asks the question a
+// player paying by hand asks: after this payment, which of the cards I
+// hold could I still pay for? It tries the plans the planner finds with
+// one more of the planned permanents left out, and takes one that
+//
+//  1. leaves more held cards payable, or as many while tapping fewer
+//     utility lands, rocks and mana creatures (#6690's Keep), or as many
+//     of both while leaving more untapped sources of a colour a held card
+//     needs; and
+//  2. spends nothing the first plan did not: no more Treasures, cards,
+//     life, energy or once-a-turn abilities (dearSource), no more sources
+//     than it taps, no frozen source it did not tap, no fewer of the
+//     sources the spell asks for (the wish, #1212), and no worse riders.
+//
+// "Payable" is the planner's own answer for the held card's printed cost
+// from the sources this payment leaves, the floating pool aside, with one
+// land from hand played first while the player has a land drop left. A
+// held card is a card in hand or in the command zone whose cost prints a
+// colour, other than the spell being paid for.
+//
+// ORDERING ONLY, the bound every planner preference has (#1212): the
+// alternatives are plans of the same cost from the same candidates, a
+// caller's locks and exclusions stay excluded, and a plan that changed is
+// carried out on a clone first (planFundsLocked), so a payment that was
+// funded stays funded. A payment that is asked only whether it can be
+// made (the enumerator's affordability probe) skips it: the answer is
+// the same.
+
+// heldSearchCap bounds the alternative plans one payment tries.
+const heldSearchCap = 24
+
+// heldCard is one card the player holds, as the check reads it.
+type heldCard struct {
+	cost   ParsedCost
+	colors [5]bool
+}
+
+// heldCardsFor is the cards whose castability a payment by `controller`
+// is judged against: every nonland card in hand or the command zone with
+// a printed mana cost that prints a colour, other than `paid`.
+func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
+	p := g.playerByIDLocked(controller)
+	if p == nil {
+		return nil
+	}
+	var out []heldCard
+	add := func(z *Zone) {
+		if z == nil {
+			return
+		}
+		for _, c := range z.Cards {
+			if c.ManaCost == "" || c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
+				continue
+			}
+			parsed, err := ParseCost(c.ManaCost)
+			if err != nil {
+				continue
+			}
+			h := heldCard{cost: parsed.unfolded()}
+			h.cost.XSlots = 0
+			colored := false
+			for _, r := range h.cost.Required {
+				for _, opt := range r.Options {
+					if k := strings.Index("WUBRG", opt); len(opt) == 1 && k >= 0 {
+						h.colors[k] = true
+						colored = true
+					}
+				}
+			}
+			if colored {
+				out = append(out, h)
+			}
+		}
+	}
+	add(p.Hand)
+	add(p.Command)
+	return out
+}
+
+// landDropColors is the mana each land in `controller`'s hand could make,
+// when they may still play a land this turn (nil otherwise).
+func landDropColors(g *Game, controller uuid.UUID) [][]string {
+	p := g.playerByIDLocked(controller)
+	if p == nil || p.Hand == nil || g.activePlayerIDLocked() != controller || g.LandDropsRemainingLocked(controller) <= 0 {
+		return nil
+	}
+	var out [][]string
+	for _, c := range p.Hand.Cards {
+		if c.IsLand() {
+			if made := g.ProducibleManaLocked(c); len(made) > 0 {
+				out = append(out, made)
+			}
+		}
+	}
+	return out
+}
+
+// heldJudge answers "could this held card still be paid for?" for one
+// payment, caching nothing across payments.
+type heldJudge struct {
+	g          *Game
+	controller uuid.UUID
+	held       []heldCard
+	lands      [][]string
+	base       map[uuid.UUID]bool
+	solves     int
+}
+
+// payable reports whether `h` could be paid for from the sources not in
+// `out`, with a land from hand played first when the player may.
+func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
+	if j.solves >= heldSearchCap*8 {
+		return false
+	}
+	solve := func(c ParsedCost) bool {
+		j.solves++
+		_, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, &autoTapWish{})
+		return ok
+	}
+	if solve(h.cost) {
+		return true
+	}
+	for _, made := range j.lands {
+		if c, ok := lessOneSymbol(h.cost, made); ok && solve(c) {
+			return true
+		}
+		for _, c := range lessEachColoredSymbol(h.cost, made) {
+			if solve(c) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// lessOneSymbol is `cost` with one generic mana paid by a land that makes
+// mana at all.
+func lessOneSymbol(cost ParsedCost, made []string) (ParsedCost, bool) {
+	if cost.Generic == 0 || len(made) == 0 {
+		return cost, false
+	}
+	cost.Generic--
+	return cost, true
+}
+
+// lessEachColoredSymbol is `cost` with one coloured symbol a land making
+// `made` could pay struck, once for each such symbol of a distinct kind.
+func lessEachColoredSymbol(cost ParsedCost, made []string) []ParsedCost {
+	var out []ParsedCost
+	seen := map[string]bool{}
+	for i, r := range cost.Required {
+		key := strings.Join(r.Options, "/")
+		if seen[key] {
+			continue
+		}
+		paid := false
+		for _, opt := range r.Options {
+			for _, m := range made {
+				if opt == m {
+					paid = true
+				}
+			}
+		}
+		if !paid {
+			continue
+		}
+		seen[key] = true
+		c := cost
+		c.Required = append(append([]ColorRequirement(nil), cost.Required[:i]...), cost.Required[i+1:]...)
+		out = append(out, c)
+	}
+	return out
+}
+
+// heldScore is how a plan leaves the player, best first in the order the
+// fields are compared.
+type heldScore struct {
+	payable  int // held cards still payable
+	keep     int // Keep sources tapped (fewer is better)
+	coverage int // untapped sources of a colour a held card needs
+}
+
+func (a heldScore) better(b heldScore) bool {
+	if a.payable != b.payable {
+		return a.payable > b.payable
+	}
+	if a.keep != b.keep {
+		return a.keep < b.keep
+	}
+	return a.coverage > b.coverage
+}
+
+// heldThrift is what a plan spends besides its taps, for rule 2 above.
+type heldThrift struct {
+	dear, pain, energy, frozen, wanted, reads, rider, taps int
+}
+
+// noDearerThan reports whether a plan spending `a` spends nothing `b`
+// does not.
+func (a heldThrift) noDearerThan(b heldThrift) bool {
+	return a.dear <= b.dear && a.pain <= b.pain && a.energy <= b.energy &&
+		a.frozen <= b.frozen && a.wanted >= b.wanted && a.reads >= b.reads &&
+		a.rider <= b.rider && a.taps <= b.taps
+}
+
+// sourceFor is the gathered candidate an entry of a plan books.
+func sourceFor(sources []tapSource, e plannedTap) (tapSource, bool) {
+	for _, s := range sources {
+		if s.CardID == e.CardID && s.Ref == e.Ref {
+			return s, true
+		}
+	}
+	for _, s := range sources {
+		if s.CardID == e.CardID {
+			return s, true
+		}
+	}
+	return tapSource{}, false
+}
+
+// judge scores `plan` and what it spends.
+func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThrift) {
+	var t heldThrift
+	var sc heldScore
+	out := make(map[uuid.UUID]bool, len(j.base)+len(plan))
+	for id := range j.base {
+		out[id] = true
+	}
+	for _, e := range plan {
+		out[e.CardID] = true
+		t.taps++
+		s, ok := sourceFor(sources, e)
+		if !ok {
+			continue
+		}
+		if dearSource(s) {
+			t.dear++
+		}
+		t.pain += s.Pain
+		t.energy += s.Energy
+		if s.Frozen {
+			t.frozen++
+		}
+		if s.Wanted {
+			t.wanted++
+		}
+		if s.ReadsColor {
+			t.reads++
+		}
+		t.rider += int(s.RiderRank)
+		if s.Keep != keepPlain {
+			sc.keep++
+		}
+	}
+	var need [5]bool
+	for _, h := range j.held {
+		if j.payable(h, out) {
+			sc.payable++
+		}
+		for k, ok := range h.colors {
+			need[k] = need[k] || ok
+		}
+	}
+	counted := map[uuid.UUID]bool{}
+	for _, s := range sources {
+		if out[s.CardID] || counted[s.CardID] {
+			continue
+		}
+		for _, k := range sourceColorIdx(s) {
+			if need[k] {
+				counted[s.CardID] = true
+				sc.coverage++
+				break
+			}
+		}
+	}
+	return sc, t
+}
+
+// keepHeldCardsLocked is the check above: `plan` pays `short` for
+// `controller`, and the result is it or a plan of the same cost that
+// leaves the player better placed. `excluded` is the payment's own
+// exclusion set and `wish` its wish.
+//
+// Caller must hold g.mu.
+func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish) tapPlan {
+	if len(plan) == 0 {
+		return plan
+	}
+	held := heldCardsFor(g, controller, wish.paidCard())
+	sources := gatherWishedSources(g, controller, excluded, wish)
+	keeps := false
+	for _, e := range plan {
+		if s, ok := sourceFor(sources, e); ok && s.Keep != keepPlain {
+			keeps = true
+		}
+	}
+	if len(held) == 0 && !keeps {
+		return plan
+	}
+	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded}
+	best := plan
+	bestScore, bestThrift := j.judge(plan, sources)
+	if bestScore.payable == len(held) && bestScore.keep == 0 {
+		return plan
+	}
+	firstThrift := bestThrift
+	// Hill-climb: leave out one more planned permanent at a time, from
+	// the best plan so far.
+	left := map[uuid.UUID]bool{}
+	tries := 0
+	for improved := true; improved && tries < heldSearchCap; {
+		improved = false
+		var nextPlan tapPlan
+		var nextScore heldScore
+		var nextOut uuid.UUID
+		for _, e := range best {
+			if tries >= heldSearchCap {
+				break
+			}
+			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			tries++
+			ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+1)
+			for id, full := range excluded {
+				ex[id] = full
+			}
+			for id := range left {
+				ex[id] = true
+			}
+			ex[e.CardID] = true
+			alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
+			if !ok {
+				continue
+			}
+			sc, th := j.judge(alt, sources)
+			if !th.noDearerThan(firstThrift) {
+				continue
+			}
+			if sc.better(bestScore) && (nextPlan == nil || sc.better(nextScore)) {
+				nextPlan, nextScore, nextOut = alt, sc, e.CardID
+			}
+		}
+		if nextPlan != nil {
+			best, bestScore = nextPlan, nextScore
+			left[nextOut] = true
+			improved = true
+		}
+	}
+	return best
+}
+
+// samePlan reports whether two plans tap the same abilities.
+func samePlan(a, b tapPlan) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i].CardID != b[i].CardID || a[i].Ref != b[i].Ref {
+			return false
+		}
+	}
+	return true
+}

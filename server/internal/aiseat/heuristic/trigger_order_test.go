@@ -181,3 +181,18 @@ func TestTriggerOrderOfThreeTakesEachPair(t *testing.T) {
 		t.Errorf("resolved %s, want scry (2), draw (0), discard (1)", got)
 	}
 }
+
+// #6862: the bot's own order follows the pre-sort's copy rule: Ulalek's
+// copy-all trigger resolves before Vile Redeemer's, so it copies it.
+func TestTriggerOrderResolvesUlaleksCopyFirst(t *testing.T) {
+	redeemer := pendingTrig{label: "Vile Redeemer — you may pay {C}; if you do, create an Eldrazi Scion for each nontoken creature that died under your control this turn",
+		text:   "When you cast this spell, you may pay {C}. If you do, create a 1/1 colorless Eldrazi Scion creature token for each nontoken creature that died under your control this turn.",
+		source: creature(cardID(61), 0, "Vile Redeemer", 3, 3)}
+	ulalek := pendingTrig{label: "Ulalek, Fused Atrocity — you may pay {C}{C}; if you do, copy all spells you control, then copy all other activated and triggered abilities you control",
+		text:   "Whenever you cast an Eldrazi spell, you may pay {C}{C}. If you do, copy all spells you control, then copy all other activated and triggered abilities you control.",
+		source: creature(cardID(62), 0, "Ulalek, Fused Atrocity", 2, 5)}
+	in := triggerOrderInput(t, 40, redeemer, ulalek)
+	if got := orderChosen(t, nil, in); got != "1,0" {
+		t.Errorf("resolved %s, want Ulalek (1) before Vile Redeemer (0)", got)
+	}
+}

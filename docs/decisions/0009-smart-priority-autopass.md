@@ -1837,6 +1837,47 @@ The agreement fixture gains `own_beginning_of_combat_manland_and_keyword_grant`
 (verdict pass at the default settings), and the browser test asserts the
 ticked half. The text of `docs/protocol.md` and `docs/mcp-seat.md` follows.
 
+### Amendment of 2026-12-18 (#6860): an opponent's empty end step holds a flash creature or an instant-speed token maker
+
+**Problem.** Flash creatures declare `makes_blocker` (ADR 0142 sweep ruling
+7), and so do the instant-speed token makers (Raise the Alarm, Secure the
+Wastes). Under #4734 `makes_blocker` matches only a combat that involves
+you, so at an opponent's empty end step those casts carried `answers_now:
+false` and were no response. Rule 7's opponent's-end-step key window never
+held for them. That contradicted #2877's promise that a value instant
+still stops you at an opponent's end step, and the end step is exactly
+where these cards are held. The round-12 audit (#6860) counted 50 such
+passes in 308 games, every one a window where the heuristic seat cast
+Faerie Mastermind, Raise the Alarm, High Fae Trickster or another such
+card.
+
+**Decision.** The owner's direction for the round-13 routines
+(2026-12-18): smart auto-pass stops at an opponent's end step while the
+player holds a flash or instant-speed play of this kind. This is the
+recommended option of #6860, and it applies at the default settings.
+
+**The rule.** At an opponent's end step with nothing on the stack, a cast
+that declares `makes_blocker` matches (`answerWindow.oppEndEmpty`,
+`castAnswersNow`). Rule 7's key window then holds, in Smart and Careful
+alike, and the browser and the MCP seat read the same verdict. These are
+unchanged:
+
+- an activation that declares `makes_blocker` (a manland, Castle
+  Ardenvale's token) does not match there. An activated row the player
+  can use every turn would stop every opponent's end step, the #4734
+  complaint;
+- with an opponent's item on the stack, the cast is judged as before
+  (rule 6);
+- `survive`, `pump` and the other kinds a flash card may declare beside
+  it (Ripples of Potential) do not match there. A cast with no declared
+  answer still keeps its class, so it already stopped there.
+
+**Fixture.** `smart_pass_agreement.json` gains
+`opponent_end_step_flash_creature` (Faerie Mastermind) and
+`opponent_end_step_instant_token_maker` (Raise the Alarm), both "stop".
+`TestAnswersNowMakesBlockerCastAtAnOpponentsEndStep` (internal/legal)
+pins the window and what it leaves out.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

@@ -125,6 +125,10 @@ type activateParams struct {
 	// sacrificed one is, and priced the same way.
 	ExilePermanentIDs []string `json:"exile_permanent_ids"`
 	XValue            int      `json:"x_value"`
+	// ReturnIDs are the permanents a "Return a permanent you control to
+	// its owner's hand" cost returns (#1213): ninjutsu's unblocked
+	// attacker (#6808).
+	ReturnIDs []string `json:"return_ids"`
 }
 
 type specialActionParams struct {

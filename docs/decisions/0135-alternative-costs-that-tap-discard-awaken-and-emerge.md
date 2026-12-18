@@ -322,3 +322,15 @@ Each question lists the recommended option first. The recommendation is the most
 **What does not change.** No snapshot field: the offer is catalog data and `harmonize` is a new `StackItem.AltCost` string. The client's tap picker reads honest bounds (`altCostTapRange`), so "none" is a confirmable answer for this offer alone, and is skipped when there is nothing to tap.
 
 **Cards** (12, all Full): Channeled Dragonfire, Glacial Dragonhunt, Mammoth Bellow, Nature's Rhythm, Roamer's Routine, Songcrafter Mage, Synchronized Charge, Unending Whisper, Ureni's Rebuff, Wild Ride, Winternight Stories and Zenith Festival. Ureni's Counsel prints harmonize but is an Alchemy card, not legal in Commander.
+
+---
+
+## Amendment (2026-12-18, [#6856](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6856)): the permanent being sacrificed pays first
+
+**Status:** Accepted · S75 — Agents at the table: a current seat, quieter turns, sharper bots. Found in the round-12 player-facing audit (308 games).
+
+**Why.** §4 lets the auto-tapper use the `{T}` mana abilities of a permanent named to a cast's sacrifice cost (CR 601.2g before 601.2h). It allowed them but did not prefer them, so the planner ranked the doomed permanent like any other source. Harrow sacrificing Rootbound Crag was paid with Forest, Forest and Mountain, and the Crag went to the graveyard untapped. A player paying by hand taps the land they are about to sacrifice first, because it is leaving anyway. 3 of the 66 such casts in the audit spent one land more than they needed.
+
+**What changes.** Only the order. A candidate whose permanent the exclusions name FALSE (sacrifice-named) is marked `Doomed` (`autotap_doomed.go`). Both comparators rank it before every other source that costs only a tap: below the wish and the tiers that spend a sacrifice, a card, energy or life, and above the frozen tier, the hand's colour demand and #6690's `Keep`. Its `Keep` is cleared, since tapping it costs no later use. No candidate is added or dropped, so what is payable is unchanged, and a doomed permanent whose mana cannot pay any of the cost leaves the plan as it was.
+
+**Back-outs** are in `autotap_doomed_test.go`. Dropping the key from either comparator fails `TestAutoTapTapsTheLandHarrowSacrificesFirst` and `TestAutoTapTapsTheTalismanDeadlyDisputeSacrificesFirst`. `TestAutoTapPaysAroundADoomedSourceThatCannotPay` is the guard.
