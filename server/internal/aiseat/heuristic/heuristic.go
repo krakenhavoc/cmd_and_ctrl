@@ -164,6 +164,13 @@ type Config struct {
 	// baseline and the arena's `heuristic-chipopenings`) uses
 	// PassThreshold, as #6596 did.
 	HoldOpensAttackMin float64
+	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
+	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
+	// the mana empties, the card keeps. Not while an opponent's item is on
+	// the stack or the pick is in combat with the bot. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-leftoveranswers`.
+	LeftoverKeepsAnswers bool
 	// HoldRemovalThroughStack keeps held instant removal held through an
 	// opponent's spell or ability on the stack unless that item targets
 	// the removal's pick (stack_hold.go, #6691). Off releases it for
@@ -2079,6 +2086,8 @@ func DefaultConfig() Config {
 		HoldInstantRemoval: true,
 		// #6719: a chip attack does not spend held removal.
 		HoldOpensAttackMin: 1.50,
+		// #6696: leftover mana does not spend a removal card.
+		LeftoverKeepsAnswers: true,
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
@@ -2529,6 +2538,7 @@ func BaselineConfig() Config {
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
 	c.HoldOpensAttackMin = 0
+	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
