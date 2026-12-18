@@ -66,6 +66,7 @@ func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool
 	if !p.landGivesNoManaNow(st, c) {
 		return false
 	}
+	idle := false
 	for _, other := range st.landChoices {
 		if other.Kind != legal.KindLand || other.Source == m.Source {
 			continue
@@ -77,11 +78,19 @@ func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool
 		if !p.landEntersUntapped(st, alt) && !p.shockOverTapland(st, alt, c) {
 			continue
 		}
-		if !p.landUnlocksSpell(st, alt) && !p.landUnlocksCommander(st, alt) {
-			return true
+		if !p.cfg.LandDropBySpend {
+			if !p.landUnlocksSpell(st, alt) && !p.landUnlocksCommander(st, alt) {
+				return true
+			}
+			continue
 		}
+		// #6765: idle only when no untapped land on offer buys a play.
+		if p.landBuysPlay(st, alt) {
+			return false
+		}
+		idle = true
 	}
-	return false
+	return idle
 }
 
 // landUnlocksCommander is landUnlocksSpell for the command zone, with

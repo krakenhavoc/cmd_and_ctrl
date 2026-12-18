@@ -970,6 +970,14 @@ const VariantShockFirst = "shockfirst"
 // ShockFirstContestant is an arena name only.
 const ShockFirstContestant = string(tiers.Heuristic) + "-" + VariantShockFirst
 
+// VariantLandSpendOff is today's heuristic pricing the land drop by one
+// spell at a time, as before #6765 (Config.LandDropBySpend false),
+// seated as `heuristic-landspendoff`.
+const VariantLandSpendOff = "landspendoff"
+
+// LandSpendOffContestant is an arena name only.
+const LandSpendOffContestant = string(tiers.Heuristic) + "-" + VariantLandSpendOff
+
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
 // kill Sheoldred, as before #6626 (Config.KeepAnswers false), seated as
@@ -1618,6 +1626,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCheckLand}, nil
 	case ShockFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockFirst}, nil
+	case LandSpendOffContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandSpendOff}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
@@ -2027,7 +2037,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantKeepScrewed, VariantNoLandColours:
 		return true
-	case VariantNoCheckLand, VariantShockFirst:
+	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -3042,6 +3052,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantShockFirst:
 		h := heuristic.DefaultConfig()
 		h.IdleTaplandBeforeShock = false
+		opt.Heuristic = &h
+	case VariantLandSpendOff:
+		h := heuristic.DefaultConfig()
+		h.LandDropBySpend = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

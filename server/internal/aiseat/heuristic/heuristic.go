@@ -88,6 +88,14 @@ type Config struct {
 	// tapped on the colour tie-break, and the tapland cost next turn's
 	// mana.
 	IdleTaplandBeforeShock bool
+	// LandDropBySpend prices a land drop by the castable plays it leaves
+	// this turn (#6765, land_spend.go): an untapped land that lets more
+	// mana value be cast together counts as unlocking a cast, a tapland
+	// is played as idle only when no untapped land on offer buys a play,
+	// and a fetch whose land enters tapped is the slow alternative an
+	// unlocking land goes before. Needs LandDropByTurnMana. Off is the
+	// arena's `heuristic-landspendoff`.
+	LandDropBySpend bool
 
 	Weights Weights
 
@@ -1931,7 +1939,9 @@ func DefaultConfig() Config {
 		CheckLandEntry: true,
 		// #6776: Bojuka Bog before Hallowed Fountain on an idle turn.
 		IdleTaplandBeforeShock: true,
-		Weights:                DefaultWeights(),
+		// #6765: the land drop priced by the plays it leaves this turn.
+		LandDropBySpend: true,
+		Weights:         DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -2402,6 +2412,7 @@ func BaselineConfig() Config {
 	c.LandDropColours = false
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
+	c.LandDropBySpend = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false
@@ -2777,10 +2788,12 @@ type state struct {
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
-	w           Weights
-	me          string
-	view        *protocol.GameView
-	evals       map[string]*SeatEval
+	// landSpend caches landRaisesSpend by land instance (#6765).
+	landSpend map[string]bool
+	w         Weights
+	me        string
+	view      *protocol.GameView
+	evals     map[string]*SeatEval
 	// order is the seat-order list of player IDs: the deterministic
 	// iteration order for anything a decision depends on.
 	order []string

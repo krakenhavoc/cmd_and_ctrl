@@ -58,6 +58,12 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 		}
 		return v + 0.25, "land drop: this turn's mana goes unused, the tapped land now"
 	}
+	if p.cfg.LandDropByTurnMana && p.cfg.LandDropBySpend && p.landEntersUntapped(st, c) && p.landBuysPlay(st, c) {
+		if p.slowLandOnOffer(st, m) {
+			return v + 0.25, "land drop: unlocks a spell's mana cost"
+		}
+		return v, "land drop"
+	}
 	if p.landEntersUntapped(st, c) && (p.landUnlocksSpell(st, c) || p.cfg.LandDropByTurnMana && p.landUnlocksCommander(st, c)) {
 		for _, other := range st.landChoices {
 			if other.Kind != legal.KindLand || other.Source == m.Source {
