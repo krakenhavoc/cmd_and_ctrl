@@ -486,3 +486,55 @@ func TestSuggestTriggerOrderResolvesACopyAllTriggerFirst(t *testing.T) {
 		t.Errorf("order %v: two copy-all triggers were reordered", got)
 	}
 }
+
+// #6942: energy a trigger gives resolves before a trigger that pays
+// energy or counts it. Satya, Aetherflux Genius before Razorfield
+// Ripper (seed 34603, round 10: power 15 against 13), before Filigree
+// Racer (seed 35605, round 16) and before Aetherstorm Roc (seed 34601,
+// round 6). Satya's own end-step payment is a delayed trigger, so Satya
+// reads no energy now; two Rippers have no order between them.
+func TestSuggestTriggerOrderPutsEnergyBeforeWhatSpendsOrCountsIt(t *testing.T) {
+	satya := [2]string{"Satya, Aetherflux Genius — create a tapped and attacking token copy; you get {E}{E}",
+		"Whenever Satya attacks, create a tapped and attacking token that's a copy of up to one other target nontoken creature you control. You get {E}{E} (two energy counters). At the beginning of the next end step, sacrifice that token unless you pay an amount of {E} equal to its mana value."}
+	ripper := [2]string{"Razorfield Ripper — you get {E}, then it gets +X/+X",
+		"Whenever this creature or equipped creature attacks, you get {E} (an energy counter), then it gets +X/+X until end of turn, where X is the amount of {E} you have."}
+	racer := [2]string{"Filigree Racer — you may pay {E}{E}",
+		"Whenever this Vehicle attacks, you may pay {E}{E}. When you do, target instant or sorcery card in your graveyard gains jump-start until end of turn."}
+	roc := [2]string{"Aetherstorm Roc — you may pay {E}{E}",
+		"Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it and tap up to one target creature defending player controls."}
+	for _, tc := range []struct {
+		name  string
+		batch [][2]string // in the order they would resolve unasked
+	}{
+		{"Satya before Razorfield Ripper", [][2]string{ripper, satya}},
+		{"Satya before Filigree Racer", [][2]string{racer, satya}},
+		{"Satya before Aetherstorm Roc", [][2]string{roc, satya}},
+		{"Satya before two Rippers", [][2]string{ripper, ripper, satya}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, sorted := suggestFor(30, tc.batch...)
+			if tc.batch[got[0]][0] != satya[0] || !sorted {
+				t.Fatalf("order %v (sorted %v): Satya must resolve first", got, sorted)
+			}
+			ts := []TriggerTraits{
+				TriggerTraitsOf(&StackItemView{Label: tc.batch[got[0]][0], AbilityText: tc.batch[got[0]][1]}, nil),
+				TriggerTraitsOf(&StackItemView{Label: tc.batch[got[1]][0], AbilityText: tc.batch[got[1]][1]}, nil),
+			}
+			if why := TriggerOrderSuggestedWhy(ts, 30); !strings.Contains(why, "energy before what spends or counts it") {
+				t.Errorf("why = %q", why)
+			}
+		})
+	}
+	// The labels alone, as a view without printed text carries them.
+	for _, l := range []string{ripper[0], racer[0], roc[0]} {
+		if got := TriggerTraitsOf(&StackItemView{Label: l}, nil); !got.ReadsEnergy {
+			t.Errorf("%q: traits = %+v, want an energy reader", l, got)
+		}
+	}
+	if got := TriggerTraitsOf(&StackItemView{Label: satya[0], AbilityText: satya[1]}, nil); !got.MakesEnergy || got.ReadsEnergy {
+		t.Errorf("Satya: traits = %+v, want an energy maker that reads none", got)
+	}
+	if got, sorted := suggestFor(30, ripper, ripper); sorted {
+		t.Errorf("two Rippers reordered to %v", got)
+	}
+}
