@@ -26,7 +26,7 @@ func init() {
 			Label:   "{1}, {T}, Sacrifice this artifact: Target creature can't attack or block this turn.",
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target creature"),
-			Purpose: effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)),
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.HarmUntilEOT(0, 0, 0)), game.AnswerRestrict),
 			Effect:  effects.NemTargetRestrictedThisTurn(game.CantAttackOrBlock, "Alchemist's Vial — can't attack or block this turn"),
 		}},
 	})

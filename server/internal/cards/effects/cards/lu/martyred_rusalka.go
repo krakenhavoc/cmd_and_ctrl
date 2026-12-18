@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, Sacrifice a creature: Target creature can't attack this turn.",
-			Purpose: game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, 0, 0)), Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, 0, 0)), Answers: game.AnswerSacOutlet | game.AnswerRestrict},
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.SacrificeACreature()),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.NemTargetRestrictedThisTurn(game.CantAttack, "Martyred Rusalka — can't attack this turn"),
