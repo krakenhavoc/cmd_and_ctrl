@@ -28,3 +28,43 @@ func (st *state) passesAway(c *protocol.CardView) bool {
 	return st.passingControl && c != nil && c.Controller == st.me && !c.Unimplemented &&
 		c.Purpose != nil && c.Purpose.ControlPassesEachUpkeep
 }
+
+// sweepLoser is the seat a sweep's removal of permanent c is charged to:
+// its controller, or, for a permanent of the bot's that passes away at
+// the next upkeep (Config.SweepPassingControl), the opponent who takes
+// it then. In #3615's round 13 lost games the bot held Alexios and Lord
+// Windgrace's +2 discarded Kindred Dominance as a dead wipe (E 13026 ns),
+// the one card that killed it; Alexios then hit the bot for 8, 9 and 8.
+func (st *state) sweepLoser(cfg Config, c *protocol.CardView) string {
+	if cfg.SweepPassingControl && st.passesAway(c) {
+		if id := st.nextOpponent(); id != "" {
+			return id
+		}
+	}
+	return c.Controller
+}
+
+// nextOpponent is the first opponent after the bot in seat order still
+// in the game: the player whose upkeep comes next.
+func (st *state) nextOpponent() string {
+	if st.view == nil {
+		return ""
+	}
+	seats := st.view.Seats
+	at := -1
+	for i := range seats {
+		if seats[i].ID == st.me {
+			at = i
+		}
+	}
+	if at < 0 {
+		return ""
+	}
+	for k := 1; k < len(seats); k++ {
+		s := &seats[(at+k)%len(seats)]
+		if !s.Eliminated {
+			return s.ID
+		}
+	}
+	return ""
+}

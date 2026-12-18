@@ -2444,6 +2444,15 @@ the case against the switch does not apply; its tap is still charged by
 `tapCreatureCost` (the attack before combat, the blocker after).
 `RprB04Outlast` declares `source_counters: 1` for every outlast card.
 
+`PriceAdapt` (#6665, on by default, `adapt.go`) prices an adapt row of
+the bot's own creature by its counters, read off its "Adapt N" label (the
+catalog's nineteen adapt rows declare only `answers: [pump]`): N counters
+at the source-counter price, and less than passing once the creature has
+a +1/+1 counter, when adapt puts none (CR 701.46a). Incubation Druid's
+"{3}{G}{G}: Adapt 3" was offered in 249 windows of #3615's round 13
+judged study and taken in none. `heuristic-noadapt` seats today's
+heuristic without it.
+
 Two more activated rows that declared only what they answer are priced
 by what they put (#6665, #6809). Leyline of Abundance's "{6}{G}{G}: Put
 a +1/+1 counter on each creature you control" declares `team_counters:
@@ -4351,9 +4360,17 @@ permanent, and the token Beast Within gives its controller is the bot's.
 Attacks, blocks and the board's strength still read it as the bot's
 while it holds it. Before this, the bot held Alexios with Beast Within in
 hand, passed, and died to it the next turn as an opponent's 8/8 trampler
-(lost game E 13001 sw, #3615 round 13). Discard and the hold of an answer
-for it are not changed yet. `BaselineConfig()` turns it off;
+(lost game E 13001 sw, #3615 round 13). `BaselineConfig()` turns it off;
 `heuristic-nopassingcontrol` seats today's heuristic without it.
+
+With `Config.SweepPassingControl` (on, needs `PricePassingControl`), a
+sweep's removal of such a permanent the bot holds is charged to the next
+opponent in seat order, who takes it at the next upkeep, not to the bot.
+The sweep's price is what the cast and the keep value of a wipe in hand
+read (`deadWipeShare`), so the bot no longer discards the wipe that kills
+Alexios as a dead card: Lord Windgrace's +2 had discarded Kindred
+Dominance while the bot held a 12/10 Alexios (lost game E 13026 ns).
+`heuristic-nosweeppassing` seats today's heuristic without it.
 
 ### A drain by devotion (#6724, S75)
 

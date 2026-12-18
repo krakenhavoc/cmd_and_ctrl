@@ -499,6 +499,23 @@ const VariantNoPassingControl = "nopassingcontrol"
 // NoPassingControlContestant is an arena name only.
 const NoPassingControlContestant = string(tiers.Heuristic) + "-" + VariantNoPassingControl
 
+// VariantNoSweepPassing charges a sweep's loss of Alexios held by the
+// bot to the bot, as before #6924's sweep half
+// (Config.SweepPassingControl false), seated as
+// `heuristic-nosweeppassing`.
+const VariantNoSweepPassing = "nosweeppassing"
+
+// NoSweepPassingContestant is an arena name only.
+const NoSweepPassingContestant = string(tiers.Heuristic) + "-" + VariantNoSweepPassing
+
+// VariantNoAdapt prices an adapt row at the flat activation price, as
+// before #6665's adapt half (Config.PriceAdapt false), seated as
+// `heuristic-noadapt`.
+const VariantNoAdapt = "noadapt"
+
+// NoAdaptContestant is an arena name only.
+const NoAdaptContestant = string(tiers.Heuristic) + "-" + VariantNoAdapt
+
 // VariantNoStackRemoval reads only declared damage and exiles on the
 // stack as removal on removal (Config.PriceStackRemoval false), seated
 // as `heuristic-nostackremoval` (#3615).
@@ -2095,6 +2112,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialRows}, nil
 	case NoPassingControlContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingControl}, nil
+	case NoSweepPassingContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPassing}, nil
+	case NoAdaptContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAdapt}, nil
 	case NoFreeChoiceValueContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
 	case NoMassReturnsContestant:
@@ -2731,6 +2752,10 @@ func knownVariant(v string) bool {
 	case VariantNoPassingControl:
 		return true
 	case VariantNoDoomedLife:
+		return true
+	case VariantNoSweepPassing:
+		return true
+	case VariantNoAdapt:
 		return true
 	case VariantNoSurveil:
 		return true
@@ -3591,6 +3616,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPassingControl:
 		h := heuristic.DefaultConfig()
 		h.PricePassingControl = false
+		opt.Heuristic = &h
+	case VariantNoSweepPassing:
+		h := heuristic.DefaultConfig()
+		h.SweepPassingControl = false
+		opt.Heuristic = &h
+	case VariantNoAdapt:
+		h := heuristic.DefaultConfig()
+		h.PriceAdapt = false
 		opt.Heuristic = &h
 	case VariantNoFreeChoiceValue:
 		h := heuristic.DefaultConfig()
