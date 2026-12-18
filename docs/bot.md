@@ -2260,6 +2260,20 @@ in `DefaultConfig` and `BaselineConfig`, and the Walker grows in the end
 step before the bot's untap, as before. `heuristic-sourcecounters` turns
 the price on in the arena.
 
+`PriceUntappedSourceCounters` (#6809, on by default) prices the counter
+anyway for a row whose cost does not tap its source, and charges such a
+row no flat blocker: it gives up no blocker, which is the whole of the
+case against the switch above. Bristling Hydra's "Pay {E}{E}{E}: Put a
++1/+1 counter on this creature. It gains hexproof until end of turn."
+declared only `pump` and `protect`, so it priced the flat 0.50 less three
+energy (0.90) and the blocker (0.30), −0.70, and was offered 598 times in
+320 games and never taken. It now declares its counter
+(`source_counters: 1`) and prices 0.55 in the bot's own main phase: the
+energy buys a lasting +1/+1. On an opponent's turn it stays under
+`InstantThreshold`, so the energy is kept for hexproof against removal.
+`BaselineConfig()` turns it off; `heuristic-nofreecounters` seats today's
+heuristic without it.
+
 ### Mana on a counted resolution (#4980)
 
 Soulbright Seeker's "{R}: Target creature you control gains trample

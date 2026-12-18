@@ -780,6 +780,13 @@ type Config struct {
 	// price lost head-to-head, so it ships off and the arena's
 	// `heuristic-sourcecounters` turns it on (docs/bot-testing.md).
 	PriceSourceCounters bool
+	// PriceUntappedSourceCounters prices those counters for a row whose
+	// cost does not tap its source, whatever PriceSourceCounters says,
+	// and charges such a row no flat blocker (#6809, source_counter.go):
+	// Bristling Hydra's energy was never spent in 320 games. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nofreecounters`.
+	PriceUntappedSourceCounters bool
 	// PriceTeamPumps prices an activated row of the bot's own that
 	// declares a team pump until end of turn (Purpose.TeamPump, #4320,
 	// team_pump.go): Purphoros, God of the Forge's "{2}{R}: Creatures you
@@ -1978,6 +1985,9 @@ func DefaultConfig() Config {
 		SpareTokenKeep: 2,
 		// #5083: PriceSourceCounters stays off (the price lost in the
 		// arena); `heuristic-sourcecounters` turns it on.
+		// #6809: a row that does not tap its source is priced by its
+		// counter anyway.
+		PriceUntappedSourceCounters: true,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
@@ -2487,6 +2497,7 @@ func BaselineConfig() Config {
 	c.SpareTokenKeep = 0
 	// #5083: a row's counter on its own source was the flat ActivateBase.
 	c.PriceSourceCounters = false
+	c.PriceUntappedSourceCounters = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false

@@ -445,6 +445,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #5084: a row that sacrifices its source for lands, priced by
 		// the turn as well as the hand (ramp_curve.go).
 		curveRow := false
+		// #6809: a priced +1/+1 counter on the source from a row that
+		// does not tap it (source_counter.go).
+		untappedCounterRow := false
 		// ADR 0126's amendment of 2026-10-08: a pick the row's purpose
 		// declares an entry for is priced by what the row does to it.
 		rowTargets := cp.Targets
@@ -518,6 +521,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #5083: the +1/+1 counters the row puts on its own source
 			// (source_counter.go), in place of the flat ActivateBase.
 			if cv, ok := p.sourceCounterValue(st, src, row); ok {
+				// #6809: a row that does not tap its source gives up no
+				// blocker (source_counter.go).
+				untappedCounterRow = p.cfg.PriceUntappedSourceCounters && !row.TapCost
 				if !purposed {
 					v, reason, purposed = 0, "activate (counter on its source)", true
 				}
@@ -675,7 +681,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// flat price it always had.
 			if row := activatedRow(src, cp.AbilityIndex); row != nil && row.TapCost {
 				v -= p.tapCreatureCost(st, src)
-			} else if !curveRow {
+			} else if !curveRow && !untappedCounterRow {
 				// #5084: a row that sacrificed the creature has paid
 				// for the blocker in its board value already.
 				v -= tappedBlocker

@@ -729,6 +729,15 @@ const VariantNoEngines6 = "noengines6"
 // NoEngines6Contestant is an arena name only.
 const NoEngines6Contestant = string(tiers.Heuristic) + "-" + VariantNoEngines6
 
+// VariantNoFreeCounters is today's heuristic pricing a +1/+1 counter
+// row of a creature's own that does not tap it at the flat activation
+// price, as before #6809 (Config.PriceUntappedSourceCounters false),
+// seated as `heuristic-nofreecounters`.
+const VariantNoFreeCounters = "nofreecounters"
+
+// NoFreeCountersContestant is an arena name only.
+const NoFreeCountersContestant = string(tiers.Heuristic) + "-" + VariantNoFreeCounters
+
 // VariantNoWalkerAttacks is today's heuristic never attacking a
 // planeswalker, as before #6633 (Config.AttackPlaneswalkers
 // false), seated as `heuristic-nowalkerattacks`.
@@ -1278,6 +1287,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
 // `heuristic-keepwipes` (#3615 round 6) is one too.
 // `heuristic-nowalkerattacks` (#6633) is one too.
+// `heuristic-nofreecounters` (#6809) is one too.
 // `heuristic-holdland` (#6787) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
@@ -1497,6 +1507,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWalkerAttacks}, nil
+	case NoFreeCountersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeCounters}, nil
 	case HoldLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
 	case NoHoldUpContestant:
@@ -1901,6 +1913,8 @@ func knownVariant(v string) bool {
 	case VariantKeepWipes:
 		return true
 	case VariantNoWalkerAttacks:
+		return true
+	case VariantNoFreeCounters:
 		return true
 	case VariantHoldLand:
 		return true
@@ -2847,6 +2861,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()
 		h.AttackPlaneswalkers = false
+		opt.Heuristic = &h
+	case VariantNoFreeCounters:
+		h := heuristic.DefaultConfig()
+		h.PriceUntappedSourceCounters = false
 		opt.Heuristic = &h
 	case VariantHoldLand:
 		h := heuristic.DefaultConfig()
