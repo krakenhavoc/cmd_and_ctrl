@@ -753,9 +753,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// flat price it always had.
 			if row := activatedRow(src, cp.AbilityIndex); row != nil && row.TapCost {
 				v -= p.tapCreatureCost(st, src)
-			} else if !curveRow && !untappedCounterRow {
+			} else if !curveRow && !untappedCounterRow && !(p.cfg.PurposedRowsKeepBlocker && purposed && row != nil && st.sorcerySpeed) {
 				// #5084: a row that sacrificed the creature has paid
-				// for the blocker in its board value already.
+				// for the blocker in its board value already. #7008:
+				// in the bot's own main phase a priced row that does
+				// not tap it gives up no blocker. Elsewhere the charge
+				// stays, as part of what the instant bar asks of a
+				// move that spends mana held for the turn's answers.
 				v -= tappedBlocker
 			}
 		}

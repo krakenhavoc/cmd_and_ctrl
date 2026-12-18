@@ -132,24 +132,34 @@ func TestHartIsKeptLateOnAStalledBoard(t *testing.T) {
 // The curve and the hand are not added up: a hand that already asks for
 // two more mana is paid two, with the curve on or off. The only
 // difference the switch makes there is the tapped-blocker charge it
-// stops making twice.
+// stops making twice, and under Config.PurposedRowsKeepBlocker (#7008)
+// no priced row that leaves its creature untapped pays that charge, so
+// the switch makes none.
 func TestRampCurveTakesTheLargerDeficit(t *testing.T) {
 	big := creature(cardID(73), 0, "Wurm", 7, 7, keywords("trample"))
 	big.ManaCost = "{5}{U}"
-	for _, round := range []int{4, 9} {
-		in := hartBoard(t, round, 4, []protocol.CardView{big})
-		on, _ := priceOf(curve(), in)
-		off, _ := priceOf(noCurve(), in)
-		if got, want := on-off, 0.30; got < want-1e-9 || got > want+1e-9 {
-			t.Errorf("round %d, a six-drop in hand: the curve moves the Hart from %.2f to %.2f, want only the %.2f blocker charge", round, off, on, want)
+	for _, keep := range []bool{false, true} {
+		want := 0.30
+		if keep {
+			want = 0
 		}
-	}
-	// Late, with no curve to add, the switch only drops that charge.
-	in := hartBoard(t, 10, 8, cheapHand())
-	on, _ := priceOf(curve(), in)
-	off, _ := priceOf(noCurve(), in)
-	if got, want := on-off, 0.30; got < want-1e-9 || got > want+1e-9 {
-		t.Errorf("round 10: the switch moves the Hart from %.2f to %.2f, want %.2f (the blocker charge)", off, on, want)
+		on, off := curve(), noCurve()
+		on.PurposedRowsKeepBlocker, off.PurposedRowsKeepBlocker = keep, keep
+		for _, round := range []int{4, 9} {
+			in := hartBoard(t, round, 4, []protocol.CardView{big})
+			a, _ := priceOf(on, in)
+			b, _ := priceOf(off, in)
+			if got := a - b; got < want-1e-9 || got > want+1e-9 {
+				t.Errorf("keep blocker %v, round %d, a six-drop in hand: the curve moves the Hart from %.2f to %.2f, want only %.2f", keep, round, b, a, want)
+			}
+		}
+		// Late, with no curve to add, the switch only drops that charge.
+		in := hartBoard(t, 10, 8, cheapHand())
+		a, _ := priceOf(on, in)
+		b, _ := priceOf(off, in)
+		if got := a - b; got < want-1e-9 || got > want+1e-9 {
+			t.Errorf("keep blocker %v, round 10: the switch moves the Hart from %.2f to %.2f, want %.2f", keep, b, a, want)
+		}
 	}
 }
 

@@ -924,6 +924,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nofreecounters`.
 	PriceUntappedSourceCounters bool
+	// PurposedRowsKeepBlocker charges a priced row of a creature's own
+	// whose cost does not tap it no flat blocker in the bot's own main
+	// phase (#7008, moves.go): the creature stays untapped, so it
+	// blocks as before. Outside a sorcery-speed window the charge stays
+	// beside the instant bar (a judged hold, Lion Sash in an opponent's
+	// main phase, crossed it by 0.02 without the charge). Ant Queen's
+	// token row priced 0.50 less the flat 0.30 and sat under the pass
+	// bar in every window of 228 precon games. A row with no priced
+	// purpose keeps the flat charge (ADR 0126 owner decision 6). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-rowblocker`.
+	PurposedRowsKeepBlocker bool
 	// PriceSorcerySourceCounters prices those counters for a row that
 	// may be activated only as a sorcery, whatever PriceSourceCounters
 	// says (#6665, source_counter.go): outlast (Abzan Falconer) was never
@@ -2734,6 +2746,9 @@ func DefaultConfig() Config {
 		// #6809: a row that does not tap its source is priced by its
 		// counter anyway.
 		PriceUntappedSourceCounters: true,
+		// #7008: nor is any other priced row that leaves its creature
+		// untapped.
+		PurposedRowsKeepBlocker: true,
 		// #6665: so is a sorcery-speed row (outlast), which has no end
 		// step to wait for.
 		PriceSorcerySourceCounters: true,
@@ -3447,6 +3462,7 @@ func BaselineConfig() Config {
 	// #5083: a row's counter on its own source was the flat ActivateBase.
 	c.PriceSourceCounters = false
 	c.PriceUntappedSourceCounters = false
+	c.PurposedRowsKeepBlocker = false
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false
