@@ -3975,6 +3975,10 @@ needs, such as Counterspell's Islands.
 Since #6933 it does not tap a source that makes more than the cost needs
 (Sol Ring for a lone {1}) when another payment uses its mana in full and
 leaves the held cards no worse ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-uses-the-mana-it-makes-6933)).
+Since #6988 and #6989 the same checks run when only a Signet plan pays (a
+second Signet in the chain spares a mana creature or a held card's land),
+and a payment leaves two utility lands at once, or a land enchanted with
+Weirding Wood, untapped when plain lands pay.
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.

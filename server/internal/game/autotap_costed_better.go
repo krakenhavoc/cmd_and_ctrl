@@ -1,0 +1,274 @@
+package game
+
+import (
+	"github.com/google/uuid"
+)
+
+// autotap_costed_better.go — the costed fallback weighed as the ordinary
+// plan is.
+//
+// When no plan from the sources that owe nothing pays, the payment takes
+// the costed planner's plan (#2455): the shortest Signet chain, funded
+// from whichever source its order meets first. The checks an ordinary
+// plan gets never ran on it: #6834's Keep retry, #6857's held cards and
+// #6933's overshoot. So the tapper's audit found, on boards with two
+// Signets (#6988), a mana creature tapped for the {1} a second Signet in the chain
+// would have paid (The Ur-Dragon beside Llanowar Elves and Birds of
+// Paradise), the land a held card needed spent funding a Signet another
+// Signet could fund (Mulldrifter beside Command Tower with Llanowar Elves
+// held), and Sol Ring funding a Signet and floating a {C} where an Island
+// paid in full (Nature's Lore, Nightmare Shepherd).
+//
+// betterCostedLocked is that check for the fallback: once the costed
+// planner has a plan, it tries the costed plans with one more of the
+// planned permanents left out, one at a time from the best so far (a
+// hill-climb of at most heldSearchCap plans, as keepHeldCardsLocked's),
+// plus the plan with every Keep and dear candidate left out (#6834's
+// filter). It takes one that scores better on heldScore (more held cards
+// payable, then fewer Keep sources tapped, then more mana left to make,
+// counting a Signet left by its net gain) and spends nothing the first
+// plan did not (heldThrift.noDearerThan: no Treasure, life, card, energy
+// or once-a-turn ability more, and no more taps).
+//
+// ORDERING ONLY, the bound every planner preference has (#1212): the
+// alternatives pay the same cost from the same candidates, the caller's
+// locks and exclusions stay excluded, the affordability probe skips it,
+// and the payer carries a changed plan out on a clone first
+// (planFundsLocked), so a payment that was funded stays funded.
+
+// betterCostedLocked returns a costed plan for `cost` that leaves the
+// player better placed than `plan`, or false when there is none.
+//
+// Caller must hold g.mu.
+func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
+		return nil, false
+	}
+	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
+	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	all := append(append([]tapSource(nil), ordinary...), costed...)
+	j := &heldJudge{g: g, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
+
+	score := func(c tapPlan) (heldScore, heldThrift) {
+		sc, th := j.judge(c, all)
+		// judge counts each untapped source's own mana; a Signet left
+		// is worth its net gain only when the mana left can fund it.
+		sc.left = 0
+		if th.dear == 0 {
+			sc.left = manaLeftAfter(c, ordinary, costed)
+		}
+		return sc, th
+	}
+	best := plan
+	bestScore, firstThrift := score(plan)
+	if bestScore.payable == len(j.held) && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) {
+		return nil, false
+	}
+
+	tries := 0
+	consider := func(c tapPlan, ok bool) bool {
+		tries++
+		if !ok || samePlan(c, best) {
+			return false
+		}
+		sc, th := score(c)
+		if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
+			return false
+		}
+		best, bestScore = c, sc
+		return true
+	}
+	// #6834's filter first: no Keep and no dear candidate at all.
+	consider(g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource))
+
+	left := map[uuid.UUID]bool{}
+	for improved := true; improved && tries < heldSearchCap; {
+		improved = false
+		var nextPlan tapPlan
+		var nextScore heldScore
+		var nextOut uuid.UUID
+		seen := map[uuid.UUID]bool{}
+		for _, e := range best {
+			if tries >= heldSearchCap {
+				break
+			}
+			if seen[e.CardID] {
+				continue
+			}
+			seen[e.CardID] = true
+			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			tries++
+			ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+1)
+			for id, full := range excluded {
+				ex[id] = full
+			}
+			for id := range left {
+				ex[id] = true
+			}
+			ex[e.CardID] = true
+			alt, ok := g.autoTapCostedLocked(p, cost, xValue, ex, wish)
+			if !ok {
+				continue
+			}
+			sc, th := score(alt)
+			if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
+				continue
+			}
+			if nextPlan == nil || sc.better(nextScore) {
+				nextPlan, nextScore, nextOut = alt, sc, e.CardID
+			}
+		}
+		if nextPlan != nil {
+			best, bestScore = nextPlan, nextScore
+			left[nextOut] = true
+			improved = true
+		}
+	}
+	if samePlan(best, plan) {
+		return nil, false
+	}
+	return best, true
+}
+
+// costedOvershoots is overshoots for a costed plan: the mana its entries
+// make, less what the costed ones owe, is more than `cost` asks for.
+func costedOvershoots(plan tapPlan, sources []tapSource, cost ParsedCost, xValue int) bool {
+	net := 0
+	for _, e := range plan {
+		s, ok := sourceFor(sources, e)
+		if !ok {
+			continue
+		}
+		if dearSource(s) {
+			return false
+		}
+		net += len(s.Slots) - s.Cost.Generic - len(s.Cost.Required)
+	}
+	return net > cost.GenericWithX(xValue)+len(cost.Required)
+}
+
+// fullerPlanLocked (#6989) is a second look at an ordinary plan, after the held
+// cards' hill-climb (keepHeldCardsLocked), for the two plans that
+// hill-climb cannot reach because it leaves out one planned permanent at
+// a time and keeps a step only when it scores better:
+//
+//   - every Keep source left out at once. With two utility lands beside
+//     plain ones (Inventors' Fair and Rogue's Passage beside seven
+//     Islands), leaving out one has the planner tap the other, which
+//     scores no better, so the all-Islands plan was never tried (Wurmcoil
+//     Engine, seeds 36002 and 36011).
+//   - a permanent the plan taps for less than it can make left out. A
+//     land enchanted with Weirding Wood ("{T}: Add two mana of any one
+//     color.") was tapped for its own {G} as one of three Forests, which
+//     neither overshoots nor taps a Keep source, so the hill-climb never
+//     ran (Morska, Printlifter Ooze, Bloodroot Apothecary).
+//   - a source that overshoots (#6933) left out together with every Keep
+//     source. Sol Ring paid Hot Pursuit's {1} and floated a {C} beside a
+//     spare Plains, because without Sol Ring the planner kept the Plains
+//     for the hand and tapped Tocasia's Dig Site, which scores no better.
+//
+// It weighs those plans with the held cards' judge and takes one that
+// scores better (heldScore: held cards payable, Keep sources tapped, mana
+// left) and spends nothing the plan did not (heldThrift). Ordering only,
+// under the bounds keepHeldCardsLocked keeps: same cost, same candidates,
+// a caller's locks stay excluded, and the payer carries a changed plan
+// out on a clone first.
+//
+// Caller must hold g.mu.
+func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	if len(plan) == 0 {
+		return nil, false
+	}
+	sources := gatherWishedSources(g, controller, excluded, wish)
+	most := map[uuid.UUID]int{}
+	for _, s := range sources {
+		if n := len(s.Slots); n > most[s.CardID] {
+			most[s.CardID] = n
+		}
+	}
+	keeps := map[uuid.UUID]bool{}
+	for _, s := range sources {
+		if s.Keep != keepPlain && !dearSource(s) {
+			keeps[s.CardID] = true
+		}
+	}
+	tapsKeep := false
+	under := map[uuid.UUID]bool{}
+	for _, e := range plan {
+		if keeps[e.CardID] {
+			tapsKeep = true
+		}
+		s, ok := sourceFor(sources, e)
+		if !ok || dearSource(s) {
+			continue
+		}
+		if full, named := excluded[e.CardID]; named && !full {
+			continue // the cast sacrifices it (ADR 0135 §4)
+		}
+		if len(s.Slots) < most[e.CardID] {
+			under[e.CardID] = true
+		}
+	}
+	// A plan that floats part of a big source's mana (Sol Ring for a
+	// lone {1}) where leaving that source out has the planner reach for
+	// a utility land instead: the source and every Keep source out.
+	var bigs []uuid.UUID
+	if overshoots(plan, sources, short) {
+		seen := map[uuid.UUID]bool{}
+		for _, e := range plan {
+			if most[e.CardID] > 1 && !seen[e.CardID] {
+				if full, named := excluded[e.CardID]; !named || full {
+					seen[e.CardID] = true
+					bigs = append(bigs, e.CardID)
+				}
+			}
+		}
+	}
+	if !tapsKeep && len(under) == 0 && len(bigs) == 0 {
+		return nil, false
+	}
+	j := &heldJudge{g: g, controller: controller, held: heldCardsFor(g, controller, wish.paidCard()), lands: landDropColors(g, controller), base: excluded}
+	best := plan
+	bestScore, firstThrift := j.judge(plan, sources)
+	try := func(out ...map[uuid.UUID]bool) {
+		ex := make(map[uuid.UUID]bool, len(excluded)+len(keeps)+len(under))
+		for id, full := range excluded {
+			ex[id] = full
+		}
+		for _, o := range out {
+			for id := range o {
+				if full, named := excluded[id]; named && !full {
+					continue
+				}
+				ex[id] = true
+			}
+		}
+		alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
+		if !ok {
+			return
+		}
+		sc, th := j.judge(alt, sources)
+		if th.noDearerThan(firstThrift) && sc.better(bestScore) {
+			best, bestScore = alt, sc
+		}
+	}
+	if tapsKeep {
+		try(keeps)
+	}
+	if len(under) > 0 {
+		try(under)
+		if tapsKeep {
+			try(keeps, under)
+		}
+	}
+	for _, id := range bigs {
+		try(keeps, map[uuid.UUID]bool{id: true})
+	}
+	if samePlan(best, plan) {
+		return nil, false
+	}
+	return best, true
+}
