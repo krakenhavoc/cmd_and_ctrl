@@ -337,7 +337,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 {
+	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.DamageDefender < 0 {
 		fail("has a negative amount")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
@@ -349,6 +349,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		}
 		if p.EnteringCounters != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
 			fail("sets EnteringCounters, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595)")
+		}
+		if p.DamageDefender != 0 {
+			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
 		return
 	}
@@ -372,6 +375,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
+	}
+	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
+		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")
 	}
 	once := p
 	once.Fires, once.Answers, once.PerOpponent = "", 0, false

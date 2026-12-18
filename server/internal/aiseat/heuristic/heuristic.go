@@ -903,6 +903,13 @@ type Config struct {
 	// (own_attack_pumps.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpumps`.
 	OwnAttackPumps bool
+	// AttackPings counts the damage the bot's "whenever a creature you
+	// control attacks" rows deal (Purpose.Fires creature_attacks with
+	// DamageDefender: Hellrider's 1 for each attacker) in every check
+	// that asks what its swing deals, while that swing is still to be
+	// declared (attack_pings.go, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noattackpings`.
+	AttackPings bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -2243,6 +2250,8 @@ func DefaultConfig() Config {
 		SweepAfterKill: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
 		OwnAttackPumps: true,
+		// #6724: Hellrider's pings count in the bot's own swing.
+		AttackPings: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2812,6 +2821,7 @@ func BaselineConfig() Config {
 	c.CantBlockSpells = false
 	c.SweepAfterKill = false
 	c.OwnAttackPumps = false
+	c.AttackPings = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -3108,6 +3118,9 @@ type state struct {
 	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
 	// (own_attack_pumps.go, #6724).
 	ownAttackPumps bool
+	// attackPings is Config.AttackPings for lethalCombatWith
+	// (attack_pings.go, #6724).
+	attackPings bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -3134,6 +3147,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
+		// #6724 (attack_pings.go).
+		attackPings: p.cfg.AttackPings,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

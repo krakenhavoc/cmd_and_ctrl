@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
-**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659).
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -63,3 +63,13 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 4. **The heuristic** multiplies one firing by the live opponents and prices `you_attack` like `combat_damage_to_player`: on half of its next turns, once it has or is casting a creature (`firingRowYield`). It reads the command zone's rows for its own commander's cast (`Config.PriceCommandZoneRows`). The arena seats that off as `heuristic-nocommanderrows`.
 5. As decision 7: nothing here is game state. The strength suite's frozen judged views of round 7 carry the command zone's rows, additively, as a live view of the same window does.
 
+## Amendment 2026-12-18: a ping for each attacker
+
+**Context.** Hellrider deals 1 damage to the player each of its controller's attacking creatures attacks, as the attack is declared, before any block. With Torbran, Thane of Red Fell each ping is 3. None of the frequencies fits: `you_attack` fires once a combat and `self_attacks` once for its source. Hellrider declared nothing, so the bot's swing counted none of it, and an all-in attack that the pings made lethal looked short (#6724).
+
+**Decisions.**
+
+1. **A new frequency, `creature_attacks`** (`game.FiresCreatureAttacks`): once for each creature its controller attacks with.
+2. **`DamageDefender`** (`damage_defender`): the damage one firing deals the player the attacking creature attacks. Hellrider's row is `{fires: creature_attacks, damage_defender: 1}`. Refused without `Fires`, on any other frequency, and when negative (`checkFires`). A trigger narrower than every creature its controller controls (Sanctum Seeker's Vampires, Tenured Inkcaster's creatures with a +1/+1 counter) declares none.
+3. **The heuristic** (`Config.AttackPings`, `aiseat/heuristic/attack_pings.go`) adds, in every check that asks what its own swing deals (`lethalCombatWith`: the all-in push, the kill search, a finisher's kill), `damage_defender` for each attacker it declares, amplified as damage from the row's source (`damage_bonus.go`), while that attack is still to come. `firingRowYield` prices `creature_attacks` at nothing, as it does `self_attacks`, so the card's cast is priced as before. The arena seats it off as `heuristic-noattackpings`.
+4. As decision 7: nothing here is game state.

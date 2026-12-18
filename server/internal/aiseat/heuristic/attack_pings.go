@@ -1,0 +1,94 @@
+package heuristic
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// attack_pings.go — #6724: the damage the bot's "whenever a creature you
+// control attacks" rows deal in its swing.
+//
+// Hellrider deals 1 damage to the player each of its controller's
+// attacking creatures attacks, as the attack is declared: before any
+// block, and once per attacker. With Torbran, Thane of Red Fell each ping
+// is 3. The bot's swing counted none of it, so an all-in attack that the
+// pings made lethal looked short, and the kill search never saw the
+// mono-red deck's best line.
+//
+// The catalog declares such a row as Fires "creature_attacks" with
+// DamageDefender, what one firing deals. With Config.AttackPings,
+// lethalCombatWith adds, for each such row on a permanent the bot
+// controls, DamageDefender for each of the bot's attackers in the swing,
+// amplified as the row's source's damage (damage_bonus.go). The source
+// need not attack. A token put onto the battlefield attacking
+// (attack_tokens.go) was never declared as an attacker, so it fires
+// nothing, and a source the stack already removes pings nothing. As
+// with the attack pumps (own_attack_pumps.go), the pings count only
+// while the attack is still to come; once it is declared they have been
+// dealt, and the defender's life shows them.
+
+// attackPingRow is one creature_attacks row the bot controls: what one
+// firing deals the defender, and its source's colours for the
+// amplifiers.
+type attackPingRow struct {
+	dmg  int
+	cols []string
+}
+
+// attackPingRows lists the bot's creature_attacks rows on the
+// battlefield, or nil with the config off.
+func (st *state) attackPingRows() []attackPingRow {
+	if !st.attackPings || st.view == nil {
+		return nil
+	}
+	var out []attackPingRow
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		// A source the stack already removes (another seat's Doom Blade
+		// at Hellrider, stack_doom.go) pings nothing in the swing.
+		if c.Controller != st.me || c.Unimplemented || st.doomedOnStack(c, true, true) {
+			continue
+		}
+		for ri := range c.AbilityRows {
+			r := &c.AbilityRows[ri]
+			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "creature_attacks" && r.Purpose.DamageDefender > 0 {
+				out = append(out, attackPingRow{dmg: r.Purpose.DamageDefender, cols: c.Colors})
+			}
+		}
+	}
+	return out
+}
+
+// attackPings is the damage the bot's creature_attacks rows deal the
+// defender of a swing by attackers, with extra amplifiers on top of the
+// bot's own (a line's Torbran). Zero unless it is the bot's turn and its
+// attack is still to come.
+func attackPings(st *state, attackers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
+	if st == nil || !st.attackPings || !st.myTurn || len(attackers) == 0 || !st.attackToCome() {
+		return 0
+	}
+	rows := st.attackPingRows()
+	if len(rows) == 0 {
+		return 0
+	}
+	declared := 0
+	for _, a := range attackers {
+		if a.Controller != st.me {
+			return 0
+		}
+		if !strings.HasPrefix(a.InstanceID, "attack-token:") {
+			declared++
+		}
+	}
+	amps := st.ampsOf(st.me)
+	if len(extra) > 0 {
+		amps = append(slices.Clip(amps), extra...)
+	}
+	total := 0
+	for _, r := range rows {
+		total += declared * ampDamage(r.dmg, r.cols, amps)
+	}
+	return total
+}
