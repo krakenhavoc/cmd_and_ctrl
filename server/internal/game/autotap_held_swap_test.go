@@ -11,13 +11,6 @@ import (
 // and it may keep the wrong lands; swapping one planned permanent for one
 // named unplanned one reaches the payment a player would make by hand.
 
-// heldSwapHand puts nonland cards with these costs into p's hand.
-func heldSwapHand(p *Player, costs ...string) {
-	for _, c := range costs {
-		pushHandSpell(p, "Held "+c, "Sorcery", c)
-	}
-}
-
 func swapTappedOf(g *Game, ids []uuid.UUID) int {
 	n := 0
 	for _, id := range ids {
