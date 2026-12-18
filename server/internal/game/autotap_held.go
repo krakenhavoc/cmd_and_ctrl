@@ -287,7 +287,13 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			sc.keep++
 		}
 	}
-	sc.left = manaLeftAfter(plan, sources, nil)
+	// #6933: mana left counts only for a plan that spends nothing dear.
+	// A dear source (a Treasure, a costless once-each-turn ability) is a
+	// last resort by owner decision (#1621), so a plan is never preferred
+	// for leaving an ordinary source untapped by leaning on one harder.
+	if t.dear == 0 {
+		sc.left = manaLeftAfter(plan, sources, nil)
+	}
 	var need [5]bool
 	for _, h := range j.held {
 		if j.payable(h, out) {
@@ -394,12 +400,22 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 // Thran Dynamo that pays the generic alone. The rest floats and empties
 // at the end of the step, so a plan of the same cost that uses its mana
 // in full may leave more for later.
+//
+// A plan that spends a dear source (dearSource: a Treasure, life, a card,
+// a costless once-each-turn ability such as Vivi Ornitier's {0}) does not
+// count: those are last resorts by owner decision (#1621), and a plan
+// that floats their surplus is the one that reached for them last.
 func overshoots(plan tapPlan, sources []tapSource, short ParsedCost) bool {
 	made := 0
 	for _, e := range plan {
-		if s, ok := sourceFor(sources, e); ok {
-			made += len(s.Slots)
+		s, ok := sourceFor(sources, e)
+		if !ok {
+			continue
 		}
+		if dearSource(s) {
+			return false
+		}
+		made += len(s.Slots)
 	}
 	return made > short.Generic+len(short.Required)
 }
