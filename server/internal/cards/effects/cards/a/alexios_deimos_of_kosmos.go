@@ -31,7 +31,9 @@ func init() {
 		Name:            "Alexios, Deimos of Kosmos",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
-		Static:          []game.StaticAbility{effects.AttacksEachCombat(), effects.CantBeSacrificed(), effects.CantAttackItsOwner()},
+		// #6924: whoever holds it holds it for one turn.
+		Purpose: game.Purpose{ControlPassesEachUpkeep: true},
+		Static:  []game.StaticAbility{effects.AttacksEachCombat(), effects.CantBeSacrificed(), effects.CantAttackItsOwner()},
 		Triggered: []game.TriggeredAbility{
 			effects.AtEachUpkeep("Alexios, Deimos of Kosmos — that player gains control of Alexios, untaps it and puts a +1/+1 counter on it; it gains haste",
 				alexiosUpkeep),

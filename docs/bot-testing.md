@@ -2911,6 +2911,36 @@ adds to the turn (Olivia's Wrath clearing blockers, Malakir Bloodwitch's
 drain, a sacrifice outlet's kill), and the window itself was unclear
 blind.
 
+## A creature that changes hands each upkeep (#6924, S75)
+
+From #3615's round 13 lost games: while the bot held Alexios, Deimos of
+Kosmos it read it as its own creature, so it neither removed it nor kept
+an answer for it, and the next turn Alexios came back at it as an
+opponent's growing trampler (E 13001 sw, E 13026 ns, E 13028 sw).
+Alexios now declares `control_passes_each_upkeep`, and
+`Config.PricePassingControl` prices a removal pick of it as a pick of the
+opponent's it becomes (bot.md [A creature that changes hands each
+upkeep](bot.md#a-creature-that-changes-hands-each-upkeep-6924-s75)).
+`passing_control_test.go` pins it: Beast Within goes at the bot's own 8/8
+Alexios before it passes on, and with the price off it does not.
+`passing-control-a2297c42-2182-s2` is the E 13001 sw window after Oko's
++1, replayed on develop `2c5df9b77` with decision logs and Alexios's view
+carrying the new declaration. Beast Within on Alexios is now the pick
+(14.39, where it was 4.42 and passed). It passes, and the pin misses it.
+Discard (E 13026 ns, Kindred Dominance discarded) and the hold of an
+answer (E 13028 sw) are not changed.
+
+Measured on develop `a50bef6da` plus the change, 2026-12-18 UTC, wide
+table E (jund-landfall, atraxa-superfriends, group-hug, dimir-ninjas; the
+group-hug deck holds Alexios), the same dump and settings as #6918 above:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `--baseline heuristic-nopassingcontrol` | 1000–1015 | 32 | 15 / 14, 51.7% (34.4–68.6), Elo +12 (−112 to +136), 3 stalls | none: 14 split, 2 with a draw |
+
+Within noise. The change is kept for the decision it fixes, with no
+regression in the games or the suite.
+
 ## A damage amplifier (#6638, S75)
 
 judged-57d52b68-1157-s2: Purphoros, two Goblins and five mana, Torbran,

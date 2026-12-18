@@ -5293,6 +5293,9 @@ export interface PurposeView {
   // #6918: the death_payoff row does not fire on its own source's
   // death ("another creature": Syr Konrad, Pitiless Plunderer).
   death_payoff_others_only?: boolean;
+  // #6924: the permanent's control passes to the player whose upkeep
+  // begins, every upkeep (Alexios, Deimos of Kosmos).
+  control_passes_each_upkeep?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;

@@ -230,6 +230,9 @@ type PurposeView struct {
 	// creature dying causes it to, on the card of a permanent that
 	// doubles them (#6610): Teysa Karlov 1.
 	DeathExtraTriggers int `json:"death_extra_triggers,omitempty"`
+	// ControlPassesEachUpkeep: the permanent's control passes to the
+	// player whose upkeep begins, every upkeep (#6924: Alexios).
+	ControlPassesEachUpkeep bool `json:"control_passes_each_upkeep,omitempty"`
 	// ExtraLoyaltyActivations is how many more times this turn each
 	// planeswalker its controller controls may activate a loyalty
 	// ability (#4191): The Chain Veil's activated row 1.
@@ -686,6 +689,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandfallExtraTriggers:       p.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers,
+		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse,

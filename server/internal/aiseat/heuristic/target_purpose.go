@@ -420,7 +420,7 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	if c == nil {
 		return 0, false
 	}
-	mine := c.Controller == st.me
+	mine := c.Controller == st.me && !st.passesAway(c) // #6924
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)

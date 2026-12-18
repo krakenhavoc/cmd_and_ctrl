@@ -3995,6 +3995,22 @@ thinnest kill`. `BaselineConfig()` turns both off;
 measurement is in
 [bot-testing.md](bot-testing.md#a-kill-this-turn-across-several-cards-6610-s75).
 
+### A creature that changes hands each upkeep (#6924, S75)
+
+Alexios, Deimos of Kosmos passes to the player whose upkeep begins, every
+upkeep, and attacks each combat. It now declares
+`control_passes_each_upkeep`. With `Config.PricePassingControl` (on,
+`passing_control.go`) a removal pick of such a permanent the bot controls
+is priced as a pick of the opponent's it becomes: it gets the removal
+price, a harmful pick of it is not charged as the loss of the bot's own
+permanent, and the token Beast Within gives its controller is the bot's.
+Attacks, blocks and the board's strength still read it as the bot's
+while it holds it. Before this, the bot held Alexios with Beast Within in
+hand, passed, and died to it the next turn as an opponent's 8/8 trampler
+(lost game E 13001 sw, #3615 round 13). Discard and the hold of an answer
+for it are not changed yet. `BaselineConfig()` turns it off;
+`heuristic-nopassingcontrol` seats today's heuristic without it.
+
 ### A drain by devotion (#6724, S75)
 
 Gray Merchant of Asphodel's enters drain ("each opponent loses X life,

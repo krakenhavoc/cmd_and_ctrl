@@ -1341,6 +1341,13 @@ type Config struct {
 	// `heuristic-nobeneficialrows`, both are priced as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialRows bool
+	// PricePassingControl prices a removal pick of a permanent of the
+	// bot's whose control passes to the next player each upkeep
+	// (ControlPassesEachUpkeep: Alexios, Deimos of Kosmos) as a pick of
+	// the opponent's threat it becomes (passing_control.go, #6924). Off,
+	// the arena's `heuristic-nopassingcontrol`, it is priced as the
+	// bot's own, as before. On in DefaultConfig; off in BaselineConfig.
+	PricePassingControl bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -2474,6 +2481,8 @@ func DefaultConfig() Config {
 		PriceShrinkPicks: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
+		// #6924: Alexios is the opponents' even while the bot holds it.
+		PricePassingControl: true,
 		// #6750: an activation is not stacked on one that already takes
 		// its pick.
 		AbilitiesOnStack: true,
@@ -3032,6 +3041,7 @@ func BaselineConfig() Config {
 	c.PriceTargetOutcomes = false
 	c.PriceShrinkPicks = false
 	c.PriceBeneficialRows = false
+	c.PricePassingControl = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
 	c.PriceUntapPicks = false
@@ -3280,6 +3290,9 @@ type state struct {
 	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
 	// (answers.go, #6757).
 	benefitsNoThreat bool
+	// passingControl is Config.PricePassingControl (passing_control.go,
+	// #6924).
+	passingControl bool
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
@@ -3316,7 +3329,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #6724 (attack_pings.go).
-		attackPings: p.cfg.AttackPings,
+		attackPings:    p.cfg.AttackPings,
+		passingControl: p.cfg.PricePassingControl,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

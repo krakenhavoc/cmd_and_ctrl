@@ -57,6 +57,7 @@ import (
 //     or one that names an unknown kind of spell (#6610);
 //   - InstantSorceryExtraTriggers anywhere but the card, or on a card
 //     with no TriggerDoubler (#6610);
+//   - ControlPassesEachUpkeep anywhere but the card (#6924);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
@@ -183,6 +184,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.InstantSorceryExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets InstantSorceryExtraTriggers off the card — a cast-trigger doubler is the card's own static (#6610)")
+	}
+	if p.ControlPassesEachUpkeep && slot != PurposeOnCard {
+		fail("sets ControlPassesEachUpkeep off the card — who holds the permanent is the card's own fact (#6924)")
 	}
 	if p.DeathExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets DeathExtraTriggers off the card — a death-trigger doubler is the card's own static (#6610)")

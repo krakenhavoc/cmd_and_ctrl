@@ -1525,7 +1525,9 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 
 func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	if c := st.bf[id]; c != nil {
-		if c.Controller == st.me {
+		// #6924: a permanent whose control passes on is priced as the
+		// opponent's it becomes (passing_control.go).
+		if c.Controller == st.me && !st.passesAway(c) {
 			return cfg.OwnPermanentTarget
 		}
 		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval, cfg.AbilitiesOnStack) {

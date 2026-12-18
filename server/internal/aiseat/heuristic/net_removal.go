@@ -77,6 +77,11 @@ func (p *Policy) removalReturnsValue(st *state, targets []targetRef, entryOf fun
 			continue
 		}
 		c := st.bf[t.ID]
+		if c != nil && st.passesAway(c) {
+			// #6924: the return is the bot's own (passing_control.go).
+			v -= st.returnValue(c, e.Returns)
+			continue
+		}
 		if c == nil || c.Controller == st.me {
 			continue
 		}
@@ -110,7 +115,7 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 		return 0, false
 	}
 	c := st.bf[t.ID]
-	if c == nil || c.Controller != st.me {
+	if c == nil || c.Controller != st.me || st.passesAway(c) {
 		return 0, false
 	}
 	loss := st.permanentValue(c)

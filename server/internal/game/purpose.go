@@ -433,6 +433,11 @@ type Purpose struct {
 	// TriggerDoubler, as InstantSorceryExtraTriggers; the heuristic
 	// multiplies the bot's death payoffs by it.
 	DeathExtraTriggers int
+	// ControlPassesEachUpkeep: the permanent's control passes to the
+	// player whose upkeep begins, every upkeep (#6924: Alexios, Deimos of
+	// Kosmos), so whoever holds it now holds it for one turn. Refused off
+	// the card.
+	ControlPassesEachUpkeep bool
 
 	// DoublesPlusOneCounters: whenever one or more +1/+1 counters would
 	// be put on a creature its controller controls, twice that many are
@@ -1370,6 +1375,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LandfallExtraTriggers:       p.LandfallExtraTriggers + o.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers + o.InstantSorceryExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers + o.DeathExtraTriggers,
+		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep || o.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent + o.LoseLifeEachOpponent,
 		CastPayoff:                  p.CastPayoff,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
