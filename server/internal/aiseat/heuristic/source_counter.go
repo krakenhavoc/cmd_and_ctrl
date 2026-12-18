@@ -44,6 +44,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // sourceCounterValue prices the +1/+1 counters row declares it puts on
 // src, false when this Config or the window does not price them.
 func (p *Policy) sourceCounterValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView) (float64, bool) {
+	// #6665 (adapt.go): an adapt row's counters, read off its label.
+	if v, ok := p.adaptValue(st, src, row); ok {
+		return v, true
+	}
 	if !p.pricesSourceCounters(row) || src == nil || row.Purpose == nil || row.Purpose.SourceCounters <= 0 {
 		return 0, false
 	}

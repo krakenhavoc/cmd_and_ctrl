@@ -1530,6 +1530,21 @@ type Config struct {
 	// the arena's `heuristic-nopassingcontrol`, it is priced as the
 	// bot's own, as before. On in DefaultConfig; off in BaselineConfig.
 	PricePassingControl bool
+	// SweepPassingControl charges a sweep's loss of such a permanent the
+	// bot holds to the opponent who takes it at the next upkeep, not to
+	// the bot (passing_control.go, #6924): Kindred Dominance is not the
+	// dead wipe to discard while the bot holds Alexios. Needs
+	// PricePassingControl. Off, the arena's `heuristic-nosweeppassing`, it
+	// is the bot's loss, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	SweepPassingControl bool
+	// PriceAdapt prices an adapt row of the bot's own creature by the
+	// +1/+1 counters it puts, read off its "Adapt N" label, and below
+	// passing once the creature has a +1/+1 counter (adapt.go, #6665):
+	// Incubation Druid. Off, the arena's `heuristic-noadapt`, the row
+	// keeps the flat activation price. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceAdapt bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -2809,6 +2824,10 @@ func DefaultConfig() Config {
 		PriceBeneficialRows: true,
 		// #6924: Alexios is the opponents' even while the bot holds it.
 		PricePassingControl: true,
+		// #6924: and a sweep that takes it is the opponents' loss.
+		SweepPassingControl: true,
+		// #6665: adapt by its counters.
+		PriceAdapt: true,
 		// #6750: an activation is not stacked on one that already takes
 		// its pick.
 		AbilitiesOnStack: true,
@@ -3424,6 +3443,8 @@ func BaselineConfig() Config {
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
 	c.PricePassingControl = false
+	c.SweepPassingControl = false
+	c.PriceAdapt = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
 	c.PriceUntapPicks = false
