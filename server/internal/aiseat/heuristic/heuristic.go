@@ -1620,6 +1620,14 @@ type Config struct {
 	// #6640). Off (the zero value, the baseline and the arena's
 	// `heuristic-nowide`) prices attackers one at a time only.
 	AttackWide bool
+	// AttackOpenFree sends the best attack at a seat with nothing that
+	// can block it whenever its whole price, what the attacker is worth
+	// at home included, is above zero, though it is under
+	// PassThreshold (attack_open_free.go, #6795): free damage is not
+	// passed. An attacker with a {T} ability is left out. Off (the
+	// baseline and the arena's `heuristic-noopenfree`) such an attack
+	// needs PassThreshold like any other.
+	AttackOpenFree bool
 	// AttackFreeBlocks prices the damage a blocker that survives the
 	// block saves the defender at what the attack would have earned, so
 	// an attack a blocker stops for free is worth nothing
@@ -2209,6 +2217,8 @@ func DefaultConfig() Config {
 		AttackPlaneswalkers: true,
 		// #6640: a swing wider than the defender's blockers.
 		AttackWide: true,
+		// #6795: free damage at a seat that cannot block is not passed.
+		AttackOpenFree: true,
 		// #6609: a free block stops the attack, a dying attacker pays
 		// its death triggers, and the attrition plan goes at an open
 		// seat.
@@ -2403,6 +2413,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
+	c.AttackOpenFree = false
 	c.AttackFreeBlocks = false
 	c.AttackDeathTriggers = false
 	c.AttackTokenTrades = false

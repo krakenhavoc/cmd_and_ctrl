@@ -359,6 +359,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	}
 
 	best, bestVal, bestReason := -1, 0.0, ""
+	// #6795: the best attack at a seat that cannot block it
+	// (attack_open_free.go).
+	free, freeVal, freeReason := -1, 0.0, ""
 	for i := range moves {
 		if !plainAttack(moves[i]) {
 			continue
@@ -437,6 +440,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if best < 0 || v > bestVal {
 			best, bestVal, bestReason = i, v, reason
 		}
+		if v > 0 && (free < 0 || v > freeVal) && p.freeAttack(st, moves[i]) {
+			free, freeVal, freeReason = i, v, reason
+		}
 		// ADR 0130 §9: the twin that exerts this attacker, taken when
 		// the exert's gain is worth more than its cost (exert.go).
 		if !p.cfg.PriceExert {
@@ -476,6 +482,12 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				return aiseat.Decision{Index: i, Reason: why}, true
 			}
 		}
+	}
+	if free >= 0 {
+		return aiseat.Decision{
+			Index:  free,
+			Reason: fmt.Sprintf("attack: %s, free damage (+%.2f)", freeReason, freeVal),
+		}, true
 	}
 	return aiseat.Decision{}, false
 }

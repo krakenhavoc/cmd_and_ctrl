@@ -1072,6 +1072,13 @@ const VariantFullSurvive = "fullsurvive"
 // FullSurviveContestant is an arena name only.
 const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
 
+// VariantNoOpenFree is today's heuristic holding an attack at a seat with nothing that can block it to PassThreshold,
+// as before #6795 (Config.AttackOpenFree false), seated as `heuristic-noopenfree`.
+const VariantNoOpenFree = "noopenfree"
+
+// NoOpenFreeContestant is an arena name only.
+const NoOpenFreeContestant = string(tiers.Heuristic) + "-" + VariantNoOpenFree
+
 // VariantUpkeepActivations is today's heuristic spending mana on an activation in its own upkeep or draw step, as before #6700
 // (Config.ActivationsWaitForMain false), seated as `heuristic-upkeepactivations`.
 const VariantUpkeepActivations = "upkeepactivations"
@@ -1294,6 +1301,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
+// `heuristic-noopenfree` (#6795) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-rampbeforesweep` (#6722) is one too.
 // `heuristic-singletargets` (#6716) is one too.
@@ -1566,6 +1574,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPowerSweeps}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
+	case NoOpenFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -1948,6 +1958,8 @@ func knownVariant(v string) bool {
 	case VariantNoPowerSweeps:
 		return true
 	case VariantFullSurvive:
+		return true
+	case VariantNoOpenFree:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -2966,6 +2978,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
 		h.SurviveSavesByThreat = false
+		opt.Heuristic = &h
+	case VariantNoOpenFree:
+		h := heuristic.DefaultConfig()
+		h.AttackOpenFree = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

@@ -101,8 +101,9 @@ func TestOwedAttackGoesAtAnOpenSeat(t *testing.T) {
 	if got := chose(t, in, d); !strings.Contains(got, "Seat2") {
 		t.Fatalf("decided %q (%s); want the owed attack at the open seat", got, d.Reason)
 	}
-	off := decideWith(t, in, func(c *heuristic.Config) { c.AttackOpenSeats = false })
+	// #6795's free damage at an open seat is the other road there.
+	off := decideWith(t, in, func(c *heuristic.Config) { c.AttackOpenSeats, c.AttackOpenFree = false, false })
 	if got := chose(t, in, off); !strings.Contains(got, "Seat1") {
-		t.Fatalf("knob off: decided %q (%s); want the first owed move", got, off.Reason)
+		t.Fatalf("knobs off: decided %q (%s); want the first owed move", got, off.Reason)
 	}
 }
