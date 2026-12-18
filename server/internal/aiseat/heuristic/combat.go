@@ -322,6 +322,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			return d, true
 		}
 	}
+	// #6970: a kill its defender can still answer keeps the spare
+	// attackers as margin (lethal_push.go).
+	if seat := p.answerableKill(st, secured, push); seat != "" && (keepHome == 0 || len(available) > keepHome) {
+		if d, ok := p.marginAttack(st, moves, seat); ok {
+			d.Reason = "attack: margin at a kill its defender can still answer"
+			return d, true
+		}
+	}
 
 	// #1409: no kill this turn, but maybe one next turn that nothing
 	// can stop in between. A committed race decides the whole attack —

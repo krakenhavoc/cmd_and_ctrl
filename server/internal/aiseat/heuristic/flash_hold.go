@@ -81,7 +81,8 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		return false
 	}
 	card, ok := isFlashHold(st, m)
-	if !ok {
+	if !ok || p.discardedAtCleanup(st, m) {
+		// #6969 (cleanup_release.go): not held into a cleanup discard.
 		return false
 	}
 	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() {

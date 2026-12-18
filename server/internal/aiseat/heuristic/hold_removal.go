@@ -47,6 +47,10 @@ import (
 // holdsRemoval reports whether m is instant removal held for an
 // opponent's turn (Config.HoldInstantRemoval).
 func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
+	if p.discardedAtCleanup(st, m) {
+		// #6969 (cleanup_release.go): the cleanup would discard it.
+		return false
+	}
 	if p.keepsAnswer(st, m) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true
