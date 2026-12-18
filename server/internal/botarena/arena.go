@@ -1250,6 +1250,13 @@ const VariantNoPowerSweeps = "nopowersweeps"
 // NoPowerSweepsContestant is an arena name only.
 const NoPowerSweepsContestant = string(tiers.Heuristic) + "-" + VariantNoPowerSweeps
 
+// VariantNoOneShotCasts is today's heuristic charging a one-shot permanent's cast the card in hand, as before
+// #6666 (Config.PriceOneShotCasts false), seated as `heuristic-nooneshotcasts`.
+const VariantNoOneShotCasts = "nooneshotcasts"
+
+// NoOneShotCastsContestant is an arena name only.
+const NoOneShotCastsContestant = string(tiers.Heuristic) + "-" + VariantNoOneShotCasts
+
 // VariantFullSurvive is today's heuristic pricing a survive row on its own creature at the whole creature even for a
 // keyword counter it already has or against an exile sweep, as before #6789 (Config.SurviveSavesByThreat false), seated as `heuristic-fullsurvive`.
 const VariantFullSurvive = "fullsurvive"
@@ -1510,6 +1517,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nonextattack` (#6791) is one too.
 // `heuristic-nocombatgrants` (#6637) is one too.
 // `heuristic-nopowersweeps` (#6788) is one too.
+// `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
 // `heuristic-instantcounterbar` (#6657) is one too.
@@ -1828,6 +1836,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatGrants}, nil
 	case NoPowerSweepsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPowerSweeps}, nil
+	case NoOneShotCastsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOneShotCasts}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case NoOpenFreeContestant:
@@ -2228,6 +2238,8 @@ func knownVariant(v string) bool {
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants:
 		return true
 	case VariantNoPowerSweeps:
+		return true
+	case VariantNoOneShotCasts:
 		return true
 	case VariantFullSurvive:
 		return true
@@ -3340,6 +3352,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPowerSweeps:
 		h := heuristic.DefaultConfig()
 		h.PricePowerSweeps = false
+		opt.Heuristic = &h
+	case VariantNoOneShotCasts:
+		h := heuristic.DefaultConfig()
+		h.PriceOneShotCasts = false
 		opt.Heuristic = &h
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
