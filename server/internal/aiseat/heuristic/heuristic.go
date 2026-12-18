@@ -1653,6 +1653,15 @@ type Config struct {
 	RaceBestSeat bool
 	// CrackBackDeath is what a lethal crack-back costs over its life.
 	CrackBackDeath float64
+	// KeepHomeRaceShare is the share of the crack-back's life cost
+	// AttackKeepsBlockers charges an attacker when the bot is the
+	// aggressor: at least KeepHomeRaceMin creatures with power, and
+	// more creatures and more power than any one opponent
+	// (keepHomeShare, #6652). A lethal crack-back is charged in full.
+	// 0 or 1 charges it in full everywhere (BaselineConfig and the
+	// arena's `heuristic-keephomefull`).
+	KeepHomeRaceShare float64
+	KeepHomeRaceMin   int
 	// CrackBackAttackPumps reads each opponent's attack-trigger team
 	// pumps (a triggered row that fires as its source attacks and
 	// declares a TeamPump: Goreclaw, Terror of Qal Sisma) into the
@@ -2208,6 +2217,9 @@ func DefaultConfig() Config {
 		AttackTokenTrades:   true,
 		AttritionOpenSeats:  true,
 		CrackBackDeath:      8.0,
+		// #6652: an aggressor's attackers pay half the crack-back.
+		KeepHomeRaceShare: 0.5,
+		KeepHomeRaceMin:   2,
 		// #6608: the crack-back sees attack-trigger pumps and the
 		// trample a chump blocker soaks up.
 		CrackBackAttackPumps: true,
@@ -2392,6 +2404,7 @@ func BaselineConfig() Config {
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
+	c.KeepHomeRaceShare = 0
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
 	c.AttackFreeBlocks = false

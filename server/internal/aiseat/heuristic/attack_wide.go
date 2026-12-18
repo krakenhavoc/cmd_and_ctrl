@@ -226,9 +226,7 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 	if len(without) == len(home) {
 		return 0
 	}
-	eqIn, killIn := p.crackBackThreat(st, home)
-	eqOut, killOut := p.crackBackThreat(st, without)
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
+	return p.homeCost(st, home, without)
 }
 
 // wideAttack declares the plan's next member at its seat.

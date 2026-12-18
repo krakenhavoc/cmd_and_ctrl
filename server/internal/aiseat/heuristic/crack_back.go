@@ -263,17 +263,6 @@ func crackUnblocked(st *state, attackers, blockers []*protocol.CardView, weight 
 	return out
 }
 
-// crackCost prices a crack-back threat: its expected damage on the life
-// curve (lifeLossCost), and Config.CrackBackDeath for each opponent who
-// could kill the bot alone, shared among the opponents.
-func (p *Policy) crackCost(st *state, eq float64, killers int) float64 {
-	life := StartingLife
-	if st.myEval != nil {
-		life = st.myEval.Life
-	}
-	return st.w.lifeLossCost(life, eq) + p.cfg.CrackBackDeath*float64(killers)/float64(max(len(st.opps), 1))
-}
-
 // lifeLossCost is Weights.LifeCostValue for a fractional loss, and not
 // stopped at zero life: an expected loss is not a payment, and more of
 // it is worse wherever it ends.
@@ -326,7 +315,65 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !found {
 		return 0
 	}
+	return p.homeCost(st, home, without)
+}
+
+// homeCost is what tapping the bot's creatures at home down to
+// `without` costs its defence until its next untap: the crack-back's
+// cost with `without` home less its cost with `home` home. The life
+// part is shared by keepHomeShare (#6652); the death part is not.
+func (p *Policy) homeCost(st *state, home, without []*protocol.CardView) float64 {
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
+	life := StartingLife
+	if st.myEval != nil {
+		life = st.myEval.Life
+	}
+	share := 1 / float64(max(len(st.opps), 1))
+	loss := st.w.lifeLossCost(life, eqOut) - st.w.lifeLossCost(life, eqIn)
+	death := p.cfg.CrackBackDeath * float64(killOut-killIn) * share
+	if killOut == 0 {
+		loss *= p.keepHomeShare(st)
+	}
+	return max(loss+death, 0)
+}
+
+// keepHomeShare is the share of the crack-back's life cost an
+// aggressor's attacker is charged (#6652, Config.KeepHomeRaceShare).
+// The crack-back has every opponent swing everything at the bot, but an
+// opponent facing a bigger team than its own, once the bot untaps,
+// keeps blockers home or loses the race: the bot whose creatures
+// outnumber and outpower every opponent's is the one being raced
+// against, not the one racing. One (today's price) when the bot is not
+// that aggressor or the share is unset.
+func (p *Policy) keepHomeShare(st *state) float64 {
+	sh := p.cfg.KeepHomeRaceShare
+	if sh <= 0 || sh >= 1 {
+		return 1
+	}
+	myPow, myN := 0, 0
+	theirs := map[string][2]int{}
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 {
+			continue
+		}
+		if c.Controller == st.me {
+			myPow += combatPower(c)
+			myN++
+			continue
+		}
+		t := theirs[c.Controller]
+		theirs[c.Controller] = [2]int{t[0] + combatPower(c), t[1] + 1}
+	}
+	if myN < p.cfg.KeepHomeRaceMin {
+		return 1
+	}
+	for _, o := range st.opps {
+		t := theirs[o.ID]
+		if t[0] >= myPow || t[1] >= myN {
+			return 1
+		}
+	}
+	return sh
 }

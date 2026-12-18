@@ -541,6 +541,14 @@ const VariantNoBlockersAtHome = "noblockersathome"
 // NoBlockersAtHomeContestant is an arena name only.
 const NoBlockersAtHomeContestant = string(tiers.Heuristic) + "-" + VariantNoBlockersAtHome
 
+// VariantKeepHomeFull is today's heuristic charging an aggressor's
+// attacker the whole crack-back, as before #6652
+// (Config.KeepHomeRaceShare 0), seated as `heuristic-keephomefull`.
+const VariantKeepHomeFull = "keephomefull"
+
+// KeepHomeFullContestant is an arena name only.
+const KeepHomeFullContestant = string(tiers.Heuristic) + "-" + VariantKeepHomeFull
+
 // VariantNoPlayerChoices disables only #3615's answer to a "choose a
 // player / an opponent" by what it does to the seat chosen
 // (Config.PricePlayerChoices false), seated as
@@ -1234,6 +1242,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-attackblocked` (#6609) is one too.
 // `heuristic-attacklocked` (#6762) is one too.
 // `heuristic-noblockersathome` (#6608) is one too.
+// `heuristic-keephomefull` (#6652) is one too.
 // `heuristic-noplayerchoices` (#3615) is one too.
 // `heuristic-nodrawcount` (#6593) is one too.
 // `heuristic-noengines` (#6595) is one too.
@@ -1419,6 +1428,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackLocked}, nil
 	case NoBlockersAtHomeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockersAtHome}, nil
+	case KeepHomeFullContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepHomeFull}, nil
 	case NoPlayerChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayerChoices}, nil
 	case NoDrawCountContestant:
@@ -1859,6 +1870,8 @@ func knownVariant(v string) bool {
 	case VariantAttackLocked:
 		return true
 	case VariantNoBlockersAtHome:
+		return true
+	case VariantKeepHomeFull:
 		return true
 	case VariantNoPlayerChoices:
 		return true
@@ -2701,6 +2714,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBlockersAtHome:
 		h := heuristic.DefaultConfig()
 		h.AttackKeepsBlockers = false
+		opt.Heuristic = &h
+	case VariantKeepHomeFull:
+		h := heuristic.DefaultConfig()
+		h.KeepHomeRaceShare = 0
 		opt.Heuristic = &h
 	case VariantNoPlayerChoices:
 		h := heuristic.DefaultConfig()
