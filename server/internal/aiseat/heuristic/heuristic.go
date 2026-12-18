@@ -2154,8 +2154,8 @@ type Config struct {
 	AttritionOpenSeats bool
 	// PressRunawayLeader (#6985, attack_runaway.go): with two or more
 	// opponents, one whose board power is at least RunawayLeaderPower
-	// and at least max(2×, +8) the next opponent's, and that no attacker
-	// going at it would die to one of its blockers, is pressed: an
+	// and at least max(2×, +8) the next opponent's, with an attacker that
+	// would survive any one of its blockers, is pressed: that attacker's
 	// attack there is priced even while another seat is open, the
 	// attrition plan goes nowhere else, and of two races that end as
 	// soon the one at it is sent. Off (the zero value) chooses seats as

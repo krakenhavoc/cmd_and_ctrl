@@ -400,14 +400,22 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			// from everything.
 			continue
 		}
-		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) && ap.Target != p.runawayLeader(st, moves) {
-			continue
+		// #6985: a runaway leader is priced even while a seat is open.
+		pressed := false
+		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) {
+			if ap.Target != p.runawayLeader(st, moves) || !survivesEveryBlocker(st, ap.Target, atk) {
+				continue
+			}
+			pressed = true
 		}
 		if keepHome > 0 && len(available) <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
 		v, reason := p.attackValue(st, atk, def, declared, declaredPower)
+		if pressed {
+			reason += " (runaway leader)"
+		}
 		// ADR 0080 / #1063: the CR 508.1h attack tax. The enumerator
 		// has already dropped every attack this seat cannot pay for,
 		// so what is left to decide is whether the attack is WORTH

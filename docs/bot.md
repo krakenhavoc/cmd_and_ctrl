@@ -6939,9 +6939,9 @@ an attack at the leader, and the attrition plan ranked seats by speed
 alone. With `Config.PressRunawayLeader` (on, `attack_runaway.go`), an
 opponent whose board power is at least `RunawayLeaderPower` (10) and at
 least max(2×, +8) the next opponent's, with two or more opponents left
-and no attacker going at it that one of its untapped blockers kills, is
-pressed: an attack at it is priced even while another seat is open (its
-threat scale then weighs against the trailing seat's), the attrition
+and an attacker that none of its untapped blockers kills, is pressed:
+that attacker's attack at it is priced even while another seat is open
+(its threat scale then weighs against the trailing seat's), the attrition
 plan goes at no other seat, and of two two-turn races that end as soon
 the one at it is sent. A kill this turn or next keeps its priority.
 `heuristic-nopressleader` seats today's heuristic with it off.

@@ -22,12 +22,12 @@ import (
 //
 // With Config.PressRunawayLeader, when one opponent's board power is at
 // least RunawayLeaderPower and at least max(2×, +8) the next opponent's,
-// and every attacker that may go at it survives any one of its untapped
+// and some attacker that may go at it survives any one of its untapped
 // blockers, that seat is the runaway leader:
 //
-//   - an attack at it competes on price even though another seat is
-//     open (the attacker loses nothing to a block, so the open door buys
-//     nothing the leader's seat does not);
+//   - an attack at it by such an attacker competes on price even though
+//     another seat is open (the attacker loses nothing to a block, so the
+//     open door buys nothing the leader's seat does not);
 //   - the attrition plan is not sent at any other seat: a slow line at a
 //     trailing seat is the mistake, and the per-attacker prices decide;
 //   - a two-turn race (a kill next turn) keeps its priority, as a kill
@@ -82,10 +82,10 @@ func (p *Policy) findRunawayLeader(st *state, moves []legal.Move) string {
 		if atk == nil {
 			continue
 		}
-		if !survivesEveryBlocker(st, lead.ID, atk) {
-			return ""
+		if survivesEveryBlocker(st, lead.ID, atk) {
+			found = true
+			break
 		}
-		found = true
 	}
 	if !found {
 		return ""
