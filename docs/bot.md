@@ -2733,6 +2733,16 @@ for the Throat destroyed the bot's own Consecrated Sphinx rather than
 wait. `heuristic-noownremoval` turns it off; `BaselineConfig` leaves it
 off.
 
+With `Config.BareModesRemove` (`own_removal.go`, #6849), a chosen mode
+that declares no purpose of its own is read with the card's purpose when
+`PriceOwnRemoval` asks whether its pick of the bot's own permanent
+removes it. Abrade declares `remove` on the card and a purpose only on
+its damage mode, so its "Destroy target artifact." mode at the bot's own
+Sol Ring read as a pump (+0.40) and was cast twice in round 12. A bullet
+whose label aims at "you control" (a charm's counter or protection mode)
+keeps the flat price. `heuristic-baremodes` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.TokenRemovalShare` (`token_removal.go`, #6568, 0.5), a
 spell that declares `remove` and has one pick, an opposing token its
 clause declares nothing else for, keeps half its removal price. A body

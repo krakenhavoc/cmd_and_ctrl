@@ -1200,6 +1200,14 @@ type Config struct {
 	// creature and the bot itself. Off (the baseline and the arena's
 	// `heuristic-ownseatfirst`) the bot's seat is ranked by its threat.
 	OwnSeatLast bool
+	// BareModesRemove reads a chosen mode that declares no purpose of its
+	// own with the card's purpose when PriceOwnRemoval asks whether a pick
+	// of the bot's own permanent removes it (own_removal.go, #6849):
+	// Abrade's "Destroy target artifact." at its own Sol Ring. A bullet
+	// that aims at "you control" is left alone. Off (the baseline and the
+	// arena's `heuristic-baremodes`) such a mode keeps the flat
+	// OwnPermanentTarget.
+	BareModesRemove bool
 	// TokenRemovalShare is the share of its removal price an opposing
 	// token keeps when it is the only pick of a spell that declares it
 	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
@@ -2340,6 +2348,8 @@ func DefaultConfig() Config {
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
 		OwnSeatLast: true,
+		// #6849: and a bare modal mode reads the card's "remove".
+		BareModesRemove: true,
 		// #6568: one-for-one removal at a token keeps half its price.
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -2886,6 +2896,7 @@ func BaselineConfig() Config {
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
+	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false

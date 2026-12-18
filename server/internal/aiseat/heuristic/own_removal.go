@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // own_removal.go is #6566's Config.PriceOwnRemoval: removal aimed at the
 // bot's own permanent.
@@ -80,5 +84,32 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 	if bc := st.bf[t.ID]; bc == nil || bc.Controller != st.me {
 		return false
 	}
-	return plainPick(castEntryFor(c, cp, t)) && removesOwn(castStatementPurpose(c, cp, t))
+	if !plainPick(castEntryFor(c, cp, t)) {
+		return false
+	}
+	pv := castStatementPurpose(c, cp, t)
+	if pv == nil && p.cfg.BareModesRemove {
+		pv = bareModeCardPurpose(c, cp, t)
+	}
+	return removesOwn(pv)
+}
+
+// bareModeCardPurpose is the card's purpose for pick t of a chosen mode
+// that declares none of its own (#6849, Config.BareModesRemove): Abrade
+// declares "remove" on the card and a purpose only on its damage mode, so
+// its "Destroy target artifact." mode at the bot's own Sol Ring read as a
+// pump. A bullet whose label aims at "you control" is a benefit to the
+// bot's own side (a charm's counter or protection mode) and keeps nil.
+func bareModeCardPurpose(c *protocol.CardView, cp castParams, t targetRef) *protocol.PurposeView {
+	if c.Modes == nil || len(cp.Modes) == 0 || t.Mode < 0 || t.Mode >= len(cp.Modes) {
+		return nil
+	}
+	opt := cp.Modes[t.Mode]
+	if opt < 0 || opt >= len(c.Modes.Options) {
+		return nil
+	}
+	if strings.Contains(strings.ToLower(c.Modes.Options[opt].Label), "you control") {
+		return nil
+	}
+	return c.Purpose
 }
