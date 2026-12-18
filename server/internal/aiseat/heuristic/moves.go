@@ -615,6 +615,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				v += tv
 				reason = "activate (tokens its source counts)"
 			}
+			// #6715: a +1/+1 counter on each creature that entered this
+			// turn (entered_counters.go).
+			if cv, ok := p.enteredCountersValue(st, src, row); ok {
+				v, reason, purposed = cv, "activate (counters on what entered this turn)", true
+			}
 			// #6693: a team's base X/X until end of turn (team_base_x.go),
 			// priced by the combat it changes, in place of the {X} proxy.
 			if bv, ok := p.teamBaseXValue(st, src, row, cp.XValue); ok {

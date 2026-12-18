@@ -124,6 +124,10 @@ func (p *Policy) fightValue(st *state, src *protocol.CardView, targets []targetR
 			v += kill
 		} else if damageKills(src, c, max(src.Power, 0)) {
 			v += kill
+			if p.cfg.KillPricesManaCreatures && kill > 0 {
+				// #6763 (kill_mana_creature.go): its mana goes with it.
+				v += st.w.killedManaValue(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
+			}
 			// #6917 (kill_drains.go): less what its death drains.
 			dv, refuse := p.killDrainCost(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
 			if refuse {
