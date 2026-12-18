@@ -59,7 +59,8 @@ import (
 //     with no TriggerDoubler (#6610);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
-//   - DeathPayoffAnyCreature without DeathPayoff, and
+//   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
+//     DeathPayoffOthersOnly without it (#6918), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own (#6595);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
@@ -209,6 +210,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DeathPayoffAnyCreature && !p.DeathPayoff {
 		fail("sets DeathPayoffAnyCreature without DeathPayoff — it widens a death payoff to every creature's death (#6595)")
+	}
+	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
+		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
 	}
 	if p.DoublesTeamCounters && slot != PurposeOnActivated {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own — it doubles the counters on the activator's creatures (#6595)")

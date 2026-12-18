@@ -42,7 +42,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, anotherUndecayedZombieYouControlDied,
 				"Wilhelt, the Rotcleaver — create a 2/2 Zombie with decayed",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie with decayed"), N: 1})),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
 			effects.AtYourEndStep("Wilhelt, the Rotcleaver — you may sacrifice a Zombie to draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Wilhelt, the Rotcleaver — sacrifice a Zombie to draw a card?",

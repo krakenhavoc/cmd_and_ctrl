@@ -1243,6 +1243,15 @@ type Config struct {
 	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	PriceTargetOutcomes bool
+	// DrainOthersOnly reads a death_payoff row declared
+	// death_payoff_others_only ("whenever another creature dies": Syr
+	// Konrad, #6918) as not seeing its own source's death: the drain
+	// kill search does not count it, sacrifices such a payoff last and
+	// never feeds the last drain to the outlet, and a sweep's drain
+	// loss leaves it out. Off, the arena's `heuristic-noothersonly`,
+	// every payoff counts its own death, as before. On in DefaultConfig;
+	// off in BaselineConfig.
+	DrainOthersOnly bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2350,6 +2359,8 @@ func DefaultConfig() Config {
 		PriceFreeChoiceValue: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
+		// #6918: Syr Konrad does not see his own death.
+		DrainOthersOnly: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2891,6 +2902,7 @@ func BaselineConfig() Config {
 	c.PriceDestroyIndestructible = false
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
+	c.DrainOthersOnly = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

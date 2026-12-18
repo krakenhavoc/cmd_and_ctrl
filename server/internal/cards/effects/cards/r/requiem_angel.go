@@ -30,7 +30,7 @@ func init() {
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && !effects.LeftAsSubtype(ev, dead, source.TextSubtype("Spirit"))
 			}, "Requiem Angel — create a 1/1 white Spirit creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Spirit with flying"), N: 1})),
-				game.Purpose{DeathPayoff: true, Tokens: 1}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, Tokens: 1}),
 		},
 	})
 }

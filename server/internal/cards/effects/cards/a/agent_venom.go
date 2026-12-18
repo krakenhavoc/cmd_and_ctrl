@@ -31,7 +31,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.SifterOfSkullsCondition,
 				"Agent Venom — you draw a card and lose 1 life",
 				effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1})),
-				game.Purpose{Draws: 1, DeathPayoff: true}),
+				game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

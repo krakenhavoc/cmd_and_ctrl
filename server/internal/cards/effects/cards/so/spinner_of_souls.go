@@ -33,7 +33,7 @@ func init() {
 				"Spinner of Souls — reveal until a creature card and put it into your hand",
 				effects.SocB30RevealUntilToHandRestBottom("Spinner of Souls", game.Card.IsCreature)),
 				"Spinner of Souls — reveal cards until you reveal a creature card?"),
-				game.Purpose{DeathPayoff: true}),
+				game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

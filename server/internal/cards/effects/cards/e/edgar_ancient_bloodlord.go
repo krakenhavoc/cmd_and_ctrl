@@ -35,7 +35,7 @@ func init() {
 				return effects.GapB77AnotherCreatureOrPlaneswalkerYouControlDied(ev, source, g)
 			},
 			Key:     "Edgar, Ancient Bloodlord — you gain 1 life",
-			Purpose: game.Purpose{DeathPayoff: true},
+			Purpose: game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true},
 			Effect:  effects.Do(effects.GainLife{Amount: 1}),
 		}},
 		Activated: []effects.ActivatedAbility{{

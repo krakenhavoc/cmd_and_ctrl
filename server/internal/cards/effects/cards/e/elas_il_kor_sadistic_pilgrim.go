@@ -36,7 +36,7 @@ func init() {
 				game.CreatureEnterPayoff{LifeGain: 1}),
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
-			}, "Elas il-Kor — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})), game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1}),
+			}, "Elas il-Kor — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, LoseLifeEachOpponent: 1}),
 		},
 	})
 }

@@ -120,6 +120,9 @@ type PurposeView struct {
 	// DeathPayoffAnyCreature: the death_payoff row also fires when a
 	// creature another player controls dies (#6595): Blood Artist.
 	DeathPayoffAnyCreature bool `json:"death_payoff_any_creature,omitempty"`
+	// DeathPayoffOthersOnly: the death_payoff row does not fire on its
+	// own source's death, "another creature" (#6918): Syr Konrad.
+	DeathPayoffOthersOnly bool `json:"death_payoff_others_only,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -362,7 +365,7 @@ func (p *PurposeView) Priced() bool {
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
-	q.DeathPayoffAnyCreature = false
+	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -646,6 +649,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Energy:                      p.Energy,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
+		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,

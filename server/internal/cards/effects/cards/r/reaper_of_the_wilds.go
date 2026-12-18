@@ -28,7 +28,7 @@ func init() {
 				return effects.B15AnotherCreatureDied(ev, source, g)
 			},
 			Key:     "Reaper of the Wilds — scry 1",
-			Purpose: game.Purpose{DeathPayoff: true},
+			Purpose: game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true},
 			Effect:  effects.Do(effects.Scry{N: 1}),
 		}},
 		Activated: []effects.ActivatedAbility{
