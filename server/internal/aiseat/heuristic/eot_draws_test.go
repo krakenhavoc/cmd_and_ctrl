@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -259,5 +260,69 @@ func TestSelectionSwitchesAreOnOnlyInDefaultConfig(t *testing.T) {
 	}
 	if b := heuristic.BaselineConfig(); b.HoldSelectionForEndStep || b.PricePileHalf {
 		t.Error("BaselineConfig holds selection or prices the pile at half; want both off")
+	}
+}
+
+// pullLadderTable is seat 0 in its own main phase with `lands` Mountains,
+// the land drop made, Pull from Tomorrow ({X}{R}{R}) offered at the
+// largest X the lands pay, as the enumerator offers it, and `others` in
+// hand, each offered as a cast.
+func pullLadderTable(t *testing.T, lands int, others ...protocol.CardView) aiseat.Input {
+	t.Helper()
+	pull := pullFromTomorrow(cardID(20))
+	pull.ManaCost = "{X}{R}{R}"
+	hand := append([]protocol.CardView{pull}, others...)
+	v := newView(
+		[]protocol.PlayerView{
+			newSeat(0, withHand(hand...), landPlayed(1)),
+			newSeat(1, withHandCount(4)), newSeat(2, withHandCount(4)), newSeat(3, withHandCount(4)),
+		},
+		withBattlefield(manaLands(lands, 0, 100)...),
+		withTurn(9, 0, "postcombat_main"),
+	)
+	v.Turn.PriorityHolder = 0
+	in := input(0, v, passMove(0))
+	for _, c := range others {
+		in.Moves = append(in.Moves, castMove(t, 0, c.InstanceID, "Cast "+c.Name))
+	}
+	m := pullX(t, pull.InstanceID, lands-2)
+	m.Label = fmt.Sprintf("Cast Pull from Tomorrow for X=%d", lands-2)
+	in.Moves = append(in.Moves, m)
+	return in
+}
+
+// #6770 (Config.EndStepDrawLadder): on twenty lands, Pull from Tomorrow
+// for 18 alone was the turn plan's best line, so the main phase held it
+// and cast nothing. A 5/5 for five and Pull from Tomorrow for 13 are
+// worth more together: the 5/5 is cast and the draw is still held, at
+// the X the rest of the lands pay.
+func TestHeldXDrawLeavesRoomForDevelopment(t *testing.T) {
+	beast := creature(cardID(21), 0, "Sporemound", 5, 5)
+	beast.ManaCost = "{3}{R}{R}"
+	in := pullLadderTable(t, 20, beast)
+	off := heuristic.DefaultConfig()
+	off.EndStepDrawLadder = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "Pass priority" {
+		t.Fatalf("without the ladder the heuristic chose %q: the test shows nothing", got)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Cast Sporemound" || !strings.Contains(d.Reason, "develop before the end-step draw") {
+		t.Errorf("chose %q (%q), want the 5/5 cast with the draw held", got, d.Reason)
+	}
+	// With the 5/5 cast, the draw is the only cast left: it is held.
+	in = pullLadderTable(t, 15)
+	if d := decide(t, heuristic.New(), in); !strings.HasPrefix(d.Reason, "hold for the end step before my turn") {
+		t.Errorf("after the 5/5: chose %q (%q), want the draw held", chose(t, in, d), d.Reason)
+	}
+}
+
+// A body worth less than the cards its mana would have drawn is not
+// cast: on eight lands a 2/2 for five leaves Pull from Tomorrow for 1.
+func TestHeldXDrawKeepsItsManaFromASmallBody(t *testing.T) {
+	bear := creature(cardID(21), 0, "Bear", 2, 2)
+	bear.ManaCost = "{3}{R}{R}"
+	in := pullLadderTable(t, 8, bear)
+	if d := decide(t, heuristic.New(), in); !strings.HasPrefix(d.Reason, "hold for the end step before my turn") {
+		t.Errorf("chose %q (%q), want the draw held", chose(t, in, d), d.Reason)
 	}
 }
