@@ -1071,6 +1071,16 @@ const VariantLandSpendOff = "landspendoff"
 // LandSpendOffContestant is an arena name only.
 const LandSpendOffContestant = string(tiers.Heuristic) + "-" + VariantLandSpendOff
 
+// VariantNoLandFacts is today's heuristic reading a battle land's entry
+// as unknown and counting a hand spell with no target as a play the land
+// drop buys, as before #6765's battle lands and #6625's targets
+// (Config.BattleLandEntry and Config.LandSpellNeedsTarget false), seated
+// as `heuristic-nolandfacts`.
+const VariantNoLandFacts = "nolandfacts"
+
+// NoLandFactsContestant is an arena name only.
+const NoLandFactsContestant = string(tiers.Heuristic) + "-" + VariantNoLandFacts
+
 // VariantKeepOneLand is today's heuristic keeping a one-land six at the
 // stop, as before #6702's second slice (Config.MulliganOneLandTo 0),
 // seated as `heuristic-keeponeland`.
@@ -1844,6 +1854,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockFirst}, nil
 	case LandSpendOffContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandSpendOff}, nil
+	case NoLandFactsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandFacts}, nil
 	case KeepOneLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
 	case NoHandFlashbackContestant:
@@ -2281,7 +2293,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantKeepScrewed, VariantNoLandColours, VariantNoLandText:
 		return true
-	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff:
+	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
 		return true
 	case VariantNoHandFlashback:
 		return true
@@ -3360,6 +3372,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandSpendOff:
 		h := heuristic.DefaultConfig()
 		h.LandDropBySpend = false
+		opt.Heuristic = &h
+	case VariantNoLandFacts:
+		h := heuristic.DefaultConfig()
+		h.BattleLandEntry = false
+		h.LandSpellNeedsTarget = false
 		opt.Heuristic = &h
 	case VariantKeepOneLand:
 		h := heuristic.DefaultConfig()

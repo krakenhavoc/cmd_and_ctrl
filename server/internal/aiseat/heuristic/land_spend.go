@@ -57,7 +57,7 @@ func (p *Policy) landRaisesSpend(st *state, land *protocol.CardView) (more bool)
 	}
 	mm := p.manaModel(st)
 	after := st.withUntappedLand(land).manaAvailable(mm)
-	costs := st.spendCandidates(after)
+	costs := st.spendCandidates(after, p.cfg.LandSpellNeedsTarget)
 	if len(costs) < 2 {
 		// One spell: landUnlocksSpell already answered it.
 		return false
@@ -67,11 +67,15 @@ func (p *Policy) landRaisesSpend(st *state, land *protocol.CardView) (more bool)
 
 // spendCandidates is the hand's and command zone's spells with ordinary
 // printed costs (no X, no additional cost) that units could pay alone,
-// cheapest first, at most landSpendCards of them.
-func (st *state) spendCandidates(units []manaUnit) []manaCost {
+// cheapest first, at most landSpendCards of them. With needsTarget, a
+// spell with no legal target now is left out (#6625).
+func (st *state) spendCandidates(units []manaUnit, needsTarget bool) []manaCost {
 	var out []manaCost
 	add := func(card *protocol.CardView, zone string, tax int) {
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
+			return
+		}
+		if needsTarget && handCardHasNoTarget(card) {
 			return
 		}
 		cost := parseManaCost(card.ManaCost, 0)

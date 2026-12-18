@@ -44,6 +44,9 @@ type PurposeView struct {
 	// LandEntryOtherLandsAtLeast: a slowland's "enters tapped unless you
 	// control two or more other lands", N; land_entry is then empty.
 	LandEntryOtherLandsAtLeast int `json:"land_entry_other_lands_at_least,omitempty"`
+	// LandEntryBasicsAtLeast: a battle land's "enters tapped unless you
+	// control two or more basic lands", N; land_entry is then empty.
+	LandEntryBasicsAtLeast int `json:"land_entry_basics_at_least,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -621,6 +624,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryOtherLandsAtMost:   p.LandEntryOtherLandsAtMost,
 		LandEntryUnlessLandTypes:    p.LandEntryUnlessLandTypes,
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
+		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),

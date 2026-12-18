@@ -113,6 +113,18 @@ func YouControlLandTyped(a, b string) func(*game.Game, uuid.UUID) bool {
 	}
 }
 
+// SelfEntersTappedUnlessTwoOrMoreBasics is a battle land's whole
+// replacement: "this land enters tapped unless you control two or more
+// basic lands". It is SelfEntersTappedUnless(YouControlTwoOrMoreBasics)
+// with the printed count stamped on the row, so the card's purpose can
+// say when the land enters untapped without reading the condition's
+// func.
+func SelfEntersTappedUnlessTwoOrMoreBasics() game.ReplacementEffect {
+	r := SelfEntersTappedUnless(YouControlTwoOrMoreBasics)
+	r.SelfUntappedWithBasicsAtLeast = 2
+	return r
+}
+
 // youControlTwoOrMoreBasics is the battle-land condition — "unless
 // you control two or more basic lands". Counts basics only, so the
 // dual cycle does not bootstrap itself off other nonbasics.

@@ -58,6 +58,11 @@ type Purpose struct {
 	// N, with LandEntry left empty. The reader counts its controller's
 	// other lands: at least N, it enters untapped.
 	LandEntryOtherLandsAtLeast int
+	// LandEntryBasicsAtLeast is projected from a land's own "enters
+	// tapped unless you control N or more basic lands" (the battle
+	// lands): N, with LandEntry left empty. The reader counts its
+	// controller's basic lands: at least N, it enters untapped.
+	LandEntryBasicsAtLeast int
 	// CreatureAtDevotion is projected from a God's own devotion gate
 	// (#6659): "as long as your devotion to <colours> is less than N,
 	// this isn't a creature". Nil for every other card. The reader
@@ -1264,6 +1269,8 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntryUnlessLandTypes = d.Replacements[0].SelfUntappedWithLandTypes
 			// A slowland's only replacement.
 			p.LandEntryOtherLandsAtLeast = d.Replacements[0].SelfUntappedWithOtherLandsAtLeast
+			// A battle land's only replacement.
+			p.LandEntryBasicsAtLeast = d.Replacements[0].SelfUntappedWithBasicsAtLeast
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {

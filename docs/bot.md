@@ -6137,6 +6137,27 @@ Island that cast Sol Ring, and Drowned Catacomb over the Island that cast
 the commander. On a turn whose mana buys nothing they are now the idle
 tapland (#6625).
 
+Battle lands (#6765, `Config.BattleLandEntry`, on; off in
+`BaselineConfig` and, with `LandSpellNeedsTarget`, the arena's
+`heuristic-nolandfacts`) are the third shape: Prairie Stream's "enters
+tapped unless you control two or more basic lands" is stamped by
+`effects.SelfEntersTappedUnlessTwoOrMoreBasics` and crosses as
+`land_entry_basics_at_least: 2`. `landEntry` counts the bot's basics
+(a type line carrying Basic). Before, it crossed with no entry, and in
+round 11's `judged-d5b862da-874-s0` Prairie Stream went in tapped
+beside one basic over the Island that cast Arthur, Marigold Knight.
+
+A spell with no target buys the land drop nothing (#6625,
+`Config.LandSpellNeedsTarget`, on; off in `BaselineConfig` and
+`heuristic-nolandfacts`). `landUnlocksSpell` and the spend search
+(`spendCandidates`) leave out a hand spell whose target clause of at
+least one target has an empty legal set, as the server stamps it for
+the bot's seat (CR 601.2c). In `judged-199558c5-157-s2` the Swamp went
+in over Bojuka Bog on turn 2 for an Infernal Grasp with no creature on
+the table, and the Bog cost turn 3's mana. A counterspell's
+(`target_mode: stack_spell`) empty stack is not read that way: it is
+held up for a spell to come, and a clause counted by X is not read.
+
 ### Removal kept for a real threat (#6626, S75)
 
 `Config.KeepAnswers` (`keep_answers.go`, on; off in `BaselineConfig`

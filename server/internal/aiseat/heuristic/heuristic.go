@@ -103,6 +103,22 @@ type Config struct {
 	// unlocking land goes before. Needs LandDropByTurnMana. Off is the
 	// arena's `heuristic-landspendoff`.
 	LandDropBySpend bool
+	// BattleLandEntry reads a battle land's "enters tapped unless you
+	// control two or more basic lands" (purpose
+	// land_entry_basics_at_least, #6765) by the bot's basics, needing
+	// LandDropColours. Off, the entry was unknown and Prairie Stream
+	// went in tapped beside one basic over the basic that cast a
+	// five-drop. Off (with LandSpellNeedsTarget) is the arena's
+	// `heuristic-nolandfacts`.
+	BattleLandEntry bool
+	// LandSpellNeedsTarget leaves out of the land drop's pricing a hand
+	// spell whose every target clause has no legal target now (#6625,
+	// legal_targets empty): an Infernal Grasp with no creature on the
+	// table buys no play, so the untapped Swamp is not played over
+	// Bojuka Bog for it. A counterspell's empty stack is not that: it
+	// is held up for a spell to come. Off (with BattleLandEntry) is
+	// the arena's `heuristic-nolandfacts`.
+	LandSpellNeedsTarget bool
 
 	Weights Weights
 
@@ -2109,7 +2125,11 @@ func DefaultConfig() Config {
 		IdleTaplandBeforeShock: true,
 		// #6765: the land drop priced by the plays it leaves this turn.
 		LandDropBySpend: true,
-		Weights:         DefaultWeights(),
+		// #6765: a battle land's entry read off the bot's basics.
+		BattleLandEntry: true,
+		// #6625: a spell with no target buys the land drop nothing.
+		LandSpellNeedsTarget: true,
+		Weights:              DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -2627,6 +2647,8 @@ func BaselineConfig() Config {
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
+	c.BattleLandEntry = false
+	c.LandSpellNeedsTarget = false
 	c.PriceHandFlashback = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
