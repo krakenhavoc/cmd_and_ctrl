@@ -4320,6 +4320,19 @@ was offered in. With the edge it is held over that 3/3, not over a 4/4
 (+4.02). A line that casts the draw itself keeps the plain price; whether
 to hold that one is `endStepDraw`'s call, above.
 
+**A held draw's room, and Aetherize held (#6770).** `Config.EndStepDrawRoom`
+prices a draw held for the end step before the bot's turn by the room its
+hand has through that next turn (one play per three mana sources, never
+fewer than two), not by this turn's cleanup, and HoldUpMana's draw hold also
+weighs the smaller X values `drawLadder` prices. The room and the edge
+above are one reason, so the hold takes the larger of the two, not their
+sum (`endStepEdge`): summed, they held Pull from Tomorrow for 5 of 8 mana
+over Read the Bones and Mana Drain (`judged-0dcc07de-1350-s3`).
+`Config.HoldAttackBounce` makes an attackers-only sweep (Aetherize) a hold
+card while an opponent can attack for the bot's life, at the shield's
+lethal chance. `heuristic-noeotdrawroom` and `heuristic-noattackbouncehold`
+turn them off.
+
 ### Flash creatures wait for the opponents' turns (#6680, S75)
 
 In 48 decision-logged games the bot cast 34 of its 37 flash permanents in
