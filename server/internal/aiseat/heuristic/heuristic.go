@@ -1978,6 +1978,13 @@ type Config struct {
 	// #6791). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nonextattack`.
 	BlockNextAttack bool
+	// TapKeepsBlockers charges an activation that taps the bot's
+	// creatures what the crack-back costs with them tapped, as an
+	// attacker is charged (tap_keep.go, #6791), and a creature tapped in
+	// the beginning of combat on the bot's turn its attack. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-notapkeep`.
+	TapKeepsBlockers bool
 	// GrantCombatSaves prices a protection, indestructible or toughness
 	// grant on the bot's creature by the lethal combat damage it saves,
 	// and a block by the grant the bot holds (combat_grant.go, #6637).
@@ -2566,6 +2573,8 @@ func DefaultConfig() Config {
 		BlockNextAttack: true,
 		// #6637: Mother of Runes saves a blocker.
 		GrantCombatSaves: true,
+		// #6791: a tap cost pays for the blockers it taps.
+		TapKeepsBlockers: true,
 		LethalBonus:      25.00,
 		FinishLife:       3,
 		// #6899: a block that keeps the bot's planeswalker, and a
@@ -2768,6 +2777,7 @@ func BaselineConfig() Config {
 	c.GrantCombatSaves = false
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false
+	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
