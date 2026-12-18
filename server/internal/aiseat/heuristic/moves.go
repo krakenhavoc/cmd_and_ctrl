@@ -1017,7 +1017,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// What such a cast really spends is the card in the graveyard,
 	// which since #1013 is the alternative cost's own price below
 	// rather than a gap.
-	if cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command" {
+	if (cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command") && !(p.cfg.PriceOneShotCasts && oneShotCard(card)) {
+		// #6666 (one_shot_cast.go): a one-shot permanent's card does
+		// nothing in hand, and cast it keeps its use.
 		v -= st.w.Hand
 		if cp.FromZone != "command" {
 			// #6639 (hand_flashback.go): the card it leaves in the

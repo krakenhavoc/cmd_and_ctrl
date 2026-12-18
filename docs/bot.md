@@ -1118,7 +1118,18 @@ falls to nothing as the bot catches up, with no turn counter:
 Rituals, Lotus Petal, Treasures and the Altars are not priced as mana
 sources. Their mana is one-shot, and what it is worth is the spell it
 lets the bot cast this turn, which needs a plan the heuristic does not
-make.
+make. That is still so after #6666: with `Config.PriceOneShotCasts`
+(`one_shot_cast.go`) the cast of a one-shot permanent (not a land, a
+creature or a planeswalker; no triggered or static row; every activated
+or mana ability sacrifices it: Lotus Petal, Lion's Eye Diamond, Wayfarer's
+Bauble) is not charged `Weights.Hand` for the card it spends, since in
+hand it does nothing and cast it keeps its use. So Lotus Petal (−0.20
+before, cast in 2 of 17 seat-games) is cast and waits for a payment that
+needs it, but the turn plan does not count its mana. A card in hand
+carries its activated rows as `ability_rows` labels only, read for
+"Sacrifice <name>" or "Sacrifice this". The row that cracks such a
+permanent is #6759's `Config.CrackOneShots`. Off in `BaselineConfig` and
+in the arena's `heuristic-nooneshotcasts`.
 
 ### Other permanents, by role
 

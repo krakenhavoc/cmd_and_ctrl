@@ -1393,6 +1393,13 @@ type Config struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// PriceOneShotCasts does not charge the cast of a one-shot permanent
+	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
+	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
+	// #6666): in hand it does nothing, and cast it keeps its use. Off, the
+	// arena's `heuristic-nooneshotcasts`, Lotus Petal's cast is below a
+	// pass. On in DefaultConfig; off in BaselineConfig.
+	PriceOneShotCasts bool
 	// ThreatWeightedAttacks prices an ordinary attack's damage by the
 	// defender's part of the opponents' total threat (table_threat.go,
 	// #3615): a point at the leader is worth up to 1.5 of the flat
@@ -2377,6 +2384,9 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
+		CrackOneShots: true,
+		// #6666: a one-shot permanent's cast keeps its card.
+		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2861,6 +2871,7 @@ func BaselineConfig() Config {
 	c.LandBeforeHold = false
 	c.LandBeforeX = false
 	c.CrackOneShots = false
+	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	// #4980: a row's mana on its nth resolution was not priced.
