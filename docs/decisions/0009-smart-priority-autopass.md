@@ -1878,6 +1878,35 @@ unchanged:
 `TestAnswersNowMakesBlockerCastAtAnOpponentsEndStep` (internal/legal)
 pins the window and what it leaves out.
 
+### Amendment of 2026-12-18 (#6941): ninjutsu holds your own declare blockers step
+
+**Problem.** A ninjutsu row (CR 702.49a, commander ninjutsu included)
+declares `survive` (ADR 0142's retag: the return pulls an attacker out of
+reach of what is on the stack). In the declare blockers step `survive`
+matches only a creature of yours that is blocking or blocked, so with an
+unblocked attacker, the one board on which ninjutsu can be activated at all
+(its cost returns an unblocked attacker, CR 509.1h), the move carried
+`answers_now: false`. Smart auto-pass then passed the step, and once
+combat damage is dealt the swap no longer gets the Ninja's combat damage
+trigger. The data14 audit (develop `a50bef6da`, 2026-12-18) found the
+heuristic seat taking ninjutsu in windows smart auto-pass passed.
+
+**Decision.** A missed window is the failure this ADR ranks worst (§3: a
+stop over a missed window). The keyword's whole use is this step, and the
+cost already keeps the move off every other board, so the stop costs a
+player nothing on a turn without a Ninja to swap in.
+
+**The rule.** In the declare blockers and first-strike damage steps, a
+ninjutsu activation matches while the seat controls an unblocked attacker
+(`answerWindow.ownUnblocked`, `ninjutsuVerdict`). These are unchanged:
+
+- any other row that declares `survive` keeps the table above: it matches
+  there only for a creature of yours that is blocking or blocked;
+- the regular combat damage step and end of combat still match nothing.
+
+`TestAnswersNowNinjutsuWithAnUnblockedAttacker` (internal/legal) pins the
+window and the survive row it leaves alone.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

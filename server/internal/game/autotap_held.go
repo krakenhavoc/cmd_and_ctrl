@@ -38,7 +38,7 @@ import (
 // from the sources this payment leaves, the floating pool aside, with one
 // land from hand played first while the player has a land drop left. A
 // held card is a card in hand or in the command zone whose cost prints a
-// colour, other than the spell being paid for.
+// colour or a {C} (#6938), other than the spell being paid for.
 //
 // ORDERING ONLY, the bound every planner preference has (#1212): the
 // alternatives are plans of the same cost from the same candidates, a
@@ -59,7 +59,8 @@ type heldCard struct {
 
 // heldCardsFor is the cards whose castability a payment by `controller`
 // is judged against: every nonland card in hand or the command zone with
-// a printed mana cost that prints a colour, other than `paid`.
+// a printed mana cost that prints a colour or another pip only some
+// sources pay ({C}, {S}; #6938), other than `paid`.
 func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	p := g.playerByIDLocked(controller)
 	if p == nil {
@@ -80,16 +81,18 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			}
 			h := heldCard{cost: parsed.unfolded()}
 			h.cost.XSlots = 0
-			colored := false
 			for _, r := range h.cost.Required {
 				for _, opt := range r.Options {
 					if k := strings.Index("WUBRG", opt); len(opt) == 1 && k >= 0 {
 						h.colors[k] = true
-						colored = true
 					}
 				}
 			}
-			if colored {
+			// #6938: any pip a particular source must pay counts, a
+			// colourless {C} (Eldritch Immunity) as much as a colour.
+			// Only a cost of generic mana alone is indifferent to which
+			// sources are left.
+			if len(h.cost.Required) > 0 {
 				out = append(out, h)
 			}
 		}

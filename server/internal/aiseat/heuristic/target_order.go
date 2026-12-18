@@ -59,6 +59,9 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
 		if c.Player {
+			if p.cfg.OwnSeatLast && id == st.me {
+				return ownSeatOrder
+			}
 			return st.w.Threat(st.evals[id])
 		}
 		if card := st.bf[id]; card != nil {
@@ -67,6 +70,14 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 		return 0
 	}
 }
+
+// ownSeatOrder is the bot's own seat's place in the order with
+// Config.OwnSeatLast (#6848): after every opponent, whatever its threat.
+// With twelve or more first-clause candidates the capped enumeration
+// gives each first pick one later pick, the first in this order, so
+// with the bot the table's top threat every Arc Trail "creature and …"
+// pair ended at the bot's own face.
+const ownSeatOrder = -1e9
 
 // FullestTargetSets is aiseat.FullestSetsOfferer (#6716):
 // Config.FullestTargetSets.

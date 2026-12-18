@@ -3026,6 +3026,35 @@ from a loss into a win.
 
 The one left in a lost game is the Vandalblast window.
 
+## The bot's own attack pumps in its swing (#6724, S75)
+
+`judged-88b1c169-1161-s3` (round 11, blind): the bot passed its attack
+with Goreclaw, Polukranos and a Bristling Hydra against a tapped-out
+seat at 10 behind Thalia and a pro-creatures Aurelia. Goreclaw's attack
+trigger makes the swing lethal; the bot's own swing never counted it.
+`Config.OwnAttackPumps` (bot.md
+[The bot's own attack pumps in its swing](bot.md#the-bots-own-attack-pumps-in-its-swing-6724-s75))
+counts it, and the position passes.
+
+Measured on develop `11a61a107` plus the change, 2026-12-18 UTC, decks
+from the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, lockstep, rotation, Wilson 95% intervals, no stalls. Goreclaw
+is the one card declaring an attack pump, and it is on curated table B,
+so the head to head runs there; on tables A and C the two builds play
+the same games.
+
+| run | games | result | deal pairs won both ways |
+|---|---:|---|---|
+| head to head against `heuristic-noownattackpumps`, table B, seeds 1000–1047 | 96 | 48 / 48, 50.0% (40.2–59.8), Elo +0 | 0 / 0, 48 split |
+| against the pin, table B, seeds 1000–1023, with the change | 48 | 33 / 15, 68.8% (54.7–80.1) | 11 / 2 |
+| against the pin, table B, seeds 1000–1023, develop | 48 | 33 / 15, 68.8% (54.7–80.1) | 11 / 2 |
+| against the pin, curated, seeds 1000–1023, with the change | 144 | 97 / 47, 67.4% (59.3–74.5), Elo +126 | 31 / 6 |
+| strength suite | 1005 positions | 814 (develop 813: the judged window; no other change), the pin 443 | |
+
+Against the pin on table B, 6 of 48 games differ from develop's, all in
+the seating where the bot holds Goreclaw, and none changes its winner.
+In 3 of them the bot's kill comes a turn earlier.
+
 ## A survive row that saves nothing (#6789, S75)
 
 `Config.SurviveSavesByThreat` is described in [bot.md](bot.md), beside
@@ -6123,6 +6152,21 @@ seeds 13000–13039, both seatings: 40 / 40 (50.0%, 39.3–60.7), every
 pair split. Mardu Vampires won 24 of its 40 games for either policy; the
 mirror cannot show a swing the deck already decides.
 
+## Draws under an opponent's Sheoldred (#6920, S75)
+
+With `PriceDrawPunishers` each card a draw move or a payoff row draws for
+the bot costs the life an opponent's `opponent_draw` row with
+`drawer_loses_life` makes it lose (`draw_punisher.go`).
+`judged-104cc90b-2027-s2` is A-13005-sw R10 replayed: at 5 life under
+Sheoldred, the bot no longer casts Pull from Tomorrow for X=5 (+4.20 on
+develop) or Divination. Replayed against the pin the deal now goes to the
+current side (current3 at turn 11; baseline1 won at turn 12 before).
+
+Head to head on table A, `heuristic` against `heuristic-nodrawpunishers`,
+seeds 13000–13047, both seatings: 49 / 47 (51.0%, 41.2–60.8), Elo +7
+(−62 to +76); same policy won both seatings in 2 deals for the change
+and 1 against.
+
 ## Council's Judgment at its pick (#6921, S75)
 
 Council's Judgment names no target, so the removal price never reached it:
@@ -6143,6 +6187,7 @@ seeds 13000–13047, both seatings: 46 / 50 (47.9%, 38.2–57.8), Elo −14
 Council's Judgment cast at Adeline on turn 3, at Usher of the Fallen and
 at Terastodon, and its ballots following the cast; no wrong pick was
 found, so they are read as noise.
+
 
 ## Test knobs
 
@@ -6548,6 +6593,33 @@ offers grow more than takes. Mistblade Shinobi and Sakashima's Student
 are still never taken: their swaps price under `InstantThreshold`
 (#6879's other half).
 
+## Card selection in the end step, and Fact or Fiction's pile (#6593, round 13, S75)
+
+`Config.HoldSelectionForEndStep` and `Config.PricePileHalf`
+([bot.md](bot.md#draw-instants-in-the-end-step-before-the-bots-turn-6593-s75)),
+both off in `heuristic-noselection`. Develop `2c5df9b77` plus the change,
+decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, `--rotate --lockstep --block-grace 0`, turn budget
+60, 2026-12-18 UTC, no stalls. Intervals are Wilson 95%.
+
+**Casts.** All-heuristic games with decision logs, 24 on curated table A
+(seeds 9100–9123) and 24 on table C (9300–9323), develop and then the
+change. Counted from the logs: games the card was offered in, games it
+was cast in, and where each cast was made.
+
+| card | develop | this change |
+|---|---|---|
+| Dig Through Time | 9 of 11 games; 9 casts, all in its own main phase or beginning of combat | 6 of 11; 4 in its own main phase, 2 in an opponent's end step |
+| Fact or Fiction | 6 of 15; 4 in its own main phase, 2 in the end step before its turn | 5 of 13; 3 and 2 |
+| Pull from Tomorrow | 2 of 14; both in its own main phase | 3 of 14; 2 and 1 in the end step before its turn |
+
+Dig Through Time's remaining main-phase casts leave mana for what it
+finds, or come in a game that ended before the end step (seed 9309: held
+on turns 7 and 8, the bot then won in combat). Fact or Fiction and Pull
+from Tomorrow still lose most of their windows to a land drop, the
+commander, a wipe or a bigger creature at sorcery speed, as in rounds 4
+and 5 (#6593's comments); the half-card the pile gains moves few of those.
+
 **Games.**
 
 | measurement | seeds | games | result | deals won both seatings (current / other) |
@@ -6558,3 +6630,15 @@ are still never taken: their swaps price under `InstantThreshold`
 
 The games are noise. **Suite:** develop `009b43f68` and this change both
 pass 799 of 1003; no position changes.
+
+| `boteval strength --baseline heuristic-noselection`, tables A and C | 9100–9123 | 96 | 49 / 47, 51.0% (41.2–60.8), Elo +7 (−62 to +76) | 1 / 0, 47 split |
+| this change against the pin, curated | 9100–9107 | 48 | 21 / 27, 43.8% (30.7–57.7), Elo −44 | 4 / 7, 13 split |
+| develop against the pin, same deals | 9100–9107 | 48 | 22 / 26, 45.8% (32.6–59.7), Elo −29 | 5 / 7, 12 split |
+
+The games are noise: one game apart against the pin on the same deals.
+
+**Suite.** New gated position `eot-select-cc8f4e2c-1210-s3` (table C,
+seed 9318, round 7: Dig Through Time delving two, the turn's only cast,
+taps the bot out after its land drop; pass). Develop `009b43f68` passes
+799 of 1004 and misses it; this change passes 800 of 1004, no other
+position changes. The pin passes 444.

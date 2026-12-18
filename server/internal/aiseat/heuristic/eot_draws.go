@@ -51,6 +51,18 @@ import (
 //     §5's leftover window casts the draw in the end step before the
 //     bot's turn with whatever mana is left.
 
+// Config.HoldSelectionForEndStep (#6593, round 13) holds card selection
+// the same way. An instant that puts chosen cards into the bot's hand
+// (Dig Through Time takes two of seven, Mystical Teachings and the
+// other instant tutors find one) declares Tutors, not draws, so the
+// hold above never saw it: in 24 all-heuristic games on the curated
+// table with izzet-spellslinger, Dig Through Time was cast 9 times in
+// the bot's own main phase and once in an opponent's. What it finds is
+// worth the same in the end step before the bot's turn, and it chooses
+// with what the opponents did in view. Delve pays a selection spell's
+// cost from the graveyard, which is no reason to cast it now: the
+// graveyard is still there in the end step.
+
 // eotDrawSpare is the mana left after a draw instant that is worth
 // casting it now for: the cheapest spell a drawn card is likely to be.
 const eotDrawSpare = 2
@@ -62,8 +74,8 @@ const eotDrawSpare = 2
 // its mana and the card (Unexpected Windfall's discard) is not one, nor
 // a draw that also puts lands onto the battlefield: what they spend or
 // make now is a reason of its own to cast them now.
-func isEndStepDraw(st *state, m legal.Move) (*protocol.CardView, castParams, bool) {
-	if m.Kind != legal.KindCast || !planEligible(m) {
+func isEndStepDraw(cfg Config, st *state, m legal.Move) (*protocol.CardView, castParams, bool) {
+	if m.Kind != legal.KindCast || !(planEligible(m) || cfg.HoldSelectionForEndStep && delveOnly(m)) {
 		return nil, castParams{}, false
 	}
 	cp := decode[castParams](m.Params)
@@ -74,10 +86,31 @@ func isEndStepDraw(st *state, m legal.Move) (*protocol.CardView, castParams, boo
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return nil, cp, false
 	}
-	if ps := castPurpose(card, cp); len(spellTargets(card, cp)) > 0 || !ps.drawsAny() || ps.lands > 0 {
+	ps := castPurpose(card, cp)
+	finds := ps.drawsAny() || cfg.HoldSelectionForEndStep && ps.tutors > 0
+	if len(spellTargets(card, cp)) > 0 || !finds || ps.lands > 0 {
 		return nil, cp, false
 	}
 	return card, cp, true
+}
+
+// delveOnly reports whether a cast's only cost beyond its mana is delve's
+// graveyard exile: planEligible with the delve picks left out.
+func delveOnly(m legal.Move) bool {
+	if !paramsSet(m.Params, []string{"delve_ids"}) {
+		return false
+	}
+	if c := m.Cost; c != nil {
+		if c.Life > 0 || c.PhyrexianLife > 0 || c.Loyalty != 0 || len(c.Counters) > 0 || c.Hand > 0 || c.Energy > 0 || c.Exert {
+			return false
+		}
+	}
+	for _, k := range nonManaCastKeys {
+		if k != "delve_ids" && paramsSet(m.Params, []string{k}) {
+			return false
+		}
+	}
+	return true
 }
 
 // holdsDraw reports whether m is a draw instant held for the end step
@@ -87,7 +120,7 @@ func (p *Policy) holdsDraw(st *state, m legal.Move) bool {
 	if !p.cfg.HoldDrawsForEndStep || st.sorcerySpeed || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
-	_, _, ok := isEndStepDraw(st, m)
+	_, _, ok := isEndStepDraw(p.cfg, st, m)
 	return ok
 }
 
@@ -104,7 +137,7 @@ func (p *Policy) endStepDraw(st *state, moves []legal.Move, d aiseat.Decision, p
 		}
 	}
 	m := moves[d.Index]
-	card, cp, ok := isEndStepDraw(st, m)
+	card, cp, ok := isEndStepDraw(p.cfg, st, m)
 	if !ok || st.landDropFindable(moves) {
 		return d, false
 	}

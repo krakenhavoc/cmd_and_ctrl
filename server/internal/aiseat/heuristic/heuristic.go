@@ -223,6 +223,18 @@ type Config struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
+	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
+	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
+	// #6593 round 13). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noselection`.
+	HoldSelectionForEndStep bool
+	// PricePileHalf prices the pile the bot keeps of an opponent's split
+	// of n cards (Fact or Fiction) at n/2 cards: it takes the pile worth
+	// more, so it keeps at least half of what the cards are worth. Off,
+	// it is (n−1)/2 (draw_value.go, #6593 round 13). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noselection`.
+	PricePileHalf bool
 	// HoldFlashCreatures casts a creature with flash, or an instant that
 	// makes creature tokens, in the end step before the bot's turn or as a
 	// blocker when an opponent attacks it, not in its own main phase
@@ -795,6 +807,11 @@ type Config struct {
 	// size its next attack makes it (#6921, picked_removal.go). Off (the
 	// zero value) prices it at its size now.
 	RemovalSeesAttackGrowth bool
+	// PriceDrawPunishers charges each card a move draws for the bot the
+	// life its opponents' declared per-draw punishers make it lose
+	// (#6920, draw_punisher.go): Sheoldred, the Apocalypse's 2. Off (the
+	// zero value) prices a draw by its cards alone.
+	PriceDrawPunishers bool
 	// LifelinkTeamDrain prices a lifelink grant on the bot's attackers
 	// once they are declared by the damage each deals (blocked or not),
 	// as life at the bot's life price, plus what the bot's declared
@@ -909,6 +926,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// OwnAttackPumps counts the bot's own "whenever this attacks" team
+	// pumps (Purpose.Fires self_attacks with a TeamPump: Goreclaw's
+	// +1/+1 and trample for power 4 or greater) in every check that asks
+	// what its swing deals, while that swing is still to be declared
+	// (own_attack_pumps.go, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noattackpumps`.
+	OwnAttackPumps bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -1181,6 +1205,14 @@ type Config struct {
 	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noownremoval`.
 	PriceOwnRemoval bool
+	// OwnSeatLast ranks the bot's own seat after every opponent in
+	// TargetOrder, so a capped multi-clause enumeration extends each
+	// first pick with an opponent, and the kill search drops a card's
+	// option that damages the bot's own face when another reaches as far
+	// without it (target_order.go, lethal_search.go, #6848): Arc Trail at a
+	// creature and the bot itself. Off (the baseline and the arena's
+	// `heuristic-ownseatfirst`) the bot's seat is ranked by its threat.
+	OwnSeatLast bool
 	// TokenRemovalShare is the share of its removal price an opposing
 	// token keeps when it is the only pick of a spell that declares it
 	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
@@ -2203,11 +2235,10 @@ func DefaultConfig() Config {
 		PlanRockTwoTurns:     true,
 		PlanNextTurnDiscount: 0.75,
 		IdleLateRocks:        true,
-		// #6921: Council's Judgment is removal at its best pick.
-		PricePickedRemoval:      true,
-		RemovalSeesAttackGrowth: true,
-		PlanWeighTaxes:          true,
-		PlanHoldInstants:        true,
+		// #6920: a card drawn under Sheoldred costs 2 life.
+		PriceDrawPunishers: true,
+		PlanWeighTaxes:     true,
+		PlanHoldInstants:   true,
 
 		PricePutsFromHand:      true,
 		PriceOwnPermanentPicks: true,
@@ -2221,6 +2252,9 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
+		// #6921: Council's Judgment is removal at its best pick.
+		PricePickedRemoval:      true,
+		RemovalSeesAttackGrowth: true,
 		// #6919: Vito's team lifelink is the damage it gains and drains.
 		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
@@ -2250,6 +2284,8 @@ func DefaultConfig() Config {
 		CantBlockSpells: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #6724: Goreclaw's attack pump counts in the bot's own swing.
+		OwnAttackPumps: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2318,6 +2354,8 @@ func DefaultConfig() Config {
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
+		// #6848: the bot's own seat is no later pick's first choice.
+		OwnSeatLast: true,
 		// #6568: one-for-one removal at a token keeps half its price.
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -2392,6 +2430,10 @@ func DefaultConfig() Config {
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
+		// #6593 round 13: card selection waits for the end step too, and
+		// Fact or Fiction's kept pile is half of what it reveals.
+		HoldSelectionForEndStep: true,
+		PricePileHalf:           true,
 		// #6680: a flash creature waits for the opponents' turns.
 		HoldFlashCreatures: true,
 		// #6692: a mana sink waits for the stack to resolve.
@@ -2782,8 +2824,7 @@ func BaselineConfig() Config {
 	c.IdleLateRocks = false
 	c.PlanWeighTaxes = false
 	c.PlanHoldInstants = false
-	c.PricePickedRemoval = false
-	c.RemovalSeesAttackGrowth = false
+	c.PriceDrawPunishers = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false
@@ -2803,6 +2844,8 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
+	c.PricePickedRemoval = false
+	c.RemovalSeesAttackGrowth = false
 	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
@@ -2820,6 +2863,7 @@ func BaselineConfig() Config {
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.SweepAfterKill = false
+	c.OwnAttackPumps = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -2859,6 +2903,7 @@ func BaselineConfig() Config {
 	c.HoldNinjas = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
+	c.OwnSeatLast = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
@@ -2895,6 +2940,8 @@ func BaselineConfig() Config {
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.HoldSelectionForEndStep = false
+	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
@@ -3113,6 +3160,9 @@ type state struct {
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
+	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
+	// (own_attack_pumps.go, #6724).
+	ownAttackPumps bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -3137,6 +3187,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
+		// #6724 (own_attack_pumps.go).
+		ownAttackPumps: p.cfg.OwnAttackPumps,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)
