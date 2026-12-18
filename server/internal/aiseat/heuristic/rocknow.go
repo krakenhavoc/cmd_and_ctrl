@@ -112,12 +112,14 @@ func (p *Policy) decideRockNow(ctx context.Context, st *state, moves []legal.Mov
 			continue
 		}
 		a.next, a.nextVal = p.nextTurnBest(ctx, st, moves, vals, a.now)
+		p.creditCommander(a)
 		if lineB == nil {
 			b := &twoTurnLine{nowVal: lineVal}
 			for _, idx := range line {
 				b.now = append(b.now, cands[p.candidateFor(st, cands, moves, idx)])
 			}
 			b.next, b.nextVal = p.nextTurnBest(ctx, st, moves, vals, b.now)
+			p.creditCommander(b)
 			lineB = b
 		}
 		if a.total(p.cfg.PlanNextTurnDiscount) <= lineB.total(p.cfg.PlanNextTurnDiscount)+planEpsilon {
@@ -138,6 +140,34 @@ func (p *Policy) decideRockNow(ctx context.Context, st *state, moves []legal.Mov
 		d.Index = passOrDecline(moves)
 	}
 	return d, planMembers(moves, a2), true
+}
+
+// creditCommander adds Config.PlanCommanderEngine's share of the
+// commander's price to each turn of l that casts it from the command
+// zone (#6655). Both orders are credited the same way, so the credit
+// only moves the comparison when one order lands the commander a turn
+// before the other: PlanNextTurnDiscount then takes a larger slice off
+// the later one. It is added after the set searches and the bar, so
+// neither turn's choice of cards changes.
+func (p *Policy) creditCommander(l *twoTurnLine) {
+	k := p.cfg.PlanCommanderEngine
+	if k <= 0 {
+		return
+	}
+	l.nowVal += k * commanderValue(l.now)
+	l.nextVal += k * commanderValue(l.next)
+}
+
+// commanderValue is the summed price of the members of cs cast from the
+// command zone.
+func commanderValue(cs []*planCandidate) float64 {
+	var v float64
+	for _, c := range cs {
+		if c.card.IsCommander && c.value > 0 && decode[castParams](c.move.Params).FromZone == "command" {
+			v += c.value
+		}
+	}
+	return v
 }
 
 // candidateFor is the index in cands of the card move idx casts, -1
