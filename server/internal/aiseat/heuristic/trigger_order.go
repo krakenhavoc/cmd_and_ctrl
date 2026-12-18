@@ -34,8 +34,12 @@ import (
 //     the team until end of turn (the new bodies are counted or pumped);
 //   - +1/+1 counters before what reads a creature's power;
 //   - a draw before a discard ("you may discard", a loot's second half)
-//     and before "put a land from your hand" (the new card may be one);
-//   - a scry or surveil before a draw (the draw takes the kept card);
+//     and before "put a land from your hand" or "put a creature card from
+//     your hand onto the battlefield" (the new card may be one), and such
+//     a put is itself a creature maker (#6864);
+//   - a scry or surveil before a draw (the draw takes the kept card), and
+//     "reveal the top card of your library and put it into your hand" is
+//     a draw (#6864);
 //   - life gain before life the bot loses or damage dealt to it, by far
 //     when the loss would otherwise take it to 0, and before what reads
 //     its life total;

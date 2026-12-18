@@ -1856,7 +1856,12 @@ count, "for each attacking creature" is one, and a count of creatures
 puts only creature makers first (#6799). "Each player draws" is the
 controller's draw too, connive is a draw then a discard, and "a +1/+1
 counter on each Vampire you control" puts a Vampire maker first (#6766,
-three round-10 judged positions). The expert check behind these is
+three round-10 judged positions). A put from the hand onto the
+battlefield ("a permanent card", "creature cards": Kodama of the East
+Tree, Ghalta) is a creature maker and a hand reader a draw goes before,
+"reveal the top card of your library and put it into your hand" is a
+draw, and "Drakes you control each get +X/+X" is a team pump that puts
+a Drake maker first (#6864, round-12 audit). The expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 

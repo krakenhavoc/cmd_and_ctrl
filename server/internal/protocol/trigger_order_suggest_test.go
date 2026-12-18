@@ -315,3 +315,83 @@ func TestSuggestTriggerOrderRoundTenJudgedBatches(t *testing.T) {
 		})
 	}
 }
+
+// #6864: the round-12 audit's put-onto-the-battlefield, put-from-hand and
+// reveal-to-hand batches, read from their labels and printed clauses.
+// Kodama of the East Tree puts a permanent card onto the battlefield, so
+// it resolves before End-Raze Forerunners pumps the team (seed 21506,
+// turn 7). Alandra's Drake is made before her "Alandra and Drakes you
+// control each get +X/+X" (seed 21627, turn 13), the two triggers from
+// one source read as two. Garruk's Uprising's draw resolves before
+// Ghalta puts creature cards from the hand (seed 21324, turn 12), and a
+// surveil before Twilight Prophet's reveal-to-hand (seed 21710, turn 18).
+func TestSuggestTriggerOrderRoundTwelvePutAndRevealBatches(t *testing.T) {
+	kodama := [2]string{"Kodama of the East Tree — you may put a permanent card with equal or lesser mana value from your hand onto the battlefield",
+		"Whenever another permanent you control enters, if it wasn't put onto the battlefield with this ability, you may put a permanent card with equal or lesser mana value from your hand onto the battlefield."}
+	endRaze := [2]string{"End-Raze Forerunners — other creatures you control get +2/+2 and gain vigilance and trample until end of turn",
+		"When this creature enters, other creatures you control get +2/+2 and gain vigilance and trample until end of turn."}
+	drake := [2]string{"Alandra — create a 2/2 blue Drake creature token with flying",
+		"Whenever you draw your second card each turn, create a 2/2 blue Drake creature token with flying."}
+	alandraPump := [2]string{"Alandra — Alandra and Drakes you control each get +X/+X until end of turn, where X is the number of cards in your hand",
+		"Whenever you draw your fifth card each turn, Alandra and Drakes you control each get +X/+X until end of turn, where X is the number of cards in your hand."}
+	ghalta := [2]string{"Ghalta, Stampede Tyrant — put any number of creature cards from your hand onto the battlefield",
+		"When Ghalta enters, put any number of creature cards from your hand onto the battlefield."}
+	uprising := [2]string{"Garruk's Uprising — draw a card",
+		"Whenever a creature you control with power 4 or greater enters, draw a card."}
+	prophet := [2]string{"Twilight Prophet — reveal the top card of your library and put it into your hand; each opponent loses X life and you gain X life",
+		"At the beginning of your upkeep, if you have the city's blessing, reveal the top card of your library and put it into your hand. Each opponent loses X life and you gain X life, where X is that card's mana value."}
+	visage := [2]string{"Case of the Shifting Visage — surveil 1", "At the beginning of your upkeep, surveil 1."}
+	tail := [2]string{"Unshakable Tail — surveil 1", "When this creature enters and at the beginning of your upkeep, surveil 1."}
+	for _, tc := range []struct {
+		name  string
+		batch [][2]string // in the order they would resolve unasked
+		first string
+	}{
+		{"Kodama before End-Raze Forerunners", [][2]string{endRaze, kodama}, kodama[0]},
+		{"Alandra's Drake before her pump", [][2]string{alandraPump, drake}, drake[0]},
+		{"Garruk's Uprising before Ghalta", [][2]string{ghalta, uprising}, uprising[0]},
+		{"surveil before Twilight Prophet", [][2]string{prophet, visage}, visage[0]},
+		{"two surveils before Twilight Prophet", [][2]string{prophet, visage, tail}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _ := suggestFor(30, tc.batch...)
+			if tc.first != "" {
+				if tc.batch[got[0]][0] != tc.first {
+					t.Errorf("order %v: %q must resolve first", got, tc.first)
+				}
+				return
+			}
+			if tc.batch[got[len(got)-1]][0] != prophet[0] {
+				t.Errorf("order %v: Twilight Prophet's reveal must resolve after both surveils", got)
+			}
+		})
+	}
+}
+
+// #6864: what the new readings see, and what they leave alone. A put
+// from the hand is a maker of the permanent put and a reader of the hand;
+// a reveal to the hand is a draw; a land put from the library is
+// neither.
+func TestTriggerTraitsReadPutsAndReveals(t *testing.T) {
+	for _, tc := range []struct {
+		name, label, text string
+		check             func(TriggerTraits) bool
+	}{
+		{"a creature card from the hand", "Ghalta, Stampede Tyrant — put any number of creature cards from your hand onto the battlefield", "",
+			func(t TriggerTraits) bool { return t.MakesCreatures && t.LandFromHand && !t.Draws }},
+		{"a permanent card from the hand", "Kodama of the East Tree — you may put a permanent card with equal or lesser mana value from your hand onto the battlefield", "",
+			func(t TriggerTraits) bool { return t.MakesCreatures && t.LandFromHand }},
+		{"a reveal to the hand", "Twilight Prophet — reveal the top card of your library and put it into your hand; each opponent loses X life and you gain X life", "",
+			func(t TriggerTraits) bool { return t.Draws }},
+		{"a land from the library", "Knight of the White Orchid — search for a Plains", "When this creature enters, if an opponent controls more lands than you, you may search your library for a Plains card, put it onto the battlefield, then shuffle.",
+			func(t TriggerTraits) bool { return !t.MakesCreatures && !t.LandFromHand && !t.Draws }},
+		{"a team pump by type", "Alandra — Alandra and Drakes you control each get +X/+X until end of turn, where X is the number of cards in your hand", "",
+			func(t TriggerTraits) bool { return t.CountsBoard && t.CountsCreatures }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := TriggerTraitsOf(&StackItemView{Label: tc.label, AbilityText: tc.text}, nil); !tc.check(got) {
+				t.Errorf("traits = %+v", got)
+			}
+		})
+	}
+}
