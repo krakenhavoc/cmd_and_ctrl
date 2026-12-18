@@ -493,7 +493,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		var v float64
 		if len(cp.TopOrder) > 0 {
 			if c := lookup(cp.TopOrder[0]); c != nil && c.Owner == st.me {
-				v += 0.1 * st.cardValue(p.cfg, c)
+				if p.cfg.PriceFreeChoiceValue {
+					// #6764: priced as the next draw, as a scry's top
+					// card is (free_value.go).
+					v += 0.1 * st.drawValue(p.cfg, c)
+				} else {
+					v += 0.1 * st.cardValue(p.cfg, c)
+				}
 			}
 		}
 		for _, id := range cp.Bottom {
@@ -723,6 +729,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// costs life is priced no better than any other life cost the
 		// heuristic sees today (#507's flat-ActivateBase note), but
 		// either answer clears the prompt, so the seat cannot stall.
+		// #6764: explore keeps a card worth drawing (free_value.go).
+		if v, ok := p.exploreBinValue(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, "explore: bin only what we would not draw"
+		}
 		if cp.Apply != nil && *cp.Apply {
 			if ch != nil && ch.DeclineEndsLoop {
 				// #2040: accepting would continue a loop the table is
@@ -995,6 +1005,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		return 0.5, "commander: leave it"
 
 	case choiceOwnPermanents:
+		// #6764: "you may put two +1/+1 counters on a creature you
+		// control" (free_value.go).
+		if v, ok := p.counterGiftValue(st, ch, cp.CardIDs); ok {
+			return v, "counters on our own creature"
+		}
 		// #2680: a karoo's return, Lotus Field's sacrifice — give up
 		// the permanent worth least (puts.go).
 		if v, ok := p.ownPermanentsValue(st, ch, cp.CardIDs); ok {

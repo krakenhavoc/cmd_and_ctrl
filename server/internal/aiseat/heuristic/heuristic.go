@@ -1141,6 +1141,14 @@ type Config struct {
 	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceDestroyIndestructible bool
+	// PriceFreeChoiceValue answers three prompts by what they give the
+	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
+	// creature you control" by the counters, explore's "put it into your
+	// graveyard?" as a scry of the revealed card, and the card a put-back
+	// (Brainstorm) leaves on top by drawValue. Off, the arena's
+	// `heuristic-nofreechoicevalue`, they are answered as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceFreeChoiceValue bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2175,6 +2183,8 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
+		// #6764: counters, explore and Brainstorm's top card.
+		PriceFreeChoiceValue: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2680,6 +2690,7 @@ func BaselineConfig() Config {
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
+	c.PriceFreeChoiceValue = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
