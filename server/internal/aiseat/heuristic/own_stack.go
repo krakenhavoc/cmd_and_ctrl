@@ -97,6 +97,9 @@ func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
 		return false
 	}
 	ap := decode[activateParams](m.Params)
+	if st.ninjutsuOnStack(ap) {
+		return true
+	}
 	if len(ap.Targets) == 0 {
 		return false
 	}
@@ -117,6 +120,30 @@ func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
 		it := &st.view.StackItems[i]
 		if it.Controller == st.me && it.Kind == "activated" && it.SourceCardID == ap.SourceCardID &&
 			it.Label == row.Label && sameTargets(it.Targets, ap.Targets) {
+			return true
+		}
+	}
+	return false
+}
+
+// ninjutsuOnStack reports whether ap is a ninjutsu (or commander
+// ninjutsu) of a Ninja whose own activation of the bot's is already on the
+// stack (#6998). The card stays in hand (or the command zone) until the
+// first activation resolves (CR 702.49a), so the enumerator offers the
+// row again, and the heuristic took it: in passaudit2 Ingenious
+// Infiltrator (seed 52806, turn 4) and Fallen Shinobi (52207, turn 11)
+// each went twice in one declare-blockers step. The first puts the Ninja
+// onto the battlefield; the second finds it gone and does nothing
+// (CR 608.2b), but its cost has already returned a second unblocked
+// attacker to hand and spent its mana. Another Ninja's ninjutsu is still
+// priced as usual.
+func (st *state) ninjutsuOnStack(ap activateParams) bool {
+	if _, _, ok := st.ninjutsuSource(ap); !ok {
+		return false
+	}
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller == st.me && it.Kind == "activated" && it.SourceCardID == ap.SourceCardID {
 			return true
 		}
 	}

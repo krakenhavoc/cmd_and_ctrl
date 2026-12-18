@@ -1504,8 +1504,9 @@ type Config struct {
 	// stack_doom.go counts a pending activation's declared damage or
 	// exile as it counts a spell's. Off stacked Scavenging Ooze's exile
 	// at one card 27 times in one upkeep and four Walking Ballista pings
-	// at a 2/1. On in DefaultConfig; off in BaselineConfig and the
-	// arena's `heuristic-restack`.
+	// at a 2/1. A Ninja's ninjutsu is not activated again while its
+	// first activation is on the stack (#6998). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-restack`.
 	AbilitiesOnStack bool
 	// PriceUntapPicks prices a free untap pick ("untap up to five
 	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
