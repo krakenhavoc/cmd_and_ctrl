@@ -590,6 +590,23 @@ func dearSource(s tapSource) bool {
 	return s.lastResort() || s.LeavesHand || s.FreeOncePerTurn || s.Energy > 0 || s.Pain > 0 || s.Table
 }
 
+// tapTriggerSelfDamage is the damage the source's own "whenever this
+// becomes tapped, it deals N damage to you" triggers deal its controller
+// when the ability taps it (TriggeredAbility.TapSelfDamage, #6994: City
+// of Brass). Its mana ability is painless, so without this the planner
+// ranked it with Command Tower. Ordering only: the trigger fires as it
+// always has, on the tap the executor makes.
+func tapTriggerSelfDamage(c *Card, picked *ManaAbilityShape) int {
+	if picked == nil || !picked.TapCost {
+		return 0
+	}
+	n := 0
+	for _, t := range triggersOf(c) {
+		n += t.TapSelfDamage
+	}
+	return n
+}
+
 // spendsOf reports what the entries of `plan` book besides plain taps:
 // a dear candidate, a candidate with a Keep rank.
 func spendsOf(plan tapPlan, sources []tapSource) planSpends {
@@ -608,12 +625,107 @@ func spendsOf(plan tapPlan, sources []tapSource) planSpends {
 
 // solveTapPlanLocked is autoTapWishedLocked's solve over sources already
 // gathered and sorted: the coloured pass, then the generic recruit.
+//
+// #6993: when the cost has a widened symbol (AnyMana) and a dear
+// candidate is among the sources, the solve is first tried with the dear
+// candidates barred from paying a widened symbol's printed colour. Any
+// mana pays that symbol, so a Swamp pays the {W} a Treasure would have:
+// the dear candidate pays it only when no plan without that booking
+// exists, and then the solve runs as it always has. Among cheap sources
+// the printed colour still comes first (#1928), so a spell that reads
+// the colours spent keeps its mode. Ordering only: the candidates and
+// the cost are the same, so every cost payable before stays payable.
 func (g *Game) solveTapPlanLocked(
 	controller uuid.UUID,
 	sources []tapSource,
 	cost ParsedCost,
 	xValue int,
 	wish *autoTapWish,
+) (tapPlan, bool) {
+	if widenedBesideDear(sources, cost) {
+		if plan, ok := g.solveTapPlanPassLocked(controller, sources, cost, xValue, wish, true); ok {
+			return g.sacrificeAloneLocked(controller, sources, cost, xValue, wish, plan), true
+		}
+	}
+	plan, ok := g.solveTapPlanPassLocked(controller, sources, cost, xValue, wish, false)
+	if !ok {
+		return plan, false
+	}
+	return g.sacrificeAloneLocked(controller, sources, cost, xValue, wish, plan), true
+}
+
+// sacrificeAloneLocked is #6994's second half. When a plan of two or more
+// entries sacrifices a permanent, and that permanent has a candidate that
+// pays the whole cost on its own (a Treasure under Goldspan Dragon, whose
+// granted ability adds two mana), the plan is that candidate alone: the
+// permanent is spent either way, and nothing else is tapped, so no
+// painland's life and no other source is spent beside it. The lone
+// candidate must cost nothing the plan's sacrifice did not (no life,
+// energy, card or rider). Ordering only: the same candidates, and the
+// plan is still checked on a clone before it is carried out.
+func (g *Game) sacrificeAloneLocked(
+	controller uuid.UUID,
+	sources []tapSource,
+	cost ParsedCost,
+	xValue int,
+	wish *autoTapWish,
+	plan tapPlan,
+) tapPlan {
+	if len(plan) < 2 {
+		return plan
+	}
+	for _, e := range plan {
+		var own []tapSource
+		sacrificed := false
+		for i := range sources {
+			if sources[i].CardID != e.CardID {
+				continue
+			}
+			if sources[i].Ref == e.Ref && sources[i].Sacrifices {
+				sacrificed = true
+			}
+			if sources[i].Sacrifices && !sources[i].LeavesHand && sources[i].Pain == 0 && sources[i].Energy == 0 && !sources[i].Table {
+				own = append(own, sources[i])
+			}
+		}
+		if !sacrificed || len(own) == 0 {
+			continue
+		}
+		if alone, ok := g.solveTapPlanPassLocked(controller, own, cost, xValue, wish, false); ok && len(alone) == 1 {
+			return alone
+		}
+	}
+	return plan
+}
+
+// widenedBesideDear reports whether the cost has a widened symbol and a
+// candidate is dear (#6993): the only case the cheap-first pass of
+// solveTapPlanLocked can change.
+func widenedBesideDear(sources []tapSource, cost ParsedCost) bool {
+	widened := false
+	for _, r := range cost.Required {
+		widened = widened || r.AnyMana
+	}
+	if !widened {
+		return false
+	}
+	for i := range sources {
+		if dearSource(sources[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+// solveTapPlanPassLocked is one solve of solveTapPlanLocked. With
+// cheapWidened a dear candidate books no slot for a widened symbol.
+func (g *Game) solveTapPlanPassLocked(
+	controller uuid.UUID,
+	sources []tapSource,
+	cost ParsedCost,
+	xValue int,
+	wish *autoTapWish,
+	cheapWidened bool,
 ) (tapPlan, bool) {
 	need := cost.GenericWithX(xValue)
 	used := make([]bool, len(sources))
@@ -650,7 +762,7 @@ func (g *Game) solveTapPlanLocked(
 	// #2392: the life a plan may spend on pain-tier sources, shared by
 	// both passes — see painBudgetFor.
 	pain := autoTapSpendBudget(g, controller)
-	if !solveColored(sources, used, consumed, booked, &plan, widenedLast(cost.Required), 0, &budget, &deferred, &pain) {
+	if !solveColored(sources, used, consumed, booked, &plan, widenedLast(cost.Required), 0, &budget, &deferred, &pain, cheapWidened) {
 		return nil, false
 	}
 	if budget <= 0 {
@@ -1416,7 +1528,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// once-each-turn one.
 				FreeOncePerTurn: autoTapFreeOncePerTurn(*picked),
 				// #2392: life the payment spends.
-				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked),
+				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked),
 				Table: picked.touchesOpponents(),
 				// ADR 0129 §5: energy the payment spends.
 				Energy: picked.EnergyCost,
@@ -2570,6 +2682,7 @@ func solveColored(
 	budget *int,
 	deferred *int,
 	pain *spendBudget,
+	cheapWidened bool,
 ) bool {
 	if *budget <= 0 {
 		return false
@@ -2595,6 +2708,11 @@ func solveColored(
 		if !wasUsed && !pain.covers(sources[i]) {
 			continue
 		}
+		// #6993: on the cheap-first pass a dear candidate does not pay a
+		// widened symbol's printed colour; any cheap mana pays it.
+		if cheapWidened && req.AnyMana && dearSource(sources[i]) {
+			continue
+		}
 		// #2461: every free slot of this source that can pay the
 		// requirement is a branch, not only the first one. A {W/U}
 		// slot beside a {U} slot must be able to leave the {U} for a
@@ -2611,7 +2729,7 @@ func solveColored(
 			}
 			consumed[i][slotIdx] = true
 			booked[i][slotIdx] = slotColorFor(sources[i].Slots[slotIdx], req)
-			if solveColored(sources, used, consumed, booked, plan, reqs, reqIdx+1, budget, deferred, pain) {
+			if solveColored(sources, used, consumed, booked, plan, reqs, reqIdx+1, budget, deferred, pain, cheapWidened) {
 				return true
 			}
 			consumed[i][slotIdx] = false
@@ -2631,7 +2749,7 @@ func solveColored(
 	// after every placement on a matching slot.
 	if req.AnyMana {
 		*deferred++
-		if solveColored(sources, used, consumed, booked, plan, reqs, reqIdx+1, budget, deferred, pain) {
+		if solveColored(sources, used, consumed, booked, plan, reqs, reqIdx+1, budget, deferred, pain, cheapWidened) {
 			return true
 		}
 		*deferred--
@@ -2640,7 +2758,7 @@ func solveColored(
 	// generic — the pool solver's foldUnpaidTwobrid.
 	if req.isTwobrid() && !req.AnyMana {
 		*deferred += req.NumericAlt
-		if solveColored(sources, used, consumed, booked, plan, reqs, reqIdx+1, budget, deferred, pain) {
+		if solveColored(sources, used, consumed, booked, plan, reqs, reqIdx+1, budget, deferred, pain, cheapWidened) {
 			return true
 		}
 		*deferred -= req.NumericAlt

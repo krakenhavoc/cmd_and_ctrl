@@ -326,6 +326,35 @@ func TestCityOfBrassTriggersOnAnyTapNotJustManaTaps(t *testing.T) {
 
 // --- auto-tapper interaction --------------------------------------
 
+// #6994: the trigger's damage is declared on the row, so the auto-tapper
+// ranks City of Brass with the painlands: a Plains pays the {W}, and City
+// of Brass, seeded first, stays untapped. The trigger itself is unchanged
+// (above).
+func TestAutoTapRanksCityOfBrassAsPain(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	city := effectstest.SeedPermanentWithOracle(g, me.ID, "City of Brass", "Land", effectstest.CityOfBrassOracle)
+	plains := effectstest.SeedLandOnBattlefield(g, me.ID, "Plains", "Basic Land — Plains")
+
+	cost, err := game.ParseCost("{W}")
+	if err != nil {
+		t.Fatalf("ParseCost: %v", err)
+	}
+	plan, ok := g.AutoTapForCost(me.ID, cost, 0)
+	if !ok || len(plan) != 1 || plan[0] != plains {
+		t.Errorf("auto-tap plan = %v ok=%v, want the Plains %v ahead of City of Brass %v", plan, ok, plains, city)
+	}
+}
+
+// The declaration itself: the catalog row carries the damage the planner
+// reads.
+func TestCityOfBrassDeclaresItsTapDamage(t *testing.T) {
+	rows := game.CatalogTriggers(effectstest.CityOfBrassOracle)
+	if len(rows) != 1 || rows[0].TapSelfDamage != 1 {
+		t.Fatalf("City of Brass rows = %d, want one declaring TapSelfDamage 1", len(rows))
+	}
+}
+
 // The auto-tapper may plan a painland, and for a generic pip it reaches
 // for the painless half. Its coloured half is a pain-tier source since
 // #2392, spent only when nothing painless can pay.
