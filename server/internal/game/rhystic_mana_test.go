@@ -84,7 +84,7 @@ func TestAutoTapNeverPlansAnUnlessAnyPlayerPaysManaAbility(t *testing.T) {
 	var ok bool
 	g.WithWriteLock(func() {
 		c := findBattlefieldCard(g, src)
-		ok = g.autoTapAcceptsBesidesManaCost(me.ID, *c, c.ManaAbilities[0], nil)
+		ok = g.autoTapAcceptsBesidesManaCost(me.ID, *c, c.ManaAbilities[0], nil, nil)
 	})
 	if ok {
 		t.Fatal("the auto-tapper accepts the row")

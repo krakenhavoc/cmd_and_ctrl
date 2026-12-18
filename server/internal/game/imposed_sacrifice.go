@@ -185,6 +185,33 @@ func (g *Game) ImposedSacrificesExistForEffect() bool {
 	return false
 }
 
+// ImposedSacrificeGate is ImposedSacrificesExistForEffect asked once for
+// one read-only pass (#6997's shape, after WorldCostBars): the question
+// is a walk of the whole battlefield, and the auto-tapper's gather and
+// the legal-move enumerator asked it for every mana ability and every
+// activated ability they looked at, so a pass was O(permanents²). The
+// zero value has not asked yet; the first question walks the board and
+// the rest read the answer. A nil gate asks every time.
+//
+// Only for a pass that does not change the game: a permanent entering or
+// leaving, or a layer change, can change the answer.
+type ImposedSacrificeGate struct {
+	asked, exist bool
+}
+
+// existLocked is ImposedSacrificesExistForEffect through the gate.
+//
+// Caller must hold g.mu (read or write).
+func (gt *ImposedSacrificeGate) existLocked(g *Game) bool {
+	if gt == nil {
+		return g.ImposedSacrificesExistForEffect()
+	}
+	if !gt.asked {
+		gt.exist, gt.asked = g.ImposedSacrificesExistForEffect(), true
+	}
+	return gt.exist
+}
+
 // zoneCostClauseHead is the zone a folded clause's CardOK is asked in when
 // the question is "does this permanent pay the object's OWN clause?" — a
 // Head entry of the set rule. Only foldImposedSacrifice's closure reads
@@ -282,7 +309,14 @@ func (g *Game) costClauseHeadMatchLocked(spec *TargetSpec, c Card) bool {
 // Unchanged, and ok, on every board with no imposed sacrifice. Caller
 // must hold g.mu.
 func (g *Game) ImposedSacrificeAbilityCostForEffect(activator uuid.UUID, source Card, cost AbilityCost) (AbilityCost, bool) {
-	if !g.ImposedSacrificesExistForEffect() {
+	return g.ImposedSacrificeAbilityCostWith(nil, activator, source, cost)
+}
+
+// ImposedSacrificeAbilityCostWith is ImposedSacrificeAbilityCostForEffect
+// with the board's "does anything impose a sacrifice?" read through the
+// pass's gate. Caller must hold g.mu.
+func (g *Game) ImposedSacrificeAbilityCostWith(gate *ImposedSacrificeGate, activator uuid.UUID, source Card, cost AbilityCost) (AbilityCost, bool) {
+	if !gate.existLocked(g) {
 		return cost, true
 	}
 	kinds := g.imposedSacrificeKindsLocked(activator, source, false, cost.Mana)
@@ -305,7 +339,14 @@ func (g *Game) ImposedSacrificeAbilityCostForEffect(activator uuid.UUID, source 
 // Drought's "activated abilities" reaches a filter land's {B/R}). ok is
 // false when the fold is impossible. Caller must hold g.mu.
 func (g *Game) ImposedSacrificeManaAbilityForEffect(activator uuid.UUID, source Card, ab ManaAbilityShape) (ManaAbilityShape, bool) {
-	if !g.ImposedSacrificesExistForEffect() {
+	return g.ImposedSacrificeManaAbilityWith(nil, activator, source, ab)
+}
+
+// ImposedSacrificeManaAbilityWith is ImposedSacrificeManaAbilityForEffect
+// with the board's "does anything impose a sacrifice?" read through the
+// pass's gate. Caller must hold g.mu.
+func (g *Game) ImposedSacrificeManaAbilityWith(gate *ImposedSacrificeGate, activator uuid.UUID, source Card, ab ManaAbilityShape) (ManaAbilityShape, bool) {
+	if !gate.existLocked(g) {
 		return ab, true
 	}
 	kinds := g.imposedSacrificeKindsLocked(activator, source, false, ab.ManaCost)
