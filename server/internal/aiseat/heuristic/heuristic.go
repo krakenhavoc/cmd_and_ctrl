@@ -951,6 +951,12 @@ type Config struct {
 	// declared (attack_pings.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpings`.
 	AttackPings bool
+	// PriceAttackPings adds the pings AttackPings counts to the price of a
+	// swing that does not kill: wideValue's damage and attackValue's, at
+	// the rate and threat scale of combat damage (attack_ping_price.go,
+	// #6868). Off (the baseline and the arena's `heuristic-nopingprice`)
+	// the pings count toward a kill only.
+	PriceAttackPings bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -2369,6 +2375,8 @@ func DefaultConfig() Config {
 		OwnAttackPumps: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
+		// #6868: and in the price of a swing that does not kill.
+		PriceAttackPings: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2967,6 +2975,7 @@ func BaselineConfig() Config {
 	c.SweepAfterKill = false
 	c.OwnAttackPumps = false
 	c.AttackPings = false
+	c.PriceAttackPings = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false

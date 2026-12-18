@@ -736,6 +736,16 @@ func byPower(attackers []*protocol.CardView) []int {
 // commander kill it and lose the Soldier, and neither kills it alone.
 // A commander attacker that dies also costs its next cast's tax.
 func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
+	v, reason := p.attackValueOf(st, atk, def, declared, declaredPower)
+	// #6868 (attack_ping_price.go): Hellrider's ping lands whatever blocks.
+	if ping, _ := p.pingPrice(st, def, []*protocol.CardView{atk}); ping > 0 {
+		v += ping
+	}
+	return v, reason
+}
+
+// attackValueOf is attackValue without the attacker's pings.
+func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
 	damage := float64(combatPower(atk)) * p.cfg.DamageToOpponent
 	if hasKeyword(atk, "lifelink") && st.myEval != nil {
 		damage += float64(combatPower(atk)) * st.w.MarginalLife(st.myEval.Life)

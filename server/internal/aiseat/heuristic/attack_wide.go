@@ -176,7 +176,10 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	// instead: the damage that connects is then what no set of blocks
 	// can stop (lethalCombat), and only that is a kill.
 	lethal := false
-	if through >= def.Life {
+	// #6868 (attack_ping_price.go): each new attacker's ping lands
+	// whatever blocks.
+	pingV, pings := p.pingPrice(st, def, members)
+	if through+pings >= def.Life {
 		least := lethalCombat(st, def.ID, swing, blockers)
 		lethal = least >= def.Life
 		through = min(through, least)
@@ -185,7 +188,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	if p.cfg.ThreatWeightedAttacks {
 		dmg *= st.threatDamageScale(def.ID)
 	}
-	v += dmg
+	v += dmg + pingV
 	if lethal {
 		v += p.cfg.LethalBonus
 	}
