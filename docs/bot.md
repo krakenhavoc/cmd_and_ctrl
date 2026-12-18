@@ -3088,9 +3088,25 @@ the hit and the triggers are gone and the Ninja can still be cast in the
 main phase, so only the mana saved and the returned attacker count. A
 swap that turns a lethal unblocked attack at that player into a
 non-lethal one is declined. Off (`BaselineConfig` and the arena's
-`heuristic-noninjutsu`) the row keeps `ActivateBase`. Not covered: holding
-a Ninja in hand for ninjutsu rather than casting it in the main phase,
-and another permanent's "whenever a Ninja deals combat damage" trigger.
+`heuristic-noninjutsu`) the row keeps `ActivateBase`. Not covered:
+another permanent's "whenever a Ninja deals combat damage" trigger.
+
+**A Ninja waits in hand for ninjutsu (#6879, `ninja_hold.go`).** With
+`HoldNinjas` on, the bot does not cast a Ninja in its first main phase
+(or beginning of combat) when this turn's attack can bring it in by
+ninjutsu for less. Cast precombat, the Ninja is summoning sick and misses
+this turn's hit; kept, it can come in through an unblocked attacker for
+its ninjutsu cost, and if no attacker gets through the second main phase
+still casts it. The cast is held (no candidate and no turn-plan member;
+the pass reads `hold for ninjutsu this combat: <cast>`) when the card has
+a ninjutsu row cheaper than its mana cost, the bot has the mana for that
+row now, and it controls a creature that can attack this turn (untapped,
+not summoning sick unless it has haste, no defender) that some live
+opponent has no untapped creature able to block (`couldBlock`: flying,
+"can't be blocked", landwalk, shadow, or an empty board). The second main
+phase is never held. Off (`BaselineConfig` and the arena's
+`heuristic-castninjas`) the Ninja is cast whenever it clears the bar, as
+before.
 
 With `BenefitsNoThreat` on (#6757, `answers.go`), an opponent's spell or
 ability aimed at the bot's creature is not presumed removal when its

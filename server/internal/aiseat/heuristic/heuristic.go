@@ -1128,6 +1128,12 @@ type Config struct {
 	// the mana saved over a cast. Off (the baseline and the arena's
 	// `heuristic-noninjutsu`) it is a flat ActivateBase, as before.
 	PriceNinjutsu bool
+	// HoldNinjas keeps a Ninja in hand in the bot's first main phase when
+	// this turn's attack can bring it in by ninjutsu for less: an
+	// attacker some opponent cannot block, and the mana for the row
+	// (ninja_hold.go, #6879). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-castninjas`.
+	HoldNinjas bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -2251,6 +2257,8 @@ func DefaultConfig() Config {
 		PricePowerSweeps:     true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
+		// #6879: a Ninja waits in hand for this turn's ninjutsu.
+		HoldNinjas: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2781,6 +2789,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
+	c.HoldNinjas = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1
@@ -3327,6 +3336,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldFlash is the best flash creature held for the opponents' turns
 	// (flash_hold.go).
 	heldFlash, heldFlashVal := -1, 0.0
+	// heldNinja is the best Ninja cast kept for this turn's ninjutsu
+	// (ninja_hold.go).
+	heldNinja, heldNinjaVal := -1, 0.0
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -3368,6 +3380,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// step before the bot's turn, its mana kept open.
 			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
 				heldDraw, heldDrawVal = i, v
+			}
+			continue
+		}
+		if p.holdsNinja(st, moves[i]) {
+			// #6879 (ninja_hold.go): a Ninja waits in hand for this
+			// turn's ninjutsu.
+			if v > threshold && (heldNinja < 0 || v > heldNinjaVal) {
+				heldNinja, heldNinjaVal = i, v
 			}
 			continue
 		}
@@ -3520,6 +3540,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)", moves[heldDraw].Label, heldDrawVal)}, nil
+	}
+	if passIdx >= 0 && heldNinja >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for ninjutsu this combat: %s (+%.2f)", moves[heldNinja].Label, heldNinjaVal)}, nil
 	}
 	if passIdx >= 0 && heldFlash >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldFlash].Label, heldFlashVal)}, nil
