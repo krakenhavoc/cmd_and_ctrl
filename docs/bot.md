@@ -2098,8 +2098,8 @@ Hunter's −3 (`draws_counted: greatest_power`, #6790). A "you may draw"
 prompt the library can't cover is declined (`may_draw.go`). Greater Good's
 draw (the sacrificed creature's power) is still undeclared. `BaselineConfig()` turns
 the switch off; `heuristic-nolibraryclock` seats today's heuristic
-without it. Not yet seen: a trigger's exile per land drop (Valakut
-Exploration) and an opponent's mill.
+without it. Not yet seen: an opponent's mill. (A trigger's exile per
+land drop, Valakut Exploration's, is the land drop's, below.)
 
 A land drop is priced the same way (#6696,
 `Config.LandfallKeepsLibrary`, `landfall_library.go`): when the bot's own
@@ -2108,7 +2108,9 @@ declared landfall draws and mills for one land (`landfall_payoff`'s
 its library, the drop is priced as a loss. In #3615's round 9
 (`judged-9685ef5d-1999-s2`) the bot had two cards left, Tatyova's draw
 and Icetill Explorer's mill, and played Reflecting Pool from its
-graveyard. Icetill Explorer now declares its mill. Off (`BaselineConfig`
+graveyard. Icetill Explorer now declares its mill, and Valakut
+Exploration declares its exile of the top card as `mills` 1 (#6790): not
+a mill, but a card the library loses per land. Off (`BaselineConfig`
 and the arena's `heuristic-landfalldecks`) the drop keeps its price. Not
 covered: a search (Kodama's Reach, a fetch land) that takes the last
 cards, whose lands then set off the same rows.

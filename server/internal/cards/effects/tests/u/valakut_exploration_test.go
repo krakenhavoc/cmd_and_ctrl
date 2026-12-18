@@ -3,6 +3,7 @@ package testsu
 import (
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	cardsv "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/v"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -127,5 +128,27 @@ func TestValakutExplorationPermissionOutlivesTheEnchantment(t *testing.T) {
 	perm := effectstest.ExiledPermission(g, loot)
 	if !effectstest.PermissionLive(g, perm, me.ID) {
 		t.Errorf("the cast permission should survive the enchantment's own departure")
+	}
+}
+
+// #6790: the landfall row declares its exile as a card the library
+// loses (LandfallPayoff.Mills 1), so the heuristic's landfall deck-out
+// guard counts it with the draws.
+func TestValakutExplorationLandfallDeclaresTheCardItTakesFromTheLibrary(t *testing.T) {
+	spec, ok := effects.Lookup(cardsv.ValakutExplorationOracle)
+	if !ok {
+		t.Fatal("Valakut Exploration is not registered")
+	}
+	found := false
+	for _, tr := range spec.Triggered {
+		if tr.Purpose.LandfallPayoff != nil {
+			found = true
+			if got := tr.Purpose.LandfallPayoff.Mills; got != 1 {
+				t.Errorf("landfall Mills = %d, want 1", got)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("no triggered row declares a landfall payoff")
 	}
 }
