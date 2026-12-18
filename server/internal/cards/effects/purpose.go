@@ -357,6 +357,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	checkLifeGainPayoff(p.LifeGainPayoff, fail)
 	checkSweep(p.Sweep, fail)
 	checkPickedRemoval(p.PickedRemoval, slot, fail)
+	checkSacrificePayoff(p.SacrificePayoff, slot, fail)
 	checkRiders(p, slot, fail)
 	checkResolutionMana(p.ResolutionMana, slot, fail)
 	if (p.Kicked != nil || p.FaceUp != nil) && slot != PurposeOnCard {
@@ -572,6 +573,31 @@ func checkDiscardPayoff(d *game.DiscardPayoff, fail func(string)) {
 	}
 	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 {
 		fail("is a discard payoff that pays nothing — set Tokens, Counters or DamageEachOpponent")
+	}
+}
+
+// checkSacrificePayoff is checkPurpose's half for a declared
+// SacrificePayoff (#6984): on a triggered row only, no negative amount,
+// an anthem subtype with its counters and only then, and it pays
+// something.
+func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(string)) {
+	if s == nil {
+		return
+	}
+	if slot != PurposeOnTriggered {
+		fail("sets SacrificePayoff off a triggered row — it is what a resolving trigger's optional sacrifice buys (#6984)")
+	}
+	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 {
+		fail("has a negative amount")
+	}
+	if (s.SubtypeAnthemCounters != 0) != (s.AnthemSubtype != "") {
+		fail("sets SubtypeAnthemCounters without AnthemSubtype, or the other way round (#6984)")
+	}
+	if t := s.AnthemSubtype; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
+		fail(fmt.Sprintf("names an anthem subtype %q that is not one lowercase word", t))
+	}
+	if *s == (game.SacrificePayoff{}) {
+		fail("is a sacrifice payoff that pays nothing (#6984)")
 	}
 }
 

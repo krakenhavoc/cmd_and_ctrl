@@ -233,6 +233,16 @@ type Purpose struct {
 	// 2026-10-06). Nil is "not a discard payoff". Refused on every
 	// other slot. A pointer so Purpose stays comparable.
 	DiscardPayoff *DiscardPayoff
+	// SacrificePayoff is set on a TRIGGERED row that asks "you may
+	// sacrifice <a permanent>" as it resolves and pays out when one goes
+	// ("When you do, ...", "If you do, ...") (#6984): Ziatora's damage
+	// equal to the creature's power and three Treasures, Skyfisher
+	// Spider's "destroy target nonland permanent", Chitterspitter's acorn
+	// counter, Promise of Aclazotz's populate. The heuristic prices each
+	// answer to that prompt as the payoff less the permanent given up.
+	// Nil is "not a sacrifice payoff". Refused on every other slot. A
+	// pointer so Purpose stays comparable.
+	SacrificePayoff *SacrificePayoff
 	// OnOpponentDiscard is set on a TRIGGERED row of a card that pays
 	// out when an opponent's spell or ability makes its controller
 	// discard THAT card ("if a spell or ability an opponent controls
@@ -1084,6 +1094,33 @@ type DiscardPayoff struct {
 	DamageEachOpponent int
 }
 
+// SacrificePayoff is what one optional sacrifice of a triggered row
+// buys (#6984), as printed amounts: the reflexive "when you do" or the
+// "if you do" that follows the permanent that really went.
+type SacrificePayoff struct {
+	// DamageAtPower: its source deals damage equal to the sacrificed
+	// creature's power to any target (Ziatora, the Incinerator).
+	DamageAtPower bool
+	// DestroysNonland: destroy target nonland permanent (Skyfisher
+	// Spider).
+	DestroysNonland bool
+	// Tokens is the tokens it creates for its controller (Ziatora's
+	// three Treasures).
+	Tokens int
+	// Populate is how many times it populates (Promise of Aclazotz 1):
+	// a copy of a creature token its controller controls.
+	Populate int
+	// Draws is the cards its controller draws.
+	Draws int
+	// SubtypeAnthemCounters is the counters it puts on its source when
+	// the source gives creatures of AnthemSubtype +1/+1 for each one
+	// (Chitterspitter's acorn counter, Squirrels).
+	SubtypeAnthemCounters int
+	// AnthemSubtype is the lowercase creature subtype that anthem
+	// reaches. Set with SubtypeAnthemCounters, and only then.
+	AnthemSubtype string
+}
+
 // LandfallPayoff is what a landfall row pays its controller for each
 // land that enters under their control, as printed amounts (#3072). The
 // heuristic prices a land the bot puts onto the battlefield that much
@@ -1550,6 +1587,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	if out.OnOpponentDiscard == nil {
 		out.OnOpponentDiscard = o.OnOpponentDiscard
+	}
+	out.SacrificePayoff = p.SacrificePayoff
+	if out.SacrificePayoff == nil {
+		out.SacrificePayoff = o.SacrificePayoff
 	}
 	if out.LandfallPayoff == nil {
 		out.LandfallPayoff = o.LandfallPayoff
