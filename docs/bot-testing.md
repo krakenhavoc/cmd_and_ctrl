@@ -6527,6 +6527,33 @@ offers grow more than takes. Mistblade Shinobi and Sakashima's Student
 are still never taken: their swaps price under `InstantThreshold`
 (#6879's other half).
 
+## Card selection in the end step, and Fact or Fiction's pile (#6593, round 13, S75)
+
+`Config.HoldSelectionForEndStep` and `Config.PricePileHalf`
+([bot.md](bot.md#draw-instants-in-the-end-step-before-the-bots-turn-6593-s75)),
+both off in `heuristic-noselection`. Develop `2c5df9b77` plus the change,
+decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, `--rotate --lockstep --block-grace 0`, turn budget
+60, 2026-12-18 UTC, no stalls. Intervals are Wilson 95%.
+
+**Casts.** All-heuristic games with decision logs, 24 on curated table A
+(seeds 9100–9123) and 24 on table C (9300–9323), develop and then the
+change. Counted from the logs: games the card was offered in, games it
+was cast in, and where each cast was made.
+
+| card | develop | this change |
+|---|---|---|
+| Dig Through Time | 9 of 11 games; 9 casts, all in its own main phase or beginning of combat | 6 of 11; 4 in its own main phase, 2 in an opponent's end step |
+| Fact or Fiction | 6 of 15; 4 in its own main phase, 2 in the end step before its turn | 5 of 13; 3 and 2 |
+| Pull from Tomorrow | 2 of 14; both in its own main phase | 3 of 14; 2 and 1 in the end step before its turn |
+
+Dig Through Time's remaining main-phase casts leave mana for what it
+finds, or come in a game that ended before the end step (seed 9309: held
+on turns 7 and 8, the bot then won in combat). Fact or Fiction and Pull
+from Tomorrow still lose most of their windows to a land drop, the
+commander, a wipe or a bigger creature at sorcery speed, as in rounds 4
+and 5 (#6593's comments); the half-card the pile gains moves few of those.
+
 **Games.**
 
 | measurement | seeds | games | result | deals won both seatings (current / other) |
@@ -6537,3 +6564,15 @@ are still never taken: their swaps price under `InstantThreshold`
 
 The games are noise. **Suite:** develop `009b43f68` and this change both
 pass 799 of 1003; no position changes.
+
+| `boteval strength --baseline heuristic-noselection`, tables A and C | 9100–9123 | 96 | 49 / 47, 51.0% (41.2–60.8), Elo +7 (−62 to +76) | 1 / 0, 47 split |
+| this change against the pin, curated | 9100–9107 | 48 | 21 / 27, 43.8% (30.7–57.7), Elo −44 | 4 / 7, 13 split |
+| develop against the pin, same deals | 9100–9107 | 48 | 22 / 26, 45.8% (32.6–59.7), Elo −29 | 5 / 7, 12 split |
+
+The games are noise: one game apart against the pin on the same deals.
+
+**Suite.** New gated position `eot-select-cc8f4e2c-1210-s3` (table C,
+seed 9318, round 7: Dig Through Time delving two, the turn's only cast,
+taps the bot out after its land drop; pass). Develop `009b43f68` passes
+799 of 1004 and misses it; this change passes 800 of 1004, no other
+position changes. The pin passes 444.
