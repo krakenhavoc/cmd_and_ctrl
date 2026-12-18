@@ -72,6 +72,11 @@ const (
 	// holdLethalChance is the chance an opponent who can attack for the
 	// bot's life does so before the bot's next turn.
 	holdLethalChance = 0.4
+	// holdRemovalShare is the share of held removal's price its mana is
+	// worth keeping open for (Config.HoldRemovalMana, #6770): the card is
+	// not lost when the mana is spent, only the chance to cast it before
+	// the bot's next turn, so the hold is worth part of it.
+	holdRemovalShare = 0.5
 )
 
 // holdKind is what a hold card does on the opponents' turns.
@@ -90,6 +95,9 @@ type holdCard struct {
 	kind   holdKind
 	value  float64
 	chance float64
+	// pick is held removal's target (Config.HoldRemovalMana): another
+	// cast at it this turn is no development beside the hold.
+	pick string
 }
 
 // holdUp is HoldUpMana for the decision d the window would make in the
@@ -140,7 +148,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			// The decision keeps this hold's mana open already.
 			return d, false
 		}
-		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base)
+		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base, anchor.pick)
 		if ok && (best.cands == nil || c.value > best.value) {
 			best, best.name = c, anchor.name()
 		}
@@ -173,10 +181,14 @@ type holdChoice struct {
 // holdSet is the best set of this turn's casts with the hold card hc
 // (and `also`, the second card of a combined reserve) held for the
 // opponents' turns.
-func (p *Policy) holdSet(ctx context.Context, st *state, devs []*planCandidate, hc *planCandidate, also *protocol.CardView, base []manaUnit) (holdChoice, bool) {
+func (p *Policy) holdSet(ctx context.Context, st *state, devs []*planCandidate, hc *planCandidate, also *protocol.CardView, base []manaUnit, pick string) (holdChoice, bool) {
 	var cands []*planCandidate
 	for _, c := range devs {
 		if c.card != nil && (sameCard(c.card, hc.card) || sameCard(c.card, also)) {
+			continue
+		}
+		if pick != "" && castPicks(c.move, pick) {
+			// #6770: the held removal already takes this pick.
 			continue
 		}
 		cands = append(cands, c)
@@ -417,10 +429,18 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 		}
 		switch {
 		case p.holdsRemoval(st, m):
-			// Held removal keeps #6599's rule. As a hold card it was
-			// counted twice beside another removal of the same creature
-			// in the set (Chain Lightning and Lightning Bolt at one
-			// commander, Wrath of God and Hero's Downfall).
+			// Held removal kept #6599's rule (no hold card) until #6770:
+			// as a hold card it was counted twice beside another removal
+			// of the same creature in the set (Chain Lightning and
+			// Lightning Bolt at one commander). With HoldRemovalMana it
+			// is a sure hold (the end step before the bot's turn casts
+			// it at the latest), at its best pick, and the set that
+			// keeps its mana leaves out every other cast at that pick.
+			if p.cfg.HoldRemovalMana && vals[i] > p.cfg.PassThreshold {
+				if pick := removalHoldPick(card, cp); pick != "" {
+					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: pick})
+				}
+			}
 		case isShieldSpell(card, cp) && card.Modes == nil:
 			if v, c := p.shieldHoldValue(st); v > 0 {
 				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
@@ -507,4 +527,33 @@ func (p *Policy) shieldHoldValue(st *state) (float64, float64) {
 		return 0, 0
 	}
 	return saved/chance - st.w.Hand, chance
+}
+
+// removalHoldPick is the creature a held removal cast picks: its one card
+// target, or "" for a cast with several picks or none, and for a damage
+// pick, which is priced by whether it kills this pick and may kill no
+// bigger one later (keep_answers.go's reading): early burn is not worth
+// a turn's development held up.
+func removalHoldPick(card *protocol.CardView, cp castParams) string {
+	ts := spellTargets(card, cp)
+	if len(ts) != 1 || ts[0].Kind != "card" {
+		return ""
+	}
+	if e := castEntryFor(card, cp, ts[0]); e != nil && (e.Damage > 0 || e.DamageIsX || e.DamagePerTapped > 0) {
+		return ""
+	}
+	return ts[0].ID
+}
+
+// castPicks reports whether move m is a cast with a card target id.
+func castPicks(m legal.Move, id string) bool {
+	if m.Kind != legal.KindCast {
+		return false
+	}
+	for _, t := range decode[castParams](m.Params).Targets {
+		if t.Kind == "card" && t.ID == id {
+			return true
+		}
+	}
+	return false
 }

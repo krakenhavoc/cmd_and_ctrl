@@ -710,6 +710,14 @@ const VariantHoldMarked = "holdmarked"
 // HoldMarkedContestant is an arena name only.
 const HoldMarkedContestant = string(tiers.Heuristic) + "-" + VariantHoldMarked
 
+// VariantNoRemovalMana is today's heuristic spending held instant
+// removal's mana on development, as before #6770 (Config.HoldRemovalMana
+// false), seated as `heuristic-noremovalmana`.
+const VariantNoRemovalMana = "noremovalmana"
+
+// NoRemovalManaContestant is an arena name only.
+const NoRemovalManaContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalMana
+
 // VariantLandFloorAll is today's heuristic giving every land in hand
 // DiscardLandFloor below seven sources, surplus lands included, as before
 // #6768 (Config.LandFloorCountsHand false), seated as
@@ -1486,6 +1494,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalThreat}, nil
 	case HoldMarkedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldMarked}, nil
+	case NoRemovalManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalMana}, nil
 	case LandFloorAllContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandFloorAll}, nil
 	case NoDeathDrainsContestant:
@@ -1929,7 +1939,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoAttackTokens, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
-	case VariantNoBestPick, VariantLandFloorAll, VariantNoRemovalThreat, VariantHoldMarked:
+	case VariantNoBestPick, VariantLandFloorAll, VariantNoRemovalThreat, VariantHoldMarked, VariantNoRemovalMana:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2817,6 +2827,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantHoldMarked:
 		h := heuristic.DefaultConfig()
 		h.ReleaseMarkedKills = false
+		opt.Heuristic = &h
+	case VariantNoRemovalMana:
+		h := heuristic.DefaultConfig()
+		h.HoldRemovalMana = false
 		opt.Heuristic = &h
 	case VariantLandFloorAll:
 		h := heuristic.DefaultConfig()

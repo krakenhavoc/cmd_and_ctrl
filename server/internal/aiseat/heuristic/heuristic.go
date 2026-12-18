@@ -887,6 +887,13 @@ type Config struct {
 	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdmarked`.
 	ReleaseMarkedKills bool
+	// HoldRemovalMana makes held instant removal (hold_removal.go) a hold
+	// card for HoldUpMana (holdup.go, #6770): in its own main phase the
+	// bot weighs keeping the removal's mana open against the development
+	// that spends it, instead of tapping out around an answer it then
+	// cannot cast. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noremovalmana`.
+	HoldRemovalMana bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -2014,6 +2021,8 @@ func DefaultConfig() Config {
 		LethalClockFloor: lethalClockFloor,
 		// #6771: a kill that needs this turn's marked damage is not held.
 		ReleaseMarkedKills: true,
+		// #6770: held removal keeps its mana when that is worth more.
+		HoldRemovalMana: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2510,6 +2519,7 @@ func BaselineConfig() Config {
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
 	c.ReleaseMarkedKills = false
+	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
@@ -2986,6 +2996,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if p.cfg.HoldRemovalMana {
+		// #6770: the hold below weighs held removal's mana against the
+		// line the decision starts, so that line casts a removal card at
+		// its best pick first (held_pick.go), as it will below.
+		d, plan = p.atBestPick(st, in.Moves, d, plan)
+	}
 	if d2, ok := p.holdUp(ctx, st, in.Moves, d, plan); ok {
 		// #6596 (holdup.go): the mana is kept open for an instant worth
 		// more on the opponents' turns than what it develops now.

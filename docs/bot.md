@@ -3305,6 +3305,23 @@ pick that kills its creature only with the damage already marked is not
 held. `BaselineConfig()` turns it off; `heuristic-holdmarked` seats
 today's heuristic without it.
 
+### Held removal keeps its mana (#6770, S75)
+
+Instant removal held for an opponent's turn was no hold card for
+`HoldUpMana` (below; #6599 left it out, because beside another removal of
+the same creature it was counted twice), so the turn plan spent its mana
+and the held answer never fired: Infernal Grasp held for Torbran while the
+bot tapped out for Falkenrath Noble, and Torbran doubled Purphoros for two
+rounds. With `Config.HoldRemovalMana` (on) held removal is a sure hold card:
+the end step before the bot's turn casts it at the latest. Its value is
+`holdRemovalShare` (0.5) of its best pick's price, since spending the mana
+loses only the chance to cast it before the bot's next turn, not the card.
+The set that keeps its mana leaves out every other cast at the same pick.
+A damage pick is not held this way (early burn is not worth a turn's
+development), and the window's line is moved to the card's best pick
+(`held_pick.go`) before the hold weighs it. `BaselineConfig()` turns it
+off; `heuristic-noremovalmana` seats today's heuristic without it.
+
 ### Mana held up for an instant (#6596, S75)
 
 The turn plan spends this turn's mana on what is worth most now, and an

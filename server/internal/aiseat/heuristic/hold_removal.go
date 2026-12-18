@@ -39,8 +39,10 @@ import (
 //
 // A held cast is not the window's best move and no member of the turn
 // plan (plan.go), so the mana goes to what the bot develops; it passes
-// when nothing else clears the bar. The card stays in hand, and the end
-// step before the bot's turn casts it with whatever mana is left.
+// when nothing else clears the bar. Since #6770 (Config.HoldRemovalMana)
+// it is a hold card for holdup.go, which keeps its mana open when that
+// is worth more than what the mana develops. The card stays in hand, and
+// the end step before the bot's turn casts it with whatever mana is left.
 
 // holdsRemoval reports whether m is instant removal held for an
 // opponent's turn (Config.HoldInstantRemoval).
