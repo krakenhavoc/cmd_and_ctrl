@@ -3041,7 +3041,7 @@ lockstep, rotation, turn budget 60:
 |---|---|---|---:|---|---|
 | head to head, `--baseline heuristic-nosweeppassing` | E (group-hug holds Alexios) | 63000–63011 | 24 | 9 / 7, 56.2% (33.2–76.9), Elo +44, 8 draws at the wall clock | 1 current, 0 other, 11 split |
 | head to head, `--baseline heuristic-noadapt` | C and M2 (gruul-counters and otc-desert-bloom hold Incubation Druid) | 62000–62007 | 32 | 16 / 16, 50.0% (33.6–66.4), Elo +0 | none: 16 split |
-| against the pin | mixed M1–M8 | 64000–64003 | 64 | 44 / 20, 68.8% (56.6–78.8), Elo +137 (+46 to +228) | 14 current, 2 pinned, 16 split |
+| against the pin | mixed M1–M8 | 64000–64003 | 64 | 44 / 20, 68.8% (56.6–78.8), Elo +137 (+46 to +228); every game the same winner and turn as develop `e668d7687` | 14 current, 2 pinned, 16 split |
 | strength suite | | | 1,023 positions | 871 (+1, the new position; no new miss), the pin 451 | |
 
 Table E's draws are both seatings of four deals that ran out the
