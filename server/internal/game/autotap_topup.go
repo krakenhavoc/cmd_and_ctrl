@@ -419,11 +419,14 @@ func (g *Game) autoTapTopUpWithLocked(
 	prefer ManaSourceKinds,
 	triggerMana bool,
 ) (tapPlan, ParsedCost, bool) {
-	return g.autoTapTopUpMemoLocked(controller, cost, xValue, ctx, excluded, prefer, triggerMana, nil)
+	return g.autoTapTopUpMemoLocked(controller, cost, xValue, ctx, excluded, prefer, triggerMana, nil, false)
 }
 
 // autoTapTopUpMemoLocked is autoTapTopUpWithLocked reading its source
-// gathers through `memo` (#6736; nil for none).
+// gathers through `memo` (#6736; nil for none). `probe` is a caller that
+// asks only whether the payment can be made, so the plan is not weighed
+// against the held cards (keepHeldCardsLocked, #6857): the answer is the
+// same either way.
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapTopUpMemoLocked(
@@ -435,6 +438,7 @@ func (g *Game) autoTapTopUpMemoLocked(
 	prefer ManaSourceKinds,
 	triggerMana bool,
 	memo *ManaSourceMemo,
+	probe bool,
 ) (tapPlan, ParsedCost, bool) {
 	// #6227: "You can't spend mana to cast this spell" — no source
 	// could pay, so there is no plan to make and nothing to exclude it
@@ -484,6 +488,14 @@ func (g *Game) autoTapTopUpMemoLocked(
 	cost = cost.unfolded()
 	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
 		if plan, ok, spends := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {
+			// #6857, #6858: a plan of the same cost that leaves more of
+			// the held cards payable, or taps fewer utility sources, and
+			// spends nothing more. Kept only when it funds the cost.
+			if !probe {
+				if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
+					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
+				}
+			}
 			// #6834: the plan taps a utility land, a rock or a mana
 			// creature (#6690's Keep), and a Signet the plain lands fund
 			// might pay instead. Ask the costed planner with every Keep
@@ -533,7 +545,7 @@ func (g *Game) AutoTapTopUpForEffectExcluding(
 	spend ManaSpendContext,
 	excluded map[uuid.UUID]bool,
 ) bool {
-	_, _, ok := g.autoTapTopUpLocked(controller, cost, xValue, spend, excluded, 0)
+	_, _, ok := g.autoTapTopUpMemoLocked(controller, cost, xValue, spend, excluded, 0, true, nil, true)
 	return ok
 }
 
@@ -549,7 +561,7 @@ func (g *Game) AutoTapTopUpForEffectExcludingMemo(
 	spend ManaSpendContext,
 	excluded map[uuid.UUID]bool,
 ) bool {
-	_, _, ok := g.autoTapTopUpMemoLocked(controller, cost, xValue, spend, excluded, 0, true, memo)
+	_, _, ok := g.autoTapTopUpMemoLocked(controller, cost, xValue, spend, excluded, 0, true, memo, true)
 	return ok
 }
 

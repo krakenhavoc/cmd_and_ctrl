@@ -402,7 +402,7 @@ func (g *Game) distinctColorsAsPaidLocked(payer uuid.UUID, ctx ManaSpendContext,
 		}
 	}
 	for _, c := range paid {
-		if _, _, ok := g.autoTapTopUpLocked(payer, c, x, ctx, excluded, 0); ok {
+		if _, _, ok := g.autoTapTopUpMemoLocked(payer, c, x, ctx, excluded, 0, true, nil, true); ok {
 			return c
 		}
 	}

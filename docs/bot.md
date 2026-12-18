@@ -3485,6 +3485,13 @@ that starves the cast, the reserve is tried again preferring the plain
 source. Treasures and other sources a cost eats are already the
 auto-tapper's last resort, and a filter (a Signet) is never priced.
 
+Since #6857 and #6858 the auto-tapper also weighs each payment as a whole,
+for every player: of the plans that spend nothing more, it takes one that
+leaves more held cards payable (a land still to be played counts), then
+one that taps fewer utility sources and mana creatures
+([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-the-payment-is-weighed-whole-against-the-held-cards-6857-6858)).
+The locks above still win: the engine never taps a locked source.
+
 ### Draw instants in the end step before the bot's turn (#6593, S75)
 
 On develop every cast of Fact or Fiction, Pull from Tomorrow and Mystic

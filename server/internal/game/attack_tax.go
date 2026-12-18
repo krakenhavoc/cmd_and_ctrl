@@ -616,7 +616,7 @@ func (g *Game) attackTaxAffordableLocked(payer uuid.UUID, price AttackTaxPrice, 
 		}
 		// ADR 0118 §1: the pool and the plan together, as the
 		// payment (payAbilityManaCostLocked) will pay it.
-		if _, _, ok := g.autoTapTopUpLocked(payer, cost, 0, ManaSpendContext{}, excluded, 0); ok {
+		if _, _, ok := g.autoTapTopUpMemoLocked(payer, cost, 0, ManaSpendContext{}, excluded, 0, true, nil, true); ok {
 			return nil
 		}
 	}

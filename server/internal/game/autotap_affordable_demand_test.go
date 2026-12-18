@@ -138,9 +138,11 @@ func TestAutoTapRanksAPermanentByAllTheColorsItMakes(t *testing.T) {
 }
 
 // A land still to be played this turn counts as one more source: with a
-// Mountain in hand and the land drop unused, the one source left after
-// {3}{R} plus the Mountain can pay Impact Tremors' {1}{R}, so a Mountain
-// is held and the Strip Mine pays.
+// Plains in hand and the land drop unused, the one source left after
+// {3}{R} plus the Plains can pay Impact Tremors' {1}{R}, so a Mountain
+// is held and the Strip Mine pays. (#6858: with a Mountain in hand the
+// land drop makes the red itself, so the Strip Mine stays untapped; see
+// autotap_spare_keep_test.go.)
 func TestAutoTapHoldsAColorForACardTheLandDropMakesAffordable(t *testing.T) {
 	withKeepCatalog(t)
 	g := newActiveGame(t)
@@ -148,7 +150,7 @@ func TestAutoTapHoldsAColorForACardTheLandDropMakesAffordable(t *testing.T) {
 	p := g.Seats[0]
 	spell := pushHandSpell(p, "Person of Interest", "Creature — Human Rogue", "{3}{R}")
 	pushHandSpell(p, "Impact Tremors", "Enchantment", "{1}{R}")
-	pushTypedCardToHandWithCost(p, "Mountain", "Basic Land — Mountain", "")
+	pushTypedCardToHandWithCost(p, "Plains", "Basic Land — Plains", "")
 	strip := pushBattlefieldForTest(g, p.ID, "Strip Mine", "Land", testKeepStripMine)
 	for range 4 {
 		pushBattlefieldForTest(g, p.ID, "Mountain", "Basic Land — Mountain", "")
