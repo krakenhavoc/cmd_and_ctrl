@@ -61,7 +61,7 @@ func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *proto
 		if gangKills(atk, []*protocol.CardView{q}) || !gangKills(atk, pair) {
 			continue
 		}
-		v := p.blockKillValue(st, atk) - p.attackerDeathCost(st, atk) - p.blockLossValue(st, atk, pair) - alt(q)
+		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk) - p.blockLossValue(st, atk, pair) - alt(q)
 		if s := connects(atk, nil) - connects(atk, pair); s > 0 {
 			v += saved(s)
 		}

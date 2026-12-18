@@ -24,12 +24,20 @@ func init() {
 		Name:         "Stitcher's Supplier",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				if ev.Kind == game.EventETB {
-					return ev.CardID == source.InstanceID
-				}
-				return effects.CardDied(ev, source)
-			}, "Stitcher's Supplier — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			supplierMill(),
 		},
 	})
+}
+
+// supplierMill is the one "enters or dies" trigger, marked Dies for the
+// bot's block price (#6796).
+func supplierMill() game.TriggeredAbility {
+	t := effects.OnAny([]game.EventKind{game.EventETB, game.EventLTB}, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+		if ev.Kind == game.EventETB {
+			return ev.CardID == source.InstanceID
+		}
+		return effects.CardDied(ev, source)
+	}, "Stitcher's Supplier — mill three cards", effects.Do(effects.MillCards{N: 3}))
+	t.Dies = true
+	return t
 }

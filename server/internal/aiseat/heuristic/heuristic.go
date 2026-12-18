@@ -1755,6 +1755,33 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noblockpunish`.
 	BlockDeathPunish bool
+	// BlockTradeCosts prices what a block costs beyond the bodies at a
+	// total that does not need it (block_trade.go, #6797): a token
+	// attacker killed at TokenLossShare, an attacker's own dies row, a
+	// creature card traded above BlockCardTradeLife, and a blocker a
+	// pump would kill. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-noblockcosts`.
+	BlockTradeCosts bool
+	// BlockCardTradeLife is the life total above which a creature card
+	// lost in a block costs BlockCardTradeCost more under
+	// BlockTradeCosts.
+	BlockCardTradeLife int
+	// BlockCardTradeCost is that extra cost, per card.
+	BlockCardTradeCost float64
+	// BlockTrickShare is the share of a blocker's value a block risks
+	// when the blocker lives by one point of toughness or less against
+	// an attacking player with mana open and a card in hand.
+	BlockTrickShare float64
+	// BlockDeathCredits takes off a blocker's loss what the bot's own
+	// death payoffs pay for its death, and doubles its own dies row by
+	// Teysa (block_credits.go, #6796). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockcredits`.
+	BlockDeathCredits bool
+	// BlockCommanderDamage prices the damage a block saves from an
+	// attacking commander on its commander-damage track too
+	// (block_credits.go, #6796). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockcredits`.
+	BlockCommanderDamage bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2256,8 +2283,16 @@ func DefaultConfig() Config {
 		BlockPairKills: true,
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
-		LethalBonus:      25.00,
-		FinishLife:       3,
+		// #6797: trades at a comfortable total.
+		BlockTradeCosts:    true,
+		BlockCardTradeLife: 20,
+		BlockCardTradeCost: 1.20,
+		BlockTrickShare:    0.25,
+		// #6796: commander damage and the blocker's own death value.
+		BlockDeathCredits:    true,
+		BlockCommanderDamage: true,
+		LethalBonus:          25.00,
+		FinishLife:           3,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -2440,6 +2475,9 @@ func BaselineConfig() Config {
 	c.BlockSetSurvives = false
 	c.BlockPairKills = false
 	c.BlockDeathPunish = false
+	c.BlockTradeCosts = false
+	c.BlockDeathCredits = false
+	c.BlockCommanderDamage = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
