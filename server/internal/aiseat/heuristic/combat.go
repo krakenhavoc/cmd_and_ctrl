@@ -1041,7 +1041,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			set = b
 		}
 	}
-	best, bestVal, bestReason := -1, 0.0, ""
+	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
 	// #6701 (Config.BlockPairKills): a first pass records each
 	// creature's best single block by attacker, so a double block is
@@ -1094,7 +1094,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				// fewer losses, or less trample damage over the top.
 				reason = "gang block"
 			}
-			if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
+			if wv, ok := p.walkerSaved(st, atk, have, gang); ok {
+				// #6899 (Config.BlockSavesWalkers): loyalty, not life.
+				if wv > 0 {
+					v += wv
+					reason = "block for my planeswalker"
+				}
+			} else if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
 				sv := 0.0
 				if desperate {
 					sv = p.desperateSaved(st, life, through, saved)
@@ -1183,8 +1189,14 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				}
 				continue
 			}
-			if best < 0 || v > bestVal {
-				best, bestVal, bestReason = i, v, reason
+			// #6899 (Config.BlockPairLeadsBest): the two halves of one
+			// double block tie; the better blocker alone goes first.
+			lead := 0.0
+			if p.cfg.BlockPairLeadsBest && len(have) == 0 && len(adding) == 1 && single != nil {
+				lead = single[adding[0].InstanceID][atk.InstanceID]
+			}
+			if best < 0 || v > bestVal+pairTie || v > bestVal-pairTie && lead > bestLead {
+				best, bestVal, bestReason, bestLead = i, v, reason, lead
 			}
 			if set != nil && set.after(atk, adding) == blockSurvives && (saving < 0 || v > savingVal) {
 				saving, savingVal, savingReason = i, v, reason
@@ -1208,6 +1220,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	return aiseat.Decision{}, false
 }
+
+// pairTie is how close two block scores are to count as a tie for
+// Config.BlockPairLeadsBest.
+const pairTie = 1e-9
 
 // desperateSaved prices the damage a desperate block saves: a flat
 // DesperateDamage a point, or with Config.BlockLifeCurve (#6570) at

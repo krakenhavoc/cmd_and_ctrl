@@ -1934,6 +1934,17 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocombatgrants`.
 	GrantCombatSaves bool
+	// BlockSavesWalkers prices the damage a block stops on an attacker
+	// aimed at the bot's own planeswalker by the share of the walker it
+	// keeps, not by life (block_walker.go, #6899). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noblockpick`.
+	BlockSavesWalkers bool
+	// BlockPairLeadsBest breaks a tie between the two halves of one
+	// double block by each blocker's own single block on that attacker
+	// (#6899): the blocker that does better alone is declared first, so
+	// a pair left half-built is the better half. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noblockpick`.
+	BlockPairLeadsBest bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2494,6 +2505,10 @@ func DefaultConfig() Config {
 		GrantCombatSaves: true,
 		LethalBonus:      25.00,
 		FinishLife:       3,
+		// #6899: a block that keeps the bot's planeswalker, and a
+		// double block led by its better half.
+		BlockSavesWalkers:  true,
+		BlockPairLeadsBest: true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -2687,6 +2702,8 @@ func BaselineConfig() Config {
 	c.BlockCommanderDamage = false
 	c.BlockNextAttack = false
 	c.GrantCombatSaves = false
+	c.BlockSavesWalkers = false
+	c.BlockPairLeadsBest = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
