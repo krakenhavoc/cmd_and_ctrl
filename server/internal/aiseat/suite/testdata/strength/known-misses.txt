@@ -102,7 +102,6 @@ judged-cb617918-1012-s2 judged (cast): Austere Command wipes the same board for 
 # Round 9 judged priority windows (#3615): when to pass and when to act. See docs/bot-testing.md "Priority windows, judged".
 judged-048b60bb-2057-s2 judged (response): Grave Pact alongside Dictate of Erebos and Teysa would wipe your board many times over; a free Force of Negation is exactly for this. [#6696]; chose "Pass priority"
 judged-2474832b-1063-s2 judged (response): Flashing Archivist in response to Harrow means it sees the search, giving you a card and a life immediately. [#6696]; chose "Pass priority"
-judged-5b100a3a-218-s3 judged (eot-next): Bolting a face at 40 life or a lone Carrion Feeder wastes premium removal; keep it. [#6696]; chose "Cast Lightning Bolt targeting Carrion Feeder"
 judged-5b100a3a-509-s0 judged (eot-other): An end-step Harrow ramps two untapped lands and still leaves Swan Song mana up; sacrifice the basic Forest or the Temple, not Tropical Island. [#6696]; chose "Pass priority"
 judged-8aa5d3bb-658-s2 judged (main-hold): Cast Vedalken Archmage first so Jhoira's Familiar with the remaining four mana draws a card and makes a Thopter. [#6696]; chose "Cast Mulldrifter"
 judged-9685ef5d-1999-s2 judged (main-hold): With 2 cards in library, any land triggers mill and draw that could deck you. Hold Swan Song up and swing with Overrun next turn. [#6696]; chose "Play Reflecting Pool from graveyard"

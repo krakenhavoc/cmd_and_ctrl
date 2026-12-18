@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "63c1ac21-e3d8-40c2-8c09-3f31c52992ef",
 		Name:         "Vindicate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

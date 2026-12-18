@@ -80,7 +80,7 @@ func (p *Policy) removalReturnsValue(st *state, targets []targetRef, entryOf fun
 		if c == nil || c.Controller == st.me {
 			continue
 		}
-		v += st.returnValue(c, e.Returns) * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, c.Controller)
+		v += st.returnValue(c, e.Returns) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
 	}
 	return v
 }

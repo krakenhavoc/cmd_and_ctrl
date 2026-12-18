@@ -164,6 +164,13 @@ type Config struct {
 	// baseline and the arena's `heuristic-chipopenings`) uses
 	// PassThreshold, as #6596 did.
 	HoldOpensAttackMin float64
+	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
+	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
+	// the mana empties, the card keeps. Not while an opponent's item is on
+	// the stack or the pick is in combat with the bot. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-leftoveranswers`.
+	LeftoverKeepsAnswers bool
 	// HoldRemovalThroughStack keeps held instant removal held through an
 	// opponent's spell or ability on the stack unless that item targets
 	// the removal's pick (stack_hold.go, #6691). Off releases it for
@@ -863,6 +870,17 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobestpick`.
 	KeepBestPick bool
+	// RemovalByThreat prices a removal pick by the threat its controller
+	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
+	// goes to the table threat model's leader, and an opposing commander
+	// whose next hit kills the bot by commander damage loses #2679's cap
+	// and is worth at least LethalClockFloor. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noremovalthreat`.
+	RemovalByThreat bool
+	// LethalClockFloor is the least a removal pick of an opposing
+	// commander one hit from lethal commander damage is worth
+	// (RemovalByThreat).
+	LethalClockFloor float64
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1991,6 +2009,9 @@ func DefaultConfig() Config {
 		// #6767: one removal card, its best pick held, is not spent on a
 		// weaker one now.
 		KeepBestPick: true,
+		// #6719, #6660: removal priced by the threat to the bot.
+		RemovalByThreat:  true,
+		LethalClockFloor: lethalClockFloor,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2087,6 +2108,8 @@ func DefaultConfig() Config {
 		HoldInstantRemoval: true,
 		// #6719: a chip attack does not spend held removal.
 		HoldOpensAttackMin: 1.50,
+		// #6696: leftover mana does not spend a removal card.
+		LeftoverKeepsAnswers: true,
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
@@ -2485,6 +2508,7 @@ func BaselineConfig() Config {
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
+	c.RemovalByThreat = false
 	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
@@ -2538,6 +2562,7 @@ func BaselineConfig() Config {
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
 	c.HoldOpensAttackMin = 0
+	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false

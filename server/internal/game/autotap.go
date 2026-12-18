@@ -514,32 +514,42 @@ func (g *Game) autoTapWishedLocked(
 	return plan, ok
 }
 
-// autoTapWishedDearLocked is autoTapWishedLocked that also reports
-// whether the plan spends a dear source (dearSource: a Treasure, a card in
-// hand, life, energy, a once-a-turn ability), for #6779's costed retry.
+// planSpends is what an ordinary plan spends besides a plain tap, for
+// the costed retries of autoTapTopUpMemoLocked.
+type planSpends struct {
+	// dear: a dear source (dearSource: a Treasure, a card in hand, life,
+	// energy, a once-a-turn ability), for #6779's retry.
+	dear bool
+	// keep: a source with a Keep rank (#6690: a utility land or rock, a
+	// mana creature), for #6834's retry.
+	keep bool
+}
+
+// autoTapWishedDearLocked is autoTapWishedLocked that also reports what
+// the plan spends besides plain taps (planSpends).
 func (g *Game) autoTapWishedDearLocked(
 	controller uuid.UUID,
 	cost ParsedCost,
 	xValue int,
 	excluded map[uuid.UUID]bool,
 	wish *autoTapWish,
-) (tapPlan, bool, bool) {
+) (tapPlan, bool, planSpends) {
 	// solveColored books one requirement per step of AutoTapBudget, so
 	// a cost with that many requirements has no plan. Said before a
 	// folded run is written out for it, one requirement at a time
 	// (#3909), so an X-sized run costs nothing to refuse.
 	if cost.requiredCount() >= AutoTapBudget {
-		return nil, false, false
+		return nil, false, planSpends{}
 	}
 	cost = cost.unfolded()
 	sources := gatherWishedSources(g, controller, excluded, wish)
 	if len(sources) == 0 && (len(cost.Required) > 0 || cost.GenericWithX(xValue) > 0) {
-		return nil, false, false
+		return nil, false, planSpends{}
 	}
 	// #6780: a cost the board cannot pay at all is refused before the
 	// search, which would otherwise spend its whole budget learning it.
 	if planCannotExist(sources, cost, xValue, true) {
-		return nil, false, false
+		return nil, false, planSpends{}
 	}
 	// #6690: the gather order, kept for the fallback below only when a
 	// candidate carries a Keep rank (a board with a mana creature or a
@@ -557,7 +567,7 @@ func (g *Game) autoTapWishedDearLocked(
 	// requirements that need them most.
 	sortTapSources(sources)
 	if plan, ok := g.solveTapPlanLocked(controller, sources, cost, xValue, wish); ok || unkept == nil {
-		return plan, ok, spendsDear(plan, sources)
+		return plan, ok, spendsOf(plan, sources)
 	}
 	// #6690: the Keep order found nothing, so try the order the planner
 	// used before it. The candidates are the same, so this can only
@@ -566,7 +576,9 @@ func (g *Game) autoTapWishedDearLocked(
 	withoutKeep(unkept)
 	sortTapSources(unkept)
 	plan, ok := g.solveTapPlanLocked(controller, unkept, cost, xValue, wish)
-	return plan, ok, spendsDear(plan, unkept)
+	// `sources` still carries the Keep ranks withoutKeep cleared from
+	// `unkept`; the candidates are the same.
+	return plan, ok, spendsOf(plan, sources)
 }
 
 // dearSource reports whether paying with the candidate spends more than
@@ -577,16 +589,20 @@ func dearSource(s tapSource) bool {
 	return s.lastResort() || s.LeavesHand || s.FreeOncePerTurn || s.Energy > 0 || s.Pain > 0 || s.Table
 }
 
-// spendsDear reports whether an entry of `plan` books a dear candidate.
-func spendsDear(plan tapPlan, sources []tapSource) bool {
+// spendsOf reports what the entries of `plan` book besides plain taps:
+// a dear candidate, a candidate with a Keep rank.
+func spendsOf(plan tapPlan, sources []tapSource) planSpends {
+	var out planSpends
 	for _, e := range plan {
 		for i := range sources {
-			if sources[i].CardID == e.CardID && sources[i].Ref == e.Ref && dearSource(sources[i]) {
-				return true
+			if sources[i].CardID != e.CardID || sources[i].Ref != e.Ref {
+				continue
 			}
+			out.dear = out.dear || dearSource(sources[i])
+			out.keep = out.keep || sources[i].Keep != keepPlain
 		}
 	}
-	return false
+	return out
 }
 
 // solveTapPlanLocked is autoTapWishedLocked's solve over sources already

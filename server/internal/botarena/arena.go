@@ -692,6 +692,15 @@ const VariantNoBestPick = "nobestpick"
 // NoBestPickContestant is an arena name only.
 const NoBestPickContestant = string(tiers.Heuristic) + "-" + VariantNoBestPick
 
+// VariantNoRemovalThreat is today's heuristic pricing a removal pick with
+// LeaderBoost at Weights.Threat's leader and every opposing commander at
+// #2679's cap, as before #6719's threat slice (Config.RemovalByThreat
+// false), seated as `heuristic-noremovalthreat`.
+const VariantNoRemovalThreat = "noremovalthreat"
+
+// NoRemovalThreatContestant is an arena name only.
+const NoRemovalThreatContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalThreat
+
 // VariantLandFloorAll is today's heuristic giving every land in hand
 // DiscardLandFloor below seven sources, surplus lands included, as before
 // #6768 (Config.LandFloorCountsHand false), seated as
@@ -775,6 +784,14 @@ const VariantChipOpenings = "chipopenings"
 
 // ChipOpeningsContestant is an arena name only.
 const ChipOpeningsContestant = string(tiers.Heuristic) + "-" + VariantChipOpenings
+
+// VariantLeftoverAnswers is today's heuristic letting leftover mana spend
+// a removal card, as before #6696 (Config.LeftoverKeepsAnswers false),
+// seated as `heuristic-leftoveranswers`.
+const VariantLeftoverAnswers = "leftoveranswers"
+
+// LeftoverAnswersContestant is an arena name only.
+const LeftoverAnswersContestant = string(tiers.Heuristic) + "-" + VariantLeftoverAnswers
 
 // VariantNoHoldUp is today's heuristic without #6596's mana held up in
 // its main phase for an instant worth more on the opponents' turns, and
@@ -1263,6 +1280,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noengines6` (#6595) is one too.
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-chipopenings` (#6719) is one too.
+// `heuristic-leftoveranswers` (#6696) is one too.
 // `heuristic-nowide` (#3615 round 6) is one too.
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
@@ -1463,6 +1481,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFirstStrikeTeam}, nil
 	case NoBestPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBestPick}, nil
+	case NoRemovalThreatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalThreat}, nil
 	case LandFloorAllContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandFloorAll}, nil
 	case NoDeathDrainsContestant:
@@ -1473,6 +1493,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
 	case ChipOpeningsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChipOpenings}, nil
+	case LeftoverAnswersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLeftoverAnswers}, nil
 	case NoWideContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWide}, nil
 	case TappedFetchContestant:
@@ -1876,7 +1898,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX:
 		return true
-	case VariantChipOpenings:
+	case VariantChipOpenings, VariantLeftoverAnswers:
 		return true
 	case VariantSinkOnStack:
 		return true
@@ -1906,7 +1928,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoAttackTokens, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
-	case VariantNoBestPick, VariantLandFloorAll:
+	case VariantNoBestPick, VariantLandFloorAll, VariantNoRemovalThreat:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2789,6 +2811,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.KeepBestPick = false
 		opt.Heuristic = &h
+	case VariantNoRemovalThreat:
+		h := heuristic.DefaultConfig()
+		h.RemovalByThreat = false
+		opt.Heuristic = &h
 	case VariantLandFloorAll:
 		h := heuristic.DefaultConfig()
 		h.LandFloorCountsHand = false
@@ -2825,6 +2851,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantChipOpenings:
 		h := heuristic.DefaultConfig()
 		h.HoldOpensAttackMin = 0
+		opt.Heuristic = &h
+	case VariantLeftoverAnswers:
+		h := heuristic.DefaultConfig()
+		h.LeftoverKeepsAnswers = false
 		opt.Heuristic = &h
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()

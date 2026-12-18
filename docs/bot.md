@@ -3283,6 +3283,31 @@ not count. `BaselineConfig()` turns it off; `heuristic-nobestpick` seats
 today's heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#lost-games-on-the-standard-tables-3615-round-11-s75).
 
+### Removal priced by the threat to the bot (#6719, #6660, S75)
+
+A removal pick is priced at the permanent it takes, times
+`RemovalConfidence`, times `LeaderBoost` (1.5) when the pick's controller
+leads. That leader was `Weights.Threat`'s, the seat to point damage at,
+which counts the life a seat has lost, so a hurt seat's small board could
+outrank the engine of the seat that goes on to win (#6719, 14 decisive
+lost games in each of rounds 9 and 11). And #2679's cap priced an opposing
+commander at its tax and one turn of its body even when its next hit was
+the bot's 21st point of commander damage (#6660). With
+`Config.RemovalByThreat` (on, `removal_threat.go`):
+
+- `LeaderBoost` on a removal pick goes to the table threat model's leader
+  (`table_threat.go`): the opponent closest to winning, by its board, its
+  hand, the power and evasion it swings with and the commander damage it
+  has dealt. `Weights.Threat` still picks where damage goes.
+- An opposing commander whose next hit kills the bot by commander damage
+  (what it has dealt the bot plus its combat power reaching the table's
+  limit, 21 by CR 903.10a, checked by CR 704.6c) loses the cap and is
+  worth at least `LethalClockFloor` (10, about Sheoldred).
+
+`BaselineConfig()` turns it off; `heuristic-noremovalthreat` seats today's
+heuristic without it. The measurement is in
+[bot-testing.md](bot-testing.md#removal-priced-by-the-threat-to-the-bot-6719-6660-s75).
+
 ### Mana held up for an instant (#6596, S75)
 
 The turn plan spends this turn's mana on what is worth most now, and an
@@ -5732,6 +5757,24 @@ target against what holding the spell is worth. Three parts:
   first, and the rest goes to a player target or the cheapest survivor.
   Only a division aimed wholly at the opponents is reshaped, since one
   over the seat's own creatures is counters.
+
+### Leftover mana does not spend a removal card (#6696, S75)
+
+ADR 0126 §5's leftover bar lets a move under `PassThreshold` go when all
+it spends is mana that would empty anyway. A removal spell also spends
+the card, and a card in hand keeps. In `judged-5b100a3a-218-s3` (#3615
+round 9) the bot, on 40 life with Lightning Bolt, Lightning Strike and
+Incinerate in hand, fired the Bolt at a lone 1/1 Carrion Feeder (+0.58)
+in the end step before its turn because its one Mountain was untapped;
+the blind judge kept it. With `Config.LeftoverKeepsAnswers` (on,
+`leftover_answers.go`) a cast that aims removal at an opposing permanent
+(`removalPick`: declared damage, an exile, or a statement that declares
+`remove`) is not leftover-eligible and must clear `PassThreshold` on its
+own price. It still is against an opponent's item on the stack and for a
+pick in combat with the bot. `BaselineConfig()` turns it off;
+`heuristic-leftoveranswers` seats today's heuristic without it. The
+measurement is in
+[bot-testing.md](bot-testing.md#leftover-mana-and-a-removal-card-6696-s75).
 
 ### A block priced by what its cards are worth (#6611, S75)
 

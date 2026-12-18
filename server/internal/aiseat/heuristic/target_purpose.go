@@ -407,14 +407,14 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			if mine {
 				return -value, true
 			}
-			// #2679: a commander comes back from the command zone.
-			value = st.commanderRemovalValue(p.cfg, c, value)
-			return value * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, c.Controller), true
+			// #2679: a commander comes back from the command zone, unless
+			// its next hit kills the bot (removal_threat.go, #6660).
+			return st.threatRemovalValue(p.cfg, c, value), true
 		}
 		if mine {
 			return 0, true
 		}
-		return p.cfg.DamageChip * value * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, c.Controller), true
+		return p.cfg.DamageChip * value * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c), true
 	case isType(c, "planeswalker"):
 		share := 0.0
 		if !protectedFrom(c, source) {
@@ -432,7 +432,7 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// #2679: a commander comes back from the command zone.
 			value = st.commanderRemovalValue(p.cfg, c, value)
 		}
-		return share * value * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, c.Controller), true
+		return share * value * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c), true
 	}
 	return 0, false
 }

@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "b01d61cc-9844-4191-86a0-f2db6d42d6e5",
 		Name:         "Damn",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
 		Targets:      effects.TargetCreature("target creature"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{2}{W}{W}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}}),
