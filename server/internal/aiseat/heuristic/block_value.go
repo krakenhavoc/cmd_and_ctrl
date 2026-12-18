@@ -48,7 +48,7 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	if diesRow(c) {
 		// The row pays out as it dies: the body is lost, its abilities
 		// are cashed, and what they pay is worth about a card.
-		v = max(v-st.w.Hand, 0)
+		v = max(v-p.diesRowCredit(st, c), 0)
 	} else if !c.IsToken || c.IsCommander {
 		v = max(v, st.permanentValue(c))
 	}
@@ -70,7 +70,9 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		if hasKeyword(atk, "deathtouch") {
 			l *= 1.25
 		}
-		v += l
+		// #6796 (Config.BlockDeathCredits): what my death payoffs pay
+		// for it.
+		v += max(l-p.ownDeathCredit(st, blk), 0)
 	}
 	return v
 }

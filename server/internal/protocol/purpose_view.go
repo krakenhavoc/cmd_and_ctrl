@@ -144,7 +144,8 @@ type PurposeView struct {
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
-	// "life_gain", "self_attacks" (#6608) or "you_attack" (#6659), once per event. The row's other amounts are what one
+	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659) or
+	// "self_dies" (#6712), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
@@ -252,6 +253,10 @@ type PurposeView struct {
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
 	DevotionDrain string `json:"devotion_drain,omitempty"`
+	// DamageBonus: while it is on the battlefield, the damage its
+	// controller's sources deal an opponent or an opponent's permanent
+	// is bigger (#6638): Torbran's +2 for a red source.
+	DamageBonus *DamageBonusView `json:"damage_bonus,omitempty"`
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
@@ -445,6 +450,16 @@ type TargetReturnView struct {
 type SavesView struct {
 	Matches string `json:"matches"`
 	Partial bool   `json:"partial,omitempty"`
+}
+
+// DamageBonusView is game.DamageBonus on the wire (#6638): each damage
+// event of a matching source to an opponent or an opponent's permanent
+// is multiplied by Times (2 or more) and then Plus is added.
+type DamageBonusView struct {
+	Plus  int `json:"plus,omitempty"`
+	Times int `json:"times,omitempty"`
+	// Colors are the colour letters a source needs one of; empty is any.
+	Colors string `json:"colors,omitempty"`
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
@@ -660,6 +675,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if pm := p.Pump; pm != nil {
 		v.Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.Pump.CantBlock = pm.CantBlock // #4977
+	}
+	if db := p.DamageBonus; db != nil {
+		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors}
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

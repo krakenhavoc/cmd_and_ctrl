@@ -26,8 +26,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // death_extra_triggers (Teysa Karlov). A row's target drain is counted
 // when the bot is the opponent closest to dead, as drainTargetValue
 // aims it. The leave-the-battlefield triggers look back (CR 603.10a), so
-// a payoff the sweep kills still drains. The cast pays LifeCostValue of
-// that loss, and a loss that is the bot's whole life refuses it.
+// a payoff the sweep kills still drains, and a killed creature's own
+// "when this dies" drain (Fires self_dies: Kokusho) is counted too. The
+// cast pays LifeCostValue of that loss, and a loss that is the bot's
+// whole life refuses it.
 
 // sweepDrainLoss is the life the opponents' declared death drains take
 // from the bot when the sweeps resolve at X.
@@ -37,6 +39,7 @@ func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int) int {
 	}
 	bf := st.view.Battlefield.Cards
 	dies := map[string]int{}
+	killed := map[int]bool{}
 	total := 0
 	for i := range bf {
 		c := &bf[i]
@@ -51,6 +54,7 @@ func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int) int {
 				continue
 			}
 			if st.sweepRemoves(c, s, st.me, x) >= 1 {
+				killed[i] = true
 				dies[c.Controller]++
 				total++
 				break
@@ -83,8 +87,34 @@ func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int) int {
 			}
 			loss += per * n * (1 + extra[c.Controller])
 		}
+		if killed[i] {
+			loss += st.selfDiesDrain(c) * (1 + extra[c.Controller])
+		}
 	}
 	return loss
+}
+
+// selfDiesDrain is what c's own "when this dies" rows (Fires self_dies,
+// #6712: Kokusho, the Evening Star) drain from the bot when c dies: the
+// each-opponent loss and damage, and a target's when the bot is the
+// opponent closest to dead.
+func (st *state) selfDiesDrain(c *protocol.CardView) int {
+	if c.Unimplemented {
+		return 0
+	}
+	n := 0
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		pp := r.Purpose
+		if r.Kind != "triggered" || pp == nil || pp.Fires != "self_dies" {
+			continue
+		}
+		n += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
+		if e := entryAt(pp, 0); e != nil && st.closestToDeadFor(c.Controller) {
+			n += e.LifeLoss + e.Damage
+		}
+	}
+	return n
 }
 
 // closestToDeadFor reports whether the bot is the lowest-life opponent

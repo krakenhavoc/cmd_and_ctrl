@@ -294,6 +294,17 @@ type Config struct {
 	// spends nothing the bot would otherwise keep. Off (the zero value)
 	// charges the whole board value, the pre-S66 price.
 	SacrificeDyingAnyway bool
+	// DoomedCounters charges counters a cost removes from a permanent
+	// the bot is about to lose only for the share it would keep, and
+	// gives such a move the dying-anyway bar (doomed_counters.go, #6682):
+	// Walking Ballista fires its counters at removal. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-keepdoomedcounters`.
+	DoomedCounters bool
+	// DoomedCounterBar is the bar a move that fires those counters at
+	// nothing of the bot's own clears: below LeftoverThreshold, because
+	// the counters are otherwise lost for nothing (doomed_counters.go).
+	DoomedCounterBar float64
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -780,6 +791,13 @@ type Config struct {
 	// price lost head-to-head, so it ships off and the arena's
 	// `heuristic-sourcecounters` turns it on (docs/bot-testing.md).
 	PriceSourceCounters bool
+	// PriceUntappedSourceCounters prices those counters for a row whose
+	// cost does not tap its source, whatever PriceSourceCounters says,
+	// and charges such a row no flat blocker (#6809, source_counter.go):
+	// Bristling Hydra's energy was never spent in 320 games. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nofreecounters`.
+	PriceUntappedSourceCounters bool
 	// PriceTeamPumps prices an activated row of the bot's own that
 	// declares a team pump until end of turn (Purpose.TeamPump, #4320,
 	// team_pump.go): Purphoros, God of the Forge's "{2}{R}: Creatures you
@@ -834,6 +852,14 @@ type Config struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// DamageAmplifiers counts a damage amplifier's declared bonus
+	// (Purpose.DamageBonus: Torbran's +2 for a red source, Fiery
+	// Emancipation's triple) in every check that asks what a swing or a
+	// kill line deals, and prices its cast by the bot's damage sources it
+	// adds to (damage_bonus.go, #6638). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noamplifiers`, where the
+	// bonus is unseen as before.
+	DamageAmplifiers bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -881,6 +907,12 @@ type Config struct {
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
 	LethalClockFloor float64
+	// ReleaseMarkedKills casts instant damage now, not held for an
+	// opponent's turn, when it kills its pick only with the damage
+	// already marked on it, which cleanup removes (marked_damage.go,
+	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdmarked`.
+	ReleaseMarkedKills bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1265,6 +1297,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdland`.
 	LandBeforeHold bool
+	// CrackOneShots charges nothing for a permanent whose only use is a
+	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
+	// is made in a leftover window, where its mana would otherwise go
+	// unused (one_shot.go, #6759). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-keeponeshots`.
+	CrackOneShots bool
 	// ThreatWeightedAttacks prices an ordinary attack's damage by the
 	// defender's part of the opponents' total threat (table_threat.go,
 	// #3615): a point at the leader is worth up to 1.5 of the flat
@@ -1637,6 +1675,14 @@ type Config struct {
 	// #6640). Off (the zero value, the baseline and the arena's
 	// `heuristic-nowide`) prices attackers one at a time only.
 	AttackWide bool
+	// AttackOpenFree sends the best attack at a seat with nothing that
+	// can block it whenever its whole price, what the attacker is worth
+	// at home included, is above zero, though it is under
+	// PassThreshold (attack_open_free.go, #6795): free damage is not
+	// passed. An attacker with a {T} ability is left out. Off (the
+	// baseline and the arena's `heuristic-noopenfree`) such an attack
+	// needs PassThreshold like any other.
+	AttackOpenFree bool
 	// AttackFreeBlocks prices the damage a blocker that survives the
 	// block saves the defender at what the attack would have earned, so
 	// an attack a blocker stops for free is worth nothing
@@ -1761,6 +1807,33 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noblockpunish`.
 	BlockDeathPunish bool
+	// BlockTradeCosts prices what a block costs beyond the bodies at a
+	// total that does not need it (block_trade.go, #6797): a token
+	// attacker killed at TokenLossShare, an attacker's own dies row, a
+	// creature card traded above BlockCardTradeLife, and a blocker a
+	// pump would kill. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-noblockcosts`.
+	BlockTradeCosts bool
+	// BlockCardTradeLife is the life total above which a creature card
+	// lost in a block costs BlockCardTradeCost more under
+	// BlockTradeCosts.
+	BlockCardTradeLife int
+	// BlockCardTradeCost is that extra cost, per card.
+	BlockCardTradeCost float64
+	// BlockTrickShare is the share of a blocker's value a block risks
+	// when the blocker lives by one point of toughness or less against
+	// an attacking player with mana open and a card in hand.
+	BlockTrickShare float64
+	// BlockDeathCredits takes off a blocker's loss what the bot's own
+	// death payoffs pay for its death, and doubles its own dies row by
+	// Teysa (block_credits.go, #6796). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockcredits`.
+	BlockDeathCredits bool
+	// BlockCommanderDamage prices the damage a block saves from an
+	// attacking commander on its commander-damage track too
+	// (block_credits.go, #6796). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockcredits`.
+	BlockCommanderDamage bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -1984,6 +2057,9 @@ func DefaultConfig() Config {
 		SpareTokenKeep: 2,
 		// #5083: PriceSourceCounters stays off (the price lost in the
 		// arena); `heuristic-sourcecounters` turns it on.
+		// #6809: a row that does not tap its source is priced by its
+		// counter anyway.
+		PriceUntappedSourceCounters: true,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
@@ -1997,6 +2073,8 @@ func DefaultConfig() Config {
 		ReadLockedLife: true,
 		// #6727: a lifelink blocker's gain counts against a kill.
 		LifelinkBlocks: true,
+		// #6638: Torbran's bonus counts in the swing and the kill.
+		DamageAmplifiers: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2012,6 +2090,8 @@ func DefaultConfig() Config {
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
+		// #6771: a kill that needs this turn's marked damage is not held.
+		ReleaseMarkedKills: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2146,6 +2226,7 @@ func DefaultConfig() Config {
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
 		LandBeforeHold: true,
+		CrackOneShots:  true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2199,6 +2280,8 @@ func DefaultConfig() Config {
 		DevourPermanent:    0.25,
 
 		SacrificeDyingAnyway: true,
+		DoomedCounters:       true,
+		DoomedCounterBar:     -1.00,
 		DeathPayoff:          0.60,
 
 		PriceAnswers:        true,
@@ -2231,6 +2314,8 @@ func DefaultConfig() Config {
 		AttackPlaneswalkers: true,
 		// #6640: a swing wider than the defender's blockers.
 		AttackWide: true,
+		// #6795: free damage at a seat that cannot block is not passed.
+		AttackOpenFree: true,
 		// #6609: a free block stops the attack, a dying attacker pays
 		// its death triggers, and the attrition plan goes at an open
 		// seat.
@@ -2264,8 +2349,16 @@ func DefaultConfig() Config {
 		BlockPairKills: true,
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
-		LethalBonus:      25.00,
-		FinishLife:       3,
+		// #6797: trades at a comfortable total.
+		BlockTradeCosts:    true,
+		BlockCardTradeLife: 20,
+		BlockCardTradeCost: 1.20,
+		BlockTrickShare:    0.25,
+		// #6796: commander damage and the blocker's own death value.
+		BlockDeathCredits:    true,
+		BlockCommanderDamage: true,
+		LethalBonus:          25.00,
+		FinishLife:           3,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -2388,6 +2481,7 @@ func BaselineConfig() Config {
 	c.LastLandDiscard = 0
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
+	c.DoomedCounters = false
 	c.DeathPayoff = 0
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
@@ -2425,6 +2519,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
+	c.AttackOpenFree = false
 	c.AttackFreeBlocks = false
 	c.AttackDeathTriggers = false
 	c.AttackTokenTrades = false
@@ -2448,6 +2543,9 @@ func BaselineConfig() Config {
 	c.BlockSetSurvives = false
 	c.BlockPairKills = false
 	c.BlockDeathPunish = false
+	c.BlockTradeCosts = false
+	c.BlockDeathCredits = false
+	c.BlockCommanderDamage = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
@@ -2495,6 +2593,7 @@ func BaselineConfig() Config {
 	c.SpareTokenKeep = 0
 	// #5083: a row's counter on its own source was the flat ActivateBase.
 	c.PriceSourceCounters = false
+	c.PriceUntappedSourceCounters = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
@@ -2502,6 +2601,7 @@ func BaselineConfig() Config {
 	c.SearchLethal = false
 	c.PingKills = false
 	c.LifelinkBlocks = false
+	c.DamageAmplifiers = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -2509,6 +2609,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
+	c.ReleaseMarkedKills = false
 	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
@@ -2580,6 +2681,7 @@ func BaselineConfig() Config {
 	c.KeepManaSources = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
+	c.CrackOneShots = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	// #4980: a row's mana on its nth resolution was not priced.
@@ -2760,6 +2862,9 @@ type state struct {
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
+	// damageAmps is Config.DamageAmplifiers for the free functions
+	// (damage_bonus.go, #6638).
+	damageAmps bool
 	// firstStrikeTeam is Config.FirstStrikeTeam for trampleBound
 	// (trample.go, #6729).
 	firstStrikeTeam bool
@@ -2783,6 +2888,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		step:        v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
+		// #6638 (damage_bonus.go).
+		damageAmps: p.cfg.DamageAmplifiers,
 		// #6729 (trample.go).
 		firstStrikeTeam: p.cfg.FirstStrikeTeam,
 	}
@@ -3069,7 +3176,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			v, reason = p.valueOf(st, moves[i])
 		}
 		vals[i] = v
-		isSink := p.cfg.SinkManaLast && p.manaSink(st, moves[i])
+		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
 		if p.holdsRemoval(st, moves[i]) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
@@ -3137,6 +3244,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if leftover && v <= threshold && p.leftoverEligible(st, moves[i]) {
 			bar = p.cfg.LeftoverThreshold
 			reason += ", leftover mana"
+		} else if v <= threshold && v > p.cfg.DoomedCounterBar && p.doomedFire(st, moves[i]) {
+			// #6682 (doomed_counters.go): counters the removal on the
+			// stack would take with their permanent.
+			bar = p.cfg.DoomedCounterBar
+			reason += ", counters dying anyway"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.dyingAnywayEligible(st, moves[i]) {
 			// ADR 0126 §7: a sacrifice of what the bot is about to lose
 			// spends nothing it would keep, §5's premise, in any window.

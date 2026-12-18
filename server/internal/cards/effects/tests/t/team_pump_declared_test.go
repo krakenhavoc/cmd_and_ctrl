@@ -41,6 +41,13 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"a devotion drain on a row", effects.Spec{Activated: row(game.Purpose{DevotionDrain: "B"})}, "off the card"},
 		{"a devotion drain of no colour", effects.Spec{Purpose: game.Purpose{DevotionDrain: "C"}}, "outside WUBRG"},
 		{"a devotion drain beside an X drain", effects.Spec{Purpose: game.Purpose{DevotionDrain: "B", LoseLifeEachOpponentX: true}}, "both"},
+		// #6638: a damage amplifier's bonus (Torbran).
+		{"a damage bonus on the card", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: 2, Colors: "R"}}}, ""},
+		{"a damage multiplier on the card", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Times: 3}}}, ""},
+		{"a damage bonus on a row", effects.Spec{Activated: row(game.Purpose{DamageBonus: &game.DamageBonus{Plus: 2}})}, "off the card"},
+		{"a damage bonus of nothing", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Times: 1}}}, "adds nothing"},
+		{"a damage bonus taking damage away", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: -1, Times: 2}}}, "adds nothing"},
+		{"a damage bonus of no colour", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: 2, Colors: "C"}}}, "outside WUBRG"},
 		{"on a triggered row", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		// #6608: an attack trigger's pump (Goreclaw).
 		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
@@ -227,6 +234,31 @@ func TestFinishersDeclareWhatTheyDo(t *testing.T) {
 			(got.TeamPump == nil) != (c.want.TeamPump == nil) ||
 			(got.TeamPump != nil && (got.TeamPump.Power != c.want.TeamPump.Power || got.TeamPump.Toughness != c.want.TeamPump.Toughness ||
 				!slices.Equal(got.TeamPump.Keywords, c.want.TeamPump.Keywords))) {
+			t.Errorf("%s declares %+v, want %+v", c.name, got, c.want)
+		}
+	}
+}
+
+// #6638: the damage amplifiers declare the bonus their replacement
+// adds, so the bot prices the sources it adds to.
+func TestAmplifiersDeclareTheirBonus(t *testing.T) {
+	for _, c := range []struct {
+		name, oracle string
+		want         game.DamageBonus
+	}{
+		{"Torbran, Thane of Red Fell", "8c3495bf-02e7-4ad9-949d-92eb3d2b662a", game.DamageBonus{Plus: 2, Colors: "R"}},
+		{"Fiery Emancipation", "52159875-354c-47f9-bb1c-cd65395fcc68", game.DamageBonus{Times: 3}},
+		{"City on Fire", "41eec4e8-92d3-4f98-9346-3a3e3cc602ce", game.DamageBonus{Times: 3}},
+		{"Twinflame Tyrant", "321b5cc6-8df6-4292-97a0-a6a3a22f3b55", game.DamageBonus{Times: 2}},
+		{"Angrath's Marauders", "2d4976d4-649c-4d42-ac5a-ada4b46a480c", game.DamageBonus{Times: 2}},
+		{"Gisela, Blade of Goldnight", "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5", game.DamageBonus{Times: 2}},
+	} {
+		s, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s is not in the catalog", c.name)
+			continue
+		}
+		if got := s.Purpose.DamageBonus; got == nil || *got != c.want {
 			t.Errorf("%s declares %+v, want %+v", c.name, got, c.want)
 		}
 	}

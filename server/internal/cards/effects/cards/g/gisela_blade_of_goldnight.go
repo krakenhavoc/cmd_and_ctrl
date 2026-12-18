@@ -24,9 +24,12 @@ import (
 // counts, combat damage and burn alike, yours and theirs.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5",
-		Name:            "Gisela, Blade of Goldnight",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5",
+		Name:         "Gisela, Blade of Goldnight",
+		Completeness: effects.CompletenessFull,
+		// #6638: what it adds to its controller's damage to opponents
+		// (any source's, the bot's own among them), so the bot prices it.
+		Purpose:         game.Purpose{DamageBonus: &game.DamageBonus{Times: 2}},
 		PrintedKeywords: []string{"flying", "first strike"},
 		Replacements: []game.ReplacementEffect{
 			{
