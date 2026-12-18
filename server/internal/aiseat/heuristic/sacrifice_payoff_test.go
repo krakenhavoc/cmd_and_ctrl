@@ -115,3 +115,24 @@ func TestChitterspitterFeedsATokenToGrowSquirrels(t *testing.T) {
 		t.Errorf("the heuristic chose %q, want a token fed to Chitterspitter", got)
 	}
 }
+
+// A logged window (wubrg-dragons, T5 end step): Ziatora offered The
+// Ur-Dragon, the bot's 10/10 commander cast that turn, to fling at a 7/7.
+// The commander is worth more than the kill and three Treasures.
+func TestZiatoraKeepsItsCommander(t *testing.T) {
+	zia := creature(cardID(1), 0, "Ziatora, the Incinerator", 6, 6,
+		withSacrificePayoff("Ziatora, the Incinerator — sacrifice another creature", protocol.SacrificePayoffView{DamageAtPower: true, Tokens: 3}))
+	ur := creature(cardID(2), 0, "The Ur-Dragon", 10, 10, func(c *protocol.CardView) {
+		c.IsCommander = true
+		c.SummoningSick = true
+		c.Abilities = []string{"flying"}
+	})
+	forerunners := creature(cardID(3), 1, "End-Raze Forerunners", 7, 7)
+	v := newView([]protocol.PlayerView{newSeat(0, withLife(19)), newSeat(1, withLife(38)), newSeat(2, withLife(33))},
+		withBattlefield(zia, ur, forerunners),
+		withTurn(5, 0, "end"))
+	in := sacrificePrompt(t, v, zia, ur)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose nothing" {
+		t.Errorf("the heuristic chose %q, want The Ur-Dragon kept", got)
+	}
+}

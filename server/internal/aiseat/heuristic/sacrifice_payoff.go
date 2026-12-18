@@ -17,8 +17,8 @@ import (
 // The trigger row now declares what the sacrifice buys
 // (Purpose.SacrificePayoff), and with Config.PriceSacrificePayoffs each
 // answer is the payoff, read for the permanent named, less its
-// sacrifice cost (sacrificeCost: a spare token costs the blocker it is,
-// a card more than a token, a commander its tax, a death payoff pays
+// sacrifice cost (sacrificePayoffCost: a spare token costs the blocker it
+// is, a card more than a token, a commander its tax, a death payoff pays
 // back). "Choose nothing" stays at 0, so the bot sacrifices only when the
 // payoff is worth more than what goes.
 
@@ -58,7 +58,33 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 	if c == nil || c.Controller != st.me {
 		return 0, true
 	}
-	return p.sacrificePayoffGain(st, sp, src, c) - p.sacrificeCost(st, named), true
+	return p.sacrificePayoffGain(st, sp, src, c) - p.sacrificePayoffCost(st, c, named), true
+}
+
+// sacrificePayoffCost is what giving up c for a payoff costs: the
+// sacrifice-outlet price (sacrificeCost: a spare token, a creature dying
+// anyway, the bot's death payoffs), plus, for a card, what losing it for
+// good adds to its board value (sacrificeLoss: the summoning sickness and
+// tap that are this turn's only, the card, a commander's tax). A
+// commander that just came down is not a 10-point fling.
+func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []string) float64 {
+	v := p.sacrificeCost(st, named)
+	if c.IsToken {
+		return v
+	}
+	cfg := p.cfg
+	cfg.PriceSacrificeLoss = true
+	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c); extra > 0 {
+		keep := 1.0
+		if p.cfg.SacrificeDyingAnyway {
+			keep -= p.dyingAnyway(st, c)
+		}
+		if p.exiledAnyway(st, c) {
+			keep = 0
+		}
+		v += keep * extra
+	}
+	return v
 }
 
 // sacrificePayoffGain is what the payoff of sacrificing `gone` is worth.
