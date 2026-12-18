@@ -436,6 +436,16 @@ const VariantRockVetoed = "rockvetoed"
 // RockVetoedContestant is an arena name only.
 const RockVetoedContestant = string(tiers.Heuristic) + "-" + VariantRockVetoed
 
+// VariantNoSelection is today's heuristic casting an instant that
+// selects cards (Dig Through Time, an instant tutor) whenever it clears
+// the bar and pricing Fact or Fiction's kept pile at (n−1)/2 cards, as
+// before #6593's round 13 (Config.HoldSelectionForEndStep and
+// Config.PricePileHalf false), seated as `heuristic-noselection`.
+const VariantNoSelection = "noselection"
+
+// NoSelectionContestant is an arena name only.
+const NoSelectionContestant = string(tiers.Heuristic) + "-" + VariantNoSelection
+
 // VariantNoSacrificeLoss disables only #3615's price of a sacrificed permanent by what losing it for good costs (Config.PriceSacrificeLoss
 // false), seated as `heuristic-nosacrificeloss`.
 const VariantNoSacrificeLoss = "nosacrificeloss"
@@ -1472,6 +1482,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nochoicepicks` (#3615) is one too.
 // `heuristic-noscrysources` (#3615) is one too.
 // `heuristic-rockvetoed` (#6754) is one too.
+// `heuristic-noselection` (#6593) is one too.
 // `heuristic-nosacrificeloss` (#3615) is one too.
 // `heuristic-nosurveil` (#3615) is one too.
 // `heuristic-nopiles` (#3615) is one too.
@@ -1662,6 +1673,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoScrySources}, nil
 	case RockVetoedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRockVetoed}, nil
+	case NoSelectionContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSelection}, nil
 	case NoSacrificeLossContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificeLoss}, nil
 	case NoSurveilContestant:
@@ -2162,6 +2175,8 @@ func knownVariant(v string) bool {
 	case VariantNoScrySources:
 		return true
 	case VariantRockVetoed:
+		return true
+	case VariantNoSelection:
 		return true
 	case VariantNoSacrificeLoss:
 		return true
@@ -3001,6 +3016,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRockVetoed:
 		h := heuristic.DefaultConfig()
 		h.IdleRockPastWaits = false
+		opt.Heuristic = &h
+	case VariantNoSelection:
+		h := heuristic.DefaultConfig()
+		h.HoldSelectionForEndStep = false
+		h.PricePileHalf = false
 		opt.Heuristic = &h
 	case VariantNoSacrificeLoss:
 		h := heuristic.DefaultConfig()

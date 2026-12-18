@@ -3710,6 +3710,23 @@ lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 measurement is in
 [bot-testing.md](bot-testing.md#draw-instants-in-the-end-step-6593-s75).
 
+**Card selection, and what Fact or Fiction keeps (#6593, round 13).** Two
+more switches, both on in `DefaultConfig`, off in `BaselineConfig()` and
+together off in `heuristic-noselection`:
+
+- `Config.HoldSelectionForEndStep` holds card selection the same way. An
+  instant that puts chosen cards into the bot's hand declares `Tutors`,
+  not draws (Dig Through Time takes two of seven, Mystical Teachings and
+  the other instant tutors find one), so the hold above never saw it, and
+  Dig Through Time was cast in the bot's own main phase 8 times in 24
+  games on develop. A delve cast is held too: delve pays from the
+  graveyard, which is still there in the end step.
+- `Config.PricePileHalf` prices Fact or Fiction's kept pile at half the
+  cards revealed, 2.5 of 5, where it was (n−1)/2 = 2. The bot takes the
+  pile worth more, so whatever the split it keeps at least half of what
+  the five are worth; 2 is the smaller pile of a near-even split, which it
+  never takes.
+
 ### Flash creatures wait for the opponents' turns (#6680, S75)
 
 In 48 decision-logged games the bot cast 34 of its 37 flash permanents in

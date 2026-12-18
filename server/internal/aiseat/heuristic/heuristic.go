@@ -223,6 +223,18 @@ type Config struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
+	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
+	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
+	// #6593 round 13). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noselection`.
+	HoldSelectionForEndStep bool
+	// PricePileHalf prices the pile the bot keeps of an opponent's split
+	// of n cards (Fact or Fiction) at n/2 cards: it takes the pile worth
+	// more, so it keeps at least half of what the cards are worth. Off,
+	// it is (n−1)/2 (draw_value.go, #6593 round 13). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noselection`.
+	PricePileHalf bool
 	// HoldFlashCreatures casts a creature with flash, or an instant that
 	// makes creature tokens, in the end step before the bot's turn or as a
 	// blocker when an opponent attacks it, not in its own main phase
@@ -2376,6 +2388,10 @@ func DefaultConfig() Config {
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
+		// #6593 round 13: card selection waits for the end step too, and
+		// Fact or Fiction's kept pile is half of what it reveals.
+		HoldSelectionForEndStep: true,
+		PricePileHalf:           true,
 		// #6680: a flash creature waits for the opponents' turns.
 		HoldFlashCreatures: true,
 		// #6692: a mana sink waits for the stack to resolve.
@@ -2877,6 +2893,8 @@ func BaselineConfig() Config {
 	c.PriceShieldSaves = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.HoldSelectionForEndStep = false
+	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false

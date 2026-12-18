@@ -18,8 +18,11 @@ import (
 //   - DrawsCounted "creatures": the creatures the bot controls;
 //   - DrawsCounted "greatest_power_non_human": the greatest power among
 //     its non-Human creatures;
-//   - PileSplit n: the pile the bot keeps of an opponent's split, which
-//     the splitter makes as small as it can: (n−1)/2 cards, 2 of 5.
+//   - PileSplit n: the pile the bot keeps of an opponent's split. The
+//     bot takes the pile worth more, so whatever the split, it keeps at
+//     least half of what the n cards are worth: n/2 cards, 2.5 of 5
+//     (Config.PricePileHalf). Off, it is (n−1)/2 cards, 2 of 5: the
+//     smaller pile of a near-even split, which the bot never takes.
 //
 // Config.PriceDrawRoom: a card past the hand the bot can hold through
 // its next cleanup is discarded there (CR 514.1), so it is worth only
@@ -34,8 +37,9 @@ import (
 const drawOverflowShare = 0.25
 
 // drawnCards is how many cards a purpose puts into the bot's hand on
-// this board, with `x` the announced X.
-func (st *state) drawnCards(ps purposeSet, x int) float64 {
+// this board, with `x` the announced X, and a pile split's kept pile at
+// half the cards revealed when pileHalf is set.
+func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 	n := float64(ps.draws)
 	if ps.drawsX {
 		n += float64(max(x, 0))
@@ -46,7 +50,10 @@ func (st *state) drawnCards(ps purposeSet, x int) float64 {
 	case "greatest_power_non_human":
 		n += float64(st.greatestPower(true))
 	}
-	if ps.pileSplit > 1 {
+	switch {
+	case ps.pileSplit > 1 && pileHalf:
+		n += float64(ps.pileSplit) / 2
+	case ps.pileSplit > 1:
 		n += float64(ps.pileSplit-1) / 2
 	}
 	return n
