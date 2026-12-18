@@ -5743,6 +5743,26 @@ shockland waits for a turn it can enter untapped for its life. Before
 this, Hallowed Fountain went in tapped on turn 1 beside Bojuka Bog, and
 the Bog entered tapped on turn 2 as well.
 
+`Config.LandDropBySpend` (#6765, `land_spend.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-landspendoff`) prices a land
+drop by the castable plays it leaves this turn, not one spell at a time:
+
+- **More castable together.** An untapped land "buys a play" when it
+  makes a hand or commander spell payable that was not (as before), or
+  when the most total mana value castable together from hand and command
+  zone (ordinary printed costs, each paid out of what the ones before it
+  left, at most ten cards) is higher with it than without. At 5 life with
+  Quartzwood Crasher and two three-drops, a Forest pays for all three and
+  Temple of Triumph for the Crasher alone.
+- **Idle only when every untapped land is idle.** A tapland gets the idle
+  turn's +0.25 only when no untapped land on offer buys a play. Before, a
+  Forest that cast nothing made Wooded Ridgeline "free" while the Mountain
+  beside it cast Grumgully.
+- **A fetch that finds a tapped land is the slow land.** An untapped land
+  that buys a play gets +0.25 over Terramorphic Expanse or Evolving Wilds
+  as it does over a tapland: on turn 2 the Swamp casts Mind Stone, and the
+  fetch leaves one mana. A shockland is not one: it can enter untapped.
+
 ### A God below its devotion (#6659, S75)
 
 `Config.PriceGodDevotion` (`god_devotion.go`, on; off in `BaselineConfig`
