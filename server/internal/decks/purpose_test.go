@@ -99,13 +99,11 @@ var valueIsTheirTarget = map[string]string{
 	"Krosan Grip":        "removal",
 	"Ashes to Ashes":     "removal",
 	"Stitch Together":    "reanimation of the target, or its return to hand",
-	// The first three are stompy and weenie removal; Council's Judgment
-	// has no target at all (each player votes), but it is removal and
-	// its value is the permanent the table picks.
-	"Naturalize":         "removal",
-	"Bite Down":          "removal",
-	"Fateful Absence":    "removal",
-	"Council's Judgment": "removal",
+	// The first three are stompy and weenie removal. Council's Judgment,
+	// which has no target, declares its pick (picked_removal, #6921).
+	"Naturalize":      "removal",
+	"Bite Down":       "removal",
+	"Fateful Absence": "removal",
 	// orzhov-aristocrats
 	"Vindicate": "removal",
 }
