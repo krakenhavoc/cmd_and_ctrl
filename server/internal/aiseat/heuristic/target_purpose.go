@@ -230,6 +230,10 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	if refuse {
 		return v + suicideValue, true
 	}
+	// #6917 (victim_dies.go): and what the kills' own deaths make.
+	v -= p.victimDiesValue(st, targets, func(t targetRef, c *protocol.CardView) bool {
+		return entryKills(entryOf(t), c, source)
+	})
 	return v - dv, priced
 }
 

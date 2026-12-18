@@ -5283,6 +5283,11 @@ export interface PurposeView {
   // creature subtype whose controlled count is how many it makes.
   creature_tokens?: number;
   tokens_per_controlled?: string;
+  // #6917: what of its source counts the creature tokens a row makes,
+  // each creature_token_power/creature_token_toughness:
+  // "source_plus_one_counters" (Hangarback Walker's dies trigger),
+  // "source_counters" (Twitching Doll), "source_power" (Elenda).
+  tokens_counted?: string;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   sweep?: SweepView;

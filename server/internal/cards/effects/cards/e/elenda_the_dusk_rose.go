@@ -46,6 +46,9 @@ func init() {
 				Key: "Elenda, the Dusk Rose — a lifelink Vampire for each point of her power",
 				// #6796: the bot prices her death as paying out.
 				Dies: true,
+				// #6917: a 1/1 Vampire per point of her power, so a bot's
+				// kill of her is priced less what she leaves.
+				Purpose: game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 				Build: func(_ game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Elenda, the Dusk Rose — a lifelink Vampire for each point of her power")
 					item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)

@@ -27,7 +27,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Wurmcoil Engine — create two 3/3 Wurms", func(g *game.Game, item *game.StackItem) error {
+			// #6917: the two 3/3s it leaves are declared, so a bot's kill
+			// of it is priced less them.
+			effects.TriggerWithPurpose(effects.WhenThisDies("Wurmcoil Engine — create two 3/3 Wurms", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, tmpl := range []game.Card{
 					effects.PhyrexianWurmDeathtouchToken(),
@@ -42,7 +44,7 @@ func init() {
 					}
 				}
 				return nil
-			}),
+			}), game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }
