@@ -3815,6 +3815,29 @@ threshold; the hold is decided again with the land's mana.
 `BaselineConfig()` turns it off; `heuristic-holdland` seats today's
 heuristic without it.
 
+**A fetch is cracked before the casts** (#6903, `FetchBeforeCasts`,
+`fetch_first.go`). The turn plan counts the mana the untapped sources
+make now and the casts on offer now. A fetch land makes no mana itself,
+so the untapped land it would put down was not in that mana, and a card
+that one more mana makes castable was not on offer: Jegantha was cast with
+Flooded Strand uncracked, one mana short of Tiamat under The Ur-Dragon's
+discount, which only the engine knows (`judged-62464427-713-s2`). In the
+bot's own main phase with the stack empty, a decision that casts a spell
+now first cracks a fetch of its own that costs no mana, names no target,
+puts a land onto the battlefield untapped and is priced above the pass
+threshold (so it is cracked this turn anyway); the next window offers
+what the land's mana unlocks. The cast stays first when every nonland
+card in hand and in the command zone is already on offer (the mana
+unlocks nothing) and when a landfall payoff is on offer (the fetch waits
+to set it off). `BaselineConfig()` turns it off;
+`heuristic-castbeforefetch` seats today's heuristic without it. The same
+issue's other window, The Great Henge under Kalonian Hydra, was not the
+plan: the Henge's discount is in its move's cost, but its trigger
+declared no `fires`, so the cast was priced as a bare artifact (0.80).
+It now declares #6595's `creature_enters` yield (a +1/+1 counter and a
+card). Measured in
+[bot-testing.md](bot-testing.md#a-fetch-before-the-casts-and-the-great-henges-yield-6903-s75).
+
 **A one-shot permanent is cracked with mana that would go unused**
 (#6759, `CrackOneShots`, `one_shot.go`). Wayfarer's Bauble ("{2}, {T},
 Sacrifice: search for a basic land, put it onto the battlefield tapped")

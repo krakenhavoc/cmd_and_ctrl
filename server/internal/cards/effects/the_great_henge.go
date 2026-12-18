@@ -64,6 +64,9 @@ func init() {
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: NontokenCreatureEnteredUnderYourControl,
 			Key:       "The Great Henge — put a +1/+1 counter on it and draw a card",
+			// #6903, #6595's seam: each nontoken creature that enters takes
+			// a +1/+1 counter and draws a card.
+			Purpose: game.Purpose{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 1},
 			Effect: Do(
 				// The draw waits for a prompt the counter asks (CR 608.2c, #4155).
 				Instruction(func(ctx *Context) error {
