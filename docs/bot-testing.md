@@ -2911,6 +2911,36 @@ adds to the turn (Olivia's Wrath clearing blockers, Malakir Bloodwitch's
 drain, a sacrifice outlet's kill), and the window itself was unclear
 blind.
 
+## A creature that changes hands each upkeep (#6924, S75)
+
+From #3615's round 13 lost games: while the bot held Alexios, Deimos of
+Kosmos it read it as its own creature, so it neither removed it nor kept
+an answer for it, and the next turn Alexios came back at it as an
+opponent's growing trampler (E 13001 sw, E 13026 ns, E 13028 sw).
+Alexios now declares `control_passes_each_upkeep`, and
+`Config.PricePassingControl` prices a removal pick of it as a pick of the
+opponent's it becomes (bot.md [A creature that changes hands each
+upkeep](bot.md#a-creature-that-changes-hands-each-upkeep-6924-s75)).
+`passing_control_test.go` pins it: Beast Within goes at the bot's own 8/8
+Alexios before it passes on, and with the price off it does not.
+`passing-control-a2297c42-2182-s2` is the E 13001 sw window after Oko's
++1, replayed on develop `2c5df9b77` with decision logs and Alexios's view
+carrying the new declaration. Beast Within on Alexios is now the pick
+(14.39, where it was 4.42 and passed). It passes, and the pin misses it.
+Discard (E 13026 ns, Kindred Dominance discarded) and the hold of an
+answer (E 13028 sw) are not changed.
+
+Measured on develop `a50bef6da` plus the change, 2026-12-18 UTC, wide
+table E (jund-landfall, atraxa-superfriends, group-hug, dimir-ninjas; the
+group-hug deck holds Alexios), the same dump and settings as #6918 above:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `--baseline heuristic-nopassingcontrol` | 1000–1015 | 32 | 15 / 14, 51.7% (34.4–68.6), Elo +12 (−112 to +136), 3 stalls | none: 14 split, 2 with a draw |
+
+Within noise. The change is kept for the decision it fixes, with no
+regression in the games or the suite.
+
 ## A damage amplifier (#6638, S75)
 
 judged-57d52b68-1157-s2: Purphoros, two Goblins and five mana, Torbran,
@@ -3288,6 +3318,42 @@ a game only when a wipe or a lethal attack comes while it is held. It is
 kept for the decisions it fixes: a shield is no longer cast for nothing,
 and it is cast against a lethal attack. The strength suite is 277 of 310,
 the pin 214.
+
+## A planeswalker near its ultimate, and no focus bonus for a tax (#6897, S75)
+
+`Config.AttackUltimates` and `Config.UntaxedFocus` (`attack_ultimate.go`).
+Found by #3615's round-11 judged study. Lord Windgrace two turns from its
+−11 board wipe was left to the race and attrition plans, which price seats
+only: vigilant Atraxa went at a player through Propaganda
+(`judged-618ddef7-1033-s0`), and Evolution Sage at Windgrace's controller
+(`judged-b21546e3-2424-s2`). An attack that puts the ultimate of a
+planeswalker within two turns of it back by at least a turn (the ultimate
+being a loyalty cost larger than the walker enters with, CR 306.5b) is now
+taken before those plans when its walker price plus the walker's worth
+again clears the pass bar, and an attack a plan sends at that walker's
+controller goes at the walker instead: the same creatures can block either.
+Tireless Provisioner paid {2}{2} into Ghostly Prison and Sphere of Safety
+because the focus seat was behind them (`judged-b21546e3-1604-s1`); the
+focus bonus no longer goes to a taxed attack when the same attacker has an
+untaxed seat to hit.
+
+Left on #6897: the three windows that pick a seat by life or threat
+(`judged-cad8f2fb-2679-s0`, a seat at 104 over one at 11;
+`judged-9e8d50de-1264-s1`, Nelly Borca's draw; `judged-88b1c169-895-s3`,
+Ghalta into a 15/10 Adeline that trades).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
+develop `1b2cd33d4` plus this change:
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-flatdefenders`, tables A–E | 1000–1007 | 80 | 40 / 40, 50.0% (39.3–60.7), Elo +0 | none: 40 split |
+| `boteval strength` against the pin, curated | 1000–1011 | 72 | 51 / 21, 70.8% (59.5–80.1), Elo +154 | 17 / 2, 17 split |
+| strength suite | | 1004 positions | 805 (+3; no new miss), the pin 443 | |
+
+An exact mirror head to head. It is kept for the clearly wrong decisions it
+removes.
 
 ## Elspeth's −3 and power 4 (#6788, S75)
 
@@ -6331,6 +6397,17 @@ seeds 13000–13047, both seatings: 49 / 47 (51.0%, 41.2–60.8), Elo +7
 (−62 to +76); same policy won both seatings in 2 deals for the change
 and 1 against.
 
+**"You may draw" prompts (#6920, #6790).** A confirm or trigger prompt
+whose yes draws now says so (`accept_draws`), and `may_draw.go` charges it
+the same punisher life and library clock. `may_draw_test.go` pins Rhystic
+Study's offer and Solemn Simulacrum's death draw at 2 life under Sheoldred
+(declined; `heuristic-nodrawpunishers` draws), at 30 life (taken), with no
+punisher (taken), at an empty library (declined) and at 1 life under
+Nekusar (declined). Head to head on table A against
+`heuristic-nodrawpunishers`, seeds 13000–13023, both seatings: 24 / 24
+(50.0%, 36.4–63.6), every deal split. Strength suite: 831 of 1010, no new
+misses.
+
 ## Council's Judgment at its pick (#6921, S75)
 
 Council's Judgment names no target, so the removal price never reached it:
@@ -6351,7 +6428,6 @@ seeds 13000–13047, both seatings: 46 / 50 (47.9%, 38.2–57.8), Elo −14
 Council's Judgment cast at Adeline on turn 3, at Usher of the Fallen and
 at Terastodon, and its ballots following the cast; no wrong pick was
 found, so they are read as noise.
-
 
 ## Test knobs
 
@@ -6408,6 +6484,43 @@ seat-games it was offered in (7 windows) with the change, and in 0 of 3
 Noise: the Hydra is one card in one deck. The suite is 731 of 897, as on
 develop `6558dff72` after the rebase (the pin 422). It is kept because it removes a
 clearly wrong decision (598 offers, never taken, in #6809's 320 games).
+
+## Outlast, team counters and lands from the graveyard (#6665, #6809, S75)
+
+`PriceSorcerySourceCounters`, `PriceGraveyardLands` and Leyline of
+Abundance's `team_counters` under `PriceTeamCounters`
+([bot.md](bot.md)). Develop `89426c2cd` plus the change, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+lockstep, rotation, `--block-grace 0`, turn budget 60, 2026-12-18 UTC.
+
+**Head to head.** `boteval arena` on blc-peace-offering (Abzan Falconer),
+golgari-reanimator, jund-landfall and dsc-death-toll (Aftermath Analyst),
+seeds 2000–2023, run twice with the policies' chairs swapped
+(`heuristic,heuristic-noengines7,…` then `heuristic-noengines7,heuristic,…`),
+so each policy plays every deck on every deal. Wilson 95% interval:
+
+| run | games | current / other | share | pairs won both ways |
+|---|---:|---|---|---|
+| head to head, `heuristic-noengines7` | 48 | 23 / 25 | 47.9% (34.5–61.7) | 0 / 1, 23 split |
+| against the pin, curated, seeds 1000–1023 | 144 | 99 / 45, 68.8% (60.8–75.8), Elo +137 | | 32 / 5 |
+| develop against the pin, same deals | 144 | 99 / 45, identical | | 32 / 5 |
+
+The curated tables hold none of the cards, so the pin run is an exact
+mirror. The suite is 826 of 1007 with and without (judged 500 of 681),
+no new misses.
+
+**Activations.** Aftermath Analyst with the change was used in 5 of 20
+seat-games offered, against 5 of 19 without. The flat price took it at
++0.20 with or without lands in the graveyard; the declared price takes it
+when the lands are worth the 1/3 it sacrifices (a mana deficit, a
+landfall payoff), is −0.25 with no land there, and −1.7 to −3.1 late
+with two or three lands and nothing to spend them on, where a land is
+worth only `Weights.ManaSource`. Abzan Falconer's outlast was offered in
+only 5 windows in 24 games, all before combat, where the attack it gives
+up outprices the counter; `TestOutlastPutsItsCounterAfterCombat` is the
+window it now takes. Noise in games; kept because it removes the flat
+price that returned no lands and never grew a sorcery-speed creature,
+with no regression.
 
 ## Sweeps counted in the graveyard (#6755, S75)
 
@@ -7051,6 +7164,28 @@ commander "coming back"); a suspect or goad is now priced by the whole
 untapped body it turns away, so it goes at Morska, heuristic0's commander.
 The switch also passes `judged-43361acf-1072-s0` (Rhino Warrior, filed
 under #6724).
+## A planeswalker near its ultimate, and no focus bonus for a tax (#6897, S75)
+
+`Config.AttackUltimates` and `Config.UntaxedFocus` (`attack_ultimate.go`).
+Found by #3615's round-11 judged study. Lord Windgrace two turns from its
+−11 board wipe was left to the race and attrition plans, which price seats
+only: vigilant Atraxa went at a player through Propaganda
+(`judged-618ddef7-1033-s0`), and Evolution Sage at Windgrace's controller
+(`judged-b21546e3-2424-s2`). An attack that puts the ultimate of a
+planeswalker within two turns of it back by at least a turn (the ultimate
+being a loyalty cost larger than the walker enters with, CR 306.5b) is now
+taken before those plans when its walker price plus the walker's worth
+again clears the pass bar, and an attack a plan sends at that walker's
+controller goes at the walker instead: the same creatures can block either.
+Tireless Provisioner paid {2}{2} into Ghostly Prison and Sphere of Safety
+because the focus seat was behind them (`judged-b21546e3-1604-s1`); the
+focus bonus no longer goes to a taxed attack when the same attacker has an
+untaxed seat to hit.
+
+Left on #6897: the three windows that pick a seat by life or threat
+(`judged-cad8f2fb-2679-s0`, a seat at 104 over one at 11;
+`judged-9e8d50de-1264-s1`, Nelly Borca's draw; `judged-88b1c169-895-s3`,
+Ghalta into a 15/10 Adeline that trades).
 
 Decks from the `work/s82-cards` dump with its 35 `reversible_card`
 printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
@@ -7064,3 +7199,9 @@ develop `1b2cd33d4` plus this change:
 
 An exact mirror head to head: the window did not come up on these deals.
 It is kept for the clearly wrong decision it removes.
+| head to head against `heuristic-flatdefenders`, tables A–E | 1000–1007 | 80 | 40 / 40, 50.0% (39.3–60.7), Elo +0 | none: 40 split |
+| `boteval strength` against the pin, curated | 1000–1011 | 72 | 51 / 21, 70.8% (59.5–80.1), Elo +154 | 17 / 2, 17 split |
+| strength suite | | 1004 positions | 805 (+3; no new miss), the pin 443 | |
+
+An exact mirror head to head. It is kept for the clearly wrong decisions it
+removes.

@@ -33,7 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}, Sacrifice this creature: Return all land cards from your graveyard to the battlefield tapped.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, LandsFromGraveyard: true},
 			Cost:    effects.Plus(effects.ManaCost("{3}{G}"), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.B10ReturnAllLandCardsFromGraveyardTapped(effects.NewContext(g, item), item.Controller)

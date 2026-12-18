@@ -89,8 +89,9 @@ type Purpose struct {
 	// cards equal to the greatest power among non-Human creatures you
 	// control" (Return of the Wildspeaker). Draws is then zero, since no
 	// printed number would be true; the reader counts from the view, as
-	// it does for TokensPerControlled. Declared on the card or a spell's
-	// mode only.
+	// it does for TokensPerControlled. Declared on the card, a spell's
+	// mode or an activated row (#6790: Garruk, Primal Hunter's −3,
+	// DrawCountGreatestPower).
 	DrawsCounted DrawCount
 	// EachPlayerDrawsX is set when each player, its controller among
 	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
@@ -172,6 +173,13 @@ type Purpose struct {
 	// entering is what a CreatureEnterPayoff pays on, so the heuristic
 	// prices only these by it (#3165). Never more than Tokens.
 	CreatureTokens int
+	// CreatureTokenPower and CreatureTokenToughness are each creature
+	// token's printed power and toughness, when every one of them is the
+	// same and the row declares it (#6851: Autarch Mammoth's 3/3
+	// Elephant). Zero when undeclared; the bot then prices a token at its
+	// flat token weight. Not an amount.
+	CreatureTokenPower     int
+	CreatureTokenToughness int
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -439,6 +447,11 @@ type Purpose struct {
 	// TriggerDoubler, as InstantSorceryExtraTriggers; the heuristic
 	// multiplies the bot's death payoffs by it.
 	DeathExtraTriggers int
+	// ControlPassesEachUpkeep: the permanent's control passes to the
+	// player whose upkeep begins, every upkeep (#6924: Alexios, Deimos of
+	// Kosmos), so whoever holds it now holds it for one turn. Refused off
+	// the card.
+	ControlPassesEachUpkeep bool
 
 	// DoublesPlusOneCounters: whenever one or more +1/+1 counters would
 	// be put on a creature its controller controls, twice that many are
@@ -455,6 +468,27 @@ type Purpose struct {
 	// off an activated row of its controller's own, or a triggered row
 	// that fires on its source's attack (Kalonian Hydra, #6921).
 	DoublesTeamCounters bool
+	// TeamCounters is the +1/+1 counters an activated row puts on each
+	// creature its controller controls, to stay, as it resolves (#6665):
+	// Leyline of Abundance's "{6}{G}{G}: Put a +1/+1 counter on each
+	// creature you control." 1. The creatures are the board's, so the
+	// reader counts them from the view, as it does DoublesTeamCounters'.
+	// Refused off an activated row of its controller's own.
+	TeamCounters int
+	// LandsFromGraveyard: an activated row puts every land card in its
+	// controller's graveyard onto the battlefield (#6809): Aftermath
+	// Analyst's "{3}{G}, Sacrifice this creature: Return all land cards
+	// from your graveyard to the battlefield tapped." The amount is the
+	// graveyard's, so it is a flag the reader counts from the view, as
+	// Lands with none entering untapped. Refused off an activated row of
+	// its controller's own.
+	LandsFromGraveyard bool
+	// EachOpponentDiscards is how many cards each opponent of its
+	// controller discards, with no target (#6665): Tinybones, Bauble
+	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
+	// target player's discard is that row's Targets entry instead.
+	// Refused off an activated row of its controller's own.
+	EachOpponentDiscards int
 	// TeamBaseX: the row sets each creature its controller controls to
 	// base power and toughness X/X until end of turn, X the activation's
 	// announced X (#6693): Mirror Entity's "{X}: Until end of turn,
@@ -696,12 +730,17 @@ const (
 	// attacks"). The row's DamageDefender is what one firing deals the
 	// player that creature attacks.
 	FiresCreatureAttacks TriggerFrequency = "creature_attacks"
+	// FiresSaddledAttacks: once each time its source attacks while
+	// saddled (#6851; Autarch Mammoth's "whenever it attacks while
+	// saddled, create a 3/3 green Elephant"). The row's amounts are what
+	// saddling the Mount buys each attack; the bot prices a saddle by it.
+	FiresSaddledAttacks TriggerFrequency = "saddled_attacks"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresSaddledAttacks:
 		return true
 	}
 	return false
@@ -715,6 +754,9 @@ const (
 	// DrawCountGreatestPowerNonHuman is the greatest power among the
 	// non-Human creatures its controller controls.
 	DrawCountGreatestPowerNonHuman DrawCount = "greatest_power_non_human"
+	// DrawCountGreatestPower is the greatest power among the creatures
+	// its controller controls (#6790: Garruk, Primal Hunter's −3).
+	DrawCountGreatestPower DrawCount = "greatest_power"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
@@ -1386,6 +1428,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
 		Tokens:                      p.Tokens + o.Tokens,
 		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,
+		CreatureTokenPower:          p.CreatureTokenPower,
+		CreatureTokenToughness:      p.CreatureTokenToughness,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,
@@ -1411,6 +1455,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LandfallExtraTriggers:       p.LandfallExtraTriggers + o.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers + o.InstantSorceryExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers + o.DeathExtraTriggers,
+		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep || o.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent + o.LoseLifeEachOpponent,
 		CastPayoff:                  p.CastPayoff,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,

@@ -1,6 +1,8 @@
 package cardsg
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -34,6 +36,9 @@ func init() {
 			{
 				Label: "−3: Draw cards equal to the greatest power among creatures you control.",
 				Cost:  effects.LoyaltyCost(-3),
+				// #6790: the cards it draws, counted on the board, so
+				// the bot's library clock and draw punishers see them.
+				Purpose: game.Purpose{DrawsCounted: game.DrawCountGreatestPower},
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					return effects.DrawCards{N: effects.B42GreatestPowerControlledBy(ctx.Game, ctx.Controller())}.Apply(ctx)
 				})),

@@ -360,3 +360,23 @@ func TestSmotheringTitheKeyedDeclineRunsWhenThePayerLeaves(t *testing.T) {
 		t.Errorf("%d Treasures after the payer left, want 1", n)
 	}
 }
+
+// #6920: Rhystic Study's "draw a card?" says its yes draws one, and a
+// restore keeps it (PendingChoice.AcceptDraws).
+func TestRhysticStudyDrawPromptDeclaresItsDraw(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	caster, owner := g.Seats[0], g.Seats[1]
+	effectstest.PushPermanentForTest(g, owner.ID, "Rhystic Study", effectstest.RhysticStudyOracle, "Enchantment")
+	effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle,
+		[]game.TargetRef{{Kind: game.TargetPlayer, ID: owner.ID}})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerPayUnless(t, g, caster.ID, false)
+	ask := effectstest.LatestChoiceOfKind(g, game.PendingChoiceConfirm)
+	if ask == nil || ask.AcceptDraws != 1 {
+		t.Fatalf("the 'draw a card?' prompt: %+v, want AcceptDraws 1", ask)
+	}
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	if ask := effectstest.LatestChoiceOfKind(g, game.PendingChoiceConfirm); ask == nil || ask.AcceptDraws != 1 {
+		t.Errorf("restored prompt: %+v, want AcceptDraws 1", ask)
+	}
+}

@@ -18,10 +18,22 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // handFlashbackKept is what a hand card's flashback keeps once it is
 // cast: the graveyard cast fuelValue would price it at, less the floor
-// every graveyard card has anyway.
+// every graveyard card has anyway. A jump-start or retrace card
+// (CardView.JumpStartCost, RetraceCost; Config.PriceHandRecastDiscard)
+// keeps only the spell: its graveyard cast discards another card, which
+// pays the hand card's share back.
 func (p *Policy) handFlashbackKept(st *state, c *protocol.CardView) float64 {
-	if !p.cfg.PriceHandFlashback || c == nil || c.FlashbackCost == "" {
+	if c == nil {
 		return 0
 	}
-	return p.cfg.FuelRecast * (st.w.Hand + p.resolvedValue(st, c, 0))
+	if p.cfg.PriceHandFlashback && c.FlashbackCost != "" {
+		return p.cfg.FuelRecast * (st.w.Hand + p.resolvedValue(st, c))
+	}
+	if p.cfg.PriceHandRecastDiscard && (c.JumpStartCost != "" || c.RetraceCost != "") {
+		// #6639: jump-start's and retrace's graveyard casts discard a
+		// card as well, so the second cast pays its own card: the spell
+		// is kept, the card it replaces is not.
+		return p.cfg.FuelRecast * p.resolvedValue(st, c)
+	}
+	return 0
 }

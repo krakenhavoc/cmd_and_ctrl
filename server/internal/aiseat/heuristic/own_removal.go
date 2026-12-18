@@ -81,7 +81,7 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 	if !p.cfg.PriceOwnRemoval || c == nil || isPermanentSpell(c) || t.Kind != "card" {
 		return false
 	}
-	if bc := st.bf[t.ID]; bc == nil || bc.Controller != st.me {
+	if bc := st.bf[t.ID]; bc == nil || bc.Controller != st.me || st.passesAway(bc) {
 		return false
 	}
 	if !plainPick(castEntryFor(c, cp, t)) {

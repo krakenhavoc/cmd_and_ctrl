@@ -186,7 +186,8 @@ func (st *state) animateLandValue(targets []targetRef) float64 {
 
 // graveyardHateValue prices exiling a player's graveyard by what is in
 // it: each card a little, a creature card (reanimation and recursion
-// fodder) more. The bot's own graveyard is a cost.
+// fodder) more, and (ExileReadsDredge, #6900) a dredge card by its N.
+// The bot's own graveyard is a cost.
 func (st *state) graveyardHateValue(cfg Config, targets []targetRef) float64 {
 	var v float64
 	for _, t := range targets {
@@ -203,6 +204,11 @@ func (st *state) graveyardHateValue(cfg Config, targets []targetRef) float64 {
 				w += 0.3
 				if isCreature(&s.Graveyard.Cards[j]) {
 					w += 0.3
+				}
+				if cfg.ExileReadsDredge {
+					// #6900: a dredge card returns on every draw its
+					// owner replaces; exiling it ends the engine.
+					w += landDropDredgeShare * float64(s.Graveyard.Cards[j].Dredge)
 				}
 			}
 		}

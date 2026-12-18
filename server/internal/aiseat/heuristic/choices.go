@@ -757,6 +757,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.exploreBinValue(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, "explore: bin only what we would not draw"
 		}
+		// #6920: Rhystic Study's "draw a card?" (may_draw.go).
+		if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		if cp.Apply != nil && *cp.Apply {
 			if ch != nil && ch.DeclineEndsLoop {
 				// #2040: accepting would continue a loop the table is
@@ -835,6 +839,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// for a spell — Perplexing Chimera — is taken only when the
 		// spell is worth the creature: mana value 5 or more, or a
 		// permanent spell, which the bot keeps as a permanent.
+		// #6920: a "you may draw" under an opponent's draw punisher or
+		// on a short library (may_draw.go).
+		if kind == choiceTriggerPrompt {
+			if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+				return v, why
+			}
+		}
 		if kind == choiceTriggerPrompt && ch.TradeFor != "" {
 			if !st.tradeIsWorthIt(ch.TradeFor) {
 				if cp.Apply != nil && *cp.Apply {

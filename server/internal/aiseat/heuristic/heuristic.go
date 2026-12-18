@@ -876,6 +876,23 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nofreecounters`.
 	PriceUntappedSourceCounters bool
+	// PriceSorcerySourceCounters prices those counters for a row that
+	// may be activated only as a sorcery, whatever PriceSourceCounters
+	// says (#6665, source_counter.go): outlast (Abzan Falconer) was never
+	// used. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noengines7`.
+	PriceSorcerySourceCounters bool
+	// PriceGraveyardLands prices a row that returns every land card from
+	// the bot's graveyard (Purpose.LandsFromGraveyard, #6809,
+	// graveyard_lands.go) as that many lands put onto the battlefield
+	// tapped, and below passing with none. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines7`.
+	PriceGraveyardLands bool
+	// PriceOpponentDiscards prices a row whose opponents each discard
+	// (Purpose.EachOpponentDiscards) by what the discards take from each
+	// opponent with a card in hand (#6665, opponent_discard.go). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines8`.
+	PriceOpponentDiscards bool
 	// PriceTeamPumps prices an activated row of the bot's own that
 	// declares a team pump until end of turn (Purpose.TeamPump, #4320,
 	// team_pump.go): Purphoros, God of the Forge's "{2}{R}: Creatures you
@@ -1316,6 +1333,15 @@ type Config struct {
 	// arena's `heuristic-ignoreward`, both are priced as removal. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceUnpaidWard bool
+	// AttackUltimates attacks an opponent's planeswalker one or two
+	// turns from its ultimate, when the attack puts the ultimate back,
+	// before the race and attrition plans (attack_ultimate.go, #6897).
+	// UntaxedFocus withholds the focus bonus from an attack that pays a
+	// tax when the same attacker has an untaxed seat to hit. Off, the
+	// arena's `heuristic-flatdefenders`, both are as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackUltimates bool
+	UntaxedFocus    bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1382,6 +1408,13 @@ type Config struct {
 	// `heuristic-nobeneficialrows`, both are priced as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialRows bool
+	// PricePassingControl prices a removal pick of a permanent of the
+	// bot's whose control passes to the next player each upkeep
+	// (ControlPassesEachUpkeep: Alexios, Deimos of Kosmos) as a pick of
+	// the opponent's threat it becomes (passing_control.go, #6924). Off,
+	// the arena's `heuristic-nopassingcontrol`, it is priced as the
+	// bot's own, as before. On in DefaultConfig; off in BaselineConfig.
+	PricePassingControl bool
 	// PriceStackRemoval extends PriceStackDoom to undeclared removal: a
 	// pending instant or sorcery that declares it removes
 	// (AnswerRemove) and declares nothing else for its pick takes that
@@ -1768,6 +1801,19 @@ type Config struct {
 	// priced below passing. Off is the arena's
 	// `heuristic-nohandflashback`.
 	PriceHandFlashback bool
+	// PriceHandRecastDiscard is PriceHandFlashback for jump-start and
+	// retrace (#6639): a cast from hand is credited FuelRecast of what
+	// the spell does, not of the card, because the graveyard cast
+	// discards another card. Off is the arena's
+	// `heuristic-nohandrecast`.
+	PriceHandRecastDiscard bool
+	// ExileReadsDredge prices a graveyard's dredge cards (CardView.Dredge,
+	// #6900) when the bot exiles that graveyard: a Bojuka Bog drop
+	// (land_text.go) and the graveyard a hate effect targets
+	// (graveyardHateValue). Off read reanimation targets alone, so a
+	// Stinkweed Imp in an opposing graveyard was worth nothing to the
+	// Bog. Off is the arena's `heuristic-nobogdredge`.
+	ExileReadsDredge bool
 	// LifePayoff is the value proxy for one point of life a move's
 	// cost charges — the life-cost twin of SpellPerMana, and there
 	// for the same reason. No oracle text reaches a policy, so what
@@ -1983,6 +2029,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-noopenfree`) such an attack
 	// needs PassThreshold like any other.
 	AttackOpenFree bool
+	// PriceSaddleAttacks prices a saddle of the bot's own Mount in its
+	// precombat main phase or beginning of combat by one firing of the
+	// Mount's "saddled_attacks" rows, when the Mount's attack with that
+	// payoff is worth sending, in place of ActivateBase (saddle_attack.go,
+	// #6851): Autarch Mammoth's Saddle 5 for a 3/3 Elephant. Off (the
+	// baseline and the arena's `heuristic-nosaddleattacks`) a saddle keeps
+	// the flat activation price.
+	PriceSaddleAttacks bool
 	// AttackFreeBlocks prices the damage a blocker that survives the
 	// block saves the defender at what the attack would have earned, so
 	// an attack a blocker stops for free is worth nothing
@@ -2412,6 +2466,13 @@ func DefaultConfig() Config {
 		// #6809: a row that does not tap its source is priced by its
 		// counter anyway.
 		PriceUntappedSourceCounters: true,
+		// #6665: so is a sorcery-speed row (outlast), which has no end
+		// step to wait for.
+		PriceSorcerySourceCounters: true,
+		// #6809: Aftermath Analyst's lands, counted in the graveyard.
+		PriceGraveyardLands: true,
+		// #6665: Tinybones' discard.
+		PriceOpponentDiscards: true,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
@@ -2522,6 +2583,10 @@ func DefaultConfig() Config {
 		PriceOwnPickGain: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
+		// #6897: a planeswalker near its ultimate, and no focus bonus
+		// for a tax.
+		AttackUltimates: true,
+		UntaxedFocus:    true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -2538,6 +2603,8 @@ func DefaultConfig() Config {
 		MarginAtAnswerableKill: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
+		// #6924: Alexios is the opponents' even while the bot holds it.
+		PricePassingControl: true,
 		// #6750: an activation is not stacked on one that already takes
 		// its pick.
 		AbilitiesOnStack: true,
@@ -2667,9 +2734,13 @@ func DefaultConfig() Config {
 		FuelRecast: 0.55,
 		// #6639: a flashback card cast from hand keeps its second cast.
 		PriceHandFlashback: true,
-		LifePayoff:         0.35,
-		LifeFloor:          1,
-		ManaFloat:          -0.50,
+		// #6639: and a jump-start or retrace card keeps its spell.
+		PriceHandRecastDiscard: true,
+		// #6900: Bojuka Bog reads a dredge engine.
+		ExileReadsDredge: true,
+		LifePayoff:       0.35,
+		LifeFloor:        1,
+		ManaFloat:        -0.50,
 
 		SpecialActionValue: 1.00,
 
@@ -2732,6 +2803,8 @@ func DefaultConfig() Config {
 		AttackWide: true,
 		// #6795: free damage at a seat that cannot block is not passed.
 		AttackOpenFree: true,
+		// #6851: a saddle is worth what the saddled attack pays.
+		PriceSaddleAttacks: true,
 		// #6609: a free block stops the attack, a dying attacker pays
 		// its death triggers, and the attrition plan goes at an open
 		// seat.
@@ -2843,6 +2916,8 @@ func BaselineConfig() Config {
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
 	c.PriceHandFlashback = false
+	c.PriceHandRecastDiscard = false
+	c.ExileReadsDredge = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false
@@ -2954,6 +3029,7 @@ func BaselineConfig() Config {
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false
+	c.PriceSaddleAttacks = false
 	c.AttackFreeBlocks = false
 	c.AttackDeathTriggers = false
 	c.AttackTokenTrades = false
@@ -3037,6 +3113,9 @@ func BaselineConfig() Config {
 	// #5083: a row's counter on its own source was the flat ActivateBase.
 	c.PriceSourceCounters = false
 	c.PriceUntappedSourceCounters = false
+	c.PriceSorcerySourceCounters = false
+	c.PriceGraveyardLands = false
+	c.PriceOpponentDiscards = false
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
@@ -3098,6 +3177,8 @@ func BaselineConfig() Config {
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
 	c.PriceUnpaidWard = false
+	c.AttackUltimates = false
+	c.UntaxedFocus = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false
@@ -3106,6 +3187,7 @@ func BaselineConfig() Config {
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
+	c.PricePassingControl = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
 	c.PriceUntapPicks = false
@@ -3356,6 +3438,9 @@ type state struct {
 	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
 	// (answers.go, #6757).
 	benefitsNoThreat bool
+	// passingControl is Config.PricePassingControl (passing_control.go,
+	// #6924).
+	passingControl bool
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
@@ -3392,7 +3477,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #6724 (attack_pings.go).
-		attackPings: p.cfg.AttackPings,
+		attackPings:    p.cfg.AttackPings,
+		passingControl: p.cfg.PricePassingControl,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

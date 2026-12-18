@@ -56,6 +56,10 @@ func init() {
 					return effects.B35OpponentDrewACard(ev, source)
 				},
 				Key: "Nekusar, the Mindrazer — 1 damage to the player who drew",
+				// #6920: the drawer takes 1 for each card, which an
+				// opponent's heuristic charges its draws (the damage is
+				// life lost unless prevented, as Sheoldred's is).
+				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					victim := item.Trigger.Event.Actor
 					if g.PlayerByIDForEffect(victim) == nil {

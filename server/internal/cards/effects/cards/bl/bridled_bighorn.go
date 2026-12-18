@@ -22,7 +22,8 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated:       []effects.ActivatedAbility{effects.Saddle(2)},
 		Triggered: []game.TriggeredAbility{
-			effects.AttacksWhileSaddled("Bridled Bighorn — create a 1/1 white Sheep", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Sheep"), N: 1})),
+			effects.TriggerWithPurpose(effects.AttacksWhileSaddled("Bridled Bighorn — create a 1/1 white Sheep", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Sheep"), N: 1})),
+				game.Purpose{Fires: game.FiresSaddledAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

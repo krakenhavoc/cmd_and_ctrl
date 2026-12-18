@@ -18,6 +18,8 @@ import (
 //   - DrawsCounted "creatures": the creatures the bot controls;
 //   - DrawsCounted "greatest_power_non_human": the greatest power among
 //     its non-Human creatures;
+//   - DrawsCounted "greatest_power": the greatest power among all its
+//     creatures (#6790, Garruk, Primal Hunter's −3, an activated row);
 //   - PileSplit n: the pile the bot keeps of an opponent's split. The
 //     bot takes the pile worth more, so whatever the split, it keeps at
 //     least half of what the n cards are worth: n/2 cards, 2.5 of 5
@@ -49,6 +51,9 @@ func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 		n += float64(st.controlledCreatures(false))
 	case "greatest_power_non_human":
 		n += float64(st.greatestPower(true))
+	case "greatest_power":
+		// #6790: Garruk, Primal Hunter's −3.
+		n += float64(st.greatestPower(false))
 	}
 	switch {
 	case ps.pileSplit > 1 && pileHalf:
