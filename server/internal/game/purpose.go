@@ -127,6 +127,11 @@ type Purpose struct {
 	// damage grows each upkeep and hits every player alike, so whoever
 	// has the least life dies to it first. Declared on the card only.
 	UpkeepDamageEachPlayerGrows int
+	// PowerCountsCreatures is set on a creature whose power is the number
+	// of creatures its controller controls (#6723): Adeline, Resplendent
+	// Cathar. The tokens its controller makes as it attacks add to the
+	// damage it deals. Declared on the card only.
+	PowerCountsCreatures bool
 	// RemovesByExile is set on a spell whose removal of its target
 	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
 	// Indestructible and regeneration do not answer it, so a reader does
@@ -553,6 +558,13 @@ type Purpose struct {
 	// TeamPump {Power: 1, Toughness: 1, Keywords: [trample]} with 4.
 	// Zero is every creature. Refused without a TeamPump.
 	TeamPumpMinPower int
+	// TeamPumpSubtype limits TeamPump to the creatures its controller
+	// controls with this creature subtype (#6723): Edgar Markov's "put a
+	// +1/+1 counter on each Vampire you control" as it attacks is
+	// TeamPump {Power: 1, Toughness: 1} with "Vampire". The counters
+	// stay, but the bot reads them for the swing they join. Empty is
+	// every creature.
+	TeamPumpSubtype string
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has
@@ -1069,6 +1081,14 @@ type LandfallPayoff struct {
 	// 1. Not a payoff the bot prices, but cards the library loses, which
 	// a nearly empty library cannot spare.
 	Mills int
+	// TeamCounters is the +1/+1 counters it puts on each creature its
+	// controller controls of TeamSubtype, or on each creature it controls
+	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
+	// Plant. The board it grows a land at a time is what a wipe or a
+	// removal of the source denies.
+	TeamCounters int
+	// TeamSubtype is the creature subtype TeamCounters reaches ("Plant").
+	TeamSubtype string
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -1408,6 +1428,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
+		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		Discards:                    p.Discards + o.Discards,

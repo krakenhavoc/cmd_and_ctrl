@@ -1202,6 +1202,33 @@ type Config struct {
 	// baseline and the arena's `heuristic-freedamage`) it is priced as
 	// the Treasures it makes, as before.
 	PriceSymmetricDamage bool
+	// PriceEngineGrowth prices an opposing engine that grows its
+	// controller's board a land at a time (Avenger of Zendikar's +1/+1
+	// counter on each Plant, engine_growth.go, #6658, #6719) with the
+	// growth a wipe or a removal of it denies over growthLands lands. Off
+	// (the baseline and the arena's `heuristic-nogrowth`) the board is
+	// priced as it stands, as before.
+	PriceEngineGrowth bool
+	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
+	// engine already on the table (Descent into Avernus,
+	// symmetric_damage.go, #6793) by the race it would win against the
+	// bot: when its growing damage kills the bot no later than some live
+	// opponent, taking it off is worth what saving the game is. Off (the
+	// baseline and the arena's `heuristic-keepdescent`) it is priced as
+	// any enchantment, as before.
+	AnswerSymmetricDamage bool
+	// ProtectionEvasion reads an attacker's protection as evasion
+	// (protection_evasion.go, #6723): a creature with protection from a
+	// colour can't be blocked by creatures of that colour (CR 702.16f),
+	// so the attack and kill checks leave those blockers out, and a grant
+	// of protection from the colour of the bot's choice (Mother of Runes)
+	// made before attackers is priced by the attack it opens at the seat
+	// whose blockers all share a colour. The all-in kill check also
+	// grows an attacker whose power counts its controller's creatures
+	// (Adeline) by the tokens the attack makes. Off (the baseline and the
+	// arena's `heuristic-noprotectionevasion`) protection is priced as
+	// before, against damage only, and Adeline's power as it stands.
+	ProtectionEvasion bool
 	// PriceLibraryClock prices the bot's own draws against its library
 	// (library_clock.go, #6790): a draw past the last card is refused,
 	// and a card drawn under a floor of two turns of the table's clock
@@ -2531,6 +2558,12 @@ func DefaultConfig() Config {
 		PriceLifeBuys: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
 		PriceSymmetricDamage: true,
+		// #6658, #6719: an engine is priced with the board it grows.
+		PriceEngineGrowth: true,
+		// #6793: a Descent that kills the bot first is worth answering.
+		AnswerSymmetricDamage: true,
+		// #6723: protection from a colour shuts out its blockers.
+		ProtectionEvasion: true,
 		// #6790: the library is a clock.
 		PriceLibraryClock: true,
 		// #3615: Aetherize answers an attack, not a board.
@@ -3131,6 +3164,9 @@ func BaselineConfig() Config {
 	c.PriceXLifeSweeps = false
 	c.PriceLifeBuys = false
 	c.PriceSymmetricDamage = false
+	c.PriceEngineGrowth = false
+	c.AnswerSymmetricDamage = false
+	c.ProtectionEvasion = false
 	c.PriceLibraryClock = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
@@ -3392,6 +3428,9 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
+	// reads an attacker's protection as the blockers it shuts out.
+	protectionEvades bool
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
@@ -3448,6 +3487,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6724 (attack_pings.go).
 		attackPings:    p.cfg.AttackPings,
 		passingControl: p.cfg.PricePassingControl,
+		// #6723 (protection_evasion.go).
+		protectionEvades: p.cfg.ProtectionEvasion,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)
@@ -3632,6 +3673,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		}
 	}
 	if anyKind(in.Moves, legal.KindAttack) {
+		// #6723: Mother of Runes before attackers, when her protection
+		// opens a kill (protection_evasion.go).
+		if d, ok := p.protectionOpensKill(st, in.Moves); ok {
+			return d, nil, nil
+		}
 		if d, ok := p.decideAttack(st, in.Moves); ok {
 			return d, nil, nil
 		}

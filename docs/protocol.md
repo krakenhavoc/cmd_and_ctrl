@@ -4571,6 +4571,7 @@ Every field is omitted when zero.
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
+| `power_counts_creatures` | a creature whose power is the number of creatures its controller controls, so the tokens it makes as it attacks add to its damage (#6723) | Adeline, Resplendent Cathar |
 | `upkeep_damage_each_player_grows` | the counters it puts on itself in its controller's upkeep before dealing damage equal to its counters to each player, its controller among them (#6793) | Descent into Avernus 2 |
 | `removes_by_exile` | its removal of its target permanent exiles it, which indestructible and regeneration do not answer (#6789) | Deadly Rollick, Swords to Plowshares |
 | `survive_needs_gift` | its `survive` answer holds only when its gift was promised (#6789) | Dawn's Truce |
@@ -4632,6 +4633,7 @@ Every field is omitted when zero.
 | `source_counters` | on an activated row of the controller's own only: the +1/+1 counters it puts on its own source, to stay ([#5083](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5083)). A counter put on a target is not here, and a pump until end of turn is `pump` | Hangarback Walker's {1}, {T} row 1 |
 | `team_pump` | on an activated row of the controller's own, on the card (a spell's effect or a permanent's enters effect, [#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)), on a spell's mode ([#6610](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6610)), or on a triggered row with `fires` `self_attacks` ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)): what it gives each creature its controller controls until end of turn, with no target, in `pump`'s fields ([#4320](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4320)). A benefit with printed amounts, on a row whose whole effect it is; `pump` is what a row gives its own source | Purphoros, God of the Forge's {2}{R} row `{"power": 1}`; Overrun `{"power": 3, "toughness": 3, "keywords": ["trample"]}`; Akroma's Will's first mode `{"keywords": ["flying", "vigilance", "double strike"]}` |
 | `team_pump_min_power` | `team_pump` reaches only the creatures with at least this power as it resolves ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)) | Goreclaw, Terror of Qal Sisma's attack trigger: `team_pump` `{"power": 1, "toughness": 1, "keywords": ["trample"]}`, `team_pump_min_power` 4, `fires` `self_attacks` |
+| `team_pump_subtype` | `team_pump` reaches only the creatures with this creature subtype ([#6723](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6723)) | Edgar Markov's attack trigger: `team_pump` `{"power": 1, "toughness": 1}`, `team_pump_subtype` `Vampire`, `fires` `self_attacks` |
 | `team_pump_per_creature` | `team_pump`'s power and toughness are per creature its controller controls as it resolves ([#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)) | Craterhoof Behemoth: `team_pump` `{"power": 1, "toughness": 1, "keywords": ["trample"]}` with this |
 | `lose_life_each_opponent_x` | on a spell: each opponent loses X life, X the cast's announced X ([#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)) | Exsanguinate |
 | `counter_refunds_mana` | on a counterspell: its controller later adds mana equal to the countered spell's mana value, so the reader multiplies the flag by that spell's mana value ([#6657](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6657)). On the card only | Mana Drain |
@@ -4758,9 +4760,12 @@ controller for each land, as printed amounts:
   [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696)). Not a
   payoff; a bot counts it, with `draws`, against the cards left in its
   library.
+- `team_counters`, `team_subtype`: +1/+1 counters it puts on each
+  creature its controller controls with that creature subtype, or on
+  each one when `team_subtype` is absent (Avenger of Zendikar 1 on each
+  `Plant`, [#6658](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6658)).
 
-A payoff counted at resolution (Avenger of Zendikar's counter on each
-Plant) or conditioned on the lands (Field of the Dead) declares none. It
+A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.
 
 Where it rides:

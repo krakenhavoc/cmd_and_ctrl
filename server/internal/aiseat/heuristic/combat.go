@@ -616,6 +616,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	// (attack_tokens.go).
 	if p.cfg.AttackTokensInKill && len(attackers) > 0 {
 		attackers = append(attackers, st.attackTokens(def.ID)...)
+		// #6723: Adeline's power counts the tokens the attack makes.
+		if p.cfg.ProtectionEvasion {
+			attackers = grownByAttackTokens(attackers, st.attackTokensMade())
+		}
 	}
 	// #6728: commander damage and poison kill a seat this turn too
 	// (kill_tracks.go), whatever its life.
@@ -907,6 +911,10 @@ func couldBlock(st *state, defender string, atk, blk *protocol.CardView) bool {
 		return false
 	}
 	if landwalkBites(st, defender, atk) {
+		return false
+	}
+	if st != nil && st.protectionEvades && protectedFrom(atk, blk) {
+		// #6723 (protection_evasion.go): CR 702.16f.
 		return false
 	}
 	if hasKeyword(atk, "fear") && !isArtifact(blk) && !hasColor(blk, "B") {

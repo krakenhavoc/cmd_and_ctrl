@@ -259,6 +259,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if ch != nil {
 			purpose = ch.ColorPurpose
 		}
+		if purpose == colorForProtection {
+			// #6723: the colour that makes the attack lethal
+			// (protection_evasion.go).
+			if v := p.protectionKillColor(st, cp.Color); v > 0 {
+				return v, "protect from " + cp.Color + " for the kill"
+			}
+		}
 		return st.colorChoiceValue(p.cfg, purpose, cp.Color)
 
 	case choiceChooseSource:

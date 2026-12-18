@@ -56,7 +56,7 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 		}
 	case c.Tapped || (c.SummoningSick && !hasty):
 		return 0, false
-	case st.step != "precombat_main" && st.step != "begin_combat":
+	case st.step != "precombat_main" && st.step != "begin_combat" && !st.beforeAttackers():
 		return 0, false
 	}
 	up := pumped(c, []*protocol.PurposeView{{Pump: pump}})
@@ -88,6 +88,9 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 			// Without the haste there is no attack to compare with.
 			before = 0
 		}
+		// #6723: protection from the colour of the bot's choice, named
+		// for this seat's blockers (protection_evasion.go).
+		up := st.protectionAgainst(up, pump, o.ID)
 		after, why := p.attackValue(st, up, o, declared, declaredPower)
 		if tramples && (why == "blocked at a loss" || why == "gang-blocked at a loss") {
 			// attackValue reads no trample: a blocked trampler still

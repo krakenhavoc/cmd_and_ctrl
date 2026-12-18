@@ -2004,6 +2004,61 @@ an upkeep no later than some live opponent (`upkeepsToDie`); at the
 table's highest life it is priced as before. `BaselineConfig()` turns
 it off; `heuristic-freedamage` seats today's heuristic without it.
 
+`Config.AnswerSymmetricDamage` (`symmetric_damage.go`, #6793's second
+slice) prices a Descent already on the table, the bot's own or an
+opponent's. From the counters on it now, the damage at its controller's
+k-th upkeep is counters + 2k. When that kills the bot no later than some
+live opponent, removing it (a removal target, `cardTargetValue`, or a
+sweep that takes it, `sweepValueFor`) is worth `LethalBonus`, the price
+of a seat, while the bot dies within two of those upkeeps, falling off as
+2/k past them. A Descent the bot outlasts keeps its old price.
+`BaselineConfig()` turns it off; `heuristic-keepdescent` seats today's
+heuristic without it.
+
+### An engine priced with the board it grows (#6658, #6719, S75)
+
+`Config.PriceEngineGrowth` (`engine_growth.go`). The wipe price and a
+removal target's price see the board as it stands, so Avenger of
+Zendikar and six 0/1 Plants were seven small bodies: Damnation priced
+1.31 against Syr Konrad's 7.42 in `judged-d3615cc7-559-s3`, and the
+Plants grew with every land. Avenger's landfall row now declares
+`team_counters` 1 on each `Plant`. The growth a removal denies is those
+counters, at `Power + Toughness` a counter, on the creatures that stop
+growing, over `growthLands` (3) lands: a removal or a sweep that takes
+the source stops all of them, a sweep that takes only the creatures
+stops those. A sweep adds it to what it takes from that seat; a removal
+target adds the same `ScoreEval` weight of it (`boardLossScore`), so a
+spot removal of the Avenger and a Farewell that also takes the Plants
+compare in one unit (`judged-41e22c68-1382-s2` still takes Farewell).
+`BaselineConfig()` turns it off; `heuristic-nogrowth` seats today's
+heuristic without it.
+
+### Protection is evasion (#6723, S75)
+
+`Config.ProtectionEvasion` (`protection_evasion.go`). A creature with
+protection from a colour can't be blocked by creatures of that colour
+(CR 702.16f), but `couldBlock`, which the attack and kill checks ask for
+the defender's blockers, read protection only as damage prevention. With
+the switch on it leaves those blockers out; a grant of protection from
+the colour of the bot's choice (Mother of Runes) is priced, against each
+seat, with the colour every blocker there shares, in the
+declare-attackers step too; a grant that opens an all-in kill there is
+activated before the attack is chosen (`protectionOpensKill`), and when
+it resolves the colour that opens the kill is named first
+(`protectionKillColor`). The kill counts what the attack adds: Adeline,
+Resplendent Cathar declares `power_counts_creatures`, so the Humans she
+makes as she attacks grow her (`grownByAttackTokens`). In
+`judged-8807cd3a-1321-s2` protection from green makes her unblockable at
+the all-green seat she has dealt 8 commander damage to, and her 14 power
+is lethal. `BaselineConfig()` turns it off;
+`heuristic-noprotectionevasion` seats today's heuristic without it.
+
+Edgar Markov's attack trigger now declares a self-attack `team_pump`
+{+1/+1} with `team_pump_subtype` `Vampire` (#6723), which
+`attackPumped` reads for the bot's own swing (#6724) and the crack-back
+alike: the all-in at the tapped-out seat on 28 in
+`judged-2470760f-1356-s2` is lethal with it.
+
 ### The library is a clock (#6790, S75)
 
 `Config.PriceLibraryClock` (`library_clock.go`). In #3615's round 11 the

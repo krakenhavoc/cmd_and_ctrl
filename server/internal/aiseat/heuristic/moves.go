@@ -1552,6 +1552,11 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 
 func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	if c := st.bf[id]; c != nil {
+		// #6793 (symmetric_damage.go): a Descent into Avernus that kills
+		// the bot first, its own or an opponent's.
+		if v := st.symmetricDamageThreat(cfg, c); v > 0 {
+			return v
+		}
 		// #6924: a permanent whose control passes on is priced as the
 		// opponent's it becomes (passing_control.go).
 		if c.Controller == st.me && !st.passesAway(c) {
@@ -1569,6 +1574,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 				base = max(base, st.w.CreatureValue(attackGrown(c)))
 			}
 		}
+		// #6658, #6719 (engine_growth.go): the board an engine grows.
+		base += st.engineGrowth(cfg, c)
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660).
 		return st.threatRemovalValue(cfg, c, base)

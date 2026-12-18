@@ -43,7 +43,8 @@ func init() {
 					N:          n,
 				}.Apply(effects.NewContext(g, item))
 			}),
-			effects.Optional(effects.Landfall("Avenger of Zendikar — +1/+1 counter on each Plant (landfall)", func(g *game.Game, item *game.StackItem) error {
+			// #6658: the growth declared for a bot's price.
+			effects.Optional(effects.TriggerWithPurpose(effects.Landfall("Avenger of Zendikar — +1/+1 counter on each Plant (landfall)", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, id := range effects.B02PlantsYouControl(g, item.Controller, g.TextReaderForEffect(item).TextSubtype("Plant")) {
 					if err := (effects.AddCounter{Target: id, Kind: "+1/+1", N: 1}).Apply(ctx.AsGroupMember()); err != nil {
@@ -51,7 +52,7 @@ func init() {
 					}
 				}
 				return nil
-			}), "Avenger of Zendikar — put a +1/+1 counter on each Plant you control?"),
+			}), game.Purpose{LandfallPayoff: &game.LandfallPayoff{TeamCounters: 1, TeamSubtype: "Plant"}}), "Avenger of Zendikar — put a +1/+1 counter on each Plant you control?"),
 		},
 	})
 }
