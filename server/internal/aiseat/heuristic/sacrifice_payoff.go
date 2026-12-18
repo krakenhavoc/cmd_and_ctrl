@@ -1,0 +1,173 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// sacrifice_payoff.go — #6984: an optional "you may sacrifice X. When you
+// do, <payoff>" prompt, priced as the payoff less what X is worth.
+//
+// The prompt reaches the bot as an own_permanents pick of zero or one.
+// Before this, only free counters (#6764) and a forced give-up (#2680)
+// were priced there, so every answer to Ziatora's, Skyfisher Spider's,
+// Chitterspitter's and Promise of Aclazotz's prompt scored 0 and the
+// enumerator's first answer, "choose nothing", won: 0 of 92 such prompts
+// were taken in #3615 round 13's 240 games.
+//
+// The trigger row now declares what the sacrifice buys
+// (Purpose.SacrificePayoff), and with Config.PriceSacrificePayoffs each
+// answer is the payoff, read for the permanent named, less its
+// sacrifice cost (sacrificePayoffCost: a spare token costs the blocker it
+// is, a card more than a token, a commander its tax, a death payoff pays
+// back). "Choose nothing" stays at 0, so the bot sacrifices only when the
+// payoff is worth more than what goes.
+
+// sacrificePayoffRow is the SacrificePayoff the prompt's source declares
+// on a triggered row, nil when it declares none or is gone.
+func (st *state) sacrificePayoffRow(ch *protocol.PendingChoiceView) (*protocol.SacrificePayoffView, *protocol.CardView) {
+	if ch == nil || ch.ChooseMin != 0 || ch.ChooseMax != 1 {
+		return nil, nil
+	}
+	src := st.bf[ch.Source]
+	if src == nil || src.Controller != st.me {
+		return nil, nil
+	}
+	for _, r := range src.AbilityRows {
+		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.SacrificePayoff != nil {
+			return r.Purpose.SacrificePayoff, src
+		}
+	}
+	return nil, nil
+}
+
+// sacrificePayoffValue prices one answer to a declared sacrifice-payoff
+// prompt: zero for "choose nothing", else the payoff for the permanent
+// named less its sacrifice cost. ok is false for any other prompt.
+func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView, named []string) (float64, bool) {
+	if !p.cfg.PriceSacrificePayoffs {
+		return 0, false
+	}
+	sp, src := st.sacrificePayoffRow(ch)
+	if sp == nil {
+		return 0, false
+	}
+	if len(named) != 1 {
+		return 0, true
+	}
+	c := st.bf[named[0]]
+	if c == nil || c.Controller != st.me {
+		return 0, true
+	}
+	return p.sacrificePayoffGain(st, sp, src, c) - p.sacrificePayoffCost(st, c, named), true
+}
+
+// sacrificePayoffCost is what giving up c for a payoff costs: the
+// sacrifice-outlet price (sacrificeCost: a spare token, a creature dying
+// anyway, the bot's death payoffs), plus, for a card, what losing it for
+// good adds to its board value (sacrificeLoss: the summoning sickness and
+// tap that are this turn's only, the card, a commander's tax). A
+// commander that just came down is not a 10-point fling.
+func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []string) float64 {
+	v := p.sacrificeCost(st, named)
+	if c.IsToken {
+		return v
+	}
+	cfg := p.cfg
+	cfg.PriceSacrificeLoss = true
+	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c); extra > 0 {
+		keep := 1.0
+		if p.cfg.SacrificeDyingAnyway {
+			keep -= p.dyingAnyway(st, c)
+		}
+		if p.exiledAnyway(st, c) {
+			keep = 0
+		}
+		v += keep * extra
+	}
+	return v
+}
+
+// sacrificePayoffGain is what the payoff of sacrificing `gone` is worth.
+func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView, src, gone *protocol.CardView) float64 {
+	var v float64
+	if sp.DamageAtPower && gone.Power > 0 {
+		v += p.bestDamageAt(st, gone.Power, src)
+	}
+	if sp.DestroysNonland {
+		v += p.bestDestroyNonland(st, gone)
+	}
+	v += p.cfg.TokenWeight * float64(sp.Tokens)
+	v += st.w.Hand * float64(sp.Draws)
+	if sp.Populate > 0 {
+		v += float64(sp.Populate) * st.bestPopulateCopy(gone)
+	}
+	if sp.SubtypeAnthemCounters > 0 && sp.AnthemSubtype != "" {
+		// Each counter is +1/+1 to every creature of the subtype the bot
+		// keeps, at least the one the source makes next.
+		n := 0
+		for _, c := range st.bf {
+			if c.Controller == st.me && c.InstanceID != gone.InstanceID && isCreature(c) && hasSubtypeWord(c, sp.AnthemSubtype) {
+				n++
+			}
+		}
+		v += float64(sp.SubtypeAnthemCounters*max(n, 1)) * (st.w.Power + st.w.Toughness)
+	}
+	return v
+}
+
+// bestDamageAt is the best "any target" home for dmg damage from src: an
+// opponent, or an opponent's creature or planeswalker it prices
+// (damageCardValue). Never below zero: the target is chosen afterwards.
+func (p *Policy) bestDamageAt(st *state, dmg int, src *protocol.CardView) float64 {
+	best := 0.0
+	for seat, e := range st.evals {
+		if seat == st.me || e == nil || e.Eliminated || !st.isOpponent(seat) {
+			continue
+		}
+		if v := p.giftsValue(st, map[string]*giftAmounts{seat: {damage: dmg}}, nil); v > best {
+			best = v
+		}
+	}
+	for _, c := range st.bf {
+		if c.Controller == st.me {
+			continue
+		}
+		if v, ok := p.damageCardValue(st, c.InstanceID, dmg, src); ok && v > best {
+			best = v
+		}
+	}
+	return best
+}
+
+// bestDestroyNonland is the removal price of the best nonland permanent
+// an opponent controls that "destroy" removes. `gone` is the permanent
+// sacrificed for it, never the pick.
+func (p *Policy) bestDestroyNonland(st *state, gone *protocol.CardView) float64 {
+	best := 0.0
+	for _, c := range st.bf {
+		if c.Controller == st.me || c.InstanceID == gone.InstanceID || isLand(c) || hasKeyword(c, "indestructible") {
+			continue
+		}
+		if v := st.cardTargetValue(p.cfg, c.InstanceID); v > best {
+			best = v
+		}
+	}
+	return best
+}
+
+// bestPopulateCopy is what one populate is worth: a copy of the best
+// creature token the bot keeps once `gone` is sacrificed.
+func (st *state) bestPopulateCopy(gone *protocol.CardView) float64 {
+	best := 0.0
+	for _, c := range st.bf {
+		if c.Controller != st.me || !c.IsToken || c.InstanceID == gone.InstanceID || !isCreature(c) {
+			continue
+		}
+		whole := *c
+		whole.Tapped, whole.SummoningSick = false, false
+		if v := st.w.CreatureValue(&whole); v > best {
+			best = v
+		}
+	}
+	return best
+}

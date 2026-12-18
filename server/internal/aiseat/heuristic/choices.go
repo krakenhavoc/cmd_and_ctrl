@@ -1091,6 +1091,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.counterGiftValue(st, ch, cp.CardIDs); ok {
 			return v, "counters on our own creature"
 		}
+		// #6984: "you may sacrifice X. When you do, <payoff>": the
+		// payoff less X (sacrifice_payoff.go).
+		if v, ok := p.sacrificePayoffValue(st, ch, cp.CardIDs); ok {
+			return v, "sacrifice for its payoff"
+		}
 		// #2680: a karoo's return, Lotus Field's sacrifice — give up
 		// the permanent worth least (puts.go).
 		if v, ok := p.ownPermanentsValue(st, ch, cp.CardIDs); ok {

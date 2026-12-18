@@ -152,6 +152,9 @@ type PurposeView struct {
 	// whenever its controller discards a card it matches (ADR 0126's
 	// amendment of 2026-10-06).
 	DiscardPayoff *DiscardPayoffView `json:"discard_payoff,omitempty"`
+	// SacrificePayoff is present on a triggered row that asks "you may
+	// sacrifice" as it resolves and pays out when one goes (#6984).
+	SacrificePayoff *SacrificePayoffView `json:"sacrifice_payoff,omitempty"`
 	// OnOpponentDiscard is present on a triggered row of a card that
 	// pays out when an opponent's spell or ability makes its controller
 	// discard that card, in discard_payoff's units (ADR 0153 §5).
@@ -584,6 +587,26 @@ type DiscardPayoffView struct {
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
 }
 
+// SacrificePayoffView is game.SacrificePayoff on the wire: what one
+// optional sacrifice of a triggered row buys (#6984).
+type SacrificePayoffView struct {
+	// DamageAtPower: damage equal to the sacrificed creature's power to
+	// any target.
+	DamageAtPower bool `json:"damage_at_power,omitempty"`
+	// DestroysNonland: destroy target nonland permanent.
+	DestroysNonland bool `json:"destroys_nonland,omitempty"`
+	// Tokens is the tokens it creates for its controller.
+	Tokens int `json:"tokens,omitempty"`
+	// Populate is how many times it populates.
+	Populate int `json:"populate,omitempty"`
+	// Draws is the cards its controller draws.
+	Draws int `json:"draws,omitempty"`
+	// SubtypeAnthemCounters is the counters it puts on its source, each
+	// giving creatures of AnthemSubtype +1/+1.
+	SubtypeAnthemCounters int    `json:"subtype_anthem_counters,omitempty"`
+	AnthemSubtype         string `json:"anthem_subtype,omitempty"`
+}
+
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
 // row pays its controller for each land that enters under their control
 // (#3072). Every field is omitted when zero.
@@ -881,6 +904,17 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			}
 		}
 		v.Targets = &out
+	}
+	if sp := p.SacrificePayoff; sp != nil {
+		v.SacrificePayoff = &SacrificePayoffView{
+			DamageAtPower:         sp.DamageAtPower,
+			DestroysNonland:       sp.DestroysNonland,
+			Tokens:                sp.Tokens,
+			Populate:              sp.Populate,
+			Draws:                 sp.Draws,
+			SubtypeAnthemCounters: sp.SubtypeAnthemCounters,
+			AnthemSubtype:         sp.AnthemSubtype,
+		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {
 		v.Answers = &w

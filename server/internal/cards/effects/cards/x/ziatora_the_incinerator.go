@@ -48,7 +48,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourEndStep(effects.B29ZiatoraSacrificeLabel, effects.B29SacrificeChosenCreature),
+			effects.WithSacrificePayoff(effects.AtYourEndStep(effects.B29ZiatoraSacrificeLabel, effects.B29SacrificeChosenCreature),
+				game.SacrificePayoff{DamageAtPower: true, Tokens: 3}),
 		},
 	})
 }

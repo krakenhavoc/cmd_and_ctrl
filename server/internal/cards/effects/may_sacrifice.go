@@ -136,3 +136,11 @@ func sacrificeOneThen(g *game.Game, item *game.StackItem, question string, match
 		Nums:  nums,
 	}.Apply(NewContext(g, item))
 }
+
+// WithSacrificePayoff declares what trigger t's optional sacrifice buys
+// (#6984, Purpose.SacrificePayoff), so the bot prices the "you may
+// sacrifice" prompt by its payoff less the permanent given up.
+func WithSacrificePayoff(t game.TriggeredAbility, sp game.SacrificePayoff) game.TriggeredAbility {
+	t.Purpose.SacrificePayoff = &sp
+	return t
+}

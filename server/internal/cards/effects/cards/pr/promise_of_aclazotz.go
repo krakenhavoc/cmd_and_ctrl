@@ -35,11 +35,11 @@ func init() {
 		Name:         "Promise of Aclazotz",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourEndStep("Promise of Aclazotz — you may sacrifice a non-Demon creature; if you do, populate",
+			effects.WithSacrificePayoff(effects.AtYourEndStep("Promise of Aclazotz — you may sacrifice a non-Demon creature; if you do, populate",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Promise of Aclazotz — sacrifice a non-Demon creature to populate?",
 						effects.And(effects.Creature(), effects.Not(effects.HasSubtype("Demon"))), false, cmdr2B09PromisePopulate)
-				}),
+				}), game.SacrificePayoff{Populate: 1}),
 		},
 	})
 	effects.Register(effects.Spec{

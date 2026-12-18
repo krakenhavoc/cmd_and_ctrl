@@ -44,6 +44,8 @@ func init() {
 			},
 			Key:    "Chitterspitter — sacrifice a token, put an acorn counter on it",
 			Effect: effects.B29SacrificeChosenTokenThenAcorn,
+			// #6984: the acorn grows every Squirrel.
+			Purpose: game.Purpose{SacrificePayoff: &game.SacrificePayoff{SubtypeAnthemCounters: 1, AnthemSubtype: "squirrel"}},
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, {T}: Create a 1/1 green Squirrel creature token.",

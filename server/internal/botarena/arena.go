@@ -407,6 +407,15 @@ const VariantNoPickedRemoval = "nopickedremoval"
 // NoPickedRemovalContestant is an arena name only.
 const NoPickedRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoPickedRemoval
 
+// VariantNoSacrificePayoffs leaves every answer to an optional "you may
+// sacrifice X. When you do, <payoff>" prompt at 0, so "choose nothing"
+// wins, as before #6984 (Config.PriceSacrificePayoffs false), seated as
+// `heuristic-nosacrificepayoffs`.
+const VariantNoSacrificePayoffs = "nosacrificepayoffs"
+
+// NoSacrificePayoffsContestant is an arena name only.
+const NoSacrificePayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePayoffs
+
 // VariantNoLifelinkDrain prices a team lifelink grant after blocks as before #6919
 // (Config.LifelinkTeamDrain false), seated as `heuristic-nolifelinkdrain`.
 const VariantNoLifelinkDrain = "nolifelinkdrain"
@@ -2059,6 +2068,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPunishers}, nil
 	case NoPickedRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickedRemoval}, nil
+	case NoSacrificePayoffsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePayoffs}, nil
 	case NoLifelinkDrainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkDrain}, nil
 	case NoDrawPunishersContestant:
@@ -2652,7 +2663,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
-	case VariantNoPickedRemoval:
+	case VariantNoPickedRemoval, VariantNoSacrificePayoffs:
 		return true
 	case VariantNoLifelinkDrain:
 		return true
@@ -3549,6 +3560,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PricePickedRemoval = false
 		h.RemovalSeesAttackGrowth = false
+		opt.Heuristic = &h
+	case VariantNoSacrificePayoffs:
+		h := heuristic.DefaultConfig()
+		h.PriceSacrificePayoffs = false
 		opt.Heuristic = &h
 	case VariantNoLifelinkDrain:
 		h := heuristic.DefaultConfig()

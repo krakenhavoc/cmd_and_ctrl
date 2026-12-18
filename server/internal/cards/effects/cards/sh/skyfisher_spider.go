@@ -35,11 +35,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Skyfisher Spider — you may sacrifice another creature; when you do, destroy target nonland permanent",
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Skyfisher Spider — you may sacrifice another creature; when you do, destroy target nonland permanent",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Skyfisher Spider — sacrifice another creature to destroy target nonland permanent?",
 						effects.Creature(), true, skyfisherSpiderSacrificed)
-				}),
+				}), game.SacrificePayoff{DestroysNonland: true}),
 			{
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

@@ -855,6 +855,13 @@ type Config struct {
 	// value) leaves such a cast at the cast floor and votes by the
 	// permanent's board value.
 	PricePickedRemoval bool
+	// PriceSacrificePayoffs prices an optional "you may sacrifice X.
+	// When you do, <payoff>" prompt whose trigger row declares the payoff
+	// (Purpose.SacrificePayoff, #6984, sacrifice_payoff.go) as the payoff
+	// less X's sacrifice cost: Ziatora, Skyfisher Spider, Chitterspitter,
+	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
+	// so "choose nothing" wins.
+	PriceSacrificePayoffs bool
 	// RemovalSeesAttackGrowth prices removing an opponent's creature
 	// whose own attack trigger doubles its +1/+1 counters (Kalonian
 	// Hydra, Purpose.DoublesTeamCounters on a self_attacks row) at the
@@ -2638,6 +2645,8 @@ func DefaultConfig() Config {
 		// #6921: Council's Judgment is removal at its best pick.
 		PricePickedRemoval:      true,
 		RemovalSeesAttackGrowth: true,
+		// #6984: an optional sacrifice is worth its payoff.
+		PriceSacrificePayoffs: true,
 		// #6919: Vito's team lifelink is the damage it gains and drains.
 		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
@@ -3329,6 +3338,7 @@ func BaselineConfig() Config {
 	c.PriceLifeGainPayoffs = false
 	c.AttackPunishers = false
 	c.PricePickedRemoval = false
+	c.PriceSacrificePayoffs = false
 	c.RemovalSeesAttackGrowth = false
 	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
