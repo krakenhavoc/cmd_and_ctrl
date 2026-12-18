@@ -39,7 +39,11 @@ func init() {
 				AppliesTo: effects.Self,
 				Targets:   effects.Another(effects.TargetPermanent("another target nonland permanent", effects.Nonland())),
 				Key:       oblivionRingExileLabel,
-				Effect:    effects.ExileChosenTargetUntilThisLeaves("Oblivion Ring — the exiled card returns when Oblivion Ring leaves the battlefield"),
+				// #6771: the trigger removes its pick by exile, so a bot
+				// holding removal reads it as already taken while this
+				// is on the stack.
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
+				Effect:  effects.ExileChosenTargetUntilThisLeaves("Oblivion Ring — the exiled card returns when Oblivion Ring leaves the battlefield"),
 			},
 			effects.UntilThisLeavesLegacyReturn("Oblivion Ring — return the exiled card", oblivionRingExileLabel),
 		},

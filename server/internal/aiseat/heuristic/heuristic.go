@@ -1790,6 +1790,17 @@ type Config struct {
 	// than what the tax prevents (ADR 0136's amendment of 2026-10-09,
 	// tax.go). Off (the zero value) pays every tax it can, as before.
 	PlanWeighTaxes bool
+	// TaxManaPerCard is the most mana the bot pays per card an
+	// opponent's tax would otherwise draw them (#6713, tax.go): Mystic
+	// Remora's {4} is declined, Rhystic Study's {1} paid. Read only
+	// when the tax's source declares draws and no tokens. Zero (the
+	// zero value) pays as before; the arena's `heuristic-nocardtax`.
+	TaxManaPerCard float64
+	// ReadPromptLife prices a "pay {1} and 3 life" pay_unless, whose
+	// life half rides only its question (Ripples of Undeath), as a
+	// life payment: declined below the Phyrexian life floor (#6713).
+	// Off in BaselineConfig and the arena's `heuristic-nocardtax`.
+	ReadPromptLife bool
 	// PlanHoldInstants holds the turn plan's instant-speed members for
 	// the end step before the bot's turn, unless a later member needs
 	// their mana or they draw with mana left after them (ADR 0136 §5,
@@ -2469,6 +2480,10 @@ func DefaultConfig() Config {
 		PriceDrawPunishers: true,
 		PlanWeighTaxes:     true,
 		PlanHoldInstants:   true,
+		// #6713: a card for an opponent is not worth Mystic Remora's {4},
+		// and Ripples of Undeath's 3 life is read from its question.
+		TaxManaPerCard: taxManaPerCard,
+		ReadPromptLife: true,
 
 		PricePutsFromHand:      true,
 		PriceOwnPermanentPicks: true,
@@ -3120,6 +3135,8 @@ func BaselineConfig() Config {
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false
 	c.PlanWeighTaxes = false
+	c.TaxManaPerCard = 0
+	c.ReadPromptLife = false
 	c.PlanHoldInstants = false
 	c.PriceDrawPunishers = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra

@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // stack_doom.go is what the stack already does to a permanent before
 // the bot adds removal of its own (Config.PriceStackDoom).
@@ -65,12 +69,17 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 		}
 		var card *protocol.CardView
 		var row *protocol.ActivatedAbilityView
+		var trig *protocol.PurposeView
 		switch {
 		case it.Kind == "spell":
 			card = st.stack[it.SourceCardID]
 		case it.Kind == "activated" && abilities:
 			// own_stack.go: an activation's declared pick (#6750).
 			card, row = st.stackItemRow(it)
+		case it.Kind == "triggered" && abilities:
+			// #6771: a trigger's declared pick (an opponent's Oblivion
+			// Ring exiling an Acidic Slime).
+			card, trig = st.stackItemTrigger(it)
 		}
 		if card == nil {
 			continue
@@ -80,9 +89,24 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 				continue
 			}
 			var e *protocol.TargetPurposeView
-			if row != nil {
+			switch {
+			case trig != nil:
+				e = entryAt(trig, ref.Slot)
+				if removals && plainPick(e) && purposeRemoves(trig) {
+					// #6771: a trigger that declares it removes (an
+					// opponent's Oblivion Ring), by exile, so
+					// indestructible does not save the pick.
+					if trig.RemovesByExile || !hasKeyword(c, "indestructible") {
+						h.removed, found = true, true
+					}
+					continue
+				}
+				if e == nil {
+					continue
+				}
+			case row != nil:
 				e = rowTargetEntry(row, ref.Slot)
-			} else {
+			default:
 				cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
 				e = castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
 			}
@@ -125,6 +149,19 @@ func (st *state) doomedOnStack(c *protocol.CardView, removals, abilities bool) b
 	return isCreature(c) && damageKills(h.source, c, h.damage)
 }
 
+// purposeRemoves reports whether a purpose declares AnswerRemove.
+func purposeRemoves(p *protocol.PurposeView) bool {
+	if p == nil || p.Answers == nil {
+		return false
+	}
+	for _, a := range *p.Answers {
+		if a == "remove" {
+			return true
+		}
+	}
+	return false
+}
+
 // declaresRemoval reports whether a spell card on the stack is an
 // instant or a sorcery whose own purpose declares AnswerRemove: Doom
 // Blade, Anguished Unmaking, Beast Within (#3615, PriceStackRemoval).
@@ -144,4 +181,35 @@ func declaresRemoval(c *protocol.CardView) bool {
 		}
 	}
 	return false
+}
+
+// stackItemTrigger is the source and the declared purpose of a triggered
+// stack item (#6771): the source's triggered row whose label the item's
+// label ends with ("Oblivion Ring — exile another target nonland
+// permanent" for the row "Exile another target nonland permanent"), or
+// its only triggered row that declares targets or removal. Nil when the
+// source has left the battlefield or declares neither.
+func (st *state) stackItemTrigger(it *protocol.StackItemView) (*protocol.CardView, *protocol.PurposeView) {
+	src := st.bf[it.SourceCardID]
+	if src == nil {
+		return nil, nil
+	}
+	label := strings.ToLower(it.Label)
+	var only *protocol.PurposeView
+	n := 0
+	for i := range src.AbilityRows {
+		r := &src.AbilityRows[i]
+		if r.Kind != "triggered" || r.Purpose == nil || ((r.Purpose.Targets == nil || len(*r.Purpose.Targets) == 0) && !purposeRemoves(r.Purpose)) {
+			continue
+		}
+		if r.Label != "" && strings.HasSuffix(label, strings.ToLower(r.Label)) {
+			return src, r.Purpose
+		}
+		only = r.Purpose
+		n++
+	}
+	if n == 1 {
+		return src, only
+	}
+	return nil, nil
 }

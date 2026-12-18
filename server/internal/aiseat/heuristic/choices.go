@@ -934,6 +934,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				}
 				return 1, why
 			}
+			// #6713: Mystic Remora's {4} for one card of an opponent's.
+			if decline, why, ok := p.cardTax(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 		}
 		// The enumerator only offers "pay" when the cost is payable,
 		// and a trigger the bot controls is a trigger it wants. Say
@@ -1006,6 +1014,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			// (a ward {B} under K'rrik, a printed {B/P}) is the Phyrexian
 			// life a cast spends. It takes the cast's floor: declined
 			// below it, and below the all-mana payment above it.
+			// #6713: Ripples of Undeath's "pay {1} and 3 life", whose
+			// life half rides only the question, takes the same floor.
+			if n := p.promptLifeCost(ch); kind == choicePayUnless && n > 0 && st.myLife()-n < phyrexianLifeFloor {
+				return phyrexianLifeDeclined, "the life would take it below the floor"
+			}
 			if kind == choicePayUnless && m.Cost != nil && m.Cost.PhyrexianLife > 0 {
 				if st.myLife()-m.Cost.Life < phyrexianLifeFloor {
 					return phyrexianLifeDeclined, "Phyrexian life would take it below the floor"

@@ -2,6 +2,9 @@ package heuristic
 
 import (
 	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -279,4 +282,56 @@ func (st *state) targetedByMe(id string) bool {
 		}
 	}
 	return false
+}
+
+// taxManaPerCard is Config.TaxManaPerCard's default: two mana a card.
+const taxManaPerCard = 2.0
+
+// cardTax answers an opponent's mana tax whose decline only draws that
+// opponent cards (#6713): its source declares draws and no tokens, as
+// Mystic Remora's "draw unless that player pays {4}" does. A tax of more
+// than TaxManaPerCard a card is declined: Remora's {4} ate the bot's
+// turn in judged-aca8c89e-1875-s1 and judged-ebe19919-1252-s0 for one
+// card of an opponent's. A cheaper one (Rhystic Study's {1}) is left to
+// taxAgainstPlan and the default yes. ok is false when it has nothing
+// to say.
+func (p *Policy) cardTax(st *state, ch *protocol.PendingChoiceView) (decline bool, why string, ok bool) {
+	if p.cfg.TaxManaPerCard <= 0 || ch == nil || ch.Kind != choicePayUnless || ch.Chooser != st.me || ch.AnyPlayerOffer != nil ||
+		ch.PayCost == "" || ch.PayCards != nil || len(ch.PayEither) > 0 || ch.PayEnergy != nil || ch.PayLife != nil || ch.PayDamage != nil || ch.PayNothing || ch.TapCost != nil || ch.PhyrexianSymbols > 0 {
+		return false, "", false
+	}
+	src := st.bf[ch.Source]
+	if src == nil || src.Controller == st.me || src.Controller == "" || st.targetedByMe(src.InstanceID) {
+		return false, "", false
+	}
+	gift, found := declineGift(src)
+	if !found || gift.tokens > 0 || gift.draws <= 0 {
+		return false, "", false
+	}
+	mana := float64(manaValue(ch.PayCost, 0))
+	if mana <= p.cfg.TaxManaPerCard*float64(gift.draws) {
+		return false, "", false
+	}
+	return true, fmt.Sprintf("tax: {%d} is more than %d card(s) for an opponent are worth", int(mana), gift.draws), true
+}
+
+// promptLife matches the life half of a mana-and-life payment that only
+// the question names ("pay {1} and 3 life", Ripples of Undeath).
+var promptLife = regexp.MustCompile(`pay \{[^?]*\} and (\d+) life`)
+
+// promptLifeCost is the life a pay_unless's question names beside its
+// mana cost, or 0 (Config.ReadPromptLife, #6713).
+func (p *Policy) promptLifeCost(ch *protocol.PendingChoiceView) int {
+	if !p.cfg.ReadPromptLife || ch == nil || ch.PayLife != nil || ch.PayCost == "" {
+		return 0
+	}
+	m := promptLife.FindStringSubmatch(strings.ToLower(ch.Reason))
+	if m == nil {
+		return 0
+	}
+	n, err := strconv.Atoi(m[1])
+	if err != nil {
+		return 0
+	}
+	return n
 }
