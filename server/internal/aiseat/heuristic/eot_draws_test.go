@@ -264,8 +264,9 @@ func TestSelectionSwitchesAreOnOnlyInDefaultConfig(t *testing.T) {
 }
 
 // pullLadderTable is seat 0 in its own main phase with `lands` Mountains,
-// the land drop made, Pull from Tomorrow ({X}{R}{R}) offered at every X
-// the lands pay, and `others` in hand, each offered as a cast.
+// the land drop made, Pull from Tomorrow ({X}{R}{R}) offered at the
+// largest X the lands pay, as the enumerator offers it, and `others` in
+// hand, each offered as a cast.
 func pullLadderTable(t *testing.T, lands int, others ...protocol.CardView) aiseat.Input {
 	t.Helper()
 	pull := pullFromTomorrow(cardID(20))
@@ -284,11 +285,9 @@ func pullLadderTable(t *testing.T, lands int, others ...protocol.CardView) aisea
 	for _, c := range others {
 		in.Moves = append(in.Moves, castMove(t, 0, c.InstanceID, "Cast "+c.Name))
 	}
-	for x := 0; x <= lands-2; x++ {
-		m := pullX(t, pull.InstanceID, x)
-		m.Label = fmt.Sprintf("Cast Pull from Tomorrow for X=%d", x)
-		in.Moves = append(in.Moves, m)
-	}
+	m := pullX(t, pull.InstanceID, lands-2)
+	m.Label = fmt.Sprintf("Cast Pull from Tomorrow for X=%d", lands-2)
+	in.Moves = append(in.Moves, m)
 	return in
 }
 

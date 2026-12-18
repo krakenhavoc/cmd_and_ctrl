@@ -4,7 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"sort"
+	"encoding/json"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -163,21 +164,22 @@ func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move,
 }
 
 // drawLadderRungs is how many of a held X draw's X values drawLadder
-// prices: the largest, and the rest spread evenly below it.
+// prices: the one offered, and the rest spread evenly below it.
 const drawLadderRungs = 8
 
-// drawLadder is Config.EndStepDrawLadder (#6770). The turn plan keeps
-// one candidate per card, its most valuable move, so an X draw enters it
-// at its largest X: Pull from Tomorrow for 18 on twenty lands is worth
-// more than a 6/6 for five alone, and the main phase held the draw and
-// cast nothing, where the 6/6 and Pull from Tomorrow for 13 together are
-// worth more than either. So each X the draw (card) is offered at is
-// held as a reserve beside the best set of this turn's other casts that
+// drawLadder is Config.EndStepDrawLadder (#6770). The enumerator offers
+// an X spell at its largest X only, so an X draw enters the turn plan at
+// that X: Pull from Tomorrow for 18 on twenty lands is worth more than a
+// 6/6 for five alone, and the main phase held the draw and cast nothing,
+// where the 6/6 and Pull from Tomorrow for 13 together are worth more
+// than either. So the draw (card) at its offered X and at drawLadderRungs-1
+// smaller ones, each priced as the move it would be (valueOf), is held
+// as a reserve beside the best set of this turn's other casts that
 // leaves it open (holdSet, as HoldUpMana weighs a hold), and when the
-// best of those is worth more than the draw alone at its best X by
+// best of those is worth more than the draw alone at its offered X by
 // PassThreshold, the bot makes that set's first cast. The draw is still
-// held: the next window finds it again, at the X the rest of the mana
-// leaves.
+// held: the next window offers it again, at the X the rest of the mana
+// pays.
 func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, card *protocol.CardView) (aiseat.Decision, bool) {
 	vals := st.generalVals
 	if !p.cfg.EndStepDrawLadder || len(vals) != len(moves) || ctx.Err() != nil {
@@ -193,33 +195,49 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 		return aiseat.Decision{}, false
 	}
 	type rung struct {
-		index int
+		move  legal.Move
+		value float64
 		cost  manaCost
 	}
-	var rungs []rung
-	alone := 0.0
+	// The draw's offered move: the enumerator offers an X spell at its
+	// largest X only.
+	top := -1
 	for i := range moves {
 		c, cp, ok := isEndStepDraw(p.cfg, st, moves[i])
-		if !ok || !sameCard(c, card) {
-			continue
+		if ok && sameCard(c, card) && vals[i] > p.cfg.PassThreshold &&
+			(top < 0 || cp.XValue > decode[castParams](moves[top].Params).XValue) {
+			top = i
 		}
-		cost, ok := st.planCastCost(moves[i], c, cp)
-		if !ok || vals[i] <= p.cfg.PassThreshold {
-			continue
-		}
-		rungs = append(rungs, rung{i, cost})
-		alone = max(alone, vals[i])
 	}
-	if len(rungs) == 0 {
+	if top < 0 {
 		return aiseat.Decision{}, false
 	}
-	sort.SliceStable(rungs, func(a, b int) bool { return rungs[a].cost.total() > rungs[b].cost.total() })
-	if n := len(rungs); n > drawLadderRungs {
-		picked := make([]rung, 0, drawLadderRungs)
-		for k := range drawLadderRungs {
-			picked = append(picked, rungs[k*(n-1)/(drawLadderRungs-1)])
+	c, cp, _ := isEndStepDraw(p.cfg, st, moves[top])
+	cost, ok := st.planCastCost(moves[top], c, cp)
+	if !ok {
+		return aiseat.Decision{}, false
+	}
+	alone := vals[top]
+	rungs := []rung{{moves[top], alone, cost}}
+	// The smaller X values are priced as the moves they would be.
+	if xs := strings.Count(strings.ToUpper(c.ManaCost), "{X}"); cp.XValue >= 2 && xs > 0 && cost.generic >= cp.XValue*xs {
+		for k := 1; k < drawLadderRungs; k++ {
+			x := cp.XValue - k*cp.XValue/drawLadderRungs
+			if x < 1 || x >= cp.XValue {
+				continue
+			}
+			m, ok := withXValue(moves[top], x)
+			if !ok {
+				continue
+			}
+			v, _ := p.valueOf(st, m)
+			if v <= p.cfg.PassThreshold {
+				continue
+			}
+			rc := cost
+			rc.generic -= (cp.XValue - x) * xs
+			rungs = append(rungs, rung{m, v, rc})
 		}
-		rungs = picked
 	}
 	base := st.manaAvailable(p.manaModel(st))
 	var best holdChoice
@@ -228,7 +246,7 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 		if ctx.Err() != nil {
 			return aiseat.Decision{}, false
 		}
-		hc := &planCandidate{index: -1, card: card, value: vals[r.index], cost: r.cost, instant: true, annotated: true, class: 3, baseClass: 3}
+		hc := &planCandidate{index: -1, card: card, value: r.value, cost: r.cost, instant: true, annotated: true, class: 3, baseClass: 3}
 		c, ok := p.holdSet(ctx, st, devs, hc, nil, base, "")
 		if ok && c.first != nil && (best.cands == nil || c.value > best.value) {
 			best, bestRung = c, r
@@ -238,7 +256,41 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 		return aiseat.Decision{}, false
 	}
 	return aiseat.Decision{Index: best.first.index, Reason: fmt.Sprintf("develop before the end-step draw: %s first, %s held (+%.2f over +%.2f alone)",
-		best.first.card.Name, moves[bestRung.index].Label, best.value, alone)}, true
+		best.first.card.Name, xLabel(bestRung.move), best.value, alone)}, true
+}
+
+// withXValue is cast move m announcing X=x instead, its stamped mana
+// total cleared so the plan prices it from the printed cost.
+func withXValue(m legal.Move, x int) (legal.Move, bool) {
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(m.Params, &obj); err != nil {
+		return m, false
+	}
+	raw, err := json.Marshal(x)
+	if err != nil {
+		return m, false
+	}
+	obj["x_value"] = raw
+	params, err := json.Marshal(obj)
+	if err != nil {
+		return m, false
+	}
+	m.Params = params
+	if m.Cost != nil {
+		c := *m.Cost
+		c.Mana = ""
+		m.Cost = &c
+	}
+	return m, true
+}
+
+// xLabel names a cast at its announced X.
+func xLabel(m legal.Move) string {
+	x := decode[castParams](m.Params).XValue
+	if i := strings.Index(m.Label, " for X="); x > 0 && i >= 0 {
+		return fmt.Sprintf("%s for X=%d", m.Label[:i], x)
+	}
+	return m.Label
 }
 
 // landDropFindable reports whether a card drawn now could be this turn's
