@@ -60,7 +60,7 @@ func (p *Policy) trackKill(st *state, def *SeatEval, attackers []*protocol.CardV
 // trample bound, before anything that changes the seat's life total
 // rather than the damage dealt.
 func blocksThrough(st *state, defender string, attackers, blockers []*protocol.CardView) int {
-	through, _ := matchBlocks(attackers, blockers, func(a, b *protocol.CardView) bool {
+	through, _ := matchBlocks(st.menaceBlocks, attackers, blockers, func(a, b *protocol.CardView) bool {
 		return couldBlock(st, defender, a, b) && !grantedProtection(a, b) && !protectedFrom(a, b)
 	})
 	for _, a := range attackers {

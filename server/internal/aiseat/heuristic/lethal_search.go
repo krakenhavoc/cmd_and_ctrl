@@ -979,7 +979,7 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 		}
 		weighted[i] = a
 	}
-	through, _ := matchBlocks(weighted, blockers, func(a, b *protocol.CardView) bool {
+	through, _ := matchBlocks(st.menaceBlocks, weighted, blockers, func(a, b *protocol.CardView) bool {
 		return couldBlock(st, defender, a, b) && !grantedProtection(a, b) && !protectedFrom(a, b)
 	})
 	for _, a := range weighted {

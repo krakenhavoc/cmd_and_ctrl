@@ -375,6 +375,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			targets = rest
 		}
+		// #6724: Ziatora's reflexive damage, the power of the creature
+		// the bot just flung (fling_kill.go).
+		if v, ok := p.flingTargetValue(st, ch, targets); ok {
+			return v, "pick target: the flung creature's damage"
+		}
 		// #6968: a tap is worth what it stops (tap_targets.go).
 		if p.cfg.PriceTapPicks && st.pickTapsOnly(ch) {
 			rest, picks := st.splitTapPicks(targets)
@@ -1058,6 +1063,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		return 0.5, "commander: leave it"
 
 	case choiceOwnPermanents:
+		// #6724: Ziatora's "sacrifice another creature to deal damage
+		// equal to its power" when the damage kills a seat (fling_kill.go).
+		if v, ok := p.flingKillPickValue(st, ch, cp.CardIDs); ok {
+			return v, "fling the cheapest creature that kills"
+		}
 		// #6764: "you may put two +1/+1 counters on a creature you
 		// control" (free_value.go).
 		if v, ok := p.counterGiftValue(st, ch, cp.CardIDs); ok {

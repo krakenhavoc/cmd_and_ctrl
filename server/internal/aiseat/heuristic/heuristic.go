@@ -967,6 +967,22 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// FlingKills answers a "you may sacrifice another creature to deal
+	// damage equal to its power" prompt (Ziatora, the Incinerator) with
+	// the cheapest creature whose power kills a seat, where every answer
+	// scored 0 and "choose nothing" won (fling_kill.go, #6724). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noflingkills`.
+	FlingKills bool
+	// MenaceBlocks makes the combat block model (matchBlocks) read
+	// menace: an attacker with menace that fewer than two of the
+	// defender's blockers could block goes through (CR 702.111b). Before,
+	// one blocker was counted as stopping it, so a menace attacker at a
+	// seat with one blocker was not a kill (judged-2f7be6bc-1300-s2,
+	// #6610). Two blockers on one menace attacker are still not charged,
+	// so the model keeps erring toward "not lethal". On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nomenaceblocks`.
+	MenaceBlocks bool
 	// OwnAttackPumps counts the bot's own "whenever this attacks" team
 	// pumps (Purpose.Fires self_attacks with a TeamPump: Goreclaw's
 	// +1/+1 and trample for power 4 or greater) in every check that asks
@@ -2521,6 +2537,10 @@ func DefaultConfig() Config {
 		CantBlockSpells: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #6724: Ziatora flings the creature that kills.
+		FlingKills: true,
+		// #6610: one blocker cannot stop a menace attacker.
+		MenaceBlocks: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
 		OwnAttackPumps: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
@@ -3163,6 +3183,8 @@ func BaselineConfig() Config {
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.SweepAfterKill = false
+	c.FlingKills = false
+	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
 	c.AttackPings = false
 	c.PriceAttackPings = false
@@ -3342,6 +3364,10 @@ type Policy struct {
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
 	benefitsThisTurn *turnPickCounts
+	// flung is the power of the creature the policy last sacrificed to
+	// a fling prompt this turn, for the reflexive trigger's target
+	// (#6724, fling_kill.go).
+	flung *flingNote
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -3379,6 +3405,7 @@ func (p *Policy) Reset() {
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
+	p.flung = nil
 	p.libMarks, p.libGame = nil, ""
 }
 
@@ -3387,6 +3414,8 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
+	menaceBlocks bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -3497,16 +3526,17 @@ type state struct {
 func (p *Policy) newState(in aiseat.Input) *state {
 	v := &in.View
 	st := &state{
-		landChoices: in.Moves,
-		w:           p.cfg.Weights,
-		me:          in.Seat.String(),
-		view:        v,
-		bf:          make(map[string]*protocol.CardView, len(v.Battlefield.Cards)),
-		mine:        map[string]*protocol.CardView{},
-		stack:       make(map[string]*protocol.CardView, len(v.Stack.Cards)),
-		graveyard:   map[string]*protocol.CardView{},
-		turn:        v.Turn.Seq,
-		step:        v.Turn.Step,
+		landChoices:  in.Moves,
+		menaceBlocks: p.cfg.MenaceBlocks,
+		w:            p.cfg.Weights,
+		me:           in.Seat.String(),
+		view:         v,
+		bf:           make(map[string]*protocol.CardView, len(v.Battlefield.Cards)),
+		mine:         map[string]*protocol.CardView{},
+		stack:        make(map[string]*protocol.CardView, len(v.Stack.Cards)),
+		graveyard:    map[string]*protocol.CardView{},
+		turn:         v.Turn.Seq,
+		step:         v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
 		// #6638 (damage_bonus.go).
@@ -3693,6 +3723,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	case allKind(in.Moves, legal.KindChoice):
 		d := p.decideChoice(ctx, st, in.Moves)
 		p.noteBeneficialPick(st, in.Moves, d)
+		p.noteFling(st, in.Moves, d)
 		return d, nil, nil
 	}
 

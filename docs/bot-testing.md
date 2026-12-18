@@ -7384,3 +7384,40 @@ It is kept for the clearly wrong decision it removes.
 
 An exact mirror head to head. It is kept for the clearly wrong decisions it
 removes.
+
+## A fling that kills, and menace past one blocker (#6724, #6610, S75)
+
+Two kills the judged study found the bot missing (see
+[A fling that kills](bot.md#a-fling-that-kills-6724-s75) and
+[Menace past a single blocker](bot.md#menace-past-a-single-blocker-6610-s75)):
+Ziatora's end-step sacrifice declined with a seat at 2
+(`judged-2a7bade5-1417-s0`), and an all-in swing at a seat on 4 that opened
+with a 0/1 because one blocker was counted as stopping a menace 5/4
+(`judged-2f7be6bc-1300-s2`). Both positions pass with the change and fail
+without it. `botarena/fling_kill_test.go` plays Ziatora's end step on a real
+engine: the bot sacrifices its 4/4 and aims the reflexive damage at the
+seat on 3.
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, develop
+`c5fa6470f` plus this change, 2026-12-18 UTC:
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-noflingkills`, curated table B (wubrg-dragons runs Ziatora) | 1000–1095 | 192 | 96 / 96, 50.0% (43.0–57.0), Elo +0 | none: 96 split |
+| head to head against `heuristic-nomenaceblocks`, wide tables D and E | 1000–1031 | 128 | 63 / 64 and 1 wall-clock draw, 49.6% (41.1–58.2), Elo −3 | none: 63 split |
+| head to head against `heuristic-nomenaceblocks`, curated (develop `bc05c8cfc` plus this change) | 1000–1023 | 144 | 71 / 71 and 2 stalls, 50.0% (41.9–58.1), Elo +0 | none: 71 split |
+| `boteval strength` against the pin, curated | 1000–1023 | 144 | 96 / 48, 66.7% (58.6–73.8), Elo +120 | 31 / 7, 34 split |
+| the same, develop alone | 1000–1023 | 144 | 97 / 47, 67.4% (59.3–74.5), Elo +126 | 31 / 6, 35 split |
+| strength suite (develop `bc05c8cfc`) | | 1021 positions | 865 against develop's 863: the two positions, no new miss; the pin 450 | |
+
+The head to heads are mirrors: no deal turned on either rule. The wide
+draw is a slow game that hit the 10-minute wall at turn 15 while other work
+shared the machine; replayed alone with a 30-minute wall, the deal ends at
+turn 18 in both seatings. The two curated stalls (A 1017, both seatings,
+"no move in a full lockstep round" at turn 6) are develop's: develop
+`bc05c8cfc` alone stalls on the same deal. Against the pin, 1 of the 144
+games has a different winner from develop's run (A 1023, first seating,
+reproducible, and with `MenaceBlocks` off it goes back to develop's
+winner): one game, inside the noise. The changes are kept for the clearly
+wrong decisions they remove.
