@@ -1907,6 +1907,14 @@ type Config struct {
 	// with no land casts nothing, and any five is better. 0 keeps such
 	// a hand by those stops, as before.
 	MulliganNoLandTo int
+	// MulliganOneLandTo mulligans a hand with exactly one land that
+	// makes mana while the hand the mulligan leads to holds at least
+	// this many cards, past MaxMulligans (the free mulligan counts
+	// toward it) and the stop at six (#6702): a six-card keep with one land casts one-drops and waits
+	// on the draws, and a five is better (round 11's wide-table losses,
+	// judged-d9da91c1-6-s2 and judged-db20d5e1-6-s2). 0 keeps it by the
+	// stop at six, as before; off is the arena's `heuristic-keeponeland`.
+	MulliganOneLandTo int
 	// KeepTwoLandsNeedRamp ships, on a free mulligan, a hand at the
 	// KeepMinLands floor with no ramp its lands can cast (a rock, a
 	// dork or a land search; mulligan.go's hasRamp), whatever else it
@@ -2410,6 +2418,8 @@ func DefaultConfig() Config {
 		// hand with none is mulliganed down to five.
 		KeepCountsManaLands: true,
 		MulliganNoLandTo:    5,
+		// #6702: a one-land six is mulliganed to five.
+		MulliganOneLandTo: 5,
 
 		BlockChumpLife: 8,
 		AttackReserve:  1,
@@ -2745,6 +2755,7 @@ func BaselineConfig() Config {
 	// #6702: every land counted, and a no-land hand kept at six.
 	c.KeepCountsManaLands = false
 	c.MulliganNoLandTo = 0
+	c.MulliganOneLandTo = 0
 	return c
 }
 
@@ -3459,6 +3470,17 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: no land that makes mana in %d, to %d", size, next),
+		}
+	}
+	stops := st.seat.MulligansTaken >= p.cfg.MaxMulligans || next <= 5
+	if manaLands == 1 && stops && p.cfg.MulliganOneLandTo > 0 && next >= p.cfg.MulliganOneLandTo {
+		// #6702: one land in a six-card keep is a hand that waits on
+		// its draws; the five the mulligan leads to is better. Only
+		// where the stops below would keep it: before them the land
+		// floor ships it, with its own reason.
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: one land that makes mana in %d, to %d", size, next),
 		}
 	}
 	if st.seat.MulligansTaken >= p.cfg.MaxMulligans {
