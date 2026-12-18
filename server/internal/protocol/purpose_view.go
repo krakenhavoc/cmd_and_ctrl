@@ -252,6 +252,10 @@ type PurposeView struct {
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
 	DamageBonus *DamageBonusView `json:"damage_bonus,omitempty"`
+	// OpponentsCantBlock: on a spell, no creature its controller's
+	// opponents control can block this turn (#6610): Taunt from the
+	// Rampart.
+	OpponentsCantBlock bool `json:"opponents_cant_block,omitempty"`
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
@@ -627,6 +631,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponent:          p.DamageEachOpponent,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		DevotionDrain:               p.DevotionDrain,
+		OpponentsCantBlock:          p.OpponentsCantBlock,
 		CounterRefundsMana:          p.CounterRefundsMana,
 		CounterUnlessPays:           p.CounterUnlessPays,
 		LifeGain:                    p.LifeGain,

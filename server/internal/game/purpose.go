@@ -337,6 +337,12 @@ type Purpose struct {
 	// price the amplifier by the sources it adds to. Refused off the
 	// card.
 	DamageBonus *DamageBonus
+	// OpponentsCantBlock is set on a spell after which no creature its
+	// controller's opponents control can block this turn (#6610): Taunt
+	// from the Rampart's "those creatures can't block". The engine's
+	// restriction does it; this only says so, so a reader can count the
+	// attack it opens. Refused off the card.
+	OpponentsCantBlock bool
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount

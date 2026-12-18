@@ -842,6 +842,12 @@ type Config struct {
 	// BaselineConfig and the arena's `heuristic-noamplifiers`, where the
 	// bonus is unseen as before.
 	DamageAmplifiers bool
+	// CantBlockSpells makes a spell that leaves the opponents no blockers
+	// this turn (Purpose.OpponentsCantBlock: Taunt from the Rampart) a
+	// piece of the kill search, its line's attack meeting no blocks
+	// (lethal_search.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nocantblock`.
+	CantBlockSpells bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -2015,6 +2021,8 @@ func DefaultConfig() Config {
 		LifelinkBlocks: true,
 		// #6638: Torbran's bonus counts in the swing and the kill.
 		DamageAmplifiers: true,
+		// #6610: Taunt from the Rampart opens a kill.
+		CantBlockSpells: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2524,6 +2532,7 @@ func BaselineConfig() Config {
 	c.PingKills = false
 	c.LifelinkBlocks = false
 	c.DamageAmplifiers = false
+	c.CantBlockSpells = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
