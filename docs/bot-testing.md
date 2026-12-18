@@ -3352,6 +3352,7 @@ noise: Windgrace is jund-landfall's commander and Teferi one of
 atraxa-superfriends' walkers, and the two decisions are a few windows a
 game. It is kept for the decisions it fixes. The suite is 733 of 897 on
 develop `6558dff72` with the change, the pin 422 (develop 731).
+
 ## Copies of the bot's own spells and abilities (#6758, #6667, S75)
 
 `TargetPurpose.Copies` and `Config.PriceCopies` are described in

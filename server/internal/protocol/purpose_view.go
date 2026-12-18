@@ -444,6 +444,9 @@ type TargetPurposeView struct {
 	// controller's next untap step (CR 702.26, #6788).
 	PhasesOut bool `json:"phases_out,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
+	// for the row's controller (CR 707.10, #6758).
+	Copies bool `json:"copies,omitempty"`
+	// Copies: the clause copies the picked spell or ability on the stack
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.

@@ -2728,6 +2728,7 @@ its removal price, the turns of one round it is gone for, plus
 that phases out leaves combat (CR 702.26b). The bot's own pick keeps its
 ordinary price. Both switches are off in `BaselineConfig` and in the
 arena's `heuristic-walkermisuse`.
+
 ### A copy of a spell or an ability (#6758, #6667, S75)
 
 Rows that copy a spell or an ability on the stack were never used: Stella
