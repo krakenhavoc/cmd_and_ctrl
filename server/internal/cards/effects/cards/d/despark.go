@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "bd16434d-55ea-4c5a-a9ef-752971a4af16",
 		Name:         "Despark",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: exiles a permanent
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true}, // #4734: exiles a permanent; #6789
 		Targets:      effects.TargetPermanent("target permanent with mana value 4 or greater", effects.ManaValueGE(4)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

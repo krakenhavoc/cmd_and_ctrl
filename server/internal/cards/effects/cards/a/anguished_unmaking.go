@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "ad09b3c3-c8e7-481c-8c45-e7f234935117",
 		Name:         "Anguished Unmaking",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: exiles a permanent
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true}, // #4734: exiles a permanent; #6789
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) > 0 && item.Targets[0].Kind == game.TargetCard {

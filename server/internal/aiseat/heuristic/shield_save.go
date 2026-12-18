@@ -59,6 +59,10 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 	}
 	pv := card.Purpose
 	survive, protect := pv.Declares("survive"), pv.Declares("protect")
+	if survive && pv.SurviveNeedsGift && cp.GiftOpponent == "" && p.cfg.SurviveSavesByThreat {
+		// #6789: Dawn's Truce's indestructible comes with its gift only.
+		survive = false
+	}
 	var saved float64
 	why := ""
 	if (survive || protect) && len(st.view.StackItems) > 0 {

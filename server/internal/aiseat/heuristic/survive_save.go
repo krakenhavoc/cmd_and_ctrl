@@ -24,14 +24,15 @@ import (
 //     creature (threats.beyondDestroy) is not answered by indestructible
 //     or regeneration, so it saves nothing: answerSaveOthers' rule.
 //
-// The first activation is left: Deadly Rollick declares no target
-// entry, and no wire field tells a Murder from a Swords to Plowshares.
-// Halving the save the way answerSaveOthers does (destroyShare) would
-// also stop an Albino Troll regenerating against a Murder, ADR 0142's
-// labelled position, so a targeted item still prices the whole
-// creature.
+// The first activation: Deadly Rollick now declares RemovesByExile, as
+// do the other single-target exile spells of the curated and wide decks
+// (Swords to Plowshares, Path to Exile, Utter End, …), and a targeted
+// spell that declares it is beyondDestroy too. A targeted item that
+// declares nothing (a Murder) still prices the whole creature, so an
+// Albino Troll still regenerates against it (ADR 0142's labelled
+// position).
 func (p *Policy) surviveSave(src *protocol.CardView, row *protocol.ActivatedAbilityView, t threats, saved float64) (float64, string, bool) {
-	if redundantKeywordCounter(src, row.Index) || (t.sweep && t.beyondDestroy) {
+	if redundantKeywordCounter(src, row.Index) || t.beyondDestroy {
 		return 0, "", false
 	}
 	return saved, "answer: survive it", true

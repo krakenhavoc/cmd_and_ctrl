@@ -3036,11 +3036,19 @@ Mondrak, Glory Dominus answered Deadly Rollick with an indestructible
 counter for a Cat and a Human, then took a second one for two Myr and 4
 life (+2.16, "redundant counter": the save outweighed the penalty), and
 was exiled anyway. A targeted removal with no declared damage still saves
-the whole creature: Deadly Rollick declares no target entry, and halving
-it as `answerSaveOthers` does (`destroyShare`) would also stop an Albino
-Troll regenerating against a Murder, ADR 0142's labelled position. Off
-(`BaselineConfig` and the arena's `heuristic-fullsurvive`) it is priced as
-before.
+the whole creature, so an Albino Troll still regenerates against a Murder
+(ADR 0142's labelled position). A targeted spell that declares
+`removes_by_exile` does not: Deadly Rollick, Swords to Plowshares, Path to
+Exile, Anguished Unmaking, Despark, Utter End, Baleful Mastery, Reality
+Shift and Resculpt declare it, and against one the threat is
+`beyondDestroy`, for `answerSave`, `answerSaveOthers` and the grant saves
+alike. A shield spell whose `survive` needs its gift (`survive_needs_gift`,
+Dawn's Truce: indestructible only when the gift was promised) saves from a
+wipe only on the cast that promises it; after its own Supreme Verdict the
+bot cast Dawn's Truce without the gift and lost Dragonlord Ojutai and
+Welcoming Vampire to it (Ds-9060, judged wrong blind). Off
+(`BaselineConfig` and the arena's `heuristic-fullsurvive`) each is priced
+as before.
 
 **Ninjutsu (#6808, `ninjutsu.go`).** With `PriceNinjutsu` on, a ninjutsu or
 commander ninjutsu row (CR 702.49a, 702.49c) is priced by the swap it

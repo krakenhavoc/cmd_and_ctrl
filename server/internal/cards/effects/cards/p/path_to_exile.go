@@ -34,7 +34,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		// #2679: what the target's controller is given back.
-		Purpose: game.Purpose{Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{Lands: 1})), Answers: game.AnswerRemove}, // #4734: exiles a permanent
+		Purpose: game.Purpose{Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{Lands: 1})), Answers: game.AnswerRemove, RemovesByExile: true}, // #4734: exiles a permanent; #6789
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			// Diagnostic: surface silent no-ops so they're visible in
 			// the event log as EventEffectError. Path appearing to

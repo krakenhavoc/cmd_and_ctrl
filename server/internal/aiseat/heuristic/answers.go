@@ -126,6 +126,8 @@ type threats struct {
 	// beyondDestroy is set when some declared sweep takes the creature
 	// by something other than destroy or damage: exile, sacrifice,
 	// bounce, −N/−N. Indestructible and persist are no answer to those.
+	// Under Config.SurviveSavesByThreat a targeted spell that declares
+	// RemovesByExile sets it too (#6789: Deadly Rollick).
 	beyondDestroy bool
 }
 
@@ -188,6 +190,9 @@ func (st *state) threatsTo(c *protocol.CardView, conf float64) (threats, bool) {
 					add(i, threatDamage, conf, dmg, src, cantPrevent || it.DamageCantBePrevented)
 				} else {
 					t.fromSpell = t.fromSpell || it.Kind == "spell"
+					if it.Kind == "spell" && card != nil && card.Purpose != nil && card.Purpose.RemovesByExile && st.exileRemovalKnown {
+						t.beyondDestroy = true
+					}
 					add(i, threatRemoval, conf, 0, nil, false)
 				}
 			}

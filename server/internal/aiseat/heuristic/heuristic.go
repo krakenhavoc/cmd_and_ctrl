@@ -1118,8 +1118,10 @@ type Config struct {
 	PricePowerSweeps bool
 	// SurviveSavesByThreat prices a `survive` row on the bot's own
 	// creature by the threat it answers (survive_save.go, #6789):
-	// nothing against an exile or sacrifice sweep, or for a keyword
-	// counter whose keyword is already on. Off (the baseline and the arena's
+	// nothing against an exile or sacrifice sweep or a declared targeted
+	// exile, or for a keyword counter whose keyword is already on; and a
+	// shield's gift-only survive (Dawn's Truce) only with the gift. Off
+	// (the baseline and the arena's
 	// `heuristic-fullsurvive`) it saves the whole creature, as before.
 	SurviveSavesByThreat bool
 	// PriceNinjutsu prices a ninjutsu or commander ninjutsu row by the
@@ -2990,6 +2992,9 @@ type state struct {
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
+	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
+	// targeted spell that declares RemovesByExile is no destroy (#6789).
+	exileRemovalKnown bool
 	// firstStrikeTeam is Config.FirstStrikeTeam for trampleBound
 	// (trample.go, #6729).
 	firstStrikeTeam bool
@@ -3018,6 +3023,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
 		// #6638 (damage_bonus.go).
 		damageAmps: p.cfg.DamageAmplifiers,
+		// #6789 (answers.go): a declared exile is no destroy.
+		exileRemovalKnown: p.cfg.SurviveSavesByThreat,
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,

@@ -82,6 +82,12 @@ type PurposeView struct {
 	// each player, its controller among them (#6793, Descent into
 	// Avernus 2).
 	UpkeepDamageEachPlayerGrows int `json:"upkeep_damage_each_player_grows,omitempty"`
+	// RemovesByExile: its removal of its target permanent exiles it
+	// (#6789, Deadly Rollick), which indestructible does not answer.
+	RemovesByExile bool `json:"removes_by_exile,omitempty"`
+	// SurviveNeedsGift: its `survive` answer holds only when its gift
+	// was promised (#6789, Dawn's Truce).
+	SurviveNeedsGift bool `json:"survive_needs_gift,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
 	// Lands is the land cards it puts onto the battlefield.
@@ -362,6 +368,9 @@ func (p *PurposeView) Priced() bool {
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
+	// How a removal removes and when a survive holds qualify Answers
+	// (#6789).
+	q.RemovesByExile, q.SurviveNeedsGift = false, false
 	return q != PurposeView{}
 }
 
@@ -624,6 +633,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapsLands:                 p.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
+		RemovesByExile:              p.RemovesByExile,
+		SurviveNeedsGift:            p.SurviveNeedsGift,
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,

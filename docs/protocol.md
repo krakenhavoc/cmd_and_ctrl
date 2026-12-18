@@ -4517,6 +4517,8 @@ Every field is omitted when zero.
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `upkeep_damage_each_player_grows` | the counters it puts on itself in its controller's upkeep before dealing damage equal to its counters to each player, its controller among them (#6793) | Descent into Avernus 2 |
+| `removes_by_exile` | its removal of its target permanent exiles it, which indestructible and regeneration do not answer (#6789) | Deadly Rollick, Swords to Plowshares |
+| `survive_needs_gift` | its `survive` answer holds only when its gift was promised (#6789) | Dawn's Truce |
 | `each_player_draws_x` | each player, its controller among them, draws the X the move announces, so `draws` stays absent (#6714) | Folio of Fancies |
 | `discards` | cards its controller discards on resolution (a discard paid as a cost is `additional_cost`'s) | Faithless Looting 2 |
 | `entry_counters` | reliable own-entry clauses as `{kind, amount?, amount_is_x?}`; fixed `amount` or the announced X when `amount_is_x` is true. Projected from shared unconditional constructors; absent for board-dependent/conditional counts. Describes printed entry only, without other replacement effects (#4322) | Kalonian Hydra: `[{"kind":"+1/+1","amount":4}]`; Mikaeus, the Lunarch and Hydroid Krasis: `[{"kind":"+1/+1","amount_is_x":true}]` |

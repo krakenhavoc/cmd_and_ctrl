@@ -51,7 +51,7 @@ func init() {
 		Name:         "Swords to Plowshares",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{LifeEqualToPower: true})), game.AnswerRemove),
+		Purpose:      exiles(effects.WithAnswers(effects.ForTargets(effects.RemovalReturning(0, game.TargetReturn{LifeEqualToPower: true})), game.AnswerRemove)),
 		OnResolve:    effects.SwordsToPlowsharesOnResolve,
 	})
 }
@@ -88,3 +88,9 @@ var emeritusOfTrucePrepares = effects.CardTail("emeritus-of-truce/then-prepare",
 	}
 	return effects.BecomePrepared{Target: o.Tail.Source}.Apply(ctx)
 })
+
+// exiles marks a removal purpose as an exile (#6789).
+func exiles(p game.Purpose) game.Purpose {
+	p.RemovesByExile = true
+	return p
+}

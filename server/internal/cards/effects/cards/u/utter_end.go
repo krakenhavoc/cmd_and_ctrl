@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "cba94732-1f1f-4ffd-9aba-45db990043fa",
 		Name:         "Utter End",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: exiles a permanent
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true}, // #4734: exiles a permanent; #6789
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

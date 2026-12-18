@@ -121,6 +121,17 @@ type Purpose struct {
 	// damage grows each upkeep and hits every player alike, so whoever
 	// has the least life dies to it first. Declared on the card only.
 	UpkeepDamageEachPlayerGrows int
+	// RemovesByExile is set on a spell whose removal of its target
+	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
+	// Indestructible and regeneration do not answer it, so a reader does
+	// not pay for them against it. Declared on the card only.
+	RemovesByExile bool
+	// SurviveNeedsGift is set on a spell whose `survive` answer holds only
+	// when its gift was promised (#6789): Dawn's Truce's "if the gift was
+	// promised, permanents you control also gain indestructible". A
+	// reader prices the survive only on a cast that promises the gift.
+	// Declared on the card only.
+	SurviveNeedsGift bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -1288,6 +1299,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
+		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
+		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
