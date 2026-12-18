@@ -32,7 +32,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // voteValue scores answering ballot `ch` with offered option `index`.
 // The second return is false for an option pick that is not a ballot.
-func (st *state) voteValue(ch *protocol.PendingChoiceView, index *int) (float64, string, bool) {
+func (st *state) voteValue(cfg Config, ch *protocol.PendingChoiceView, index *int) (float64, string, bool) {
 	if ch == nil || ch.CouncilVote == nil || index == nil {
 		return 0, "", false
 	}
@@ -99,6 +99,11 @@ func (st *state) voteValue(ch *protocol.PendingChoiceView, index *int) (float64,
 	}
 	if c.Controller == st.me {
 		return -st.permanentValue(c), "vote against our own " + c.Name, true
+	}
+	if cfg.PricePickedRemoval && st.bf[c.InstanceID] != nil {
+		// #6921: the removal price the cast was priced by
+		// (picked_removal.go), so the ballot goes where the cast meant.
+		return 1 + st.cardTargetValue(cfg, c.InstanceID) + 0.5*float64(tally), "vote for the permanent to remove: " + c.Name, true
 	}
 	return 1 + st.permanentValue(c) + 0.5*float64(tally), "vote for their best permanent: " + c.Name, true
 }

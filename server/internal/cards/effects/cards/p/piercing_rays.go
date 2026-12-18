@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "8960a213-cb72-4d67-bb4e-bcb1f657b944",
 		Name:         "Piercing Rays",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

@@ -33,7 +33,9 @@ func init() {
 			Label:  "Play a land from your graveyard (Icetill Explorer)",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Icetill Explorer — mill a card", effects.Do(effects.MillCards{N: 1})),
+			// #6696: the mill is declared so a bot with a nearly empty
+			// library does not play a land that decks it.
+			effects.LandfallPaying("Icetill Explorer — mill a card", game.LandfallPayoff{Mills: 1}, effects.Do(effects.MillCards{N: 1})),
 		},
 	})
 }

@@ -117,6 +117,9 @@ type PurposeView struct {
 	Energy int `json:"energy,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
+	// PickedRemoval is present on a spell that removes one permanent
+	// nobody targets, chosen as it resolves (#6921): Council's Judgment.
+	PickedRemoval *PickedRemovalView `json:"picked_removal,omitempty"`
 	// DeathPayoff is set on a triggered row that pays out whenever a
 	// creature its controller controls dies.
 	DeathPayoff bool `json:"death_payoff,omitempty"`
@@ -548,6 +551,8 @@ type LandfallPayoffView struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per land.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// Mills is the cards its controller mills per land (#6696).
+	Mills int `json:"mills,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -595,6 +600,18 @@ type ResolutionManaView struct {
 // purpose was declared on any-player rows alone. Kept so a reader of
 // that ADR finds the type.
 type ActivationPurposeView = PurposeView
+
+// PickedRemovalView is game.PickedRemoval on the wire (#6921).
+type PickedRemovalView struct {
+	// Matches is the class it picks from (game.SweepMatches).
+	Matches string `json:"matches"`
+	// How is destroy, exile, bounce or sacrifice.
+	How string `json:"how"`
+	// By is "vote" or "controller": who picks.
+	By string `json:"by"`
+	// NotYours: only a permanent its controller doesn't control.
+	NotYours bool `json:"not_yours,omitempty"`
+}
 
 // SweepView is game.Sweep on the wire.
 type SweepView struct {
@@ -748,7 +765,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if l := p.LandfallPayoff; l != nil {
 		v.LandfallPayoff = &LandfallPayoffView{
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
-			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent,
+			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {
@@ -799,6 +816,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if s := p.Saves; s != nil {
 		v.Saves = &SavesView{Matches: string(s.Matches), Partial: s.Partial}
+	}
+	if r := p.PickedRemoval; !r.IsZero() {
+		v.PickedRemoval = &PickedRemovalView{Matches: string(r.Matches), How: string(r.How), By: string(r.By), NotYours: r.NotYours}
 	}
 	if s := p.Sweep; !s.IsZero() {
 		v.Sweep = &SweepView{

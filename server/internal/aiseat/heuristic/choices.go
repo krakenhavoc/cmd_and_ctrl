@@ -193,7 +193,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return v, why
 		}
 		// ADR 0146: a ballot (vote.go).
-		if v, why, ok := st.voteValue(ch, cp.OptionIndex); ok {
+		if v, why, ok := st.voteValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
 		// #2854: options that cost mana (costed_options.go). An option
@@ -337,7 +337,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// counter), so it goes to the bot's own permanent
 		// (beneficial_pick.go).
 		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && ch.PickTarget.Beneficial {
-			return st.beneficialPickValue(p.cfg, targets, p.beneficialRepeats(st, ch.Source)), "pick target: give it to our own"
+			return st.beneficialPickValueText(p.cfg, targets, p.beneficialRepeats(st, ch.Source), st.ownPickText(ch), p.cfg.PriceOwnPickGain), "pick target: give it to our own"
 		}
 		// #6699: a destroy does nothing to an indestructible permanent
 		// (destroy_targets.go).
@@ -373,6 +373,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// to the pick (trigger_targets.go).
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
 			return v, "pick target: what the trigger does to it"
+		}
+		// #6895: a pick among its own creatures goes where the effect
+		// adds the most (own_pick_gain.go).
+		if v, ok := p.ownPickValue(st, ch, targets); ok {
+			return v, "pick target: where it adds the most"
 		}
 		return st.targetsValue(p.cfg, targets), "pick target"
 

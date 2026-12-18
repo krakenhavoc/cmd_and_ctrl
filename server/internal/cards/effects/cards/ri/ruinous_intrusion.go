@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "4f945baa-40a9-4494-b2f9-f1926f3fec84",
 		Name:         "Ruinous Intrusion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			effects.TargetCreature("target creature you control", effects.YouControl()),

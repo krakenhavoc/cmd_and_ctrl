@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "241a50c5-f65f-4847-89c7-5c0ef6025dc1",
 		Name:         "Scour from Existence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

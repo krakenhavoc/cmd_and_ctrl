@@ -4557,6 +4557,7 @@ Every field is omitted when zero.
 | `tokens_per_controlled` | on a triggered or activated row: a lowercase creature subtype whose count under its controller's control is the number of creature tokens it creates, counted at resolution, so `tokens` stays absent (#3165) | Krenko, Mob Boss `goblin` |
 | `energy` | energy counters it gives its controller ([ADR 0129](decisions/0129-energy-getting-and-paying-it.md) §7) | Glimmer of Genius 2 |
 | `sweep` | present on a board wipe; see below | Wrath of God |
+| `picked_removal` | on a card: a spell that removes ONE permanent nobody targets, chosen as it resolves: `{matches, how, by, not_yours}`, `matches` and `how` in `sweep`'s vocabulary (`how` never `damage` or `minus`), `by` `vote` (each player votes, CR 701.38) or `controller`, `not_yours` for "a permanent you don't control" ([#6921](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6921)) | Council's Judgment `{"matches": "nonland_permanents", "how": "exile", "by": "vote", "not_yours": true}` |
 | `death_payoff` | on a triggered row: it pays out whenever a creature its controller controls dies; the row's other amounts (`lose_life_each_opponent`, `damage_each_opponent`, `life_gain`, a target entry's `life_loss`) are what one death does ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md#amendment-2026-12-15-what-one-death-does)) | Blood Artist |
 | `death_payoff_any_creature` | on a `death_payoff` row: it also fires when a creature another player controls dies ("whenever another creature dies"), what one death does unchanged (#6595) | Blood Artist, Falkenrath Noble |
 | `lose_life_each_opponent` | on a triggered row with `death_payoff` or `fires`: the life each opponent loses on one firing (#6610) | Zulaport Cutthroat 1 |
@@ -4588,7 +4589,7 @@ Every field is omitted when zero.
 | `death_extra_triggers` | on the card only: how many additional times a triggered ability of a permanent its controller controls triggers when a creature dying causes it to, the same doubling as the static the engine runs (#6610) | Teysa Karlov 1 |
 | `extra_loyalty_activations` | on the card or an activated row of the controller's own: how many more times this turn each planeswalker its controller controls may activate a loyalty ability, as though none had been activated ([#4191](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4191)). The engine's own record is per player, so a planeswalker that comes under that player's control later in the turn has it too | The Chain Veil's {4}, {T} row 1 |
 | `impulse` | cards it exiles from the top of its controller's library that its controller may play this turn ([#2480](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2480)). Not a draw: the card is lost unless it is played that turn | Professional Face-Breaker 1 |
-| `doubles_team_counters` | on an activated row of the controller's own only: it doubles the +1/+1 counters on each creature its controller controls, once, the amount counted from the board (#6595) | Bristly Bill, Spine Sower's {3}{G}{G} row |
+| `doubles_team_counters` | on an activated row of the controller's own, or a triggered row that `fires` on `self_attacks` ([#6921](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6921)): it doubles the +1/+1 counters on each creature its controller controls, once, the amount counted from the board (#6595) | Bristly Bill, Spine Sower's {3}{G}{G} row; Kalonian Hydra's attack trigger |
 | `source_counters` | on an activated row of the controller's own only: the +1/+1 counters it puts on its own source, to stay ([#5083](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5083)). A counter put on a target is not here, and a pump until end of turn is `pump` | Hangarback Walker's {1}, {T} row 1 |
 | `team_pump` | on an activated row of the controller's own, on the card (a spell's effect or a permanent's enters effect, [#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)), on a spell's mode ([#6610](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6610)), or on a triggered row with `fires` `self_attacks` ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)): what it gives each creature its controller controls until end of turn, with no target, in `pump`'s fields ([#4320](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4320)). A benefit with printed amounts, on a row whose whole effect it is; `pump` is what a row gives its own source | Purphoros, God of the Forge's {2}{R} row `{"power": 1}`; Overrun `{"power": 3, "toughness": 3, "keywords": ["trample"]}`; Akroma's Will's first mode `{"keywords": ["flying", "vigilance", "double strike"]}` |
 | `team_pump_min_power` | `team_pump` reaches only the creatures with at least this power as it resolves ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)) | Goreclaw, Terror of Qal Sisma's attack trigger: `team_pump` `{"power": 1, "toughness": 1, "keywords": ["trample"]}`, `team_pump_min_power` 4, `fires` `self_attacks` |
@@ -4714,6 +4715,10 @@ controller for each land, as printed amounts:
   Untamed 1).
 - `damage_each_opponent`: damage its source deals to each opponent
   (Sabotender 1).
+- `mills`: cards its controller mills (Icetill Explorer 1,
+  [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696)). Not a
+  payoff; a bot counts it, with `draws`, against the cards left in its
+  library.
 
 A payoff counted at resolution (Avenger of Zendikar's counter on each
 Plant) or conditioned on the lands (Field of the Dead) declares none. It

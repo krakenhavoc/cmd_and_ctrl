@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "211d1c59-0111-48dd-9ff6-d03e7ff2ad5c",
 		Name:         "Kin-Tree Severance",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target permanent with mana value 3 or greater", effects.ManaValueGE(3)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

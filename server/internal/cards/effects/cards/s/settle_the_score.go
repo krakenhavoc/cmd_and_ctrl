@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "2f18bb2d-249f-4d7a-a0f7-8a285d365777",
 		Name:         "Settle the Score",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.ExileFirstLegalCardTarget(ctx.Game, item); err != nil {

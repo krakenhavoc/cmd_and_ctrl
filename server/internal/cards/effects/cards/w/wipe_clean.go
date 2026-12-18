@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "f5cbc4f3-4e73-405f-9daf-e5b7c73fa6ee",
 		Name:         "Wipe Clean",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

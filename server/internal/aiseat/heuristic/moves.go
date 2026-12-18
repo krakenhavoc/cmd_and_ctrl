@@ -780,6 +780,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		return v, reason
 
 	case legal.KindMana:
+		// #6850 (sacrifice_exiled.go): an Altar sacrificing what an
+		// opponent's exile is about to take.
+		if v, ok := p.manaSacrificeValue(st, m); ok {
+			return v, "sacrifice what is being exiled anyway"
+		}
 		// Casts already carry auto_tap, so floating mana buys the bot
 		// nothing and empties at the next step boundary (CR 106.4).
 		// Priced negative so it is only ever reached when literally
@@ -972,6 +977,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
 		v += drainV
 		finisherWhy += drainWhy
+		// #6921: an untargeted pick is removal at the pick the bot
+		// votes for (picked_removal.go).
+		if pv, pick := p.pickedRemovalValue(st, card); pick != nil {
+			v += pv
+			finisherWhy += " (removes " + pick.Name + ")"
+		}
 		if idleProxy > 0 && !p.purposePriced(ps) {
 			// wasted_targets.go: the picks that remove nothing take
 			// their share of the proxy for what the spell does.
@@ -1530,6 +1541,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base := st.permanentValue(c)
 		if isCreature(c) {
 			base = st.w.CreatureValue(c)
+			if cfg.RemovalSeesAttackGrowth {
+				// #6921: Kalonian Hydra at its next attack's size.
+				base = max(base, st.w.CreatureValue(attackGrown(c)))
+			}
 		}
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660).

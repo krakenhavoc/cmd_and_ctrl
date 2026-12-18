@@ -38,6 +38,11 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"72deedab-7c17-4505-aeca-4bc8596d80a5", "Tribute to the World Tree", []game.Purpose{
 			{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 2, DrawsAtPower: 3},
 		}},
+		// #6903: The Great Henge, a counter and a card for each nontoken
+		// creature that enters.
+		{"78427103-9543-41fb-b6d4-72963fe87275", "The Great Henge", []game.Purpose{
+			{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 1},
+		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
 		// #6659: a Human for each opponent, each time its controller attacks.

@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "dc9374df-134d-4d32-842e-991e2bfb2dc1",
 		Name:         "Shattering Blow",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstTarget(ctx.Game, item)

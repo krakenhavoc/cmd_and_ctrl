@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "d97fd43b-146f-4d13-9c45-51bceaff742e",
 		Name:         "Hour of Glory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)

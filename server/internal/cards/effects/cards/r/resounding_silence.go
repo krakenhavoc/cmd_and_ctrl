@@ -25,7 +25,7 @@ func init() {
 		Name:         "Resounding Silence",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileEveryLegalCardTarget(ctx.Game, item)
 		},

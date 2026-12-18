@@ -8,6 +8,10 @@ import (
 )
 
 func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
+	// #6696 (landfall_library.go): a drop that empties the library.
+	if p.landDropDecks(st) {
+		return suicideValue, "land drop declined: its landfall draws and mills empty the library"
+	}
 	v, why := p.landDropOrder(st, m)
 	// Only on the drop's ordinary price: a bounce land held back for the
 	// turn's casts (PassThreshold + bounceAfterCasts) keeps its place.

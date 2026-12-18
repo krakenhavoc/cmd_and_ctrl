@@ -44,7 +44,14 @@ import (
 //   - what destroys or sacrifices before what counts the creatures that
 //     died this turn;
 //   - a trigger that copies its controller's other triggered abilities
-//     before the ones it would copy (#6862, Ulalek, Fused Atrocity).
+//     before the ones it would copy (#6862, Ulalek, Fused Atrocity);
+//   - an untap (Amulet of Vigor's "untap it") before a bounce land's
+//     "return a land you control to its owner's hand": the land untaps
+//     first, its controller may tap it for mana while the return waits,
+//     and may then return it (#6962);
+//   - a pump until end of turn ("it gets +2/+2", Trail of Mystery)
+//     before what reads power, and a fight reads power (Temur War
+//     Shaman: the face-up creature fights with the +2/+2) (#6963).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -82,6 +89,14 @@ type TriggerTraits struct {
 	// triggered abilities on the stack as it resolves (#6862, Ulalek,
 	// Fused Atrocity): it copies only what has not resolved yet.
 	CopiesTriggers bool
+	// Untaps is a trigger that untaps a permanent of its controller's
+	// (Amulet of Vigor's "untap it"), and ReturnsLand a bounce land's
+	// "return a land you control to its owner's hand" (#6962).
+	Untaps      bool
+	ReturnsLand bool
+	// Pumps is a trigger that gives a creature +N/+N, or +X/+0, until
+	// end of turn (#6963): what reads power reads it once it resolves.
+	Pumps bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -149,6 +164,14 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("equal to its toughness") {
 		t.ReadsPower = true
 	}
+	// #6963: each creature in a fight deals damage equal to its power
+	// (CR 701.14a), so a fight reads it.
+	if has("fight") {
+		t.ReadsPower = true
+	}
+	if (has("gets +") || has("get +")) && has("until end of turn") {
+		t.Pumps = true
+	}
 	// "Each player draws" includes the controller (#6766); "target
 	// player draws" may not.
 	if (has("draw ") || has("draws ")) && !has("opponent draws") && (!has("player draws") || has("each player draws")) {
@@ -205,6 +228,15 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	if has("copy all") && has("triggered abilities you control") {
 		t.CopiesTriggers = true
+	}
+	// #6962: "untap it", "untap target land", not "doesn't untap during
+	// its controller's next untap step" (Junk Winder taps).
+	if (has("untap it") || has("untap that") || has("untap target") || has("untap up to")) &&
+		!has("doesn't untap") && !has("don't untap") {
+		t.Untaps = true
+	}
+	if has("return a land you control to its owner's hand") {
+		t.ReturnsLand = true
 	}
 	return t
 }
@@ -359,6 +391,16 @@ var triggerOrderRules = []triggerOrderRule{
 	}},
 	{"removal before what counts deaths", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.CausesDeaths && b.CountsDeaths)
+	}},
+	{"pumps before what reads power", func(a, b TriggerTraits, _ int) float64 {
+		// #6963: Trail of Mystery's +2/+2 before Temur War Shaman's
+		// fight. A pump that also reads power keeps its place.
+		return b2f(a.Pumps && !a.ReadsPower && b.ReadsPower)
+	}},
+	{"untap before a land returns to hand", func(a, b TriggerTraits, _ int) float64 {
+		// #6962: Amulet of Vigor's untap before Simic Growth Chamber's
+		// return, so the untapped land can be tapped for mana first.
+		return b2f(a.Untaps && !a.ReturnsLand && b.ReturnsLand)
 	}},
 }
 

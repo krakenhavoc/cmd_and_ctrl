@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "5a898412-5b1e-4217-ac78-5b4099ed8e16",
 		Name:         "Angelic Ascension",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve:    effects.S82M21B1ExileThenItsControllerCreates("4/4 white Angel with flying"),
 	})

@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ebdd29c0-2c33-4410-a05c-80ced58c7b81",
 		Name:         "Reciprocate",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature that dealt damage to you this turn", effects.DealtDamageToYouThisTurn()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

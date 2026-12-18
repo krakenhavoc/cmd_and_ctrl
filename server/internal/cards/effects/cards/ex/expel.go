@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "58776b25-794e-4a87-bc71-a77c025b9b03",
 		Name:         "Expel",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

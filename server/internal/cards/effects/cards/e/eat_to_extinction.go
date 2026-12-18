@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "bf5f348e-d748-48e2-b483-740109e71176",
 		Name:         "Eat to Extinction",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve:    effects.ResolveSteps(effects.ExileChosenTarget{}, effects.Surveil{N: 1}),
 	})

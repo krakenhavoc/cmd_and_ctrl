@@ -186,6 +186,12 @@ type Purpose struct {
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep
+	// PickedRemoval marks a spell that removes ONE permanent of a class
+	// that nobody targets: it is chosen as the spell resolves, by a vote
+	// or by its controller (#6921). Council's Judgment exiles the
+	// nonland permanent its caster doesn't control with the most votes.
+	// The zero value is "none". Declared on the card only.
+	PickedRemoval PickedRemoval
 	// DeathPayoff is set on a TRIGGERED row that pays out whenever a
 	// creature its controller controls dies: Blood Artist, Zulaport
 	// Cutthroat (ADR 0126 §7). Refused on every other slot.
@@ -446,7 +452,8 @@ type Purpose struct {
 	// Bristly Bill, Spine Sower's "{3}{G}{G}: Double the number of
 	// +1/+1 counters on each creature you control." The amount is the
 	// board's, so it is a flag the reader counts from the view. Refused
-	// off an activated row of its controller's own.
+	// off an activated row of its controller's own, or a triggered row
+	// that fires on its source's attack (Kalonian Hydra, #6921).
 	DoublesTeamCounters bool
 	// TeamBaseX: the row sets each creature its controller controls to
 	// base power and toughness X/X until end of turn, X the activation's
@@ -1028,6 +1035,10 @@ type LandfallPayoff struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent: Sabotender 1.
 	DamageEachOpponent int
+	// Mills is the cards its controller mills (#6696): Icetill Explorer
+	// 1. Not a payoff the bot prices, but cards the library loses, which
+	// a nearly empty library cannot spare.
+	Mills int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -1088,6 +1099,36 @@ type LifeGainPayoff LandfallPayoff
 func (p Purpose) IsZero() bool {
 	return p == Purpose{}
 }
+
+// PickedRemoval is a removal spell's untargeted pick (#6921): the class
+// it picks from (a SweepMatch), how it removes the pick (a SweepHow that
+// takes no amount), who picks, and whether only a permanent its
+// controller doesn't control can be picked.
+type PickedRemoval struct {
+	Matches SweepMatch
+	How     SweepHow
+	// By is PickedByVote (each player votes, CR 701.38) or
+	// PickedByController.
+	By PickedBy
+	// NotYours: "a permanent you don't control".
+	NotYours bool
+}
+
+// IsZero reports whether no picked removal is declared.
+func (r PickedRemoval) IsZero() bool { return r == PickedRemoval{} }
+
+// PickedBy is who chooses a PickedRemoval's permanent.
+type PickedBy string
+
+const (
+	// PickedByVote: each player votes for one (CR 701.38).
+	PickedByVote PickedBy = "vote"
+	// PickedByController: the spell's controller chooses one.
+	PickedByController PickedBy = "controller"
+)
+
+// PickedBys is every PickedBy, for validation.
+var PickedBys = []PickedBy{PickedByVote, PickedByController}
 
 // Sweep describes a board wipe: which permanents it matches, how it
 // removes them, and for damage or -N/-N, how much.
@@ -1382,6 +1423,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 	}
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.PickedRemoval = p.PickedRemoval
+	if out.PickedRemoval.IsZero() {
+		out.PickedRemoval = o.PickedRemoval
+	}
 	out.CreatureEntryCounters = p.CreatureEntryCounters + o.CreatureEntryCounters
 	// #4978: the riders. A discover's N is one discover's, so a fused
 	// spell keeps the half that declares one rather than adding them.

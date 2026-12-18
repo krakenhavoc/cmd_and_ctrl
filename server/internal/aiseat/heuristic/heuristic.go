@@ -356,6 +356,14 @@ type Config struct {
 	// nothing of the bot's own clears: below LeftoverThreshold, because
 	// the counters are otherwise lost for nothing (doomed_counters.go).
 	DoomedCounterBar float64
+	// SacrificeExiledAnyway prices sacrificing a permanent an opponent's
+	// item on the stack is about to exile (RemovesByExile) at nothing, and
+	// credits its own death triggers at DeathPayoff; a mana ability that
+	// sacrifices it (Ashnod's Altar) is priced as that sacrifice, and
+	// Layer A lets such a window through (sacrifice_exiled.go, #6850).
+	// Off (the baseline and the arena's `heuristic-noexiledsacrifice`)
+	// an exile is read as any removal.
+	SacrificeExiledAnyway bool
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -818,6 +826,19 @@ type Config struct {
 	// Pridemate's +1/+1 counter. Off (the zero value) prices the grant by
 	// its life alone.
 	PriceLifeGainPayoffs bool
+	// PricePickedRemoval prices a cast whose card declares an
+	// untargeted pick (Purpose.PickedRemoval, #6921, picked_removal.go)
+	// as removal of the best permanent it may pick, and scores an object
+	// vote by the same removal price: Council's Judgment. Off (the zero
+	// value) leaves such a cast at the cast floor and votes by the
+	// permanent's board value.
+	PricePickedRemoval bool
+	// RemovalSeesAttackGrowth prices removing an opponent's creature
+	// whose own attack trigger doubles its +1/+1 counters (Kalonian
+	// Hydra, Purpose.DoublesTeamCounters on a self_attacks row) at the
+	// size its next attack makes it (#6921, picked_removal.go). Off (the
+	// zero value) prices it at its size now.
+	RemovalSeesAttackGrowth bool
 	// PriceDrawPunishers charges each card a move draws for the bot the
 	// life its opponents' declared per-draw punishers make it lose
 	// (#6920, draw_punisher.go): Sheoldred, the Apocalypse's 2. Off (the
@@ -1279,6 +1300,16 @@ type Config struct {
 	// every payoff counts its own death, as before. On in DefaultConfig;
 	// off in BaselineConfig.
 	DrainOthersOnly bool
+	// PriceOwnPickGain prices a trigger's pick among the bot's own
+	// creatures by what the effect adds to each (own_pick_gain.go,
+	// #6895): nothing on a Saga creature past its last chapter, for a
+	// keyword it has or for growth on a creature already lethal; a
+	// shield by what losing the creature costs. It also sets
+	// PriceBeneficialPicks' tiebreak. Off, the arena's
+	// `heuristic-flatownpicks`, every own creature is priced the same
+	// and the first listed wins. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceOwnPickGain bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1452,6 +1483,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobites`.
 	PriceBites bool
+	// LandfallKeepsLibrary prices a land drop whose declared landfall
+	// draws and mills reach the cards left in the bot's library as a
+	// loss (landfall_library.go, #6696): Tatyova's draw and Icetill
+	// Explorer's mill took the last two cards. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-landfalldecks`.
+	LandfallKeepsLibrary bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -1515,6 +1552,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdland`.
 	LandBeforeHold bool
+	// FetchBeforeCasts cracks a fetch land whose land enters untapped
+	// before a cast in the bot's own main phase (fetch_first.go, #6903),
+	// so the next window counts its mana and offers what it unlocks. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-castbeforefetch`.
+	FetchBeforeCasts bool
 	// LandBeforeX plays an untapped land drop priced above the bar before
 	// a cast with X in the bot's own main phase, so X counts the land's
 	// mana (land_hold.go, #6902). On in DefaultConfig; off in
@@ -2336,6 +2379,9 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
+		// #6921: Council's Judgment is removal at its best pick.
+		PricePickedRemoval:      true,
+		RemovalSeesAttackGrowth: true,
 		// #6919: Vito's team lifelink is the damage it gains and drains.
 		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
@@ -2450,6 +2496,8 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// #6918: Syr Konrad does not see his own death.
 		DrainOthersOnly: true,
+		// #6895: and to the creature it helps most.
+		PriceOwnPickGain: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -2500,6 +2548,8 @@ func DefaultConfig() Config {
 		BenefitsNoThreat: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
+		// #6696: a land drop that decks the bot.
+		LandfallKeepsLibrary: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2554,6 +2604,8 @@ func DefaultConfig() Config {
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
 		LandBeforeHold: true,
+		// #6903: the fetch before the casts.
+		FetchBeforeCasts: true,
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
@@ -2618,7 +2670,9 @@ func DefaultConfig() Config {
 		DoomedLifeOutlets: true,
 		DoomedCounters:    true,
 		DoomedCounterBar:  -1.00,
-		DeathPayoff:       0.60,
+		// #6850: and certainly when an exile is taking it.
+		SacrificeExiledAnyway: true,
+		DeathPayoff:           0.60,
 
 		PriceAnswers:        true,
 		PriceAnswerOnlyRows: true,
@@ -2836,6 +2890,7 @@ func BaselineConfig() Config {
 	c.SacrificeDyingAnyway = false
 	c.DoomedLifeOutlets = false
 	c.DoomedCounters = false
+	c.SacrificeExiledAnyway = false
 	c.DeathPayoff = 0
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
@@ -2948,6 +3003,8 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
+	c.PricePickedRemoval = false
+	c.RemovalSeesAttackGrowth = false
 	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
@@ -3013,6 +3070,7 @@ func BaselineConfig() Config {
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.DrainOthersOnly = false
+	c.PriceOwnPickGain = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false
@@ -3037,6 +3095,7 @@ func BaselineConfig() Config {
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
 	c.PriceBites = false
+	c.LandfallKeepsLibrary = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
@@ -3064,6 +3123,7 @@ func BaselineConfig() Config {
 	c.KeepManaSources = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
+	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
@@ -3534,6 +3594,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landBeforeX(st, in.Moves, d); ok {
 		// #6902 (land_hold.go): an X spell's X counts the land drop.
+		d, plan = d2, nil
+	} else if d2, ok := p.fetchBeforeCast(st, in.Moves, d); ok {
+		// #6903 (fetch_first.go): the fetched land's mana is on offer.
 		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)

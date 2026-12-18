@@ -5464,6 +5464,8 @@ export interface LandfallPayoffView {
   counters?: number;
   energy?: number;
   damage_each_opponent?: number;
+  // #6696: the cards its controller mills per land.
+  mills?: number;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.
