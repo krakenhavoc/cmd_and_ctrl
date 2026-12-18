@@ -1,0 +1,142 @@
+package game
+
+import (
+	"sort"
+
+	"github.com/google/uuid"
+)
+
+// autotap_stranded.go — #6931: a payment that strands a Signet.
+//
+// The costed planner (#2455) runs when the ordinary one finds no plan,
+// and since #6779 and #6834 when the ordinary plan spends a Treasure or
+// taps a utility source. When lands alone pay, a Signet is never
+// considered. That is right while a land is left to pay the Signet's {1}
+// later, but a payment that taps every land and leaves the Signet
+// untapped strands it: nothing is left to activate it with, so its mana
+// is lost for the turn. Harsh Mentor {1}{R} was paid with Smoldering
+// Marsh and a Swamp beside Rakdos Signet; a player paying by hand taps
+// the Swamp into the Signet, pays with its {B}{R} and keeps the Marsh.
+// The same holds for a Signet the cast sacrifices (Deadly Dispute): it
+// leaves anyway, so a land that funds it on its way out is a land saved.
+//
+// So when the ordinary plan leaves a costed source it could fund no
+// longer (its cost is more than the mana the plan leaves, or the cast
+// sacrifices it), the costed planner is asked over the plain candidates
+// (plainSource: no Treasure, life, card or utility source), and its plan
+// is taken when it leaves more mana to make (manaLeftAfter), keeps as
+// many held cards payable, taps no more utility sources, and spends
+// nothing the first plan did not (heldThrift).
+//
+// ORDERING ONLY, the bound every planner preference has (#1212): both
+// plans pay the same cost from the same candidates, a caller's locks
+// stay excluded, and the payer still runs the chosen plan on a clone
+// first (planFundsLocked).
+
+// manaLeftAfter is how much mana the sources `plan` leaves untapped
+// could still make, by count and not by colour: each permanent's largest
+// ordinary output, and each costed source's net gain (what it makes less
+// what it owes) when the ordinary mana left could pay the cheapest
+// costed source's cost. A permanent the cast sacrifices makes nothing
+// afterwards.
+func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
+	in := make(map[uuid.UUID]bool, len(plan))
+	for _, e := range plan {
+		in[e.CardID] = true
+	}
+	most := map[uuid.UUID]int{}
+	for _, s := range ordinary {
+		if in[s.CardID] || s.Doomed {
+			continue
+		}
+		if n := len(s.Slots); n > most[s.CardID] {
+			most[s.CardID] = n
+		}
+	}
+	left := 0
+	for _, n := range most {
+		left += n
+	}
+	type gain struct{ owe, net int }
+	gains := map[uuid.UUID]gain{}
+	for _, s := range costed {
+		if in[s.CardID] || s.Doomed {
+			continue
+		}
+		if _, ordinaryToo := most[s.CardID]; ordinaryToo {
+			continue
+		}
+		owe := s.Cost.Generic + len(s.Cost.Required)
+		g := gain{owe: owe, net: len(s.Slots) - owe}
+		if old, seen := gains[s.CardID]; !seen || g.net > old.net {
+			gains[s.CardID] = g
+		}
+	}
+	if len(gains) == 0 {
+		return left
+	}
+	list := make([]gain, 0, len(gains))
+	for _, g := range gains {
+		list = append(list, g)
+	}
+	sort.Slice(list, func(a, b int) bool { return list[a].owe < list[b].owe })
+	if left < list[0].owe {
+		return left
+	}
+	for _, g := range list {
+		left += g.net
+	}
+	return left
+}
+
+// strandsCosted reports whether `plan` leaves a costed source it can no
+// longer fund: one the cast sacrifices, or one whose cost is more than
+// the ordinary mana the plan leaves.
+func strandsCosted(plan tapPlan, ordinary, costed []tapSource) bool {
+	in := make(map[uuid.UUID]bool, len(plan))
+	for _, e := range plan {
+		in[e.CardID] = true
+	}
+	left := manaLeftAfter(plan, ordinary, nil)
+	for _, s := range costed {
+		if in[s.CardID] {
+			continue
+		}
+		if s.Doomed || left < s.Cost.Generic+len(s.Cost.Required) {
+			return true
+		}
+	}
+	return false
+}
+
+// unstrandCostedLocked is the check above: `plan` pays `cost` (through
+// the pool shortfall it was planned for), and the result is a costed
+// plan for the whole of `cost` that funds the stranded source, or false
+// when there is none or it is no better.
+//
+// Caller must hold g.mu.
+func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
+		return nil, false
+	}
+	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
+	if len(costed) == 0 {
+		return nil, false
+	}
+	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	if !strandsCosted(plan, ordinary, costed) {
+		return nil, false
+	}
+	cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource)
+	if !ok || manaLeftAfter(cplan, ordinary, costed) <= manaLeftAfter(plan, ordinary, costed) {
+		return nil, false
+	}
+	j := &heldJudge{g: g, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
+	all := append(append([]tapSource(nil), ordinary...), costed...)
+	was, wasThrift := j.judge(plan, all)
+	now, nowThrift := j.judge(cplan, all)
+	if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
+		return nil, false
+	}
+	return cplan, true
+}

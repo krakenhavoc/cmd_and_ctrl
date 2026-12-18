@@ -1399,9 +1399,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// match the window, a targeted row's included.
 									// #6523: and a move aimed at the seat's own
 									// trigger on top of the stack answers it.
+									// #6941: and a ninjutsu row matches while
+									// the seat has an unblocked attacker.
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
-										e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
-											selfSacrificed(source, zone, ab.Cost.SacrificeSelf))),
+										e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
+											e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
+												selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,

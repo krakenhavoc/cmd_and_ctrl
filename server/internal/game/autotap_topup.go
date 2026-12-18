@@ -516,6 +516,14 @@ func (g *Game) autoTapTopUpMemoLocked(
 					return cplan, cost, true
 				}
 			}
+			// #6931: the plan taps the lands a Signet needed and
+			// strands it. A costed plan that funds it and leaves more
+			// mana is kept when the payment would fund the cost with it.
+			if !probe {
+				if cplan, cok := g.unstrandCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					return cplan, cost, true
+				}
+			}
 			return plan, short, true
 		}
 	}

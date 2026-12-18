@@ -3,6 +3,7 @@ package heuristic_test
 import (
 	"context"
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/google/uuid"
@@ -125,14 +126,21 @@ func TestReturnOfTheWildspeakerCountsTheGreatestNonHumanPower(t *testing.T) {
 	}
 }
 
-// Fact or Fiction keeps two of its five, so it is priced at two cards
-// drawn, the same as a Divination of its cost would be.
-func TestFactOrFictionIsPricedAsTwoCards(t *testing.T) {
+// Fact or Fiction keeps the pile worth more of its five, so it is priced
+// at half of them, 2.5 cards (Config.PricePileHalf); off, at two, the
+// same as a Divination of its cost.
+func TestFactOrFictionIsPricedAsHalfItsCards(t *testing.T) {
 	cfg := heuristic.DefaultConfig()
 	fof := drawRank(t, cfg, factOrFiction(cardID(1)), -1, 1)
 	two := drawRank(t, cfg, sorcery(cardID(1), 0, "Divination", "{3}{U}", &protocol.PurposeView{Draws: 2}), -1, 1)
-	if fof != two {
-		t.Errorf("Fact or Fiction %.2f, a two-card draw %.2f — want the same", fof, two)
+	if d, want := fof-two, 0.5*cfg.Weights.Hand; math.Abs(d-want) > 1e-9 {
+		t.Errorf("Fact or Fiction %.2f, a two-card draw %.2f: want half a card (%.2f) more", fof, two, want)
+	}
+	off := cfg
+	off.PricePileHalf = false
+	if fof, two := drawRank(t, off, factOrFiction(cardID(1)), -1, 1),
+		drawRank(t, off, sorcery(cardID(1), 0, "Divination", "{3}{U}", &protocol.PurposeView{Draws: 2}), -1, 1); fof != two {
+		t.Errorf("PricePileHalf off: Fact or Fiction %.2f, a two-card draw %.2f, want the same", fof, two)
 	}
 }
 
