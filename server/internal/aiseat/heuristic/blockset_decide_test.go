@@ -46,6 +46,8 @@ func blockedWith(t *testing.T, in aiseat.Input, on bool) (string, string) {
 	d := decideWith(t, in, func(c *heuristic.Config) {
 		c.BlockSetSurvives = on
 		c.BlockLifeCurve = false
+		// #6796's commander track prices the same blocks on its own.
+		c.BlockCommanderDamage = false
 	})
 	if d.Index < 0 || in.Moves[d.Index].Kind != legal.KindBlock {
 		return "", d.Reason
