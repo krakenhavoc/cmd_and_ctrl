@@ -25,6 +25,7 @@ func init() {
 		Name:         "Wolfwillow Haven",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana("Wolfwillow Haven — add an additional {G}", "{G}"),
 		},

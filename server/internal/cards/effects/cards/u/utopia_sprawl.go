@@ -44,6 +44,7 @@ func init() {
 		Name:         "Utopia Sprawl",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(effects.Subtype("Forest")),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		AsEnters:     effects.ChooseColorAsEnters(game.ColorForMana, "Utopia Sprawl"),
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForManaFunc(

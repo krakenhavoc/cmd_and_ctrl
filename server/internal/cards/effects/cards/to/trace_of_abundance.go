@@ -29,6 +29,7 @@ func init() {
 		Name:         "Trace of Abundance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static:       []game.StaticAbility{effects.GrantToAttached("shroud")},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana(
