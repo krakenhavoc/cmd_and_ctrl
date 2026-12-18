@@ -144,7 +144,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nopowersweeps":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoPowerSweeps},
 		"heuristic-nooneshotcasts":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoOneShotCasts},
 		"heuristic-fullsurvive":             {Tier: tiers.Heuristic, Variant: botarena.VariantFullSurvive},
-		"heuristic-flatownpicks":           {Tier: tiers.Heuristic, Variant: botarena.VariantFlatOwnPicks},
+		"heuristic-flatownpicks":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatOwnPicks},
 		"heuristic-ownseatfirst":            {Tier: tiers.Heuristic, Variant: botarena.VariantOwnSeatFirst},
 		"heuristic-baremodes":               {Tier: tiers.Heuristic, Variant: botarena.VariantBareModes},
 		"heuristic-noopenfree":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoOpenFree},
