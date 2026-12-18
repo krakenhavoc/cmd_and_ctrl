@@ -67,7 +67,10 @@ import (
 //   - a counter (targets_stack, read from the announcement, not a kind):
 //     an opponent's item on the stack;
 //   - combat_grant, animate, makes_blocker: a combat that involves you,
-//     in the steps where they can still change it (Q1). Not beginning of
+//     in the steps where they can still change it (Q1). A CAST that
+//     declares makes_blocker (a flash creature, an instant-speed token
+//     maker) also matches an opponent's end step with an empty stack
+//     (#6860, ADR 0009's amendment of 2026-12-18). Not beginning of
 //     combat, your own or anyone's. They matched your own beginning of
 //     combat (CR 507.2: the last priority before attacks) until the owner
 //     decided on 2026-10-31 (#4734) that a manland, a Crew row or a
@@ -144,6 +147,11 @@ type answerWindow struct {
 	// combat_grant move carries no verdict (the owner's decision of
 	// 2026-10-31, #4734) instead of false.
 	ownBeginCombat bool
+	// oppEndEmpty is set at an opponent's end step with nothing on the
+	// stack: where a cast that declares makes_blocker (a flash creature,
+	// an instant-speed token maker) matches (#6860, ADR 0009's amendment
+	// of 2026-12-18). An activation does not.
+	oppEndEmpty bool
 	// ownTopTrigger is the top item of the stack when it is a triggered
 	// ability the seat controls (#6523), else uuid.Nil: the item a move
 	// that targets it answers (ownTriggerVerdict).
@@ -169,6 +177,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.matched |= game.AnswerRestrict
 	}
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
+	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
 	w.ownTopTrigger = ownTopTrigger(g, seat)
 	return w
 }
@@ -474,6 +483,13 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack bool, costIDs ...[]uuid.UUID) *bool {
 	if answers != 0 && answers != game.AnswerValue && givesUpCreature(g, costIDs...) {
 		answers |= game.AnswerSacOutlet
+	}
+	// #6860: an opponent's empty end step is the window a flash creature
+	// or an instant-speed token maker is held for, so its cast matches
+	// there, as #2877 kept a value instant stopping you there.
+	if w.oppEndEmpty && answers.HasAny(game.AnswerMakesBlocker) {
+		now := true
+		return &now
 	}
 	return w.verdict(answers, targetsStack, nil)
 }

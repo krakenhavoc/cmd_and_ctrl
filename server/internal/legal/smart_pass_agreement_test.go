@@ -47,6 +47,12 @@ import (
 
 const smartPassFixturePath = "testdata/smart_pass_agreement.json"
 
+// Oracle IDs of the #6860 frames' cards.
+const (
+	oracleFaerieMastermindSP = "a984db23-40ea-428d-829f-e944267280f8"
+	oracleRaiseTheAlarmSP    = "5b2364d7-a811-4595-a1b4-224c70555ffa"
+)
+
 // smartPassMove is one source and kind of a frame's cast, activation and
 // mana moves, and the answers_now every one of them carries: true,
 // false, or null for a move that keeps today's class.
@@ -220,6 +226,29 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			"the same combat in the regular combat damage step: damage is dealt before anyone gets priority",
 			declared{row: {verdict(false), "the regular combat damage step matches nothing (CR 117.5, 704.5g)"}},
 			false, "nothing the seat holds matches"))
+	}
+	// #6860: an opponent's empty end step is where a flash creature or an
+	// instant-speed token maker is cast (ADR 0009's amendment of
+	// 2026-12-18). Its makes_blocker cast matches there.
+	for _, c := range []struct {
+		name, frame string
+		card        game.Card
+		land        string
+	}{
+		{"Faerie Mastermind", "opponent_end_step_flash_creature", game.Card{Name: "Faerie Mastermind", TypeLine: "Creature — Faerie Rogue",
+			ManaCost: "{1}{U}", Power: 2, Toughness: 1, OracleID: oracleFaerieMastermindSP}, "Island"},
+		{"Raise the Alarm", "opponent_end_step_instant_token_maker", game.Card{Name: "Raise the Alarm", TypeLine: "Instant",
+			ManaCost: "{1}{W}", OracleID: oracleRaiseTheAlarmSP}, "Plains"},
+	} {
+		s := newSmall("krakenhavoc")
+		lands(s.g, s.seat, c.land, c.land, 2)
+		id := handCard(s.seat, c.card)
+		advanceTo(t, s.g, game.StepEnd)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, c.frame,
+			"an opponent's end step, the stack empty; the seat holds "+c.name+" and two lands",
+			declared{id: {verdict(true), c.name + " declares makes_blocker, which an opponent's empty end step matches for a cast (#6860)"}},
+			true, "a matched answer at an opponent's end step holds (rule 7)"))
 	}
 	{
 		s := newSmall("krakenhavoc")
