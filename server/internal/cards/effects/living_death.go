@@ -69,13 +69,19 @@ import (
 // holds the whole batch until it is answered, and then everything
 // lands together; the cards wait in exile meanwhile.
 //
+// The purpose declares the swap: a Sweep that sacrifices every creature
+// and ReturnsGraveyardCreatures (#6923).
+//
 // No simplification.
 func init() {
 	Register(Spec{
 		OracleID:     "9e6a3df4-67a3-452e-a6ef-f04dbadb21ef",
 		Name:         "Living Death",
 		Completeness: CompletenessFull,
-		OnResolve:    LivingDeathResolve,
+		// #6923: what leaves and what comes back, so the bot prices the
+		// swap by each side's change.
+		Purpose:   game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepSacrifice}, ReturnsGraveyardCreatures: true},
+		OnResolve: LivingDeathResolve,
 	})
 }
 

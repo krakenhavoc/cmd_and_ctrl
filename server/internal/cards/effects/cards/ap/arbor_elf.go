@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Untap target Forest.",
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetPermanent("target Forest", effects.B05HasSubtype("Forest")),
+			Targets: effects.Beneficial(effects.TargetPermanent("target Forest", effects.B05HasSubtype("Forest"))),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 					return nil

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Security Blockade",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
-		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Security Blockade — create a 2/2 white Knight creature token with vigilance",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 white Knight with vigilance"), N: 1})),

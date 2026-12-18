@@ -26,6 +26,7 @@ func init() {
 		Name:         "Squirrel Nest",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: squirrelNestGrant,
 			Activated: []effects.ActivatedAbility{{

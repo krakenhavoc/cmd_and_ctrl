@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouCast(nil, msBumbleflowerLabel, msBumbleflowerResolve),
-				effects.Clauses(effects.TargetPlayer("target opponent", effects.Opponent()), effects.TargetCreature("target creature"))),
+				effects.Clauses(effects.TargetPlayer("target opponent", effects.Opponent()), effects.Beneficial(effects.TargetCreature("target creature")))),
 		},
 	})
 }

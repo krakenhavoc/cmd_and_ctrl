@@ -5296,6 +5296,10 @@ export interface PurposeView {
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;
+  // #6923: the spell returns every creature card each player exiled
+  // from their graveyard, beside a Sweep that sacrifices every creature
+  // (Living Death).
+  returns_graveyard_creatures?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;

@@ -61,7 +61,9 @@ import (
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
-//     DeathPayoffOthersOnly without it (#6918), and
+//     DeathPayoffOthersOnly without it (#6918);
+//   - ReturnsGraveyardCreatures off the card, or without a Sweep that
+//     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TeamCounters below zero or anywhere but an activated row of the
@@ -226,6 +228,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
 		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
+	}
+	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
+		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
 	}
 	// #6921: Kalonian Hydra's attack trigger doubles them too, on its
 	// triggered row, which says it fires on the attack.

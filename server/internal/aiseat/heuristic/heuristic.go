@@ -1038,6 +1038,12 @@ type Config struct {
 	// and is worth at least LethalClockFloor. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noremovalthreat`.
 	RemovalByThreat bool
+	// LethalHitByLife counts an opposing commander whose combat power
+	// reaches the bot's life total as one hit from lethal, as
+	// RemovalByThreat counts commander damage (removal_threat.go,
+	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolifelethal`.
+	LethalHitByLife bool
 	// LethalClockFloor is the least a removal pick of an opposing
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
@@ -1357,6 +1363,20 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig.
 	AttackUltimates bool
 	UntaxedFocus    bool
+	// SacrificeDiesCredit prices a sacrificed creature with a dies row
+	// at its body less what the row pays, and a land at a mana source
+	// more while the hand or command zone waits on mana
+	// (sacrifice_dies.go, #6901): Solemn Simulacrum over a land for
+	// Korvold. DamageByKills prices a
+	// combat damage assignment by what each blocker it kills is worth,
+	// an anthem lord with the bonus it gives (damage_kills.go).
+	// FoodByLife answers "a Food or a Treasure" by the life the Food
+	// buys against the mana the Treasure adds (food_treasure.go). Off,
+	// the arena's `heuristic-flatchoices`, all three are as before. On
+	// in DefaultConfig; off in BaselineConfig.
+	SacrificeDiesCredit bool
+	DamageByKills       bool
+	FoodByLife          bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1380,6 +1400,14 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// PriceMassReturns prices a spell that returns every player's
+	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
+	// each seat's returned board and the damage the opponents' declared
+	// creature_enters payoffs deal the bot as they come back, refusing
+	// the cast when that is the bot's life (mass_return.go, #6923). Off,
+	// the arena's `heuristic-nomassreturns`, the returns are priced at
+	// nothing. On in DefaultConfig; off in BaselineConfig.
+	PriceMassReturns bool
 	// PriceTargetOutcomes prices the pick of the bot's own trigger by
 	// what its label says happens to the pick, for five texts no row
 	// declares (target_outcomes.go, #6763): a fight by whether the bot's
@@ -1400,6 +1428,14 @@ type Config struct {
 	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceShrinkPicks bool
+	// PriceTapPicks prices the pick of an ability of the bot's own whose
+	// text only taps its target (Drowner of Hope's "Sacrifice an Eldrazi
+	// Scion: Tap target creature.") by what the tap stops: a blocker
+	// before the bot's own blocks, an attacker before its controller's
+	// attack, nothing on a creature already tapped (tap_targets.go,
+	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
+	// priced as removal. On in DefaultConfig; off in BaselineConfig.
+	PriceTapPicks bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2548,6 +2584,8 @@ func DefaultConfig() Config {
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
+		// #6771: a commander whose hit takes the bot's last life.
+		LethalHitByLife: true,
 		// #6771: a kill that needs this turn's marked damage is not held.
 		ReleaseMarkedKills: true,
 		// #6770: held removal keeps its mana when that is worth more.
@@ -2624,16 +2662,24 @@ func DefaultConfig() Config {
 		// for a tax.
 		AttackUltimates: true,
 		UntaxedFocus:    true,
+		// #6901: Solemn's draw, the lord's kill, Food at low life.
+		SacrificeDiesCredit: true,
+		DamageByKills:       true,
+		FoodByLife:          true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
 		PriceKillDrains: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
+		// #6923: Living Death by whose creatures come back.
+		PriceMassReturns: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
 		// #6699: -1/-1 counters on the creature they cost least.
 		PriceShrinkPicks: true,
+		// #6968: a tap is worth what it stops.
+		PriceTapPicks: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6924: Alexios is the opponents' even while the bot holds it.
@@ -3177,6 +3223,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
+	c.LethalHitByLife = false
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false
@@ -3221,11 +3268,16 @@ func BaselineConfig() Config {
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
+	c.SacrificeDiesCredit = false
+	c.DamageByKills = false
+	c.FoodByLife = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false
+	c.PriceMassReturns = false
 	c.PriceTargetOutcomes = false
 	c.PriceShrinkPicks = false
+	c.PriceTapPicks = false
 	c.PriceBeneficialRows = false
 	c.PricePassingControl = false
 	c.PriceStackRemoval = false

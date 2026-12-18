@@ -135,6 +135,11 @@ type PurposeView struct {
 	// DeathPayoffOthersOnly: the death_payoff row does not fire on its
 	// own source's death, "another creature" (#6918): Syr Konrad.
 	DeathPayoffOthersOnly bool `json:"death_payoff_others_only,omitempty"`
+	// ReturnsGraveyardCreatures: the spell puts every creature card
+	// each player exiled from their graveyard onto the battlefield under
+	// its owner's control, beside a Sweep that sacrifices every creature
+	// (#6923: Living Death).
+	ReturnsGraveyardCreatures bool `json:"returns_graveyard_creatures,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -725,6 +730,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
+		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,

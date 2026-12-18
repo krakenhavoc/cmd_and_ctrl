@@ -22,6 +22,7 @@ func init() {
 		Name:         "Racecourse Fury",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: racecourseFuryGrant,
 			Activated: []effects.ActivatedAbility{{

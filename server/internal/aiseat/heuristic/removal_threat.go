@@ -47,7 +47,8 @@ func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
 }
 
 // commanderLethalNext reports whether opposing commander c kills the bot
-// with its next hit by commander damage (CR 903.10a, 704.6c).
+// with its next hit by commander damage (CR 903.10a, 704.6c), or, with
+// Config.LethalHitByLife, by the life it has left (CR 704.5a).
 func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if !cfg.RemovalByThreat || c == nil || !c.IsCommander || c.Controller == st.me || st.seat == nil || !isCreature(c) {
 		return false
@@ -60,7 +61,13 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
 		limit = s.CommanderDamage
 	}
-	return st.seat.CommanderDamage[c.InstanceID]+p >= limit
+	if st.seat.CommanderDamage[c.InstanceID]+p >= limit {
+		return true
+	}
+	// #6771: a hit for the bot's whole life total kills it as surely
+	// (CR 704.5a), and the commander is no less back in time for it.
+	// Ureni's 6 at 2 life went at a Lyra and left Adeline, 9 power.
+	return cfg.LethalHitByLife && st.seat.Life > 0 && p >= st.seat.Life
 }
 
 // threatRemovalValue is the price of removing opposing permanent c whose

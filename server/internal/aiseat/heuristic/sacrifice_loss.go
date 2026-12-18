@@ -46,6 +46,21 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 	if !c.IsToken {
 		v += sacrificeCardCost
 	}
+	// #6901: its own death trigger fires as it goes (sacrifice_dies.go).
+	if cfg.SacrificeDiesCredit {
+		if credit := st.ownDiesCredit(cfg, c); credit > 0 {
+			body := st.w.CombatValue(&whole)
+			if !c.IsToken {
+				body += sacrificeCardCost
+			}
+			v = max(min(v, body)-credit, 0)
+		}
+	}
+	// #6901: a mana source given up while the hand or the command zone
+	// holds a card it cannot yet cast (sacrifice_dies.go).
+	if cfg.SacrificeDiesCredit && isType(c, "land") && len(c.ManaAbilities) > 0 && st.handNeedsMana() {
+		v += st.w.ManaSource
+	}
 	if c.IsCommander && c.Owner == st.me {
 		v += cfg.CommanderBonus + st.w.CommanderTax*float64(1+st.commanderCasts(c.InstanceID))
 	}
