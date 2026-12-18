@@ -172,6 +172,13 @@ type Purpose struct {
 	// entering is what a CreatureEnterPayoff pays on, so the heuristic
 	// prices only these by it (#3165). Never more than Tokens.
 	CreatureTokens int
+	// CreatureTokenPower and CreatureTokenToughness are each creature
+	// token's printed power and toughness, when every one of them is the
+	// same and the row declares it (#6851: Autarch Mammoth's 3/3
+	// Elephant). Zero when undeclared; the bot then prices a token at its
+	// flat token weight. Not an amount.
+	CreatureTokenPower     int
+	CreatureTokenToughness int
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -696,12 +703,17 @@ const (
 	// attacks"). The row's DamageDefender is what one firing deals the
 	// player that creature attacks.
 	FiresCreatureAttacks TriggerFrequency = "creature_attacks"
+	// FiresSaddledAttacks: once each time its source attacks while
+	// saddled (#6851; Autarch Mammoth's "whenever it attacks while
+	// saddled, create a 3/3 green Elephant"). The row's amounts are what
+	// saddling the Mount buys each attack; the bot prices a saddle by it.
+	FiresSaddledAttacks TriggerFrequency = "saddled_attacks"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresSaddledAttacks:
 		return true
 	}
 	return false
@@ -1386,6 +1398,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
 		Tokens:                      p.Tokens + o.Tokens,
 		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,
+		CreatureTokenPower:          p.CreatureTokenPower,
+		CreatureTokenToughness:      p.CreatureTokenToughness,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,

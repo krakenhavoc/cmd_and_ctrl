@@ -563,6 +563,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.crewAttackValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (crew to attack)", true
 			}
+			// #6851: a saddle before attackers is worth what the saddled
+			// attack pays (saddle_attack.go), in place of ActivateBase.
+			if sv, ok := p.saddleAttackValue(st, src, row); ok {
+				v, reason, purposed = sv, "activate (saddle to attack)", true
+			}
 			// #6595: a doubling of the +1/+1 counters on the bot's
 			// creatures (team_counters.go), in place of ActivateBase.
 			if cv, ok := p.teamCountersValue(st, src, row); ok {

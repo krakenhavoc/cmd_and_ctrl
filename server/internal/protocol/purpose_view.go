@@ -108,6 +108,11 @@ type PurposeView struct {
 	Tokens int `json:"tokens,omitempty"`
 	// CreatureTokens is how many of Tokens are creature tokens (#3165).
 	CreatureTokens int `json:"creature_tokens,omitempty"`
+	// CreatureTokenPower and CreatureTokenToughness are each creature
+	// token's printed size when declared (#6851). Not amounts: Priced
+	// ignores them.
+	CreatureTokenPower     int `json:"creature_token_power,omitempty"`
+	CreatureTokenToughness int `json:"creature_token_toughness,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -160,7 +165,8 @@ type PurposeView struct {
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
-	// "self_dies" (#6712) or "creature_attacks" (#6724), once per event. The row's other amounts are what one
+	// "self_dies" (#6712), "creature_attacks" (#6724) or "saddled_attacks"
+	// (#6851), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
@@ -376,6 +382,8 @@ func (p *PurposeView) Priced() bool {
 	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
+	// A creature token's size qualifies CreatureTokens (#6851).
+	q.CreatureTokenPower, q.CreatureTokenToughness = 0, 0
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -680,6 +688,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SelfMillTutor:               p.SelfMillTutor,
 		Tokens:                      p.Tokens,
 		CreatureTokens:              p.CreatureTokens,
+		CreatureTokenPower:          p.CreatureTokenPower,
+		CreatureTokenToughness:      p.CreatureTokenToughness,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy,
 		DeathPayoff:                 p.DeathPayoff,

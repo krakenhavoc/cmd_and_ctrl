@@ -7325,6 +7325,20 @@ The view marks only creatures as summoning-sick, so "entered this turn"
 is read from the log: a zone event that put it onto the battlefield on
 this turn's `turn.seq`.
 
+**A saddle before the bot's own attackers is priced by what the saddled
+attack pays** (`Config.PriceSaddleAttacks`, `saddle_attack.go`, #6851;
+`heuristic-nosaddleattacks` turns it off). The crew price leaves saddle
+out, so a saddle kept the flat activation price less its saddlers, and
+Autarch Mammoth's Saddle 5 was offered in 59 windows of round 12 and
+taken in none. A row that fires when its Mount attacks while saddled
+declares `Fires: "saddled_attacks"` (Autarch Mammoth, Bridled Bighorn,
+Gilded Ghoda), and a purpose may declare its creature tokens' size
+(`CreatureTokenPower`, `CreatureTokenToughness`). In the bot's precombat
+main phase and beginning of combat a saddle of a Mount that is not
+saddled and could attack is worth one firing of those rows, a declared
+token priced as a body, when the Mount's attack with that payoff is
+worth sending. The saddlers pay `tapCreatureCost`, as crew does.
+
 The enumerator offers one crew payment (`legal.crewPayment`), and it
 used to take the creatures with the most power first, so Smuggler's
 Copter's crew 1 tapped the 5/5 that would have swung and the crew then

@@ -1969,6 +1969,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-noopenfree`) such an attack
 	// needs PassThreshold like any other.
 	AttackOpenFree bool
+	// PriceSaddleAttacks prices a saddle of the bot's own Mount in its
+	// precombat main phase or beginning of combat by one firing of the
+	// Mount's "saddled_attacks" rows, when the Mount's attack with that
+	// payoff is worth sending, in place of ActivateBase (saddle_attack.go,
+	// #6851): Autarch Mammoth's Saddle 5 for a 3/3 Elephant. Off (the
+	// baseline and the arena's `heuristic-nosaddleattacks`) a saddle keeps
+	// the flat activation price.
+	PriceSaddleAttacks bool
 	// AttackFreeBlocks prices the damage a blocker that survives the
 	// block saves the defender at what the attack would have earned, so
 	// an attack a blocker stops for free is worth nothing
@@ -2714,6 +2722,8 @@ func DefaultConfig() Config {
 		AttackWide: true,
 		// #6795: free damage at a seat that cannot block is not passed.
 		AttackOpenFree: true,
+		// #6851: a saddle is worth what the saddled attack pays.
+		PriceSaddleAttacks: true,
 		// #6609: a free block stops the attack, a dying attacker pays
 		// its death triggers, and the attrition plan goes at an open
 		// seat.
@@ -2936,6 +2946,7 @@ func BaselineConfig() Config {
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false
+	c.PriceSaddleAttacks = false
 	c.AttackFreeBlocks = false
 	c.AttackDeathTriggers = false
 	c.AttackTokenTrades = false

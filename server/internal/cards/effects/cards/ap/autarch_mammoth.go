@@ -26,7 +26,7 @@ func init() {
 		Activated:    []effects.ActivatedAbility{effects.Saddle(5)},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(label, makeElephant),
-			effects.AttacksWhileSaddled(label, makeElephant),
+			effects.TriggerWithPurpose(effects.AttacksWhileSaddled(label, makeElephant), game.Purpose{Fires: game.FiresSaddledAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }

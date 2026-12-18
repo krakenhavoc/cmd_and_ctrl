@@ -1448,6 +1448,13 @@ const VariantNoPingPrice = "nopingprice"
 // NoPingPriceContestant is an arena name only.
 const NoPingPriceContestant = string(tiers.Heuristic) + "-" + VariantNoPingPrice
 
+// VariantNoSaddleAttacks is today's heuristic pricing a saddle at the flat activation price, as before #6851
+// (Config.PriceSaddleAttacks false), seated as `heuristic-nosaddleattacks`.
+const VariantNoSaddleAttacks = "nosaddleattacks"
+
+// NoSaddleAttacksContestant is an arena name only.
+const NoSaddleAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoSaddleAttacks
+
 // VariantNoOpenFree is today's heuristic holding an attack at a seat with nothing that can block it to PassThreshold,
 // as before #6795 (Config.AttackOpenFree false), seated as `heuristic-noopenfree`.
 const VariantNoOpenFree = "noopenfree"
@@ -1724,6 +1731,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
+// `heuristic-nosaddleattacks` (#6851) is one too.
 // `heuristic-nopingprice` (#6868) is one too.
 // `heuristic-noexiledsacrifice` (#6850) is one too.
 // `heuristic-ownseatfirst` (#6848) is one too.
@@ -2095,6 +2103,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExiledSacrifice}, nil
 	case NoPingPriceContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPingPrice}, nil
+	case NoSaddleAttacksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSaddleAttacks}, nil
 	case NoOpenFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
 	case InstantCounterBarContestant:
@@ -2531,6 +2541,8 @@ func knownVariant(v string) bool {
 	case VariantNoExiledSacrifice:
 		return true
 	case VariantNoPingPrice:
+		return true
+	case VariantNoSaddleAttacks:
 		return true
 	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas:
 		return true
@@ -3746,6 +3758,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPingPrice:
 		h := heuristic.DefaultConfig()
 		h.PriceAttackPings = false
+		opt.Heuristic = &h
+	case VariantNoSaddleAttacks:
+		h := heuristic.DefaultConfig()
+		h.PriceSaddleAttacks = false
 		opt.Heuristic = &h
 	case VariantNoOpenFree:
 		h := heuristic.DefaultConfig()
