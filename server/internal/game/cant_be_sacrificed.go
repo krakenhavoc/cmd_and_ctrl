@@ -135,12 +135,26 @@ func (g *Game) sacrificeableLocked(ids []uuid.UUID) []uuid.UUID {
 // with no key can never be part of the payment (CR 201.2b), so it is no
 // candidate either.
 //
+// #6997: the battlefield's world rules (Yasharn's, Angel of
+// Jubilation's) are read once per walk through worldCostBarsLocked, not
+// once per candidate: each read is a walk of the whole battlefield, so
+// asking per candidate made one call O(permanents²). The candidates are
+// the same; a walk does not change the game.
+//
 // Caller must hold g.mu (read or write).
 func (g *Game) SacrificeCostCandidatesForEffect(playerID, sourceID uuid.UUID, spec *TargetSpec) []uuid.UUID {
 	var out []uuid.UUID
+	var bars *WorldCostBars
 	for _, id := range g.costCandidatesLocked(playerID, sourceID, spec).Cards {
 		c := findBattlefieldCard(g, id)
-		if c == nil || c.Controller != playerID || g.sacrificeCostBarredLocked(c) {
+		if c == nil || c.Controller != playerID {
+			continue
+		}
+		if bars == nil {
+			b := g.worldCostBarsLocked()
+			bars = &b
+		}
+		if g.sacrificeCostBarredWithLocked(c, *bars) {
 			continue
 		}
 		if spec != nil && spec.Different != nil {
