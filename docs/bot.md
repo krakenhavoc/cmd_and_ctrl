@@ -3442,6 +3442,9 @@ player ([ADR 0136, amendment of 2026-12-17](decisions/0136-planning-the-turns-ma
 Since #6777 the engine keeps a colour back only for a card the mana
 left after the payment could still pay, and reads a permanent's colours
 across all of its mana abilities.
+Since #6856 a permanent the cast sacrifices as a cost (Harrow's land,
+Deadly Dispute's artifact) is tapped for its mana first, since it is
+leaving anyway ([ADR 0135, amendment of 2026-12-18](decisions/0135-alternative-costs-that-tap-discard-awaken-and-emerge.md#amendment-2026-12-18-6856-the-permanent-being-sacrificed-pays-first)).
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.
