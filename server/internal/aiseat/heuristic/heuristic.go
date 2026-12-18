@@ -2384,7 +2384,6 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
-		CrackOneShots: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
