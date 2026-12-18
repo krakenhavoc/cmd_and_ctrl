@@ -349,6 +349,14 @@ const VariantNoDestroyIndestructible = "nodestroyindestructible"
 // NoDestroyIndestructibleContestant is an arena name only.
 const NoDestroyIndestructibleContestant = string(tiers.Heuristic) + "-" + VariantNoDestroyIndestructible
 
+// VariantNoKillDrains prices a one-target kill without the death
+// drains it sets off, as before #6917 (Config.PriceKillDrains false),
+// seated as `heuristic-nokilldrains`.
+const VariantNoKillDrains = "nokilldrains"
+
+// NoKillDrainsContestant is an arena name only.
+const NoKillDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoKillDrains
+
 // VariantNoFreeChoiceValue answers Agitator Ant's counters, explore's
 // confirm and Brainstorm's put-back order as before #6764
 // (Config.PriceFreeChoiceValue false), seated as
@@ -380,14 +388,6 @@ const VariantNoDrawPunishers = "nodrawpunishers"
 
 // NoDrawPunishersContestant is an arena name only.
 const NoDrawPunishersContestant = string(tiers.Heuristic) + "-" + VariantNoDrawPunishers
-
-// VariantNoKillDrains prices a one-target kill without the death
-// drains it sets off, as before #6917 (Config.PriceKillDrains false),
-// seated as `heuristic-nokilldrains`.
-const VariantNoKillDrains = "nokilldrains"
-
-// NoKillDrainsContestant is an arena name only.
-const NoKillDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoKillDrains
 
 // VariantNoBeneficialRows prices an activation's Beneficial pick and
 // Liliana's "+X/+X or -X/-X" as before #6715
@@ -1685,6 +1685,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialPicks}, nil
 	case NoDestroyIndestructibleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDestroyIndestructible}, nil
+	case NoKillDrainsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillDrains}, nil
 	case NoBeneficialRowsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialRows}, nil
 	case NoFreeChoiceValueContestant:
@@ -1695,8 +1697,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkDrain}, nil
 	case NoDrawPunishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
-	case NoKillDrainsContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillDrains}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -2184,6 +2184,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantXPumps:
 		return true
+	case VariantNoKillDrains:
+		return true
 	case VariantMaxXLife:
 		return true
 	case VariantReStack:
@@ -2206,7 +2208,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes:
 		return true
-	case VariantNoLifelinkDrain, VariantNoKillDrains:
+	case VariantNoLifelinkDrain:
 		return true
 	case VariantNoDrawPunishers:
 		return true
@@ -3019,6 +3021,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceDestroyIndestructible = false
 		opt.Heuristic = &h
+	case VariantNoKillDrains:
+		h := heuristic.DefaultConfig()
+		h.PriceKillDrains = false
+		opt.Heuristic = &h
 	case VariantNoBeneficialRows:
 		h := heuristic.DefaultConfig()
 		h.PriceBeneficialRows = false
@@ -3038,10 +3044,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDrawPunishers:
 		h := heuristic.DefaultConfig()
 		h.PriceDrawPunishers = false
-		opt.Heuristic = &h
-	case VariantNoKillDrains:
-		h := heuristic.DefaultConfig()
-		h.PriceKillDrains = false
 		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()
