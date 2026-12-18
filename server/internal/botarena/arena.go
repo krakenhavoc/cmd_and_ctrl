@@ -1011,6 +1011,14 @@ const VariantKeepOneLand = "keeponeland"
 // KeepOneLandContestant is an arena name only.
 const KeepOneLandContestant = string(tiers.Heuristic) + "-" + VariantKeepOneLand
 
+// VariantNoHandFlashback is today's heuristic charging a flashback card
+// cast from hand the whole card, as before #6639
+// (Config.PriceHandFlashback false), seated as `heuristic-nohandflashback`.
+const VariantNoHandFlashback = "nohandflashback"
+
+// NoHandFlashbackContestant is an arena name only.
+const NoHandFlashbackContestant = string(tiers.Heuristic) + "-" + VariantNoHandFlashback
+
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
 // kill Sheoldred, as before #6626 (Config.KeepAnswers false), seated as
@@ -1704,6 +1712,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandSpendOff}, nil
 	case KeepOneLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
+	case NoHandFlashbackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHandFlashback}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
@@ -2122,6 +2132,8 @@ func knownVariant(v string) bool {
 	case VariantKeepScrewed, VariantNoLandColours:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff:
+		return true
+	case VariantNoHandFlashback:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -3158,6 +3170,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepOneLand:
 		h := heuristic.DefaultConfig()
 		h.MulliganOneLandTo = 0
+		opt.Heuristic = &h
+	case VariantNoHandFlashback:
+		h := heuristic.DefaultConfig()
+		h.PriceHandFlashback = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

@@ -5161,6 +5161,16 @@ type CastSurfaceView struct {
 	// Stamped and stripped with `alternative_costs`, which it is only
 	// meaningful beside.
 	AlternativeCostRequired bool `json:"alternative_cost_required,omitempty"`
+	// FlashbackCost is the printed flashback cost (CR 702.34a) of a
+	// card in HAND, in the brace notation ManaCost uses, read off the
+	// catalog's "flashback" alternative cost (#6639). In hand the cost
+	// is no offer (it is claimable only from a graveyard), so
+	// AlternativeCosts leaves it out; this says the card can be cast
+	// again once it is there, which is what a cast from hand keeps.
+	// Printed on the card, so a viewer shown the card reads it too.
+	// Empty for every card without flashback, a flashback whose cost
+	// is not mana alone, and a card anywhere but a hand.
+	FlashbackCost string `json:"flashback_cost,omitempty"`
 	// PrintedCostTimingClosed says the printed mana cost IS one of the
 	// prices this cast may claim out of this zone (AlternativeCostRequired
 	// is false) but the engine will refuse it RIGHT NOW for timing (CR
@@ -8261,7 +8271,20 @@ func handPublicCastSurface(s CastSurfaceView) CastSurfaceView {
 		AdditionalCost: handPublicAdditionalCost(s.AdditionalCost),
 		OptionalCosts:  s.OptionalCosts,
 		CantCast:       s.CantCast,
+		// #6639: printed on the card.
+		FlashbackCost: s.FlashbackCost,
 	}
+}
+
+// flashbackManaOnly reports that a flashback alternative cost is mana
+// and nothing else (#6639): Strike It Rich's {2}{R}, not Dread
+// Return's sacrifice or Conflagrate's discard.
+func flashbackManaOnly(ac *game.AlternativeCost) bool {
+	return ac != nil && ac.ManaCost != "" && ac.XIs == 0 && ac.Life == 0 && ac.Energy == 0 &&
+		ac.Sacrifice == nil && ac.DiscardFromHand == nil && ac.ExileFromHand == nil &&
+		ac.ReturnToHand == nil && ac.ExileFromGraveyard == nil && ac.ExilePermanents == nil &&
+		ac.TapOthers == nil && ac.Behold == nil && ac.CollectEvidence == nil &&
+		ac.ExileAnyFromGraveyard == nil && ac.RemoveCounters == nil && !ac.Forage
 }
 
 // handPublicAdditionalCost is the additional cost a viewer shown the card
@@ -8977,6 +9000,12 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		faced = &live
 	}
 	out.AlternativeCosts = viewOfAlternativeCosts(g, caster, src, c.InstanceID, f.manaCost, spec, faced, kind, offerGrants)
+	if kind == game.ZoneHand && haveLive && game.HasFlashback(live) {
+		// #6639: what the graveyard cast will cost once the card is there.
+		if ac := game.AlternativeCostByKey(key, "flashback"); flashbackManaOnly(ac) {
+			out.FlashbackCost = ac.ManaCost
+		}
+	}
 	// #1012: and the wire says so when the printed cost is not one of
 	// them. `castable_here` is one bit and means "you may cast this
 	// from here", never "you may cast this from here for the cost in
@@ -14837,6 +14866,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// cost does — "Overload {6}{U}" on a face-down card would give
 	// away the Cyclonic Rift.
 	out.AlternativeCosts = nil
+	// #6639: and so does a printed flashback cost.
+	out.FlashbackCost = ""
 	// #1012: and "this one cannot be cast for the cost in its corner"
 	// says the card prints a zone-bound price, which is the same leak
 	// one step removed.

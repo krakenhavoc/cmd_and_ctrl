@@ -1509,6 +1509,13 @@ type Config struct {
 	// real card and it is not a card in hand: it needs its own cost,
 	// its own window, and it can be exiled out from under the plan.
 	FuelRecast float64
+	// PriceHandFlashback credits a cast from hand with what its
+	// graveyard cast keeps when the card has flashback (#6639,
+	// hand_flashback.go): the card leaves the hand, not the game.
+	// Off charged the whole hand card, so Strike It Rich on turn 1 was
+	// priced below passing. Off is the arena's
+	// `heuristic-nohandflashback`.
+	PriceHandFlashback bool
 	// LifePayoff is the value proxy for one point of life a move's
 	// cost charges — the life-cost twin of SpellPerMana, and there
 	// for the same reason. No oracle text reaches a policy, so what
@@ -2319,9 +2326,11 @@ func DefaultConfig() Config {
 		FuelFloor:  0.05,
 		FuelIdle:   0.30,
 		FuelRecast: 0.55,
-		LifePayoff: 0.35,
-		LifeFloor:  1,
-		ManaFloat:  -0.50,
+		// #6639: a flashback card cast from hand keeps its second cast.
+		PriceHandFlashback: true,
+		LifePayoff:         0.35,
+		LifeFloor:          1,
+		ManaFloat:          -0.50,
 
 		SpecialActionValue: 1.00,
 
@@ -2481,6 +2490,7 @@ func BaselineConfig() Config {
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
+	c.PriceHandFlashback = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false

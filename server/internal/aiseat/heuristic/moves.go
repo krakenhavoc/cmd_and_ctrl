@@ -1014,6 +1014,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// rather than a gap.
 	if cp.FromZone == "" || cp.FromZone == "hand" || cp.FromZone == "command" {
 		v -= st.w.Hand
+		if cp.FromZone != "command" {
+			// #6639 (hand_flashback.go): the card it leaves in the
+			// graveyard is still a cast.
+			v += p.handFlashbackKept(st, card)
+		}
 	}
 	// CR 601.2b's card half of a claimed alternative cost: Force of
 	// Will's pitched blue card, Daze's Island off the board, escape's
