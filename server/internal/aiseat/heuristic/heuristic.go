@@ -881,6 +881,12 @@ type Config struct {
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
 	LethalClockFloor float64
+	// ReleaseMarkedKills casts instant damage now, not held for an
+	// opponent's turn, when it kills its pick only with the damage
+	// already marked on it, which cleanup removes (marked_damage.go,
+	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdmarked`.
+	ReleaseMarkedKills bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -2006,6 +2012,8 @@ func DefaultConfig() Config {
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
+		// #6771: a kill that needs this turn's marked damage is not held.
+		ReleaseMarkedKills: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2501,6 +2509,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
+	c.ReleaseMarkedKills = false
 	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false

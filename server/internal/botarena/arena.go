@@ -701,6 +701,15 @@ const VariantNoRemovalThreat = "noremovalthreat"
 // NoRemovalThreatContestant is an arena name only.
 const NoRemovalThreatContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalThreat
 
+// VariantHoldMarked is today's heuristic holding instant damage for an
+// opponent's turn even when it kills its pick only with the damage marked
+// this turn, as before #6771 (Config.ReleaseMarkedKills false), seated as
+// `heuristic-holdmarked`.
+const VariantHoldMarked = "holdmarked"
+
+// HoldMarkedContestant is an arena name only.
+const HoldMarkedContestant = string(tiers.Heuristic) + "-" + VariantHoldMarked
+
 // VariantLandFloorAll is today's heuristic giving every land in hand
 // DiscardLandFloor below seven sources, surplus lands included, as before
 // #6768 (Config.LandFloorCountsHand false), seated as
@@ -1475,6 +1484,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBestPick}, nil
 	case NoRemovalThreatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalThreat}, nil
+	case HoldMarkedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldMarked}, nil
 	case LandFloorAllContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandFloorAll}, nil
 	case NoDeathDrainsContestant:
@@ -1918,7 +1929,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPings, VariantNoLifelinkBlocks, VariantNoAttackTokens, VariantNoKillTracks, VariantNoPushByKill, VariantNoPushFixes, VariantNoFirstStrikeTeam:
 		return true
-	case VariantNoBestPick, VariantLandFloorAll, VariantNoRemovalThreat:
+	case VariantNoBestPick, VariantLandFloorAll, VariantNoRemovalThreat, VariantHoldMarked:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -2802,6 +2813,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoRemovalThreat:
 		h := heuristic.DefaultConfig()
 		h.RemovalByThreat = false
+		opt.Heuristic = &h
+	case VariantHoldMarked:
+		h := heuristic.DefaultConfig()
+		h.ReleaseMarkedKills = false
 		opt.Heuristic = &h
 	case VariantLandFloorAll:
 		h := heuristic.DefaultConfig()
