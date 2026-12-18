@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "3567c3c8-b3c7-45b7-935b-b1fdbc973720",
 		Name:         "Vandalblast",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
 		Targets:      effects.TargetPermanent("target artifact you don't control", artifactYouDontControl),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.CostWithPurpose(effects.Overload("{4}{R}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifacts, How: game.SweepDestroy, OpponentsOnly: true}}),

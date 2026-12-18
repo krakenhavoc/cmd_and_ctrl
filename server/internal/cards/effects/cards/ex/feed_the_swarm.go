@@ -29,7 +29,7 @@ func init() {
 		Name:         "Feed the Swarm",
 		Completeness: effects.CompletenessFull,
 		// #6713: the life it costs its caster, declared for a bot's price.
-		Purpose: game.Purpose{LosesLifeTargetManaValue: true},
+		Purpose: game.Purpose{LosesLifeTargetManaValue: true, Answers: game.AnswerRemove}, // #6662: destroys what it targets
 		Targets: effects.TargetPermanent("target creature or enchantment an opponent controls",
 			effects.Or(effects.Creature(), effects.Enchantment()), effects.OpponentControls()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
