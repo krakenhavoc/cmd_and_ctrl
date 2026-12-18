@@ -851,6 +851,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		return st.copyTargetValue(cp.CardIDs, lookup)
 
 	case choiceTriggerPrompt, choicePayUnless:
+		// A "you may" the bot has said yes to optionalLoopCap times this
+		// turn is a loop it has to stop itself (optional_loop.go).
+		if kind == choiceTriggerPrompt && p.optionalLoopSpent(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: stop the loop, yes said too often this turn"
+			}
+			return 1, "may: decline, stop the loop"
+		}
 		// ADR 0197 §10 (#2731): a "you may" whose own ability says the
 		// "yes" would not help on this board (Arni Brokenbrow's set
 		// would not raise its base power) is declined.

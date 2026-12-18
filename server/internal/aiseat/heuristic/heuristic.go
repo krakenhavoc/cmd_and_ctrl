@@ -1367,6 +1367,16 @@ type Config struct {
 	// an opponent's creature wins as a removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialPicks bool
+	// StopOptionalLoops declines a "you may" trigger prompt the bot has
+	// already answered yes optionalLoopCap times this turn, read by the
+	// prompt's words so a loop of new objects counts as one ability
+	// (optional_loop.go). Ondu Spiritdancer under Secret Arcade copies
+	// itself, each copy triggers on its own entry with a fresh "once each
+	// turn", and a bot that always says yes never ends the turn: CR
+	// 732.2a leaves stopping an optional loop to its controller, and the
+	// engine's breaker never sees it (every yes is a decision and every
+	// token a new source). On in DefaultConfig; off in BaselineConfig.
+	StopOptionalLoops bool
 	// DrainOthersOnly reads a death_payoff row declared
 	// death_payoff_others_only ("whenever another creature dies": Syr
 	// Konrad, #6918) as not seeing its own source's death: the drain
@@ -2721,6 +2731,8 @@ func DefaultConfig() Config {
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
 		PriceBeneficialPicks: true,
+		// A "you may" loop of its own is stopped (optional_loop.go).
+		StopOptionalLoops: true,
 		// #6918: Syr Konrad does not see his own death.
 		DrainOthersOnly: true,
 		// #6895: and to the creature it helps most.
@@ -3346,6 +3358,7 @@ func BaselineConfig() Config {
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
+	c.StopOptionalLoops = false
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
 	c.PriceUnpaidWard = false
@@ -3478,6 +3491,9 @@ type Policy struct {
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
 	benefitsThisTurn *turnPickCounts
+	// mayYesThisTurn is how often the policy answered yes to each "you
+	// may" trigger prompt this turn, by its words (optional_loop.go).
+	mayYesThisTurn *turnPickCounts
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -3834,6 +3850,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	case allKind(in.Moves, legal.KindChoice):
 		d := p.decideChoice(ctx, st, in.Moves)
 		p.noteBeneficialPick(st, in.Moves, d)
+		p.noteMayYes(st, in.Moves, d)
 		return d, nil, nil
 	}
 

@@ -2979,6 +2979,18 @@ gave its pick to each target this turn, and after two the target ranks
 below every other permanent of the bot's own. `heuristic-nobeneficialpicks`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.StopOptionalLoops` (`optional_loop.go`, #6992), the bot ends
+an optional loop that only it can stop. Ondu Spiritdancer under Secret
+Arcade is an enchantment. Each token copy it makes triggers on its own
+entry with a fresh "once each turn", so a seat that always answers the
+`trigger_prompt` yes never finishes the turn. The precon table at seed
+28507 made 58 copies in one step and ran out the 30-minute wall. CR
+104.4b says such a loop is not a draw. The engine's breaker never sees
+it, because each iteration is a new source and an answered prompt
+(ADR 0055). So the policy counts its own yes answers this turn by the
+prompt's words. After 25 (the engine's `DefaultLoopThreshold`) it
+declines that prompt until the turn ends. `BaselineConfig` leaves it off.
+
 With `Config.PriceDestroyIndestructible` (`destroy_targets.go`, #6699), a
 `pick_target` of the bot's own trigger, or an activated row's target,
 whose label only destroys (`destroy target …`, with no exile, return,
