@@ -866,6 +866,12 @@ type Config struct {
 	// (lethal_search.go, #6610). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nocantblock`.
 	CantBlockSpells bool
+	// SweepAfterKill keeps a sweep for the second main phase when the
+	// bot's all-in swing already kills a seat this turn and the sweep's
+	// line kills no more (sweep_after_kill.go, #6724). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-sweepfirst`.
+	SweepAfterKill bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -2084,6 +2090,8 @@ func DefaultConfig() Config {
 		DamageAmplifiers: true,
 		// #6610: Taunt from the Rampart opens a kill.
 		CantBlockSpells: true,
+		// #6724: the swing that kills goes before a sweep.
+		SweepAfterKill: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2612,6 +2620,7 @@ func BaselineConfig() Config {
 	c.LifelinkBlocks = false
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
+	c.SweepAfterKill = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -3122,6 +3131,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
+		// #6724 (sweep_after_kill.go): the swing that kills goes first.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {
 		// #6787 (land_hold.go): the turn's land drop is not held.
 		d, plan = d2, nil
