@@ -1275,6 +1275,13 @@ type Config struct {
 	// stands (answers.go shieldsStand, #6757): Mortivore regenerated 25
 	// times in one step. Off is the arena's `heuristic-reshield`.
 	ShieldsStand bool
+	// BenefitsNoThreat stops an opponent's spell or ability aimed at the
+	// bot's creature from reading as removal when its declared entry for
+	// that target is a benefit, until end of turn or lasting (answers.go
+	// declaredBenefit, #6757): Omo, Queen of Vesuva's everything counter
+	// had Mortivore regenerate in answer. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-benefitthreats`.
+	BenefitsNoThreat bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -2234,6 +2241,8 @@ func DefaultConfig() Config {
 		LeftoverDiscardCasts: true,
 		// #6757.
 		ShieldsStand: true,
+		// #6757: a benefit aimed at the bot's creature is no threat.
+		BenefitsNoThreat: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2723,6 +2732,7 @@ func BaselineConfig() Config {
 	c.CountSweeps = false
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
+	c.BenefitsNoThreat = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
@@ -2937,6 +2947,9 @@ type state struct {
 	// firstStrikeTeam is Config.FirstStrikeTeam for trampleBound
 	// (trample.go, #6729).
 	firstStrikeTeam bool
+	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
+	// (answers.go, #6757).
+	benefitsNoThreat bool
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
@@ -2960,7 +2973,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6638 (damage_bonus.go).
 		damageAmps: p.cfg.DamageAmplifiers,
 		// #6729 (trample.go).
-		firstStrikeTeam: p.cfg.FirstStrikeTeam,
+		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
+		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

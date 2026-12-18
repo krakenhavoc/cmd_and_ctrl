@@ -44,6 +44,12 @@ func init() {
 		effects.TargetPermanent("up to one target land", effects.Land()).WithCount(0, 1),
 		effects.TargetCreature("up to one target creature").WithCount(0, 1),
 	))
+	// #6757: the counter changes types and removes nothing, so an
+	// opponent's bot does not read the trigger as removal.
+	trigger.Purpose = effects.ForTargets(
+		game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit},
+		game.TargetPurpose{Slot: 1, Lasting: game.TargetBenefit},
+	)
 	effects.Register(effects.Spec{
 		OracleID:     "021b91ea-18d8-4b50-97da-dd003380cd68",
 		Name:         name,

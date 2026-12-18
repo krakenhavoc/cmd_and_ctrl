@@ -434,6 +434,10 @@ type TargetPurposeView struct {
 	// then carries no amount on that side.
 	PumpPowerIsX     bool `json:"pump_power_is_x,omitempty"`
 	PumpToughnessIsX bool `json:"pump_toughness_is_x,omitempty"`
+	// Lasting is "benefit" or "harm": which way a change that does not
+	// end with the turn (a counter, a type) cuts for the picked
+	// permanent's controller (#6757). Absent when the entry declares none.
+	Lasting string `json:"lasting,omitempty"`
 }
 
 // TargetReturnView is game.TargetReturn on the wire: what a removal
@@ -738,7 +742,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
-				UntilEndOfTurn: string(t.UntilEndOfTurn),
+				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting),
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

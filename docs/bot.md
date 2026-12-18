@@ -3020,6 +3020,19 @@ non-lethal one is declined. Off (`BaselineConfig` and the arena's
 a Ninja in hand for ninjutsu rather than casting it in the main phase,
 and another permanent's "whenever a Ninja deals combat damage" trigger.
 
+With `BenefitsNoThreat` on (#6757, `answers.go`), an opponent's spell or
+ability aimed at the bot's creature is not presumed removal when its
+declared entry for that target is a benefit, until end of turn
+(`until_end_of_turn: "benefit"`, a pump or a grant) or lasting
+(`lasting: "benefit"`, a counter or a type change, ADR 0126's amendment of
+2026-12-18), with no damage, exile or gift beside it. A triggered item's
+entry is read off the source's `ability_rows` row whose label is the
+stack's label less the card's name. In seed 32022 (`m3c`) Omo, Queen of
+Vesuva's everything-counter trigger at Mortivore was read as removal and
+answered with a regeneration shield. An item that declares nothing is
+still presumed removal. Off (`BaselineConfig` and the arena's
+`heuristic-benefitthreats`) every such item is a threat, as before.
+
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and
 spells, which declare no answers yet. A targeted grant on the threatened

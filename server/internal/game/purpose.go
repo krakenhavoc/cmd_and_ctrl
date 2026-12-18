@@ -796,10 +796,19 @@ type TargetPurpose struct {
 	// TargetBenefit.
 	PumpPowerIsX     bool
 	PumpToughnessIsX bool
+	// Lasting is which way a change to the picked permanent that does
+	// not end with the turn cuts for its controller (#6757): a counter
+	// that helps (Omo, Queen of Vesuva's everything counter, a +1/+1
+	// counter), a type or an ability it keeps. TargetBenefit tells a bot
+	// that an opponent's item aimed at its creature is not removal, which
+	// nothing else on the wire says of a trigger that declares no damage.
+	// The zero value is "not declared". A change that also removes,
+	// damages or exiles the target declares nothing here.
+	Lasting TargetEffect
 }
 
-// TargetEffect is TargetPurpose.UntilEndOfTurn: which way a change that
-// ends with the turn cuts for the target's controller (#4302).
+// TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
+// which way a change cuts for the target's controller (#4302, #6757).
 type TargetEffect string
 
 const (
@@ -856,7 +865,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == ""
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

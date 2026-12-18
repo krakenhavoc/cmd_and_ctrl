@@ -5430,6 +5430,9 @@ export interface TargetPurposeView {
   pump_power_is_x?: boolean;
   pump_toughness_is_x?: boolean;
   // #4977: `pump.cant_block` is a harm's "can't block this turn".
+  // #6757: which way a change that does not end with the turn (a
+  // counter, a type) cuts for the picked permanent's controller.
+  lasting?: "benefit" | "harm";
 }
 
 // TargetReturnView is what a removal spell hands the controller of the

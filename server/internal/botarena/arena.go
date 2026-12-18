@@ -861,6 +861,15 @@ const VariantLeftoverAnswers = "leftoveranswers"
 // LeftoverAnswersContestant is an arena name only.
 const LeftoverAnswersContestant = string(tiers.Heuristic) + "-" + VariantLeftoverAnswers
 
+// VariantBenefitThreats is today's heuristic reading every opponent's item
+// aimed at its creature without declared damage as removal, a declared
+// benefit included, as before #6757 (Config.BenefitsNoThreat false),
+// seated as `heuristic-benefitthreats`.
+const VariantBenefitThreats = "benefitthreats"
+
+// BenefitThreatsContestant is an arena name only.
+const BenefitThreatsContestant = string(tiers.Heuristic) + "-" + VariantBenefitThreats
+
 // VariantNoHoldUp is today's heuristic without #6596's mana held up in
 // its main phase for an instant worth more on the opponents' turns, and
 // pricing a shield spell (Teferi's Protection) by its mana value
@@ -1406,6 +1415,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noholdremoval` (#6596) is one too.
 // `heuristic-chipopenings` (#6719) is one too.
 // `heuristic-leftoveranswers` (#6696) is one too.
+// `heuristic-benefitthreats` (#6757) is one too.
 // `heuristic-nowide` (#3615 round 6) is one too.
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
@@ -1638,6 +1648,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChipOpenings}, nil
 	case LeftoverAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLeftoverAnswers}, nil
+	case BenefitThreatsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBenefitThreats}, nil
 	case NoWideContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWide}, nil
 	case TappedFetchContestant:
@@ -2061,7 +2073,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX:
 		return true
-	case VariantChipOpenings, VariantLeftoverAnswers:
+	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats:
 		return true
 	case VariantSinkOnStack:
 		return true
@@ -3050,6 +3062,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLeftoverAnswers:
 		h := heuristic.DefaultConfig()
 		h.LeftoverKeepsAnswers = false
+		opt.Heuristic = &h
+	case VariantBenefitThreats:
+		h := heuristic.DefaultConfig()
+		h.BenefitsNoThreat = false
 		opt.Heuristic = &h
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()

@@ -860,6 +860,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 			fail(fmt.Sprintf("sets ExileGrows %q on slot %d, which is neither %q nor %q (#4559)", e.ExileGrows, e.Slot, game.ExileGrowsPermanent, game.ExileGrowsCreature))
 		}
 		checkUntilEndOfTurn(e, clause, fail)
+		checkLasting(e, clause, fail)
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -911,6 +912,26 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	}
 	if e.UntilEndOfTurn == game.TargetBenefit && pm.CantBlock {
 		fail(fmt.Sprintf("declares a benefit on slot %d that says it can't block — that is a harm (#4977)", e.Slot))
+	}
+}
+
+// checkLasting is checkTargetPurposes' half for a lasting change
+// (#6757): a direction of benefit or harm, on a clause that can pick a
+// permanent, and not beside a removal of the same target (damage, an
+// exile, a gift back to its controller).
+func checkLasting(e game.TargetPurpose, clause *game.TargetClause, fail func(string)) {
+	switch e.Lasting {
+	case "":
+		return
+	case game.TargetBenefit, game.TargetHarm:
+	default:
+		fail(fmt.Sprintf("sets Lasting %q on slot %d, which is neither benefit nor harm (#6757)", e.Lasting, e.Slot))
+	}
+	if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+		fail(fmt.Sprintf("changes slot %d lastingly, whose clause %q cannot target a permanent (#6757)", e.Slot, clause.Label))
+	}
+	if e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.Exiles || !e.Returns.IsZero() {
+		fail(fmt.Sprintf("declares a lasting change on slot %d beside a removal of it (#6757)", e.Slot))
 	}
 }
 

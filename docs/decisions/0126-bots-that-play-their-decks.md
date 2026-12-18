@@ -3179,3 +3179,22 @@ mono-red-aggro's wins: 15/48 against 20/48 on seeds 2000–2047, 19/48 against 2
 - A team pump of a subtype, one counted at resolution, a spell (Overrun) and a triggered row: they declare none and keep their prices.
 - A gang block's shared damage: each block is read one on one.
 - The self-pumps with no toughness ("{R}: This creature gets +1/+0 until end of turn"), which `TestSelfPumpRowsDeclareTheirPump` skips: a declared self `pump` is still priced only in answer to removal, and otherwise at `ActivateBase`.
+
+## Amendment 2026-12-18 (#6757): a lasting benefit on a target is no removal
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `BenefitsNoThreat`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-benefitthreats` is `DefaultConfig()` with it off.
+**Issue:** [#6757](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6757). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** the amendment of 2026-10-24 (a change until end of turn, priced by whose permanent it is).
+
+### The problem
+
+`threatsTo` (`aiseat/heuristic/answers.go`, ADR 0142 decision 6) reads any opponent's spell or ability that targets the bot's creature and declares no damage on that slot as removal. In seed 32022 (`m3c` precon table, #3615 round 11) Omo, Queen of Vesuva's attack trigger, "put an everything counter on each of up to one target land and up to one target creature", targeted the bot's Mortivore, and the bot regenerated it in answer (`answer: survive it (+10.14)`), 25 times before #6810 stopped the repeats. The counter changes creature types and removes nothing, and nothing on the wire said so: `until_end_of_turn` is for a change that ends with the turn, and a triggered row may declare only `remove` among the answers.
+
+### Decision
+
+1. **A target entry declares a lasting direction.** `TargetPurpose.Lasting` (`lasting` on the wire), `"benefit"` or `"harm"`: which way a change to the picked permanent that does not end with the turn (a counter, a type) cuts for its controller. `effects.Register` refuses another value, a clause that cannot pick a permanent, and a lasting change beside a removal of the same target (damage, an exile, a removal's gift). Omo declares a lasting benefit on both slots. Nothing else declares it yet.
+2. **A declared benefit is no threat** (`BenefitsNoThreat`). An opponent's item whose declared entry for the bot's creature is a benefit, until end of turn or lasting, with no damage, exile or gift beside it, is not read as removal: a spell's entry by `castEntryFor`, an activated item's by its row in `activated_abilities`, a triggered item's by the `ability_rows` row whose label is the stack item's label less the card's name and separator, capitalised (`game.abilityRowLabel`'s form). An item that declares nothing stays presumed removal: Ravenous Chupacabra's and Banisher Priest's triggers declare nothing.
+
+### Measurements
+
+`docs/bot-testing.md` has the runs. The strength position `benefit-ab02fe75-2294-s3` is seed 32022's window before the first shield, derived from #6810's `reshield-ab02fe75-2294-s3` with the shield cut from the log and Omo's row declared: today's heuristic passes; with the switch off it regenerates.
