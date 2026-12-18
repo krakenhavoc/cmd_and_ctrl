@@ -5722,6 +5722,7 @@ row was offered and used:
 The games are noise: a land a turn earlier from a one-mana artifact is a
 small edge. It is kept because it removes a clearly wrong decision (the
 Bauble kept with the turn's mana unused) with no regression. The suite is
-729 of 896 with the change, as on develop (the pin 422), and the
+731 of 897 with the change, as on develop `6558dff72` after the rebase (the
+pin 422), and the
 `leftover-discard-302cc15d-1880-s0` position still casts Thrill of
 Possibility before the Bauble, because the Bauble waits as a sink.
