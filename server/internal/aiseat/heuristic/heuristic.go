@@ -1289,6 +1289,14 @@ type Config struct {
 	// and the first listed wins. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceOwnPickGain bool
+	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
+	// whose ward the bot cannot pay now (mana, life or a card) as no pick
+	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
+	// It also prices a suspect or goad by the whole body of the creature
+	// it turns away, untapped and with no commander discount. Off, the
+	// arena's `heuristic-ignoreward`, both are priced as removal. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceUnpaidWard bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -2462,6 +2470,8 @@ func DefaultConfig() Config {
 		DrainOthersOnly: true,
 		// #6895: and to the creature it helps most.
 		PriceOwnPickGain: true,
+		// #6896: no trigger at a ward it cannot pay.
+		PriceUnpaidWard: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -3026,6 +3036,7 @@ func BaselineConfig() Config {
 	c.PriceBeneficialPicks = false
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
+	c.PriceUnpaidWard = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false

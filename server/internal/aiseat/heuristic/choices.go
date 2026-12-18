@@ -333,6 +333,15 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #6896: an opposing permanent whose ward the bot cannot pay
+		// counters the ability, so its pick is no pick (ward_targets.go).
+		if p.cfg.PriceUnpaidWard {
+			targets = st.dropUnpaidWard(targets)
+			// A suspect or goad by the whole body it turns away.
+			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.pickText(ch)) {
+				return st.goadTargetsValue(p.cfg, targets), "pick target: goad the biggest body"
+			}
+		}
 		// #6572: the clause helps what it picks (Bristly Bill's +1/+1
 		// counter), so it goes to the bot's own permanent
 		// (beneficial_pick.go).
