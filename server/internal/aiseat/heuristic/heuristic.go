@@ -103,6 +103,13 @@ type Config struct {
 	// unlocking land goes before. Needs LandDropByTurnMana. Off is the
 	// arena's `heuristic-landspendoff`.
 	LandDropBySpend bool
+	// LandDropTwoTurns plays a tapped land now, over an untapped land
+	// that buys a play, when the tapped land now and the untapped one
+	// next turn spend as much mana value over the two turns as the other
+	// order and cast the commander a turn earlier (land_two_turns.go,
+	// #6765): Myriad Landscape on turn 2 puts Adeline on curve on turn 3. Off (BaselineConfig and
+	// the arena's `heuristic-landoneturn`) prices this turn alone.
+	LandDropTwoTurns bool
 	// BattleLandEntry reads a battle land's "enters tapped unless you
 	// control two or more basic lands" (purpose
 	// land_entry_basics_at_least, #6765) by the bot's basics, needing
@@ -2283,7 +2290,8 @@ func DefaultConfig() Config {
 		// #6776: Bojuka Bog before Hallowed Fountain on an idle turn.
 		IdleTaplandBeforeShock: true,
 		// #6765: the land drop priced by the plays it leaves this turn.
-		LandDropBySpend: true,
+		LandDropBySpend:  true,
+		LandDropTwoTurns: true,
 		// #6765: a battle land's entry read off the bot's basics.
 		BattleLandEntry: true,
 		// #6625: a spell with no target buys the land drop nothing.
@@ -2848,6 +2856,7 @@ func BaselineConfig() Config {
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
+	c.LandDropTwoTurns = false
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
 	c.PriceHandFlashback = false
@@ -3277,10 +3286,13 @@ type state struct {
 	landUnlocks map[string]bool
 	// landSpend caches landRaisesSpend by land instance (#6765).
 	landSpend map[string]bool
-	w         Weights
-	me        string
-	view      *protocol.GameView
-	evals     map[string]*SeatEval
+	// landTwoTurns caches taplandNowOverTwoTurns by "slow/fast" land
+	// instances (#6765).
+	landTwoTurns map[string]bool
+	w            Weights
+	me           string
+	view         *protocol.GameView
+	evals        map[string]*SeatEval
 	// order is the seat-order list of player IDs: the deterministic
 	// iteration order for anything a decision depends on.
 	order []string

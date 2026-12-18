@@ -1154,6 +1154,14 @@ const VariantLandSpendOff = "landspendoff"
 // LandSpendOffContestant is an arena name only.
 const LandSpendOffContestant = string(tiers.Heuristic) + "-" + VariantLandSpendOff
 
+// VariantLandOneTurn is today's heuristic pricing the land drop by this
+// turn's plays alone, as before #6765's two-turn tapland
+// (Config.LandDropTwoTurns false), seated as `heuristic-landoneturn`.
+const VariantLandOneTurn = "landoneturn"
+
+// LandOneTurnContestant is an arena name only.
+const LandOneTurnContestant = string(tiers.Heuristic) + "-" + VariantLandOneTurn
+
 // VariantNoLandFacts is today's heuristic reading a battle land's entry
 // as unknown and counting a hand spell with no target as a play the land
 // drop buys, as before #6765's battle lands and #6625's targets
@@ -2042,6 +2050,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockFirst}, nil
 	case LandSpendOffContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandSpendOff}, nil
+	case LandOneTurnContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandOneTurn}, nil
 	case NoLandFactsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandFacts}, nil
 	case KeepOneLandContestant:
@@ -2512,6 +2522,8 @@ func knownVariant(v string) bool {
 	case VariantOldKeeps, VariantShipTwoLands, VariantKeepOneLand:
 		return true
 	case VariantKeepScrewed, VariantNoLandColours, VariantNoLandText:
+		return true
+	case VariantLandOneTurn:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
 		return true
@@ -3647,6 +3659,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandSpendOff:
 		h := heuristic.DefaultConfig()
 		h.LandDropBySpend = false
+		opt.Heuristic = &h
+	case VariantLandOneTurn:
+		h := heuristic.DefaultConfig()
+		h.LandDropTwoTurns = false
 		opt.Heuristic = &h
 	case VariantNoLandFacts:
 		h := heuristic.DefaultConfig()
