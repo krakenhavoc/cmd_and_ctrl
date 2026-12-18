@@ -775,6 +775,15 @@ type Config struct {
 	// Pridemate's +1/+1 counter. Off (the zero value) prices the grant by
 	// its life alone.
 	PriceLifeGainPayoffs bool
+	// LifelinkTeamDrain prices a lifelink grant on the bot's attackers
+	// once they are declared by the damage each deals (blocked or not),
+	// as life at the bot's life price, plus what the bot's declared
+	// "whenever you gain life, target opponent loses that much life"
+	// rows turn that life into, counted toward the kill (#6919,
+	// lifelink_drain.go): Vito, Thorn of the Dusk Rose's team grant.
+	// Off (the zero value) prices a keyword-only grant after blocks by
+	// the power it adds, which is none.
+	LifelinkTeamDrain bool
 	// PriceSpareTokens prices a spare creature token sacrificed to pay a
 	// cost at the blocker it is rather than its body (#4991,
 	// spare_token.go): a token is spare when the bot still controls
@@ -2162,6 +2171,8 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
+		// #6919: Vito's team lifelink is the damage it gains and drains.
+		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
 		// in the arena); two copies kept when it is turned on.
 		SpareTokenKeep: 2,
@@ -2729,6 +2740,7 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
+	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
 	c.SpareTokenKeep = 0
