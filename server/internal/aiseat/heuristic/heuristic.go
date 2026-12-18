@@ -1444,6 +1444,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobites`.
 	PriceBites bool
+	// LandfallKeepsLibrary prices a land drop whose declared landfall
+	// draws and mills reach the cards left in the bot's library as a
+	// loss (landfall_library.go, #6696): Tatyova's draw and Icetill
+	// Explorer's mill took the last two cards. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-landfalldecks`.
+	LandfallKeepsLibrary bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -2492,6 +2498,8 @@ func DefaultConfig() Config {
 		BenefitsNoThreat: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
+		// #6696: a land drop that decks the bot.
+		LandfallKeepsLibrary: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -3026,6 +3034,7 @@ func BaselineConfig() Config {
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
 	c.PriceBites = false
+	c.LandfallKeepsLibrary = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false

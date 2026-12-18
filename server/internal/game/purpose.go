@@ -1028,6 +1028,10 @@ type LandfallPayoff struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent: Sabotender 1.
 	DamageEachOpponent int
+	// Mills is the cards its controller mills (#6696): Icetill Explorer
+	// 1. Not a payoff the bot prices, but cards the library loses, which
+	// a nearly empty library cannot spare.
+	Mills int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each

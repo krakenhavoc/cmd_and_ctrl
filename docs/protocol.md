@@ -4714,6 +4714,10 @@ controller for each land, as printed amounts:
   Untamed 1).
 - `damage_each_opponent`: damage its source deals to each opponent
   (Sabotender 1).
+- `mills`: cards its controller mills (Icetill Explorer 1,
+  [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696)). Not a
+  payoff; a bot counts it, with `draws`, against the cards left in its
+  library.
 
 A payoff counted at resolution (Avenger of Zendikar's counter on each
 Plant) or conditioned on the lands (Field of the Dead) declares none. It

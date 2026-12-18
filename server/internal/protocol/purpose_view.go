@@ -548,6 +548,8 @@ type LandfallPayoffView struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per land.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// Mills is the cards its controller mills per land (#6696).
+	Mills int `json:"mills,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -748,7 +750,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if l := p.LandfallPayoff; l != nil {
 		v.LandfallPayoff = &LandfallPayoffView{
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
-			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent,
+			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

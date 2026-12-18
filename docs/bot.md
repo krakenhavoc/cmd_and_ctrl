@@ -2025,6 +2025,18 @@ the switch off; `heuristic-nolibraryclock` seats today's heuristic
 without it. Not yet seen: a trigger's exile per land drop (Valakut
 Exploration) and an opponent's mill.
 
+A land drop is priced the same way (#6696,
+`Config.LandfallKeepsLibrary`, `landfall_library.go`): when the bot's own
+declared landfall draws and mills for one land (`landfall_payoff`'s
+`draws` and `mills`, times the triggers per land) reach the cards left in
+its library, the drop is priced as a loss. In #3615's round 9
+(`judged-9685ef5d-1999-s2`) the bot had two cards left, Tatyova's draw
+and Icetill Explorer's mill, and played Reflecting Pool from its
+graveyard. Icetill Explorer now declares its mill. Off (`BaselineConfig`
+and the arena's `heuristic-landfalldecks`) the drop keeps its price. Not
+covered: a search (Kodama's Reach, a fetch land) that takes the last
+cards, whose lands then set off the same rows.
+
 ### A wipe kept for a board worth wiping (#6658, S75)
 
 `Config.KeepWipeReserve` (`wipe_reserve.go`) charges a cast that
