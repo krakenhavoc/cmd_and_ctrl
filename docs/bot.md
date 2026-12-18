@@ -2733,6 +2733,16 @@ for the Throat destroyed the bot's own Consecrated Sphinx rather than
 wait. `heuristic-noownremoval` turns it off; `BaselineConfig` leaves it
 off.
 
+With `Config.BareModesRemove` (`own_removal.go`, #6849), a chosen mode
+that declares no purpose of its own is read with the card's purpose when
+`PriceOwnRemoval` asks whether its pick of the bot's own permanent
+removes it. Abrade declares `remove` on the card and a purpose only on
+its damage mode, so its "Destroy target artifact." mode at the bot's own
+Sol Ring read as a pump (+0.40) and was cast twice in round 12. A bullet
+whose label aims at "you control" (a charm's counter or protection mode)
+keeps the flat price. `heuristic-baremodes` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.TokenRemovalShare` (`token_removal.go`, #6568, 0.5), a
 spell that declares `remove` and has one pick, an opposing token its
 clause declares nothing else for, keeps half its removal price. A body
@@ -3178,6 +3188,19 @@ Vesuva's everything-counter trigger at Mortivore was read as removal and
 answered with a regeneration shield. An item that declares nothing is
 still presumed removal. Off (`BaselineConfig` and the arena's
 `heuristic-benefitthreats`) every such item is a threat, as before.
+
+With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
+declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
+#6700; Bite Down and the other `effects.BitingSpell` cards) is priced by
+the biter's damage. The biter's own pick costs nothing, and the other
+pick is priced as damage equal to the biter's power from the biter:
+removal if it kills, a chip if it does not, and nothing when the
+recipient has protection from the biter (CR 702.16e). In #3615's round 9
+the bot cast Bite Down with Elvish Mystic at Aurelia, the Law Above, who
+has protection from creatures (`judged-a8d07aa9-807-s2`). Off
+(`BaselineConfig` and the arena's `heuristic-nobites`) both picks keep the
+removal price. Not covered: two-sided fights cast as spells, a bite that
+deals twice its power, and a bite inside a mode, which declare nothing.
 
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and
@@ -3653,7 +3676,8 @@ Deadly Dispute's artifact) is tapped for its mana first, since it is
 leaving anyway ([ADR 0135, amendment of 2026-12-18](decisions/0135-alternative-costs-that-tap-discard-awaken-and-emerge.md#amendment-2026-12-18-6856-the-permanent-being-sacrificed-pays-first)).
 Since #6931 a payment that would tap the last lands and leave a Signet
 with nothing to pay its {1} taps a land into the Signet instead, so a land
-stays untapped ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-does-not-strand-a-signet-6931)).
+stays untapped ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-does-not-strand-a-signet-6931)) Since #6953 it also funds a Signet when that keeps the lands a held card
+needs, such as Counterspell's Islands.
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.
@@ -4013,6 +4037,23 @@ today's heuristic without it. Goreclaw is the one card declaring such a
 row today. Other attack triggers (Hellrider's damage, Edgar Markov's
 counters on Vampires, Tectonic Giant's 3 to each opponent) declare
 nothing yet.
+
+### Hellrider's pings in the bot's own swing (#6724, S75)
+
+Hellrider deals 1 damage to the player each of its controller's
+attacking creatures attacks, as the attack is declared and before any
+block; with Torbran, Thane of Red Fell each ping is 3. The bot's swing
+counted none of it. The card now declares
+`{fires: creature_attacks, damage_defender: 1}` (ADR 0241's fourth
+amendment), and with `Config.AttackPings` (on, `attack_pings.go`)
+`lethalCombatWith` adds, for each such row the bot controls,
+`damage_defender` for each attacker it declares, amplified as damage
+from the row's source. The source need not attack, and a token put
+onto the battlefield attacking fires nothing. As with the attack pumps,
+it counts only while the attack is still to come. `firingRowYield` and
+`Priced` read nothing from the row, so Hellrider's cast is priced as
+before. `BaselineConfig()` turns it off; `heuristic-noattackpings`
+seats today's heuristic without it.
 
 ### Pings toward a kill (#6610, S75)
 
@@ -6181,6 +6222,27 @@ them as untapped duals: Deserted Beach went in tapped on turn 1 over the
 Island that cast Sol Ring, and Drowned Catacomb over the Island that cast
 the commander. On a turn whose mana buys nothing they are now the idle
 tapland (#6625).
+
+Battle lands (#6765, `Config.BattleLandEntry`, on; off in
+`BaselineConfig` and, with `LandSpellNeedsTarget`, the arena's
+`heuristic-nolandfacts`) are the third shape: Prairie Stream's "enters
+tapped unless you control two or more basic lands" is stamped by
+`effects.SelfEntersTappedUnlessTwoOrMoreBasics` and crosses as
+`land_entry_basics_at_least: 2`. `landEntry` counts the bot's basics
+(a type line carrying Basic). Before, it crossed with no entry, and in
+round 11's `judged-d5b862da-874-s0` Prairie Stream went in tapped
+beside one basic over the Island that cast Arthur, Marigold Knight.
+
+A spell with no target buys the land drop nothing (#6625,
+`Config.LandSpellNeedsTarget`, on; off in `BaselineConfig` and
+`heuristic-nolandfacts`). `landUnlocksSpell` and the spend search
+(`spendCandidates`) leave out a hand spell whose target clause of at
+least one target has an empty legal set, as the server stamps it for
+the bot's seat (CR 601.2c). In `judged-199558c5-157-s2` the Swamp went
+in over Bojuka Bog on turn 2 for an Infernal Grasp with no creature on
+the table, and the Bog cost turn 3's mana. A counterspell's
+(`target_mode: stack_spell`) empty stack is not read that way: it is
+held up for a spell to come, and a clause counted by X is not read.
 
 ### Removal kept for a real threat (#6626, S75)
 

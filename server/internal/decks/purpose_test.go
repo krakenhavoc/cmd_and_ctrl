@@ -99,10 +99,10 @@ var valueIsTheirTarget = map[string]string{
 	"Krosan Grip":        "removal",
 	"Ashes to Ashes":     "removal",
 	"Stitch Together":    "reanimation of the target, or its return to hand",
-	// The first three are stompy and weenie removal. Council's Judgment,
-	// which has no target, declares its pick (picked_removal, #6921).
+	// The first two are stompy and weenie removal. Bite Down declares its
+	// biter (#6700), and Council's Judgment, which has no target, its
+	// pick (picked_removal, #6921), so both are off this list.
 	"Naturalize":      "removal",
-	"Bite Down":       "removal",
 	"Fateful Absence": "removal",
 	// orzhov-aristocrats
 	"Vindicate": "removal",

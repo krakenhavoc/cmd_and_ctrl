@@ -235,9 +235,18 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	var cards float64
 	priced := false
 	var noBlock []*protocol.CardView // #4977: can't-block picks, priced together
+	biter := p.biterOf(st, targets, entryOf)
 	for _, t := range targets {
 		e := entryOf(t)
 		if t.Kind != "player" {
+			// #6700: a bite's picks, by the biter's damage (bites.go).
+			if biter != nil {
+				if v, ok := p.biteValue(st, biter, t); ok {
+					cards += v
+					priced = true
+					continue
+				}
+			}
 			if v, ok := p.ownRemovalReturnValue(st, t, e); ok {
 				cards += v
 				priced = true

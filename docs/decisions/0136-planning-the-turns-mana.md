@@ -375,6 +375,8 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Never weaker.** Both plans pay the same cost from the same candidates. A caller's locks stay excluded, and the affordability probe skips the check. The preview, the enumerator's plan and every payer read the same planner.
 
+*Extended 2026-12-18 (#6953):* the check also runs when the ordinary plan leaves a held card unpayable, since the held-cards check tries only the ordinary planner's plans. It then weighs the costed planner's plan and those with one more of its ordinary sources left out (at most 24), and takes one that leaves more held cards payable, or as many and more mana, under the same bounds. Propaganda was paid with both Islands beside Dimir Signet while Counterspell and Mana Drain waited; the Swamp now funds the Signet and the Islands stay (`TestAutoTapFundsASignetToKeepAHeldCardsLands`, guard `TestAutoTapLeavesTheSignetWhenNoHeldCardNeedsTheLands`).
+
 **Back-outs** are in `autotap_stranded_test.go`. Dropping the check fails `TestAutoTapFundsASignetTheLandsWouldStrand`, `TestAutoTapFundsASignetBeforeTappingOut` and `TestAutoTapFundsTheSignetDeadlyDisputeSacrifices`. `TestAutoTapLeavesASignetTheLandsCanStillFund` and #2455's `TestSignetIsNotTappedWhenALandPays` are the guards.
 
 ---

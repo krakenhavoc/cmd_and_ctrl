@@ -3466,6 +3466,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  A trigger on "whenever a creature you control attacks" that damages the
+  player that creature attacks fires `game.FiresCreatureAttacks`, once per
+  attacker, and `DamageDefender` is what one firing deals: Hellrider is
+  `game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1}`
+  ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
+  ADR 0241's fourth amendment). A trigger narrower than every creature
+  (Sanctum Seeker's Vampires) declares none.
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

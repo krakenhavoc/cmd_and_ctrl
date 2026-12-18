@@ -3055,6 +3055,39 @@ Against the pin on table B, 6 of 48 games differ from develop's, all in
 the seating where the bot holds Goreclaw, and none changes its winner.
 In 3 of them the bot's kill comes a turn earlier.
 
+## Hellrider's pings in the bot's own swing (#6724, S75)
+
+Hellrider deals 1 damage to the player each attacker attacks, before
+blocks; `Config.AttackPings` (bot.md
+[Hellrider's pings in the bot's own swing](bot.md#hellriders-pings-in-the-bots-own-swing-6724-s75))
+counts it in the bot's swing. `attack-pings-1a64776a-1546-s0` is the
+logged window from the head to head below: Hellrider's five pings and
+the 5 that two blockers cannot stop kill a seat at 7, where the bot
+without the pings sent Purphoros at the other opponent. It passes with
+the change and fails without it.
+
+Measured on develop `11a61a107` plus #6724's attack-pump slice and this
+change, 2026-12-18 UTC, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, Wilson 95%
+intervals, no stalls. Hellrider is in mono-red-aggro alone, on curated
+table A, so the runs are there.
+
+| run | games | result | deal pairs won both ways |
+|---|---:|---|---|
+| head to head against `heuristic-noattackpings`, table A, seeds 1000–1047 | 96 | 47 / 49, 49.0% (39.2–58.8), Elo −7 | 0 / 1, 47 split |
+| against the pin, table A, seeds 1000–1023, with the change | 48 | 34 / 14, 70.8% (56.8–81.8) | 11 / 1 |
+| against the pin, table A, seeds 1000–1023, without it | 48 | 34 / 14, the same 48 games | 11 / 1 |
+| all four seats on one build, table A, seeds 1000–1015 | 16 | the same 16 games with and without | |
+| strength suite | 1006 positions | 815: the new position (814 without it), no other change | |
+
+The one pair the baseline won both ways is the logged window: in its
+first seating the bot with the change killed the seat at 7, which was
+the other chair of its own build, and the aristocrats seat won from
+there. A first version also counted a Hellrider that another seat's
+Withering Torment was about to destroy, and pumped with Purphoros for a
+kill the pings could not make (table A, seed 1013, turn 8); a source the
+stack already removes now pings nothing.
+
 ## A survive row that saves nothing (#6789, S75)
 
 `Config.SurviveSavesByThreat` is described in [bot.md](bot.md), beside
@@ -6326,6 +6359,42 @@ The head to head is noise: Omo is one card of 99 in one deck. The change
 is kept because it removes a clearly wrong decision with no regression in
 the suite or the games.
 
+## A bite priced by the biter's damage (#6700, S75)
+
+Round 9's judged window `judged-a8d07aa9-807-s2`: Bite Down cast with
+Elvish Mystic at Aurelia, the Law Above, who has protection from
+creatures through Spirit Mantle, so the damage is prevented and the card
+is wasted. Bite Down declared only `remove`, so both picks were priced as
+removal: the biter as an own creature lost (#6566), which also made a
+1-power biter look better than Goreclaw, and the recipient as removed
+whatever bit it. Bite Down and the other `effects.BitingSpell` cards now
+declare their biter (`bites`, ADR 0126's amendment of 2026-12-18 for
+#6700), and with `PriceBites` the other pick is priced as the biter's
+damage from the biter: removal if it kills, a chip if not, nothing
+through protection (bot.md
+[Declared answers](bot.md#declared-answers-adr-0142)). The judged
+position's view is frozen without the declaration, so it stays a known
+miss; `bite-a8d07aa9-807-s2` (area `targeting`) is the same board with
+today's view of Bite Down. Today's heuristic passes it; with the switch
+off it bites Aurelia (+2.75), and the pin misses it. `bites_test.go` pins
+the rule: protection is worth nothing, the bigger biter kills, and an
+undeclared bite or the switch off keeps the old pick.
+
+Measured on develop `11a61a107` plus the change, 2026-12-18 UTC, decks
+from the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, `boteval strength` (lockstep, rotation, every deal in both
+seatings), Wilson 95% intervals, no stalls:
+
+| run | seeds | games | result | deal pairs won both ways (this / other) |
+|---|---|---:|---|---|
+| head to head against `heuristic-nobites`, curated tables B and C (mono-green-stompy runs Bite Down, gruul-counters a bite) | 1000–1023 | 96 | 49 / 47, 51.0% (41.2–60.8), Elo +7 (−62 to +76) | 1 / 0, 47 split |
+| against the pin, curated tables | 1000–1023 | 144 | 96 / 48, 66.7% (58.6–73.8), Elo +120 (+61 to +180) | 30 / 6, 36 split |
+| strength suite | | 1006 positions | 814, the pin 443; no new misses | |
+
+Table A runs no bite, so both policies play it alike and it was left out
+of the head to head. The head to head is noise; the change is kept
+because it removes a clearly wrong decision with no regression.
+
 ## A discard cost in the leftover windows (#6756, S75)
 
 Thrill of Possibility ("as an additional cost, discard a card; draw two")
@@ -6463,6 +6532,40 @@ known misses on #6765: `judged-640ed4c9-235-s3` (its frozen view predates
 for Adeline on curve next turn, a two-turn plan), `judged-2031b6dd-1843-s3`
 (an artifact land for the Construct) and `judged-af32aa6c-300-s1`
 (Tatyova before Three Visits).
+
+## Battle lands and a spell with no target in the land drop (#6765, #6625, S75)
+
+Two facts the land drop lacked. A battle land's "enters tapped unless
+you control two or more basic lands" crossed with no entry, so Prairie
+Stream went in tapped beside one basic over the Island that cast Arthur,
+Marigold Knight (`judged-d5b862da-874-s0`); it now crosses as
+`land_entry_basics_at_least` and `Config.BattleLandEntry` counts the
+bot's basics. And a hand spell whose target clause has an empty legal
+set counted as a play the untapped land buys, so the Swamp went in over
+Bojuka Bog for an Infernal Grasp with no creature on the table
+(`judged-199558c5-157-s2`); `Config.LandSpellNeedsTarget` leaves it out
+of `landUnlocksSpell` and the spend search. Both are off in
+`BaselineConfig` and in the arena's `heuristic-nolandfacts`.
+`TestBattleLandWithOneBasicIsATapland` and
+`TestLandForASpellWithNoTargetIsIdle` pin the windows.
+
+`boteval strength`, two seatings, rotated, lockstep, turn budget 60,
+2026-12-18 UTC. The head to head ran on develop `7dc2e4015` plus the
+change; the pin runs on develop `d58cbc8a2` with and without it:
+
+| run | seeds | games | current / other | share (95% CI) | Elo (95% CI) | deals won both ways (current / other / split) |
+|---|---|---:|---|---|---|---|
+| against `heuristic-nolandfacts`, tables A–E | 1000–1015 | 160 | 76 / 83, 1 draw | 47.8% (40.2–55.5) | −15 (−69 to +39) | 2 / 5 / 72, 1 with a draw |
+| against `heuristic-nolandfacts`, precon tables | 1000–1007 | 96 | 48 / 48 | 50.0% (40.2–59.8) | +0 (−69 to +69) | 2 / 2 / 44 |
+| this change against the pin, curated | 1000–1015 | 96 | 68 / 28 | 70.8% (61.1–79.0) | +154 (+78 to +230) | 23 / 3 / 22 |
+| develop against the pin, same deals | 1000–1015 | 96 | 68 / 28 | 70.8% (61.1–79.0) | +154 (+78 to +230) | 23 / 3 / 22 |
+
+The games are noise: few deals reach either window. The change is kept
+for the two decisions it fixes, with no regression: the suite passes
+824 of 1005 against develop's 823, and no position is lost.
+`judged-199558c5-157-s2` passes. `judged-d5b862da-874-s0` stays a known
+miss because its frozen view was captured before the battle land's
+field existed; the unit test plays the same window from a live view.
 
 ## A flashback card cast from hand (#6639, S75)
 
@@ -6642,3 +6745,37 @@ seed 9318, round 7: Dig Through Time delving two, the turn's only cast,
 taps the bot out after its land drop; pass). Develop `009b43f68` passes
 799 of 1004 and misses it; this change passes 800 of 1004, no other
 position changes. The pin passes 444.
+
+## A tap cost that sends the blockers away (#6791, S75)
+
+At 10 life, in the beginning of combat, Captivating Vampire tapped all
+five of the bot's Vampires to steal a 2/3 (#3615 round 11, Ds-9009 seq
+2223, `judged-f3367ff6-2223-s0`). The five taps were charged a flat
+blocker each (1.5 in all), and not the attack they gave up, because the
+step was not the precombat main phase; the bot took 8 on the backswing.
+`Config.TapKeepsBlockers` (`tap_keep.go`) charges an activation the
+crack-back's cost with every creature it taps (its own {T} source, crew,
+waterbend, "tap untapped creatures you control") taken from the bot's
+blockers together, as `AttackKeepsBlockers` (#6608) charges an attacker.
+What the taps were already charged (the flat blocker and the attack given
+up) counts toward it, so a creature costs the larger of its attack and its
+defence, not both. A creature tapped in the beginning of combat on the
+bot's turn now gives up its attack, as in the precombat main phase (the
+attackers are declared later, CR 508.1a). Off in `BaselineConfig` and as
+the arena's `heuristic-notapkeep`. `TestATapCostPaysForTheBlockersItTaps`
+pins the judged window, which now scores the activations below −20.
+
+| run | tables | seeds | games | result | deals won both seatings (this / other / split) |
+|---|---|---|---:|---|---|
+| head to head, `--baseline heuristic-notapkeep` | A, B | 1000–1031 | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0 | 0 / 0 / 64 |
+| head to head, `--baseline heuristic-notapkeep` | wide (D, E) | 1000–1031 | 128 | 61 / 59, 8 draws, 50.8% (42.0–59.6), Elo +6 | 1 / 0 / 59, 4 with a draw |
+| against the pin | A, B | 1000–1031 | 128 | 86 / 42, 67.2% (58.7–74.7), Elo +124 | 27 / 5 / 32 |
+
+On tables A and B the head to head is an exact mirror (every deck won
+the same games either way; mono-white-weenie 12 / 12, mono-green-stompy
+6 / 6), so the run against the pin is develop's on the same deals. On the
+wide tables it changed one deal, won both ways by the change with
+mardu-vampires (17 / 16). The 8 draws are table E games that hit the
+wall clock in both seatings. The change is kept for the judged decision it
+fixes, with no regression in games or the suite (825 of 1006 on develop
+`a732e6c8d`, one more than develop).

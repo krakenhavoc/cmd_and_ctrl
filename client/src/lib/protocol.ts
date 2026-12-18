@@ -5433,6 +5433,9 @@ export interface TargetPurposeView {
   // #6757: which way a change that does not end with the turn (a
   // counter, a type) cuts for the picked permanent's controller.
   lasting?: "benefit" | "harm";
+  // #6700: the picked creature deals damage equal to its power to the
+  // move's picks in the other slots, as their source (Bite Down).
+  bites?: boolean;
 }
 
 // TargetReturnView is what a removal spell hands the controller of the

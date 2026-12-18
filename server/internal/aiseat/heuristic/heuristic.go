@@ -103,6 +103,22 @@ type Config struct {
 	// unlocking land goes before. Needs LandDropByTurnMana. Off is the
 	// arena's `heuristic-landspendoff`.
 	LandDropBySpend bool
+	// BattleLandEntry reads a battle land's "enters tapped unless you
+	// control two or more basic lands" (purpose
+	// land_entry_basics_at_least, #6765) by the bot's basics, needing
+	// LandDropColours. Off, the entry was unknown and Prairie Stream
+	// went in tapped beside one basic over the basic that cast a
+	// five-drop. Off (with LandSpellNeedsTarget) is the arena's
+	// `heuristic-nolandfacts`.
+	BattleLandEntry bool
+	// LandSpellNeedsTarget leaves out of the land drop's pricing a hand
+	// spell whose every target clause has no legal target now (#6625,
+	// legal_targets empty): an Infernal Grasp with no creature on the
+	// table buys no play, so the untapped Swamp is not played over
+	// Bojuka Bog for it. A counterspell's empty stack is not that: it
+	// is held up for a spell to come. Off (with BattleLandEntry) is
+	// the arena's `heuristic-nolandfacts`.
+	LandSpellNeedsTarget bool
 
 	Weights Weights
 
@@ -933,6 +949,13 @@ type Config struct {
 	// (own_attack_pumps.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpumps`.
 	OwnAttackPumps bool
+	// AttackPings counts the damage the bot's "whenever a creature you
+	// control attacks" rows deal (Purpose.Fires creature_attacks with
+	// DamageDefender: Hellrider's 1 for each attacker) in every check
+	// that asks what its swing deals, while that swing is still to be
+	// declared (attack_pings.go, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noattackpings`.
+	AttackPings bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -1213,6 +1236,14 @@ type Config struct {
 	// creature and the bot itself. Off (the baseline and the arena's
 	// `heuristic-ownseatfirst`) the bot's seat is ranked by its threat.
 	OwnSeatLast bool
+	// BareModesRemove reads a chosen mode that declares no purpose of its
+	// own with the card's purpose when PriceOwnRemoval asks whether a pick
+	// of the bot's own permanent removes it (own_removal.go, #6849):
+	// Abrade's "Destroy target artifact." at its own Sol Ring. A bullet
+	// that aims at "you control" is left alone. Off (the baseline and the
+	// arena's `heuristic-baremodes`) such a mode keeps the flat
+	// OwnPermanentTarget.
+	BareModesRemove bool
 	// TokenRemovalShare is the share of its removal price an opposing
 	// token keeps when it is the only pick of a spell that declares it
 	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
@@ -1379,6 +1410,13 @@ type Config struct {
 	// had Mortivore regenerate in answer. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-benefitthreats`.
 	BenefitsNoThreat bool
+	// PriceBites prices a cast whose target entry declares a biter
+	// (bites.go, #6700): the other pick takes damage equal to the
+	// biter's power from the biter, so a recipient with protection from
+	// creatures takes nothing, and the biter itself is not removed. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nobites`.
+	PriceBites bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -2004,6 +2042,13 @@ type Config struct {
 	// #6791). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nonextattack`.
 	BlockNextAttack bool
+	// TapKeepsBlockers charges an activation that taps the bot's
+	// creatures what the crack-back costs with them tapped, as an
+	// attacker is charged (tap_keep.go, #6791), and a creature tapped in
+	// the beginning of combat on the bot's turn its attack. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-notapkeep`.
+	TapKeepsBlockers bool
 	// GrantCombatSaves prices a protection, indestructible or toughness
 	// grant on the bot's creature by the lethal combat damage it saves,
 	// and a block by the grant the bot holds (combat_grant.go, #6637).
@@ -2135,7 +2180,11 @@ func DefaultConfig() Config {
 		IdleTaplandBeforeShock: true,
 		// #6765: the land drop priced by the plays it leaves this turn.
 		LandDropBySpend: true,
-		Weights:         DefaultWeights(),
+		// #6765: a battle land's entry read off the bot's basics.
+		BattleLandEntry: true,
+		// #6625: a spell with no target buys the land drop nothing.
+		LandSpellNeedsTarget: true,
+		Weights:              DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -2286,6 +2335,8 @@ func DefaultConfig() Config {
 		SweepAfterKill: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
 		OwnAttackPumps: true,
+		// #6724: Hellrider's pings count in the bot's own swing.
+		AttackPings: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2356,6 +2407,8 @@ func DefaultConfig() Config {
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
 		OwnSeatLast: true,
+		// #6849: and a bare modal mode reads the card's "remove".
+		BareModesRemove: true,
 		// #6568: one-for-one removal at a token keeps half its price.
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -2404,6 +2457,8 @@ func DefaultConfig() Config {
 		ShieldsStand: true,
 		// #6757: a benefit aimed at the bot's creature is no threat.
 		BenefitsNoThreat: true,
+		// #6700: a bite's damage comes from the biter.
+		PriceBites: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -2599,6 +2654,8 @@ func DefaultConfig() Config {
 		BlockNextAttack: true,
 		// #6637: Mother of Runes saves a blocker.
 		GrantCombatSaves: true,
+		// #6791: a tap cost pays for the blockers it taps.
+		TapKeepsBlockers: true,
 		LethalBonus:      25.00,
 		FinishLife:       3,
 		// #6899: a block that keeps the bot's planeswalker, and a
@@ -2660,6 +2717,8 @@ func BaselineConfig() Config {
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
+	c.BattleLandEntry = false
+	c.LandSpellNeedsTarget = false
 	c.PriceHandFlashback = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
@@ -2801,6 +2860,7 @@ func BaselineConfig() Config {
 	c.GrantCombatSaves = false
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false
+	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
@@ -2864,6 +2924,7 @@ func BaselineConfig() Config {
 	c.CantBlockSpells = false
 	c.SweepAfterKill = false
 	c.OwnAttackPumps = false
+	c.AttackPings = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -2904,6 +2965,7 @@ func BaselineConfig() Config {
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
+	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
@@ -2927,6 +2989,7 @@ func BaselineConfig() Config {
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
+	c.PriceBites = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
@@ -3163,6 +3226,9 @@ type state struct {
 	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
 	// (own_attack_pumps.go, #6724).
 	ownAttackPumps bool
+	// attackPings is Config.AttackPings for lethalCombatWith
+	// (attack_pings.go, #6724).
+	attackPings bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -3189,6 +3255,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
+		// #6724 (attack_pings.go).
+		attackPings: p.cfg.AttackPings,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

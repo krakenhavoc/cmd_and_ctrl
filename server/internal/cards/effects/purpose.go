@@ -340,7 +340,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 {
+	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.DamageDefender < 0 {
 		fail("has a negative amount")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
@@ -352,6 +352,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		}
 		if p.EnteringCounters != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
 			fail("sets EnteringCounters, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595)")
+		}
+		if p.DamageDefender != 0 {
+			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
 		return
 	}
@@ -375,6 +378,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
+	}
+	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
+		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")
 	}
 	once := p
 	once.Fires, once.Answers, once.PerOpponent = "", 0, false
@@ -885,6 +891,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		checkUntilEndOfTurn(e, clause, fail)
 		checkLasting(e, clause, fail)
+		checkBites(e, clause, stmt.ClauseCount(), fail)
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -956,6 +963,27 @@ func checkLasting(e game.TargetPurpose, clause *game.TargetClause, fail func(str
 	}
 	if e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.Exiles || !e.Returns.IsZero() {
 		fail(fmt.Sprintf("declares a lasting change on slot %d beside a removal of it (#6757)", e.Slot))
+	}
+}
+
+// checkBites is checkTargetPurposes' half for a biter (#6700): a clause
+// that picks a permanent, in a statement with another clause for the
+// damage to go to, and no other amount of its own on the slot.
+func checkBites(e game.TargetPurpose, clause *game.TargetClause, clauses int, fail func(string)) {
+	if !e.Bites {
+		return
+	}
+	if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+		fail(fmt.Sprintf("bites with slot %d, whose clause %q cannot target a permanent (#6700)", e.Slot, clause.Label))
+	}
+	if clauses < 2 {
+		fail(fmt.Sprintf("bites with slot %d, but the statement has no other clause to take the damage (#6700)", e.Slot))
+	}
+	plain := e
+	plain.Bites = false
+	plain.Slot = 0
+	if !plain.IsZero() {
+		fail(fmt.Sprintf("declares Bites beside another amount on slot %d (#6700)", e.Slot))
 	}
 }
 

@@ -3198,3 +3198,22 @@ mono-red-aggro's wins: 15/48 against 20/48 on seeds 2000–2047, 19/48 against 2
 ### Measurements
 
 `docs/bot-testing.md` has the runs. The strength position `benefit-ab02fe75-2294-s3` is seed 32022's window before the first shield, derived from #6810's `reshield-ab02fe75-2294-s3` with the shield cut from the log and Omo's row declared: today's heuristic passes; with the switch off it regenerates.
+
+## Amendment 2026-12-18 (#6700): a bite's damage comes from the biter
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `PriceBites`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-nobites` is `DefaultConfig()` with it off.
+**Issue:** [#6700](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6700). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** the amendment of 2026-10-08 (target entries) and its damage pricing (`DamageByLethality`).
+
+### The problem
+
+Bite Down ("target creature you control deals damage equal to its power to target creature or planeswalker you don't control") declared only `remove`. The heuristic priced both picks as removal: the bot's own biter as a creature it loses (#6566's own-removal price) and the recipient as removed, whatever bit it and whatever protected it. In #3615's round 9 (`judged-a8d07aa9-807-s2`) the bot cast Bite Down with Elvish Mystic at Aurelia, the Law Above, whose Spirit Mantle gives protection from creatures: the damage is prevented (CR 702.16e) and the card was wasted. Its best real pick, the biggest biter at a creature it kills, was priced below the Mystic because the bigger biter cost more to "lose". A `damage` entry cannot say this: the amount is the biter's power, counted at resolution, and the source is the biter, not the spell.
+
+### Decision
+
+1. **A target entry declares a biter.** `TargetPurpose.Bites` (`bites` on the wire), on the biter's slot: the picked creature deals damage equal to its power to the move's picks in the other slots, as that damage's source. `effects.Register` refuses it on a clause that cannot pick a permanent, in a statement with one clause, and beside any other amount on the same slot. `effects.BitingSpell` declares it, so Bite Down, Master's Rebuke, Thrash and Hard-Hitting Question do. Other bites and fights (a two-sided fight, a doubled bite, a bite inside a mode) declare nothing yet and keep their prices.
+2. **A bite is priced by the biter's damage** (`PriceBites`, `aiseat/heuristic/bites.go`). The biter's pick costs nothing and is not an own-removal pick. Every other pick is priced as declared damage equal to the biter's power from the biter, through `damageCardValue` (removal if it kills, `DamageChip` if not; deathtouch counts), and at nothing when the recipient has protection from the biter.
+
+### Measurements
+
+`docs/bot-testing.md` has the runs. The judged position's view is frozen without the declaration, so it stays a known miss; `bite-a8d07aa9-807-s2` is the same board with today's view of Bite Down: today's heuristic passes, and with the switch off it bites Aurelia.
