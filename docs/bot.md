@@ -3662,8 +3662,12 @@ Deadly Dispute's artifact) is tapped for its mana first, since it is
 leaving anyway ([ADR 0135, amendment of 2026-12-18](decisions/0135-alternative-costs-that-tap-discard-awaken-and-emerge.md#amendment-2026-12-18-6856-the-permanent-being-sacrificed-pays-first)).
 Since #6931 a payment that would tap the last lands and leave a Signet
 with nothing to pay its {1} taps a land into the Signet instead, so a land
-stays untapped ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-does-not-strand-a-signet-6931)) Since #6953 it also funds a Signet when that keeps the lands a held card
+stays untapped ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-does-not-strand-a-signet-6931)).
+Since #6953 it also funds a Signet when that keeps the lands a held card
 needs, such as Counterspell's Islands.
+Since #6933 it does not tap a source that makes more than the cost needs
+(Sol Ring for a lone {1}) when another payment uses its mana in full and
+leaves the held cards no worse ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-a-payment-uses-the-mana-it-makes-6933)).
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.
