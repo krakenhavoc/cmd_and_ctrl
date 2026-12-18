@@ -1705,6 +1705,19 @@ type Config struct {
 	// priced below passing. Off is the arena's
 	// `heuristic-nohandflashback`.
 	PriceHandFlashback bool
+	// PriceHandRecastDiscard is PriceHandFlashback for jump-start and
+	// retrace (#6639): a cast from hand is credited FuelRecast of what
+	// the spell does, not of the card, because the graveyard cast
+	// discards another card. Off is the arena's
+	// `heuristic-nohandrecast`.
+	PriceHandRecastDiscard bool
+	// ExileReadsDredge prices a graveyard's dredge cards (CardView.Dredge,
+	// #6900) when the bot exiles that graveyard: a Bojuka Bog drop
+	// (land_text.go) and the graveyard a hate effect targets
+	// (graveyardHateValue). Off read reanimation targets alone, so a
+	// Stinkweed Imp in an opposing graveyard was worth nothing to the
+	// Bog. Off is the arena's `heuristic-nobogdredge`.
+	ExileReadsDredge bool
 	// LifePayoff is the value proxy for one point of life a move's
 	// cost charges — the life-cost twin of SpellPerMana, and there
 	// for the same reason. No oracle text reaches a policy, so what
@@ -2587,9 +2600,13 @@ func DefaultConfig() Config {
 		FuelRecast: 0.55,
 		// #6639: a flashback card cast from hand keeps its second cast.
 		PriceHandFlashback: true,
-		LifePayoff:         0.35,
-		LifeFloor:          1,
-		ManaFloat:          -0.50,
+		// #6639: and a jump-start or retrace card keeps its spell.
+		PriceHandRecastDiscard: true,
+		// #6900: Bojuka Bog reads a dredge engine.
+		ExileReadsDredge: true,
+		LifePayoff:       0.35,
+		LifeFloor:        1,
+		ManaFloat:        -0.50,
 
 		SpecialActionValue: 1.00,
 
@@ -2763,6 +2780,8 @@ func BaselineConfig() Config {
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
 	c.PriceHandFlashback = false
+	c.PriceHandRecastDiscard = false
+	c.ExileReadsDredge = false
 	c.CommanderFirstCastBonus = 0
 	c.PriceCommandZoneRows = false
 	c.PriceGodDevotion = false

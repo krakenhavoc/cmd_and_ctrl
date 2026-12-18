@@ -6243,6 +6243,29 @@ frozen view predates the field and so stays a known miss); it is now
 +1.48. The leftover window of the second main phase already cast it, so
 the change is mostly when, not whether.
 
+### A jump-start or retrace card cast from hand (#6639, S75)
+
+`Config.PriceHandRecastDiscard` (`hand_flashback.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-nohandrecast`). The sibling of
+`PriceHandFlashback` for the two graveyard casts that also discard a card:
+a hand card carries `jump_start_cost` or `retrace_cost`
+([protocol.md](protocol.md#a-hand-cards-jump-start-and-retrace-costs-and-a-graveyards-dredge-6639-6900)).
+The second cast pays its own card, so the cast from hand is credited
+`FuelRecast` × what the card does when it resolves, without flashback's
+`Weights.Hand` share: less than a flashback card, more than a card with
+neither.
+
+### A graveyard's dredge engines (#6900, S75)
+
+`Config.ExileReadsDredge` (`land_text.go`, `target_outcomes.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-nobogdredge`). A graveyard card
+with dredge carries its N on the wire (`CardView.dredge`). Bojuka Bog's
+land drop adds 0.08 per point of dredge in the fullest opposing graveyard
+to the reanimation targets `LandDropReadsText` already counts (Stinkweed
+Imp's dredge 5 is 0.40, Sheoldred's price; the sum stays capped at 1), and
+`graveyardHateValue` adds the same per point when it picks the graveyard a
+hate effect exiles.
+
 ### A God below its devotion (#6659, S75)
 
 `Config.PriceGodDevotion` (`god_devotion.go`, on; off in `BaselineConfig`

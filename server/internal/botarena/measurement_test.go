@@ -134,6 +134,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nolandfacts":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandFacts},
 		"heuristic-keeponeland":             {Tier: tiers.Heuristic, Variant: botarena.VariantKeepOneLand},
 		"heuristic-nohandflashback":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoHandFlashback},
+		"heuristic-nohandrecast":            {Tier: tiers.Heuristic, Variant: botarena.VariantNoHandRecast},
+		"heuristic-nobogdredge":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoBogDredge},
 		"heuristic-nokeepanswers":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoKeepAnswers},
 		"heuristic-nowipereserve":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoWipeReserve},
 		"heuristic-nocounterthreat":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoCounterThreat},

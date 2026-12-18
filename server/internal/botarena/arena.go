@@ -1146,6 +1146,23 @@ const VariantNoHandFlashback = "nohandflashback"
 // NoHandFlashbackContestant is an arena name only.
 const NoHandFlashbackContestant = string(tiers.Heuristic) + "-" + VariantNoHandFlashback
 
+// VariantNoHandRecast is today's heuristic charging a jump-start or
+// retrace card cast from hand the whole card, as before #6639's second
+// half (Config.PriceHandRecastDiscard false), seated as
+// `heuristic-nohandrecast`.
+const VariantNoHandRecast = "nohandrecast"
+
+// NoHandRecastContestant is an arena name only.
+const NoHandRecastContestant = string(tiers.Heuristic) + "-" + VariantNoHandRecast
+
+// VariantNoBogDredge is today's heuristic pricing a graveyard exile by
+// its reanimation targets alone, as before #6900 (Config.ExileReadsDredge
+// false), seated as `heuristic-nobogdredge`.
+const VariantNoBogDredge = "nobogdredge"
+
+// NoBogDredgeContestant is an arena name only.
+const NoBogDredgeContestant = string(tiers.Heuristic) + "-" + VariantNoBogDredge
+
 // VariantNoKeepAnswers is today's heuristic spending its only instant
 // answer on whatever clears the bar, and waiting for the main phase to
 // kill Sheoldred, as before #6626 (Config.KeepAnswers false), seated as
@@ -1965,6 +1982,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
 	case NoHandFlashbackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHandFlashback}, nil
+	case NoHandRecastContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHandRecast}, nil
+	case NoBogDredgeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBogDredge}, nil
 	case NoKeepAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepAnswers}, nil
 	case NoWipeReserveContestant:
@@ -2416,7 +2437,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
 		return true
-	case VariantNoHandFlashback:
+	case VariantNoHandFlashback, VariantNoHandRecast, VariantNoBogDredge:
 		return true
 	case VariantNoKeepAnswers:
 		return true
@@ -3538,6 +3559,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoHandFlashback:
 		h := heuristic.DefaultConfig()
 		h.PriceHandFlashback = false
+		opt.Heuristic = &h
+	case VariantNoHandRecast:
+		h := heuristic.DefaultConfig()
+		h.PriceHandRecastDiscard = false
+		opt.Heuristic = &h
+	case VariantNoBogDredge:
+		h := heuristic.DefaultConfig()
+		h.ExileReadsDredge = false
 		opt.Heuristic = &h
 	case VariantNoKeepAnswers:
 		h := heuristic.DefaultConfig()

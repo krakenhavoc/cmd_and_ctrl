@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -42,5 +43,37 @@ func TestCardWithoutFlashbackIsChargedWhole(t *testing.T) {
 	in := strikeItRichBoard(t, "")
 	if d := decideWith(t, in, nil); moveLabel(in, d) != "Pass priority" {
 		t.Fatalf("the bot makes %q (%s); a one-Treasure sorcery with no flashback was below passing", moveLabel(in, d), d.Reason)
+	}
+}
+
+// #6639's second half: Strike It Rich's board with the card given
+// jump-start instead. The graveyard cast discards a card, so the cast
+// from hand keeps the spell, not the card: a smaller credit than
+// flashback's, still applied.
+func TestJumpStartCardFromHandKeepsLessThanFlashback(t *testing.T) {
+	flash := strikeItRichBoard(t, "{2}{R}")
+	jump := strikeItRichBoard(t, "")
+	jump.View.Seats[0].Hand.Cards[0].JumpStartCost = "{R}"
+	none := strikeItRichBoard(t, "")
+	score := func(in aiseat.Input, mut func(*heuristic.Config)) float64 {
+		t.Helper()
+		cfg := heuristic.DefaultConfig()
+		if mut != nil {
+			mut(&cfg)
+		}
+		for _, c := range heuristic.NewWithConfig(cfg).Rank(context.Background(), in) {
+			if moveLabel(in, aiseat.Decision{Index: c.Index}) == "Cast Strike It Rich" {
+				return c.Value
+			}
+		}
+		t.Fatal("no score for the cast")
+		return 0
+	}
+	f, j, n := score(flash, nil), score(jump, nil), score(none, nil)
+	if !(n < j && j < f) {
+		t.Fatalf("cast priced none %.2f, jump-start %.2f, flashback %.2f; want none < jump-start < flashback", n, j, f)
+	}
+	if off := score(jump, func(c *heuristic.Config) { c.PriceHandRecastDiscard = false }); off != n {
+		t.Fatalf("with PriceHandRecastDiscard off the jump-start cast is %.2f; want the whole card charged (%.2f)", off, n)
 	}
 }

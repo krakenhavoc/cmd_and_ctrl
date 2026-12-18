@@ -3617,6 +3617,35 @@ as it did.
   with what the graveyard cast keeps (`Config.PriceHandFlashback`,
   docs/bot.md). Computed on every view, never stored, so no snapshot change.
 
+## A hand card's jump-start and retrace costs, and a graveyard's dredge (#6639, #6900)
+
+Three additive fields on `CardView`. A client that ignores them behaves
+exactly as it did.
+
+- **`CardView.jump_start_cost`** and **`CardView.retrace_cost`** (strings,
+  omitted when empty) are `flashback_cost`'s siblings for a card in a HAND
+  with jump-start (CR 702.133a) or retrace (CR 702.81a): the mana of the
+  graveyard cast, which is the card's own mana cost (Risk Factor carries
+  `jump_start_cost` `"{2}{R}"`, Monstrify `retrace_cost` `"{3}{G}"`). Both
+  casts also discard a card as a cost (jump-start any card, retrace a land
+  card); the field says the card is a cast again once it is in the
+  graveyard, at the price of another card. Read off the catalog's
+  `jump-start` and `retrace` alternative costs; a cost that asks for more
+  than the mana and the discard does not cross. Printed on the card, so a
+  viewer shown the card reads it too, and an unknown card never carries
+  it. Absent in every other zone.
+- **`CardView.dredge`** (int, omitted when zero) is N on a card in a
+  GRAVEYARD with dredge N of its own (CR 702.52a): Moldervine Cloak carries
+  `2`. A graveyard is public, so every viewer reads it. A dredge another
+  permanent grants (The Necrobloom's lands) is not the card's own and is
+  not counted. Absent in every other zone. This is not the
+  `optional_replacement` prompt's `dredge`, which says what one offered
+  dredge mills.
+
+The heuristic bot reads all three (`Config.PriceHandRecastDiscard`,
+`Config.ExileReadsDredge`, docs/bot.md). Computed on every view, never
+stored, so no snapshot change.
+
 ## The cost picker's own clock: `printed_cost_timing_closed` and `timing_closed` (#1686, 2026-09-28)
 
 Two additive fields, and a fix to a HAND-zone gap the ones above never

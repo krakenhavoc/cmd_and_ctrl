@@ -4112,6 +4112,13 @@ type CardView struct {
 	// simply stops showing it otherwise. Survives the non-knower
 	// redaction.
 	PhasedOut bool `json:"phased_out,omitempty"`
+	// Dredge is N on a card in a GRAVEYARD that has dredge N of its own
+	// (CR 702.52a, #6900): the card returns to its owner's hand in place
+	// of a draw. Printed on the card, and a graveyard is public, so every
+	// viewer reads it. Zero (omitted) for every other card, every other
+	// zone and a dredge another permanent grants. Computed on every view,
+	// never stored.
+	Dredge int `json:"dredge,omitempty"`
 	// KnownByYou reports whether the viewer is currently a knower
 	// of this card's identity (S13.5). Computed per-viewer at
 	// FilterViewFor time. When false, printed characteristics
@@ -5171,6 +5178,16 @@ type CastSurfaceView struct {
 	// Empty for every card without flashback, a flashback whose cost
 	// is not mana alone, and a card anywhere but a hand.
 	FlashbackCost string `json:"flashback_cost,omitempty"`
+	// JumpStartCost and RetraceCost are FlashbackCost's siblings for a
+	// card in HAND with jump-start (CR 702.133a) or retrace (CR 702.81a),
+	// #6639: the mana part of the graveyard cast, which is the card's own
+	// mana cost. Both casts also discard a card (jump-start any card,
+	// retrace a land card) as a cost, so the card is a cast again once it
+	// is in the graveyard, at the price of another card. Empty for every
+	// other card, a cost that asks for more than the mana and the discard,
+	// and a card anywhere but a hand.
+	JumpStartCost string `json:"jump_start_cost,omitempty"`
+	RetraceCost   string `json:"retrace_cost,omitempty"`
 	// PrintedCostTimingClosed says the printed mana cost IS one of the
 	// prices this cast may claim out of this zone (AlternativeCostRequired
 	// is false) but the engine will refuse it RIGHT NOW for timing (CR
@@ -8273,6 +8290,8 @@ func handPublicCastSurface(s CastSurfaceView) CastSurfaceView {
 		CantCast:       s.CantCast,
 		// #6639: printed on the card.
 		FlashbackCost: s.FlashbackCost,
+		JumpStartCost: s.JumpStartCost,
+		RetraceCost:   s.RetraceCost,
 	}
 }
 
@@ -8285,6 +8304,18 @@ func flashbackManaOnly(ac *game.AlternativeCost) bool {
 		ac.ReturnToHand == nil && ac.ExileFromGraveyard == nil && ac.ExilePermanents == nil &&
 		ac.TapOthers == nil && ac.Behold == nil && ac.CollectEvidence == nil &&
 		ac.ExileAnyFromGraveyard == nil && ac.RemoveCounters == nil && !ac.Forage
+}
+
+// recastManaAndDiscard reports that a jump-start or retrace alternative
+// cost is its mana and one card discarded from hand, and nothing else
+// (#6639).
+func recastManaAndDiscard(ac *game.AlternativeCost) bool {
+	if ac == nil || ac.DiscardFromHand == nil {
+		return false
+	}
+	bare := *ac
+	bare.DiscardFromHand = nil
+	return flashbackManaOnly(&bare)
 }
 
 // handPublicAdditionalCost is the additional cost a viewer shown the card
@@ -9004,6 +9035,16 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		// #6639: what the graveyard cast will cost once the card is there.
 		if ac := game.AlternativeCostByKey(key, "flashback"); flashbackManaOnly(ac) {
 			out.FlashbackCost = ac.ManaCost
+		}
+	}
+	if kind == game.ZoneHand && haveLive && !live.FaceDown {
+		// #6639: jump-start's and retrace's graveyard casts, which add a
+		// discard to the mana.
+		if ac := game.AlternativeCostByKey(key, game.AltCostKeyJumpStart); recastManaAndDiscard(ac) {
+			out.JumpStartCost = ac.ManaCost
+		}
+		if ac := game.AlternativeCostByKey(key, game.AltCostKeyRetrace); recastManaAndDiscard(ac) {
+			out.RetraceCost = ac.ManaCost
 		}
 	}
 	// #1012: and the wire says so when the printed cost is not one of
@@ -13749,6 +13790,10 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// agree about, and this is the one place the wire needs it
 		// spelled out.
 		cards[i].PhasedOut = phasedOut
+		if z.Kind == game.ZoneGraveyard {
+			// #6900: a graveyard's dredge engines, printed and public.
+			cards[i].Dredge = game.DredgeOf(c)
+		}
 		// #29: the position pair is battlefield-only, and on the
 		// battlefield it is ALWAYS sent — including (0, 0), which is
 		// both a legitimate stamp (the clamp lands every negative and
@@ -14868,6 +14913,10 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.AlternativeCosts = nil
 	// #6639: and so does a printed flashback cost.
 	out.FlashbackCost = ""
+	out.JumpStartCost = ""
+	out.RetraceCost = ""
+	// #6900: a printed dredge names the card too.
+	out.Dredge = 0
 	// #1012: and "this one cannot be cast for the cost in its corner"
 	// says the card prints a zone-bound price, which is the same leak
 	// one step removed.
