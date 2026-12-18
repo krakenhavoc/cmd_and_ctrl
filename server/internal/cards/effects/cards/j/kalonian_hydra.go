@@ -24,7 +24,10 @@ import (
 //     snapshotted before anything is placed, so a counter doubler
 //     that fires on the first creature cannot change what the second
 //     receives. Placed through AddCounter, so Doubling Season and
-//     Hardened Scales apply to the doubling, as printed.
+//     Hardened Scales apply to the doubling, as printed. The row
+//     declares it (Fires self_attacks, DoublesTeamCounters), so a bot
+//     prices removing the Hydra at the size its next attack makes it
+//     (#6921).
 //
 // No simplification.
 func init() {
@@ -37,7 +40,8 @@ func init() {
 			effects.B10EntersWithCounters("+1/+1", 4, "Kalonian Hydra: enters with four +1/+1 counters"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Kalonian Hydra — double the +1/+1 counters on each creature you control", effects.B08DoubleCountersOnEachCreatureYouControl),
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Kalonian Hydra — double the +1/+1 counters on each creature you control", effects.B08DoubleCountersOnEachCreatureYouControl),
+				game.Purpose{Fires: game.FiresSelfAttacks, DoublesTeamCounters: true}),
 		},
 	})
 }

@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "aa91d092-7f4a-4e4d-85db-e200692f3d9d",
 		Name:         "Lay Down Arms",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetCreature("target creature with mana value less than or equal to the number of Plains you control",
 			func(g *game.Game, caster uuid.UUID, c game.Card) bool {

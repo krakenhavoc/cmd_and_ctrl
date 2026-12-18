@@ -27,7 +27,7 @@ func init() {
 		Name:         "Hurl Through Hell",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // exiles a creature
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true}, // exiles a creature
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

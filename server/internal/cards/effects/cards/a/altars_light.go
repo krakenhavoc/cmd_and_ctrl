@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "fa9b6be2-b88c-4302-b7e2-faf25a60bcb9",
 		Name:         "Altar's Light",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstTarget(ctx.Game, item)

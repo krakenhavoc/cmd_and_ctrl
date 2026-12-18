@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "eed4651b-4c45-4136-9e3d-44471031368f",
 		Name:         "Grotesque Demise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature with power 3 or less", effects.PowerLE(3)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

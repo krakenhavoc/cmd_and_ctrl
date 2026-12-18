@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "e654242f-c7c5-4713-bbd0-26d41de8e2e7",
 		Name:         "Final Reward",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileTheFirstTargetIfLegal(ctx)

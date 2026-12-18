@@ -32,7 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "ca29588c-f117-418e-be9e-fa2ee89862ca",
 		Name:            "Blessed Reincarnation",
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),

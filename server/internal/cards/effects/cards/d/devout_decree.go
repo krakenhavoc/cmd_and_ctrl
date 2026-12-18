@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "92f8c8b1-1fd5-4e80-b8a9-51671937aaf2",
 		Name:         "Devout Decree",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, Scry: 1},
 		Targets: effects.TargetPermanent("target creature or planeswalker that's black or red",
 			effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.Or(effects.OfColor("B"), effects.OfColor("R")))),
 		OnResolve: effects.ResolveSteps(effects.ExileChosenTarget{}, effects.Scry{N: 1}),

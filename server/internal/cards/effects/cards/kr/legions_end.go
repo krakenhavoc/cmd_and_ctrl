@@ -29,7 +29,7 @@ func init() {
 		Name:         "Legion's End",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature an opponent controls with mana value 2 or less", effects.OpponentControls(), effects.ManaValueLE(2)),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			_, err := effects.OldB157ExileTargetAndSameName(ctx, ctx.Tail(legionsEndThen))
 			return err

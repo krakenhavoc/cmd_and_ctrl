@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "968b6277-584c-4947-98ac-4d6e5f8d6754",
 		Name:         "Bring to Trial",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature with power 4 or greater", effects.PowerGE(4)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

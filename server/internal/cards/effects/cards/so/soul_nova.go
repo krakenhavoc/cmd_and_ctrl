@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "30dc2a1a-c17e-4e95-9dd8-d0e9be1dcd77",
 		Name:         "Soul Nova",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

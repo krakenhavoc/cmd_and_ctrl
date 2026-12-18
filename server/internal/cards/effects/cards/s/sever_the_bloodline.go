@@ -24,7 +24,7 @@ func init() {
 		OracleID:         "b9019332-2f02-48d9-be0a-a2b41b79e136",
 		Name:             "Sever the Bloodline",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerRemove},
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{B}{B}")},

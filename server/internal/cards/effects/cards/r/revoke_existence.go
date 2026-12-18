@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "289e1a7c-b301-4395-baf8-e9a1c6d38aab",
 		Name:         "Revoke Existence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstTarget(ctx.Game, item)

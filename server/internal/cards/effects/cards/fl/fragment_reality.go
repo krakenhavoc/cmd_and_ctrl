@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "b48f0a55-1110-49c9-bac2-678ca5ef61fb",
 		Name:         "Fragment Reality",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets: effects.TargetPermanent("target nontoken artifact, creature, or enchantment an opponent controls",
 			effects.Not(effects.IsTokenPredicate()), effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment()), effects.OpponentControls()),
 		OnResolve: effects.ResolveSteps(

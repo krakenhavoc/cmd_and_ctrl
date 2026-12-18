@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "0c8cb2ec-5b58-497c-a6e7-2d25512d5a44",
 		Name:         "Dire Tactics",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "0b1d9312-3fef-415b-8615-2ceaf54eb858",
 		Name:         "Wormhole Warp",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)

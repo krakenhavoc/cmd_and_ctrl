@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "abbfbe50-4caf-48d0-b8f1-f2c9212bcd2f",
 		Name:         "Iona's Judgment",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target creature or enchantment", effects.Or(effects.Creature(), effects.Enchantment())),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.ExileTheFirstTargetIfLegal)),
 	})

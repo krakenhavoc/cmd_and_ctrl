@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0385be55-8e8e-4e7d-b6b7-51adc6eb98fa",
 		Name:         "Reaver Ambush",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with power 3 or less", effects.PowerLE(3)),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.ExileTheFirstTargetIfLegal)),

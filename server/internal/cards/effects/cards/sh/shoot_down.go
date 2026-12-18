@@ -13,7 +13,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2a89feeb-9e66-4539-bd75-7d9d53f52d49",
 		Name:         "Shoot Down",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetPermanent("target artifact, enchantment, or creature with flying",
 			effects.Or(effects.Artifact(), effects.Enchantment(), effects.And(effects.Creature(), effects.HasKeyword("flying")))),

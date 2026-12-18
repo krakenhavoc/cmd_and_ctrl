@@ -73,7 +73,11 @@ func (p *Policy) noteBeneficialPick(st *state, moves []legal.Move, d aiseat.Deci
 	}
 	cp := decode[choiceParams](moves[d.Index].Params)
 	ch := st.choices[cp.ChoiceID]
-	if ch == nil || ch.Kind != choicePickTarget || ch.PickTarget == nil || !ch.PickTarget.Beneficial || cp.Target == nil {
+	if ch == nil || ch.Kind != choicePickTarget || ch.PickTarget == nil || cp.Target == nil {
+		return
+	}
+	// #6895: a pick among its own creatures counts toward the same limit.
+	if !ch.PickTarget.Beneficial && !(p.cfg.PriceOwnPickGain && !ch.PickTarget.Harmful && st.ownPickAllMine(ch)) {
 		return
 	}
 	if p.benefitsThisTurn == nil {
@@ -86,6 +90,14 @@ func (p *Policy) noteBeneficialPick(st *state, moves []legal.Move, d aiseat.Deci
 // repeats is how often this turn the same source already gave its pick
 // to each target (beneficialRepeats).
 func (st *state) beneficialPickValue(cfg Config, targets []targetRef, repeats map[string]int) float64 {
+	return st.beneficialPickValueText(cfg, targets, repeats, "", false)
+}
+
+// beneficialPickValueText is beneficialPickValue with the prompt's
+// wording: with gain (Config.PriceOwnPickGain, #6895) the bot's own
+// creature's tiebreak is what the effect adds to it (own_pick_gain.go)
+// rather than what it already is.
+func (st *state) beneficialPickValueText(cfg Config, targets []targetRef, repeats map[string]int, text string, gain bool) float64 {
 	var v float64
 	for _, t := range targets {
 		if t.Kind != "card" {
@@ -108,6 +120,9 @@ func (st *state) beneficialPickValue(cfg Config, targets []targetRef, repeats ma
 			tie = min(st.w.CreatureValue(c), 10) * cfg.OwnPermanentTarget / 20
 		}
 		if c.Controller == st.me {
+			if gain {
+				tie = ownPickTie(cfg, st.ownPickGain(cfg, c, text))
+			}
 			if repeats[t.ID] >= beneficialRepeatLimit {
 				// Fed enough this turn: below every other of its own.
 				v += cfg.OwnPermanentTarget / 4

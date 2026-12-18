@@ -62,7 +62,7 @@ import (
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
 //     DeathPayoffOthersOnly without it (#6918), and
 //     DoublesTeamCounters anywhere but an activated row of the
-//     controller's own (#6595);
+//     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693);
 //   - LoseLifeEachOpponent anywhere but a triggered row that says what
@@ -214,8 +214,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
 		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
 	}
-	if p.DoublesTeamCounters && slot != PurposeOnActivated {
-		fail("sets DoublesTeamCounters off an activated row of its controller's own — it doubles the counters on the activator's creatures (#6595)")
+	// #6921: Kalonian Hydra's attack trigger doubles them too, on its
+	// triggered row, which says it fires on the attack.
+	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
+		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
@@ -327,6 +329,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkLifeGainPayoff(p.LifeGainPayoff, fail)
 	checkSweep(p.Sweep, fail)
+	checkPickedRemoval(p.PickedRemoval, slot, fail)
 	checkRiders(p, slot, fail)
 	checkResolutionMana(p.ResolutionMana, slot, fail)
 	if (p.Kicked != nil || p.FaceUp != nil) && slot != PurposeOnCard {
@@ -551,7 +554,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 {
 		fail("has a negative landfall amount")
 	}
 	if *l == (game.LandfallPayoff{}) {
@@ -590,6 +593,27 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	checkLandfallPayoff(&l, fail)
 	if g.LifeGain != 0 {
 		fail("is a lifegain payoff that gains life — it would trigger itself; leave LifeGain out (#4979)")
+	}
+}
+
+// checkPickedRemoval is checkPurpose's half for a declared
+// PickedRemoval (#6921): on the card only, a known class, a way that
+// takes no amount, and who picks.
+func checkPickedRemoval(r game.PickedRemoval, slot PurposeSlot, fail func(string)) {
+	if r.IsZero() {
+		return
+	}
+	if slot != PurposeOnCard {
+		fail("sets PickedRemoval off the card — it is what a spell removes as it resolves (#6921)")
+	}
+	if !slices.Contains(game.SweepMatches, r.Matches) {
+		fail(fmt.Sprintf("picks from an unknown class %q", r.Matches))
+	}
+	if !slices.Contains(game.SweepHows, r.How) || r.How == game.SweepDamage || r.How == game.SweepMinus {
+		fail(fmt.Sprintf("removes its pick in a way %q that is not destroy, exile, bounce or sacrifice", r.How))
+	}
+	if !slices.Contains(game.PickedBys, r.By) {
+		fail(fmt.Sprintf("names an unknown picker %q", r.By))
 	}
 }
 
@@ -878,6 +902,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		checkUntilEndOfTurn(e, clause, fail)
 		checkLasting(e, clause, fail)
 		checkBites(e, clause, stmt.ClauseCount(), fail)
+		if e.PhasesOut && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("phases out slot %d, whose clause %q cannot target a permanent (#6788)", e.Slot, clause.Label))
+		}
+		if e.PhasesOut && (e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("phases out slot %d beside another change to the same pick (#6788)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -1065,6 +1095,14 @@ func CantBlockUntilEOT(slot, power, toughness int) game.TargetPurpose {
 	}
 	e.Pump.CantBlock = true
 	return e
+}
+
+// PhasesOutTarget is the target entry for a clause that phases its pick
+// out (CR 702.26, #6788): Teferi, Master of Time's "−3: Target creature
+// you don't control phases out." is ForTargets(PhasesOutTarget(0)). The
+// bot prices the pick by the turns it is gone, not as removal.
+func PhasesOutTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, PhasesOut: true}
 }
 
 // ForTargets is a Purpose that declares only what happens to the

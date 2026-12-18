@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "38ddbe0b-07ef-4cdf-ad6c-cd8b8ba6d206",
 		Name:         "Vraska's Contempt",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, LifeGain: 2},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, LifeGain: 2},
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error { return effects.ExileTarget{Target: id}.Apply(ctx) }),

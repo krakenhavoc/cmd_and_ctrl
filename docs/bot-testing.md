@@ -3118,6 +3118,37 @@ It is kept for the clearly wrong decision it removes. The suite gains the
 new position and changes nothing else (develop `1c531734b`: 671 of 833,
 this change 672 of 834, the pin 414 both).
 
+## Own counters and shields where they add (#6895, S75)
+
+`Config.PriceOwnPickGain` (`own_pick_gain.go`). Found by #3615's round-11
+judged study: a trigger's pick among the bot's own creatures was priced
+flat, so the first creature listed won. Summon: Ixion's last +1/+1
+counters went on Ixion as chapter III resolved (`judged-3a8dc282-873-s3`),
+Earthbender Ascension's counter on a 24/24 trampling Mountain over a 3/3 Ape
+(`judged-84ffaaad-2469-s1`), Singer of Swift Rivers' shield counter on an
+animated Forest over Hakbal (`judged-96678cbd-766-s3`). Each candidate is
+now priced by what the effect adds to it, as a tiebreak under
+`OwnPermanentTarget`: nothing on a Saga creature whose lore has reached its
+last chapter (CR 704.5s), for a keyword grant it already has, or for growth
+on a creature whose power already meets every opponent's life; a shield,
+indestructible or hexproof by what losing the creature costs
+(`sacrificeLoss`, the commander's recast included); otherwise its body. The
+same gain is the tiebreak of a Beneficial pick. Wording that moves, kills or
+fights with the pick is left alone. The three positions pass
+(`TestOwnPickGoesWhereItAdds`).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls:
+
+| measurement | base | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-flatownpicks`, tables A–E | develop `49a28e9e7` + #6904 | 1000–1015 | 160 | 79 / 81, 49.4% (41.7–57.0), Elo −4 | 0 / 1, 79 split |
+| `boteval strength` against the pin, curated | develop `1b2cd33d4` + this change | 1000–1011 | 72 | 50 / 22, 69.4% (58.0–78.9), Elo +143 | 16 / 2, 18 split |
+| strength suite | | | 1004 positions | 805 (+3, the three positions; no new miss), the pin 443 | |
+
+The head to head is a mirror within noise: one deal of 80 turned on the
+policy. It is kept for the clearly wrong decision it removes.
+
 ## Instant-speed interaction (#6596, S75)
 
 Round 3's instant-speed pass. All runs: develop `ad5fc7925`, the dump
@@ -3294,6 +3325,33 @@ head against `heuristic-nooneshotcasts` on the dsc table (three decks
 with Wayfarer's Bauble, already cast in almost every seat-game), seeds
 32000–32015, 32 games, 16 / 16, every deal pair split. The suite is
 unchanged, 748 of 914 (develop `633c0de8c` the same).
+## A loot after the cast, and Teferi's phase-out (#6788, S75)
+
+`Config.CastBeforeLoot`, `TargetPurpose.PhasesOut` and
+`Config.PricePhaseOut` are described in [bot.md](bot.md) ("A loot after
+the cast, and a phase-out is not removal"). Found by #3615's round 11 (lost
+games on the wide tables): at wide table E seed 9025 (first seating),
+turn 7, Lord Windgrace's +2 discarded the castable Mossborn Hydra
+(`judged-25159b46-1192-s1`), and at seed 9014 (second seating), turn 6,
+Teferi, Master of Time on 3 loyalty died to its −3 to phase a creature out
+for a turn (`judged-dc5224ba-1038-s3`). Both positions pass and leave
+known-misses; the suite's frozen views carry the −3's declaration
+(additive). `TestLootWaitsForTheCastItWouldDiscard`,
+`TestLootWithOtherFodderIsUnchanged` and
+`TestPhaseOutThatKillsTheWalkerIsNotUsed` reproduce the old picks.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-walkermisuse`, wide table E | 1000–1031 | 64 | 28 / 32, 46.7% (34.6–59.1), Elo −23 (−110 to +64), 4 draws | 3 / 5, 24 split |
+| `boteval strength` against the pin, table E, this change | 1000–1015 | 32 | 18 / 14, 56.2% (39.3–71.8), Elo +44 (−75 to +163) | 4 / 2 |
+| the same deals, develop `fc6fbe719` | 1000–1015 | 32 | 20 / 12, 62.5% (45.3–77.1), Elo +89 (−33 to +211) | 5 / 1 |
+
+Table D holds neither walker, and an earlier run there was an exact mirror
+(32 of 32 deal pairs split). Table E's games cannot tell the change from
+noise: Windgrace is jund-landfall's commander and Teferi one of
+atraxa-superfriends' walkers, and the two decisions are a few windows a
+game. It is kept for the decisions it fixes. The suite is 733 of 897 on
+develop `6558dff72` with the change, the pin 422 (develop 731).
 
 ## Held removal and the stack (#6691, S75)
 
@@ -5409,6 +5467,50 @@ fixed here; Teferi, Master of Time's +1 in an end step, #6681; Resculpt
 on Swiftfoot Boots, #6626; Raging Ravine animated with nothing to do,
 #3615), and 29 agreements.
 
+## A fetch before the casts, and The Great Henge's yield (#6903, S75)
+
+Round 11's judged study (#3615) found two windows where a bigger cast was
+one step away. In `judged-62464427-713-s2` (wubrg-dragons, seed 24107,
+round 5) the bot cast Jegantha with five mana and Flooded Strand
+uncracked; the Strand's land is the sixth mana for Tiamat under The
+Ur-Dragon's discount. The turn plan counts the mana untapped sources make
+now and the casts on offer now, and a fetch makes no mana itself.
+`Config.FetchBeforeCasts` (`fetch_first.go`) cracks a fetch whose land
+enters untapped before a cast in the bot's own main phase, so the next
+window has the land's mana and the engine offers what it unlocks. The
+window now passes. In `judged-9172e694-1436-s0` (gruul-counters, seed
+24201, round 8) the Henge's discount was already in its move's cost
+(`{3}{G}{G}` under a 4-power Hydra); the miss was its price, 0.80, since
+its trigger declared no yield. It now declares #6595's `creature_enters`
+row (a +1/+1 counter and a card). With that row on the wire the same
+board plans The Great Henge, then Grumgully (+10.77, against
+Grumgully → Ouroboroid at +6.12); the frozen position predates the
+declaration, so it stays a known miss with that note.
+
+A first version cracked any such fetch before any cast. Head to head
+against `heuristic-castbeforefetch` on the curated tables (seeds
+1000–1023, 144 games, develop `49a28e9e7`) it won 69 of 144, 47.9%
+(39.9–56.0), Elo −14, with 2 deal pairs won both ways against 5 for
+casting first, most on table A, whose simic-ramp casts Lotus Cobra and
+Tatyova: cracking first spent the landfall the payoff would have taken.
+The rule now keeps the cast first when a landfall payoff is on offer, and
+when every nonland card in hand and in the command zone is already on
+offer (the land's mana unlocks nothing). `judged-10dea004-1326-s0`'s
+note already allowed cracking Prismatic Vista before recasting Syr
+Konrad; its accept list now says so too.
+
+Measured on develop `11a61a107` plus the change, 2026-12-18 UTC,
+lockstep, turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `boteval strength --baseline heuristic-castbeforefetch` | 1000–1023 | 144 | 71 / 73, 49.3% (41.3–57.4), Elo −5 (−61 to +52) | 4 current, 5 baseline, 63 split |
+| `boteval strength --seeds 8`, against the pin | 1000–1007 | 48 | 33 / 15, 68.8% (54.7–80.1), Elo +137 (+33 to +241) | 9 current, 0 pinned, 15 split |
+
+The head to head is noise. The rule is kept for the decision it fixes,
+with no regression in the games or the suite: 814 of 1005 (develop 813),
+the pin 443.
+
 ## A wipe that sets off the opponents' death drains (#6712, S75)
 
 In #3615's lost-games pass (see [Learning from lost
@@ -6200,6 +6302,28 @@ seeds 13000–13047, both seatings: 49 / 47 (51.0%, 41.2–60.8), Elo +7
 (−62 to +76); same policy won both seatings in 2 deals for the change
 and 1 against.
 
+## Council's Judgment at its pick (#6921, S75)
+
+Council's Judgment names no target, so the removal price never reached it:
+0.60, the cast floor, in all 21 windows of #3615 round 13. The card now
+declares `picked_removal`, and with `PricePickedRemoval` the cast is worth
+the removal price of the permanent the bot would vote for, and its ballot
+goes there. `RemovalSeesAttackGrowth` prices Kalonian Hydra, whose attack
+trigger now declares `doubles_team_counters`, at its next attack's size.
+`judged-928ec494-1080-s1` is B-13020-sw R8 replayed: the bot casts
+Council's Judgment at the Hydra (+15.40) over Loyal Warhound (2.98).
+`judged-2511ce8f-1811-s3` (Aurelia at 19 commander damage), its frozen
+view given the card's new declaration, passes too.
+
+Head to head on table B, `heuristic` against `heuristic-nopickedremoval`,
+seeds 13000–13047, both seatings: 46 / 50 (47.9%, 38.2–57.8), Elo −14
+(−84 to +55); same policy won both seatings in 2 deals for the change and
+4 against. The four were replayed: the change's decisions in them were
+Council's Judgment cast at Adeline on turn 3, at Usher of the Fallen and
+at Terastodon, and its ballots following the cast; no wrong pick was
+found, so they are read as noise.
+
+
 ## Attacks into Aurelia's trigger (#6922, S75)
 
 Aurelia, the Law Above's rows now declare `fires: player_attacks` with
@@ -6214,7 +6338,6 @@ Head to head on table B, `heuristic` against `heuristic-noattackpunishers`,
 seeds 13000–13047, both seatings: 51 / 45 (53.1%, 43.2–62.8), Elo +22
 (−47 to +91); same policy won both seatings in 3 deals, all for the
 change.
-
 
 ## Test knobs
 
@@ -6482,6 +6605,42 @@ The head to head is an exact mirror: no curated deal reached a Konrad
 sacrifice. The change is kept for the decision it fixes, with no
 regression in the games or the suite (813 of 1005 before the new position,
 the pin 443).
+
+## A land drop that decks the bot (#6696, S75)
+
+Round 9's judged window `judged-9685ef5d-1999-s2`: with two cards left
+in its library, Tatyova, Benthic Druid (landfall: draw) and Icetill
+Explorer (landfall: mill) on its board, the bot played Reflecting Pool
+from its graveyard at the flat `LandValue` (+8.00). The draw and the mill
+take the last two cards, and its next draw loses it the game. Icetill
+Explorer now declares its mill (`landfall_payoff.mills`), and with
+`Config.LandfallKeepsLibrary` a land drop whose declared landfall draws
+and mills reach the cards left in the library is priced as a loss
+(bot.md [The library is a clock](bot.md#the-library-is-a-clock-6790-s75)).
+`landfall_library_test.go` pins it: no land at one or two cards, the land
+at three, and the land with the switch off.
+
+The judged position stays a known miss. Its view is frozen without the
+mill, and once the land is refused the bot's next pick is Kodama's Reach
+(+5.24), whose search takes the last two cards as well. A search that
+empties the library is not covered yet.
+
+Measured on develop `11a61a107` plus the change, 2026-12-18 UTC, decks
+from the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, `boteval strength` (lockstep, rotation, every deal in both
+seatings), Wilson 95% intervals:
+
+| run | seeds | games | result | deal pairs won both ways (this / other) |
+|---|---|---:|---|---|
+| head to head against `heuristic-landfalldecks`, curated table A (simic-ramp runs Tatyova) | 1000–1047 | 96 | 47 / 47 (2 draws), 50.0% (40.1–59.9), Elo +0 (−70 to +70) | 0 / 0, 47 split, 1 drawn both ways |
+| against the pin, curated tables | 1000–1023 | 144 | 96 / 48, 66.7% (58.6–73.8), Elo +120 (+61 to +180) | 30 / 6, 36 split |
+| strength suite | | 1005 positions | 813, the pin 443; no new misses | |
+
+The rule did not fire in the head to head: every deal split or drew the
+same way in both seatings. The two draws are both seatings of seed 1014,
+which stall at turn 10 with the switch idle, so they are not this change.
+It is kept because it removes a decision that loses the game, with no
+regression.
 
 ## A one-shot permanent cracked with spare mana (#6759, S75)
 
@@ -6833,3 +6992,33 @@ mardu-vampires (17 / 16). The 8 draws are table E games that hit the
 wall clock in both seatings. The change is kept for the judged decision it
 fixes, with no regression in games or the suite (825 of 1006 on develop
 `a732e6c8d`, one more than develop).
+## Own counters and shields where they add (#6895, S75)
+
+`Config.PriceOwnPickGain` (`own_pick_gain.go`). Found by #3615's round-11
+judged study: a trigger's pick among the bot's own creatures was priced
+flat, so the first creature listed won. Summon: Ixion's last +1/+1
+counters went on Ixion as chapter III resolved (`judged-3a8dc282-873-s3`),
+Earthbender Ascension's counter on a 24/24 trampling Mountain over a 3/3 Ape
+(`judged-84ffaaad-2469-s1`), Singer of Swift Rivers' shield counter on an
+animated Forest over Hakbal (`judged-96678cbd-766-s3`). Each candidate is
+now priced by what the effect adds to it, as a tiebreak under
+`OwnPermanentTarget`: nothing on a Saga creature whose lore has reached its
+last chapter (CR 704.5s), for a keyword grant it already has, or for growth
+on a creature whose power already meets every opponent's life; a shield,
+indestructible or hexproof by what losing the creature costs
+(`sacrificeLoss`, the commander's recast included); otherwise its body. The
+same gain is the tiebreak of a Beneficial pick. Wording that moves, kills or
+fights with the pick is left alone. The three positions pass
+(`TestOwnPickGoesWhereItAdds`).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls:
+
+| measurement | base | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-flatownpicks`, tables A–E | develop `49a28e9e7` + #6904 | 1000–1015 | 160 | 79 / 81, 49.4% (41.7–57.0), Elo −4 | 0 / 1, 79 split |
+| `boteval strength` against the pin, curated | develop `1b2cd33d4` + this change | 1000–1011 | 72 | 50 / 22, 69.4% (58.0–78.9), Elo +143 | 16 / 2, 18 split |
+| strength suite | | | 1004 positions | 805 (+3, the three positions; no new miss), the pin 443 | |
+
+The head to head is a mirror within noise: one deal of 80 turned on the
+policy. It is kept for the clearly wrong decision it removes.

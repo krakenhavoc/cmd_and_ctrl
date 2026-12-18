@@ -286,6 +286,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #6788: a phase-out, by the turns its pick is gone
+			// (phase_out.go).
+			if v, ok := p.phaseOutValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #4302: a change until end of turn, by whose permanent it
 			// is and what it does this turn (temporary_effect.go).
 			if v, ok := p.temporaryEffectValue(st, t, e); ok {

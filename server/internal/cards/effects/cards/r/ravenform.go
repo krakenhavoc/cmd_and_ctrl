@@ -23,7 +23,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Foretell("{U}")},
 		Targets:        effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil
