@@ -47,8 +47,14 @@ func autoTapKeepRank(c *Card) int8 {
 	if c.IsCreature() {
 		return keepManaCreature
 	}
-	if len(activatedAbilitiesOf(c)) > 0 {
-		return keepUtility
+	for _, ab := range activatedAbilitiesOf(c) {
+		// #6996: only an ability that works on the battlefield is lost to
+		// a tap. Sheltered Thicket's cycling works only from the hand
+		// (AbilityFunctionsFromZone, CR 113.6), so on the battlefield it
+		// is a plain dual land, not a utility land kept back.
+		if AbilityFunctionsFromZone(ab, ZoneBattlefield) {
+			return keepUtility
+		}
 	}
 	return keepPlain
 }

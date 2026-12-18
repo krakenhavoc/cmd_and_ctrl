@@ -4015,6 +4015,10 @@ a painland that makes its printed colour; since #6994 City of Brass is
 ranked with the painlands (its tap trigger deals the damage), and a
 Treasure under Goldspan Dragon pays alone with its two mana rather than
 beside a painland.
+Since #6995 and #6996 a payment also tries the plans one swap away (a
+Forest for Arch of Orazca, Shattered Sanctum for Shipwreck Marsh), funds a
+stranded Signet from the land a held card does not need, and treats a
+cycling land on the battlefield as a plain land.
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.
