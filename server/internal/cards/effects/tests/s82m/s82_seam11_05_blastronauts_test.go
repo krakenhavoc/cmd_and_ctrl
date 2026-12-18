@@ -32,6 +32,12 @@ func k016Permanent(g *game.Game, owner uuid.UUID, name, typeLine, oracle string,
 }
 
 func k016Blast(g *game.Game, owner uuid.UUID) uuid.UUID {
+	// The tests roll the same die again and again until it shows a 6, up
+	// to 200 times. At the default loop threshold (25) a run of 24 or more
+	// non-sixes, about one test in eighty, trips the loop breaker and
+	// queues a loop_shortcut prompt that none of them is about. Raise the
+	// threshold past those 200 rolls so the breaker stays out of it.
+	g.LoopThreshold = 1000
 	return k016Permanent(g, owner, "Goblin Blastronauts", "Creature — Goblin Employee", k016Blastronauts, 5, 4)
 }
 
