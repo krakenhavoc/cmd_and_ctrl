@@ -2210,6 +2210,33 @@ type Config struct {
 	// consecutive turns.
 	ConcedeLife  int
 	ConcedeTurns int
+
+	// Lookahead plays the LookaheadWidth best main-phase casts by
+	// today's price one turn cycle forward in the heuristic's own board
+	// model (the crack-back and the bot's next swing) and re-ranks those
+	// the forecast models against today's best cast (lookahead.go,
+	// #6642). Off in DefaultConfig; on in the arena's
+	// `heuristic-lookahead`.
+	Lookahead bool
+	// LookaheadWidth is how many candidates are played forward.
+	LookaheadWidth int
+	// LookaheadWeight scales the forecast's difference.
+	LookaheadWeight float64
+	// LookaheadNextTurn discounts the bot's next swing for what the
+	// opponents do before it.
+	LookaheadNextTurn float64
+	// LookaheadSurvival adds, across every kind of cast, CrackBackDeath
+	// for each lethal crack-back a modelled cast stops (lookahead.go).
+	LookaheadSurvival bool
+	// LookaheadMaxCards skips the lookahead on a bigger battlefield,
+	// the deterministic time budget (0: no cap).
+	LookaheadMaxCards int
+	// LookaheadChannels has the forecast read the mana, cards and drain
+	// channels of the next turn cycle as well as board combat, so ramp,
+	// draw and drain casts are compared with bodies and removal instead
+	// of being left out (lookahead.go, #6642). Off reads combat only,
+	// round 11's like-for-like version.
+	LookaheadChannels bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -2552,6 +2579,11 @@ func DefaultConfig() Config {
 		ActivationsWaitForMain: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
+		// #6642: the lookahead's shape, used only with Lookahead on.
+		LookaheadWidth:    3,
+		LookaheadWeight:   1.0,
+		LookaheadNextTurn: 0.5,
+		LookaheadMaxCards: 200,
 		// A crew before attackers is priced by the Vehicle's attack.
 		PriceCrewAttacks: true,
 		// #6681: a plus loyalty ability is used in the end step.
@@ -3603,6 +3635,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
 	pre := p.noteHeldPicks(st, moves)
+	// #6642 (lookahead.go): the best modelled casts, re-ranked by what
+	// they leave a turn later.
+	ahead := p.lookaheadPrices(ctx, st, moves, threshold, pre)
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
 			break
@@ -3616,6 +3651,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			v, reason = pv.value, pv.reason
 		} else {
 			v, reason = p.valueOf(st, moves[i])
+		}
+		if d, ok := ahead[i]; ok {
+			v += d
+			reason += fmt.Sprintf(" (lookahead %+.2f)", d)
 		}
 		vals[i] = v
 		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
