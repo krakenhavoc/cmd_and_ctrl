@@ -67,15 +67,21 @@ func impulseRank(t *testing.T, cfg heuristic.Config, active int, step string, la
 }
 
 // In its own main phase, with mana to play what it finds, the bot
-// cracks the Treasure: 1.20 for the card, less 0.50 for the Treasure
-// and 0.30 for the untapped creature.
+// cracks the Treasure: 1.20 for the card, less 0.50 for the Treasure.
+// The row leaves Face-Breaker untapped, so it pays no blocker (#7008;
+// 0.30 less with Config.PurposedRowsKeepBlocker off).
 func TestImpulseIsTakenInTheOwnMainPhase(t *testing.T) {
 	act, pass := impulseRank(t, heuristic.DefaultConfig(), 0, "precombat_main", 3, true)
 	if act <= heuristic.DefaultConfig().PassThreshold || act <= pass {
 		t.Errorf("impulse for a Treasure in the own main phase with 3 lands: %.2f against pass %.2f — want it taken", act, pass)
 	}
-	if want := 1.2 - 0.5 - 0.3; act < want-1e-9 || act > want+1e-9 {
+	if want := 1.2 - 0.5; act < want-1e-9 || act > want+1e-9 {
 		t.Errorf("impulse priced %.2f, want %.2f", act, want)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.PurposedRowsKeepBlocker = false
+	if act, _ := impulseRank(t, cfg, 0, "precombat_main", 3, true); act < 1.2-0.5-0.3-1e-9 || act > 1.2-0.5-0.3+1e-9 {
+		t.Errorf("switch off: impulse priced %.2f, want %.2f", act, 1.2-0.5-0.3)
 	}
 }
 

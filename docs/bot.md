@@ -2431,6 +2431,19 @@ energy buys a lasting +1/+1. On an opponent's turn it stays under
 `BaselineConfig()` turns it off; `heuristic-nofreecounters` seats today's
 heuristic without it.
 
+`PurposedRowsKeepBlocker` (#7008, on by default) extends the same reading
+to every row of a creature's own that has a priced purpose and whose cost
+does not tap it: in the bot's own main phase it is charged no flat
+blocker, because the creature stays untapped and still blocks. Ant
+Queen's "{1}{G}: Create a 1/1 green Insect creature token." priced 0.50
+for the token less 0.30, under the 0.25 pass bar, and was offered 88
+times in 228 precon games without a use. A row with no priced purpose
+keeps the charge (owner decision 6), and so does every row outside a
+sorcery-speed window, where it sits beside `InstantThreshold`: without
+it, Lion Sash's graveyard exile crossed that bar by 0.02 in a judged
+position whose answer is to hold the mana. `BaselineConfig()` turns it
+off; `heuristic-rowblocker` seats today's heuristic without it.
+
 `PriceSorcerySourceCounters` (#6665, on by default) prices it too for a
 row that may be activated only as a sorcery, tap or not: outlast (Abzan
 Falconer's "Outlast {W}"), whose 0.20 left it unused in every seat-game
