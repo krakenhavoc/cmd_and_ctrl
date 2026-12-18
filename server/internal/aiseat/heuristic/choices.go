@@ -349,6 +349,12 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			targets = rest
 		}
+		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
+		// and Bojuka Bog, by what the label says happens to the pick
+		// (target_outcomes.go).
+		if v, why, ok := p.targetOutcomeValue(st, ch, targets); ok {
+			return v, why
+		}
 		// #6610: a drain trigger's target player is the opponent
 		// closest to dead (death_drain.go).
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {

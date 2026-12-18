@@ -1167,6 +1167,19 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// PriceTargetOutcomes prices the pick of the bot's own trigger by
+	// what its label says happens to the pick, for five texts no row
+	// declares (target_outcomes.go, #6763): a fight by whether the bot's
+	// creature kills and survives, a plain "N damage to any target" as
+	// its damage, Terastodon's Elephant as given to the permanent's
+	// controller, Druid Class's animated land by whether it can attack,
+	// and Bojuka Bog by the graveyard's contents; and an activated
+	// "+X/+X or -X/-X" (Liliana of the Dark Realms) as removal only where
+	// -X/-X kills. It also gives declared damage at an opponent at or
+	// under DangerLife the danger premium an undeclared pick gets. Off,
+	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceTargetOutcomes bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2216,6 +2229,8 @@ func DefaultConfig() Config {
 		PriceDestroyIndestructible: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
+		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
+		PriceTargetOutcomes: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2727,6 +2742,7 @@ func BaselineConfig() Config {
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false
 	c.PriceFreeChoiceValue = false
+	c.PriceTargetOutcomes = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

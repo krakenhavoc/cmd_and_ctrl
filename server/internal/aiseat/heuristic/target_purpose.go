@@ -339,6 +339,13 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 			x -= st.w.MarginalLife(e.Life) * float64(g.damage)
 		} else {
 			x -= p.cfg.DamageToOpponent * float64(g.damage)
+			// #6763 (target_outcomes.go): damage at a seat in danger
+			// carries targetsValue's danger premium, as an undeclared
+			// pick does, so a ping goes at the seat it pushes toward
+			// death rather than chipping a creature it does not kill.
+			if p.cfg.PriceTargetOutcomes && g.damage > 0 && !e.CantLoseLife && e.Life <= st.w.DangerLife {
+				lethal += p.cfg.DamageToPlayer * 3
+			}
 		}
 		// CR 704.5a: a player at 0 or less life loses. Only a move that
 		// deals damage is read this way (DamageByLethality); a life loss
