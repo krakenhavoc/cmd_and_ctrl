@@ -22105,5 +22105,706 @@
     ],
     "verdict": "pass",
     "why": "a stack that is entirely the seat's own, its spell on top, passes (rule 6, #323)"
+  },
+  {
+    "name": "revealed_miracle_own_draw_step",
+    "note": "the seat's own draw step, stack empty, after its revealed Terminus's miracle trigger resolved; the seat holds a Plains",
+    "viewer": "0000023d-0000-4000-8000-000000000000",
+    "view": {
+      "id": "0000023e-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "0000023f-0000-4000-8000-000000000000",
+          "name": "A",
+          "seat": 0,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000023f-0000-4000-8000-000000000000",
+            "count": 12,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000023f-0000-4000-8000-000000000000",
+            "count": 8,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000023f-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000023f-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000023d-0000-4000-8000-000000000000",
+          "name": "B",
+          "seat": 1,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000023d-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": [
+              {
+                "instance_id": "00000240-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000241-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000242-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000243-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000244-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000245-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000246-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000247-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000248-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000249-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "0000024a-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "0000024b-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "0000024c-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000023d-0000-4000-8000-000000000000",
+            "count": 8,
+            "cards": [
+              {
+                "instance_id": "0000024d-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "0000024e-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "0000024f-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "00000250-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "00000251-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "00000252-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "00000253-0000-4000-8000-000000000000",
+                "name": "basic-filler",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "00000254-0000-4000-8000-000000000000",
+                "name": "Terminus",
+                "owner": "0000023d-0000-4000-8000-000000000000",
+                "controller": "0000023d-0000-4000-8000-000000000000",
+                "type_line": "Sorcery",
+                "colors": [
+                  "W"
+                ],
+                "known_by_you": true,
+                "known_by_seats": [
+                  "0000023f-0000-4000-8000-000000000000",
+                  "00000255-0000-4000-8000-000000000000",
+                  "00000256-0000-4000-8000-000000000000"
+                ],
+                "auto": true,
+                "alternative_costs": [
+                  {
+                    "key": "miracle",
+                    "label": "Miracle {W}",
+                    "mana_cost": "{W}"
+                  }
+                ],
+                "printed_cost_timing_closed": true,
+                "mana_cost": "{4}{W}{W}"
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000023d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000023d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "00000255-0000-4000-8000-000000000000",
+          "name": "C",
+          "seat": 2,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000255-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000255-0000-4000-8000-000000000000",
+            "count": 7,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000255-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000255-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "00000256-0000-4000-8000-000000000000",
+          "name": "D",
+          "seat": 3,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000256-0000-4000-8000-000000000000",
+            "count": 13,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000256-0000-4000-8000-000000000000",
+            "count": 7,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000256-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000256-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 1,
+        "cards": [
+          {
+            "instance_id": "00000257-0000-4000-8000-000000000000",
+            "name": "Plains",
+            "owner": "0000023d-0000-4000-8000-000000000000",
+            "controller": "0000023d-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Plains",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:W",
+                "label": "Add {W}",
+                "tap_cost": true,
+                "produced": "{W}"
+              }
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 2,
+        "number": 1,
+        "active_seat": 1,
+        "priority_holder": 1,
+        "phase": "beginning",
+        "step": "draw",
+        "next_seat": 2,
+        "phase_id": 1,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "precombat_main",
+            "phase_id": 2
+          },
+          {
+            "step": "begin_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "declare_attackers",
+            "phase_id": 3
+          },
+          {
+            "step": "declare_blockers",
+            "phase_id": 3
+          },
+          {
+            "step": "first_strike_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "end_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "postcombat_main",
+            "phase_id": 4
+          },
+          {
+            "step": "end",
+            "phase_id": 5
+          },
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 40,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3
+      },
+      "starting_seat": 0,
+      "no_commanders": true,
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "0000023d-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "cast_spell",
+          "player": "0000023d-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "00000254-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "alternative_cost": "miracle",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Terminus (Miracle {W})",
+          "source": "00000254-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{W}"
+          }
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "0000023d-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000257-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:W"
+          },
+          "kind": "mana",
+          "label": "Plains: Add {W}",
+          "source": "00000257-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "00000254-0000-4000-8000-000000000000": {
+            "kinds": [
+              "cast"
+            ],
+            "moves": 1,
+            "zones": [
+              "hand"
+            ],
+            "faces": [
+              0
+            ]
+          },
+          "00000257-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:W"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · untap"
+        },
+        {
+          "seq": 2,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · upkeep"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · draw"
+        },
+        {
+          "seq": 5,
+          "kind": "draw",
+          "turn": 1,
+          "batch": 3,
+          "seat": 0,
+          "amount": 1,
+          "text": "A drew a card"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · precombat main"
+        },
+        {
+          "seq": 9,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "begin_combat",
+          "batch": 5,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · begin combat"
+        },
+        {
+          "seq": 10,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_attackers",
+          "batch": 6,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · declare attackers"
+        },
+        {
+          "seq": 11,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end_combat",
+          "batch": 10,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · end combat"
+        },
+        {
+          "seq": 12,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "postcombat_main",
+          "batch": 11,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · postcombat main"
+        },
+        {
+          "seq": 13,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end",
+          "batch": 12,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · end"
+        },
+        {
+          "seq": 15,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "cleanup",
+          "batch": 13,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — A · cleanup"
+        },
+        {
+          "seq": 17,
+          "kind": "step",
+          "turn": 2,
+          "round": 1,
+          "step": "untap",
+          "batch": 14,
+          "seat": 1,
+          "text": "Turn 2 (round 1) — B · untap"
+        },
+        {
+          "seq": 18,
+          "kind": "step",
+          "turn": 2,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 15,
+          "seat": 1,
+          "text": "Turn 2 (round 1) — B · upkeep"
+        },
+        {
+          "seq": 20,
+          "kind": "step",
+          "turn": 2,
+          "round": 1,
+          "step": "draw",
+          "batch": 16,
+          "seat": 1,
+          "text": "Turn 2 (round 1) — B · draw"
+        },
+        {
+          "seq": 21,
+          "kind": "draw",
+          "turn": 2,
+          "batch": 16,
+          "seat": 1,
+          "amount": 1,
+          "text": "B drew a card"
+        },
+        {
+          "seq": 23,
+          "kind": "reveal",
+          "turn": 2,
+          "batch": 16,
+          "seat": 1,
+          "amount": 1,
+          "old_zone": "hand",
+          "text": "B revealed Terminus from their hand"
+        },
+        {
+          "seq": 24,
+          "kind": "trigger",
+          "turn": 2,
+          "batch": 16,
+          "seat": 1,
+          "card_id": "00000254-0000-4000-8000-000000000000",
+          "label": "Miracle — cast it for its miracle cost",
+          "text": "B's trigger: Terminus — Miracle — cast it for its miracle cost"
+        },
+        {
+          "seq": 25,
+          "kind": "resolve",
+          "turn": 2,
+          "batch": 17,
+          "seat": 1,
+          "card_id": "00000254-0000-4000-8000-000000000000",
+          "stack_item_id": "00000258-0000-4000-8000-000000000000",
+          "label": "Miracle — cast it for its miracle cost",
+          "text": "Terminus — Miracle — cast it for its miracle cost resolved"
+        }
+      ],
+      "reveals": [
+        {
+          "seq": 23,
+          "turn": 2,
+          "seat": 1,
+          "reason": "Miracle — Terminus",
+          "from": "hand",
+          "cards": [
+            {
+              "name": "Terminus",
+              "mana_cost": "{4}{W}{W}",
+              "type_line": "Sorcery"
+            }
+          ],
+          "count": 1
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "00000254-0000-4000-8000-000000000000",
+        "name": "Terminus",
+        "kind": "cast",
+        "answers_now": null,
+        "why": "Terminus's miracle cast declares a sweep: classed as before"
+      },
+      {
+        "source": "00000257-0000-4000-8000-000000000000",
+        "name": "Plains",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "stop",
+    "why": "a cast under a live miracle grant holds: the holder's next pass would end the grant (#6859)"
   }
 ]

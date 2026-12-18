@@ -118,6 +118,11 @@ export interface AutopassGates {
   // #3490: the viewer holds a free cast their next pass would throw
   // away (rebound, suspend, discover, cascade); see priority.ts.
   owesFreeCast: boolean;
+  // #6859: the viewer may cast a revealed miracle card for its miracle
+  // cost, and their next pass ends that grant (priority.ts
+  // owesMiracleCast). Holds Smart and Careful, not Skip to my turn.
+  // Absent is false.
+  owesMiracleCast?: boolean;
   // #628 / CR 732: the server suspended automatic passing table-wide.
   loopSuspended: boolean;
   // ADR 0193's 2026-10-30 amendment (#4736): the viewer's own loop
@@ -268,6 +273,11 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
 
   // 5. Manual: every priority window waits for a click.
   if (g.passMode === "manual") return "hold";
+
+  // #6859: a revealed miracle the viewer may cast now. The reveal was the
+  // viewer asking for the cast, and passing ends the grant, so neither
+  // the #323 carve-out nor an unticked draw step passes it away.
+  if (g.owesMiracleCast) return "hold";
 
   if (!g.stackEmpty) {
     if (g.holdPriority) return "hold";

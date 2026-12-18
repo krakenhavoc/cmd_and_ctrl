@@ -206,6 +206,25 @@ describe("autopassDecision — guards above every toggle", () => {
     expect(autopassDecision(gates({ owesFreeCast: false }))).toBe("pass");
   });
 
+  // #6859: a revealed miracle's cast. Smart and Careful hold in any
+  // window, the viewer's own stack and an unticked draw step included;
+  // Skip to my turn still passes (ADR 0143 §4.2: only rule 1 stops it).
+  it("holds a revealed miracle's cast in Smart and Careful, not under Skip to my turn (#6859)", () => {
+    expect(
+      autopassDecision(gates({ owesMiracleCast: true, step: "draw", viewerIsActive: true })),
+    ).toBe("hold");
+    expect(
+      autopassDecision(
+        gates({ owesMiracleCast: true, stackEmpty: false, ownsEveryStackItem: true }),
+      ),
+    ).toBe("hold");
+    expect(autopassDecision(gates({ owesMiracleCast: true, passMode: "careful" }))).toBe("hold");
+    expect(autopassDecision(gates({ owesMiracleCast: true, autopassToggle: true }))).toBe("pass");
+    expect(
+      autopassDecision(gates({ owesMiracleCast: false, step: "draw", viewerIsActive: true })),
+    ).toBe("pass");
+  });
+
   it("holds while the viewer demonstrates a loop by hand (ADR 0193, #4736)", () => {
     expect(autopassDecision(gates({ loopDemo: true }))).toBe("hold");
     expect(autopassDecision(gates({ loopDemo: true, autopassToggle: true }))).toBe("hold");

@@ -244,6 +244,7 @@
     owesAttackRequirement,
     owesChosenDeclaration,
     owesFreeCast,
+    owesMiracleCast,
   } from "../lib/priority";
   import { attackHandoffRequest, confirmAttacksParams } from "../lib/attackHandoff";
   import {
@@ -785,6 +786,8 @@
         owesAttackRequirement(view, viewerID) || owesChosenDeclaration(view, viewerID),
       // #3490: nor a pass-closed free cast the viewer can make now.
       owesFreeCast: owesFreeCast(view, viewerID),
+      // #6859: nor a revealed miracle's cast, which the next pass ends.
+      owesMiracleCast: owesMiracleCast(view, viewerID),
       // #628 (CR 732): the server has spotted a trigger loop and
       // suspended AUTOMATIC passing for the whole table. The "next"
       // button still passes by hand.

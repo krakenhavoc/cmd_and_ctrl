@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -428,6 +429,23 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		}
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, name, note, d, stop, why))
+	}
+	// #6859: a revealed miracle whose trigger has resolved, in its
+	// owner's own draw step with the stack empty. The cast is offered
+	// for {W} under the grant, and the holder's next pass ends the grant
+	// (closeMiracleWindowLocked), so smart auto-pass holds until the
+	// holder casts it or passes by hand.
+	{
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[1]
+		term := effectstest.DrawMiracleInOwnDrawStep(t, g, 1, "Terminus", "Sorcery", "{4}{W}{W}", effectstest.TerminusOracle)
+		lands(g, me, "Plains", "Plains", 1)
+		effectstest.RevealAndResolve(t, g, me)
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "revealed_miracle_own_draw_step",
+			"the seat's own draw step, stack empty, after its revealed Terminus's miracle trigger resolved; the seat holds a Plains",
+			declared{term: {nil, "Terminus's miracle cast declares a sweep: classed as before"}},
+			true, "a cast under a live miracle grant holds: the holder's next pass would end the grant (#6859)"))
 	}
 	return out
 }

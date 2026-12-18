@@ -46,6 +46,7 @@ import {
   owesBlockDecision,
   owesChosenDeclaration,
   owesFreeCast,
+  owesMiracleCast,
 } from "./priority";
 
 interface FixtureMove {
@@ -102,6 +103,7 @@ function gatesFor(view: GameView, me: string, strip = false): AutopassGates {
     owesBlockDecision: owesBlockDecision(v, me),
     owesAttackRequirement: owesAttackRequirement(v, me) || owesChosenDeclaration(v, me),
     owesFreeCast: owesFreeCast(v, me),
+    owesMiracleCast: owesMiracleCast(v, me),
     loopSuspended: false,
     step,
     autopassToggle: false,

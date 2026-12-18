@@ -9,6 +9,7 @@ import {
   loopNoticeText,
   owesAttackRequirement,
   owesFreeCast,
+  owesMiracleCast,
   owesBlockDecision,
   _resetCacheForTests,
 } from "./priority";
@@ -569,5 +570,33 @@ describe("loopNoticeText", () => {
     expect(loopNoticeText(s)).toBe(
       "Flow Engine — gain 1 life has resolved 25 times this turn. Nothing can stop it: if everyone passes again, the game is a draw.",
     );
+  });
+});
+
+// #6859: a cast under a live miracle grant, read off the move list.
+describe("owesMiracleCast", () => {
+  const withMoves = (moves: LegalMoveView[]): GameView => ({
+    ...snap({ step: "draw" }),
+    legal_moves: moves,
+  });
+  const cast = (alt: string | undefined, player = "p0"): LegalMoveView => ({
+    type: "cast_spell",
+    player,
+    kind: "cast",
+    label: "Cast Terminus",
+    source: "c1",
+    params: { instance_id: "c1", from_zone: "hand", ...(alt ? { alternative_cost: alt } : {}) },
+  });
+
+  it("is true for a miracle cast on offer", () => {
+    expect(owesMiracleCast(withMoves([cast("miracle")]), "p0")).toBe(true);
+    expect(owesMiracleCast(withMoves([cast("granted-miracle")]), "p0")).toBe(true);
+  });
+
+  it("is false for any other cast, another seat's move, or no move list", () => {
+    expect(owesMiracleCast(withMoves([cast(undefined)]), "p0")).toBe(false);
+    expect(owesMiracleCast(withMoves([cast("flashback")]), "p0")).toBe(false);
+    expect(owesMiracleCast(withMoves([cast("miracle", "p1")]), "p0")).toBe(false);
+    expect(owesMiracleCast(snap({ step: "draw" }), "p0")).toBe(false);
   });
 });

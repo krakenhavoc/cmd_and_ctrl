@@ -44,6 +44,9 @@ const (
 //     can answer now (answers_now true; ADR 0009's amendment of
 //     2026-10-30, #4734, rule 7's new clause).
 //
+// A cast under a live miracle grant (#6859) holds in any window: the
+// seat's next pass would end the grant.
+//
 // So every other step of the seat's own turn (upkeep, draw, beginning of
 // combat, combat damage, end of combat, end) and of an opponent's turn
 // passes even when the seat holds an instant-speed move, unless one of
@@ -69,6 +72,14 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 	}
 	pass := aiseat.PassIndex(moves)
 	if pass < 0 {
+		return 0, false
+	}
+	// #6859: a cast under a live miracle grant holds, with or without a
+	// stack: the seat's next pass ends the grant
+	// (closeMiracleWindowLocked), and the reveal was the seat saying it
+	// wants the cast. The miracle offer is enumerated only under that
+	// grant, so the move is the whole test.
+	if holdsMiracleCast(moves) {
 		return 0, false
 	}
 	mine := v.Turn.ActiveSeat == self.Seat
@@ -114,6 +125,32 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		return 0, false
 	}
 	return pass, true
+}
+
+// Alternative-cost keys of a miracle cast (game.AltCostKeyMiracle and
+// game.AltCostKeyGrantedMiracle; this package may not import
+// internal/game). On-disk identities, never renamed.
+const (
+	altCostMiracle        = "miracle"
+	altCostGrantedMiracle = "granted-miracle"
+)
+
+// holdsMiracleCast reports whether one of moves casts a revealed miracle
+// card for its miracle cost (#6859).
+func holdsMiracleCast(moves []legal.Move) bool {
+	for _, m := range moves {
+		if m.Kind != legal.KindCast {
+			continue
+		}
+		var p struct {
+			AlternativeCost string `json:"alternative_cost"`
+		}
+		if json.Unmarshal(m.Params, &p) == nil &&
+			(p.AlternativeCost == altCostMiracle || p.AlternativeCost == altCostGrantedMiracle) {
+			return true
+		}
+	}
+	return false
 }
 
 // anyAttacking reports whether any creature is declared as an attacker.

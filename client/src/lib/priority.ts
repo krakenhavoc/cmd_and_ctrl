@@ -219,6 +219,30 @@ export function owesFreeCast(snap: GameView | null | undefined, viewerID: string
   return (mine?.hand?.cards ?? []).some((c) => !!c.closes_on_pass && !!freeCastOffer(c));
 }
 
+// owesMiracleCast reports whether the viewer holds priority with a cast
+// of a revealed miracle card for its miracle cost on offer (#6859,
+// CR 702.94a). The miracle trigger has resolved and granted the cast, and
+// the viewer's next pass ends the grant (the server's
+// closeMiracleWindowLocked), so a pass made for them throws the card away
+// after they said "yes, reveal it". The server offers the miracle cast
+// (`alternative_cost` "miracle", or "granted-miracle" for a granted one)
+// only under that live grant and only when it can be paid, so the move
+// list is the whole test.
+//
+// Unlike owesFreeCast it is not rule 1: Skip to my turn still passes it
+// (ADR 0143 §4.2), and only Smart and Careful hold for it.
+export function owesMiracleCast(
+  snap: GameView | null | undefined,
+  viewerID: string | null,
+): boolean {
+  if (!snap || !viewerID) return false;
+  return (snap.legal_moves ?? []).some((m) => {
+    if (m.kind !== "cast" || m.player !== viewerID) return false;
+    const key = m.params?.alternative_cost;
+    return key === "miracle" || key === "granted-miracle";
+  });
+}
+
 // autopassSuspended reports whether the server has told this table to
 // stop passing AUTOMATICALLY (#628, CR 732).
 //
