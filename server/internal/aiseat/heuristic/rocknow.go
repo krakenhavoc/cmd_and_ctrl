@@ -322,7 +322,8 @@ func unitsOf(srcs []manaSource) []manaUnit {
 // past RampWantCap its mana still pays a commander's tax or an X. It
 // returns the move, -1 for none. vals is valueOf for each move.
 func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
-	if !p.cfg.IdleLateRocks || !p.cfg.LeftoverWindows || !st.leftover || !st.sorcerySpeed {
+	first := p.idleRockFirstMain(st)
+	if !p.cfg.IdleLateRocks || !p.cfg.LeftoverWindows || !(st.leftover || first) || !st.sorcerySpeed {
 		return -1
 	}
 	var rocks []int
@@ -358,6 +359,9 @@ func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
 		return vals[rocks[i]] > vals[rocks[j]]
 	})
 	if keep > 0 && !st.rockLeaves(moves[rocks[0]], keep) {
+		return -1
+	}
+	if first && !p.rockLeavesInstants(st, moves, moves[rocks[0]]) {
 		return -1
 	}
 	return rocks[0]
