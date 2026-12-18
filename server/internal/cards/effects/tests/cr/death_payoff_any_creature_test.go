@@ -34,3 +34,24 @@ func TestDeathPayoffsSayWhoseCreaturesTheySee(t *testing.T) {
 		}
 	}
 }
+
+// #6918: a drain that fires only on another creature's death says so,
+// and one that also sees its own death does not.
+func TestDeathPayoffsSayWhetherTheySeeTheirOwnDeath(t *testing.T) {
+	cases := []struct {
+		name, oracle string
+		othersOnly   bool
+	}{
+		{"Syr Konrad, the Grim", "14c3ff84-1e82-4606-a433-869fc52cc382", true},
+		{"Vindictive Vampire", "11ad664e-36d3-4d5b-8a87-59ea715877e0", true},
+		{"Blood Artist", "310f141c-7f37-4729-aed6-dd9c09db448d", false},
+		{"Zulaport Cutthroat", "76b003e0-15af-4f22-bdf2-1ade5430964a", false},
+	}
+	for _, c := range cases {
+		for _, r := range game.AbilityRowsOf(game.Card{OracleID: c.oracle}) {
+			if r.Purpose.DeathPayoff && r.Purpose.DeathPayoffOthersOnly != c.othersOnly {
+				t.Errorf("%s: death_payoff_others_only = %v, want %v", c.name, r.Purpose.DeathPayoffOthersOnly, c.othersOnly)
+			}
+		}
+	}
+}

@@ -327,6 +327,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// up the least valuable instead of the first listed, and a legal
 		// permanent of an opponent's, if there is one, still comes first.
 		if ch != nil && ch.PickTarget != nil && ch.PickTarget.Harmful {
+			// #6699: -1/-1 counters cost what they take (shrink_picks.go).
+			if v, ok := p.shrinkPickValue(st, ch, targets); ok {
+				return v, "pick the creature the counters cost least"
+			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
 		// #6572: the clause helps what it picks (Bristly Bill's +1/+1

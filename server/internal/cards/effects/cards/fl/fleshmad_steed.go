@@ -26,7 +26,7 @@ func init() {
 				return effects.B15AnotherCreatureDied(ev, source, g)
 			},
 			Key:     "Fleshmad Steed — tap this creature",
-			Purpose: game.Purpose{DeathPayoff: true},
+			Purpose: game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true},
 			Effect:  effects.OldB395TapThis,
 		}},
 	})

@@ -27,7 +27,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			}, "Grim Haruspex — draw a card", effects.Do(effects.DrawCards{N: 1})),
-				game.Purpose{Draws: 1, DeathPayoff: true}),
+				game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

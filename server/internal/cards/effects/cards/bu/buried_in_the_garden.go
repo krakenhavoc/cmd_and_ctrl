@@ -28,6 +28,7 @@ func init() {
 		Name:         "Buried in the Garden",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Buried in the Garden — exile target nonland permanent you don't control until this Aura leaves the battlefield",
 				effects.ExileChosenTargetUntilThisLeaves("Buried in the Garden — the exiled permanent returns when Buried in the Garden leaves the battlefield")),

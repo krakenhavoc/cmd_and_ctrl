@@ -5290,6 +5290,9 @@ export interface PurposeView {
   // #6595: the death_payoff row also fires on another player's
   // creature's death (Blood Artist, Falkenrath Noble).
   death_payoff_any_creature?: boolean;
+  // #6918: the death_payoff row does not fire on its own source's
+  // death ("another creature": Syr Konrad, Pitiless Plunderer).
+  death_payoff_others_only?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;

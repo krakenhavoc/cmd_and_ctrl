@@ -89,3 +89,31 @@ func TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit(t *testing.T) {
 		t.Errorf("only %d Auras matched the helper labels; has an attachment helper's label changed?", scoped)
 	}
 }
+
+// TestLandAurasThatAddManaDeclareAuraBenefit is the land half (#6699): an
+// "Enchant land" Aura whose triggered mana ability adds mana for the
+// enchanted land's controller (Wild Growth, Utopia Sprawl, Fertile Ground)
+// helps whoever controls the land. Undeclared, the heuristic priced its
+// target as removal and a cascaded Wild Growth went on an opponent's
+// Plains (judged-2b220eb6-797-s1).
+func TestLandAurasThatAddManaDeclareAuraBenefit(t *testing.T) {
+	var missing []string
+	scoped := 0
+	for id, spec := range effects.Registry {
+		if spec.Targets == nil || !strings.HasPrefix(strings.ToLower(spec.Targets.Label), "enchant ") || len(spec.ManaTriggers) == 0 || spec.Purpose.Aura == game.AuraHarm {
+			continue
+		}
+		scoped++
+		if spec.Purpose.Aura != game.AuraBenefit {
+			missing = append(missing, id+"\t"+spec.Name)
+		}
+	}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		t.Errorf("%d land Auras add mana for their land's controller but do not declare Purpose{Aura: game.AuraBenefit}, so a bot puts them on an opponent's land (#6699):\n%s",
+			len(missing), strings.Join(missing, "\n"))
+	}
+	if scoped < 10 {
+		t.Errorf("only %d land Auras with a triggered mana ability matched; has EnchantLand's label changed?", scoped)
+	}
+}

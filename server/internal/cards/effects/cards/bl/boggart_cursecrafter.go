@@ -33,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B25AnotherGoblinYouControlDied(ev, source, g)
-			}, "Boggart Cursecrafter — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})), game.Purpose{DeathPayoff: true}),
+			}, "Boggart Cursecrafter — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

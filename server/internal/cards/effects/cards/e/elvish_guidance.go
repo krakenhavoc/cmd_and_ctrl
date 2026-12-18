@@ -24,6 +24,7 @@ func init() {
 		Name:         "Elvish Guidance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForManaFunc("Elvish Guidance — add an additional {G} for each Elf on the battlefield",
 				func(_ game.ManaProduced, source *game.Card, g *game.Game) string {

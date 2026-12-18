@@ -27,7 +27,7 @@ func init() {
 				return effects.GapB77AnotherCreatureOrPlaneswalkerYouControlDied(ev, source, g)
 			},
 			Key:     "Rising Populace — put a +1/+1 counter on this creature",
-			Purpose: game.Purpose{DeathPayoff: true},
+			Purpose: game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true},
 			Effect:  effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 		}},
 	})

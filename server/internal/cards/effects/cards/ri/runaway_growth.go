@@ -30,6 +30,7 @@ func init() {
 		Completeness:      effects.CompletenessFull,
 		StartingIntensity: effects.Intensity(1),
 		Targets:           effects.EnchantLand(),
+		Purpose:           game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers:      []game.ManaTrigger{trigger},
 	})
 }

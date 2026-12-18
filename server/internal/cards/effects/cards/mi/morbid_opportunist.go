@@ -39,7 +39,7 @@ func init() {
 					return false
 				}
 				return !effects.B11TriggeredThisTurn(g, source.InstanceID, morbidOpportunistDrawLabel)
-			}, morbidOpportunistDrawLabel, effects.Do(effects.DrawCards{N: 1}))), game.Purpose{Draws: 1, DeathPayoff: true}),
+			}, morbidOpportunistDrawLabel, effects.Do(effects.DrawCards{N: 1}))), game.Purpose{Draws: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

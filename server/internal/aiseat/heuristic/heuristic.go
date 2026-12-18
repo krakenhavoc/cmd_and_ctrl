@@ -1259,6 +1259,15 @@ type Config struct {
 	// an opponent's creature wins as a removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialPicks bool
+	// DrainOthersOnly reads a death_payoff row declared
+	// death_payoff_others_only ("whenever another creature dies": Syr
+	// Konrad, #6918) as not seeing its own source's death: the drain
+	// kill search does not count it, sacrifices such a payoff last and
+	// never feeds the last drain to the outlet, and a sweep's drain
+	// loss leaves it out. Off, the arena's `heuristic-noothersonly`,
+	// every payoff counts its own death, as before. On in DefaultConfig;
+	// off in BaselineConfig.
+	DrainOthersOnly bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1266,6 +1275,14 @@ type Config struct {
 	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceDestroyIndestructible bool
+	// PriceKillDrains charges a kill of one opposing creature (a removal
+	// or damage pick, a fight, a trigger's ping) what the opponents'
+	// declared death drains take from the bot when it dies, and refuses
+	// the pick when that is the bot's life (kill_drains.go, #6917): #6712's
+	// sweep price for one death. Off, the arena's `heuristic-nokilldrains`,
+	// a kill is priced as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceKillDrains bool
 	// PriceFreeChoiceValue answers three prompts by what they give the
 	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
 	// creature you control" by the counters, explore's "put it into your
@@ -1287,6 +1304,13 @@ type Config struct {
 	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	PriceTargetOutcomes bool
+	// PriceShrinkPicks prices a Harmful pick of the bot's own creature
+	// whose label puts -1/-1 counters on it (Plague Belcher) by what the
+	// counters cost: the creature when they kill it, else the power and
+	// toughness they take (shrink_picks.go, #6699). Off, the arena's
+	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceShrinkPicks bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2413,12 +2437,18 @@ func DefaultConfig() Config {
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
 		PriceBeneficialPicks: true,
+		// #6918: Syr Konrad does not see his own death.
+		DrainOthersOnly: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
+		// #6917: a kill pays the death drains it sets off.
+		PriceKillDrains: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
+		// #6699: -1/-1 counters on the creature they cost least.
+		PriceShrinkPicks: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2968,9 +2998,12 @@ func BaselineConfig() Config {
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
+	c.DrainOthersOnly = false
 	c.PriceDestroyIndestructible = false
+	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
+	c.PriceShrinkPicks = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

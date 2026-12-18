@@ -202,6 +202,11 @@ type Purpose struct {
 	// Its amounts are still what one death does. Refused without
 	// DeathPayoff.
 	DeathPayoffAnyCreature bool
+	// DeathPayoffOthersOnly: a DeathPayoff row that does not fire on
+	// its own source's death, "whenever another creature dies" (#6918):
+	// Syr Konrad, the Grim, Pitiless Plunderer. Refused without
+	// DeathPayoff.
+	DeathPayoffOthersOnly bool
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -1374,6 +1379,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Sweep:                       p.Sweep,
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
+		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,

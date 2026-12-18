@@ -59,6 +59,9 @@ type drainRow struct {
 	// any is a row that also fires on another player's creature's
 	// death (Blood Artist, #6595).
 	any bool
+	// othersOnly is a row that does not fire on its own source's death,
+	// "whenever another creature dies" (Syr Konrad, #6918).
+	othersOnly bool
 }
 
 // deathDrainRows is the death_payoff rows of c that drain or gain life,
@@ -74,7 +77,7 @@ func deathDrainRows(c *protocol.CardView) []drainRow {
 		if r.Kind != "triggered" || pp == nil || !pp.DeathPayoff {
 			continue
 		}
-		d := drainRow{each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain, any: pp.DeathPayoffAnyCreature}
+		d := drainRow{each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain, any: pp.DeathPayoffAnyCreature, othersOnly: pp.DeathPayoffOthersOnly}
 		if e := entryAt(pp, 0); e != nil {
 			d.target = e.LifeLoss + e.Damage
 		}
@@ -123,18 +126,45 @@ type drainBody struct {
 	value     float64
 }
 
-// deathRank orders the deaths: fodder, then payoffs, then doublers and
-// the commander. An outlet never dies in the count.
+// deathRank orders the deaths: fodder, then payoffs, then doublers, the
+// commander and the "another creature" payoffs, which do not see their
+// own death (#6918). An outlet never dies in the count.
 func (d *drainBody) deathRank() int {
 	switch {
 	case d.outlet:
 		return 3
-	case d.extra > 0 || d.commander:
+	case d.extra > 0 || d.commander || d.othersOnly():
 		return 2
 	case len(d.rows) > 0:
 		return 1
 	}
 	return 0
+}
+
+// seesOwnDeath reads every drain row of d's as seeing its own death, as
+// before #6918 (Config.DrainOthersOnly off).
+func (d *drainBody) seesOwnDeath() {
+	if !slices.ContainsFunc(d.rows, func(r drainRow) bool { return r.othersOnly }) {
+		return
+	}
+	d.rows = slices.Clone(d.rows)
+	for i := range d.rows {
+		d.rows[i].othersOnly = false
+	}
+}
+
+// othersOnly reports whether every drain row of d's is an "another
+// creature" row, so d's own death drains nothing through it (#6918).
+func (d *drainBody) othersOnly() bool {
+	if len(d.rows) == 0 {
+		return false
+	}
+	for _, r := range d.rows {
+		if !r.othersOnly {
+			return false
+		}
+	}
+	return true
 }
 
 // bodyOf is permanent c as a drainBody.
@@ -154,7 +184,8 @@ func (st *state) bodyOf(c *protocol.CardView) drainBody {
 // drainOut is what sacrificing every creature among bodies but the
 // outlets drains, in death order: each opponent loses each, and the
 // target players target more between them. A dying payoff and doubler
-// count for their own death.
+// count for their own death, but an "another creature" row does not
+// (#6918: Syr Konrad).
 func drainOut(bodies []drainBody) (each, target int) {
 	order := make([]int, 0, len(bodies))
 	for i := range bodies {
@@ -191,6 +222,9 @@ func drainOut(bodies []drainBody) (each, target int) {
 				continue
 			}
 			for _, r := range bodies[i].rows {
+				if r.othersOnly && i == d {
+					continue
+				}
 				each += mult * r.each
 				target += mult * r.target
 			}
@@ -309,6 +343,11 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 		if d == nil {
 			continue
 		}
+		// #6918: the last body that drains is never sacrificed for a
+		// drain its death no longer makes.
+		if !drainsWithout(b.drainBodies, d.id) {
+			continue
+		}
 		r := d.deathRank()
 		if best < 0 || r < bestRank || (r == bestRank && d.value < bestValue) {
 			best, bestRank, bestValue = i, r, d.value
@@ -327,6 +366,23 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 		Index:  best,
 		Reason: fmt.Sprintf("drain kill: sacrifice for the death triggers (%d each, %d targeted) kills %d, %s first", each, target, dp.kills, name),
 	}, true
+}
+
+// drainsWithout reports whether a death_payoff row that sees the death
+// of body id is still on the battlefield as it dies: one of another body,
+// or an own row that sees its own death.
+func drainsWithout(bodies []drainBody, id string) bool {
+	for i := range bodies {
+		for _, r := range bodies[i].rows {
+			if bodies[i].id != id || !r.othersOnly {
+				return true
+			}
+		}
+		if bodies[i].ping > 0 && bodies[i].id != id {
+			return true
+		}
+	}
+	return false
 }
 
 // drainKills is the seats a drain kills: each opponent loses hit(o) and
