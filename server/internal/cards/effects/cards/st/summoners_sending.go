@@ -26,9 +26,12 @@ func init() {
 		Name:         "Summoner's Sending",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.AtYourEndStep("Summoner's Sending — exile a creature card from a graveyard for a Spirit",
+			effects.Optional(effects.TriggerWithPurpose(effects.Targeting(effects.AtYourEndStep("Summoner's Sending — exile a creature card from a graveyard for a Spirit",
 				summonersSendingExile),
 				effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature())),
+				// #6763: the pick is exiled, so the bot's own creature
+				// card is a loss, not a recursion target.
+				effects.ForTargets(game.TargetPurpose{Slot: 0, Exiles: true})),
 				"Summoner's Sending — exile target creature card from a graveyard?"),
 		},
 	})

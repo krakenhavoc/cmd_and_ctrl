@@ -1013,6 +1013,12 @@ type Config struct {
 	// and is worth at least LethalClockFloor. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noremovalthreat`.
 	RemovalByThreat bool
+	// LethalHitByLife counts an opposing commander whose combat power
+	// reaches the bot's life total as one hit from lethal, as
+	// RemovalByThreat counts commander damage (removal_threat.go,
+	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolifelethal`.
+	LethalHitByLife bool
 	// LethalClockFloor is the least a removal pick of an opposing
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
@@ -2467,6 +2473,8 @@ func DefaultConfig() Config {
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
+		// #6771: a commander whose hit takes the bot's last life.
+		LethalHitByLife: true,
 		// #6771: a kill that needs this turn's marked damage is not held.
 		ReleaseMarkedKills: true,
 		// #6770: held removal keeps its mana when that is worth more.
@@ -3080,6 +3088,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
+	c.LethalHitByLife = false
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false

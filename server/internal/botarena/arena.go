@@ -461,6 +461,14 @@ const VariantNoTaxBeforeMain = "notaxbeforemain"
 // NoTaxBeforeMainContestant is an arena name only.
 const NoTaxBeforeMainContestant = string(tiers.Heuristic) + "-" + VariantNoTaxBeforeMain
 
+// VariantNoLifeLethal prices an opposing commander whose combat power
+// reaches the bot's life total at #2679's cap, as before #6771
+// (Config.LethalHitByLife false), seated as `heuristic-nolifelethal`.
+const VariantNoLifeLethal = "nolifelethal"
+
+// NoLifeLethalContestant is an arena name only.
+const NoLifeLethalContestant = string(tiers.Heuristic) + "-" + VariantNoLifeLethal
+
 // VariantNoChoicePicks disables all of #3615's pending-choice prices
 // at once: PriceUntapPicks, PricePiles, PriceSurveil, PriceSacrificeLoss
 // and ScryBySources, seated as `heuristic-nochoicepicks`.
@@ -1873,6 +1881,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardSources}, nil
 	case NoTaxBeforeMainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxBeforeMain}, nil
+	case NoLifeLethalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeLethal}, nil
 	case NoChoicePicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoChoicePicks}, nil
 	case NoScrySourcesContestant:
@@ -2416,7 +2426,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawPunishers:
 		return true
-	case VariantNoTaxBeforeMain:
+	case VariantNoTaxBeforeMain, VariantNoLifeLethal:
 		return true
 	case VariantNoChoicePicks:
 		return true
@@ -3295,6 +3305,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTaxBeforeMain:
 		h := heuristic.DefaultConfig()
 		h.PriceTaxBeforeMain = false
+		opt.Heuristic = &h
+	case VariantNoLifeLethal:
+		h := heuristic.DefaultConfig()
+		h.LethalHitByLife = false
 		opt.Heuristic = &h
 	case VariantNoChoicePicks:
 		h := heuristic.DefaultConfig()
