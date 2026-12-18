@@ -21,6 +21,8 @@ func init() {
 		OracleID:     "41eec4e8-92d3-4f98-9346-3a3e3cc602ce",
 		Name:         "City on Fire",
 		Completeness: effects.CompletenessFull,
+		// #6638: what it adds, so the bot prices the sources it adds to.
+		Purpose:      game.Purpose{DamageBonus: &game.DamageBonus{Times: 3}},
 		TapCost:      effects.Convoke(),
 		Replacements: []game.ReplacementEffect{effects.B07TripleDamageFromYourSources()},
 	})

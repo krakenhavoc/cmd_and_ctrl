@@ -329,6 +329,14 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// DamageBonus is set on a permanent that makes the damage its
+	// controller's sources deal to opponents bigger while it is on the
+	// battlefield (#6638): Torbran, Thane of Red Fell's "plus 2" for a
+	// red source, Fiery Emancipation's triple. The engine's replacement
+	// does the damage; this only says what it adds, so a reader can
+	// price the amplifier by the sources it adds to. Refused off the
+	// card.
+	DamageBonus *DamageBonus
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount
@@ -1351,4 +1359,22 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	out.Targets = ForTargets(targets...)
 	return out
+}
+
+// DamageBonus is what a damage amplifier adds to each damage event a
+// source of its controller deals an opponent or an opponent's permanent
+// (Purpose.DamageBonus, #6638). The event's amount is multiplied by
+// Times (when it is 2 or more) and then Plus is added; when both kinds
+// apply, the affected player orders them (CR 616.1), so a reader counts
+// the smaller "×Times then +Plus".
+type DamageBonus struct {
+	// Plus is added to each event: Torbran's 2.
+	Plus int
+	// Times multiplies each event: Fiery Emancipation's 3. 0 or 1 is
+	// no multiplier.
+	Times int
+	// Colors, when set, are the colour letters a source must have one of
+	// for the bonus to apply: Torbran's "R". Empty is any source its
+	// controller controls.
+	Colors string
 }

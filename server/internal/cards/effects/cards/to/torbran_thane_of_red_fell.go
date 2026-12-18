@@ -30,6 +30,8 @@ func init() {
 		OracleID:     "8c3495bf-02e7-4ad9-949d-92eb3d2b662a",
 		Name:         "Torbran, Thane of Red Fell",
 		Completeness: effects.CompletenessFull,
+		// #6638: what it adds, so the bot prices the sources it adds to.
+		Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: 2, Colors: "R"}},
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventDealDamage},
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {

@@ -602,6 +602,14 @@ const VariantNoDevotionDrains = "nodevotiondrains"
 // NoDevotionDrainsContestant is an arena name only.
 const NoDevotionDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoDevotionDrains
 
+// VariantNoAmplifiers is today's heuristic blind to a damage
+// amplifier's declared bonus (Torbran), as before #6638
+// (Config.DamageAmplifiers false), seated as `heuristic-noamplifiers`.
+const VariantNoAmplifiers = "noamplifiers"
+
+// NoAmplifiersContestant is an arena name only.
+const NoAmplifiersContestant = string(tiers.Heuristic) + "-" + VariantNoAmplifiers
+
 // VariantFullAuraHost is today's heuristic pricing a buff Aura on its own
 // creature at the host's whole worth, as before #6612
 // (Config.ShareAuraBenefit false), seated as `heuristic-fullaurahost`.
@@ -1257,6 +1265,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noyield` (#6595) is one too.
 // `heuristic-nofinishers` (#6594) is one too.
 // `heuristic-nodevotiondrains` (#6724) is one too.
+// `heuristic-noamplifiers` (#6638) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-pushbiggest` (#6773) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
@@ -1451,6 +1460,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFinishers}, nil
 	case NoDevotionDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDevotionDrains}, nil
+	case NoAmplifiersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAmplifiers}, nil
 	case FullAuraHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
 	case PushBiggestContestant:
@@ -1908,7 +1919,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoFinishers, VariantNoLethalSearch, VariantNoDeathDrains:
 		return true
-	case VariantNoDevotionDrains:
+	case VariantNoDevotionDrains, VariantNoAmplifiers:
 		return true
 	case VariantNoEngines6:
 		return true
@@ -2753,6 +2764,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDevotionDrains:
 		h := heuristic.DefaultConfig()
 		h.DevotionDrains = false
+		opt.Heuristic = &h
+	case VariantNoAmplifiers:
+		h := heuristic.DefaultConfig()
+		h.DamageAmplifiers = false
 		opt.Heuristic = &h
 	case VariantFullAuraHost:
 		h := heuristic.DefaultConfig()

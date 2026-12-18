@@ -26,6 +26,8 @@ func init() {
 		Name:            "Twinflame Tyrant",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
+		// #6638: what it adds, so the bot prices the sources it adds to.
+		Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Times: 2}},
 		Replacements: []game.ReplacementEffect{{
 			RowLabel: "If a source you control would deal damage to an opponent or a permanent an opponent controls, it deals double that damage instead.",
 			Watches:  []game.EventKind{game.EventDealDamage},

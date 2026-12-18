@@ -950,6 +950,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6595: an engine is also worth what its declared rows and
 		// counter statics yield over the next turns (engine_yield.go).
 		v += p.engineYieldValue(st, card)
+		// #6638: an amplifier is worth the damage it adds to the bot's
+		// sources (damage_bonus.go).
+		v += p.amplifierYield(st, card)
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)

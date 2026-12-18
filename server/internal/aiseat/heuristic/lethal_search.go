@@ -108,6 +108,14 @@ type killPiece struct {
 	// payoffs, doublers and outlets for a drain line (death_drain.go).
 	drain  *drainBody
 	tokens int
+	// amp is the damage amplifier the cast puts onto the battlefield,
+	// and dmgEach and dmgFace the part of eachOpp and face that is
+	// damage (not life loss), which an amplifier makes bigger, from a
+	// source of colours cols (damage_bonus.go, #6638).
+	amp     *protocol.DamageBonusView
+	dmgEach []int
+	dmgFace map[string]int
+	cols    []string
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -122,12 +130,18 @@ type lethalPlan struct {
 // payoffs, the extra triggers for an instant or sorcery, and the damage
 // each creature entering deals each opponent.
 type lethalBoard struct {
-	payoffs  []protocol.CastPayoffView
-	extra    int
-	onEnter  int
-	opps     []*SeatEval
-	precomb  bool
-	baseHits map[string]int
+	payoffs []protocol.CastPayoffView
+	// payoffCols are the colours of each payoff's source, and enterHits
+	// each creature-enter payoff's damage with its source's colours,
+	// for the bot's amplifiers; amps those amplifiers (damage_bonus.go).
+	payoffCols [][]string
+	enterHits  []colouredHit
+	amps       []*protocol.DamageBonusView
+	extra      int
+	onEnter    int
+	opps       []*SeatEval
+	precomb    bool
+	baseHits   map[string]int
 	// drains is set when a drain line is worth counting
 	// (Config.DeathDrains, a drain row and an outlet in reach);
 	// drainBodies is the bot's battlefield in the death count, outlet
@@ -202,9 +216,11 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 			}
 			if cp := r.Purpose.CastPayoff; cp != nil {
 				b.payoffs = append(b.payoffs, *cp)
+				b.payoffCols = append(b.payoffCols, c.Colors)
 			}
 			if ce := r.Purpose.CreatureEnterPayoff; ce != nil {
 				b.onEnter += ce.DamageEachOpponent
+				b.enterHits = append(b.enterHits, colouredHit{ce.DamageEachOpponent, c.Colors})
 			}
 		}
 	}
@@ -214,6 +230,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 		}
 		b.opps = append(b.opps, o)
 	}
+	b.amps = st.ampsOf(st.me)
 	if p.cfg.DeathDrains {
 		b.drainBodies, b.outlet = st.drainBoard()
 		if !p.cfg.PingKills {
@@ -227,7 +244,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 	if b.precomb {
 		b.baseHits = map[string]int{}
 		for _, o := range b.opps {
-			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil)
+			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil, nil)
 		}
 	}
 	return b
@@ -301,6 +318,9 @@ func pieceReach(k *killPiece, b lethalBoard) int {
 		}
 	}
 	n += k.tokens
+	if a := k.amp; a != nil {
+		n += 2 + a.Plus + 2*a.Times
+	}
 	for _, pay := range k.payoffs {
 		n += pay.DamageEachOpponent + pay.LoseLifeEachOpponent
 	}
@@ -323,8 +343,12 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		instSorc: isType(card, "instant") || isType(card, "sorcery"),
 		mv:       manaValue(card.ManaCost, cp.XValue),
 	}
+	k.cols = card.Colors
 	for _, pv := range castPurposeViews(card, cp) {
 		k.eachOpp += pv.DamageEachOpponent
+		if pv.DamageEachOpponent > 0 {
+			k.dmgEach = append(k.dmgEach, pv.DamageEachOpponent)
+		}
 		if pv.LoseLifeEachOpponentX {
 			k.eachOpp += max(cp.XValue, 0)
 		}
@@ -355,6 +379,12 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 					k.face = map[string]int{}
 				}
 				k.face[t.ID] += e.Damage + e.LifeLoss
+				if e.Damage > 0 {
+					if k.dmgFace == nil {
+						k.dmgFace = map[string]int{}
+					}
+					k.dmgFace[t.ID] += e.Damage
+				}
 			}
 			continue
 		}
@@ -370,6 +400,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			k.targetPump[t.ID] = mergePump(k.targetPump[t.ID], e.Pump)
 		}
 	}
+	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented {
+		k.amp = card.Purpose.DamageBonus
+	}
 	if k.creature {
 		for _, r := range card.AbilityRows {
 			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CastPayoff != nil {
@@ -384,6 +417,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		}
 	}
 	switch {
+	case k.amp != nil:
+		// #6638: an amplifier goes first, so the damage after it counts.
+		k.rank = -1
 	case k.creature && len(k.payoffs) > 0:
 		k.rank = 0
 	case k.creature:
@@ -402,7 +438,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			k.drain = &d
 		}
 	}
-	if len(k.face) > 0 || k.eachOpp > 0 || len(k.payoffs) > 0 || k.body != nil {
+	if len(k.face) > 0 || k.eachOpp > 0 || len(k.payoffs) > 0 || k.body != nil || k.amp != nil {
 		return k
 	}
 	if k.drain != nil || (b.drains && k.tokens > 0) {
@@ -646,28 +682,61 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	eachOpp := 0
 	face := map[string]int{}
 	payoffs := slices.Clone(b.payoffs)
+	payoffCols := slices.Clone(b.payoffCols)
 	var pump *protocol.PumpView
 	perCreature := false
 	var targetPump map[string]*protocol.PumpView
 	var bodies []*protocol.CardView
+	// #6638: the amplifiers on the battlefield and the line's, which go
+	// first (lethalRank), make every damage event after them bigger.
+	amps := b.amps
+	var lineAmps []*protocol.DamageBonusView
+	for _, k := range line {
+		if k.amp != nil {
+			lineAmps = append(lineAmps, k.amp)
+		}
+	}
+	if len(lineAmps) > 0 {
+		amps = append(slices.Clip(amps), lineAmps...)
+	}
 	for _, k := range line {
 		eachOpp += k.eachOpp
 		for id, d := range k.face {
 			face[id] += d
 		}
+		if len(amps) > 0 {
+			for _, d := range k.dmgEach {
+				eachOpp += ampExtra(d, k.cols, amps)
+			}
+			for id, d := range k.dmgFace {
+				face[id] += ampExtra(d, k.cols, amps)
+			}
+		}
 		times := 1
 		if k.instSorc {
 			times += b.extra
 		}
-		for _, pay := range payoffs {
+		for i, pay := range payoffs {
 			if castPays(pay, k) {
-				eachOpp += times * (pay.DamageEachOpponent + pay.LoseLifeEachOpponent)
+				dmg := pay.DamageEachOpponent
+				if len(amps) > 0 && i < len(payoffCols) {
+					dmg = ampDamage(dmg, payoffCols[i], amps)
+				}
+				eachOpp += times * (dmg + pay.LoseLifeEachOpponent)
 			}
 		}
 		if k.creature {
 			eachOpp += b.onEnter
+			if len(amps) > 0 {
+				for _, h := range b.enterHits {
+					eachOpp += ampExtra(h.dmg, h.cols, amps)
+				}
+			}
 		}
 		payoffs = append(payoffs, k.payoffs...)
+		for range k.payoffs {
+			payoffCols = append(payoffCols, k.cols)
+		}
 		if k.pump != nil {
 			pump = mergePump(pump, k.pump)
 			perCreature = perCreature || k.perCreature
@@ -698,7 +767,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	for _, k := range line {
 		wiped = wiped || k.wipesOwn
 	}
-	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil
+	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil || lineAmps != nil
 	var plan lethalPlan
 	newKill := false
 	hitOf := func(o *SeatEval) int { return eachOpp + face[o.ID] }
@@ -709,7 +778,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		if b.precomb && !wiped {
 			combat = b.baseHits[o.ID]
 			if combatChanged {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped, lineAmps)
 			}
 		}
 		total := hit + combat
@@ -748,7 +817,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		for _, o := range b.opps {
 			combat := 0
 			if b.precomb && !wiped {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt, lineAmps)
 			}
 			n := o.Life - hitOf(o) - combat
 			if n <= 0 || n > b.pings {
@@ -790,7 +859,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 // teamDamage is what an all-in swing of the bot's whole team at def
 // connects for, each creature given pump and its own targetPump, with
 // bodies beside them, against def's best blocks (lethalCombat).
-func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool) int {
+func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, amps []*protocol.DamageBonusView) int {
 	var attackers []*protocol.CardView
 	add := func(c *protocol.CardView) {
 		if tapped[c.InstanceID] {
@@ -819,7 +888,7 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 	for _, c := range bodies {
 		add(c)
 	}
-	return lethalCombat(st, def.ID, attackers, defenderBlockers(st, def.ID))
+	return lethalCombatWith(st, def.ID, attackers, defenderBlockers(st, def.ID), amps)
 }
 
 // lethalCombat is unblockedPower with two more rules (#6610): a double
@@ -828,6 +897,14 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 // protection is the engine's parse (protectedFrom) or a keyword this
 // turn's grant adds ("protection from white", Akroma's Will).
 func lethalCombat(st *state, defender string, attackers, blockers []*protocol.CardView) int {
+	return lethalCombatWith(st, defender, attackers, blockers, nil)
+}
+
+// lethalCombatWith is lethalCombat with the attackers' damage amplified
+// by their controllers' amplifiers and extra on the bot's own: a line's
+// Torbran cast before the swing (damage_bonus.go, #6638).
+func lethalCombatWith(st *state, defender string, attackers, blockers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
+	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {
 		switch {
@@ -909,4 +986,11 @@ func lineDrain(b lethalBoard, line []*killPiece) (each, target int, ok bool) {
 	}
 	each, target = drainOut(bodies)
 	return each, target, each+target > 0
+}
+
+// colouredHit is a damage amount to each opponent and the colours of
+// its source (damage_bonus.go).
+type colouredHit struct {
+	dmg  int
+	cols []string
 }

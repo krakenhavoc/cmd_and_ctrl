@@ -834,6 +834,14 @@ type Config struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// DamageAmplifiers counts a damage amplifier's declared bonus
+	// (Purpose.DamageBonus: Torbran's +2 for a red source, Fiery
+	// Emancipation's triple) in every check that asks what a swing or a
+	// kill line deals, and prices its cast by the bot's damage sources it
+	// adds to (damage_bonus.go, #6638). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noamplifiers`, where the
+	// bonus is unseen as before.
+	DamageAmplifiers bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -1991,6 +1999,8 @@ func DefaultConfig() Config {
 		ReadLockedLife: true,
 		// #6727: a lifelink blocker's gain counts against a kill.
 		LifelinkBlocks: true,
+		// #6638: Torbran's bonus counts in the swing and the kill.
+		DamageAmplifiers: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2494,6 +2504,7 @@ func BaselineConfig() Config {
 	c.SearchLethal = false
 	c.PingKills = false
 	c.LifelinkBlocks = false
+	c.DamageAmplifiers = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -2751,6 +2762,9 @@ type state struct {
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
+	// damageAmps is Config.DamageAmplifiers for the free functions
+	// (damage_bonus.go, #6638).
+	damageAmps bool
 	// firstStrikeTeam is Config.FirstStrikeTeam for trampleBound
 	// (trample.go, #6729).
 	firstStrikeTeam bool
@@ -2774,6 +2788,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		step:        v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
+		// #6638 (damage_bonus.go).
+		damageAmps: p.cfg.DamageAmplifiers,
 		// #6729 (trample.go).
 		firstStrikeTeam: p.cfg.FirstStrikeTeam,
 	}

@@ -26,6 +26,8 @@ func init() {
 		OracleID:     "2d4976d4-649c-4d42-ac5a-ada4b46a480c",
 		Name:         "Angrath's Marauders",
 		Completeness: CompletenessFull,
+		// #6638: what it adds, so the bot prices the sources it adds to.
+		Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Times: 2}},
 		Replacements: []game.ReplacementEffect{{
 			Watches:  []game.EventKind{game.EventDealDamage},
 			RowLabel: "Damage your sources would deal is doubled.",
