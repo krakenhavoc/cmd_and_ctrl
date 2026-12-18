@@ -860,6 +860,12 @@ type Config struct {
 	// BaselineConfig and the arena's `heuristic-noamplifiers`, where the
 	// bonus is unseen as before.
 	DamageAmplifiers bool
+	// CantBlockSpells makes a spell that leaves the opponents no blockers
+	// this turn (Purpose.OpponentsCantBlock: Taunt from the Rampart) a
+	// piece of the kill search, its line's attack meeting no blocks
+	// (lethal_search.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nocantblock`.
+	CantBlockSpells bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -913,6 +919,13 @@ type Config struct {
 	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdmarked`.
 	ReleaseMarkedKills bool
+	// HoldRemovalMana makes held instant removal (hold_removal.go) a hold
+	// card for HoldUpMana (holdup.go, #6770): in its own main phase the
+	// bot weighs keeping the removal's mana open against the development
+	// that spends it, instead of tapping out around an answer it then
+	// cannot cast. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noremovalmana`.
+	HoldRemovalMana bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -1001,6 +1014,14 @@ type Config struct {
 	// its target's controller cannot pay. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-flatcounters`.
 	PriceCounterSaves bool
+	// CounterBarAtMe lets a counter whose every target is an opponent's
+	// spell aimed at the bot (a sweep that costs it, a spell at it or its
+	// permanents or spells) clear PassThreshold instead of
+	// InstantThreshold (counter_bar.go, #6657): that spell has no later
+	// window, and keepsCounter already prices the wait for a bigger
+	// threat. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-instantcounterbar`.
+	CounterBarAtMe bool
 	// OrderTriggers orders the bot's own simultaneous triggers (CR
 	// 603.3b) so what makes tokens, counters, cards or life resolves
 	// before what reads them (trigger_order.go, #6676). Off (the
@@ -1834,6 +1855,12 @@ type Config struct {
 	// (block_credits.go, #6796). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockcredits`.
 	BlockCommanderDamage bool
+	// BlockNextAttack prices the damage a block of spare creature tokens
+	// saves at the desperate rate when the life this combat leaves is no
+	// more than the power attacking the bot (block_next_attack.go,
+	// #6791). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nonextattack`.
+	BlockNextAttack bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2075,6 +2102,8 @@ func DefaultConfig() Config {
 		LifelinkBlocks: true,
 		// #6638: Torbran's bonus counts in the swing and the kill.
 		DamageAmplifiers: true,
+		// #6610: Taunt from the Rampart opens a kill.
+		CantBlockSpells: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2092,6 +2121,8 @@ func DefaultConfig() Config {
 		LethalClockFloor: lethalClockFloor,
 		// #6771: a kill that needs this turn's marked damage is not held.
 		ReleaseMarkedKills: true,
+		// #6770: held removal keeps its mana when that is worth more.
+		HoldRemovalMana: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -2108,6 +2139,8 @@ func DefaultConfig() Config {
 		KeepCounterThreat:     keepCounterThreat,
 		// #6717: a counter by what it saves.
 		PriceCounterSaves: true,
+		// #6657: a counter at a spell aimed at the bot takes the pass bar.
+		CounterBarAtMe: true,
 		// #6676: producers before what reads them.
 		OrderTriggers: true,
 		// #6679: a trigger's target by what its row declares.
@@ -2357,8 +2390,10 @@ func DefaultConfig() Config {
 		// #6796: commander damage and the blocker's own death value.
 		BlockDeathCredits:    true,
 		BlockCommanderDamage: true,
-		LethalBonus:          25.00,
-		FinishLife:           3,
+		// #6791: spare tokens chump inside the next attack.
+		BlockNextAttack: true,
+		LethalBonus:     25.00,
+		FinishLife:      3,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -2546,6 +2581,7 @@ func BaselineConfig() Config {
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
+	c.BlockNextAttack = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
@@ -2602,6 +2638,7 @@ func BaselineConfig() Config {
 	c.PingKills = false
 	c.LifelinkBlocks = false
 	c.DamageAmplifiers = false
+	c.CantBlockSpells = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -2610,6 +2647,7 @@ func BaselineConfig() Config {
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
 	c.ReleaseMarkedKills = false
+	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
@@ -2622,6 +2660,7 @@ func BaselineConfig() Config {
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
 	c.PriceCounterSaves = false
+	c.CounterBarAtMe = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
@@ -3093,6 +3132,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if p.cfg.HoldRemovalMana {
+		// #6770: the hold below weighs held removal's mana against the
+		// line the decision starts, so that line casts a removal card at
+		// its best pick first (held_pick.go), as it will below.
+		d, plan = p.atBestPick(st, in.Moves, d, plan)
+	}
 	if d2, ok := p.holdUp(ctx, st, in.Moves, d, plan); ok {
 		// #6596 (holdup.go): the mana is kept open for an instant worth
 		// more on the opponents' turns than what it develops now.
@@ -3264,6 +3309,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// with mana the rest of the turn does not need.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", spare mana in combat"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
+			// #6657 (counter_bar.go): a counter at a spell aimed at the
+			// bot has no later window for that spell.
+			bar = p.cfg.PassThreshold
+			reason += ", counter at a spell aimed at the bot"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareGrantSave(st, moves[i]) {
 			// #4312: a grant that keeps a permanent the stack would
 			// remove, with mana the rest of the turn does not need.

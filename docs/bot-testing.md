@@ -2883,6 +2883,36 @@ of them in games it lost; the pin missed 26 and 25. Both of the
 heuristic's misses in lost games were a sweep cast before a swing that
 killed, which #6724's next slice takes on.
 
+## A spell that leaves no blockers (#6610, S75)
+
+judged-c8901cf4-1735-s0: a 10/10 flying Anya facing a seat at 9 behind
+three flying chump blockers, with Taunt from the Rampart in hand, and
+the bot cast Havoc Eater. Taunt now declares `OpponentsCantBlock`, and
+`Config.CantBlockSpells` makes it a piece of the kill search whose
+line's attack meets no blockers (bot.md
+[A spell that leaves no blockers](bot.md#a-spell-that-leaves-no-blockers-6610-s75)).
+The judged position's view is frozen without the declaration, so it
+stays a known miss. `cant-block-c8901cf4-1735-s0` is the same board
+with today's view of the card. It passes; the pin misses it.
+`judged-1689e581-1531-s3`, Taunt then Tectonic Giant's attack trigger,
+still misses: an attack trigger's damage is not counted in a swing.
+
+Measured on develop `fc6fbe719` plus #6638's slice and this change,
+2026-12-18 UTC, on the precon table that holds Taunt (mkc), seeds
+1000–1023, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, Wilson 95%
+intervals, no stalls:
+
+| run | games | result | deal pairs won both ways |
+|---|---:|---|---|
+| head to head against `heuristic-nocantblock` | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0 | 0 / 0, 24 split |
+| against the pin | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0 | 2 / 2, 20 split |
+| strength suite | 898 positions | 731 (+1, the new position; no other change), the pin 422 | |
+
+The head to head is a mirror: Taunt is in one deck of the table, and no
+game turned on it. The change is kept for the judged decision it fixes,
+with no regression.
+
 ## A survive row that saves nothing (#6789, S75)
 
 `Config.SurviveSavesByThreat` is described in [bot.md](bot.md), beside
@@ -4162,6 +4192,44 @@ on the same deals, also inside noise. It is kept for the eight
 judged blocks it turns to the judge's move (six new windows and two
 older ones) with no position in the suite lost: the suite goes from 731 of 897 on develop `6558dff72`
 to 742 of 909 (the pin 422 and 425).
+
+## Spare tokens chump inside the next attack (#6791, S75)
+
+`Config.BlockNextAttack` (`block_next_attack.go`): when the life a combat
+leaves (life less what connects) is no more than the combat power now
+attacking the bot, a block whose new blockers are all creature tokens
+(no commander) prices the damage it saves as a desperate block does
+(`desperateSaved`, on the life curve). In Dn-9027
+(`judged-422b22be-2040-s3`) the bot stopped after three Warrior chumps
+at 53 life against ten attackers: 44 through left 9, and the block price
+read that as survivable. It now keeps chumping with its twenty spare
+Warriors. A creature card still chumps only under `BlockChumpLife`.
+`heuristic-nonextattack` turns it off.
+
+The window's label named only "Block Elenda with a Warrior". Elenda,
+Edgar and Marauding Blight-Priest already had a chump each, so a further
+Warrior on Bartolomé del Presidio or Pawn of Ulamog (the largest
+unblocked attackers) now also passes, as the judge's own reasoning reads
+("then Edgar and the other large ones"). `judged-13d84be7-1437-s0` (a
+Fractal token chumps a 7/7 Karn at 16 life) passes too. The judged
+blocks go from 22 to 24 of 32 (75%, 58–87), and the suite from 748 to
+750 of 914 on develop `9531ed853`.
+
+Not done here (the rest of #6791): the attackers' death and lifegain
+triggers (Cordial Vampire growing on the bot's own chump, Marauding
+Blight-Priest's drain) are still not read before a combat is called
+survivable; a tap-for-value activation (Captivating Vampire) does not
+price the blockers it taps; and `AttackKeepsBlockers` does not see a
+crack-back that takes the bot to low life.
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head, `--tables all --baseline heuristic-nonextattack` (develop `fc6fbe719` plus #6797/#6796 and this) | 1000–1007 | 80 | 39 / 39, 50.0% (39.2–60.8), 2 draws | none: 39 split |
+| `boteval strength --seeds 24` against the pin, with this and #6637's change on top | 1000–1023 | 144 | 92 / 52, 63.9% (55.8–71.3), Elo +99 (+40 to +158); with #6797/#6796 alone 93 / 51, develop 86 / 58 | 24 current, 4 pinned, 44 split |
+
+The head to head is an exact mirror: no such combat came up on these
+deals. The change is kept for the judged window it fixes, with no
+regression.
 
 ## Death drains (#6610, #6595, S75)
 
@@ -5648,6 +5716,23 @@ commander at 19 commander damage is removed over a 5/5 cast (and still
 capped at 10), and removal goes at the 40-life seat's Serra Angel rather
 than the 12-life seat's Ogre.
 
+## Held removal keeps its mana (#6770, S75)
+
+`Config.HoldRemovalMana` (bot.md [Held removal keeps its
+mana](bot.md#held-removal-keeps-its-mana-6770-s75)) makes held instant
+removal a hold card for `HoldUpMana`. `removal_mana_test.go` pins round
+11's A 11034 sw window: on four Swamps with Infernal Grasp held for
+Torbran, the bot passes rather than tapping out for Falkenrath Noble (with
+the switch off it casts the Noble), and still casts a two-drop that leaves
+the Grasp's mana.
+
+A first version held the removal at its whole price and let a held burn
+spell count. It missed three suite positions it had passed: Utter End
+left in hand at a lethal Kalonian Hydra (the hold weighed the decision's
+line before `held_pick.go` moved it to the best pick), ramp skipped for a
+held Bolt, and Y'shtola not deployed. The kept version holds at half the
+price, leaves damage out, and moves the line first.
+
 Measured on develop `fc6fbe719` plus the change, 2026-12-18 UTC, the
 curated tables, decks from the `work/s82-cards` dump with its 35
 `reversible_card` printings flattened, lockstep, rotation, turn budget 60,
@@ -5682,6 +5767,9 @@ curated tables, decks from the `work/s82-cards` dump with its 35
 
 The window is rare, so the games cannot see it. The change is kept for the
 decision it fixes.
+
+| head to head against `heuristic-noremovalmana` | 1000–1023 | 144 | 75 / 69, 52.1% (44.0–60.1), Elo +14 (−42 to +71) | 10 current, 7 baseline, 55 split |
+| strength suite | | 896 positions | 729, as develop (no new miss); two known misses change their pick | |
 
 ## Lost games on the wide tables (#3615 round 11, S75)
 

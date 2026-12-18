@@ -2531,6 +2531,21 @@ bot's own commander charges it two `CommanderTax` beside its body (CR
 903.8: it comes back two mana dearer), and a counter is never kept off a
 spell that would remove the bot's commander (`takesMyCommander`).
 
+Round 12 lowers the bar for one kind of counter (`Config.CounterBarAtMe`,
+`counter_bar.go`). A counter whose every target is an opponent's spell
+aimed at the bot (a declared sweep that costs it, or a spell at the bot,
+its permanents or its spells) clears `PassThreshold` instead of
+`InstantThreshold`. The instant bar is there because an instant held is
+still on offer next turn, but the spell on the stack is not, and what
+holding the counter for a later threat is worth is `keepsCounter`'s
+reserve, read before any bar. Charging both counted the wait twice: in
+`judged-b1ff2c1d-1510-s3` Force of Negation, pitching Counterspell,
+priced 1.35 at a Damnation that took the bot's commander Y'shtola and
+Baleful Strix, and the bot passed under the 1.50 bar. A counter at a
+permanent spell, a draw or a ramp spell keeps the instant bar.
+`heuristic-instantcounterbar` turns it off in the arena;
+`BaselineConfig` leaves it off.
+
 ### A counter priced by what it saves (#6717, S75)
 
 `Config.PriceCounterSaves` (`counter_saves.go`) prices a counter by what
@@ -3350,6 +3365,23 @@ pick that kills its creature only with the damage already marked is not
 held. `BaselineConfig()` turns it off; `heuristic-holdmarked` seats
 today's heuristic without it.
 
+### Held removal keeps its mana (#6770, S75)
+
+Instant removal held for an opponent's turn was no hold card for
+`HoldUpMana` (below; #6599 left it out, because beside another removal of
+the same creature it was counted twice), so the turn plan spent its mana
+and the held answer never fired: Infernal Grasp held for Torbran while the
+bot tapped out for Falkenrath Noble, and Torbran doubled Purphoros for two
+rounds. With `Config.HoldRemovalMana` (on) held removal is a sure hold card:
+the end step before the bot's turn casts it at the latest. Its value is
+`holdRemovalShare` (0.5) of its best pick's price, since spending the mana
+loses only the chance to cast it before the bot's next turn, not the card.
+The set that keeps its mana leaves out every other cast at the same pick.
+A damage pick is not held this way (early burn is not worth a turn's
+development), and the window's line is moved to the card's best pick
+(`held_pick.go`) before the hold weighs it. `BaselineConfig()` turns it
+off; `heuristic-noremovalmana` seats today's heuristic without it.
+
 ### Mana held up for an instant (#6596, S75)
 
 The turn plan spends this turn's mana on what is worth most now, and an
@@ -3707,6 +3739,20 @@ Several amplifiers apply in the order the damaged player chooses (CR
 616.1), so each event is counted at the smaller order: the multipliers,
 then the additions. `BaselineConfig()` turns it off;
 `heuristic-noamplifiers` seats today's heuristic without it.
+
+### A spell that leaves no blockers (#6610, S75)
+
+Taunt from the Rampart ("goad all creatures your opponents control;
+until your next turn, those creatures can't block") declared nothing, so
+the kill search never counted the attack it opens: a 10/10 flying Anya
+into a seat at 9 behind three flying chump blockers, and the bot cast
+Havoc Eater (judged-c8901cf4-1735-s0). The card now declares
+`Purpose.OpponentsCantBlock` (refused off the card), and with
+`Config.CantBlockSpells` (on) such a spell is a piece of the kill search
+whose line's attack meets no blockers. `BaselineConfig()` turns it off;
+`heuristic-nocantblock` seats today's heuristic without it. Spells that
+stop only some blockers (Falter's "creatures without flying") declare
+nothing yet.
 
 ### Pings toward a kill (#6610, S75)
 

@@ -76,7 +76,7 @@ import (
 //     DevotionDrain anywhere but the card, beside it, or
 //     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
-//     (#6638), and
+//     (#6638), OpponentsCantBlock anywhere but the card (#6610), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
 //     (#6657, #6717), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
@@ -291,6 +291,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if strings.Trim(db.Colors, "WUBRG") != "" {
 			fail("names a DamageBonus colour outside WUBRG (#6638)")
 		}
+	}
+	if p.OpponentsCantBlock && slot != PurposeOnCard {
+		fail("sets OpponentsCantBlock off the card — it is a spell's effect on the opponents' blockers (#6610)")
 	}
 	if p.CounterRefundsMana && slot != PurposeOnCard {
 		fail("sets CounterRefundsMana off the card — it is the refund of a counterspell (#6657)")

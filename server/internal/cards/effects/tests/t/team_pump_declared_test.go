@@ -48,6 +48,9 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"a damage bonus of nothing", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Times: 1}}}, "adds nothing"},
 		{"a damage bonus taking damage away", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: -1, Times: 2}}}, "adds nothing"},
 		{"a damage bonus of no colour", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: 2, Colors: "C"}}}, "outside WUBRG"},
+		// #6610: a spell that leaves the opponents no blockers (Taunt).
+		{"no blockers on the card", effects.Spec{Purpose: game.Purpose{OpponentsCantBlock: true}}, ""},
+		{"no blockers on a row", effects.Spec{Activated: row(game.Purpose{OpponentsCantBlock: true})}, "off the card"},
 		{"on a triggered row", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		// #6608: an attack trigger's pump (Goreclaw).
 		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
@@ -261,5 +264,17 @@ func TestAmplifiersDeclareTheirBonus(t *testing.T) {
 		if got := s.Purpose.DamageBonus; got == nil || *got != c.want {
 			t.Errorf("%s declares %+v, want %+v", c.name, got, c.want)
 		}
+	}
+}
+
+// #6610: Taunt from the Rampart declares that it leaves the opponents
+// no blockers, so the bot counts the attack it opens.
+func TestTauntDeclaresNoBlockers(t *testing.T) {
+	s, ok := effects.Lookup("9138a768-d01d-4603-9bae-d3bff6cd2f61")
+	if !ok {
+		t.Fatal("Taunt from the Rampart is not in the catalog")
+	}
+	if !s.Purpose.OpponentsCantBlock {
+		t.Errorf("Taunt from the Rampart declares %+v, want OpponentsCantBlock", s.Purpose)
 	}
 }
