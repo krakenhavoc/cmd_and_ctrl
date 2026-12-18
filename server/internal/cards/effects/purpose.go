@@ -868,6 +868,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		checkUntilEndOfTurn(e, clause, fail)
 		checkLasting(e, clause, fail)
 		checkBites(e, clause, stmt.ClauseCount(), fail)
+		if e.PhasesOut && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("phases out slot %d, whose clause %q cannot target a permanent (#6788)", e.Slot, clause.Label))
+		}
+		if e.PhasesOut && (e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("phases out slot %d beside another change to the same pick (#6788)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -1055,6 +1061,14 @@ func CantBlockUntilEOT(slot, power, toughness int) game.TargetPurpose {
 	}
 	e.Pump.CantBlock = true
 	return e
+}
+
+// PhasesOutTarget is the target entry for a clause that phases its pick
+// out (CR 702.26, #6788): Teferi, Master of Time's "−3: Target creature
+// you don't control phases out." is ForTargets(PhasesOutTarget(0)). The
+// bot prices the pick by the turns it is gone, not as removal.
+func PhasesOutTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, PhasesOut: true}
 }
 
 // ForTargets is a Purpose that declares only what happens to the

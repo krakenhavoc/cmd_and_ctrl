@@ -834,6 +834,14 @@ type TargetPurpose struct {
 	// protection from creatures takes nothing (CR 702.16e). Declared on
 	// the biter's slot; the biter itself is not harmed.
 	Bites bool
+	// PhasesOut is set when the clause phases its picked permanent out
+	// (CR 702.26): Teferi, Master of Time's "−3: Target creature you don't
+	// control phases out." The permanent is treated as though it does not
+	// exist until it phases in during its controller's next untap step
+	// (CR 702.26a, 702.26b), so a reader prices the pick by the turns it
+	// is gone, not as removal (#6788). Declared only on a clause that can
+	// pick a permanent, and on no other change to the same pick.
+	PhasesOut bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -894,7 +902,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

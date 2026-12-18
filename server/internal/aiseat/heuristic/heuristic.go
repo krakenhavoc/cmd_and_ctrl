@@ -1163,6 +1163,22 @@ type Config struct {
 	// so the bot spent the −3 on a board with nothing in range. On in
 	// DefaultConfig; off in BaselineConfig.
 	PricePowerSweeps bool
+	// CastBeforeLoot charges an activation that discards on resolution
+	// (Lord Windgrace's +2) what each card it must discard is worth to
+	// keep, when the window also offers that card's cast
+	// (cast_before_loot.go, #6788). Off, the arena's
+	// `heuristic-walkermisuse`, the discard is the flat DiscardWeight and
+	// the loot can throw away the creature the bot could have cast first.
+	// On in DefaultConfig; off in BaselineConfig.
+	CastBeforeLoot bool
+	// PricePhaseOut prices a pick a row phases out (TargetPurpose.
+	// PhasesOut: Teferi, Master of Time's −3) as the turns it is gone,
+	// not as removal (phase_out.go, #6788). Off, the arena's
+	// `heuristic-walkermisuse`, the pick of an opposing creature is
+	// priced as removed for good, so Teferi on 3 loyalty spent itself to
+	// phase out a creature for a turn. On in DefaultConfig; off in
+	// BaselineConfig.
+	PricePhaseOut bool
 	// SurviveSavesByThreat prices a `survive` row on the bot's own
 	// creature by the threat it answers (survive_save.go, #6789):
 	// nothing against an exile or sacrifice sweep or a declared targeted
@@ -2350,6 +2366,9 @@ func DefaultConfig() Config {
 		PriceNinjutsu:        true,
 		// #6879: a Ninja waits in hand for this turn's ninjutsu.
 		HoldNinjas: true,
+		// #6788: cast before a loot, and a phase-out is not removal.
+		CastBeforeLoot: true,
+		PricePhaseOut:  true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2899,6 +2918,8 @@ func BaselineConfig() Config {
 	c.PriceLibraryClock = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
+	c.CastBeforeLoot = false
+	c.PricePhaseOut = false
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false

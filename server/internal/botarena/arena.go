@@ -1325,6 +1325,14 @@ const VariantNoOneShotCasts = "nooneshotcasts"
 // NoOneShotCastsContestant is an arena name only.
 const NoOneShotCastsContestant = string(tiers.Heuristic) + "-" + VariantNoOneShotCasts
 
+// VariantWalkerMisuse is today's heuristic looting away a card it could cast first and pricing a phase-out as
+// removal, as before #6788's second slice (Config.CastBeforeLoot and Config.PricePhaseOut false), seated as
+// `heuristic-walkermisuse`.
+const VariantWalkerMisuse = "walkermisuse"
+
+// WalkerMisuseContestant is an arena name only.
+const WalkerMisuseContestant = string(tiers.Heuristic) + "-" + VariantWalkerMisuse
+
 // VariantFullSurvive is today's heuristic pricing a survive row on its own creature at the whole creature even for a
 // keyword counter it already has or against an exile sweep, as before #6789 (Config.SurviveSavesByThreat false), seated as `heuristic-fullsurvive`.
 const VariantFullSurvive = "fullsurvive"
@@ -1607,6 +1615,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noblockpick` (#6899) is one too.
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-nooneshotcasts` (#6666) is one too.
+// `heuristic-walkermisuse` (#6788) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
 // `heuristic-ownseatfirst` (#6848) is one too.
@@ -1945,6 +1954,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPowerSweeps}, nil
 	case NoOneShotCastsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOneShotCasts}, nil
+	case WalkerMisuseContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerMisuse}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case OwnSeatFirstContestant:
@@ -2361,6 +2372,7 @@ func knownVariant(v string) bool {
 	case VariantNoPowerSweeps:
 		return true
 	case VariantNoOneShotCasts:
+	case VariantWalkerMisuse:
 		return true
 	case VariantFullSurvive:
 		return true
@@ -3513,6 +3525,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOneShotCasts:
 		h := heuristic.DefaultConfig()
 		h.PriceOneShotCasts = false
+	case VariantWalkerMisuse:
+		h := heuristic.DefaultConfig()
+		h.CastBeforeLoot = false
+		h.PricePhaseOut = false
 		opt.Heuristic = &h
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()

@@ -523,6 +523,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// tap happens (tapCreatureCost): a loot before combat
 				// costs the attack it replaces.
 			}
+			// #6788: a loot that would throw away a card the bot can cast
+			// in this window waits for the cast (cast_before_loot.go).
+			if purposed {
+				if c := p.castableDiscardCost(st, ps.discards); c > 0 {
+					v -= c
+					reason += " (discards a card it can cast first)"
+				}
+			}
 			if purposed && p.cfg.PriceRampCurve && rampCurveRow(row, ps) {
 				if c := p.rampCurveValue(st, ps.lands); c > 0 {
 					v += c
