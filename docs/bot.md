@@ -3961,6 +3961,12 @@ Since #6988 and #6989 the same checks run when only a Signet plan pays (a
 second Signet in the chain spares a mana creature or a held card's land),
 and a payment leaves two utility lands at once, or a land enchanted with
 Weirding Wood, untapped when plain lands pay.
+Since #6993 a symbol a spend grant widened (a spell cast from exile under
+"mana of any type") is paid by a land of any colour before a Treasure or
+a painland that makes its printed colour; since #6994 City of Brass is
+ranked with the painlands (its tap trigger deals the damage), and a
+Treasure under Goldspan Dragon pays alone with its two mana rather than
+beside a painland.
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.

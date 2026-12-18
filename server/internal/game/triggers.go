@@ -123,6 +123,15 @@ type TriggeredAbility struct {
 	// every catalog row that declares one.
 	EntryWatch EntryWatch
 
+	// TapSelfDamage declares, as data beside AppliesTo, that this row is
+	// "Whenever this permanent becomes tapped, it deals N damage to you"
+	// (City of Brass, #6994). The trigger itself is unchanged: it still
+	// watches EventTapCard and fires on every tap. The auto-tapper reads
+	// the number only to rank a source whose tap costs life with the
+	// painlands (tapSource.Pain), so it is not spent ahead of a source
+	// that pays the same mana for nothing. Zero on every other row.
+	TapSelfDamage int
+
 	// HostEffect marks a host's "When this creature enters, [effect]"
 	// row (S7-09, augment.go): the ability an augment card completes
 	// when it is combined with the host. The combined creature has the

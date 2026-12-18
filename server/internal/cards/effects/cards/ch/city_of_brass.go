@@ -30,9 +30,11 @@ import (
 // sequencing.
 //
 // One consequence worth stating: the auto-tapper is free to plan City
-// of Brass (its mana ability really is painless in isolation), and the
-// damage still happens, because materializePlanLocked emits
-// EventTapCard the same way. That is correct rather than a leak.
+// of Brass, and the damage still happens, because materializePlanLocked
+// emits EventTapCard the same way. That is correct rather than a leak.
+// The row declares its damage (TriggeredAbility.TapSelfDamage, #6994) so
+// the planner ranks City of Brass with the painlands rather than with
+// Command Tower: ordering only, the trigger is unchanged.
 //
 // "Any color" offers all five colours, commander identity first —
 // see mana_confluence.go for why that matters.
@@ -52,7 +54,15 @@ func init() {
 			// "it deals 1 damage to YOU" — the land's controller, even
 			// when an opponent is the one who tapped it. NewTriggeredItem
 			// already put the controller on the item.
-			effects.On(game.EventTapCard, effects.Self, "City of Brass — 1 damage to you", effects.Do(effects.DamageController{N: 1})),
+			cityOfBrassTrigger(),
 		},
 	})
+}
+
+// cityOfBrassTrigger is the tap trigger, with its damage declared for the
+// auto-tapper's ordering (#6994).
+func cityOfBrassTrigger() game.TriggeredAbility {
+	t := effects.On(game.EventTapCard, effects.Self, "City of Brass — 1 damage to you", effects.Do(effects.DamageController{N: 1}))
+	t.TapSelfDamage = 1
+	return t
 }
