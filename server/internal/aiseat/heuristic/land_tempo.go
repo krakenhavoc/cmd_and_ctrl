@@ -84,8 +84,10 @@ func (p *Policy) idleTapland(st *state, m legal.Move, c *protocol.CardView) bool
 			}
 			continue
 		}
-		// #6765: idle only when no untapped land on offer buys a play.
-		if p.landBuysPlay(st, alt) {
+		// #6765: idle only when no untapped land on offer buys a play,
+		// or the play it buys waits a turn at no cost over two turns
+		// (land_two_turns.go).
+		if p.landBuysPlay(st, alt) && !p.taplandNowOverTwoTurns(st, c, alt) {
 			return false
 		}
 		idle = true

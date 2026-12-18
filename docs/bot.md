@@ -6703,6 +6703,29 @@ the table, and the Bog cost turn 3's mana. A counterspell's
 (`target_mode: stack_spell`) empty stack is not read that way: it is
 held up for a spell to come, and a clause counted by X is not read.
 
+A tapped land weighed over two turns (#6765, `Config.LandDropTwoTurns`,
+`land_two_turns.go`, on; off in `BaselineConfig` and the arena's
+`heuristic-landoneturn`). A tapped land in hand costs one mana on
+whichever turn it is played, so it goes on the turn where that mana buys
+least. The tapped land is played now, over an untapped land that buys a
+play, when the tapped land now and the untapped one next turn spend as
+much mana value over the two turns as the other order and cast the
+commander a turn earlier. The other order plays another untapped land
+from hand next turn, or the tapped one when there is none. A larger
+two-turn spend alone does not count: with no draw in the search it
+undervalues this turn's cast, and #6776's one-drop on turn 1 would wait
+for a two-drop on turn 2. The spend search is `land_spend.go`'s,
+with next turn's hand less the cards cast now, every permanent the bot
+controls untapped, and no draw. Below `DangerLife` this turn's mana is
+never put off. In `judged-9148a977-243-s1`, Myriad Landscape on turn 2
+casts Mother of Runes and puts Adeline on curve on turn 3 (1 + 3), where
+the Plains casts Ajani's Pridemate and leaves Adeline a turn late (2 + 2).
+In `judged-be9d728a-548-s0`, Goldmire Bridge casts Clavileño now and
+keeps both Swamps for later turns (3 + 4, against 4 + 3). Without a
+commander the untapped land still goes first, so
+`judged-1109f082-418-s1`'s Mountain still casts Storm-Kiln Artist and
+Chain Lightning.
+
 ### Removal kept for a real threat (#6626, S75)
 
 `Config.KeepAnswers` (`keep_answers.go`, on; off in `BaselineConfig`
