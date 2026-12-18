@@ -395,3 +395,63 @@ func TestTriggerTraitsReadPutsAndReveals(t *testing.T) {
 		})
 	}
 }
+
+// #6863: +1/+1 counters resolve before what proliferates them, doubles
+// them or counts the creatures that have one. Avenger of Zendikar's
+// counters before Evolution Sage's proliferate (seed 21825, turn 8: +7
+// counters); Scurry Oak's evolve before Armorcraft Judge's draw (seed
+// 21214, turn 9: +1 card); Earthbender Ascension's quest counter, with
+// its reflexive +1/+1 counter, before Mossborn Hydra doubles (seed 21403,
+// turn 12); and a plain counter before Kalonian Hydra doubles.
+func TestSuggestTriggerOrderPutsCountersBeforeWhatReadsThem(t *testing.T) {
+	avenger := [2]string{"Avenger of Zendikar — +1/+1 counter on each Plant (landfall)",
+		"Landfall — Whenever a land you control enters, you may put a +1/+1 counter on each Plant creature you control."}
+	sage := [2]string{"Evolution Sage — proliferate (landfall)",
+		"Landfall — Whenever a land you control enters, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)"}
+	evolve := [2]string{"Evolve — Grizzly Bears entered", ""}
+	judge := [2]string{"Armorcraft Judge — draw a card for each creature you control with a +1/+1 counter",
+		"When this creature enters, draw a card for each creature you control with a +1/+1 counter on it."}
+	earthbender := [2]string{"Earthbender Ascension — put a quest counter on it",
+		"Landfall — Whenever a land you control enters, put a quest counter on this enchantment. When you do, if it has four or more quest counters on it, put a +1/+1 counter on target creature you control. It gains trample until end of turn."}
+	mossborn := [2]string{"Mossborn Hydra — double its +1/+1 counters (landfall)",
+		"Landfall — Whenever a land you control enters, double the number of +1/+1 counters on this creature."}
+	kalonian := [2]string{"Kalonian Hydra — double the +1/+1 counters on each creature you control",
+		"Whenever this creature attacks, double the number of +1/+1 counters on each creature you control."}
+	luminarch := [2]string{"Luminarch Aspirant — put a +1/+1 counter on target creature you control",
+		"At the beginning of combat on your turn, put a +1/+1 counter on target creature you control."}
+	for _, tc := range []struct {
+		name  string
+		batch [][2]string // in the order they would resolve unasked
+		first string
+	}{
+		{"Avenger before Evolution Sage", [][2]string{sage, avenger}, avenger[0]},
+		{"evolve before Armorcraft Judge", [][2]string{judge, evolve}, evolve[0]},
+		{"Earthbender Ascension before Mossborn Hydra", [][2]string{mossborn, earthbender}, earthbender[0]},
+		{"a counter before Kalonian Hydra", [][2]string{kalonian, luminarch}, luminarch[0]},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, sorted := suggestFor(30, tc.batch...)
+			if tc.batch[got[0]][0] != tc.first {
+				t.Fatalf("order %v: %q must resolve first", got, tc.first)
+			}
+			if !sorted {
+				t.Fatal("a reordered batch is not reported as sorted")
+			}
+			ts := []TriggerTraits{
+				TriggerTraitsOf(&StackItemView{Label: tc.batch[got[0]][0], AbilityText: tc.batch[got[0]][1]}, nil),
+				TriggerTraitsOf(&StackItemView{Label: tc.batch[got[1]][0], AbilityText: tc.batch[got[1]][1]}, nil),
+			}
+			if why := TriggerOrderSuggestedWhy(ts, 30); !strings.Contains(why, "counters before what reads them") {
+				t.Errorf("why = %q", why)
+			}
+		})
+	}
+}
+
+// #6863: "with a +1/+1 counter" reads counters; it puts none.
+func TestTriggerTraitsACounterCountMakesNoCounter(t *testing.T) {
+	got := TriggerTraitsOf(&StackItemView{Label: "Armorcraft Judge — draw a card for each creature you control with a +1/+1 counter"}, nil)
+	if got.MakesCounters || !got.ReadsCounters {
+		t.Errorf("traits = %+v, want a counter reader that makes none", got)
+	}
+}

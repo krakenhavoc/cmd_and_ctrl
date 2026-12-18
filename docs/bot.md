@@ -1861,7 +1861,10 @@ battlefield ("a permanent card", "creature cards": Kodama of the East
 Tree, Ghalta) is a creature maker and a hand reader a draw goes before,
 "reveal the top card of your library and put it into your hand" is a
 draw, and "Drakes you control each get +X/+X" is a team pump that puts
-a Drake maker first (#6864, round-12 audit). The expert check behind these is
+a Drake maker first (#6864, round-12 audit). +1/+1 counters go before
+what proliferates them, doubles them or counts the creatures with one,
+and evolve is a counter maker (#6863: Avenger of Zendikar before
+Evolution Sage, Scurry Oak's evolve before Armorcraft Judge). The expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 

@@ -32,7 +32,9 @@ import (
 //
 //   - a token or creature maker before what counts the board or pumps
 //     the team until end of turn (the new bodies are counted or pumped);
-//   - +1/+1 counters before what reads a creature's power;
+//   - +1/+1 counters before what reads a creature's power, and before
+//     what proliferates or doubles them or counts the creatures with one
+//     (#6863; evolve is a counter maker);
 //   - a draw before a discard ("you may discard", a loot's second half)
 //     and before "put a land from your hand" or "put a creature card from
 //     your hand onto the battlefield" (the new card may be one), and such

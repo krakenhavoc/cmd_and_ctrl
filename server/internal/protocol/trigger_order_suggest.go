@@ -28,7 +28,9 @@ import (
 //
 //   - a token or creature maker before what counts the board or pumps
 //     the team until end of turn (the new bodies are counted or pumped);
-//   - +1/+1 counters before what reads a creature's power;
+//   - +1/+1 counters before what reads a creature's power, and before
+//     what proliferates or doubles them or counts the creatures with one
+//     (#6863; evolve is a counter maker);
 //   - a draw before a discard ("you may discard", a loot's second half)
 //     and before "put a land from your hand" or "put a creature card from
 //     your hand onto the battlefield" (the new card may be one), and such
@@ -61,6 +63,10 @@ type TriggerTraits struct {
 	CountsSubtype string
 	Creates       string
 	ReadsPower    bool
+	// ReadsCounters is a trigger whose result grows with the +1/+1
+	// counters already there (#6863): proliferate, "double the +1/+1
+	// counters", "for each creature … with a +1/+1 counter".
+	ReadsCounters bool
 	Draws         bool
 	Discards      bool
 	LandFromHand  bool
@@ -105,8 +111,18 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			t.MakesCreatures = true
 		}
 	}
-	if has("+1/+1 counter") && !has("remove") {
+	if has("+1/+1 counter") && !has("remove") &&
+		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
+	}
+	// #6863: evolve puts a +1/+1 counter on its creature; its stack
+	// label is "Evolve — <creature> entered", with no clause to read.
+	if strings.HasPrefix(text, "evolve") {
+		t.MakesCounters = true
+	}
+	if has("proliferate") || has("double the number of +1/+1 counters") || has("double its +1/+1 counters") ||
+		has("double the +1/+1 counters") || has("with a +1/+1 counter") {
+		t.ReadsCounters = true
 	}
 	if counts, creatures := boardCount(text); counts {
 		t.CountsCreatures = creatures && !t.CountsBoard
@@ -301,6 +317,11 @@ var triggerOrderRules = []triggerOrderRule{
 	}},
 	{"counters before what reads power", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.MakesCounters && b.ReadsPower)
+	}},
+	{"counters before what reads them", func(a, b TriggerTraits, _ int) float64 {
+		// #6863: a doubling or a proliferate both makes and reads
+		// counters; a plain maker goes before it, not the reverse.
+		return b2f(a.MakesCounters && !a.ReadsCounters && b.ReadsCounters)
 	}},
 	{"draws before discards", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
