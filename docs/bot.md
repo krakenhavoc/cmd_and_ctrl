@@ -3623,9 +3623,15 @@ triggers look back (CR 603.10a), so a payoff the sweep kills still
 counts. The cast pays `LifeCostValue` of that loss and is refused when
 the loss is the bot's whole life. Before this, the bot cast Wrath of God
 at 8 life into an opponent's Syr Konrad and seven other creatures and
-fell to 1 (lost game A 5018, #3615 round 9). A drain that the catalog
-does not declare (Vengeful Bloodwitch, Kokusho) is still unpriced.
-`BaselineConfig()` turns it off. `heuristic-nosweepdrains` seats
+fell to 1 (lost game A 5018, #3615 round 9). Vengeful Bloodwitch
+declares its target drain as Blood Artist does. A creature's own "when
+this dies" drain declares `fires` `self_dies` (Kokusho, the Evening
+Star's 5), and the sweep counts it for each opposing creature it kills.
+A card in exile now carries its `purpose` in the view, as a hand card
+does, so a cast from exile (Arcane Bombardment's copies, an adventure,
+an impulse draw) is priced by what it does: before this, Bombardment's
+free Blasphemous Act read as an undeclared spell and killed the bot at 1
+life into Kokusho (`judged-6308e646-2362-s1`). `BaselineConfig()` turns it off. `heuristic-nosweepdrains` seats
 today's heuristic without it.
 
 ### Death drains (#6610, #6595, S75)

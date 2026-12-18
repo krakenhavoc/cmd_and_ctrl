@@ -19,6 +19,9 @@ import (
 // with an opponent clause, so the controller picks the opponent when
 // it goes on the stack and the drain fizzles on a player who left.
 // One trigger per creature, so a board wipe drains once per body.
+// The row declares DeathPayoff with its drain on the target (#6712), as
+// Blood Artist does, so a sweep into an opponent's Bloodwitch is
+// charged the life it drains.
 //
 // No simplification.
 func init() {
@@ -33,6 +36,7 @@ func init() {
 				return effects.B16SelfOrAnotherCreatureYouControlDied(ev, source, g)
 			},
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
+			Purpose: game.Purpose{DeathPayoff: true, LifeGain: 1, Targets: &game.TargetPurposes{{Slot: 0, LifeLoss: 1}}},
 			Effect:  effects.DrainTargetOpponentOne,
 		}},
 	})

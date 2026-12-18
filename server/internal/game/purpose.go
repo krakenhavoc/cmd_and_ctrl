@@ -633,12 +633,17 @@ const (
 	// creature (#6659; Adeline, Resplendent Cathar's "whenever you
 	// attack", CR 508.1).
 	FiresYouAttack TriggerFrequency = "you_attack"
+	// FiresSelfDies: once, when its source dies (#6712; Kokusho, the
+	// Evening Star's "When Kokusho dies, each opponent loses 5 life").
+	// The row's amounts are what that one death does; the bot charges
+	// an opponent's into a sweep that kills the source.
+	FiresSelfDies TriggerFrequency = "self_dies"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies:
 		return true
 	}
 	return false

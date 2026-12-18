@@ -4486,6 +4486,11 @@ overloaded Damn or Cyclonic Rift on the stack names its claimed cost in
 `stack_items[i].alt_cost`, and that offer's `purpose` is the wipe it
 does, which the card's own one-target `purpose` does not say.
 
+A face-up card in exile carries `purpose` too (#6712), as a hand card
+does, because a seat casts from there (Arcane Bombardment's copies, an
+adventure, an impulse draw). A face-down exile loses it to the
+redaction with the rest of its text.
+
 ```json
 "purpose": {
   "draws": 2, "controller_loses_life": 2, "discards": 1, "lands": 2,
@@ -4536,7 +4541,7 @@ Every field is omitted when zero.
 | `landfall_payoff` | on a triggered row: it pays out whenever a land enters under its controller's control; see below ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)) | Tatyova, Benthic Druid |
 | `creature_enter_payoff` | on a triggered row: it pays out whenever a creature enters under its controller's control; the same fields as `landfall_payoff`, per creature (#3165) | Purphoros, God of the Forge |
 | `life_gain_payoff` | on a triggered row: it pays out whenever its controller gains life; the same fields as `landfall_payoff`, per life-gain event, not per point (CR 119.9), and never `life_gain` (#4979) | Heliod, Sun-Crowned |
-| `fires` | on a triggered row: how often it fires, once per event: `your_upkeep`, `opponent_draw` (each card an opponent draws), `combat_damage_to_player` (each player its controller's creatures deal combat damage to), `creature_enters`, `life_gain` or `self_attacks` (each time its source attacks, [#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)). The row's other fields are what one firing does. Not an amount: `Priced` ignores it ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), #6595) | Thopter Spy Network |
+| `fires` | on a triggered row: how often it fires, once per event: `your_upkeep`, `opponent_draw` (each card an opponent draws), `combat_damage_to_player` (each player its controller's creatures deal combat damage to), `creature_enters`, `life_gain`, `self_attacks` (each time its source attacks, [#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)), `you_attack` or `self_dies` (once, when its source dies, [#6712](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6712): Kokusho, the Evening Star's drain). The row's other fields are what one firing does. Not an amount: `Priced` ignores it ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), #6595) | Thopter Spy Network |
 | `entering_counters` | on a `creature_enters` row: the +1/+1 counters it puts on the entering creature (#6595) | Tribute to the World Tree |
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |

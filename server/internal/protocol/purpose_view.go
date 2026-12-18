@@ -139,7 +139,8 @@ type PurposeView struct {
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
-	// "life_gain", "self_attacks" (#6608) or "you_attack" (#6659), once per event. The row's other amounts are what one
+	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659) or
+	// "self_dies" (#6712), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
