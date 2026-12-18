@@ -44,6 +44,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"38515f89-348b-4cf3-b7bd-1f6fe4ce2fba", "Adeline, Resplendent Cathar", []game.Purpose{
 			{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true},
 		}},
+		// #6724: 1 to the defender, once for each creature its controller attacks with.
+		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
 	} {
 		got := rows(c.oracle, c.name)
 		if len(got) != len(c.want) {
@@ -97,6 +99,11 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
 		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
 		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},
+		{"a ping per attacker", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1}, ""},
+		{"a ping per attacker on its own attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageDefender: 1}, "does not fire on each creature"},
+		{"a ping without fires", effects.PurposeOnTriggered, game.Purpose{DamageDefender: 1}, "without Fires"},
+		{"a negative ping", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: -1}, "negative"},
+		{"a firing that does nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks}, "declares nothing one firing does"},
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},

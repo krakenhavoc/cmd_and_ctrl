@@ -150,8 +150,8 @@ type PurposeView struct {
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
-	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659) or
-	// "self_dies" (#6712), once per event. The row's other amounts are what one
+	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
+	// "self_dies" (#6712) or "creature_attacks" (#6724), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -198,6 +198,10 @@ type PurposeView struct {
 	DamageToCreature int `json:"damage_to_creature,omitempty"`
 	// DamageEachOpponent is the damage it deals to each opponent.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// DamageDefender is the damage one firing of a creature_attacks row
+	// deals the player the attacking creature attacks (#6724):
+	// Hellrider's 1.
+	DamageDefender int `json:"damage_defender,omitempty"`
 	// LifeGain is the life its controller gains.
 	LifeGain int `json:"life_gain,omitempty"`
 	// AwakenLand is the N of "Awaken N—[cost]": the +1/+1 counters put
@@ -376,6 +380,9 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift = false, false
+	// And a ping for each attacker, by the swing it adds to (#6724,
+	// attack_pings.go): the card's cast is priced as before.
+	q.DamageDefender = 0
 	return q != PurposeView{}
 }
 
@@ -657,6 +664,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
+		DamageDefender:              p.DamageDefender,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		DevotionDrain:               p.DevotionDrain,
 		OpponentsCantBlock:          p.OpponentsCantBlock,

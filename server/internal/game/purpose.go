@@ -329,6 +329,10 @@ type Purpose struct {
 	// Resolute Survivors' 1. (DiscardPayoff.DamageEachOpponent is the
 	// same amount PER discarded card, on a discard payoff.)
 	DamageEachOpponent int
+	// DamageDefender is the damage one firing of a creature_attacks row
+	// deals the player or planeswalker the attacking creature attacks
+	// (#6724): Hellrider's 1. Refused on any other row.
+	DamageDefender int
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
 	// LoseLifeEachOpponent is the life each opponent loses, on a
@@ -674,6 +678,11 @@ const (
 	// The row's amounts are what that one death does; the bot charges
 	// an opponent's into a sweep that kills the source.
 	FiresSelfDies TriggerFrequency = "self_dies"
+	// FiresCreatureAttacks: once for each creature its controller
+	// attacks with (#6724; Hellrider's "whenever a creature you control
+	// attacks"). The row's DamageDefender is what one firing deals the
+	// player that creature attacks.
+	FiresCreatureAttacks TriggerFrequency = "creature_attacks"
 	// FiresPlayerAttacks: once each combat ANY player attacks with at
 	// least AttackersAtLeast creatures (#6922; Aurelia, the Law Above's
 	// "whenever a player attacks with five or more creatures"). The
@@ -686,7 +695,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresPlayerAttacks:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks:
 		return true
 	}
 	return false
@@ -1335,6 +1344,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
 		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent + o.DamageEachOpponent,
+		DamageDefender:              p.DamageDefender + o.DamageDefender,
 		LifeGain:                    p.LifeGain + o.LifeGain,
 		AwakenLand:                  p.AwakenLand + o.AwakenLand,
 		ExtraLandDrops:              p.ExtraLandDrops + o.ExtraLandDrops,
