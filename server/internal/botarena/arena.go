@@ -1433,6 +1433,12 @@ const VariantFullSurvive = "fullsurvive"
 // FullSurviveContestant is an arena name only.
 const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
 
+// VariantFlatChoices is today's heuristic with #6901's choice prices off (Config.SacrificeDiesCredit, DamageByKills and FoodByLife false), seated as `heuristic-flatchoices`.
+const VariantFlatChoices = "flatchoices"
+
+// FlatChoicesContestant is an arena name only.
+const FlatChoicesContestant = string(tiers.Heuristic) + "-" + VariantFlatChoices
+
 // VariantFlatDefenders is today's heuristic with #6897's attack-target prices off (Config.AttackUltimates and Config.UntaxedFocus false), seated as `heuristic-flatdefenders`.
 const VariantFlatDefenders = "flatdefenders"
 
@@ -1752,6 +1758,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-walkermisuse` (#6788) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
+// `heuristic-flatchoices` (#6901) is one too.
 // `heuristic-flatdefenders` (#6897) is one too.
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
@@ -2121,6 +2128,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerMisuse}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
+	case FlatChoicesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatChoices}, nil
 	case FlatDefendersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatDefenders}, nil
 	case IgnoreWardContestant:
@@ -2561,6 +2570,8 @@ func knownVariant(v string) bool {
 	case VariantWalkerMisuse:
 		return true
 	case VariantFullSurvive:
+		return true
+	case VariantFlatChoices:
 		return true
 	case VariantFlatDefenders:
 		return true
@@ -3778,6 +3789,12 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
 		h.SurviveSavesByThreat = false
+		opt.Heuristic = &h
+	case VariantFlatChoices:
+		h := heuristic.DefaultConfig()
+		h.SacrificeDiesCredit = false
+		h.DamageByKills = false
+		h.FoodByLife = false
 		opt.Heuristic = &h
 	case VariantFlatDefenders:
 		h := heuristic.DefaultConfig()

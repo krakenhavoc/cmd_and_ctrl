@@ -1325,6 +1325,20 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig.
 	AttackUltimates bool
 	UntaxedFocus    bool
+	// SacrificeDiesCredit prices a sacrificed creature with a dies row
+	// at its body less what the row pays, and a land at a mana source
+	// more while the hand or command zone waits on mana
+	// (sacrifice_dies.go, #6901): Solemn Simulacrum over a land for
+	// Korvold. DamageByKills prices a
+	// combat damage assignment by what each blocker it kills is worth,
+	// an anthem lord with the bonus it gives (damage_kills.go).
+	// FoodByLife answers "a Food or a Treasure" by the life the Food
+	// buys against the mana the Treasure adds (food_treasure.go). Off,
+	// the arena's `heuristic-flatchoices`, all three are as before. On
+	// in DefaultConfig; off in BaselineConfig.
+	SacrificeDiesCredit bool
+	DamageByKills       bool
+	FoodByLife          bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -2541,6 +2555,10 @@ func DefaultConfig() Config {
 		// for a tax.
 		AttackUltimates: true,
 		UntaxedFocus:    true,
+		// #6901: Solemn's draw, the lord's kill, Food at low life.
+		SacrificeDiesCredit: true,
+		DamageByKills:       true,
+		FoodByLife:          true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -3123,6 +3141,9 @@ func BaselineConfig() Config {
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
+	c.SacrificeDiesCredit = false
+	c.DamageByKills = false
+	c.FoodByLife = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false

@@ -201,6 +201,12 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := costedOptionValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #6901: a Food or a Treasure (food_treasure.go).
+		if p.cfg.FoodByLife {
+			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex); ok {
+				return v, why
+			}
+		}
 		// #3140: a villainous choice (villainous_choice.go).
 		if v, why, ok := st.villainousValue(ch, cp.OptionIndex); ok {
 			return v, why
@@ -226,6 +232,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 	case choiceTurnSkipOrder:
 		return turnSkipOrderValue(ch, cp.Apply)
 	case choiceDamageAssignment:
+		// #6901: the division that kills the blocker worth the most
+		// (damage_kills.go).
+		if p.cfg.DamageByKills {
+			if v, ok := st.damageKillsValue(p.cfg, ch, m.Params); ok {
+				return v, "damage assignment: kill the most"
+			}
+		}
 		// The enumerator offers the canonical most-kills split first and
 		// the other divisions after it (#3620). Equal values go to the
 		// lowest index, so the bot keeps answering with the canonical one.
