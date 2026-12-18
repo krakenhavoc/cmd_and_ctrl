@@ -805,6 +805,14 @@ const VariantHoldLand = "holdland"
 // HoldLandContestant is an arena name only.
 const HoldLandContestant = string(tiers.Heuristic) + "-" + VariantHoldLand
 
+// VariantXBeforeLand is today's heuristic casting an X spell before the
+// untapped land drop that would raise its X, as before #6902
+// (Config.LandBeforeX false), seated as `heuristic-xbeforeland`.
+const VariantXBeforeLand = "xbeforeland"
+
+// XBeforeLandContestant is an arena name only.
+const XBeforeLandContestant = string(tiers.Heuristic) + "-" + VariantXBeforeLand
+
 // VariantKeepOneShots is today's heuristic charging a one-shot source
 // (Wayfarer's Bauble) its board value in every window, as before #6759
 // (Config.CrackOneShots false), seated as `heuristic-keeponeshots`.
@@ -1431,6 +1439,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-nofreecounters` (#6809) is one too.
 // `heuristic-holdland` (#6787) is one too.
+// `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-keeponeshots` (#6759) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
@@ -1673,6 +1682,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeCounters}, nil
 	case HoldLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
+	case XBeforeLandContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -2100,7 +2111,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoFreeCounters:
 		return true
-	case VariantHoldLand:
+	case VariantHoldLand, VariantXBeforeLand:
 		return true
 	case VariantKeepOneShots:
 		return true
@@ -3087,6 +3098,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantHoldLand:
 		h := heuristic.DefaultConfig()
 		h.LandBeforeHold = false
+		opt.Heuristic = &h
+	case VariantXBeforeLand:
+		h := heuristic.DefaultConfig()
+		h.LandBeforeX = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()

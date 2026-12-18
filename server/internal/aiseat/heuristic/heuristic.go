@@ -1346,6 +1346,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdland`.
 	LandBeforeHold bool
+	// LandBeforeX plays an untapped land drop priced above the bar before
+	// a cast with X in the bot's own main phase, so X counts the land's
+	// mana (land_hold.go, #6902). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-xbeforeland`.
+	LandBeforeX bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -2302,7 +2307,9 @@ func DefaultConfig() Config {
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
 		LandBeforeHold: true,
-		CrackOneShots:  true,
+		// #6902: the land drop before an X spell.
+		LandBeforeX:   true,
+		CrackOneShots: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2769,6 +2776,7 @@ func BaselineConfig() Config {
 	c.KeepManaSources = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
+	c.LandBeforeX = false
 	c.CrackOneShots = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
@@ -3209,6 +3217,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {
 		// #6787 (land_hold.go): the turn's land drop is not held.
+		d, plan = d2, nil
+	} else if d2, ok := p.landBeforeX(st, in.Moves, d); ok {
+		// #6902 (land_hold.go): an X spell's X counts the land drop.
 		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)
