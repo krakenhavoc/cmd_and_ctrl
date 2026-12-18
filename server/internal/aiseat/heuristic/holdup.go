@@ -98,6 +98,9 @@ type holdCard struct {
 	// pick is held removal's target (Config.HoldRemovalMana): another
 	// cast at it this turn is no development beside the hold.
 	pick string
+	// rung is a held X draw at an X smaller than the one offered
+	// (drawRungs): a reserve of its own beside the offered one.
+	rung bool
 }
 
 // holdUp is HoldUpMana for the decision d the window would make in the
@@ -400,6 +403,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 	seen := map[string]int{}
 	add := func(h holdCard) {
 		id := h.card.InstanceID
+		if h.rung {
+			// #6770: each X of a held draw is a reserve of its own.
+			id = fmt.Sprintf("%s/%d", id, h.cost.total())
+		}
 		if k, ok := seen[id]; ok {
 			if h.value > out[k].value {
 				out[k] = h
@@ -446,8 +453,18 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
 			}
 		case len(spellTargets(card, cp)) == 0 && castPurpose(card, cp).drawsAny():
-			if vals[i] > p.cfg.PassThreshold {
-				add(holdCard{card: card, cost: cost, kind: holdSure, value: vals[i], chance: 1})
+			// #6770: its cards come in the end step before the bot's
+			// turn (Config.EndStepDrawRoom).
+			if v := p.endStepDrawValue(st, m, vals[i]); v > p.cfg.PassThreshold {
+				add(holdCard{card: card, cost: cost, kind: holdSure, value: v, chance: 1})
+			}
+			// #6770: and an X draw is held at its smaller X values too,
+			// as drawLadder holds it, so the reserve can leave room for
+			// development (Config.EndStepDrawRoom with EndStepDrawLadder).
+			if p.cfg.EndStepDrawRoom && p.cfg.EndStepDrawLadder {
+				for _, r := range p.drawRungs(st, m, card, cp, cost) {
+					add(holdCard{card: card, cost: r.cost, kind: holdSure, value: r.value, chance: 1, rung: true})
+				}
 			}
 		}
 	}
@@ -455,6 +472,15 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 	if st.seat != nil {
 		for i := range st.seat.Hand.Cards {
 			c := &st.seat.Hand.Cards[i]
+			if p.cfg.HoldAttackBounce && c.ManaCost != "" && isAttackBounce(c) {
+				// #6770: Aetherize (attack_bounce_hold.go).
+				if v, chance := p.attackBounceHoldValue(st); v > 0 {
+					cost := parseManaCost(c.ManaCost, 0)
+					cost.admits = st.castAdmits(c, "hand", 0, 0)
+					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
+				}
+				continue
+			}
 			if c.TargetMode != "stack_spell" || !isType(c, "instant") || c.ManaCost == "" {
 				continue
 			}
@@ -501,25 +527,13 @@ func (p *Policy) shieldHoldValue(st *state) (float64, float64) {
 		}
 	}
 	wipe, lethal := 0.0, 0.0
-	t := st.table()
 	for _, o := range st.opps {
 		if o.Hand >= holdWipeHand {
 			wipe = holdWipeChance
 		}
-		if st.myEval == nil || st.myEval.CantLoseLife {
-			continue
-		}
-		s := t.Of(o.ID)
-		if s == nil {
-			continue
-		}
-		reach := s.Power
-		if st.myEval.CreatureCount > 0 {
-			reach = s.EvasivePower + (s.Power-s.EvasivePower)/2
-		}
-		if reach >= st.myEval.Life {
-			lethal = holdLethalChance
-		}
+	}
+	if p.lethalAttackReach(st) {
+		lethal = holdLethalChance
 	}
 	saved := wipe*board + lethal*shieldLethalSave
 	chance := wipe + lethal

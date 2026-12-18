@@ -1539,6 +1539,24 @@ const VariantNoDrawLadder = "nodrawladder"
 // NoDrawLadderContestant is an arena name only.
 const NoDrawLadderContestant = string(tiers.Heuristic) + "-" + VariantNoDrawLadder
 
+// VariantNoEOTDrawRoom is today's heuristic pricing a draw held for the
+// end step before its turn as if its cards met this turn's cleanup, as
+// before #6770's room (Config.EndStepDrawRoom false), seated as
+// `heuristic-noeotdrawroom`.
+const VariantNoEOTDrawRoom = "noeotdrawroom"
+
+// NoEOTDrawRoomContestant is an arena name only.
+const NoEOTDrawRoomContestant = string(tiers.Heuristic) + "-" + VariantNoEOTDrawRoom
+
+// VariantNoAttackBounceHold is today's heuristic keeping no mana open for
+// an attackers-only sweep (Aetherize) against a lethal attack, as before
+// #6770 (Config.HoldAttackBounce false), seated as
+// `heuristic-noattackbouncehold`.
+const VariantNoAttackBounceHold = "noattackbouncehold"
+
+// NoAttackBounceHoldContestant is an arena name only.
+const NoAttackBounceHoldContestant = string(tiers.Heuristic) + "-" + VariantNoAttackBounceHold
+
 // VariantNoNextAttack is today's heuristic pricing a spare token's chump
 // without #6791's next attack (Config.BlockNextAttack false), seated as
 // `heuristic-nonextattack`.
@@ -2343,6 +2361,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockSaves}, nil
 	case NoDrawLadderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawLadder}, nil
+	case NoEOTDrawRoomContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEOTDrawRoom}, nil
+	case NoAttackBounceHoldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackBounceHold}, nil
 	case NoTapKeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTapKeep}, nil
 	case NoPowerSweepsContestant:
@@ -2814,7 +2836,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep:
 		return true
-	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder:
+	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold:
 		return true
 	case VariantNoPowerSweeps:
 		return true
@@ -4104,6 +4126,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDrawLadder:
 		h := heuristic.DefaultConfig()
 		h.EndStepDrawLadder = false
+		opt.Heuristic = &h
+	case VariantNoEOTDrawRoom:
+		h := heuristic.DefaultConfig()
+		h.EndStepDrawRoom = false
+		opt.Heuristic = &h
+	case VariantNoAttackBounceHold:
+		h := heuristic.DefaultConfig()
+		h.HoldAttackBounce = false
 		opt.Heuristic = &h
 	case VariantNoTapKeep:
 		h := heuristic.DefaultConfig()

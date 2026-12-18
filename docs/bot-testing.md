@@ -7777,3 +7777,52 @@ develop `d433e3758` plus this change:
 
 Both are exact mirrors: no game changed. It is kept for the clearly wrong
 decision it removes (`TestHeldXDrawLeavesRoomForDevelopment`).
+
+## A held draw's room, and Aetherize held against a lethal attack (#6770, S75)
+
+Two switches, both on in `DefaultConfig` and off in `BaselineConfig`.
+
+`Config.EndStepDrawRoom` (`draw_value.go`). `PriceDrawRoom` prices a card
+drawn past the hand the bot can hold through its next cleanup at a
+quarter of a card. In the bot's own main phase that cleanup was this
+turn's, so a draw instant held for the end step before the bot's turn
+(#6593) was priced as if its cards were discarded tonight. They are not:
+drawn in that end step, they are in hand through the bot's whole next
+turn. While a held draw is priced (`HoldUpMana`'s draw hold and
+`drawLadder`), the cards played before the next cleanup are now one per
+three mana sources (the land drop and that turn's spells, less the card
+its draw step adds), never fewer than the two of any opponent's turn.
+`HoldUpMana`'s draw hold now also weighs the smaller X values
+`drawLadder` prices (`drawRungs`): without them a richer hold priced only
+at the largest X outbid every development beside it. Pinned by
+`TestEndStepDrawIsPricedThroughTheNextTurn` (on ten lands and a hand of
+two, Pull from Tomorrow is held for 8 instead of a 3/3 and Pull for 5)
+and `TestEndStepDrawRoomStillDevelopsBesideAFullHand`. The arena seats the
+switch off as `heuristic-noeotdrawroom`.
+
+`Config.HoldAttackBounce` (`attack_bounce_hold.go`). `holdCards` knew
+draws, held removal, shields and counterspells, not an attackers-only
+sweep: Aetherize declares no `survive`, `protect` or `prevent`, and
+answers nothing in the bot's own main phase, so the turn plan spent its
+mana (C 11000: Thought Vessel at the leftover bar, then 25 damage from an
+Elemental swarm). It is now a hold card while an opponent can attack for
+the bot's life (the reach the shield's hold reads), at the shield's
+lethal chance and save. Against a board that cannot kill the bot it is
+none. Pinned by `TestAetherizeIsHeldAgainstALethalAttack`. The arena
+seats the switch off as `heuristic-noattackbouncehold`.
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, turn budget 60, Wilson 95%
+intervals, no stalls. Head to head runs seat two chairs of each.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-noeotdrawroom`: curated table A, M1, M4, M7, M8 (the draw-instant decks) | 64000–64011 | 120 | 61 / 59, 50.8% (42.0–59.6), Elo +6 | 1 current, 0 baseline, 59 split |
+| head to head against `heuristic-noattackbouncehold`: curated tables C and A, M4, M8 (the Aetherize decks) | 66000–66011 | 96 | 49 / 47, 51.0% (41.2–60.8), Elo +7 | 1 current, 0 baseline, 47 split |
+| `boteval strength` against the pin, curated | 1000–1007 | 48 | 34 / 48, 70.8% (56.8–81.8), Elo +154, as develop `ed1fd14ef` | 11 current, 1 pinned, 12 split |
+| `boteval strength` against the pin, mixed tables M1–M8 | 52000–52003 | 64 | 37 / 64, 57.8% (45.6–69.1), Elo +55, the same games as develop `ed1fd14ef` | 9 current, 4 pinned, 19 split |
+| strength suite (develop `2cf5cd304` plus this change) | | 1026 positions | 881, as develop (no new miss), the pin 452 | |
+
+Both windows are rare and the games cannot tell; the switches are kept
+for the clearly wrong decisions they remove, with no regression in games
+or the suite.
