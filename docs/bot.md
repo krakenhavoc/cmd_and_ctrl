@@ -3106,6 +3106,35 @@ sacrificed a Scion to tap a Steelbane Hydra that was already tapped, at
 +15.99. `heuristic-notappicks` turns it off; `BaselineConfig` leaves it
 off.
 
+With `Config.KillPricesManaCreatures` (`kill_mana_creature.go`, #6763),
+a fight trigger's pick that the bot's creature kills is also worth the
+mana the killed creature makes, priced as an untapped rock of the same
+size (`ManaSource`, plus `ManaPerExtra` per further mana) and scaled like
+the rest of the kill. A creature's price never reached ADR 0126 §2's
+rock arm, so Voracious Hydra's fight took a tapped 1/1 flying Thopter
+over a tapped Palladium Myr. Only fights read it: on damage spells it
+made a turn-two Arc Trail at a mana dork outbid a Talisman.
+`heuristic-nokillmana` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.SurplusRocks` (`surplus_rock.go`, #6764), once the bot's
+mana sources reach `RampWantCap`, a mana rock in hand with no ability row
+besides its mana keeps, in the bot's own discard, at most half of what a
+surplus land keeps per mana it makes. #6816 took the land floor from a
+surplus land but left a rock at its board price, so at nine sources the
+cleanup discard threw away Exotic Orchard and kept Fellwar Stone.
+`heuristic-nosurplusrocks` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.PriceEnteredCounters` (`entered_counters.go`, #6715), an
+activated row of the bot's own whose label puts a +1/+1 counter on each
+creature (of one colour, or that you control) that entered this turn
+(Oran-Rief, the Vastwood and two others) is priced by the counters it
+puts, as Leyline of Abundance's `team_counters` row is: a summoning-sick
+creature stands for one that entered, since the view carries no such
+bit, and an opponent's counts against the row unless the label says
+"you control". With none it is below passing. It was the flat
+`ActivateBase`, so the bot tapped Oran-Rief with nothing entered.
+`heuristic-noenteredcounters` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is

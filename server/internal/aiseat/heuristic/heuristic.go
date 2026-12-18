@@ -1492,6 +1492,25 @@ type Config struct {
 	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	PriceTargetOutcomes bool
+	// KillPricesManaCreatures adds a mana creature's mana to the price
+	// of killing it in a fight (kill_mana_creature.go,
+	// #6763): a fight took a tapped 1/1 Thopter over Palladium Myr. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nokillmana`.
+	KillPricesManaCreatures bool
+	// SurplusRocks caps a mana rock's keep value in the bot's own
+	// discard below a surplus land's once its sources reach RampWantCap
+	// (surplus_rock.go, #6764): the cleanup discard threw away Exotic
+	// Orchard and kept Fellwar Stone at nine sources. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosurplusrocks`.
+	SurplusRocks bool
+	// PriceEnteredCounters prices an activated row that puts a +1/+1
+	// counter on each creature that entered this turn by the creatures
+	// it counts (entered_counters.go, #6715): Oran-Rief, the Vastwood
+	// was tapped with nothing entered. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noenteredcounters`.
+	PriceEnteredCounters bool
 	// PriceShrinkPicks prices a Harmful pick of the bot's own creature
 	// whose label puts -1/-1 counters on it (Plague Belcher) by what the
 	// counters cost: the creature when they kill it, else the power and
@@ -2807,6 +2826,12 @@ func DefaultConfig() Config {
 		PriceMassReturns: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
+		// #6763: a kill takes a mana creature's mana too.
+		KillPricesManaCreatures: true,
+		// #6764: a rock is no keeper past the mana wanted.
+		SurplusRocks: true,
+		// #6715: Oran-Rief by what entered this turn.
+		PriceEnteredCounters: true,
 		// #6699: -1/-1 counters on the creature they cost least.
 		PriceShrinkPicks: true,
 		// #6968: a tap is worth what it stops.
@@ -3429,6 +3454,9 @@ func BaselineConfig() Config {
 	c.PriceFreeChoiceValue = false
 	c.PriceMassReturns = false
 	c.PriceTargetOutcomes = false
+	c.KillPricesManaCreatures = false
+	c.SurplusRocks = false
+	c.PriceEnteredCounters = false
 	c.PriceShrinkPicks = false
 	c.PriceTapPicks = false
 	c.ReleaseBeforeCleanup = false

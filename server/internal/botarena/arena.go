@@ -391,6 +391,30 @@ const VariantNoTargetOutcomes = "notargetoutcomes"
 // NoTargetOutcomesContestant is an arena name only.
 const NoTargetOutcomesContestant = string(tiers.Heuristic) + "-" + VariantNoTargetOutcomes
 
+// VariantNoKillMana prices a fight's kill of a mana creature by its
+// body alone, as before #6763's Config.KillPricesManaCreatures,
+// seated as `heuristic-nokillmana`.
+const VariantNoKillMana = "nokillmana"
+
+// NoKillManaContestant is an arena name only.
+const NoKillManaContestant = string(tiers.Heuristic) + "-" + VariantNoKillMana
+
+// VariantNoSurplusRocks keeps a mana rock in hand at its board price in
+// the bot's own discard, as before #6764's Config.SurplusRocks, seated
+// as `heuristic-nosurplusrocks`.
+const VariantNoSurplusRocks = "nosurplusrocks"
+
+// NoSurplusRocksContestant is an arena name only.
+const NoSurplusRocksContestant = string(tiers.Heuristic) + "-" + VariantNoSurplusRocks
+
+// VariantNoEnteredCounters prices Oran-Rief's "each creature that entered
+// this turn" counters at the flat activation price, as before #6715's
+// Config.PriceEnteredCounters, seated as `heuristic-noenteredcounters`.
+const VariantNoEnteredCounters = "noenteredcounters"
+
+// NoEnteredCountersContestant is an arena name only.
+const NoEnteredCountersContestant = string(tiers.Heuristic) + "-" + VariantNoEnteredCounters
+
 // VariantNoAttackPunishers reads Aurelia, the Law Above as a body as before #6922
 // (Config.AttackPunishers false), seated as `heuristic-noattackpunishers`.
 const VariantNoAttackPunishers = "noattackpunishers"
@@ -2064,6 +2088,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMassReturns}, nil
 	case NoTargetOutcomesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTargetOutcomes}, nil
+	case NoKillManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillMana}, nil
+	case NoSurplusRocksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSurplusRocks}, nil
+	case NoEnteredCountersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPunishers}, nil
 	case NoPickedRemovalContestant:
@@ -2662,6 +2692,8 @@ func knownVariant(v string) bool {
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
+		return true
+	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters:
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs:
 		return true
@@ -3551,6 +3583,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTargetOutcomes:
 		h := heuristic.DefaultConfig()
 		h.PriceTargetOutcomes = false
+		opt.Heuristic = &h
+	case VariantNoKillMana:
+		h := heuristic.DefaultConfig()
+		h.KillPricesManaCreatures = false
+		opt.Heuristic = &h
+	case VariantNoSurplusRocks:
+		h := heuristic.DefaultConfig()
+		h.SurplusRocks = false
+		opt.Heuristic = &h
+	case VariantNoEnteredCounters:
+		h := heuristic.DefaultConfig()
+		h.PriceEnteredCounters = false
 		opt.Heuristic = &h
 	case VariantNoAttackPunishers:
 		h := heuristic.DefaultConfig()
