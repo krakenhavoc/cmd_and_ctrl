@@ -46,7 +46,9 @@ import (
 //     when the loss would otherwise take it to 0, and before what reads
 //     its life total;
 //   - what destroys or sacrifices before what counts the creatures that
-//     died this turn.
+//     died this turn;
+//   - a trigger that copies its controller's other triggered abilities
+//     before the ones it would copy (#6862, Ulalek, Fused Atrocity).
 //
 // Nothing here changes what any trigger does, only which resolves
 // first, so a batch it cannot read keeps the declared order.

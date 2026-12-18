@@ -1864,7 +1864,9 @@ draw, and "Drakes you control each get +X/+X" is a team pump that puts
 a Drake maker first (#6864, round-12 audit). +1/+1 counters go before
 what proliferates them, doubles them or counts the creatures with one,
 and evolve is a counter maker (#6863: Avenger of Zendikar before
-Evolution Sage, Scurry Oak's evolve before Armorcraft Judge). The expert check behind these is
+Evolution Sage, Scurry Oak's evolve before Armorcraft Judge). A trigger
+that copies its controller's other triggered abilities (Ulalek, Fused
+Atrocity) resolves before the ones it would copy (#6862). The expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 

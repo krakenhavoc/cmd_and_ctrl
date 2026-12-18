@@ -42,7 +42,9 @@ import (
 //     them, by far when the loss would otherwise take them to 0, and
 //     before what reads their life total;
 //   - what destroys or sacrifices before what counts the creatures that
-//     died this turn.
+//     died this turn;
+//   - a trigger that copies its controller's other triggered abilities
+//     before the ones it would copy (#6862, Ulalek, Fused Atrocity).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -76,6 +78,10 @@ type TriggerTraits struct {
 	ReadsLife     bool
 	CausesDeaths  bool
 	CountsDeaths  bool
+	// CopiesTriggers is a trigger that copies its controller's other
+	// triggered abilities on the stack as it resolves (#6862, Ulalek,
+	// Fused Atrocity): it copies only what has not resolved yet.
+	CopiesTriggers bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -197,6 +203,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("died this turn") {
 		t.CountsDeaths = true
 	}
+	if has("copy all") && has("triggered abilities you control") {
+		t.CopiesTriggers = true
+	}
 	return t
 }
 
@@ -304,6 +313,12 @@ type triggerOrderRule struct {
 }
 
 var triggerOrderRules = []triggerOrderRule{
+	{"a copy of every trigger before the triggers it copies", func(a, b TriggerTraits, _ int) float64 {
+		// #6862: whatever resolves before Ulalek's trigger is not
+		// there to copy. Weighed above the other rules: the copy
+		// repeats the whole of what it copies.
+		return 2 * b2f(a.CopiesTriggers && !b.CopiesTriggers)
+	}},
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
 		if b.CountsSubtype != "" {
 			// #6766: a Saproling gets no counter "on each Plant".

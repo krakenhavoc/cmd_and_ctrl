@@ -455,3 +455,34 @@ func TestTriggerTraitsACounterCountMakesNoCounter(t *testing.T) {
 		t.Errorf("traits = %+v, want a counter reader that makes none", got)
 	}
 }
+
+// #6862: Ulalek, Fused Atrocity copies the other triggered abilities
+// still on the stack when it resolves, so it resolves first in a batch
+// with the ones it would copy: Vile Redeemer's Scions (seed 22002, turn
+// 15), Forsaken Monument's life (seed 22026, turn 8).
+func TestSuggestTriggerOrderResolvesACopyAllTriggerFirst(t *testing.T) {
+	ulalek := [2]string{"Ulalek, Fused Atrocity — you may pay {C}{C}; if you do, copy all spells you control, then copy all other activated and triggered abilities you control",
+		"Whenever you cast an Eldrazi spell, you may pay {C}{C}. If you do, copy all spells you control, then copy all other activated and triggered abilities you control. You may choose new targets for the copies. (Mana abilities can't be copied.)"}
+	redeemer := [2]string{"Vile Redeemer — you may pay {C}; if you do, create an Eldrazi Scion for each nontoken creature that died under your control this turn",
+		"When you cast this spell, you may pay {C}. If you do, create a 1/1 colorless Eldrazi Scion creature token for each nontoken creature that died under your control this turn."}
+	monument := [2]string{"Forsaken Monument — you gain 2 life", "Whenever you cast a colorless spell, you gain 2 life."}
+	for _, tc := range []struct {
+		name  string
+		batch [][2]string
+	}{
+		{"before Vile Redeemer", [][2]string{redeemer, ulalek}},
+		{"before Forsaken Monument", [][2]string{monument, ulalek}},
+		{"before both", [][2]string{monument, redeemer, ulalek}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, sorted := suggestFor(30, tc.batch...)
+			if tc.batch[got[0]][0] != ulalek[0] || !sorted {
+				t.Errorf("order %v (sorted %v): Ulalek's copy trigger must resolve first", got, sorted)
+			}
+		})
+	}
+	// Two copy triggers copy each other whichever goes first: no order.
+	if got, sorted := suggestFor(30, ulalek, ulalek); sorted {
+		t.Errorf("order %v: two copy-all triggers were reordered", got)
+	}
+}
