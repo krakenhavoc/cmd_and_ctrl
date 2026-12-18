@@ -314,9 +314,12 @@ func specDeclaresPurpose(s effects.Spec) bool {
 	return false
 }
 
-// declaresBeyondAnswers reports whether p declares anything but Answers.
+// declaresBeyondAnswers reports whether p declares anything but Answers
+// and the flags that only qualify them: how a removal removes and when a
+// survive holds (#6789), which PurposeView.Priced leaves out too.
 func declaresBeyondAnswers(p game.Purpose) bool {
 	p.Answers = 0
+	p.RemovesByExile, p.SurviveNeedsGift = false, false
 	return !p.IsZero()
 }
 
