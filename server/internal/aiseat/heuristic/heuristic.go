@@ -790,6 +790,15 @@ type Config struct {
 	// worth less than the trigger costs. Off (the zero value) reads such
 	// a permanent as its body.
 	AttackPunishers bool
+	// LifelinkTeamDrain prices a lifelink grant on the bot's attackers
+	// once they are declared by the damage each deals (blocked or not),
+	// as life at the bot's life price, plus what the bot's declared
+	// "whenever you gain life, target opponent loses that much life"
+	// rows turn that life into, counted toward the kill (#6919,
+	// lifelink_drain.go): Vito, Thorn of the Dusk Rose's team grant.
+	// Off (the zero value) prices a keyword-only grant after blocks by
+	// the power it adds, which is none.
+	LifelinkTeamDrain bool
 	// PriceSpareTokens prices a spare creature token sacrificed to pay a
 	// cost at the blocker it is rather than its body (#4991,
 	// spare_token.go): a token is spare when the bot still controls
@@ -1145,6 +1154,12 @@ type Config struct {
 	// the mana saved over a cast. Off (the baseline and the arena's
 	// `heuristic-noninjutsu`) it is a flat ActivateBase, as before.
 	PriceNinjutsu bool
+	// HoldNinjas keeps a Ninja in hand in the bot's first main phase when
+	// this turn's attack can bring it in by ninjutsu for less: an
+	// attacker some opponent cannot block, and the mana for the row
+	// (ninja_hold.go, #6879). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-castninjas`.
+	HoldNinjas bool
 	// PriceWastedTargets prices an instant's or a sorcery's pick of an
 	// indestructible opposing permanent at a quarter of its removal
 	// price, and a second pick of the same opposing permanent or spell
@@ -1401,6 +1416,13 @@ type Config struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// PriceOneShotCasts does not charge the cast of a one-shot permanent
+	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
+	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
+	// #6666): in hand it does nothing, and cast it keeps its use. Off, the
+	// arena's `heuristic-nooneshotcasts`, Lotus Petal's cast is below a
+	// pass. On in DefaultConfig; off in BaselineConfig.
+	PriceOneShotCasts bool
 	// ThreatWeightedAttacks prices an ordinary attack's damage by the
 	// defender's part of the opponents' total threat (table_threat.go,
 	// #3615): a point at the leader is worth up to 1.5 of the flat
@@ -2169,6 +2191,8 @@ func DefaultConfig() Config {
 		PlanLandDropsAsRamp: true,
 		PlanFilterLands:     true,
 		PlanRestrictedMana:  true,
+		// #6922: Aurelia's five-attacker trigger.
+		AttackPunishers: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -2191,8 +2215,8 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
-		// #6922: Aurelia's five-attacker trigger.
-		AttackPunishers: true,
+		// #6919: Vito's team lifelink is the damage it gains and drains.
+		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
 		// in the arena); two copies kept when it is turned on.
 		SpareTokenKeep: 2,
@@ -2282,6 +2306,8 @@ func DefaultConfig() Config {
 		PricePowerSweeps:     true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
+		// #6879: a Ninja waits in hand for this turn's ninjutsu.
+		HoldNinjas: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2387,6 +2413,8 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
+		// #6666: a one-shot permanent's cast keeps its card.
+		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
 		DiscardBySources: true,
 		// #3615: damage at the leader is worth more than at the weakest.
@@ -2739,6 +2767,7 @@ func BaselineConfig() Config {
 	c.PlanMaxCards = 0
 	c.PlanLandDropsAsRamp = false
 	c.PlanFilterLands = false
+	c.AttackPunishers = false
 	c.PlanRestrictedMana = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
@@ -2767,7 +2796,7 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
-	c.AttackPunishers = false
+	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
 	c.SpareTokenKeep = 0
@@ -2820,6 +2849,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
+	c.HoldNinjas = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
 	c.TokenRemovalShare = 1
@@ -2872,6 +2902,7 @@ func BaselineConfig() Config {
 	c.LandBeforeHold = false
 	c.LandBeforeX = false
 	c.CrackOneShots = false
+	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	// #4980: a row's mana on its nth resolution was not priced.
@@ -3376,6 +3407,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldFlash is the best flash creature held for the opponents' turns
 	// (flash_hold.go).
 	heldFlash, heldFlashVal := -1, 0.0
+	// heldNinja is the best Ninja cast kept for this turn's ninjutsu
+	// (ninja_hold.go).
+	heldNinja, heldNinjaVal := -1, 0.0
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -3417,6 +3451,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// step before the bot's turn, its mana kept open.
 			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
 				heldDraw, heldDrawVal = i, v
+			}
+			continue
+		}
+		if p.holdsNinja(st, moves[i]) {
+			// #6879 (ninja_hold.go): a Ninja waits in hand for this
+			// turn's ninjutsu.
+			if v > threshold && (heldNinja < 0 || v > heldNinjaVal) {
+				heldNinja, heldNinjaVal = i, v
 			}
 			continue
 		}
@@ -3569,6 +3611,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)", moves[heldDraw].Label, heldDrawVal)}, nil
+	}
+	if passIdx >= 0 && heldNinja >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for ninjutsu this combat: %s (+%.2f)", moves[heldNinja].Label, heldNinjaVal)}, nil
 	}
 	if passIdx >= 0 && heldFlash >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldFlash].Label, heldFlashVal)}, nil

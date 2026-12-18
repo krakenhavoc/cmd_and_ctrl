@@ -1,0 +1,115 @@
+package heuristic
+
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// ninja_hold.go is Config.HoldNinjas (#6879): a Ninja in hand is not cast
+// in the bot's first main phase when this turn's combat can put it onto
+// the battlefield by ninjutsu (CR 702.49a) for less.
+//
+// ninjutsu.go (#6808) prices the swap in the declare-blockers step, but
+// a Ninja cast in the first main phase is no longer in hand by then. In
+// 24 all-heuristic games of wide table E, every Ninja in dimir-ninjas was
+// cast in its main phase in one to four games and ninjutsu'd at most
+// once: Ninja of the Deep Hours was cast in 3 games and ninjutsu'd once.
+//
+// Cast precombat, the Ninja is summoning sick and cannot attack this
+// turn. Kept in hand, it can come in through an unblocked attacker in
+// the declare-blockers step, attacking, for its ninjutsu cost, and its
+// "deals combat damage to a player" trigger fires this turn. If no
+// attacker gets through, the second main phase can still cast it, so
+// the hold loses nothing but the mana another precombat cast would have
+// used. So, in the bot's own turn before combat, the cast of a Ninja is
+// held (it is no candidate and no plan member) when:
+//
+//   - the card has a ninjutsu row whose mana value is below the card's,
+//     and the bot has the mana for that row now;
+//   - the bot controls a creature that can attack this turn (untapped,
+//     not summoning sick or with haste, no defender) that some opponent
+//     has no untapped creature able to block (couldBlock: flying,
+//     "can't be blocked", shadow, landwalk, or an empty board).
+//
+// The second main phase is not held: the attack is over, and the next
+// one is a turn away.
+
+// ninjutsuRow returns the card's ninjutsu zone row, nil when it has none.
+func ninjutsuRow(card *protocol.CardView) *protocol.ActivatedAbilityView {
+	if card == nil {
+		return nil
+	}
+	for i := range card.ZoneAbilities {
+		if strings.Contains(strings.ToLower(card.ZoneAbilities[i].Label), "ninjutsu") {
+			return &card.ZoneAbilities[i]
+		}
+	}
+	return nil
+}
+
+// holdsNinja reports whether m casts a Ninja the bot keeps in hand for
+// this turn's ninjutsu (see the file comment).
+func (p *Policy) holdsNinja(st *state, m legal.Move) bool {
+	if !p.cfg.HoldNinjas || !st.myTurn || !st.sorcerySpeed || !attackAhead(st.step) || m.Kind != legal.KindCast {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	if cp.FromZone != "" && cp.FromZone != "hand" {
+		return false
+	}
+	card := st.castSource(cp.InstanceID)
+	row := ninjutsuRow(card)
+	if row == nil || !isCreature(card) || row.ManaCost == "" {
+		return false
+	}
+	if manaValue(row.ManaCost, 0) >= manaValue(card.ManaCost, 0) {
+		return false
+	}
+	cost := parseManaCost(row.ManaCost, 0)
+	if _, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil); !ok {
+		return false
+	}
+	return st.unblockedAttackerAhead()
+}
+
+// unblockedAttackerAhead reports whether the bot controls a creature that
+// can attack this turn and that some live opponent has no untapped
+// creature able to block.
+func (st *state) unblockedAttackerAhead() bool {
+	if st.view == nil {
+		return false
+	}
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		a := &cards[i]
+		if a.Controller != st.me || !isCreature(a) || a.Tapped || hasKeyword(a, "defender") ||
+			hasRestriction(a, "cant_attack") || (a.SummoningSick && !hasKeyword(a, "haste")) {
+			continue
+		}
+		for _, o := range st.opps {
+			if o.Eliminated || !st.noBlockerFor(o.ID, a) {
+				continue
+			}
+			return true
+		}
+	}
+	return false
+}
+
+// noBlockerFor reports whether seat `defender` has no untapped creature
+// that could block atk.
+func (st *state) noBlockerFor(defender string, atk *protocol.CardView) bool {
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		b := &cards[i]
+		if b.Controller != defender || !isCreature(b) || b.Tapped {
+			continue
+		}
+		if couldBlock(st, defender, atk, b) {
+			return false
+		}
+	}
+	return true
+}
