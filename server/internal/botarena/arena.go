@@ -1148,6 +1148,13 @@ const VariantNoOpenFree = "noopenfree"
 // NoOpenFreeContestant is an arena name only.
 const NoOpenFreeContestant = string(tiers.Heuristic) + "-" + VariantNoOpenFree
 
+// VariantInstantCounterBar is today's heuristic holding a counter at a spell aimed at it to InstantThreshold, as before
+// #6657's bar (Config.CounterBarAtMe false), seated as `heuristic-instantcounterbar`.
+const VariantInstantCounterBar = "instantcounterbar"
+
+// InstantCounterBarContestant is an arena name only.
+const InstantCounterBarContestant = string(tiers.Heuristic) + "-" + VariantInstantCounterBar
+
 // VariantUpkeepActivations is today's heuristic spending mana on an activation in its own upkeep or draw step, as before #6700
 // (Config.ActivationsWaitForMain false), seated as `heuristic-upkeepactivations`.
 const VariantUpkeepActivations = "upkeepactivations"
@@ -1376,6 +1383,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
+// `heuristic-instantcounterbar` (#6657) is one too.
 // `heuristic-nosweepplan` (#6710) is one too.
 // `heuristic-rampbeforesweep` (#6722) is one too.
 // `heuristic-singletargets` (#6716) is one too.
@@ -1666,6 +1674,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case NoOpenFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
+	case InstantCounterBarContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantCounterBar}, nil
 	case NoAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
@@ -2055,7 +2065,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFullSurvive:
 		return true
-	case VariantNoOpenFree:
+	case VariantNoOpenFree, VariantInstantCounterBar:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -3111,6 +3121,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOpenFree:
 		h := heuristic.DefaultConfig()
 		h.AttackOpenFree = false
+		opt.Heuristic = &h
+	case VariantInstantCounterBar:
+		h := heuristic.DefaultConfig()
+		h.CounterBarAtMe = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

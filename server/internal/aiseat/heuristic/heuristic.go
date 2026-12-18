@@ -1001,6 +1001,14 @@ type Config struct {
 	// its target's controller cannot pay. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-flatcounters`.
 	PriceCounterSaves bool
+	// CounterBarAtMe lets a counter whose every target is an opponent's
+	// spell aimed at the bot (a sweep that costs it, a spell at it or its
+	// permanents or spells) clear PassThreshold instead of
+	// InstantThreshold (counter_bar.go, #6657): that spell has no later
+	// window, and keepsCounter already prices the wait for a bigger
+	// threat. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-instantcounterbar`.
+	CounterBarAtMe bool
 	// OrderTriggers orders the bot's own simultaneous triggers (CR
 	// 603.3b) so what makes tokens, counters, cards or life resolves
 	// before what reads them (trigger_order.go, #6676). Off (the
@@ -2102,6 +2110,8 @@ func DefaultConfig() Config {
 		KeepCounterThreat:     keepCounterThreat,
 		// #6717: a counter by what it saves.
 		PriceCounterSaves: true,
+		// #6657: a counter at a spell aimed at the bot takes the pass bar.
+		CounterBarAtMe: true,
 		// #6676: producers before what reads them.
 		OrderTriggers: true,
 		// #6679: a trigger's target by what its row declares.
@@ -2614,6 +2624,7 @@ func BaselineConfig() Config {
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
 	c.PriceCounterSaves = false
+	c.CounterBarAtMe = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
@@ -3255,6 +3266,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// with mana the rest of the turn does not need.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", spare mana in combat"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
+			// #6657 (counter_bar.go): a counter at a spell aimed at the
+			// bot has no later window for that spell.
+			bar = p.cfg.PassThreshold
+			reason += ", counter at a spell aimed at the bot"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareGrantSave(st, moves[i]) {
 			// #4312: a grant that keeps a permanent the stack would
 			// remove, with mana the rest of the turn does not need.

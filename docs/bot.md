@@ -2516,6 +2516,21 @@ bot's own commander charges it two `CommanderTax` beside its body (CR
 903.8: it comes back two mana dearer), and a counter is never kept off a
 spell that would remove the bot's commander (`takesMyCommander`).
 
+Round 12 lowers the bar for one kind of counter (`Config.CounterBarAtMe`,
+`counter_bar.go`). A counter whose every target is an opponent's spell
+aimed at the bot (a declared sweep that costs it, or a spell at the bot,
+its permanents or its spells) clears `PassThreshold` instead of
+`InstantThreshold`. The instant bar is there because an instant held is
+still on offer next turn, but the spell on the stack is not, and what
+holding the counter for a later threat is worth is `keepsCounter`'s
+reserve, read before any bar. Charging both counted the wait twice: in
+`judged-b1ff2c1d-1510-s3` Force of Negation, pitching Counterspell,
+priced 1.35 at a Damnation that took the bot's commander Y'shtola and
+Baleful Strix, and the bot passed under the 1.50 bar. A counter at a
+permanent spell, a draw or a ramp spell keeps the instant bar.
+`heuristic-instantcounterbar` turns it off in the arena;
+`BaselineConfig` leaves it off.
+
 ### A counter priced by what it saves (#6717, S75)
 
 `Config.PriceCounterSaves` (`counter_saves.go`) prices a counter by what
