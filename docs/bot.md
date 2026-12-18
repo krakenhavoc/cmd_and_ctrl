@@ -3811,6 +3811,9 @@ for every player: of the plans that spend nothing more, it takes one that
 leaves more held cards payable (a land still to be played counts), then
 one that taps fewer utility sources and mana creatures
 ([ADR 0136, amendment of 2026-12-18](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-18-the-payment-is-weighed-whole-against-the-held-cards-6857-6858)).
+Since #6954 a spend rider that would fire (Path of Ancestry's scry) gives
+way to a plan that leaves more held cards payable, and a Signet left
+untapped counts as a source for a held card (#6858).
 The locks above still win: the engine never taps a locked source.
 
 ### Draw instants in the end step before the bot's turn (#6593, S75)

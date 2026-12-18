@@ -387,6 +387,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_overshoot_test.go`. Dropping the key or the trigger fails `TestAutoTapKeepsSolRingWhenTheLandsPayInFull`, `TestAutoTapKeepsSolRingForAColorlessHeldCard` and `TestAutoTapDoesNotTapALandBesideADynamoThatPaysAlone`. `TestAutoTapStillOvershootsToKeepAHeldCardsColor` is the guard.
 
+### Amendment 2026-12-18: a firing rider yields to a held card ([#6954](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6954)); a Signet is a source left ([#6858](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6858))
+
+**Why.** The held-cards check refused any plan with a worse `rider` than the first. So a spend rider that fires on the spell (#3853: Path of Ancestry's scry) ranked above every held card, and Path was tapped for its scry 1 even when the colour it would have kept was the only way to cast a held card this turn. The round-13 audit counted 8 such payments in 209 games: Forest and Path paid Cankerbloom while Atraxa, the commander, waited for Path's colour. Separately, the check counted only the sources that owe nothing as sources left for a held card, so a Signet left untapped was no source, and a mana creature was tapped to keep a land whose colour the Signet would have made.
+
+**Decision.** The owner's direction for the round-13 routines (2026-12-18) is #6954's recommended option (a): a plan that leaves more held cards payable may give up a firing rider. Riders still decide between plans that leave the same held cards payable.
+
+**What changes.** After the climb above, when the plan still leaves a held card unpayable, `keepHeldCardsLocked` climbs once more (`climbHeldLocked`) from that plan over the alternatives that leave strictly more held cards payable and spend nothing else the first plan did not, riders aside. Among those it takes the one that leaves the most held cards payable, then the one that keeps the most riders, then the usual order. A plan that leaves as many held cards payable never gives up a rider, so Forger's Foundry with nothing held at stake is still tapped for its rider. And a held card counts as payable from a Signet left untapped, funded from the other sources left (`autoTapCostedPooledLocked`, with no floating mana: the pool is the payment's).
+
+**Never weaker.** The bounds of the check are unchanged: plans of the same cost from the same candidates, locks and exclusions kept, the changed plan funded on a clone first.
+
+**Back-outs** are in `autotap_held_rider_test.go`. Dropping the second climb fails `TestAutoTapGivesUpAFiringRiderForAHeldCard`'s held-{R} case; its held-{W} and nothing-held cases are the guards that the rider still wins. Dropping the costed count fails `TestAutoTapCountsASignetLeftAsASourceForAHeldCard`. `TestAutoTapKeepsAManaCreatureWhenTheLandsCoverTheHeldCard` pins #6858's mana-creature case (seeds 21417, 21201).
+
 ---
 
 ## Worked: the evidence windows under the plan

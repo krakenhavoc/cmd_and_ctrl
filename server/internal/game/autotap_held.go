@@ -41,7 +41,8 @@ import (
 //     sources the spell asks for (the wish, #1212), and no worse riders.
 //
 // "Payable" is the planner's own answer for the held card's printed cost
-// from the sources this payment leaves, the floating pool aside, with one
+// from the sources this payment leaves, a Signet funded from the others
+// among them (#6858), the floating pool aside, with one
 // land from hand played first while the player has a land drop left. A
 // held card is a card in hand or in the command zone whose cost prints a
 // colour or a {C} (#6938), other than the spell being paid for.
@@ -145,8 +146,19 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	}
 	solve := func(c ParsedCost) bool {
 		j.solves++
-		_, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, &autoTapWish{})
-		return ok
+		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, &autoTapWish{}); ok {
+			return true
+		}
+		// #6858: a Signet or another source whose ability costs mana is
+		// a source left too, funded from the others, as the payment
+		// itself would fund it (autotap_costed.go). The floating pool is
+		// the payment's, so it pays nothing here.
+		if p := j.g.playerByIDLocked(j.controller); p != nil {
+			j.solves++
+			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, &autoTapWish{}, cheapSource)
+			return ok
+		}
+		return false
 	}
 	if solve(h.cost) {
 		return true
@@ -348,14 +360,54 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		return plan
 	}
 	firstThrift := bestThrift
-	// Hill-climb: leave out one more planned permanent at a time, from
-	// the best plan so far.
+	best, bestScore = g.climbHeldLocked(j, controller, short, excluded, wish, sources, best, bestScore,
+		func(_ heldScore, th heldThrift) bool { return th.noDearerThan(firstThrift) },
+		func(a heldScore, _ heldThrift, b heldScore, _ heldThrift) bool { return a.better(b) })
+	// #6954 (ADR 0136's amendment of 2026-12-18, option (a)): a firing
+	// spend rider (Path of Ancestry's scry) yields to a held card. When
+	// the plan still leaves a held card unpayable, a plan that leaves
+	// more of them payable may give up riders the first plan fired; it
+	// spends nothing else dearer. Between such plans the one that keeps
+	// more riders wins, then the usual order. A plan that leaves as many
+	// held cards payable never gives up a rider, so Forger's Foundry with
+	// nothing held at stake still pays for its rider.
+	if bestScore.payable < len(held) {
+		floor := bestScore.payable
+		riderless := firstThrift
+		riderless.rider = 1 << 30
+		best, _ = g.climbHeldLocked(j, controller, short, excluded, wish, sources, best, bestScore,
+			func(sc heldScore, th heldThrift) bool { return sc.payable > floor && th.noDearerThan(riderless) },
+			func(a heldScore, at heldThrift, b heldScore, bt heldThrift) bool {
+				if a.payable != b.payable {
+					return a.payable > b.payable
+				}
+				if at.rider != bt.rider {
+					return at.rider < bt.rider
+				}
+				return a.better(b)
+			})
+	}
+	return best
+}
+
+// climbHeldLocked is keepHeldCardsLocked's hill-climb: from `best`, it
+// leaves out one more planned permanent at a time and moves to the
+// alternative that `accept` admits and `better` ranks highest, while that
+// one beats the plan it climbs from. It tries at most heldSearchCap
+// alternatives.
+//
+// Caller must hold g.mu.
+func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan, bestScore heldScore,
+	accept func(heldScore, heldThrift) bool, better func(a heldScore, at heldThrift, b heldScore, bt heldThrift) bool) (tapPlan, heldScore) {
+	_, bestThrift := j.judge(best, sources)
 	left := map[uuid.UUID]bool{}
 	tries := 0
 	for improved := true; improved && tries < heldSearchCap; {
 		improved = false
 		var nextPlan tapPlan
 		var nextScore heldScore
+		var nextThrift heldThrift
 		var nextOut uuid.UUID
 		for _, e := range best {
 			if tries >= heldSearchCap {
@@ -379,20 +431,20 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 				continue
 			}
 			sc, th := j.judge(alt, sources)
-			if !th.noDearerThan(firstThrift) {
+			if !accept(sc, th) {
 				continue
 			}
-			if sc.better(bestScore) && (nextPlan == nil || sc.better(nextScore)) {
-				nextPlan, nextScore, nextOut = alt, sc, e.CardID
+			if better(sc, th, bestScore, bestThrift) && (nextPlan == nil || better(sc, th, nextScore, nextThrift)) {
+				nextPlan, nextScore, nextThrift, nextOut = alt, sc, th, e.CardID
 			}
 		}
 		if nextPlan != nil {
-			best, bestScore = nextPlan, nextScore
+			best, bestScore, bestThrift = nextPlan, nextScore, nextThrift
 			left[nextOut] = true
 			improved = true
 		}
 	}
-	return best
+	return best, bestScore
 }
 
 // overshoots reports whether `plan` makes more mana than `short` asks for
