@@ -116,3 +116,47 @@ func TestAbilitiesOnStackDoesNotRepeatADestroy(t *testing.T) {
 		t.Errorf("chose %q (%s); want a pass: the destroy on the stack already takes Thassa", moves[i].Label, why)
 	}
 }
+
+// ninjutsuItem is seat 0's pending ninjutsu of the Ninja ninja.
+func ninjutsuItem(ninja string) protocol.StackItemView {
+	return protocol.StackItemView{
+		ID: "item-ninjutsu-" + ninja, Kind: "activated", Controller: seatID(0).String(),
+		SourceCardID: ninja, Label: "Ninjutsu {1}{U}",
+	}
+}
+
+// TestAbilitiesOnStackDoesNotNinjutsuTheSameNinjaTwice is #6998: with the
+// Ninja's first ninjutsu on the stack, the card is still in hand and the
+// row is offered again, but the second activation finds the Ninja gone
+// and does nothing, after returning a second unblocked attacker (passaudit2
+// seeds 52806 and 52207: Ingenious Infiltrator, Fallen Shinobi).
+func TestAbilitiesOnStackDoesNotNinjutsuTheSameNinjaTwice(t *testing.T) {
+	thopter := creature(cardID(2), 0, "Ornithopter", 0, 2, keywords("flying"))
+	thopter.ManaCost = "{0}"
+	v := ninjutsuBoard("declare_blockers", 40, thopter)
+	withStackItems(ninjutsuItem(cardID(1)))(&v)
+	again := ninjutsuMove(t, cardID(1), cardID(2))
+	in := input(0, v, passMove(0), again)
+	old := withConfig(func(c *heuristic.Config) { c.AbilitiesOnStack = false })
+	if got := chose(t, in, decide(t, old, in)); got != again.Label {
+		t.Fatalf("back-out chose %q (%s); want it to reproduce the second ninjutsu", got, decide(t, old, in).Reason)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != passMove(0).Label {
+		t.Errorf("chose %q (%s); want a pass: the Ninja's ninjutsu is already on the stack", got, d.Reason)
+	}
+}
+
+// TestAbilitiesOnStackStillNinjutsusAnotherNinja: the guard reads the
+// Ninja, not the keyword. A second Ninja's swap is its own play.
+func TestAbilitiesOnStackStillNinjutsusAnotherNinja(t *testing.T) {
+	thopter := creature(cardID(2), 0, "Ornithopter", 0, 2, keywords("flying"))
+	thopter.ManaCost = "{0}"
+	v := ninjutsuBoard("declare_blockers", 40, thopter)
+	withStackItems(ninjutsuItem(cardID(9)))(&v)
+	move := ninjutsuMove(t, cardID(1), cardID(2))
+	in := input(0, v, passMove(0), move)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != move.Label {
+		t.Errorf("chose %q; want the ninjutsu: the Ninja on the stack is another card", got)
+	}
+}
