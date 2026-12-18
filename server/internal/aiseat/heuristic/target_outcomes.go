@@ -124,6 +124,12 @@ func (p *Policy) fightValue(st *state, src *protocol.CardView, targets []targetR
 			v += kill
 		} else if damageKills(src, c, max(src.Power, 0)) {
 			v += kill
+			// #6917 (kill_drains.go): less what its death drains.
+			dv, refuse := p.killDrainCost(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
+			if refuse {
+				return suicideValue, true
+			}
+			v -= dv
 		}
 		if damageKills(c, src, max(c.Power, 0)) {
 			v -= st.w.CreatureValue(src)

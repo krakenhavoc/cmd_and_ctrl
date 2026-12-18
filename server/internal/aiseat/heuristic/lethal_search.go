@@ -245,6 +245,11 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 				b.drainBodies[i].ping = 0
 			}
 		}
+		if !p.cfg.DrainOthersOnly {
+			for i := range b.drainBodies {
+				b.drainBodies[i].seesOwnDeath()
+			}
+		}
 		b.drains = st.drainsInReach(b.drainBodies, b.outlet)
 	}
 	b.pings, b.pingers = pingTotal(p.pingSources(st))
@@ -473,6 +478,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		d := st.bodyOf(card)
 		if !p.cfg.PingKills {
 			d.ping = 0
+		}
+		if !p.cfg.DrainOthersOnly {
+			d.seesOwnDeath()
 		}
 		if d.creature || len(d.rows) > 0 || d.extra > 0 || d.outlet {
 			k.drain = &d

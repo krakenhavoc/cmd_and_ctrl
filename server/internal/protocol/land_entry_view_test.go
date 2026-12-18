@@ -114,3 +114,31 @@ func TestSlowlandEntryCrossesAsItsLandCount(t *testing.T) {
 		}
 	}
 }
+
+// #6765: a battle land's "enters tapped unless you control two or more
+// basic lands" crosses as land_entry_basics_at_least 2.
+func TestBattleLandEntryCrossesAsItsBasicCount(t *testing.T) {
+	g := buildActiveGame(t)
+	me := g.Seats[0]
+	for _, tc := range []struct {
+		name, oracle string
+		atLeast      int
+	}{
+		{"Prairie Stream", "5330e24a-8568-446e-840a-594cd08bd1bc", 2},
+		{"Deserted Beach", "f0ec8681-da50-466b-8cdd-1dc710deccd9", 0},
+	} {
+		c := rowsFixtureCard(tc.name, "Land", tc.oracle, me.ID)
+		c.AddKnower(me.ID)
+		g.WithWriteLock(func() { me.Hand.PushTop(c) })
+		g.BumpLayerVersionForTest()
+		v := findCardView(t, seatZones(ViewOfGameFor(g, me.ID.String()), me.ID.String()), c.InstanceID)
+		var entry string
+		var atLeast int
+		if v.Purpose != nil {
+			entry, atLeast = v.Purpose.LandEntry, v.Purpose.LandEntryBasicsAtLeast
+		}
+		if entry != "" || atLeast != tc.atLeast {
+			t.Errorf("%s: land_entry %q, basics at least %d; want \"\" and %d", tc.name, entry, atLeast, tc.atLeast)
+		}
+	}
+}

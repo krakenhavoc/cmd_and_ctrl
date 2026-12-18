@@ -36,7 +36,7 @@ func init() {
 			}, "Pitiless Plunderer — create a Treasure", effects.Do(effects.CreateToken{
 				Template: effects.TreasureToken(),
 				N:        1,
-			})), game.Purpose{Tokens: 1, DeathPayoff: true}),
+			})), game.Purpose{Tokens: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}),
 		},
 	})
 }

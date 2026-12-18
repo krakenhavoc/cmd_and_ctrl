@@ -750,6 +750,19 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				v -= st.w.Power * float64(c.Power)
 			}
 		}
+		// #6791: the creatures the cost taps leave the bot's defence
+		// until its next untap (tap_keep.go).
+		if !across && p.cfg.TapKeepsBlockers {
+			taps := activationTaps(st, src, cp)
+			charged := 0.0
+			for _, c := range taps {
+				charged += p.tapCreatureCost(st, c)
+			}
+			if extra := p.tapKeepExtra(st, taps, charged); extra > 0 {
+				v -= extra
+				reason += " (taps blockers it needs at home)"
+			}
+		}
 		// #4324: haste that lets a fresh creature use its {T} ability
 		// (haste_tap.go).
 		if g := p.hasteTapGain(st, m); g > 0 {

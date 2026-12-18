@@ -22,6 +22,7 @@ func init() {
 		Name:         "Glittering Frost",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Static: []game.StaticAbility{{
 			Label:     "Enchanted land is snow.",
 			Layer:     game.Layer4Type,

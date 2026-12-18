@@ -99,11 +99,11 @@ var valueIsTheirTarget = map[string]string{
 	"Krosan Grip":        "removal",
 	"Ashes to Ashes":     "removal",
 	"Stitch Together":    "reanimation of the target, or its return to hand",
-	// The first three are stompy and weenie removal; Council's Judgment
+	// The first two are stompy and weenie removal; Council's Judgment
 	// has no target at all (each player votes), but it is removal and
-	// its value is the permanent the table picks.
+	// its value is the permanent the table picks. Bite Down declares its
+	// biter (#6700), so it is off this list.
 	"Naturalize":         "removal",
-	"Bite Down":          "removal",
 	"Fateful Absence":    "removal",
 	"Council's Judgment": "removal",
 	// orzhov-aristocrats

@@ -28,6 +28,7 @@ func init() {
 		Name:         "Blighted Burgeoning",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		ManaTriggers: []game.ManaTrigger{
 			effects.WheneverAttachedTapsForMana("Blighted Burgeoning — add an additional one mana of any color", "{W|U|B|R|G}"),
 		},

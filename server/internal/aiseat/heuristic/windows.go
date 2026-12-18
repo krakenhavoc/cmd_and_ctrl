@@ -50,7 +50,11 @@ func (p *Policy) tapCreatureCost(st *state, c *protocol.CardView) float64 {
 	if st.beforeMyUntap {
 		return 0
 	}
-	if st.myTurn && st.step == "precombat_main" && couldAttack(c) {
+	// #6791 (Config.TapKeepsBlockers): attackers are declared after
+	// the beginning of combat, so a creature tapped there gives up its
+	// attack too (tap_keep.go).
+	beforeAttacks := st.step == "precombat_main" || (p.cfg.TapKeepsBlockers && st.step == "begin_combat")
+	if st.myTurn && beforeAttacks && couldAttack(c) {
 		if p.cfg.GangAwareAttacks {
 			return tappedBlocker + p.attackGivenUp(st, c)
 		}

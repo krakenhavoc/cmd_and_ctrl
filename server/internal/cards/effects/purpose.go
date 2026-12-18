@@ -59,7 +59,8 @@ import (
 //     with no TriggerDoubler (#6610);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
-//   - DeathPayoffAnyCreature without DeathPayoff, and
+//   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
+//     DeathPayoffOthersOnly without it (#6918), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own (#6595);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
@@ -209,6 +210,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DeathPayoffAnyCreature && !p.DeathPayoff {
 		fail("sets DeathPayoffAnyCreature without DeathPayoff — it widens a death payoff to every creature's death (#6595)")
+	}
+	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
+		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
 	}
 	if p.DoublesTeamCounters && slot != PurposeOnActivated {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own — it doubles the counters on the activator's creatures (#6595)")
@@ -873,6 +877,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		checkUntilEndOfTurn(e, clause, fail)
 		checkLasting(e, clause, fail)
+		checkBites(e, clause, stmt.ClauseCount(), fail)
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -944,6 +949,27 @@ func checkLasting(e game.TargetPurpose, clause *game.TargetClause, fail func(str
 	}
 	if e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.Exiles || !e.Returns.IsZero() {
 		fail(fmt.Sprintf("declares a lasting change on slot %d beside a removal of it (#6757)", e.Slot))
+	}
+}
+
+// checkBites is checkTargetPurposes' half for a biter (#6700): a clause
+// that picks a permanent, in a statement with another clause for the
+// damage to go to, and no other amount of its own on the slot.
+func checkBites(e game.TargetPurpose, clause *game.TargetClause, clauses int, fail func(string)) {
+	if !e.Bites {
+		return
+	}
+	if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+		fail(fmt.Sprintf("bites with slot %d, whose clause %q cannot target a permanent (#6700)", e.Slot, clause.Label))
+	}
+	if clauses < 2 {
+		fail(fmt.Sprintf("bites with slot %d, but the statement has no other clause to take the damage (#6700)", e.Slot))
+	}
+	plain := e
+	plain.Bites = false
+	plain.Slot = 0
+	if !plain.IsZero() {
+		fail(fmt.Sprintf("declares Bites beside another amount on slot %d (#6700)", e.Slot))
 	}
 }
 

@@ -3369,7 +3369,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   and puts a buff on an opponent's creature (#6612).
   `TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit` (in
   `internal/cards/effects/tests/a`) fails on an Aura whose static rows
-  are all attachment buffs and that declares neither.
+  are all attachment buffs and that declares neither. An "Enchant land" Aura
+  whose triggered mana ability adds mana for the land's controller
+  (Wild Growth) declares `AuraBenefit` too
+  (`TestLandAurasThatAddManaDeclareAuraBenefit`, #6699).
 - **A board wipe always declares its `Sweep`** (ADR 0126 owner decision
   2): `Matches` (the class), `How` (destroy, exile, bounce, damage,
   minus, sacrifice), `Amount` for damage and minus, or `AmountIsX` when

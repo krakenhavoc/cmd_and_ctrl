@@ -113,12 +113,39 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
 			continue
 		}
+		if p.cfg.LandSpellNeedsTarget && handCardHasNoTarget(card) {
+			continue
+		}
 		cost := parseManaCost(card.ManaCost, 0)
 		cost.admits = st.castAdmits(card, "hand", card.ActiveFace, 0)
 		if _, ok := payMana(append([]manaUnit(nil), before...), cost, nil); ok {
 			continue
 		}
 		if _, ok := payMana(append([]manaUnit(nil), after...), cost, nil); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// handCardHasNoTarget reports that a hand card's spell needs a target
+// it has none of now (#6625): a target clause of at least one target
+// whose legal set, as the server stamped it for this seat, is empty
+// (CR 601.2c: a spell with no legal target can't be cast). A clause
+// counted by X, and a counterspell's (target_mode stack_spell, held up
+// for a spell to come), are not read.
+func handCardHasNoTarget(card *protocol.CardView) bool {
+	if card.TargetMode == "stack_spell" {
+		return false
+	}
+	empty := func(lt *protocol.LegalTargetsView) bool {
+		return lt != nil && lt.Min >= 1 && !lt.CountFromX && lt.Relation == nil && len(lt.Cards) == 0 && len(lt.Players) == 0
+	}
+	if empty(card.LegalTargets) {
+		return true
+	}
+	for i := range card.Clauses {
+		if empty(&card.Clauses[i]) {
 			return true
 		}
 	}
@@ -256,6 +283,13 @@ func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
 		}
 		return "tapped"
 	}
+	if n := c.Purpose.LandEntryBasicsAtLeast; n > 0 && p.cfg.BattleLandEntry {
+		// A battle land (#6765): untapped once the bot controls n basics.
+		if st.myBasics(c.InstanceID) >= n {
+			return "untapped"
+		}
+		return "tapped"
+	}
 	if c.Purpose.LandEntryOtherLandsAtMost <= 0 {
 		return c.Purpose.LandEntry
 	}
@@ -288,6 +322,18 @@ func (st *state) myLands(except string) int {
 	n := 0
 	for _, c := range st.bf {
 		if c.Controller == st.me && isLand(c) && c.InstanceID != except {
+			n++
+		}
+	}
+	return n
+}
+
+// myBasics counts the basic lands the bot controls, other than the one
+// with instance ID except.
+func (st *state) myBasics(except string) int {
+	n := 0
+	for _, c := range st.bf {
+		if c.Controller == st.me && isLand(c) && c.InstanceID != except && typeLineWord(c.TypeLine, "Basic") {
 			n++
 		}
 	}

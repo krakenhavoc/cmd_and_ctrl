@@ -162,3 +162,48 @@ func TestSanguineBondCountsTheDrainsLifeGain(t *testing.T) {
 		t.Errorf("Sanguine Bond scored %.2f with the drains counted, %.2f without: want more", with, without)
 	}
 }
+
+// konradOthers is Syr Konrad, the Grim: 1 damage to each opponent whenever
+// another creature dies, any player's (#6918).
+func konradOthers(id string, opts ...cardOpt) protocol.CardView {
+	c := creature(id, 0, "Syr Konrad, the Grim", 5, 4, opts...)
+	c.ManaCost = "{3}{B}{B}"
+	c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "1 damage to each opponent", Purpose: &protocol.PurposeView{
+		DeathPayoff: true, DeathPayoffAnyCreature: true, DeathPayoffOthersOnly: true, DamageEachOpponent: 1}}}
+	return c
+}
+
+// #6918 (A-13016-sw R8): Syr Konrad is the only payoff, and he does not
+// see his own death. Two Goats and Konrad die for 2, not 3: a seat at 3
+// is out of reach, and Konrad is never fed to the outlet for a drain he
+// no longer makes. A seat at 2 is a kill, and the Goats go first.
+func TestAnotherCreaturePayoffDoesNotCountItsOwnDeath(t *testing.T) {
+	goat := func(n int) protocol.CardView {
+		c := creature(cardID(n), 0, "Goat", 0, 1)
+		c.IsToken = true
+		return c
+	}
+	board := append(swamps(2, 40), feeder(cardID(3), 0), konradOthers(cardID(1)), goat(5), goat(6))
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1, withLife(3)), newSeat(2, withLife(30))},
+		withBattlefield(board...), withTurn(9, 0, "postcombat_main"))
+	moves := []legal.Move{passMove(0),
+		sacMove(t, 0, cardID(3), "Carrion Feeder: sacrifice Syr Konrad", cardID(1)),
+		sacMove(t, 0, cardID(3), "Carrion Feeder: sacrifice Goat", cardID(5)),
+	}
+	if i, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "drain kill") || i == 1 {
+		t.Fatalf("at 3 life chose %q (%s), want no drain kill", moves[i].Label, why)
+	}
+	v.Seats[1].Life = 2
+	i, why := decideOn(t, heuristic.New(), v, moves...)
+	if i != 2 || !strings.Contains(why, "drain kill") {
+		t.Fatalf("at 2 life chose %q (%s), want a Goat sacrificed for the drain", moves[i].Label, why)
+	}
+	// With the Goats gone, Konrad is the last body: his death drains
+	// nothing, so he is not sacrificed even with a seat at 1.
+	board = append(swamps(2, 40), feeder(cardID(3), 0), konradOthers(cardID(1)))
+	v = newView([]protocol.PlayerView{newSeat(0), newSeat(1, withLife(1)), newSeat(2, withLife(30))},
+		withBattlefield(board...), withTurn(9, 0, "postcombat_main"))
+	if i, why := decideOn(t, heuristic.New(), v, moves[:2]...); i == 1 {
+		t.Fatalf("sacrificed Konrad to himself (%s)", why)
+	}
+}
