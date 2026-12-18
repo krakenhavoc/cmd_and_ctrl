@@ -24496,6 +24496,9 @@
                     "label": "Power is equal to the number of creatures you control."
                   }
                 ],
+                "purpose": {
+                  "power_counts_creatures": true
+                },
                 "abilities": [
                   "vigilance"
                 ]

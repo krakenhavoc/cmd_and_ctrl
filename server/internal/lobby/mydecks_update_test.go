@@ -943,7 +943,11 @@ func TestUpdateRoutesRideTheLibraryRateLimit(t *testing.T) {
 }
 
 func TestUpdateLinkSpendsTheFetchBucket(t *testing.T) {
-	s := newDeckStack(t, false, nil)
+	// Time is frozen so the fetch bucket (one token every ten seconds)
+	// never refills between updates, however slow the machine is: a CI
+	// runner once took 25 s here and the fourth update got a token back.
+	frozen := time.Unix(1_000_000, 0)
+	s := newDeckStack(t, false, func(c *Config) { c.LimiterClock = func() time.Time { return frozen } })
 	tok, _ := s.person(t, "111", "Alice")
 	id := s.saveNeedy(t, tok)
 	// POST /deck-coverage's bucket holds three. Every link update spends
