@@ -71,6 +71,13 @@ type Config struct {
 	// OrderLandDrops. Off in BaselineConfig and the arena's
 	// `heuristic-nolandcolours`.
 	LandDropColours bool
+	// LandDropReadsText prices a land drop by what its rows' labels say
+	// it does (#6900, land_text.go): Exotic Orchard's colours from the
+	// opponents' lands, City of Brass's and a painland's damage like a
+	// life cost, and Bojuka Bog by the graveyard it exiles. Needs
+	// LandDropColours. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nolandtext`.
+	LandDropReadsText bool
 	// CheckLandEntry reads a checkland's "enters tapped unless you
 	// control an Island or a Swamp" (purpose land_entry_unless_land_types,
 	// #6775) as untapped while the bot controls a land of one of those
@@ -2041,6 +2048,7 @@ func DefaultConfig() Config {
 		OrderLandDrops:     true,
 		LandDropByTurnMana: true,
 		LandDropColours:    true,
+		LandDropReadsText:  true,
 		// #6775: a checkland's entry read off the board.
 		CheckLandEntry: true,
 		// #6776: Bojuka Bog before Hallowed Fountain on an idle turn.
@@ -2545,6 +2553,7 @@ func BaselineConfig() Config {
 	c.OrderLandDrops = false
 	c.LandDropByTurnMana = false
 	c.LandDropColours = false
+	c.LandDropReadsText = false
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false

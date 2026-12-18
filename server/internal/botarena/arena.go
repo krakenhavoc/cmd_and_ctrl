@@ -1006,6 +1006,14 @@ const VariantShipTwoLands = "shiptwolands"
 // ShipTwoLandsContestant is an arena name only.
 const ShipTwoLandsContestant = string(tiers.Heuristic) + "-" + VariantShipTwoLands
 
+// VariantNoLandText is today's heuristic choosing between land drops
+// without reading the lands' rows, as before #6900
+// (Config.LandDropReadsText false), seated as `heuristic-nolandtext`.
+const VariantNoLandText = "nolandtext"
+
+// NoLandTextContestant is an arena name only.
+const NoLandTextContestant = string(tiers.Heuristic) + "-" + VariantNoLandText
+
 // VariantNoLandColours is today's heuristic choosing between land drops
 // without the colours its hand needs, as before #6654
 // (Config.LandDropColours false), seated as `heuristic-nolandcolours`.
@@ -1493,6 +1501,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nolandtempo` (#6625) is one too.
 // `heuristic-oldkeeps` and `heuristic-shiptwolands` (#6702) are too.
 // `heuristic-keepscrewed` (#6653) and `heuristic-nolandcolours` (#6654) are too.
+// `heuristic-nolandtext` (#6900) is one too.
 // `heuristic-nocheckland` (#6775) is one too.
 // `heuristic-shockfirst` (#6776) is one too.
 // `heuristic-nokeepanswers` (#6626) is one too.
@@ -1766,6 +1775,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShipTwoLands}, nil
 	case NoLandColoursContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandColours}, nil
+	case NoLandTextContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandText}, nil
 	case NoCheckLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCheckLand}, nil
 	case ShockFirstContestant:
@@ -2195,7 +2206,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantOldKeeps, VariantShipTwoLands, VariantKeepOneLand:
 		return true
-	case VariantKeepScrewed, VariantNoLandColours:
+	case VariantKeepScrewed, VariantNoLandColours, VariantNoLandText:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff:
 		return true
@@ -3243,6 +3254,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLandColours:
 		h := heuristic.DefaultConfig()
 		h.LandDropColours = false
+		opt.Heuristic = &h
+	case VariantNoLandText:
+		h := heuristic.DefaultConfig()
+		h.LandDropReadsText = false
 		opt.Heuristic = &h
 	case VariantNoCheckLand:
 		h := heuristic.DefaultConfig()

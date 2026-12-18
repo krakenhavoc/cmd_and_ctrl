@@ -13,9 +13,11 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 	// turn's casts (PassThreshold + bounceAfterCasts) keeps its place.
 	if p.cfg.OrderLandDrops && p.cfg.LandDropColours && v >= p.cfg.LandValue-1 {
 		if c := st.castSource(decode[castParams](m.Params).InstanceID); c != nil {
-			if b := st.landDropColourFit(c); b != 0 {
+			if b := p.landDropColourFit(st, c); b != 0 {
 				v += b
 			}
+			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
+			v += p.landDropExileValue(st, c)
 			if p.fastlandWhileUntapped(st, c) {
 				v += fastlandFirst
 			}
@@ -161,19 +163,30 @@ const (
 // (Evolving Wilds, Prismatic Vista: no mana row, a row declaring lands)
 // is worth the best single colour. The sum is scaled and capped, less
 // landDropLifeCost when each coloured mana row costs life.
-func (st *state) landDropColourFit(c *protocol.CardView) float64 {
+//
+// With Config.LandDropReadsText (#6900, land_text.go) an Exotic
+// Orchard's colours are the opponents' lands', and a land whose
+// coloured mana costs life or damage is worth only the colours the hand
+// asks for that the bot makes no source of: for any other, a painless
+// land gives the same.
+func (p *Policy) landDropColourFit(st *state, c *protocol.CardView) float64 {
 	if c == nil || !isLand(c) || st.seat == nil {
 		return 0
 	}
 	need, have := st.handColorNeed(), st.colorSources()
+	hurts := p.colouredManaHurts(c)
+	painOnlyNew := hurts && p.cfg.LandDropReadsText
 	worth := func(k string) float64 {
+		if painOnlyNew && (need[k] == 0 || have[k] > 0) {
+			return 0
+		}
 		if need[k] == 0 {
 			return landColorUnneeded
 		}
 		return float64(min(need[k], landDropPipCap)) / float64(1+have[k])
 	}
 	var fit float64
-	colours := producedColors(c)
+	colours := p.landDropColours(st, c)
 	for k := range colours {
 		fit += worth(k)
 	}
@@ -183,7 +196,7 @@ func (st *state) landDropColourFit(c *protocol.CardView) float64 {
 		}
 	}
 	v := min(landDropColourScale*fit, landDropColourCap)
-	if len(colours) > 0 && colouredManaCostsLife(c) {
+	if len(colours) > 0 && hurts {
 		v -= landDropLifeCost
 	}
 	return v
