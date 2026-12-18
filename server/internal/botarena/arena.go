@@ -414,6 +414,24 @@ const VariantNoShrinkPicks = "noshrinkpicks"
 // NoShrinkPicksContestant is an arena name only.
 const NoShrinkPicksContestant = string(tiers.Heuristic) + "-" + VariantNoShrinkPicks
 
+// VariantHoldThroughCleanup holds an instant through the bot's own end
+// step even when the cleanup then discards it, as before #6969
+// (Config.ReleaseBeforeCleanup false), seated as
+// `heuristic-holdthroughcleanup`.
+const VariantHoldThroughCleanup = "holdthroughcleanup"
+
+// HoldThroughCleanupContestant is an arena name only.
+const HoldThroughCleanupContestant = string(tiers.Heuristic) + "-" + VariantHoldThroughCleanup
+
+// VariantNoKillMargin prices the spare attackers of a swing that already
+// kills one seat on their own, as before #6970
+// (Config.MarginAtAnswerableKill false), seated as
+// `heuristic-nokillmargin`.
+const VariantNoKillMargin = "nokillmargin"
+
+// NoKillMarginContestant is an arena name only.
+const NoKillMarginContestant = string(tiers.Heuristic) + "-" + VariantNoKillMargin
+
 // VariantNoBeneficialRows prices an activation's Beneficial pick and
 // Liliana's "+X/+X or -X/-X" as before #6715
 // (Config.PriceBeneficialRows false), seated as
@@ -1833,6 +1851,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
 	case NoShrinkPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShrinkPicks}, nil
+	case HoldThroughCleanupContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldThroughCleanup}, nil
+	case NoKillMarginContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillMargin}, nil
 	case TutorWeight1Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorWeight1}, nil
 	case NoDiscardSourcesContestant:
@@ -2368,7 +2390,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
 	case VariantNoPickedRemoval:
 		return true
@@ -3235,6 +3257,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoShrinkPicks:
 		h := heuristic.DefaultConfig()
 		h.PriceShrinkPicks = false
+		opt.Heuristic = &h
+	case VariantHoldThroughCleanup:
+		h := heuristic.DefaultConfig()
+		h.ReleaseBeforeCleanup = false
+		opt.Heuristic = &h
+	case VariantNoKillMargin:
+		h := heuristic.DefaultConfig()
+		h.MarginAtAnswerableKill = false
 		opt.Heuristic = &h
 	case VariantTutorWeight1:
 		h := heuristic.DefaultConfig()

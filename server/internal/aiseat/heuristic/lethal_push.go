@@ -158,3 +158,44 @@ func committedAttackers(st *state, def *SeatEval) []*protocol.CardView {
 	}
 	return attackers
 }
+
+// answerableKill is #6970's Config.MarginAtAnswerableKill: the seat whose
+// kill the attackers already declared secure but whose defender can
+// still answer it, so the spare attackers join it for margin before any
+// goes at another seat for chip damage. "" when there is none.
+//
+// trimLethalPush stops sending attackers at a secured seat, and the ones
+// left were priced on their own ("free damage" at +0.14), so in round
+// 12's judged games (#3615) two Human tokens went at heuristic3 while
+// heuristic0, on 8 with open mana, flashed in Shimmer Myr to block
+// Ajani's Pridemate and lived on 2: the two Humans were exactly the 2
+// (game b42e93c8, turn 20). A secured kill is answerable when its
+// defender has an untapped mana source and a card in hand (a flash
+// blocker, removal, a fog) and the damage to spare is less than the most
+// one committed attacker puts through: one answer to that attacker
+// would save the seat. With no other kill on offer, the seat with the
+// least damage to spare is the one returned.
+func (p *Policy) answerableKill(st *state, secured, push map[string]bool) string {
+	if !p.cfg.MarginAtAnswerableKill || len(secured) == 0 || len(push) > 0 {
+		return ""
+	}
+	seat, least := "", 0
+	for _, o := range st.opps {
+		if !secured[o.ID] || o.Eliminated || o.Life <= 0 || o.UntappedMana == 0 || o.Hand == 0 {
+			continue
+		}
+		attackers := committedAttackers(st, o)
+		spare := committedPower(st, o) - o.Life
+		most := 0
+		for _, a := range attackers {
+			most = max(most, combatPower(a))
+		}
+		if spare >= most {
+			continue
+		}
+		if seat == "" || spare < least {
+			seat, least = o.ID, spare
+		}
+	}
+	return seat
+}

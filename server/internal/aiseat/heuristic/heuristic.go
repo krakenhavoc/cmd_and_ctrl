@@ -1359,6 +1359,20 @@ type Config struct {
 	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceShrinkPicks bool
+	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
+	// instant (removal, a flash creature) that the cleanup's discard to
+	// hand size would throw away, at LeftoverThreshold
+	// (cleanup_release.go, #6969). Off, the arena's
+	// `heuristic-holdthroughcleanup`, it is held and discarded. On in
+	// DefaultConfig; off in BaselineConfig.
+	ReleaseBeforeCleanup bool
+	// MarginAtAnswerableKill sends the spare attackers of a swing at the
+	// seat it already kills, for margin, when that seat has open mana and
+	// a card in hand and less damage to spare than one attacker carries
+	// (lethal_push.go, #6970). Off, the arena's `heuristic-nokillmargin`,
+	// they are priced on their own and may go at another seat. On in
+	// DefaultConfig; off in BaselineConfig.
+	MarginAtAnswerableKill bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2518,6 +2532,10 @@ func DefaultConfig() Config {
 		PriceTargetOutcomes: true,
 		// #6699: -1/-1 counters on the creature they cost least.
 		PriceShrinkPicks: true,
+		// #6969: no instant held into the cleanup's discard.
+		ReleaseBeforeCleanup: true,
+		// #6970: an answerable kill keeps its spare attackers.
+		MarginAtAnswerableKill: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -3085,6 +3103,8 @@ func BaselineConfig() Config {
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
 	c.PriceShrinkPicks = false
+	c.ReleaseBeforeCleanup = false
+	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
@@ -3763,6 +3783,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// spends nothing it would keep, §5's premise, in any window.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", dying anyway"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.discardedAtCleanup(st, moves[i]) {
+			// #6969 (cleanup_release.go): the cleanup discards it
+			// otherwise, so the cast spends no card the bot keeps.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", discarded at cleanup otherwise"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.loyaltyUseOrLose(st, moves[i]) {
 			// #6681 (loyalty_eot.go): the turn's loyalty activation is
 			// lost at cleanup, and a plus ability spends nothing.
