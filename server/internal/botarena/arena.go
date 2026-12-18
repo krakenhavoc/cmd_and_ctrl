@@ -751,6 +751,15 @@ const VariantKeepWipes = "keepwipes"
 // KeepWipesContestant is an arena name only.
 const KeepWipesContestant = string(tiers.Heuristic) + "-" + VariantKeepWipes
 
+// VariantKeepDoomedCounters is today's heuristic charging counters a
+// cost removes from a permanent the bot is about to lose at their full
+// price, as before #6682 (Config.DoomedCounters false), seated as
+// `heuristic-keepdoomedcounters`.
+const VariantKeepDoomedCounters = "keepdoomedcounters"
+
+// KeepDoomedCountersContestant is an arena name only.
+const KeepDoomedCountersContestant = string(tiers.Heuristic) + "-" + VariantKeepDoomedCounters
+
 // VariantPaysUpkeep is today's heuristic paying every upkeep cost of its own it can, as before #6635 (Config.PriceOwnUpkeep false), seated as `heuristic-paysupkeep`.
 const VariantPaysUpkeep = "paysupkeep"
 
@@ -1276,6 +1285,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nowide` (#3615 round 6) is one too.
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
+// `heuristic-keepdoomedcounters` (#6682) is one too.
 // `heuristic-keepwipes` (#3615 round 6) is one too.
 // `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-holdland` (#6787) is one too.
@@ -1493,6 +1503,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTappedFetch}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
+	case KeepDoomedCountersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDoomedCounters}, nil
 	case KeepWipesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
@@ -1897,6 +1909,8 @@ func knownVariant(v string) bool {
 	case VariantTappedFetch:
 		return true
 	case VariantPaysUpkeep:
+		return true
+	case VariantKeepDoomedCounters:
 		return true
 	case VariantKeepWipes:
 		return true
@@ -2819,6 +2833,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepWipes:
 		h := heuristic.DefaultConfig()
 		h.DeadWipeKeepShare = 0
+		opt.Heuristic = &h
+	case VariantKeepDoomedCounters:
+		h := heuristic.DefaultConfig()
+		h.DoomedCounters = false
 		opt.Heuristic = &h
 	case VariantPaysUpkeep:
 		h := heuristic.DefaultConfig()

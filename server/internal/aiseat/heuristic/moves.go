@@ -154,7 +154,8 @@ func (p *Policy) costValue(st *state, src *protocol.CardView, c legal.MoveCost) 
 		// #625: counters a cost removes, usually from a permanent
 		// other than the source — Heart of Kiran's crew paid with a
 		// planeswalker's loyalty. Priced against THAT permanent.
-		v -= st.w.counterRemovalValue(st.bf[cp.CardID.String()], cp.Counter, cp.N)
+		from := st.bf[cp.CardID.String()]
+		v -= (1 - p.doomedShare(st, from)) * st.w.counterRemovalValue(from, cp.Counter, cp.N)
 	}
 	// #1600: "Discard your hand" (Lion's Eye Diamond, Null Brooch,
 	// Slate of Ancestry). The params name none of the cards, so the

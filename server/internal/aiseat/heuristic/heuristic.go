@@ -294,6 +294,17 @@ type Config struct {
 	// spends nothing the bot would otherwise keep. Off (the zero value)
 	// charges the whole board value, the pre-S66 price.
 	SacrificeDyingAnyway bool
+	// DoomedCounters charges counters a cost removes from a permanent
+	// the bot is about to lose only for the share it would keep, and
+	// gives such a move the dying-anyway bar (doomed_counters.go, #6682):
+	// Walking Ballista fires its counters at removal. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-keepdoomedcounters`.
+	DoomedCounters bool
+	// DoomedCounterBar is the bar a move that fires those counters at
+	// nothing of the bot's own clears: below LeftoverThreshold, because
+	// the counters are otherwise lost for nothing (doomed_counters.go).
+	DoomedCounterBar float64
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -2191,6 +2202,8 @@ func DefaultConfig() Config {
 		DevourPermanent:    0.25,
 
 		SacrificeDyingAnyway: true,
+		DoomedCounters:       true,
+		DoomedCounterBar:     -1.00,
 		DeathPayoff:          0.60,
 
 		PriceAnswers:        true,
@@ -2380,6 +2393,7 @@ func BaselineConfig() Config {
 	c.LastLandDiscard = 0
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
+	c.DoomedCounters = false
 	c.DeathPayoff = 0
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
@@ -3128,6 +3142,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if leftover && v <= threshold && p.leftoverEligible(st, moves[i]) {
 			bar = p.cfg.LeftoverThreshold
 			reason += ", leftover mana"
+		} else if v <= threshold && v > p.cfg.DoomedCounterBar && p.doomedFire(st, moves[i]) {
+			// #6682 (doomed_counters.go): counters the removal on the
+			// stack would take with their permanent.
+			bar = p.cfg.DoomedCounterBar
+			reason += ", counters dying anyway"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.dyingAnywayEligible(st, moves[i]) {
 			// ADR 0126 §7: a sacrifice of what the bot is about to lose
 			// spends nothing it would keep, §5's premise, in any window.

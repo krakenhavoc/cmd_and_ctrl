@@ -1082,6 +1082,7 @@ A cast is priced as what the card is worth once it resolves, less
 | Anywhere else | `InstantThreshold`, 1.50: holding an instant is a real option |
 | One of the two leftover windows (below), for a move that costs only mana and taps | `LeftoverThreshold`, 0.00 |
 | Any window, for a move whose only non-mana cost is sacrificing permanents that are dying anyway | `LeftoverThreshold`, 0.00 |
+| Any window, for a row that spends counters from its own source while that source is dying anyway, at nothing of the bot's own (#6682) | `DoomedCounterBar`, −1.00 |
 
 ### Mana sources
 
@@ -2362,6 +2363,21 @@ costs its value times the chance the bot would have kept it
 A move whose only non-mana cost is sacrificing such permanents clears
 `LeftoverThreshold` in any window, so "sacrifice it in response" is the
 bot's play.
+
+With `DoomedCounters` on (#6682, `doomed_counters.go`), counters a cost
+removes from such a permanent cost their price times the same chance of
+keeping it, and a move whose only non-mana costs are such counters (and
+such sacrifices) is "dying anyway" too. Walking Ballista with removal at
+it used to pass at −2.52: each counter was charged the creature's power
+and toughness, the last one the whole creature. A row that fires counters
+off its own doomed source at nothing of the bot's own (no target is the
+bot or its permanent) clears `DoomedCounterBar` (−1.00), below the
+dying-anyway bar: the counters are otherwise lost for nothing, and a ping
+at an opponent on 40 life prices about −0.05 (the evaluation reads one
+opponent's damage as a small gift to the other two). The best of the
+pings still wins, so a ping that kills a creature beats one at a player.
+`BaselineConfig()` turns it off; `heuristic-keepdoomedcounters` seats
+today's heuristic without it.
 
 Each `death_payoff` row on a permanent the bot controls (Blood Artist,
 Zulaport Cutthroat, Bastion of Remembrance) takes `DeathPayoff` (0.60)
