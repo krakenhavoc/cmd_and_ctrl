@@ -1854,6 +1854,15 @@ type Config struct {
 	// PlanNextTurnDiscount is what next turn's casts are worth, per
 	// point, against this turn's in that comparison.
 	PlanNextTurnDiscount float64
+	// PlanCommanderEngine is the share of its own price the commander
+	// adds again in that comparison, wherever a line casts it
+	// (rocknow.go, #6655). The commander is the engine the deck is built
+	// around, so each turn earlier it lands is worth more than a body's
+	// turn: the commander on curve beats a rock and a two-drop, and a
+	// rock that puts it on the battlefield a turn early beats a
+	// two-drop. Zero (BaselineConfig and the arena's
+	// `heuristic-nocommanderengine`) prices it like any other card.
+	PlanCommanderEngine float64
 	// IdleLateRocks casts a mana source with no open deficit in the
 	// turn's last main-phase window when nothing else on offer is priced
 	// above LeftoverThreshold, so its mana is not left unused (ADR 0126
@@ -2575,6 +2584,7 @@ func DefaultConfig() Config {
 		// 2026-10-09 for the reason.
 		PlanRockTwoTurns:     true,
 		PlanNextTurnDiscount: 0.75,
+		PlanCommanderEngine:  0.50,
 		IdleLateRocks:        true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
@@ -3256,6 +3266,7 @@ func BaselineConfig() Config {
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
 	c.PlanRockTwoTurns = false
+	c.PlanCommanderEngine = 0
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false

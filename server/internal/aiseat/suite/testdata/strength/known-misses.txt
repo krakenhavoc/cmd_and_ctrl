@@ -43,9 +43,7 @@ judged-479e2886-1-s3 judged (mulligan): Two Mountains, no white source for the w
 judged-479e2886-393-s1 judged (opening): With no land in hand, two one-mana dorks give 4 mana next turn, more than either rock [#6655]; chose "Cast Arcane Signet"
 judged-479e2886-436-s2 judged (opening): Adeline on curve is the deck's strongest turn-3 play [#6655]; chose "Cast Lyra, Archangel of Dawn"
 judged-a7a7de1a-261-s1 judged (opening): Ramp beats burning face or a small Hydra on turn 2 [#6655]; chose "Cast Arc Trail targeting Goldvein Hydra and heuristic3"
-judged-f3bcd77c-332-s1 judged (opening): Cast the commander on curve [#6655]; chose "Cast Izzet Signet"
 judged-f542c2b6-444-s3 judged (opening): Get counter-bearing creatures out under Grumgully before Armorcraft Judge so the Judge draws 3; all three fit in the available mana [#6655]; chose "Cast Armorcraft Judge"
-judged-fb7a692f-166-s3 judged (opening): The fixing rock ramps into Teysa on turn 3 ahead of low-impact two-drops [#6655]; chose "Cast Selfless Spirit"
 
 # Judged positions, round 7 (#3615): wipes and the stack, 40 games on develop 22ed7d590, judged blind.
 judged-b1ff2c1d-1616-s3 judged (cast): In 1v1 you're at 39 vs 12; cast Y'shtola first so the following noncreature spells ping. Wrath of God to kill one Firebrand Archer wastes it. [#6658: a 1v1 with the opponent down to one card, so the wipe reserve is small; the bot now casts Sun Titan]; chose "Cast Sun Titan"
