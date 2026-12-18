@@ -32,7 +32,9 @@ func init() {
 			effects.EminenceTrigger(effects.On(game.EventCast, youCastAnotherVampire,
 				"Edgar Markov — create a 1/1 Vampire",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Vampire"), N: 1}))),
-			effects.WheneverThisAttacks("Edgar Markov — a +1/+1 counter on each Vampire you control",
+			// #6723: declared, so the bot's all-in sees the Vampires
+			// its attack grows.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Edgar Markov — a +1/+1 counter on each Vampire you control",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, id := range effects.PermanentsControlledByMatching(g, item.Controller, effects.Subtype("Vampire")) {
@@ -41,7 +43,11 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				}), game.Purpose{
+				Fires:           game.FiresSelfAttacks,
+				TeamPump:        &game.Pump{Power: 1, Toughness: 1},
+				TeamPumpSubtype: "Vampire",
+			}),
 		},
 	})
 }

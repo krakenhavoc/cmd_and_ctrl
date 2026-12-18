@@ -37,8 +37,18 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // block that keeps the bot alive is not a trade.
 
 // tradeKillValue is blockKillValue with the token share and the
-// attacker's own dies row.
+// attacker's own dies row, capped at what a free save of it costs its
+// controller (Config.BlockKillSaves, block_saves.go).
 func (p *Policy) tradeKillValue(st *state, atk *protocol.CardView) float64 {
+	v := p.tradeKillBase(st, atk)
+	if c, ok := p.killSaveCap(st, atk); ok {
+		v = min(v, c)
+	}
+	return v
+}
+
+// tradeKillBase is tradeKillValue before the save cap.
+func (p *Policy) tradeKillBase(st *state, atk *protocol.CardView) float64 {
 	v := p.blockKillValue(st, atk)
 	if !p.cfg.BlockTradeCosts || atk == nil {
 		return v

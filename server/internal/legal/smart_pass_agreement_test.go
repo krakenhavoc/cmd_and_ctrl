@@ -476,6 +476,20 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{term: {nil, "Terminus's miracle cast declares a sweep: classed as before"}},
 			true, "a cast under a live miracle grant holds: the holder's next pass would end the grant (#6859)"))
 	}
+	// #6965: an opponent's empty end step is where a draw instant is
+	// cast. Intellectual Offering declares combat_grant, which matches no
+	// combat there, but its cast draws three, so it matches.
+	{
+		s := newSmall("krakenhavoc")
+		lands(s.g, s.seat, "Island", "Island", 5)
+		id := handCard(s.seat, game.Card{Name: "Intellectual Offering", TypeLine: "Instant", ManaCost: "{4}{U}", OracleID: oracleIntellectualOfferingSP})
+		advanceTo(t, s.g, game.StepEnd)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "opponent_end_step_draw_instant",
+			"an opponent's end step, the stack empty; the seat holds Intellectual Offering and five Islands",
+			declared{id: {verdict(true), "Intellectual Offering draws three, which an opponent's empty end step matches for a cast whatever else it declares (#6965)"}},
+			true, "a matched answer at an opponent's end step holds (rule 7)"))
+	}
 	return out
 }
 

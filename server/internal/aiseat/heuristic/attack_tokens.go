@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -59,6 +60,54 @@ func (st *state) attackTokens(def string) []*protocol.CardView {
 				})
 			}
 		}
+	}
+	return out
+}
+
+// attackTokensMade is how many creature tokens the bot's "whenever you
+// attack" rows make in all, one per live opponent for each per-opponent
+// token (Adeline's Humans): the creatures a PowerCountsCreatures
+// attacker gains as it attacks.
+func (st *state) attackTokensMade() int {
+	n := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || c.Unimplemented {
+			continue
+		}
+		for ri := range c.AbilityRows {
+			pp := c.AbilityRows[ri].Purpose
+			if c.AbilityRows[ri].Kind != "triggered" || pp == nil || pp.Fires != "you_attack" || !pp.PerOpponent {
+				continue
+			}
+			n += pp.CreatureTokens * len(st.opps)
+		}
+	}
+	return n
+}
+
+// grownByAttackTokens is attackers with each one whose power counts the
+// creatures its controller controls (PowerCountsCreatures, #6723) grown
+// by the `made` tokens the attack makes. Its slice is attackers itself
+// when none grows.
+func grownByAttackTokens(attackers []*protocol.CardView, made int) []*protocol.CardView {
+	if made <= 0 {
+		return attackers
+	}
+	var out []*protocol.CardView
+	for i, c := range attackers {
+		if c.Purpose == nil || !c.Purpose.PowerCountsCreatures {
+			continue
+		}
+		if out == nil {
+			out = slices.Clone(attackers)
+		}
+		cp := *c
+		cp.Power += made
+		out[i] = &cp
+	}
+	if out == nil {
+		return attackers
 	}
 	return out
 }

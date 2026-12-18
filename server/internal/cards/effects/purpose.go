@@ -61,7 +61,9 @@ import (
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
-//     DeathPayoffOthersOnly without it (#6918), and
+//     DeathPayoffOthersOnly without it (#6918);
+//   - ReturnsGraveyardCreatures off the card, or without a Sweep that
+//     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TeamCounters below zero or anywhere but an activated row of the
@@ -227,6 +229,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
 		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
 	}
+	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
+		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
+	}
 	// #6921: Kalonian Hydra's attack trigger doubles them too, on its
 	// triggered row, which says it fires on the attack.
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
@@ -366,7 +371,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.DamageDefender < 0 {
+	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
 		fail("has a negative amount")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
@@ -375,6 +380,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Fires == "" {
 		if p.PerOpponent {
 			fail("sets PerOpponent without Fires — it says one firing repeats for each opponent (#6659)")
+		}
+		if p.AttackersAtLeast != 0 {
+			fail("sets AttackersAtLeast without Fires player_attacks (#6922)")
 		}
 		if p.EnteringCounters != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
 			fail("sets EnteringCounters, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595)")
@@ -408,8 +416,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
 		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")
 	}
+	if (p.AttackersAtLeast > 0) != (p.Fires == game.FiresPlayerAttacks) {
+		fail("sets AttackersAtLeast without Fires player_attacks, or player_attacks without AttackersAtLeast — the row fires on an attack of that many creatures (#6922)")
+	}
 	once := p
-	once.Fires, once.Answers, once.PerOpponent = "", 0, false
+	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast = "", 0, false, 0
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	if once.IsZero() && p.EnteringCounters == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")

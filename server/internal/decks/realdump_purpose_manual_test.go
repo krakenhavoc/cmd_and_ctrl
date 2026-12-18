@@ -148,7 +148,6 @@ var reviewedNotAWipe = map[string]string{
 	"Karn Liberated":                           "restarts the game",
 	"Kaya's Guile":                             "each opponent sacrifices one creature: an edict, not a wipe",
 	"Last Laugh":                               "a ping engine that fires only when a permanent dies",
-	"Living Death":                             "a symmetric mass reanimation (purpose_test.go's noPrintedAmount)",
 	"Living End":                               "Living Death with suspend: a symmetric mass reanimation",
 	"Mandate of Peace":                         "ends combat and exiles the stack",
 	"Merciful Mandate":                         "untaps your creatures and may end combat, exiling the stack",

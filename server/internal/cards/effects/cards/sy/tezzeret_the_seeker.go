@@ -39,7 +39,7 @@ func init() {
 			{
 				Label:   "+1: Untap up to two target artifacts.",
 				Cost:    effects.LoyaltyCost(1),
-				Targets: effects.TargetPermanent("up to two target artifacts", effects.Artifact()).WithCount(0, 2),
+				Targets: effects.Beneficial(effects.TargetPermanent("up to two target artifacts", effects.Artifact()).WithCount(0, 2)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {

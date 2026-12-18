@@ -470,6 +470,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if p.cfg.PriceTargetOutcomes && !across && src != nil {
 			rowTargets = st.dropUnkilledShrinks(src, rowAt(src, cp.AbilityIndex), rowTargets)
 		}
+		// #6968: a row that only taps its pick is worth what the tap
+		// stops, not removal (tap_targets.go).
+		var tapV float64
+		if p.cfg.PriceTapPicks && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && tapOnlyLabel(row.Label) {
+				var picks []*protocol.CardView
+				rowTargets, picks = st.splitTapPicks(rowTargets)
+				tapV = p.tapPicksValue(st, picks)
+			}
+		}
 		// #6715: a Beneficial clause's pick that helps an opponent
 		// (beneficial_pick.go).
 		var benefitV float64
@@ -487,7 +497,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
-		targetV += benefitV
+		targetV += benefitV + tapV
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
@@ -1046,6 +1056,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #6923 (mass_return.go): Living Death's returns, by whose
+		// creatures come back and what their entries deal the bot.
+		if mv, refuse := p.massReturnValue(st, card); refuse {
+			return suicideValue, "cast declined: the creatures it returns would deal the bot its last life"
+		} else {
+			v += mv
+		}
 		if r := p.rampPremium(st, card); r > 0 {
 			v += r
 			reason = "cast mana source"
@@ -1557,6 +1574,11 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 
 func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	if c := st.bf[id]; c != nil {
+		// #6793 (symmetric_damage.go): a Descent into Avernus that kills
+		// the bot first, its own or an opponent's.
+		if v := st.symmetricDamageThreat(cfg, c); v > 0 {
+			return v
+		}
 		// #6924: a permanent whose control passes on is priced as the
 		// opponent's it becomes (passing_control.go).
 		if c.Controller == st.me && !st.passesAway(c) {
@@ -1574,6 +1596,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 				base = max(base, st.w.CreatureValue(attackGrown(c)))
 			}
 		}
+		// #6658, #6719 (engine_growth.go): the board an engine grows.
+		base += st.engineGrowth(cfg, c)
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660).
 		return st.threatRemovalValue(cfg, c, base)

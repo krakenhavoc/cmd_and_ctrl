@@ -86,6 +86,10 @@ type PurposeView struct {
 	// each player, its controller among them (#6793, Descent into
 	// Avernus 2).
 	UpkeepDamageEachPlayerGrows int `json:"upkeep_damage_each_player_grows,omitempty"`
+	// PowerCountsCreatures: a creature whose power is the number of
+	// creatures its controller controls (#6723, Adeline, Resplendent
+	// Cathar), so the tokens it makes as it attacks add to its damage.
+	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
@@ -135,6 +139,11 @@ type PurposeView struct {
 	// DeathPayoffOthersOnly: the death_payoff row does not fire on its
 	// own source's death, "another creature" (#6918): Syr Konrad.
 	DeathPayoffOthersOnly bool `json:"death_payoff_others_only,omitempty"`
+	// ReturnsGraveyardCreatures: the spell puts every creature card
+	// each player exiled from their graveyard onto the battlefield under
+	// its owner's control, beside a Sweep that sacrifices every creature
+	// (#6923: Living Death).
+	ReturnsGraveyardCreatures bool `json:"returns_graveyard_creatures,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -166,10 +175,14 @@ type PurposeView struct {
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
-	// "self_dies" (#6712), "creature_attacks" (#6724) or "saddled_attacks"
-	// (#6851), once per event. The row's other amounts are what one
+	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
+	// (#6851) or "player_attacks" (#6922), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
+	// AttackersAtLeast: a "player_attacks" row fires when any player
+	// attacks with at least this many creatures (#6922): Aurelia, the
+	// Law Above's 3 and 5. Not an amount: Priced ignores it.
+	AttackersAtLeast int `json:"attackers_at_least,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
 	// opponent of its controller (#6659): Adeline's Human for each.
 	PerOpponent bool `json:"per_opponent,omitempty"`
@@ -286,6 +299,9 @@ type PurposeView struct {
 	// least this power as it resolves (#6608): Goreclaw, Terror of Qal
 	// Sisma's attack trigger 4.
 	TeamPumpMinPower int `json:"team_pump_min_power,omitempty"`
+	// TeamPumpSubtype: TeamPump reaches only the creatures with this
+	// creature subtype (#6723): Edgar Markov's attack trigger "Vampire".
+	TeamPumpSubtype string `json:"team_pump_subtype,omitempty"`
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
@@ -390,6 +406,7 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
+	q.AttackersAtLeast = 0
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -410,6 +427,8 @@ func (p *PurposeView) Priced() bool {
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
+	// And a power that counts creatures (#6723, attack_tokens.go).
+	q.PowerCountsCreatures = false
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift = false, false
@@ -586,6 +605,13 @@ type LandfallPayoffView struct {
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
 	// Mills is the cards its controller mills per land (#6696).
 	Mills int `json:"mills,omitempty"`
+	// TeamCounters is the +1/+1 counters it puts per land on each
+	// creature its controller controls of TeamSubtype, or on each one
+	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
+	// Plant.
+	TeamCounters int `json:"team_counters,omitempty"`
+	// TeamSubtype is the creature subtype TeamCounters reaches.
+	TeamSubtype string `json:"team_subtype,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -704,6 +730,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapsLands:                 p.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
+		PowerCountsCreatures:        p.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
 		Discards:                    p.Discards,
@@ -720,6 +747,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
+		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
@@ -756,6 +784,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Aura:                        string(p.Aura),
 		FlashCleanupSacrifice:       p.FlashCleanupSacrifice,
 		Fires:                       string(p.Fires),
+		AttackersAtLeast:            p.AttackersAtLeast,
 		PerOpponent:                 p.PerOpponent,
 		EnteringCounters:            p.EnteringCounters,
 		DrawsAtPower:                p.DrawsAtPower,
@@ -782,6 +811,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.TeamPumpPerCreature = p.TeamPumpPerCreature
 		v.TeamPumpMinPower = p.TeamPumpMinPower
+		v.TeamPumpSubtype = p.TeamPumpSubtype
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{
@@ -805,6 +835,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.LandfallPayoff = &LandfallPayoffView{
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills,
+			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

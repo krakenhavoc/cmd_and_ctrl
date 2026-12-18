@@ -64,6 +64,9 @@ func (g *Game) refreshTargetChoicesLocked() {
 	if len(g.PendingChoices) == 0 {
 		return
 	}
+	// #6946: re-read against current characteristics, not the ones the
+	// last layer pass left (a God below its devotion is no creature).
+	g.layersCurrentForTargetsLocked()
 	// Deferred so the copy lands after the scan: createSpellCopyLocked
 	// emits EventBecomesTarget, which can harvest further triggers and
 	// queue further prompts, and a harvest running inside this walk
@@ -121,4 +124,19 @@ func (g *Game) refreshTargetChoicesLocked() {
 		cf.step++
 		g.queueCopyTargetStepLocked(cf)
 	}
+}
+
+// layersCurrentForTargetsLocked brings stale layers current before a
+// trigger's legal targets are read (#6946). A zone change only marks
+// the layers stale, and the trigger drain and this refresh run right
+// after the state-based actions that moved the permanents, before any
+// other read settles them. Never from inside a layer pass, whose own
+// reads reach here through the same functions.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) layersCurrentForTargetsLocked() {
+	if g.layerPassing || !g.mu.writeHeld() {
+		return
+	}
+	g.RecomputeLayersIfStaleLocked()
 }

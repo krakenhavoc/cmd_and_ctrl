@@ -420,6 +420,22 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 			loss[c.Controller] += s * st.permanentValue(c)
 		}
 	}
+	// #6793 (symmetric_damage.go): a Descent that kills the bot first is
+	// a gain to sweep away, whoever controls it.
+	var answers float64
+	for i := range cards {
+		c := &cards[i]
+		if s := share[c.InstanceID]; s > 0 {
+			if v := st.symmetricDamageThreat(cfg, c); v > 0 {
+				loss[c.Controller] -= s * st.permanentValue(c)
+				answers += s * v
+			}
+		}
+	}
+	// #6658 (engine_growth.go): what the board it takes would have grown.
+	for id, g := range st.sweepGrowth(cfg, share) {
+		loss[id] += g
+	}
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {
 		if l := loss[id]; l != 0 && !e.Eliminated {
@@ -430,7 +446,7 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		}
 		after[id] = e
 	}
-	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me)
+	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + answers
 }
 
 // sweepShare is how much of permanent `c` one sweep removes: 1 for all

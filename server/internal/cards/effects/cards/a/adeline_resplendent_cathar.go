@@ -51,6 +51,8 @@ func init() {
 		Name:            "Adeline, Resplendent Cathar",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
+		// #6723: her power counts the Humans she makes as she attacks.
+		Purpose: game.Purpose{PowerCountsCreatures: true},
 		Static: []game.StaticAbility{{
 			Label:    "Power is equal to the number of creatures you control.",
 			Layer:    game.Layer7PT,

@@ -56,3 +56,71 @@ func upkeepsToDie(life, n int) int {
 	}
 	return max(k, 1)
 }
+
+// Answering one on the table (Config.AnswerSymmetricDamage, #6793).
+//
+// symmetricDamageLoses keeps the bot from casting Descent into a race it
+// loses. The other half is a Descent already out, cast by an opponent or
+// by the bot before the table's life moved, whose counters are already
+// climbing: removal aimed at it was priced as any enchantment's, and in
+// En-9043 the group-hug seat at 5 life cast Kynaios over the Austere
+// Command that would have destroyed it, then died to its trigger.
+//
+// From the counters on it now, the damage at its controller's k-th
+// upkeep is counters + n·k. When that kills the bot no later than some
+// live opponent, taking it off the table is worth what saving the bot's
+// seat is, the LethalBonus a kill of a seat is worth, while the bot dies
+// within symmetricAnswerUrgent of those upkeeps, falling off as 1/k past
+// them (a later death leaves other answers time). A Descent the bot wins the
+// race with keeps its price as before, and so does one with the knob
+// off.
+
+// symmetricAnswerUrgent is how many of the engine's upkeeps away the
+// bot's death may be for removing it to be priced at the whole floor.
+const symmetricAnswerUrgent = 2
+
+// symmetricDamageThreat is what removing permanent c is worth to the bot
+// when it is a symmetric upkeep damage engine that kills the bot first;
+// zero otherwise.
+func (st *state) symmetricDamageThreat(cfg Config, c *protocol.CardView) float64 {
+	if !cfg.AnswerSymmetricDamage || c == nil || c.Purpose == nil || st.view == nil {
+		return 0
+	}
+	n := c.Purpose.UpkeepDamageEachPlayerGrows
+	if n <= 0 || st.evals[st.me] == nil {
+		return 0
+	}
+	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
+		return 0
+	}
+	k0 := 0
+	for _, v := range c.Counters {
+		k0 += max(v, 0)
+	}
+	mine := upkeepsToDieFrom(st.myLife(), n, k0)
+	loses := false
+	for id, e := range st.evals {
+		if id == st.me || e == nil || e.Eliminated {
+			continue
+		}
+		if upkeepsToDieFrom(e.Life, n, k0) >= mine {
+			loses = true
+			break
+		}
+	}
+	if !loses {
+		return 0
+	}
+	return cfg.LethalBonus * min(1, float64(symmetricAnswerUrgent)/float64(mine))
+}
+
+// upkeepsToDieFrom is upkeepsToDie for an engine already carrying k0
+// counters: the damage at the k-th upkeep is k0 + n·k.
+func upkeepsToDieFrom(life, n, k0 int) int {
+	k, taken := 0, 0
+	for taken < life {
+		k++
+		taken += k0 + n*k
+	}
+	return max(k, 1)
+}

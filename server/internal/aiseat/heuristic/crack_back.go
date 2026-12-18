@@ -3,6 +3,7 @@ package heuristic
 import (
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -136,6 +137,10 @@ func attackPumped(theirs []*protocol.CardView) []*protocol.CardView {
 		pm := pp.TeamPump
 		for _, c := range out {
 			if pp.TeamPumpMinPower > 0 && c.Power < pp.TeamPumpMinPower {
+				continue
+			}
+			// #6723: Edgar Markov's counters go on Vampires only.
+			if pp.TeamPumpSubtype != "" && !hasSubtypeWord(c, strings.ToLower(pp.TeamPumpSubtype)) {
 				continue
 			}
 			c.Power += pm.Power

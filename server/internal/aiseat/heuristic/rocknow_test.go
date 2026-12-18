@@ -126,10 +126,10 @@ func TestIdleLateRockIsCastInTheLastMainPhase(t *testing.T) {
 	if got := moveLabel(in, on); got != "Cast Arcane Signet" {
 		t.Errorf("the bot makes %q (%s), want Arcane Signet", got, on.Reason)
 	}
-	// The first main phase is not the turn's last window: the bot may
-	// still draw into something, or attack and then cast.
+	// The first main phase is not the turn's last window: without #6835's
+	// IdleRockFirstMain the bot waits for it.
 	in = idleRockBoard(t, "precombat_main")
-	if d := decideWith(t, in, nil); in.Moves[d.Index].Kind != "pass" {
+	if d := decideWith(t, in, func(c *heuristic.Config) { c.IdleRockFirstMain = false }); in.Moves[d.Index].Kind != "pass" {
 		t.Errorf("in the first main phase the bot makes %q (%s), want a pass", moveLabel(in, d), d.Reason)
 	}
 }
@@ -143,5 +143,28 @@ func TestIdleLateRockWaitsForAPricedCast(t *testing.T) {
 	in.Moves = append(in.Moves, stampedCast(t, cardID(11), "Cast Grizzly Bears", "{1}{G}"))
 	if d := decideWith(t, in, nil); moveLabel(in, d) != "Cast Grizzly Bears" {
 		t.Errorf("the bot makes %q (%s), want the bear", moveLabel(in, d), d.Reason)
+	}
+}
+
+// TestIdleRockInTheFirstMainPhase is #6835: with IdleRockFirstMain the
+// first main phase is an idle-rock window too, and the rock still leaves
+// the mana every instant in hand costs. judged-9aa47bd8-1220-s1: Fellwar
+// Stone passed with seven mana open and Aetherize and Swan Song in hand.
+func TestIdleRockInTheFirstMainPhase(t *testing.T) {
+	in := idleRockBoard(t, "precombat_main")
+	if d := decideWith(t, in, nil); moveLabel(in, d) != "Cast Arcane Signet" {
+		t.Errorf("the bot makes %q (%s), want Arcane Signet in the first main phase", moveLabel(in, d), d.Reason)
+	}
+	// Seven Forests less the Signet's net one leave six: a six-mana
+	// instant is kept, a seven-mana one vetoes the rock.
+	for _, c := range []struct {
+		cost string
+		want string
+	}{{"{5}{G}", "Cast Arcane Signet"}, {"{6}{G}", "Pass priority"}} {
+		trick := spell(cardID(12), 0, "Big Trick", c.cost)
+		in := idleRockBoard(t, "precombat_main", trick)
+		if d := decideWith(t, in, nil); moveLabel(in, d) != c.want {
+			t.Errorf("with a %s instant in hand the bot makes %q (%s), want %q", c.cost, moveLabel(in, d), d.Reason, c.want)
+		}
 	}
 }

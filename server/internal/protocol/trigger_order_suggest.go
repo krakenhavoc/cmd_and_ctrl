@@ -51,7 +51,16 @@ import (
 //     and may then return it (#6962);
 //   - a pump until end of turn ("it gets +2/+2", Trail of Mystery)
 //     before what reads power, and a fight reads power (Temur War
-//     Shaman: the face-up creature fights with the +2/+2) (#6963).
+//     Shaman: the face-up creature fights with the +2/+2) (#6963);
+//   - a mill or a sacrifice before what counts the cards or card types
+//     in a graveyard, and an optional exile of a dying card (Mimic Vat)
+//     before that card's own "put it on the bottom of its owner's
+//     library" (#6964). A surveil is not moved ahead of a graveyard
+//     count: the cards it keeps on top are what a later mill takes.
+//   - energy ("you get {E}{E}") before what pays energy ("you may pay
+//     {E}{E}") or reads how much its controller has ("the amount of {E}
+//     you have"), #6942: Satya, Aetherflux Genius before Razorfield
+//     Ripper, Filigree Racer and Aetherstorm Roc.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -97,6 +106,29 @@ type TriggerTraits struct {
 	// Pumps is a trigger that gives a creature +N/+N, or +X/+0, until
 	// end of turn (#6963): what reads power reads it once it resolves.
 	Pumps bool
+	// FeedsGraveyard is a trigger that only adds cards to graveyards
+	// (#6964): a mill, or what destroys or sacrifices (an annihilator, an
+	// edict). A surveil is not one: it may put nothing there, and the
+	// cards it keeps on top are what a later mill takes.
+	FeedsGraveyard bool
+	// CountsGraveyard is a trigger whose result reads how many cards, or
+	// card types, are in a graveyard (#6964): Altar of the Goyf's "card
+	// types among cards in all graveyards", Cemetery Tampering's "twenty
+	// or more cards in your graveyard".
+	CountsGraveyard bool
+	// TakesDyingCard is an optional take of the card that died (#6964):
+	// Mimic Vat's "you may exile that card. If you do, …".
+	TakesDyingCard bool
+	// MovesDyingCard is a dying card's own move out of the graveyard
+	// (#6964): Murderous Rider's "put it on the bottom of its owner's
+	// library".
+	MovesDyingCard bool
+	// MakesEnergy is a trigger that gives its controller energy ("you
+	// get {E}{E}"), and ReadsEnergy one that pays it or grows with the
+	// amount they have (#6942). Razorfield Ripper is both: its +X/+X
+	// counts the {E} it has just given.
+	MakesEnergy bool
+	ReadsEnergy bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -238,7 +270,43 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("return a land you control to its owner's hand") {
 		t.ReturnsLand = true
 	}
+	// #6964: annihilator's stack label may carry no reminder text.
+	if has("annihilator") {
+		t.CausesDeaths = true
+	}
+	if t.CausesDeaths || has("mill ") || has("mills ") {
+		t.FeedsGraveyard = true
+	}
+	if has("cards in your graveyard") || has("cards in all graveyards") || has("cards in graveyards") ||
+		has("card types among cards in") || has("for each", "card in your graveyard") {
+		t.CountsGraveyard = true
+	}
+	// The Vat's stack label reads "exile that card; if you do, …".
+	if has("exile that card") && (has("you may") || has("if you do")) {
+		t.TakesDyingCard = true
+	}
+	if has("put it on the bottom of its owner's library") || has("shuffle it into its owner's library") {
+		t.MovesDyingCard = true
+	}
+	t.MakesEnergy, t.ReadsEnergy = energyUse(text)
 	return t
+}
+
+// energyUse reads whether a trigger gives its controller energy and
+// whether it pays energy or reads how much they have (#6942). A delayed
+// trigger the ability sets up is not read: Satya's "at the beginning of
+// the next end step, sacrifice that token unless you pay an amount of
+// {E}" pays later, not as Satya's trigger resolves.
+func energyUse(text string) (makes, reads bool) {
+	if i := strings.Index(text, "at the beginning of the next"); i >= 0 {
+		text = text[:i]
+	}
+	makes = strings.Contains(text, "you get {e}")
+	reads = strings.Contains(text, "pay {e}") || strings.Contains(text, "pay an amount of {e}") ||
+		strings.Contains(text, "amount of {e} you have") ||
+		// Razorfield Ripper's label, "you get {E}, then it gets +X/+X".
+		strings.Contains(text, "{e}, then it gets +x/+x")
+	return makes, reads
 }
 
 // boardCount reports whether a trigger reads how many creatures,
@@ -401,6 +469,25 @@ var triggerOrderRules = []triggerOrderRule{
 		// #6962: Amulet of Vigor's untap before Simic Growth Chamber's
 		// return, so the untapped land can be tapped for mana first.
 		return b2f(a.Untaps && !a.ReturnsLand && b.ReturnsLand)
+	}},
+	{"graveyard feeders before what counts the graveyard", func(a, b TriggerTraits, _ int) float64 {
+		// #6964: a mill or a sacrifice only adds to a graveyard, so
+		// what counts it later counts at least as many cards and card
+		// types (Annihilator before Altar of the Goyf). A count that
+		// feeds too (Cemetery Tampering's own mill) is weighed both
+		// ways and cancels against another such trigger.
+		return b2f(a.FeedsGraveyard && b.CountsGraveyard)
+	}},
+	{"an optional take of a dying card before its own move", func(a, b TriggerTraits, _ int) float64 {
+		// #6964: Mimic Vat may exile Murderous Rider before the
+		// Rider's trigger puts it on the bottom of its owner's
+		// library; the Vat's "may" lets the player decline.
+		return b2f(a.TakesDyingCard && !a.MovesDyingCard && b.MovesDyingCard)
+	}},
+	{"energy before what spends or counts it", func(a, b TriggerTraits, _ int) float64 {
+		// #6942: Razorfield Ripper both gets and counts energy; a plain
+		// maker goes before it, not the reverse.
+		return b2f(a.MakesEnergy && !a.ReadsEnergy && b.ReadsEnergy)
 	}},
 }
 

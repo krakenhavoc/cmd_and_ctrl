@@ -70,7 +70,9 @@ import (
 //     in the steps where they can still change it (Q1). A CAST that
 //     declares makes_blocker (a flash creature, an instant-speed token
 //     maker) also matches an opponent's end step with an empty stack
-//     (#6860, ADR 0009's amendment of 2026-12-18). Not beginning of
+//     (#6860, ADR 0009's amendment of 2026-12-18), and so does a CAST
+//     that draws its controller cards, whatever else it declares
+//     (#6965). Not beginning of
 //     combat, your own or anyone's. They matched your own beginning of
 //     combat (CR 507.2: the last priority before attacks) until the owner
 //     decided on 2026-10-31 (#4734) that a manland, a Crew row or a
@@ -504,14 +506,23 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // give up a creature is a sacrifice outlet beside whatever it declares
 // (castValueOnly's rule, ADR 0142 owner answer 4); one that declares
 // nothing, or exactly `value`, keeps today's class.
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack bool, costIDs ...[]uuid.UUID) *bool {
+//
+// draws is whether the announcement draws its controller cards
+// (castDraws): at an opponent's empty end step such a cast matches
+// whatever else it declares (#6965).
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws bool, costIDs ...[]uuid.UUID) *bool {
 	if answers != 0 && answers != game.AnswerValue && givesUpCreature(g, costIDs...) {
 		answers |= game.AnswerSacOutlet
 	}
 	// #6860: an opponent's empty end step is the window a flash creature
 	// or an instant-speed token maker is held for, so its cast matches
 	// there, as #2877 kept a value instant stopping you there.
-	if w.oppEndEmpty && answers.HasAny(game.AnswerMakesBlocker) {
+	// #6965: and an instant that draws cards (Intellectual Offering),
+	// whatever else it declares: the last window before your own turn,
+	// where a careful player casts a draw spell they held up. A
+	// value-only or undeclared cast already stops there (#2877), so this
+	// only reaches a draw that also declares another kind.
+	if w.oppEndEmpty && (answers.HasAny(game.AnswerMakesBlocker) || (draws && answers != 0 && answers != game.AnswerValue)) {
 		now := true
 		return &now
 	}

@@ -122,8 +122,16 @@ func (st *state) opponentsHoldCards() bool {
 // divided counter clause picks the bot's own). ok is false otherwise,
 // and with Config.KeepAnswers off.
 func (st *state) dividedDamageValue(cfg Config, ch *protocol.PendingChoiceView, targets []targetRef, dist map[string]int) (float64, bool) {
-	if !cfg.KeepAnswers || ch == nil || ch.PickTarget == nil || ch.PickTarget.Divide == nil || len(dist) == 0 || len(targets) == 0 {
+	if !cfg.KeepAnswers || ch == nil || ch.PickTarget == nil || ch.PickTarget.Divide == nil || len(targets) == 0 {
 		return 0, false
+	}
+	if len(dist) == 0 {
+		// #6763: a one-pick prompt (Polukranos' X of 1) carries no
+		// distribution: its one target takes the whole total.
+		if len(targets) != 1 || ch.PickTarget.Divide.Total <= 0 {
+			return 0, false
+		}
+		dist = map[string]int{targets[0].ID: ch.PickTarget.Divide.Total}
 	}
 	src := st.bf[ch.Source]
 	var v float64

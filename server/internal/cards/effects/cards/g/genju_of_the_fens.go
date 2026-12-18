@@ -27,6 +27,7 @@ func init() {
 		Name:         "Genju of the Fens",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(effects.Subtype("Swamp")),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: genjuOfTheFensGrant,
 			Activated: []effects.ActivatedAbility{{

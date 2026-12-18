@@ -4262,6 +4262,11 @@ func (g *Game) queuePickTargetLocked(tc TriggerContext, source Card, lki Charact
 //
 // Caller must hold g.mu.
 func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
+	// #6946, CR 603.3d: the targets are the board's as the trigger goes
+	// on the stack. A state-based action that has just moved a permanent
+	// only marks the layers stale, so a God whose devotion fell with it
+	// would still read as a creature and be offered for "any target".
+	g.layersCurrentForTargetsLocked()
 	for f.step < len(f.steps) {
 		clause := f.currentClause()
 		// The frame's source is a VALUE COPY taken when the trigger

@@ -2099,7 +2099,8 @@ func (e *enumerator) castMoveEmitter(
 	modeSpec := game.ModeSpecFor(game.CatalogKey(card))
 	// #2877: what the face being cast declares it answers, read once;
 	// the modes vary per announcement (castAnswersOf).
-	ownAnswers := game.CardPurposeOfPtr(&card).Answers
+	ownPurpose := game.CardPurposeOfPtr(&card)
+	ownAnswers := ownPurpose.Answers
 	permType := e.permType
 	exilePool := exileCardIDs
 	var discardXPool []uuid.UUID
@@ -2286,7 +2287,7 @@ func (e *enumerator) castMoveEmitter(
 			// #6523: and a cast aimed at the seat's own trigger on top
 			// of the stack answers it.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
-				e.answerWindow().castAnswersNow(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid)),
+				e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

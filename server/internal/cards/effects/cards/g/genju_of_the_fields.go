@@ -28,6 +28,7 @@ func init() {
 		Name:         "Genju of the Fields",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(effects.Subtype("Plains")),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key:       genjuOfTheFieldsGrant,
 			Triggered: []game.TriggeredAbility{effects.GapB139WheneverThisDealsDamageYouGainThatMuchLife("Genju of the Fields")},

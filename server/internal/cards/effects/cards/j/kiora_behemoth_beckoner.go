@@ -27,7 +27,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "−1: Untap target permanent.",
 			Cost:    effects.LoyaltyCost(-1),
-			Targets: effects.TargetPermanent("target permanent"),
+			Targets: effects.Beneficial(effects.TargetPermanent("target permanent")),
 			Effect:  effects.UntapFirstLegalTarget,
 		}},
 	})

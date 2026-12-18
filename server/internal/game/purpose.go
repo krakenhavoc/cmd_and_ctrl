@@ -127,6 +127,11 @@ type Purpose struct {
 	// damage grows each upkeep and hits every player alike, so whoever
 	// has the least life dies to it first. Declared on the card only.
 	UpkeepDamageEachPlayerGrows int
+	// PowerCountsCreatures is set on a creature whose power is the number
+	// of creatures its controller controls (#6723): Adeline, Resplendent
+	// Cathar. The tokens its controller makes as it attacks add to the
+	// damage it deals. Declared on the card only.
+	PowerCountsCreatures bool
 	// RemovesByExile is set on a spell whose removal of its target
 	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
 	// Indestructible and regeneration do not answer it, so a reader does
@@ -215,6 +220,12 @@ type Purpose struct {
 	// Syr Konrad, the Grim, Pitiless Plunderer. Refused without
 	// DeathPayoff.
 	DeathPayoffOthersOnly bool
+	// ReturnsGraveyardCreatures: the spell then puts every creature card
+	// each player exiled from their graveyard onto the battlefield under
+	// its owner's control (#6923: Living Death). It sits beside a Sweep
+	// that sacrifices every creature, which says what leaves. Refused
+	// off the card, or without that Sweep.
+	ReturnsGraveyardCreatures bool
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -277,6 +288,10 @@ type Purpose struct {
 	// LandfallPayoff, CreatureEnterPayoff, LifeGainPayoff), and on a row
 	// that declares nothing one firing does.
 	Fires TriggerFrequency
+	// AttackersAtLeast is the creatures a player must attack with to
+	// fire a FiresPlayerAttacks row (#6922): Aurelia, the Law Above's 3
+	// and 5. Refused off such a row, and such a row needs it.
+	AttackersAtLeast int
 	// PerOpponent: one firing does its amounts once for each opponent
 	// of its controller (#6659): Adeline, Resplendent Cathar's attack
 	// trigger is {Fires: you_attack, Tokens: 1, CreatureTokens: 1,
@@ -560,6 +575,13 @@ type Purpose struct {
 	// TeamPump {Power: 1, Toughness: 1, Keywords: [trample]} with 4.
 	// Zero is every creature. Refused without a TeamPump.
 	TeamPumpMinPower int
+	// TeamPumpSubtype limits TeamPump to the creatures its controller
+	// controls with this creature subtype (#6723): Edgar Markov's "put a
+	// +1/+1 counter on each Vampire you control" as it attacks is
+	// TeamPump {Power: 1, Toughness: 1} with "Vampire". The counters
+	// stay, but the bot reads them for the swing they join. Empty is
+	// every creature.
+	TeamPumpSubtype string
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has
@@ -730,6 +752,13 @@ const (
 	// attacks"). The row's DamageDefender is what one firing deals the
 	// player that creature attacks.
 	FiresCreatureAttacks TriggerFrequency = "creature_attacks"
+	// FiresPlayerAttacks: once each combat ANY player attacks with at
+	// least AttackersAtLeast creatures (#6922; Aurelia, the Law Above's
+	// "whenever a player attacks with five or more creatures"). The
+	// row's amounts are what one firing does for its controller, and
+	// its DamageEachOpponent goes to its controller's opponents, the
+	// attacker among them, whoever attacked.
+	FiresPlayerAttacks TriggerFrequency = "player_attacks"
 	// FiresSaddledAttacks: once each time its source attacks while
 	// saddled (#6851; Autarch Mammoth's "whenever it attacks while
 	// saddled, create a 3/3 green Elephant"). The row's amounts are what
@@ -740,7 +769,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresSaddledAttacks:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks:
 		return true
 	}
 	return false
@@ -1088,6 +1117,14 @@ type LandfallPayoff struct {
 	// 1. Not a payoff the bot prices, but cards the library loses, which
 	// a nearly empty library cannot spare.
 	Mills int
+	// TeamCounters is the +1/+1 counters it puts on each creature its
+	// controller controls of TeamSubtype, or on each creature it controls
+	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
+	// Plant. The board it grows a land at a time is what a wipe or a
+	// removal of the source denies.
+	TeamCounters int
+	// TeamSubtype is the creature subtype TeamCounters reaches ("Plant").
+	TeamSubtype string
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -1427,6 +1464,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
+		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		Discards:                    p.Discards + o.Discards,
@@ -1443,6 +1481,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
+		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,

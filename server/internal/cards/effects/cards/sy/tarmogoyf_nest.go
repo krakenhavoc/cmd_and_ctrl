@@ -29,6 +29,7 @@ func init() {
 		Name:         "Tarmogoyf Nest",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: tarmogoyfNestGrant,
 			Activated: []effects.ActivatedAbility{{

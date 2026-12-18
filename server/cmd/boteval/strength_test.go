@@ -50,7 +50,11 @@ func TestParseStrength(t *testing.T) {
 	} else if strings.Join(o.tables[0], ",") != strings.Join(botarena.DefaultStrengthTables[0], ",") || strings.Join(o.tables[3], ",") != strings.Join(botarena.WideStrengthTables[0], ",") {
 		t.Errorf("--tables all is not curated then wide: %v", o.tables)
 	}
-	for _, bad := range [][]string{{"--seeds", "0"}, {"--baseline", "assisted"}, {"--baseline", "nope"}, {"--no-games", "--no-suite"}, {"--fail-elo", "-5"}} {
+	// #6642: --current seats another heuristic arena contestant.
+	if o, err = parseStrength([]string{"--current", "heuristic-lookahead", "--baseline", "heuristic"}, io.Discard); err != nil || o.current.Variant != botarena.VariantLookahead {
+		t.Errorf("--current heuristic-lookahead: %+v, %v", o.current, err)
+	}
+	for _, bad := range [][]string{{"--seeds", "0"}, {"--current", "assisted"}, {"--current", "nope"}, {"--baseline", "assisted"}, {"--baseline", "nope"}, {"--no-games", "--no-suite"}, {"--fail-elo", "-5"}} {
 		if _, err := parseStrength(bad, io.Discard); err == nil {
 			t.Errorf("%v parsed", bad)
 		}
@@ -58,7 +62,7 @@ func TestParseStrength(t *testing.T) {
 }
 
 func TestStrengthSuiteReportsByArea(t *testing.T) {
-	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir)
+	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir, botarena.SeatSpec{})
 	if err != nil {
 		t.Fatal(err)
 	}

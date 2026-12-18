@@ -27,6 +27,7 @@ func init() {
 		Name:         "Leafdrake Roost",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: leafdrakeRoostGrant,
 			Activated: []effects.ActivatedAbility{{
