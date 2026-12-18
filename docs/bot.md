@@ -3937,6 +3937,21 @@ It now declares #6595's `creature_enters` yield (a +1/+1 counter and a
 card). Measured in
 [bot-testing.md](bot-testing.md#a-fetch-before-the-casts-and-the-great-henges-yield-6903-s75).
 
+**An idle rock in the first main phase** (#6835, `IdleRockFirstMain`,
+`idle_rock_first_main.go`). `IdleLateRocks` casts a late mana rock with
+mana nothing else wants only in the turn's last main phase, so in the
+first one Fellwar Stone was passed with seven mana open, Aetherize and
+Swan Song in hand and Sai, Master Thopterist out
+(`judged-9aa47bd8-1220-s1`). The first main phase is now an idle-rock
+window too, under the same vetoes, when the rock leaves untapped mana
+(net of what it makes at once) for every instant and flash card in hand
+together plus the dearest activation on offer that needs no sorcery
+timing and costs only mana and taps: combat's share of the mana. This
+amends [ADR 0126](decisions/0126-bots-that-play-their-decks.md#amendment-2026-12-18-an-idle-rock-in-the-first-main-phase).
+`BaselineConfig()` turns it off; `heuristic-lateidlerock` seats today's
+heuristic without it. Measured in
+[bot-testing.md](bot-testing.md#an-idle-rock-in-the-first-main-phase-6835-s75).
+
 **A one-shot permanent is cracked with mana that would go unused**
 (#6759, `CrackOneShots`, `one_shot.go`). Wayfarer's Bauble ("{2}, {T},
 Sacrifice: search for a basic land, put it onto the battlefield tapped")

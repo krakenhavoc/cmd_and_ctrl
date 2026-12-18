@@ -141,6 +141,10 @@ In the turn's last main-phase window (§5's first window: the bot's own last mai
 
 It is `Config.IdleLateRocks`, on in `DefaultConfig()` and off in `BaselineConfig()`. It is a price, not part of ADR 0136's plan, so `heuristic-noplan` has it too. Measured in [ADR 0136](0136-planning-the-turns-mana.md#amendment-2026-10-09-a-rock-against-a-spell-over-two-turns)'s PR 4c, which also carries the same day's two-turn amendment.
 
+#### Amendment 2026-12-18: an idle rock in the first main phase
+
+#6835 and round 11's judged study (#3615): the 2026-10-09 amendment left the first main phase unchanged "because combat and the draw may still give that mana a use", and the bot passed its first main phase with Fellwar Stone in hand, seven mana open, Aetherize and Swan Song in hand (five mana between them) and Sai, Master Thopterist making a Thopter for the cast. In the bot's own first main phase its draw step has passed; what is left is combat and the opponents' turns, and what they can spend the mana on is what the bot holds at instant speed. So the first main phase is now an idle-rock window too, under the same conditions and vetoes, when the rock leaves untapped mana, net of what it makes at once and counted by ADR 0136's mana model, for every instant and flash card in hand together plus the dearest activation on offer that needs no sorcery timing and costs only mana and taps. It is `Config.IdleRockFirstMain`, on in `DefaultConfig()`, off in `BaselineConfig()` and in the arena's `heuristic-lateidlerock`.
+
 ### 3. Other permanents: priced by mana value and by what their rows say
 
 Ranked second. This covers the enchantment and artifact engines, Equipment, Vehicles, Altars, and every small creature.

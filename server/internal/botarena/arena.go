@@ -904,6 +904,14 @@ const VariantCastBeforeFetch = "castbeforefetch"
 // CastBeforeFetchContestant is an arena name only.
 const CastBeforeFetchContestant = string(tiers.Heuristic) + "-" + VariantCastBeforeFetch
 
+// VariantLateIdleRock is today's heuristic leaving an idle mana rock for
+// the turn's last main phase, as before #6835 (Config.IdleRockFirstMain
+// false), seated as `heuristic-lateidlerock`.
+const VariantLateIdleRock = "lateidlerock"
+
+// LateIdleRockContestant is an arena name only.
+const LateIdleRockContestant = string(tiers.Heuristic) + "-" + VariantLateIdleRock
+
 // VariantKeepOneShots is today's heuristic charging a one-shot source
 // (Wayfarer's Bauble) its board value in every window, as before #6759
 // (Config.CrackOneShots false), seated as `heuristic-keeponeshots`.
@@ -1688,6 +1696,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-holdland` (#6787) is one too.
 // `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-castbeforefetch` (#6903) is one too.
+// `heuristic-lateidlerock` (#6835) is one too.
 // `heuristic-keeponeshots` (#6759) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
@@ -1971,6 +1980,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
 	case CastBeforeFetchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastBeforeFetch}, nil
+	case LateIdleRockContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLateIdleRock}, nil
 	case XBeforeLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
 	case KeepOneShotsContestant:
@@ -2446,7 +2457,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantHoldLand, VariantXBeforeLand:
 		return true
-	case VariantCastBeforeFetch:
+	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
 	case VariantKeepOneShots:
 		return true
@@ -3520,6 +3531,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCastBeforeFetch:
 		h := heuristic.DefaultConfig()
 		h.FetchBeforeCasts = false
+		opt.Heuristic = &h
+	case VariantLateIdleRock:
+		h := heuristic.DefaultConfig()
+		h.IdleRockFirstMain = false
 		opt.Heuristic = &h
 	case VariantXBeforeLand:
 		h := heuristic.DefaultConfig()
