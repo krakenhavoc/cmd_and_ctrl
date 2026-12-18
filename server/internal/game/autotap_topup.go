@@ -495,6 +495,12 @@ func (g *Game) autoTapTopUpMemoLocked(
 				if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
 				}
+				// The plans that hill-climb cannot reach: every Keep
+				// source left out at once, and a permanent tapped for
+				// less than it makes left out (autotap_costed_better.go).
+				if better, ok := g.fullerPlanLocked(controller, plan, short, excluded, wish); ok && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
+					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
+				}
 			}
 			// #6834: the plan taps a utility land, a rock or a mana
 			// creature (#6690's Keep), and a Signet the plain lands fund
@@ -532,6 +538,13 @@ func (g *Game) autoTapTopUpMemoLocked(
 	// sources and the floating pool pays the WHOLE cost, so the cost
 	// itself is what the executor colour-picks against.
 	if plan, ok := g.autoTapCostedLocked(p, cost, xValue, excluded, wish); ok {
+		// The checks the ordinary plan gets above (Keep, held cards,
+		// overshoot), for the costed plan: autotap_costed_better.go.
+		if !probe {
+			if better, bok := g.betterCostedLocked(p, plan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
+				plan = better
+			}
+		}
 		return plan, cost, true
 	}
 	return nil, ParsedCost{}, false
