@@ -36,7 +36,7 @@ func init() {
 		Name:         "Greater Good",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:   "Sacrifice a creature: Draw cards equal to the sacrificed creature's power, then discard three cards.",
+			Label: "Sacrifice a creature: Draw cards equal to the sacrificed creature's power, then discard three cards.",
 			// #6790: the draw is declared so the heuristic's library
 			// clock and its draw price see it.
 			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, DrawsCounted: game.DrawCountSacrificedPower, Discards: 3},
