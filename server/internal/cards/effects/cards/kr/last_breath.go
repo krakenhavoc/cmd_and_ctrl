@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "e6fb4f0d-ce49-4913-a2ef-88365e4916cf",
 		Name:         "Last Breath",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature with power 2 or less", effects.PowerLE(2)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard || !ctx.IsTargetLegal(item.Targets[0]) {

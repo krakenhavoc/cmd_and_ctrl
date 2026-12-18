@@ -2516,6 +2516,23 @@ The Altars' mana abilities sacrifice a creature, so the bot does not
 activate them for floating mana. The auto-tapper uses them when a cast
 needs the mana, as it always did.
 
+**A sacrifice in response to an exile** (`Config.SacrificeExiledAnyway`,
+`sacrifice_exiled.go`, #6850). A creature an opponent's item on the stack
+is about to exile never reaches the graveyard, so its own death triggers and the outlet's payoff are lost
+with it. The catalog's `Purpose.RemovesByExile` (#6789) says which spells
+exile: this change declares it on the instants and sorceries whose Oracle
+text opens by exiling their target (Path to Exile, Anguished Unmaking,
+Despark, Reality Shift and 93 more, found from the oracle fixtures).
+Such a creature costs nothing to sacrifice, and each of its own `death_payoff` or `self_dies` rows is
+credited at `DeathPayoff`. The Altars are mana abilities: Layer A's
+`mana-only` rule passed them, so with the switch on the heuristic tier
+sets `rules.Options.ManaSacrificeAnswers` and Layer A escalates a window
+where a mana ability sacrifices a permanent an opponent's item targets,
+and the scorer prices that mana move as the sacrifice. A destroy keeps
+the dying-anyway price: the death triggers happen either way.
+`heuristic-noexiledsacrifice` turns it off; `BaselineConfig` leaves it
+off.
+
 ### Removal the stack already makes (#3615, S75)
 
 With `Config.PriceStackDoom` (`stack_doom.go`), a removal pick is priced

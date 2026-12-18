@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "7ce28a3c-5f93-4434-918e-1e74f9fc71d8",
 		Name:         "Time to Reflect",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature that blocked or was blocked by a Zombie this turn", timeToReflectCreature),
 		OnResolve:    func(item *game.StackItem, ctx *effects.Context) error { return effects.ExileTheFirstTargetIfLegal(ctx) },
 	})

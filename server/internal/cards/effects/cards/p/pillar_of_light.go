@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "643c1ee3-a653-4a6c-b705-a61f3b67e38c",
 		Name:         "Pillar of Light",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetCreature("target creature with toughness 4 or greater", effects.ToughnessGE(4)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstLegalCardTarget(ctx.Game, item)

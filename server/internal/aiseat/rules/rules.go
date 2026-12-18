@@ -114,6 +114,13 @@ type Options struct {
 	// heuristic-baseline) would take some of those activations, and
 	// Layer A must never change how its tier plays.
 	NoValueOnly bool
+	// ManaSacrificeAnswers keeps RuleManaOnly from passing a window
+	// where a mana ability sacrifices a permanent an opponent's spell or
+	// ability on the stack targets (#6850): Ashnod's Altar sacrificing a
+	// creature Swords to Plowshares is about to exile. The heuristic
+	// seated with Config.SacrificeExiledAnyway prices that window; every
+	// other caller leaves it off.
+	ManaSacrificeAnswers bool
 }
 
 // Verdict is Layer A's answer for one window.
@@ -232,6 +239,9 @@ func ResolveWith(in aiseat.Input, opt Options) Verdict {
 	}
 
 	switch {
+	case lands == 0 && mana > 0 && opt.ManaSacrificeAnswers && manaSacrificesTarget(in):
+		return escalate(RuleNone)
+
 	case lands == 0 && mana > 0:
 		// Casts auto-tap for their costs, so a bare mana activation
 		// adds nothing the bot could not have had on demand, and the
@@ -249,6 +259,45 @@ func ResolveWith(in aiseat.Input, opt Options) Verdict {
 			Reason: "free land drop: " + landLabel}
 	}
 	return escalate(RuleNone)
+}
+
+// manaSacrificesTarget reports whether a mana move on offer sacrifices a
+// permanent an opponent's item on the stack targets (#6850).
+func manaSacrificesTarget(in aiseat.Input) bool {
+	if in.View.StackItems == nil {
+		return false
+	}
+	me := in.Seat.String()
+	targeted := map[string]bool{}
+	for i := range in.View.StackItems {
+		it := &in.View.StackItems[i]
+		if it.Controller == me {
+			continue
+		}
+		for _, t := range it.Targets {
+			targeted[t.ID] = true
+		}
+	}
+	if len(targeted) == 0 {
+		return false
+	}
+	for i := range in.Moves {
+		if in.Moves[i].Kind != legal.KindMana {
+			continue
+		}
+		var p struct {
+			SacrificeIDs []string `json:"sacrifice_ids"`
+		}
+		if json.Unmarshal(in.Moves[i].Params, &p) != nil {
+			continue
+		}
+		for _, id := range p.SacrificeIDs {
+			if targeted[id] {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func escalate(rule string) Verdict {

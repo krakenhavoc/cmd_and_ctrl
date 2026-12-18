@@ -24,7 +24,7 @@ func init() {
 		Name:         "Exile",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target nonwhite attacking creature", effects.Not(effects.OfColor("W")), effects.AttackingCreature()),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		OnResolve:    exileTheAttackerAndGainItsToughness,
 	})
 }

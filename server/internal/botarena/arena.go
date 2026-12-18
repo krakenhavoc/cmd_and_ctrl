@@ -1356,6 +1356,13 @@ const VariantBareModes = "baremodes"
 // BareModesContestant is an arena name only.
 const BareModesContestant = string(tiers.Heuristic) + "-" + VariantBareModes
 
+// VariantNoExiledSacrifice is today's heuristic reading an opponent's exile of its creature as any removal, and passing an Altar's sacrifice in response, as before #6850
+// (Config.SacrificeExiledAnyway false), seated as `heuristic-noexiledsacrifice`.
+const VariantNoExiledSacrifice = "noexiledsacrifice"
+
+// NoExiledSacrificeContestant is an arena name only.
+const NoExiledSacrificeContestant = string(tiers.Heuristic) + "-" + VariantNoExiledSacrifice
+
 // VariantNoOpenFree is today's heuristic holding an attack at a seat with nothing that can block it to PassThreshold,
 // as before #6795 (Config.AttackOpenFree false), seated as `heuristic-noopenfree`.
 const VariantNoOpenFree = "noopenfree"
@@ -1626,6 +1633,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
+// `heuristic-noexiledsacrifice` (#6850) is one too.
 // `heuristic-ownseatfirst` (#6848) is one too.
 // `heuristic-baremodes` (#6849) is one too.
 // `heuristic-instantcounterbar` (#6657) is one too.
@@ -1971,6 +1979,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnSeatFirst}, nil
 	case BareModesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBareModes}, nil
+	case NoExiledSacrificeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExiledSacrifice}, nil
 	case NoOpenFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
 	case InstantCounterBarContestant:
@@ -2389,6 +2399,8 @@ func knownVariant(v string) bool {
 	case VariantOwnSeatFirst:
 		return true
 	case VariantBareModes:
+		return true
+	case VariantNoExiledSacrifice:
 		return true
 	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas:
 		return true
@@ -3554,6 +3566,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBareModes:
 		h := heuristic.DefaultConfig()
 		h.BareModesRemove = false
+		opt.Heuristic = &h
+	case VariantNoExiledSacrifice:
+		h := heuristic.DefaultConfig()
+		h.SacrificeExiledAnyway = false
 		opt.Heuristic = &h
 	case VariantNoOpenFree:
 		h := heuristic.DefaultConfig()

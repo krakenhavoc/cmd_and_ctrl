@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "e36b78ed-4e3e-406d-85b3-fe0deb493418",
 		Name:         "Ray of Ruin",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, Scry: 1},
 		Targets: effects.TargetPermanent("target creature, Vehicle, or nonbasic land",
 			effects.Or(effects.Creature(), effects.HasSubtype("Vehicle"), effects.B10NonbasicLand())),
 		OnResolve: effects.ResolveSteps(effects.ExileChosenTarget{}, effects.Scry{N: 1}),

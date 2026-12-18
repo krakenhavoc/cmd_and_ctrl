@@ -348,6 +348,14 @@ type Config struct {
 	// nothing of the bot's own clears: below LeftoverThreshold, because
 	// the counters are otherwise lost for nothing (doomed_counters.go).
 	DoomedCounterBar float64
+	// SacrificeExiledAnyway prices sacrificing a permanent an opponent's
+	// item on the stack is about to exile (RemovesByExile) at nothing, and
+	// credits its own death triggers at DeathPayoff; a mana ability that
+	// sacrifices it (Ashnod's Altar) is priced as that sacrifice, and
+	// Layer A lets such a window through (sacrifice_exiled.go, #6850).
+	// Off (the baseline and the arena's `heuristic-noexiledsacrifice`)
+	// an exile is read as any removal.
+	SacrificeExiledAnyway bool
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -2552,7 +2560,9 @@ func DefaultConfig() Config {
 		SacrificeDyingAnyway: true,
 		DoomedCounters:       true,
 		DoomedCounterBar:     -1.00,
-		DeathPayoff:          0.60,
+		// #6850: and certainly when an exile is taking it.
+		SacrificeExiledAnyway: true,
+		DeathPayoff:           0.60,
 
 		PriceAnswers:        true,
 		PriceAnswerOnlyRows: true,
@@ -2767,6 +2777,7 @@ func BaselineConfig() Config {
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
 	c.DoomedCounters = false
+	c.SacrificeExiledAnyway = false
 	c.DeathPayoff = 0
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false

@@ -759,6 +759,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		return v, reason
 
 	case legal.KindMana:
+		// #6850 (sacrifice_exiled.go): an Altar sacrificing what an
+		// opponent's exile is about to take.
+		if v, ok := p.manaSacrificeValue(st, m); ok {
+			return v, "sacrifice what is being exiled anyway"
+		}
 		// Casts already carry auto_tap, so floating mana buys the bot
 		// nothing and empties at the next step boundary (CR 106.4).
 		// Priced negative so it is only ever reached when literally

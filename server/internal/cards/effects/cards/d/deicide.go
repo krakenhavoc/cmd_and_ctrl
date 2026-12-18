@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "e421d2bd-740a-40dd-8a10-205edd4991ee",
 		Name:         "Deicide",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target enchantment", effects.Enchantment()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)

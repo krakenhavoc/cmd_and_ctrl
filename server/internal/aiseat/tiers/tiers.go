@@ -235,6 +235,9 @@ func New(t Tier, opt Options) (aiseat.Policy, error) {
 		// Layer A's value-only rule agrees with the heuristic only when
 		// it prices declared answers (ADR 0142 decision 6).
 		f.Options.NoValueOnly = opt.Heuristic != nil && !opt.Heuristic.PriceAnswers
+		// #6850: an Altar's sacrifice of what an exile is taking is a
+		// decision when the heuristic prices it.
+		f.Options.ManaSacrificeAnswers = opt.Heuristic == nil || opt.Heuristic.SacrificeExiledAnyway
 		return f, nil
 
 	case Assisted, Strong:

@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "599faf5b-88fd-4373-b6ce-6047a67b30ea",
 		Name:         "Ironwright's Cleansing",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileFirstTarget(ctx.Game, item)

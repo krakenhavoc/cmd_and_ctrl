@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "15c6837c-775b-4b4a-a2f7-9fd79215fa05",
 		Name:         "Gravkill",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets:      effects.TargetPermanent("target creature or Spacecraft", effects.Or(effects.Creature(), effects.HasSubtype("Spacecraft"))),
 		OnResolve:    effects.ResolveSteps(effects.Instruction(effects.ExileTheFirstTargetIfLegal)),
 	})
