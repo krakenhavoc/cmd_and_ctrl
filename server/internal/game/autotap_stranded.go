@@ -160,7 +160,13 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		return nil, false
 	}
 	consider(cplan)
-	if !stranded && was.payable < len(j.held) {
+	// #6995: when the first plan strands the Signet, the costed plan's own
+	// funding may spend the land a held card needs (seed 36718: Orzhov
+	// Signet funded by the Plains Doomed Traveler wants, a Swamp beside
+	// it), so the alternatives are tried then too while a held card is
+	// left unpayable.
+	cnow, _ := j.judge(cplan, all)
+	if (!stranded && was.payable < len(j.held)) || (stranded && cnow.payable < len(j.held)) {
 		isCosted := make(map[uuid.UUID]bool, len(costed))
 		for _, s := range costed {
 			isCosted[s.CardID] = true

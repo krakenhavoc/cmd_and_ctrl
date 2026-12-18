@@ -400,6 +400,16 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 				return a.better(b)
 			})
 	}
+	// #6995, #6996: a plan one swap away. Leaving a permanent out lets the
+	// planner split the cost afresh, and it may keep the wrong lands: with
+	// Arch of Orazca left out it paid Hakbal's {6}{G}{U} with four Forests
+	// and four Islands, which strands Alandra's {U}{U}, so the climb never
+	// moved. Swapping one planned permanent for one specific unplanned one
+	// (a Forest for Arch of Orazca, a Swamp for the Plains a held Doomed
+	// Traveler needs) reaches the plan a player paying by hand would pick.
+	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.keep > 0 {
+		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
+	}
 	return best
 }
 
@@ -411,6 +421,131 @@ func heldSourceMemo(g *Game, wish *autoTapWish) *ManaSourceMemo {
 		return wish.sources
 	}
 	return NewManaSourceMemo(g)
+}
+
+// swapHeldLocked is keepHeldCardsLocked's swap step (#6995, #6996): from
+// `best`, it tries the plans that tap one planned permanent fewer and one
+// named unplanned permanent instead (every other unplanned candidate is
+// left out for that solve, so the planner must use the one named), and
+// moves to the one the held-cards judge ranks highest while it beats the
+// plan it climbs from and spends nothing `first` did not. Permanents of
+// one name are one choice, a Keep source is swapped out first, and it
+// tries at most heldSearchCap alternatives, judged with a budget of their
+// own so the climbs before it cannot starve it.
+//
+// Ordering only, as the climb: the same cost from the same candidates, a
+// caller's locks and exclusions kept, the plan carried out on a clone
+// first by the caller.
+//
+// Caller must hold g.mu.
+func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	held []heldCard, sources []tapSource, best tapPlan, first heldThrift) tapPlan {
+	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+		sources: heldSourceMemo(g, wish)}
+	bestScore, _ := j.judge(best, sources)
+	// A held card the whole board could not pay for, nothing tapped, no
+	// swap makes payable: with no Keep source tapped and every card that
+	// could be payable payable, there is nothing to gain.
+	if bestScore.keep == 0 {
+		if ceiling, _ := j.judge(nil, sources); bestScore.payable >= ceiling.payable {
+			return best
+		}
+	}
+	tries := 0
+	for improved := true; improved && tries < heldSearchCap; {
+		improved = false
+		planned := make(map[uuid.UUID]bool, len(best))
+		for _, e := range best {
+			planned[e.CardID] = true
+		}
+		// The unplanned candidates, one per name, and every one of them.
+		var ins []tapSource
+		seenIn := map[string]bool{}
+		var unplanned []uuid.UUID
+		seenID := map[uuid.UUID]bool{}
+		for _, s := range sources {
+			if planned[s.CardID] || excluded[s.CardID] || seenID[s.CardID] {
+				continue
+			}
+			seenID[s.CardID] = true
+			unplanned = append(unplanned, s.CardID)
+			if name := g.sourceNameLocked(s.CardID); !seenIn[name] {
+				seenIn[name] = true
+				ins = append(ins, s)
+			}
+		}
+		if len(ins) == 0 {
+			break
+		}
+		// The planned permanents, one per name, Keep sources first.
+		var outs []plannedTap
+		seenOut := map[string]bool{}
+		for pass := 0; pass < 2; pass++ {
+			for _, e := range best {
+				s, ok := sourceFor(sources, e)
+				if !ok || (s.Keep != keepPlain) != (pass == 0) {
+					continue
+				}
+				// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+				if full, named := excluded[e.CardID]; named && !full {
+					continue
+				}
+				if name := g.sourceNameLocked(e.CardID); !seenOut[name] {
+					seenOut[name] = true
+					outs = append(outs, e)
+				}
+			}
+		}
+		var next tapPlan
+		var nextScore heldScore
+		for _, e := range outs {
+			outName := g.sourceNameLocked(e.CardID)
+			for _, in := range ins {
+				if tries >= heldSearchCap {
+					break
+				}
+				if g.sourceNameLocked(in.CardID) == outName {
+					continue
+				}
+				tries++
+				ex := make(map[uuid.UUID]bool, len(excluded)+len(unplanned)+1)
+				for id, full := range excluded {
+					ex[id] = full
+				}
+				for _, id := range unplanned {
+					if id != in.CardID {
+						ex[id] = true
+					}
+				}
+				ex[e.CardID] = true
+				alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
+				if !ok {
+					continue
+				}
+				sc, th := j.judge(alt, sources)
+				if !th.noDearerThan(first) || !sc.better(bestScore) {
+					continue
+				}
+				if next == nil || sc.better(nextScore) {
+					next, nextScore = alt, sc
+				}
+			}
+		}
+		if next != nil {
+			best, bestScore = next, nextScore
+			improved = true
+		}
+	}
+	return best
+}
+
+// sourceNameLocked is the name of the permanent or card a candidate
+// belongs to, "" when it is not found.
+func (g *Game) sourceNameLocked(id uuid.UUID) string {
+	if c, ok := g.cardInZoneLocked(g.Battlefield, id); ok {
+		return c.Name
+	}
+	return id.String()
 }
 
 // climbHeldLocked is keepHeldCardsLocked's hill-climb: from `best`, it
