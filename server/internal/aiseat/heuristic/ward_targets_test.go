@@ -37,7 +37,6 @@ func wardPick(t *testing.T, ward string, lands int, seatOpts ...func(*protocol.P
 	return warded, plain, view
 }
 
-
 func TestATriggerSkipsAWardItCannotPay(t *testing.T) {
 	ignore := heuristic.DefaultConfig()
 	ignore.PriceUnpaidWard = false
