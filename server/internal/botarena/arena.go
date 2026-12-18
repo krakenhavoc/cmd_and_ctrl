@@ -1019,6 +1019,14 @@ const VariantFreeLife = "freelife"
 // FreeLifeContestant is an arena name only.
 const FreeLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeLife
 
+// VariantFreeDamage is today's heuristic casting a symmetric upkeep
+// damage engine as before #6793 (Config.PriceSymmetricDamage false),
+// seated as `heuristic-freedamage`.
+const VariantFreeDamage = "freedamage"
+
+// FreeDamageContestant is an arena name only.
+const FreeDamageContestant = string(tiers.Heuristic) + "-" + VariantFreeDamage
+
 // VariantCastOnOwnStack is today's heuristic casting with only its own items on the stack, as before #6696
 // (Config.CastWaitsForOwnStack false), seated as `heuristic-castonownstack`.
 const VariantCastOnOwnStack = "castonownstack"
@@ -1541,6 +1549,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
 	case FreeLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeLife}, nil
+	case FreeDamageContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case UpkeepActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case CastOnOwnStackContestant:
@@ -1925,6 +1935,8 @@ func knownVariant(v string) bool {
 	case VariantFreeXLife:
 		return true
 	case VariantFreeLife:
+		return true
+	case VariantFreeDamage:
 		return true
 	case VariantUpkeepActivations:
 		return true
@@ -2923,6 +2935,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFreeLife:
 		h := heuristic.DefaultConfig()
 		h.PriceLifeBuys = false
+		opt.Heuristic = &h
+	case VariantFreeDamage:
+		h := heuristic.DefaultConfig()
+		h.PriceSymmetricDamage = false
 		opt.Heuristic = &h
 	case VariantUpkeepActivations:
 		h := heuristic.DefaultConfig()

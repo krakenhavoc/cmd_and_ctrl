@@ -1129,6 +1129,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else {
 		v -= life
 	}
+	// #6793 (symmetric_damage.go): Descent into Avernus kills whoever
+	// has the least life first.
+	if p.symmetricDamageLoses(st, card) {
+		return suicideValue, "cast declined: its upkeep damage kills the bot before the table"
+	}
 	// #6711 (xlife_sweep.go): Toxic Deluge's X is paid in life.
 	if life, refuse := p.xLifeSweepCost(st, card, cp); refuse {
 		return suicideValue, "cast declined: the life its X pays would take it below the floor"

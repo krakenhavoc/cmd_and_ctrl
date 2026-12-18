@@ -1004,6 +1004,12 @@ type Config struct {
 	// refused below LifeFloor. Off (the baseline and the arena's
 	// `heuristic-freelife`) each is priced as before.
 	PriceLifeBuys bool
+	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
+	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
+	// kills the bot no later than it kills every live opponent. Off (the
+	// baseline and the arena's `heuristic-freedamage`) it is priced as
+	// the Treasures it makes, as before.
+	PriceSymmetricDamage bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -2017,6 +2023,8 @@ func DefaultConfig() Config {
 		PriceXLifeSweeps: true,
 		// #6713: life is priced by what it buys.
 		PriceLifeBuys: true,
+		// #6793: a symmetric damage engine is a race the bot must win.
+		PriceSymmetricDamage: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
@@ -2497,6 +2505,7 @@ func BaselineConfig() Config {
 	c.FullestTargetSets = false
 	c.PriceXLifeSweeps = false
 	c.PriceLifeBuys = false
+	c.PriceSymmetricDamage = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.SurviveSavesByThreat = false

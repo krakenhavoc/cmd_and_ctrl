@@ -27,6 +27,9 @@ func init() {
 		OracleID:     "1313da2f-92bb-4862-9153-373972cc1520",
 		Name:         "Descent into Avernus",
 		Completeness: effects.CompletenessFull,
+		// #6793: the damage its upkeep deals every player, its controller
+		// among them, declared for a bot's price.
+		Purpose: game.Purpose{UpkeepDamageEachPlayerGrows: 2},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventStepBegan, effects.StepBegan(game.StepUpkeep, true), label, effects.Do(
 				// The Treasures wait for a prompt the counters ask (CR 608.2c, #4155).
