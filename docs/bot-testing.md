@@ -5717,6 +5717,7 @@ row was offered and used:
 |---|---|---:|---|---|---|
 | head to head, `--tables` dsc, m3c, otc `--baseline heuristic-keeponeshots` | 1000–1007 | 48 | 23 / 25, 47.9% (34.5–61.7) | 0 / 1 |
 | against the pin, curated tables | 1000–1007 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89 | 6 / 0 |
+| develop against the pin, same deals | 1000–1007 | 48 | 30 / 18, identical | 6 / 0 |
 
 The games are noise: a land a turn earlier from a one-mana artifact is a
 small edge. It is kept because it removes a clearly wrong decision (the
