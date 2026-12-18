@@ -23,7 +23,7 @@ import (
 const oracleToxicDelugeBot = "afaef788-34d1-460b-b884-9d7ae6ddeb18"
 
 func TestALobbySeatIsOfferedTheDelugeAtTheBoardsToughness(t *testing.T) {
-	room := newGraveyardRoom(t, 67110)
+	room := newGraveyardRoom(t, 10601)
 	g := room.Game
 	bot, opp := g.Seats[0], g.Seats[1]
 	bot.Life = 34

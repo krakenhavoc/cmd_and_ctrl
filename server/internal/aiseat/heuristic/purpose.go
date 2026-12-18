@@ -57,6 +57,10 @@ type purposeSet struct {
 	drawsCounted string
 	pileSplit    int
 	counted      bool
+	// eachDrawsX is set when each player draws the announced X (#6714,
+	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
+	// gift.
+	eachDrawsX bool
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -114,6 +118,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		}
 		ps.pileSplit += p.PileSplit
 	}
+	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
 	ps.discards += p.Discards
 	ps.lands += p.Lands
 	ps.landsUntapped += p.LandsUntapped
@@ -137,7 +142,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 
 // hasAmounts reports whether any §6 amount is declared.
 func (ps purposeSet) hasAmounts() bool {
-	return ps.draws != 0 || ps.counted || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
+	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
 		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0
 }
 
@@ -231,6 +236,10 @@ func rowAt(src *protocol.CardView, index int) *protocol.ActivatedAbilityView {
 // its amounts under PricePurposes, its sweeps under PriceSweeps. When it
 // does not, the caller keeps the price it had before ADR 0126.
 func (p *Policy) purposePriced(ps purposeSet) bool {
+	if ps.eachDrawsX && !p.cfg.PriceSymmetricDraws {
+		// #6714: priced as it was before the draw was declared.
+		return false
+	}
 	if ps.counted && !p.cfg.PriceCountedDraws {
 		// #6593: priced as it was before the draw was declared.
 		return false
@@ -254,6 +263,8 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		// #6593: the cards drawn, counted on this board, and those past
 		// the hand-size room at a quarter (draw_value.go).
 		v += p.drawsValue(st, st.drawnCards(ps, x), self)
+		// #6714: a draw each player gets (symmetric_draw.go).
+		v += p.symmetricDrawValue(st, ps, x, self)
 		v -= p.cfg.DiscardWeight * float64(ps.discards)
 		// The discards may trigger the bot's own discard payoffs
 		// (discard_payoff.go): Mary Read's loot with an Island in hand

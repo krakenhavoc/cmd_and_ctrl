@@ -30,8 +30,10 @@ func init() {
 		HandSize:     []game.HandSizeStatic{effects.PlayersHaveNoMaxHandSize()},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "{X}{X}, {T}: Each player draws X cards.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Label: "{X}{X}, {T}: Each player draws X cards.",
+				// #6714: the X each player draws, the bot's own and its
+				// opponents', declared for a bot's price.
+				Purpose: game.Purpose{Answers: game.AnswerValue, EachPlayerDrawsX: true},
 				Cost:    effects.Plus(effects.ManaCost("{X}{X}"), effects.TapCost()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.B05EachPlayerDraws(g, item, effects.NewContext(g, item).X())

@@ -60,7 +60,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     beledrosUntapLabel,
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Answers: game.AnswerValue, UntapsLands: true},
 			Cost:      effects.PayLife(10),
 			Condition: effects.OncePerTurnActivation(beledrosUntapLabel),
 			Effect: func(g *game.Game, item *game.StackItem) error {

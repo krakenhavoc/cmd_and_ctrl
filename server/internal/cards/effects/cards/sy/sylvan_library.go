@@ -152,8 +152,11 @@ func sylvanLibrarySettle(ctx *effects.Context, remaining []uuid.UUID) error {
 		// life answers "pay" and dies — the same hole #547 closed for
 		// activated abilities, reached through a prompt instead.
 		LifeCost: sylvanLibraryLifeCost,
-		Then:     SylvanLibraryAnswer,
-		Carry:    remaining,
+		// #6713: the yes keeps the card in hand, so a bot prices it by
+		// the room its hand has left.
+		AcceptKeepsCard: true,
+		Then:            SylvanLibraryAnswer,
+		Carry:           remaining,
 	}.Apply(ctx)
 }
 

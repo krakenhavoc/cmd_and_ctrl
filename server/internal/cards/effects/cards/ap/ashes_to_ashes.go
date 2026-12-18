@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "944a52d9-bb14-43c5-8d05-2afaf023dc9f",
 		Name:         "Ashes to Ashes",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
 		Targets:      effects.TargetCreature("two target nonartifact creatures", effects.Not(effects.Artifact())).WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

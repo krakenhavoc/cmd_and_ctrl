@@ -74,7 +74,9 @@ import (
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
 //   - LoseLifeEachOpponentX anywhere but the card (#6594),
 //     DevotionDrain anywhere but the card, beside it, or
-//     naming a letter outside WUBRG (#6724), and
+//     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
+//     but the card, adding nothing or naming a letter outside WUBRG
+//     (#6638), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
 //     (#6657, #6717), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
@@ -156,6 +158,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DrawsIsX && p.DrawsCounted != "" {
 		fail("sets both DrawsIsX and DrawsCounted (#6593)")
+	}
+	if p.EachPlayerDrawsX && (p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
+		fail("sets EachPlayerDrawsX beside another draw of its controller's — the X it draws is the draw (#6714)")
 	}
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
@@ -274,6 +279,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 		if p.LoseLifeEachOpponentX {
 			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
+		}
+	}
+	if db := p.DamageBonus; db != nil {
+		if slot != PurposeOnCard {
+			fail("sets DamageBonus off the card — it is a permanent's static amplifier (#6638)")
+		}
+		if db.Plus < 0 || db.Times < 0 || (db.Plus == 0 && db.Times < 2) {
+			fail("declares a DamageBonus that adds nothing, or takes damage away (#6638)")
+		}
+		if strings.Trim(db.Colors, "WUBRG") != "" {
+			fail("names a DamageBonus colour outside WUBRG (#6638)")
 		}
 	}
 	if p.CounterRefundsMana && slot != PurposeOnCard {

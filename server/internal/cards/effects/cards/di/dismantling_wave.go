@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "25012c1f-c069-43d7-b930-a3a5a7eb1389",
 		Name:         "Dismantling Wave",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
 		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve:    effects.DestroyEachLegalTarget,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{6}{W}{W}")},

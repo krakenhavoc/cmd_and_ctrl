@@ -16,6 +16,9 @@ import (
 // ADR 0129 PR 1 (#1995). Both halves land on the Hydra that activated
 // it; one that left and came back is a new object and gets neither.
 //
+// The row declares its counter (`source_counters: 1`, #6809), which the
+// heuristic prices as a lasting +1/+1.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -28,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay {E}{E}{E}: Put a +1/+1 counter on this creature. It gains hexproof until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerProtect},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerProtect, SourceCounters: 1},
 			Cost:    effects.PayEnergy(3),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

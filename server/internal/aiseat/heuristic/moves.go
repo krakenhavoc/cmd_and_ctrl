@@ -78,6 +78,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if refuse {
 		return suicideValue, "would pay its last life"
 	}
+	// #6713 (life_buys.go): an untap of the bot's lands is worth what
+	// the mana casts this turn, in place of the payoff and life proxy.
+	if uv, why, ok := p.lifeBuysUntap(st, m, c); ok {
+		return uv, why
+	}
 	return v + c, reason
 }
 
@@ -440,6 +445,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #5084: a row that sacrifices its source for lands, priced by
 		// the turn as well as the hand (ramp_curve.go).
 		curveRow := false
+		// #6809: a priced +1/+1 counter on the source from a row that
+		// does not tap it (source_counter.go).
+		untappedCounterRow := false
 		// ADR 0126's amendment of 2026-10-08: a pick the row's purpose
 		// declares an entry for is priced by what the row does to it.
 		rowTargets := cp.Targets
@@ -513,6 +521,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #5083: the +1/+1 counters the row puts on its own source
 			// (source_counter.go), in place of the flat ActivateBase.
 			if cv, ok := p.sourceCounterValue(st, src, row); ok {
+				// #6809: a row that does not tap its source gives up no
+				// blocker (source_counter.go).
+				untappedCounterRow = p.cfg.PriceUntappedSourceCounters && !row.TapCost
 				if !purposed {
 					v, reason, purposed = 0, "activate (counter on its source)", true
 				}
@@ -670,7 +681,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// flat price it always had.
 			if row := activatedRow(src, cp.AbilityIndex); row != nil && row.TapCost {
 				v -= p.tapCreatureCost(st, src)
-			} else if !curveRow {
+			} else if !curveRow && !untappedCounterRow {
 				// #5084: a row that sacrificed the creature has paid
 				// for the blocker in its board value already.
 				v -= tappedBlocker
@@ -945,6 +956,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6595: an engine is also worth what its declared rows and
 		// counter statics yield over the next turns (engine_yield.go).
 		v += p.engineYieldValue(st, card)
+		// #6638: an amplifier is worth the damage it adds to the bot's
+		// sources (damage_bonus.go).
+		v += p.amplifierYield(st, card)
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)
@@ -1114,6 +1128,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #4976: Hatred's X is paid in life and is the +X/+0 priced above.
 	if life, refuse := p.pumpXLifeCost(st, card, cp, targets); refuse {
 		return suicideValue, "cast declined: the life its X pays would take it below the floor"
+	} else {
+		v -= life
+	}
+	// #6713 (life_buys.go): Feed the Swarm's caster loses its target's
+	// mana value.
+	if life, refuse := p.lifeBuysTargetLoss(st, card, cp); refuse {
+		return suicideValue, "cast declined: the life it loses would take it below the floor"
 	} else {
 		v -= life
 	}
@@ -1465,9 +1486,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if isCreature(c) {
 			base = st.w.CreatureValue(c)
 		}
-		// #2679: a commander comes back from the command zone.
-		base = st.commanderRemovalValue(cfg, c, base)
-		return base * cfg.RemovalConfidence * st.leaderBoost(cfg, c.Controller)
+		// #2679: a commander comes back from the command zone, unless
+		// its next hit kills the bot (removal_threat.go, #6660).
+		return st.threatRemovalValue(cfg, c, base)
 	}
 	if c := st.stack[id]; c != nil {
 		if c.Controller == st.me {

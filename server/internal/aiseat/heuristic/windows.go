@@ -197,6 +197,10 @@ func (p *Policy) leftoverEligible(st *state, m legal.Move) bool {
 	if !st.beforeMyUntap && (p.tapsACreature(st, m) || p.instantSpeed(st, m)) {
 		return false
 	}
+	if p.leftoverSpendsAnswer(st, m) {
+		// #6696 (leftover_answers.go): the mana empties, the card keeps.
+		return false
+	}
 	return p.costsOnlyManaAndTaps(st, m)
 }
 

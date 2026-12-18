@@ -285,6 +285,9 @@ func (p *Policy) answerSave(st *state, src *protocol.CardView, row *protocol.Act
 	saved := t.chance * st.permanentValue(src)
 	switch {
 	case pv.Declares("survive"):
+		if p.cfg.SurviveSavesByThreat {
+			return p.surviveSave(src, row, t, saved)
+		}
 		return saved, "answer: survive it", true
 	case pv.Declares("protect") && !t.sweep:
 		return saved, "answer: protect it from the targeted item", true

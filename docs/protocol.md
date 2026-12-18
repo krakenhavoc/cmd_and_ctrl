@@ -565,6 +565,12 @@ already in. Channel Harm sets it when it is asked to deal damage it prevented
 from another Channel Harm. It is a hint for bots: both answers stay legal, and
 the field is omitted when false.
 
+**Keep hint (#6713):** a `confirm` pending choice may carry
+`accept_keeps_card: true` when its accept keeps a card in the chooser's hand
+that the decline puts elsewhere: Sylvan Library's "pay 4 life to keep it". A
+bot prices the keep by the room left in its hand. The field is omitted when
+false.
+
 
 `activate_mana_ability` also accepts `tap_ids?: ["<uuid>", ...]` for a
 mana ability's `tap_others_options` cost (#758, #5447). This field is
@@ -4480,6 +4486,11 @@ overloaded Damn or Cyclonic Rift on the stack names its claimed cost in
 `stack_items[i].alt_cost`, and that offer's `purpose` is the wipe it
 does, which the card's own one-target `purpose` does not say.
 
+A face-up card in exile carries `purpose` too (#6712), as a hand card
+does, because a seat casts from there (Arcane Bombardment's copies, an
+adventure, an impulse draw). A face-down exile loses it to the
+redaction with the rest of its text.
+
 ```json
 "purpose": {
   "draws": 2, "controller_loses_life": 2, "discards": 1, "lands": 2,
@@ -4503,6 +4514,9 @@ Every field is omitted when zero.
 | `draws_counted` | on a card or a spell's mode: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls) or `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) | Shamanic Revelation `creatures` |
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
+| `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
+| `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
+| `each_player_draws_x` | each player, its controller among them, draws the X the move announces, so `draws` stays absent (#6714) | Folio of Fancies |
 | `discards` | cards its controller discards on resolution (a discard paid as a cost is `additional_cost`'s) | Faithless Looting 2 |
 | `entry_counters` | reliable own-entry clauses as `{kind, amount?, amount_is_x?}`; fixed `amount` or the announced X when `amount_is_x` is true. Projected from shared unconditional constructors; absent for board-dependent/conditional counts. Describes printed entry only, without other replacement effects (#4322) | Kalonian Hydra: `[{"kind":"+1/+1","amount":4}]`; Mikaeus, the Lunarch and Hydroid Krasis: `[{"kind":"+1/+1","amount_is_x":true}]` |
 | `land_entry` | a land's own catalog entry: `tapped` for an unconditional self-tap replacement, `untapped` when it has no own replacements, `pay_life` when its only own replacement is "you may pay N life; if you don't, it enters tapped" (the shocklands, #6625); absent for other conditional or unknown entry. Other permanents' replacements are not predicted (#4317) | Path of Ancestry, Command Tower |
@@ -4527,7 +4541,7 @@ Every field is omitted when zero.
 | `landfall_payoff` | on a triggered row: it pays out whenever a land enters under its controller's control; see below ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)) | Tatyova, Benthic Druid |
 | `creature_enter_payoff` | on a triggered row: it pays out whenever a creature enters under its controller's control; the same fields as `landfall_payoff`, per creature (#3165) | Purphoros, God of the Forge |
 | `life_gain_payoff` | on a triggered row: it pays out whenever its controller gains life; the same fields as `landfall_payoff`, per life-gain event, not per point (CR 119.9), and never `life_gain` (#4979) | Heliod, Sun-Crowned |
-| `fires` | on a triggered row: how often it fires, once per event: `your_upkeep`, `opponent_draw` (each card an opponent draws), `combat_damage_to_player` (each player its controller's creatures deal combat damage to), `creature_enters`, `life_gain` or `self_attacks` (each time its source attacks, [#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)). The row's other fields are what one firing does. Not an amount: `Priced` ignores it ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), #6595) | Thopter Spy Network |
+| `fires` | on a triggered row: how often it fires, once per event: `your_upkeep`, `opponent_draw` (each card an opponent draws), `combat_damage_to_player` (each player its controller's creatures deal combat damage to), `creature_enters`, `life_gain`, `self_attacks` (each time its source attacks, [#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)), `you_attack` or `self_dies` (once, when its source dies, [#6712](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6712): Kokusho, the Evening Star's drain). The row's other fields are what one firing does. Not an amount: `Priced` ignores it ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), #6595) | Thopter Spy Network |
 | `entering_counters` | on a `creature_enters` row: the +1/+1 counters it puts on the entering creature (#6595) | Tribute to the World Tree |
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |

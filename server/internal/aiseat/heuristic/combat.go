@@ -359,6 +359,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	}
 
 	best, bestVal, bestReason := -1, 0.0, ""
+	// #6795: the best attack at a seat that cannot block it
+	// (attack_open_free.go).
+	free, freeVal, freeReason := -1, 0.0, ""
 	for i := range moves {
 		if !plainAttack(moves[i]) {
 			continue
@@ -437,6 +440,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if best < 0 || v > bestVal {
 			best, bestVal, bestReason = i, v, reason
 		}
+		if v > 0 && (free < 0 || v > freeVal) && p.freeAttack(st, moves[i]) {
+			free, freeVal, freeReason = i, v, reason
+		}
 		// ADR 0130 §9: the twin that exerts this attacker, taken when
 		// the exert's gain is worth more than its cost (exert.go).
 		if !p.cfg.PriceExert {
@@ -476,6 +482,12 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				return aiseat.Decision{Index: i, Reason: why}, true
 			}
 		}
+	}
+	if free >= 0 {
+		return aiseat.Decision{
+			Index:  free,
+			Reason: fmt.Sprintf("attack: %s, free damage (+%.2f)", freeReason, freeVal),
+		}, true
 	}
 	return aiseat.Decision{}, false
 }
@@ -579,6 +591,11 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 	}
 
+	// #6723: a "whenever you attack" row's tokens join the swing
+	// (attack_tokens.go).
+	if p.cfg.AttackTokensInKill && len(attackers) > 0 {
+		attackers = append(attackers, st.attackTokens(def.ID)...)
+	}
 	// #6728: commander damage and poison kill a seat this turn too
 	// (kill_tracks.go), whatever its life.
 	if p.trackKill(st, def, attackers) {
@@ -1075,17 +1092,25 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				reason = "gang block"
 			}
 			if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
+				sv := 0.0
 				if desperate {
-					v += p.desperateSaved(st, life, through, saved)
+					sv = p.desperateSaved(st, life, through, saved)
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
 				} else {
-					v += float64(saved) * st.w.MarginalLife(life)
+					sv = float64(saved) * st.w.MarginalLife(life)
 				}
+				// #6796 (Config.BlockCommanderDamage): the commander's
+				// own track, when it is the nearer.
+				if cv := p.commanderSaved(st, atk, connects(atk, have), saved); cv > sv {
+					sv = cv
+					reason = "block for commander damage"
+				}
+				v += sv
 			}
 			if gangKills(atk, gang) && !gangKills(atk, have) {
-				v += p.blockKillValue(st, atk)
+				v += p.tradeKillValue(st, atk)
 				// #6701: the attacking player's death triggers.
 				v -= p.attackerDeathCost(st, atk)
 				if len(have) > 0 {
@@ -1097,6 +1122,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// (losses), and this block costs what that adds to the loss
 			// the group without it was already taking.
 			v -= p.blockLossValue(st, atk, gang) - p.blockLossValue(st, atk, have)
+			// #6797 (Config.BlockTradeCosts): a card traded at a
+			// comfortable total, and a blocker a pump would kill.
+			v -= p.cardTradeCost(st, atk, gang, have, desperate)
+			v -= p.trickRisk(st, atk, gang, adding, desperate)
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
 			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {

@@ -87,7 +87,6 @@ var valueIsTheirTarget = map[string]string{
 	"Doom Blade":         "removal",
 	"Go for the Throat":  "removal",
 	"Infernal Grasp":     "removal",
-	"Feed the Swarm":     "removal",
 	"Withering Torment":  "removal",
 	"Anguished Unmaking": "removal",
 	"Mortify":            "removal",

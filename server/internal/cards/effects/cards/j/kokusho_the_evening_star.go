@@ -21,6 +21,10 @@ import (
 // fifteen at a full table. The trigger's controller is Kokusho's
 // controller as it died, read off the card in the graveyard.
 //
+// The row declares Fires self_dies with the each-opponent loss (#6712),
+// so a sweep into an opponent's Kokusho is charged the 5 it drains.
+// The gain is not declared: it counts the opponents who lost.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -29,9 +33,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Kokusho, the Evening Star — each opponent loses 5 life, you gain that much", func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.WhenThisDies("Kokusho, the Evening Star — each opponent loses 5 life, you gain that much", func(g *game.Game, item *game.StackItem) error {
 				return effects.B21DrainEachOpponentAndGainTheTotal(g, item, 5)
-			}),
+			}), game.Purpose{Fires: game.FiresSelfDies, LoseLifeEachOpponent: 5}),
 		},
 	})
 }

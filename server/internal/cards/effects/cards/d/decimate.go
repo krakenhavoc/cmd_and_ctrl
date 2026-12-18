@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "a4e5693f-12a0-451e-818d-d6efc7b4ed25",
 		Name:         "Decimate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #6662: destroys or exiles what it targets
 		Targets: effects.TargetPermanent("target artifact", effects.Artifact()).Then(
 			effects.TargetPermanent("target creature", effects.Creature()),
 			effects.TargetPermanent("target enchantment", effects.Enchantment()),

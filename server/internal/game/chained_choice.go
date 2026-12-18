@@ -206,6 +206,9 @@ type ConfirmPrompt struct {
 	// DeclineEndsLoop is PendingChoice.DeclineEndsLoop (#2040): accepting
 	// would continue a loop the table is already in.
 	DeclineEndsLoop bool
+	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713): accepting
+	// keeps a card in the chooser's hand.
+	AcceptKeepsCard bool
 	// GuessShown is PendingChoice.GuessShown: a guess's answer, shown to
 	// a chooser who chooses the outcome (S82 S11-15).
 	GuessShown string

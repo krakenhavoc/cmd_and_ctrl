@@ -87,6 +87,12 @@ type Purpose struct {
 	// it does for TokensPerControlled. Declared on the card or a spell's
 	// mode only.
 	DrawsCounted DrawCount
+	// EachPlayerDrawsX is set when each player, its controller among
+	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
+	// {T}: Each player draws X cards". Draws is then zero. A reader
+	// prices its controller's X as its own draw and each opponent's X as
+	// a gift. Declared on the card, a spell's mode or an activated row.
+	EachPlayerDrawsX bool
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -98,6 +104,16 @@ type Purpose struct {
 	// any-player activated row, where the activator and the
 	// controller differ (ADR 0106 §1 decision 8).
 	ControllerLosesLife int
+	// UntapsLands is set on an activated row that untaps every land its
+	// controller controls (#6713): Beledros Witherbloom's "Pay 10 life:
+	// Untap all lands you control". What it buys is the mana those lands
+	// make again this turn, so a reader prices it by what that mana casts.
+	UntapsLands bool
+	// LosesLifeTargetManaValue is set on a spell whose controller loses
+	// life equal to its target's mana value on resolution (#6713): Feed
+	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
+	// from the target the move names.
+	LosesLifeTargetManaValue bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -313,6 +329,14 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// DamageBonus is set on a permanent that makes the damage its
+	// controller's sources deal to opponents bigger while it is on the
+	// battlefield (#6638): Torbran, Thane of Red Fell's "plus 2" for a
+	// red source, Fiery Emancipation's triple. The engine's replacement
+	// does the damage; this only says what it adds, so a reader can
+	// price the amplifier by the sources it adds to. Refused off the
+	// card.
+	DamageBonus *DamageBonus
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount
@@ -617,12 +641,17 @@ const (
 	// creature (#6659; Adeline, Resplendent Cathar's "whenever you
 	// attack", CR 508.1).
 	FiresYouAttack TriggerFrequency = "you_attack"
+	// FiresSelfDies: once, when its source dies (#6712; Kokusho, the
+	// Evening Star's "When Kokusho dies, each opponent loses 5 life").
+	// The row's amounts are what that one death does; the bot charges
+	// an opponent's into a sweep that kills the source.
+	FiresSelfDies TriggerFrequency = "self_dies"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies:
 		return true
 	}
 	return false
@@ -1232,7 +1261,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsIsX:                    p.DrawsIsX || o.DrawsIsX,
 		DrawsCounted:                p.DrawsCounted,
 		PileSplit:                   p.PileSplit + o.PileSplit,
+		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
+		UntapsLands:                 p.UntapsLands || o.UntapsLands,
+		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
@@ -1332,4 +1364,22 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	out.Targets = ForTargets(targets...)
 	return out
+}
+
+// DamageBonus is what a damage amplifier adds to each damage event a
+// source of its controller deals an opponent or an opponent's permanent
+// (Purpose.DamageBonus, #6638). The event's amount is multiplied by
+// Times (when it is 2 or more) and then Plus is added; when both kinds
+// apply, the affected player orders them (CR 616.1), so a reader counts
+// the smaller "×Times then +Plus".
+type DamageBonus struct {
+	// Plus is added to each event: Torbran's 2.
+	Plus int
+	// Times multiplies each event: Fiery Emancipation's 3. 0 or 1 is
+	// no multiplier.
+	Times int
+	// Colors, when set, are the colour letters a source must have one of
+	// for the bonus to apply: Torbran's "R". Empty is any source its
+	// controller controls.
+	Colors string
 }

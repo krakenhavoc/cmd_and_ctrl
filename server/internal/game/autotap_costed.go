@@ -248,6 +248,11 @@ func (g *Game) autoTapCostedLocked(
 // candidate that is not dear (dearSource).
 func cheapSource(s tapSource) bool { return !dearSource(s) }
 
+// plainSource is the candidate filter of #6834's costed retry: a cheap
+// candidate (cheapSource) with no Keep rank (#6690), so the plan it
+// finds leaves every utility land, rock and mana creature untapped.
+func plainSource(s tapSource) bool { return cheapSource(s) && s.Keep == keepPlain }
+
 // autoTapCostedKeepingLocked is autoTapCostedLocked over the candidates
 // `keep` accepts (every candidate when it is nil). #6779's retry passes
 // cheapSource, so a painland's {C} may still fund a Signet while its

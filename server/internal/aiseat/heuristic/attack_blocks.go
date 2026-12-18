@@ -46,6 +46,13 @@ func (p *Policy) attackerDeathValue(st *state, atk *protocol.CardView) float64 {
 	if !p.cfg.AttackDeathTriggers || atk == nil || atk.Controller != st.me {
 		return 0
 	}
+	return p.myDeathValue(st, atk)
+}
+
+// myDeathValue is what my death_payoff rows other than c's own pay when
+// my creature c dies, times one plus my death-trigger doublers, edicts
+// priced by edictValue (#6608; a blocker's death, #6796).
+func (p *Policy) myDeathValue(st *state, atk *protocol.CardView) float64 {
 	mult, edicts := 1, 0
 	var v float64
 	for _, c := range st.bf {
