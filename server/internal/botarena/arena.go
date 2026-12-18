@@ -1398,6 +1398,15 @@ const VariantNoBlockPick = "noblockpick"
 // NoBlockPickContestant is an arena name only.
 const NoBlockPickContestant = string(tiers.Heuristic) + "-" + VariantNoBlockPick
 
+// VariantNoBlockSaves is today's heuristic pricing a block's kill of an
+// attacker its controller can save for free (Selfless Spirit) at the
+// whole kill, as before #6701's last window (Config.BlockKillSaves
+// false), seated as `heuristic-noblocksaves`.
+const VariantNoBlockSaves = "noblocksaves"
+
+// NoBlockSavesContestant is an arena name only.
+const NoBlockSavesContestant = string(tiers.Heuristic) + "-" + VariantNoBlockSaves
+
 // VariantNoNextAttack is today's heuristic pricing a spare token's chump
 // without #6791's next attack (Config.BlockNextAttack false), seated as
 // `heuristic-nonextattack`.
@@ -2149,6 +2158,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatGrants}, nil
 	case NoBlockPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockPick}, nil
+	case NoBlockSavesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockSaves}, nil
 	case NoTapKeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTapKeep}, nil
 	case NoPowerSweepsContestant:
@@ -2598,7 +2609,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep:
 		return true
-	case VariantNoBlockPick:
+	case VariantNoBlockPick, VariantNoBlockSaves:
 		return true
 	case VariantNoPowerSweeps:
 		return true
@@ -3816,6 +3827,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BlockSavesWalkers = false
 		h.BlockPairLeadsBest = false
+		opt.Heuristic = &h
+	case VariantNoBlockSaves:
+		h := heuristic.DefaultConfig()
+		h.BlockKillSaves = false
 		opt.Heuristic = &h
 	case VariantNoTapKeep:
 		h := heuristic.DefaultConfig()

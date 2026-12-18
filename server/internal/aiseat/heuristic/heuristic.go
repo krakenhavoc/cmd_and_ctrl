@@ -2211,6 +2211,13 @@ type Config struct {
 	// a pair left half-built is the better half. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-noblockpick`.
 	BlockPairLeadsBest bool
+	// BlockKillSaves caps what killing an attacker in a block is worth
+	// at what saving it costs its controller, when that player controls
+	// a row that makes it indestructible (or protects it) for no mana
+	// and no tap: Selfless Spirit's sacrifice (block_saves.go, #6701).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noblocksaves`.
+	BlockKillSaves bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2849,6 +2856,8 @@ func DefaultConfig() Config {
 		// double block led by its better half.
 		BlockSavesWalkers:  true,
 		BlockPairLeadsBest: true,
+		// #6701: a kill its controller can undo for free.
+		BlockKillSaves: true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -3051,6 +3060,7 @@ func BaselineConfig() Config {
 	c.GrantCombatSaves = false
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false
+	c.BlockKillSaves = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
