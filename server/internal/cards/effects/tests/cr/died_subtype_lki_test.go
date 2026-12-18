@@ -26,6 +26,18 @@ func TestDiregrafCaptainDrainsForANonZombieUnderMaskwoodNexus(t *testing.T) {
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.B21Push(g, me.ID, "Diregraf Captain", "Creature — Zombie Soldier", effectstest.B21DiregrafCaptainOracle, 2, 2, "U", "B")
 	bear := effectstest.B16Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2, "G")
+	// The Bear is the opponent's card under my control. The Nexus makes
+	// creature cards its controller OWNS every creature type off the
+	// battlefield too (#3862), so a Bear of mine would still be a Zombie
+	// in my graveyard; this one dies into the opponent's (#6946 brought
+	// the layers current there).
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].InstanceID == bear {
+				g.Battlefield.Cards[i].Owner = opp.ID
+			}
+		}
+	})
 	effectstest.PushNexusFor(g, me.ID)
 	if !effectstest.LayeredCard(t, g, bear).HasSubtype("Zombie") {
 		t.Fatal("setup: the Bear is not a Zombie under Maskwood Nexus")
