@@ -443,6 +443,14 @@ func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded m
 	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	bestScore, _ := j.judge(best, sources)
+	// A held card the whole board could not pay for, nothing tapped, no
+	// swap makes payable: with no Keep source tapped and every card that
+	// could be payable payable, there is nothing to gain.
+	if bestScore.keep == 0 {
+		if ceiling, _ := j.judge(nil, sources); bestScore.payable >= ceiling.payable {
+			return best
+		}
+	}
 	tries := 0
 	for improved := true; improved && tries < heldSearchCap; {
 		improved = false
