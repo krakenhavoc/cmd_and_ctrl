@@ -922,6 +922,9 @@ func lethalCombat(st *state, defender string, attackers, blockers []*protocol.Ca
 // by their controllers' amplifiers and extra on the bot's own: a line's
 // Torbran cast before the swing (damage_bonus.go, #6638).
 func lethalCombatWith(st *state, defender string, attackers, blockers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
+	// #6724: the bot's own attack triggers pump before the amplifiers
+	// read power (own_attack_pumps.go).
+	attackers = ownAttackPumped(st, attackers)
 	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {

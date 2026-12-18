@@ -880,6 +880,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// OwnAttackPumps counts the bot's own "whenever this attacks" team
+	// pumps (Purpose.Fires self_attacks with a TeamPump: Goreclaw's
+	// +1/+1 and trample for power 4 or greater) in every check that asks
+	// what its swing deals, while that swing is still to be declared
+	// (own_attack_pumps.go, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noattackpumps`.
+	OwnAttackPumps bool
 	// ReadLockedLife reads a seat's locked life total (PlayerView
 	// LifeTotalLocked) as one that can't lose to life, and its
 	// protection from everything as no damage at all, so the bot does
@@ -2189,6 +2196,8 @@ func DefaultConfig() Config {
 		CantBlockSpells: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #6724: Goreclaw's attack pump counts in the bot's own swing.
+		OwnAttackPumps: true,
 		// #6728, #6726: the all-in push.
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
@@ -2745,6 +2754,7 @@ func BaselineConfig() Config {
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.SweepAfterKill = false
+	c.OwnAttackPumps = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
@@ -3033,6 +3043,9 @@ type state struct {
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
+	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
+	// (own_attack_pumps.go, #6724).
+	ownAttackPumps bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -3055,6 +3068,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
+		// #6724 (own_attack_pumps.go).
+		ownAttackPumps: p.cfg.OwnAttackPumps,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)

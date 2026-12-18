@@ -645,6 +645,14 @@ const VariantSweepFirst = "sweepfirst"
 // SweepFirstContestant is an arena name only.
 const SweepFirstContestant = string(tiers.Heuristic) + "-" + VariantSweepFirst
 
+// VariantNoOwnAttackPumps is today's heuristic blind to its own attack
+// triggers' team pumps (Goreclaw) in its swing, as before #6724's slice
+// (Config.OwnAttackPumps false), seated as `heuristic-noownattackpumps`.
+const VariantNoOwnAttackPumps = "noownattackpumps"
+
+// NoOwnAttackPumpsContestant is an arena name only.
+const NoOwnAttackPumpsContestant = string(tiers.Heuristic) + "-" + VariantNoOwnAttackPumps
+
 // VariantFullAuraHost is today's heuristic pricing a buff Aura on its own
 // creature at the host's whole worth, as before #6612
 // (Config.ShareAuraBenefit false), seated as `heuristic-fullaurahost`.
@@ -1457,6 +1465,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noamplifiers` (#6638) is one too.
 // `heuristic-nocantblock` (#6610) is one too.
 // `heuristic-sweepfirst` (#6724) is one too.
+// `heuristic-noownattackpumps` (#6724) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-pushbiggest` (#6773) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
@@ -1672,6 +1681,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCantBlock}, nil
 	case SweepFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepFirst}, nil
+	case NoOwnAttackPumpsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOwnAttackPumps}, nil
 	case FullAuraHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
 	case PushBiggestContestant:
@@ -2174,6 +2185,8 @@ func knownVariant(v string) bool {
 	case VariantNoFinishers, VariantNoLethalSearch, VariantNoDeathDrains:
 		return true
 	case VariantNoDevotionDrains, VariantNoAmplifiers, VariantNoCantBlock, VariantSweepFirst:
+		return true
+	case VariantNoOwnAttackPumps:
 		return true
 	case VariantNoEngines6:
 		return true
@@ -3051,6 +3064,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSweepFirst:
 		h := heuristic.DefaultConfig()
 		h.SweepAfterKill = false
+		opt.Heuristic = &h
+	case VariantNoOwnAttackPumps:
+		h := heuristic.DefaultConfig()
+		h.OwnAttackPumps = false
 		opt.Heuristic = &h
 	case VariantFullAuraHost:
 		h := heuristic.DefaultConfig()
