@@ -328,14 +328,25 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// who swings, at whom, and that everyone else stays home — because
 	// its crack-back check counted on exactly that reserve (race.go).
 	if len(push) == 0 && len(secured) == 0 {
+		// #6897: a planeswalker near its ultimate before any plan
+		// that prices only seats (attack_ultimate.go).
+		var walkerHome []*protocol.CardView
+		if p.cfg.AttackKeepsBlockers {
+			walkerHome = homeBlockers(st)
+		}
+		if d, ok := p.urgentWalkerAttack(st, moves, walkerHome, keepHome, len(available)); ok {
+			return d, true
+		}
 		if plan := p.planRace(st, moves, focus); plan != nil {
-			return p.raceAttack(st, moves, plan)
+			d, ok := p.raceAttack(st, moves, plan)
+			return p.redirectToUltimate(st, moves, d), ok
 		}
 		// #1548: no race inside two turns, but maybe one after a few
 		// even trades that keep the edge (attrition.go). The plan is
 		// sent exactly as a race is, reserve and all.
 		if plan := p.planAttrition(st, moves, focus); plan != nil {
-			return p.raceAttack(st, moves, plan)
+			d, ok := p.raceAttack(st, moves, plan)
+			return p.redirectToUltimate(st, moves, d), ok
 		}
 	}
 
@@ -358,6 +369,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 
+	// #6897: attackers with an untaxed seat to hit (attack_ultimate.go).
+	var untaxed map[string]bool
+	if p.cfg.UntaxedFocus {
+		untaxed = untaxedSeatAttackers(st, moves)
+	}
 	best, bestVal, bestReason := -1, 0.0, ""
 	// #6795: the best attack at a seat that cannot block it
 	// (attack_open_free.go).
@@ -419,7 +435,8 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				reason += fmt.Sprintf(" (threat ×%.2f)", f)
 			}
 		}
-		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) {
+		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
+			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
 			v += p.focusBonus(atk)
 			reason += " (focus)"
 		}
@@ -469,10 +486,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 	if best >= 0 && bestVal > p.cfg.PassThreshold {
-		return aiseat.Decision{
+		d := aiseat.Decision{
 			Index:  best,
 			Reason: fmt.Sprintf("attack: %s (+%.2f)", bestReason, bestVal),
-		}, true
+		}
+		if !push[decode[attackParams](moves[best].Params).Target] {
+			d = p.redirectToUltimate(st, moves, d)
+		}
+		return d, true
 	}
 	// #6640: no one attacker is worth sending alone, but a swing
 	// of several may be (attack_wide.go).

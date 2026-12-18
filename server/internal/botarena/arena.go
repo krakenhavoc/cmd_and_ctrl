@@ -1408,6 +1408,12 @@ const VariantFullSurvive = "fullsurvive"
 // FullSurviveContestant is an arena name only.
 const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
 
+// VariantFlatDefenders is today's heuristic with #6897's attack-target prices off (Config.AttackUltimates and Config.UntaxedFocus false), seated as `heuristic-flatdefenders`.
+const VariantFlatDefenders = "flatdefenders"
+
+// FlatDefendersContestant is an arena name only.
+const FlatDefendersContestant = string(tiers.Heuristic) + "-" + VariantFlatDefenders
+
 // VariantIgnoreWard is today's heuristic pricing a trigger's pick of a ward permanent it cannot pay for, and a suspect or goad, as removal, as before #6896 (Config.PriceUnpaidWard false), seated as `heuristic-ignoreward`.
 const VariantIgnoreWard = "ignoreward"
 
@@ -1714,6 +1720,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-walkermisuse` (#6788) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
+// `heuristic-flatdefenders` (#6897) is one too.
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
@@ -2075,6 +2082,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerMisuse}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
+	case FlatDefendersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatDefenders}, nil
 	case IgnoreWardContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIgnoreWard}, nil
 	case FlatOwnPicksContestant:
@@ -2509,6 +2518,8 @@ func knownVariant(v string) bool {
 	case VariantWalkerMisuse:
 		return true
 	case VariantFullSurvive:
+		return true
+	case VariantFlatDefenders:
 		return true
 	case VariantIgnoreWard:
 		return true
@@ -3710,6 +3721,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
 		h.SurviveSavesByThreat = false
+		opt.Heuristic = &h
+	case VariantFlatDefenders:
+		h := heuristic.DefaultConfig()
+		h.AttackUltimates = false
+		h.UntaxedFocus = false
 		opt.Heuristic = &h
 	case VariantIgnoreWard:
 		h := heuristic.DefaultConfig()

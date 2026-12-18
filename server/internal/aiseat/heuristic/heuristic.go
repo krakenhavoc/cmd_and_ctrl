@@ -1310,6 +1310,15 @@ type Config struct {
 	// arena's `heuristic-ignoreward`, both are priced as removal. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceUnpaidWard bool
+	// AttackUltimates attacks an opponent's planeswalker one or two
+	// turns from its ultimate, when the attack puts the ultimate back,
+	// before the race and attrition plans (attack_ultimate.go, #6897).
+	// UntaxedFocus withholds the focus bonus from an attack that pays a
+	// tax when the same attacker has an untaxed seat to hit. Off, the
+	// arena's `heuristic-flatdefenders`, both are as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackUltimates bool
+	UntaxedFocus    bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -2500,6 +2509,10 @@ func DefaultConfig() Config {
 		PriceOwnPickGain: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
+		// #6897: a planeswalker near its ultimate, and no focus bonus
+		// for a tax.
+		AttackUltimates: true,
+		UntaxedFocus:    true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -3071,6 +3084,8 @@ func BaselineConfig() Config {
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
 	c.PriceUnpaidWard = false
+	c.AttackUltimates = false
+	c.UntaxedFocus = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceFreeChoiceValue = false
