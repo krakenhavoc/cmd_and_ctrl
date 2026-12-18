@@ -117,8 +117,10 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 	if p.cfg.AttritionOpenSeats {
 		order = openSeatsFirst(st, moves, order)
 	}
+	// #6985: no slow line at a trailing seat while one runs away.
+	leader := p.runawayLeader(st, moves)
 	for _, def := range order {
-		if def.Life <= 0 || def.CantLoseLife {
+		if def.Life <= 0 || def.CantLoseLife || (leader != "" && def.ID != leader) {
 			continue
 		}
 		committed, joinable := raceSwing(st, moves, def)
@@ -137,8 +139,8 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 			target: def.ID, swing: step.swing,
 			now: step.e.now, next: step.e.next, crack: step.e.crack,
 			life: def.Life, myLife: st.myEval.Life,
-			reason: fmt.Sprintf("attack: attrition — %d of mine%s for %d of theirs and %d sure now, a race within %d exchange(s); crack-back %d < my %d",
-				step.x.mine, back, step.x.theirs, step.x.sure, step.turns, step.x.crack, st.myEval.Life),
+			reason: fmt.Sprintf("attack: attrition — %d of mine%s for %d of theirs and %d sure now, a race within %d exchange(s); crack-back %d < my %d%s",
+				step.x.mine, back, step.x.theirs, step.x.sure, step.turns, step.x.crack, st.myEval.Life, leaderNote(leader)),
 		}
 	}
 	return nil
@@ -509,4 +511,12 @@ func simAttackers(st *state, def *SeatEval) []*protocol.CardView {
 	}
 	evasiveFirst(st, def, out)
 	return out
+}
+
+// leaderNote marks a plan the runaway-leader rule confined (#6985).
+func leaderNote(leader string) string {
+	if leader == "" {
+		return ""
+	}
+	return " (runaway leader)"
 }

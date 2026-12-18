@@ -143,6 +143,12 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 			return plan
 		}
 		if best == nil || plan.key.beats(best.key) {
+			// #6985: of two races that end as soon, the runaway
+			// leader's is kept.
+			if best == nil || best.target != p.runawayLeader(st, moves) || plan.key.turns < best.key.turns {
+				best = plan
+			}
+		} else if leader := p.runawayLeader(st, moves); plan.target == leader && leader != "" && plan.key.turns == best.key.turns {
 			best = plan
 		}
 	}
