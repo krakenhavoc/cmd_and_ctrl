@@ -60,12 +60,16 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 
 // blockLossValue is lossValue with each lost blocker priced by
 // blockerLoss.
-func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*protocol.CardView) float64 {
+// A blocker in kept is not lost (#6637: a grant the bot holds saves it).
+func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*protocol.CardView, kept ...*protocol.CardView) float64 {
 	if !p.cfg.BlockTradesByCard {
 		return st.lossValue(atk, blockers)
 	}
 	v := 0.0
 	for _, blk := range st.losses(atk, blockers) {
+		if containsCard(kept, blk) {
+			continue
+		}
 		l := p.blockerLoss(st, blk)
 		if hasKeyword(atk, "deathtouch") {
 			l *= 1.25

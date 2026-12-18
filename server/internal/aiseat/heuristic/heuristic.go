@@ -1855,6 +1855,12 @@ type Config struct {
 	// #6791). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nonextattack`.
 	BlockNextAttack bool
+	// GrantCombatSaves prices a protection, indestructible or toughness
+	// grant on the bot's creature by the lethal combat damage it saves,
+	// and a block by the grant the bot holds (combat_grant.go, #6637).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nocombatgrants`.
+	GrantCombatSaves bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -2384,8 +2390,10 @@ func DefaultConfig() Config {
 		BlockCommanderDamage: true,
 		// #6791: spare tokens chump inside the next attack.
 		BlockNextAttack: true,
-		LethalBonus:     25.00,
-		FinishLife:      3,
+		// #6637: Mother of Runes saves a blocker.
+		GrantCombatSaves: true,
+		LethalBonus:      25.00,
+		FinishLife:       3,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -2574,6 +2582,7 @@ func BaselineConfig() Config {
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
 	c.BlockNextAttack = false
+	c.GrantCombatSaves = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false

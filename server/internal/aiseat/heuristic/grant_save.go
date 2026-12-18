@@ -43,9 +43,12 @@ import (
 // grantSave is what benefit `pump` saves on the bot's own permanent c from
 // the stack. ok is false when it saves nothing there.
 func (p *Policy) grantSave(st *state, c *protocol.CardView, pump *protocol.PumpView) (float64, bool) {
-	if !p.cfg.PriceGrantSaves || !p.cfg.PriceAnswers || c == nil || pump == nil ||
-		c.Controller != st.me || len(st.view.StackItems) == 0 {
+	if !p.cfg.PriceGrantSaves || !p.cfg.PriceAnswers || c == nil || pump == nil || c.Controller != st.me {
 		return 0, false
+	}
+	if len(st.view.StackItems) == 0 {
+		// #6637: the combat damage it would take (combat_grant.go).
+		return p.combatGrantSave(st, c, pump)
 	}
 	t, ok := st.threatsTo(c, p.cfg.RemovalConfidence)
 	if !ok || st.answeredFor(c.InstanceID, t.top) {

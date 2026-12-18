@@ -1406,7 +1406,7 @@ func (st *state) colorChoiceValue(cfg Config, purpose, color string) (float64, s
 		// Mother of Runes, Story Circle: the colour is what is being
 		// defended AGAINST, so it is the colour of the biggest thing
 		// pointed this way.
-		return st.biggestThreatOfColor(cfg, color), "protect from " + color
+		return max(st.biggestThreatOfColor(cfg, color), st.combatGrantThreat(cfg, color)), "protect from " + color
 
 	case colorForBenefit:
 		// Heraldic Banner's anthem, and Selective Obliteration's "each

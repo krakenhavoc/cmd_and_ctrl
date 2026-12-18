@@ -1127,10 +1127,18 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// the group loses whichever of them that damage can kill
 			// (losses), and this block costs what that adds to the loss
 			// the group without it was already taking.
-			v -= p.blockLossValue(st, atk, gang) - p.blockLossValue(st, atk, have)
+			//
+			// #6637 (Config.GrantCombatSaves): a lone new blocker that a
+			// grant the bot holds would save is not lost.
+			var kept []*protocol.CardView
+			if len(adding) == 1 && containsCard(st.losses(atk, gang), adding[0]) && p.heldGrantSaves(st, atk, adding[0]) {
+				kept = adding
+				reason += ", saved by a grant"
+			}
+			v -= p.blockLossValue(st, atk, gang, kept...) - p.blockLossValue(st, atk, have)
 			// #6797 (Config.BlockTradeCosts): a card traded at a
 			// comfortable total, and a blocker a pump would kill.
-			v -= p.cardTradeCost(st, atk, gang, have, desperate)
+			v -= p.cardTradeCost(st, atk, gang, have, desperate, kept...)
 			v -= p.trickRisk(st, atk, gang, adding, desperate)
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.

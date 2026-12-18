@@ -68,7 +68,7 @@ func (st *state) deathExtraOf(seat string) int {
 // bot's losses cost beyond their value: BlockCardTradeCost each, when
 // the bot is above BlockCardTradeLife with two or more live opponents
 // and the block is not desperate.
-func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*protocol.CardView, desperate bool) float64 {
+func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*protocol.CardView, desperate bool, kept ...*protocol.CardView) float64 {
 	if !p.cfg.BlockTradeCosts || desperate || st.myEval == nil || st.myEval.Life <= p.cfg.BlockCardTradeLife {
 		return 0
 	}
@@ -81,7 +81,7 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if live < 2 {
 		return 0
 	}
-	n := tradedCards(st.losses(atk, gang)) - tradedCards(st.losses(atk, have))
+	n := tradedCards(st.losses(atk, gang), kept) - tradedCards(st.losses(atk, have), nil)
 	if n <= 0 {
 		return 0
 	}
@@ -89,11 +89,11 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 }
 
 // tradedCards counts the nontoken creature cards among lost that have no
-// dies row.
-func tradedCards(lost []*protocol.CardView) int {
+// dies row and are not in kept.
+func tradedCards(lost, kept []*protocol.CardView) int {
 	n := 0
 	for _, c := range lost {
-		if !c.IsToken && !diesRow(c) {
+		if !c.IsToken && !diesRow(c) && !containsCard(kept, c) {
 			n++
 		}
 	}
