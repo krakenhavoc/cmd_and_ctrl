@@ -26,6 +26,7 @@ func init() {
 			Label:   "{2}, Return Rootha to its owner's hand: Copy target instant or sorcery spell you control. You may choose new targets for the copy.",
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.ReturnThis()),
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

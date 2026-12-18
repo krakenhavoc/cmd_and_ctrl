@@ -2728,6 +2728,38 @@ its removal price, the turns of one round it is gone for, plus
 that phases out leaves combat (CR 702.26b). The bot's own pick keeps its
 ordinary price. Both switches are off in `BaselineConfig` and in the
 arena's `heuristic-walkermisuse`.
+### A copy of a spell or an ability (#6758, #6667, S75)
+
+Rows that copy a spell or an ability on the stack were never used: Stella
+Lee, Wild Card's "{T}: Copy target instant or sorcery spell you control"
+in 0 of 26 seat-games (`otc-quick-draw`), Strionic Resonator's "{2}, {T}:
+Copy target triggered ability you control" in 0 of 18. Nothing on the
+wire said the row copied its pick, so the bot's own spell was priced as
+countered (`cardTargetValue`, −2 × `CounterValue`, about −6.4) and an
+ability on the stack at nothing. The rows now declare
+`TargetPurpose.Copies` (`copies` on the wire, `effects.CopiesTarget`):
+Stella Lee, Twincast, Reverberate, Strionic Resonator, Peter Parker's
+Camera, Rootha, Kitsa, Overloaded Mage-Ring, Slick Imitator, Geistblast's
+graveyard row, Errant, Uyo, Twinning Staff, Resonance Technician and
+Drafna. With `Config.PriceCopies` (`copy_value.go`) a copied pick is
+worth:
+
+- a spell: what it is worth once it resolves (`resolvedValueFor`, the
+  price a cast of it reads), at the X and modes it was cast with, never
+  below zero. The copy is the row's controller's, so the same price
+  whoever controls the original. The original's picks are not priced
+  again;
+- an ability: what its source row's declared purpose does
+  (`purposeValue`), the row found by the stack item's label (an activated
+  row's label, or a triggered row's with the source's name dropped from
+  the front, as `ability_rows` spells it). A row that declares no purpose
+  (Pantlaza's "discover X", `judged-0b77ff66-863-s1`) keeps the old
+  price.
+
+Such a copy is made while its pick is on the stack or not at all, so it
+clears `LeftoverThreshold` rather than the instant-speed bar
+(`copyUseOrLose`), as a turn's loyalty activation does. Off in
+`BaselineConfig` and in the arena's `heuristic-nocopies`.
 
 ### Who leads the table: the threat model (#3615, S75)
 

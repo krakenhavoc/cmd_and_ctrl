@@ -1401,6 +1401,13 @@ const VariantWalkerMisuse = "walkermisuse"
 // WalkerMisuseContestant is an arena name only.
 const WalkerMisuseContestant = string(tiers.Heuristic) + "-" + VariantWalkerMisuse
 
+// VariantNoCopies is today's heuristic pricing a copy of its own spell as a counter of it and a copy of an
+// ability at nothing, as before #6758 (Config.PriceCopies false), seated as `heuristic-nocopies`.
+const VariantNoCopies = "nocopies"
+
+// NoCopiesContestant is an arena name only.
+const NoCopiesContestant = string(tiers.Heuristic) + "-" + VariantNoCopies
+
 // VariantFullSurvive is today's heuristic pricing a survive row on its own creature at the whole creature even for a
 // keyword counter it already has or against an exile sweep, as before #6789 (Config.SurviveSavesByThreat false), seated as `heuristic-fullsurvive`.
 const VariantFullSurvive = "fullsurvive"
@@ -1720,6 +1727,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-walkermisuse` (#6788) is one too.
+// `heuristic-nocopies` (#6758) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
@@ -2081,6 +2089,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOneShotCasts}, nil
 	case WalkerMisuseContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerMisuse}, nil
+	case NoCopiesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCopies}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case IgnoreWardContestant:
@@ -2515,6 +2525,7 @@ func knownVariant(v string) bool {
 	case VariantNoPowerSweeps:
 		return true
 	case VariantNoOneShotCasts:
+	case VariantNoCopies:
 		return true
 	case VariantWalkerMisuse:
 		return true
@@ -3713,6 +3724,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOneShotCasts:
 		h := heuristic.DefaultConfig()
 		h.PriceOneShotCasts = false
+	case VariantNoCopies:
+		h := heuristic.DefaultConfig()
+		h.PriceCopies = false
 		opt.Heuristic = &h
 	case VariantWalkerMisuse:
 		h := heuristic.DefaultConfig()

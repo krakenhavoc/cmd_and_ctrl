@@ -28,6 +28,7 @@ func init() {
 			Label:   "{2}, Return two lands you control to their owner's hand: Copy target instant or sorcery spell. You may choose new targets for the copy.",
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.ReturnNToHand(2, "two lands you control", effects.Land())),
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

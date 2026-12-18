@@ -22401,13 +22401,29 @@
                   ],
                   "min": 1,
                   "max": 1
+                },
+                "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "copies": true
+                    }
+                  ]
                 }
               }
             ],
             "ability_rows": [
               {
                 "kind": "activated",
-                "label": "{2}, {T}: Copy target triggered ability you control"
+                "label": "{2}, {T}: Copy target triggered ability you control",
+                "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "copies": true
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -23049,13 +23065,29 @@
                   ],
                   "min": 1,
                   "max": 1
+                },
+                "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "copies": true
+                    }
+                  ]
                 }
               }
             ],
             "ability_rows": [
               {
                 "kind": "activated",
-                "label": "{2}, {T}: Copy target triggered ability you control"
+                "label": "{2}, {T}: Copy target triggered ability you control",
+                "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "copies": true
+                    }
+                  ]
+                }
               }
             ]
           },

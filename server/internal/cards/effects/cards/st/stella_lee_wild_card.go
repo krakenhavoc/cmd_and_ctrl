@@ -40,6 +40,7 @@ func init() {
 			Label:     "{T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if you've cast three or more spells this turn.",
 			Cost:      effects.TapCost(),
 			Targets:   effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
+			Purpose:   effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Condition: effects.Cmdr2S41CastThreeOrMoreSpellsThisTurn,
 			Effect:    effects.CopyTargetedSpell,
 		}},

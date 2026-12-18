@@ -1222,6 +1222,13 @@ type Config struct {
 	// phase out a creature for a turn. On in DefaultConfig; off in
 	// BaselineConfig.
 	PricePhaseOut bool
+	// PriceCopies prices a pick a row copies (TargetPurpose.Copies:
+	// Stella Lee, Twincast, Strionic Resonator) by what the copy does
+	// (copy_value.go, #6758, #6667). Off, the arena's
+	// `heuristic-nocopies`, the bot's own spell is priced as countered
+	// and an ability on the stack at nothing, so neither copy is made. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceCopies bool
 	// SurviveSavesByThreat prices a `survive` row on the bot's own
 	// creature by the threat it answers (survive_save.go, #6789):
 	// nothing against an exile or sacrifice sweep or a declared targeted
@@ -2490,6 +2497,8 @@ func DefaultConfig() Config {
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
 		PricePhaseOut:  true,
+		// #6758, #6667: a copy is priced by what it does.
+		PriceCopies: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -3068,6 +3077,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.CastBeforeLoot = false
 	c.PricePhaseOut = false
+	c.PriceCopies = false
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false
@@ -3768,6 +3778,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// lost at cleanup, and a plus ability spends nothing.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", loyalty activation this turn"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.copyUseOrLose(st, moves[i]) {
+			// #6758 (copy_value.go): a copy is made while its pick is on
+			// the stack or not at all.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", a copy now or never"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareCombatGrant(st, moves[i]) {
 			// #4302: a change until end of turn on a creature in combat,
 			// with mana the rest of the turn does not need.
