@@ -19,6 +19,10 @@ import (
 // trigger resolves — as printed. Vampires are read from effective
 // subtypes at resolution, so a changeling grows.
 //
+// Its row declares what one death puts (#6899): DeathPayoff for any
+// creature, TeamCounters 1 on each Vampire, so a bot sees what a trade
+// with this on the table feeds its controller.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -26,9 +30,10 @@ func init() {
 		Name:         "Cordial Vampire",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17SelfOrAnotherCreatureDied(ev, source, g)
 			}, "Cordial Vampire — a +1/+1 counter on each Vampire you control", effects.B17PutCounterOnEachVampireYouControl),
+				game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, TeamCounters: 1, TeamSubtype: "Vampire"}),
 		},
 	})
 }

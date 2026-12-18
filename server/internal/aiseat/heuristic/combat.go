@@ -1189,6 +1189,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				reason += ", saved by a grant"
 			}
 			v -= p.blockLossValue(st, atk, gang, kept...) - p.blockLossValue(st, atk, have)
+			// #6899 (Config.BlockDeathGrowth): the counters the deaths
+			// this block adds put on an opposing team. Not while the
+			// bot's life is at stake: surviving this attack, or the next,
+			// comes first.
+			if p.cfg.BlockDeathGrowth && !desperate && !nextLethal {
+				v -= p.deathGrowthCost(st, blockDeaths(st, atk, have, gang, kept))
+			}
 			// #6797 (Config.BlockTradeCosts): a card traded at a
 			// comfortable total, and a blocker a pump would kill.
 			v -= p.cardTradeCost(st, atk, gang, have, desperate, kept...)
