@@ -1239,6 +1239,13 @@ type Config struct {
 	// phase out a creature for a turn. On in DefaultConfig; off in
 	// BaselineConfig.
 	PricePhaseOut bool
+	// PriceCopies prices a pick a row copies (TargetPurpose.Copies:
+	// Stella Lee, Twincast, Strionic Resonator) by what the copy does
+	// (copy_value.go, #6758, #6667). Off, the arena's
+	// `heuristic-nocopies`, the bot's own spell is priced as countered
+	// and an ability on the stack at nothing, so neither copy is made. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceCopies bool
 	// SurviveSavesByThreat prices a `survive` row on the bot's own
 	// creature by the threat it answers (survive_save.go, #6789):
 	// nothing against an exile or sacrifice sweep or a declared targeted
@@ -1385,6 +1392,14 @@ type Config struct {
 	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceShrinkPicks bool
+	// PriceTapPicks prices the pick of an ability of the bot's own whose
+	// text only taps its target (Drowner of Hope's "Sacrifice an Eldrazi
+	// Scion: Tap target creature.") by what the tap stops: a blocker
+	// before the bot's own blocks, an attacker before its controller's
+	// attack, nothing on a creature already tapped (tap_targets.go,
+	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
+	// priced as removal. On in DefaultConfig; off in BaselineConfig.
+	PriceTapPicks bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -2565,6 +2580,8 @@ func DefaultConfig() Config {
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
 		PricePhaseOut:  true,
+		// #6758, #6667: a copy is priced by what it does.
+		PriceCopies: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
@@ -2597,6 +2614,8 @@ func DefaultConfig() Config {
 		PriceTargetOutcomes: true,
 		// #6699: -1/-1 counters on the creature they cost least.
 		PriceShrinkPicks: true,
+		// #6968: a tap is worth what it stops.
+		PriceTapPicks: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
 		// #6970: an answerable kill keeps its spare attackers.
@@ -3165,6 +3184,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.CastBeforeLoot = false
 	c.PricePhaseOut = false
+	c.PriceCopies = false
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false
@@ -3184,6 +3204,7 @@ func BaselineConfig() Config {
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
 	c.PriceShrinkPicks = false
+	c.PriceTapPicks = false
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
@@ -3879,6 +3900,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// lost at cleanup, and a plus ability spends nothing.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", loyalty activation this turn"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.copyUseOrLose(st, moves[i]) {
+			// #6758 (copy_value.go): a copy is made while its pick is on
+			// the stack or not at all.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", a copy now or never"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareCombatGrant(st, moves[i]) {
 			// #4302: a change until end of turn on a creature in combat,
 			// with mana the rest of the turn does not need.

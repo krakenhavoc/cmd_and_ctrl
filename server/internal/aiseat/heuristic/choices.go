@@ -362,6 +362,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			targets = rest
 		}
+		// #6968: a tap is worth what it stops (tap_targets.go).
+		if p.cfg.PriceTapPicks && st.pickTapsOnly(ch) {
+			rest, picks := st.splitTapPicks(targets)
+			return st.targetsValue(p.cfg, rest) + p.tapPicksValue(st, picks), "pick target: what the tap stops"
+		}
 		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).

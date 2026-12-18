@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca",
 		Name:         "Reverberate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(effects.CopiesTarget(0))}, // #6758
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve:    effects.CmdrB21CopyTheTargetSpell,
 	})

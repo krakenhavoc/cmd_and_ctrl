@@ -51,6 +51,7 @@ func init() {
 			Label:   "{T}, Tap X untapped artifacts you control: Copy target instant or sorcery spell you control with mana value X. You may choose new targets for the copy.",
 			Cost:    effects.Plus(effects.TapCost(), effects.TapXUntapped("X untapped artifacts you control", effects.Artifact())),
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control with mana value X", effects.YouControl()).WithManaValueEqualsX(),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

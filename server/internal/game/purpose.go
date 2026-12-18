@@ -901,6 +901,13 @@ type TargetPurpose struct {
 	// is gone, not as removal (#6788). Declared only on a clause that can
 	// pick a permanent, and on no other change to the same pick.
 	PhasesOut bool
+	// Copies is set when the clause copies the picked spell or ability on
+	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
+	// target instant or sorcery spell you control", Twincast, Strionic
+	// Resonator's "Copy target triggered ability you control". A reader
+	// prices the pick by what the copy does, not as a counter of it
+	// (#6758, #6667). Declared only on a clause that picks from the stack.
+	Copies bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -961,7 +968,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Copies
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

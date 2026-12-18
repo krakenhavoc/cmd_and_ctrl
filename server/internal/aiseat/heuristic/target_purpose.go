@@ -266,6 +266,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #6758, #6667: a spell or an ability the row copies
+			// (copy_value.go).
+			if v, ok := p.copyPickValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #4559: a graveyard card the entry exiles (mana_sink.go).
 			if v, ok := p.graveyardExileValue(st, t, e, source); ok {
 				cards += v

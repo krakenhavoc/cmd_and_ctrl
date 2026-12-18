@@ -924,6 +924,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.PhasesOut && (e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("phases out slot %d beside another change to the same pick (#6788)", e.Slot))
 		}
+		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
+			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
+		}
+		if e.Copies && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("copies slot %d beside another change to the same pick (#6758)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -1119,6 +1125,15 @@ func CantBlockUntilEOT(slot, power, toughness int) game.TargetPurpose {
 // bot prices the pick by the turns it is gone, not as removal.
 func PhasesOutTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, PhasesOut: true}
+}
+
+// CopiesTarget is the target entry for a clause that copies its pick on
+// the stack for the row's controller (CR 707.10, #6758): Stella Lee's
+// "Copy target instant or sorcery spell you control" is
+// ForTargets(CopiesTarget(0)). The bot prices the pick by what the copy
+// does, not as a counter of the bot's own spell.
+func CopiesTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Copies: true}
 }
 
 // ForTargets is a Purpose that declares only what happens to the

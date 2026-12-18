@@ -52,6 +52,7 @@ func init() {
 			Label:   "{1}, {T}, Sacrifice this artifact: Copy target spell you control. You may choose new targets for the copy.",
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetSpell("target spell you control", effects.YouControl()),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

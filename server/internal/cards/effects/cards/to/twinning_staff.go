@@ -42,6 +42,7 @@ func init() {
 			Label:   "{7}, {T}: Copy target instant or sorcery spell you control",
 			Cost:    effects.Plus(effects.ManaCost("{7}"), effects.TapCost()),
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

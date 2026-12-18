@@ -24,6 +24,7 @@ func init() {
 		Name:         "Caustic Tar",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key: causticTarGrant,
 			Activated: []effects.ActivatedAbility{{

@@ -117,3 +117,40 @@ func TestLandAurasThatAddManaDeclareAuraBenefit(t *testing.T) {
 		t.Errorf("only %d land Auras with a triggered mana ability matched; has EnchantLand's label changed?", scoped)
 	}
 }
+
+// landAuraGrantsNotABenefit are the "Enchant land" Auras that grant their
+// land an ability but are not only a benefit to its controller, so they
+// are left undeclared on purpose. Lithoform Blight also strips the land's
+// types and abilities: on an opponent's dual land it is a curse.
+var landAuraGrantsNotABenefit = map[string]bool{
+	"Lithoform Blight": true,
+}
+
+// TestLandAurasThatGrantAnAbilityDeclareAuraBenefit is the granted-ability
+// half (#6967): an "Enchant land" Aura that gives the enchanted land an
+// ability (Tarmogoyf Nest's "{1}{G}, {T}: Create a Tarmogoyf token.",
+// Squirrel Nest, Abundant Growth) gives it to whoever controls the land.
+// Undeclared, the heuristic priced its target as removal and Tarmogoyf Nest
+// went on an opponent's land in 6 of 8 judged casts
+// (75b93413-1571-s1, 46947d14-768-s3).
+func TestLandAurasThatGrantAnAbilityDeclareAuraBenefit(t *testing.T) {
+	var missing []string
+	scoped := 0
+	for id, spec := range effects.Registry {
+		if spec.Targets == nil || !strings.EqualFold(spec.Targets.Label, "enchant land") || len(spec.Grants) == 0 || spec.Purpose.Aura == game.AuraHarm || landAuraGrantsNotABenefit[spec.Name] {
+			continue
+		}
+		scoped++
+		if spec.Purpose.Aura != game.AuraBenefit {
+			missing = append(missing, id+"\t"+spec.Name)
+		}
+	}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		t.Errorf("%d land Auras grant their land an ability but do not declare Purpose{Aura: game.AuraBenefit}, so a bot puts them on an opponent's land (#6967):\n%s",
+			len(missing), strings.Join(missing, "\n"))
+	}
+	if scoped < 20 {
+		t.Errorf("only %d land Auras with a granted ability matched; has EnchantLand's label changed?", scoped)
+	}
+}

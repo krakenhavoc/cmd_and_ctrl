@@ -28,6 +28,7 @@ func init() {
 				Label:   "Max speed — {1}, Sacrifice this creature: Copy target spell you control. You may choose new targets for the copy.",
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeThis()),
 				Targets: effects.TargetSpell("target spell you control", effects.YouControl()),
+				Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 				Effect:  effects.CopyTargetedSpell,
 			}),
 		},

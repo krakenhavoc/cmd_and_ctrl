@@ -472,6 +472,10 @@ type TargetPurposeView struct {
 	// PhasesOut: the clause phases the picked permanent out until its
 	// controller's next untap step (CR 702.26, #6788).
 	PhasesOut bool `json:"phases_out,omitempty"`
+	// Copies: the clause copies the picked spell or ability on the stack
+	// for the row's controller (CR 707.10, #6758).
+	Copies bool `json:"copies,omitempty"`
+	// Copies: the clause copies the picked spell or ability on the stack
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
@@ -830,6 +834,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut: t.PhasesOut, // #6788
+				Copies:    t.Copies,    // #6758
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

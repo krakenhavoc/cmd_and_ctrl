@@ -23,6 +23,7 @@ func init() {
 		Name:         "Urban Utopia",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
+		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Grants: []effects.AbilityGrant{{
 			Key:  grant,
 			Text: "{T}: Add one mana of any color.",

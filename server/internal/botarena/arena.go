@@ -414,6 +414,14 @@ const VariantNoShrinkPicks = "noshrinkpicks"
 // NoShrinkPicksContestant is an arena name only.
 const NoShrinkPicksContestant = string(tiers.Heuristic) + "-" + VariantNoShrinkPicks
 
+// VariantNoTapPicks prices a tap-only ability's pick of an opposing
+// creature as removal, already tapped or not, as before #6968
+// (Config.PriceTapPicks false), seated as `heuristic-notappicks`.
+const VariantNoTapPicks = "notappicks"
+
+// NoTapPicksContestant is an arena name only.
+const NoTapPicksContestant = string(tiers.Heuristic) + "-" + VariantNoTapPicks
+
 // VariantHoldThroughCleanup holds an instant through the bot's own end
 // step even when the cleanup then discards it, as before #6969
 // (Config.ReleaseBeforeCleanup false), seated as
@@ -1462,6 +1470,13 @@ const VariantWalkerMisuse = "walkermisuse"
 // WalkerMisuseContestant is an arena name only.
 const WalkerMisuseContestant = string(tiers.Heuristic) + "-" + VariantWalkerMisuse
 
+// VariantNoCopies is today's heuristic pricing a copy of its own spell as a counter of it and a copy of an
+// ability at nothing, as before #6758 (Config.PriceCopies false), seated as `heuristic-nocopies`.
+const VariantNoCopies = "nocopies"
+
+// NoCopiesContestant is an arena name only.
+const NoCopiesContestant = string(tiers.Heuristic) + "-" + VariantNoCopies
+
 // VariantFullSurvive is today's heuristic pricing a survive row on its own creature at the whole creature even for a
 // keyword counter it already has or against an exile sweep, as before #6789 (Config.SurviveSavesByThreat false), seated as `heuristic-fullsurvive`.
 const VariantFullSurvive = "fullsurvive"
@@ -1794,6 +1809,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-walkermisuse` (#6788) is one too.
+// `heuristic-nocopies` (#6758) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-flatdefenders` (#6897) is one too.
 // `heuristic-ignoreward` (#6896) is one too.
@@ -1911,6 +1927,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
 	case NoShrinkPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShrinkPicks}, nil
+	case NoTapPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTapPicks}, nil
 	case HoldThroughCleanupContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldThroughCleanup}, nil
 	case NoKillMarginContestant:
@@ -2171,6 +2189,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOneShotCasts}, nil
 	case WalkerMisuseContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerMisuse}, nil
+	case NoCopiesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCopies}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case FlatDefendersContestant:
@@ -2462,7 +2482,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
 	case VariantNoPickedRemoval:
 		return true
@@ -2615,6 +2635,8 @@ func knownVariant(v string) bool {
 	case VariantNoPowerSweeps:
 		return true
 	case VariantNoOneShotCasts:
+		return true
+	case VariantNoCopies:
 		return true
 	case VariantWalkerMisuse:
 		return true
@@ -3344,6 +3366,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceShrinkPicks = false
 		opt.Heuristic = &h
+	case VariantNoTapPicks:
+		h := heuristic.DefaultConfig()
+		h.PriceTapPicks = false
+		opt.Heuristic = &h
 	case VariantHoldThroughCleanup:
 		h := heuristic.DefaultConfig()
 		h.ReleaseBeforeCleanup = false
@@ -3846,6 +3872,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOneShotCasts:
 		h := heuristic.DefaultConfig()
 		h.PriceOneShotCasts = false
+		opt.Heuristic = &h
+	case VariantNoCopies:
+		h := heuristic.DefaultConfig()
+		h.PriceCopies = false
 		opt.Heuristic = &h
 	case VariantWalkerMisuse:
 		h := heuristic.DefaultConfig()
