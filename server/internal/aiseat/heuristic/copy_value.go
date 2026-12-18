@@ -115,7 +115,7 @@ func (p *Policy) copyUseOrLose(st *state, m legal.Move) bool {
 		return false
 	}
 	var picks []targetRef
-	entry := func(targetRef) *protocol.TargetPurposeView { return nil }
+	var entry func(targetRef) *protocol.TargetPurposeView
 	switch m.Kind {
 	case legal.KindActivate:
 		cp := decode[activateParams](m.Params)
