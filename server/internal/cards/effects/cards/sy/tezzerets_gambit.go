@@ -1,6 +1,8 @@
 package cardssy
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -19,6 +21,9 @@ func init() {
 		OracleID:     "b33d2b77-f068-4fdc-a1a8-0353a35e3973",
 		Name:         "Tezzeret's Gambit",
 		Completeness: effects.CompletenessFull,
+		// #6790: its two draws, declared so a bot prices them against
+		// the cards left in its library.
+		Purpose: game.Purpose{Draws: 2},
 		OnResolve: effects.ResolveSteps(
 			// The proliferate waits for a prompt the draw asks (CR 608.2c, #4155).
 			effects.DrawCards{N: 2},

@@ -90,6 +90,15 @@ func (p *Policy) drawsValue(st *state, n float64, self *protocol.CardView) float
 	if n <= 0 {
 		return 0
 	}
+	// #6790 (library_clock.go): a draw past the library's last card
+	// loses the game, and the cards under the clock's floor buy nothing.
+	n, decks := p.libraryDraws(st, n)
+	if decks {
+		return suicideValue
+	}
+	if n <= 0 {
+		return 0
+	}
 	if !p.cfg.PriceDrawRoom {
 		return st.w.Hand * n
 	}

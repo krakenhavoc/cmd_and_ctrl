@@ -40,7 +40,7 @@ func (p *Policy) millCostShortLibrary(st *state, n int) bool {
 	if !p.cfg.PriceMillCost || n <= 0 || st.seat == nil {
 		return false
 	}
-	return st.seat.Library.Count-n < p.cfg.DredgeLibraryFloor
+	return st.seat.Library.Count-n < p.libraryFloorOr(st, p.cfg.DredgeLibraryFloor)
 }
 
 // millCostValue is what milling n cards off the bot's own library adds

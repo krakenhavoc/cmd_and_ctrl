@@ -55,7 +55,7 @@ func (p *Policy) dredgeValue(st *state, ch *protocol.PendingChoiceView, yes bool
 	if !yes {
 		return draw, "dredge: draw instead"
 	}
-	if st.seat != nil && st.seat.Library.Count-ch.Dredge < p.cfg.DredgeLibraryFloor {
+	if st.seat != nil && st.seat.Library.Count-ch.Dredge < p.libraryFloorOr(st, p.cfg.DredgeLibraryFloor) {
 		return draw - 1, "dredge: the library is too short to mill"
 	}
 	card := st.dredgedCard(p.cfg, ch)

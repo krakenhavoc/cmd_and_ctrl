@@ -1095,6 +1095,13 @@ type Config struct {
 	// baseline and the arena's `heuristic-freedamage`) it is priced as
 	// the Treasures it makes, as before.
 	PriceSymmetricDamage bool
+	// PriceLibraryClock prices the bot's own draws against its library
+	// (library_clock.go, #6790): a draw past the last card is refused,
+	// and a card drawn under a floor of two turns of the table's clock
+	// is worth nothing; the dredge, mill-cost and exile-cost floors rise
+	// to it. Off (the baseline and the arena's
+	// `heuristic-nolibraryclock`) the draws are priced as before.
+	PriceLibraryClock bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -2183,6 +2190,8 @@ func DefaultConfig() Config {
 		PriceLifeBuys: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
 		PriceSymmetricDamage: true,
+		// #6790: the library is a clock.
+		PriceLibraryClock: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
@@ -2697,6 +2706,7 @@ func BaselineConfig() Config {
 	c.PriceXLifeSweeps = false
 	c.PriceLifeBuys = false
 	c.PriceSymmetricDamage = false
+	c.PriceLibraryClock = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.SurviveSavesByThreat = false
@@ -2810,6 +2820,10 @@ type Policy struct {
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
 	benefitsThisTurn *turnPickCounts
+	// libMarks is the bot's library count at its last few turns, the
+	// library clock (#6790, library_clock.go).
+	libMarks []libraryMark
+	libGame  string
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -2843,6 +2857,7 @@ func (p *Policy) Reset() {
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
+	p.libMarks, p.libGame = nil, ""
 }
 
 // state is everything one decision needs, computed once. Building it
@@ -3039,6 +3054,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	// live upkeep or draw step always has steps still to come.
 	st.beforeMyMain = stackEmpty && st.myTurn && (st.step == "upkeep" || st.step == "draw") &&
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
+	p.noteLibrary(st)
 	return st
 }
 

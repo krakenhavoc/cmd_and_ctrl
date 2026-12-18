@@ -28,7 +28,7 @@ func (p *Policy) libraryExileCostShortLibrary(st *state, n int) bool {
 	if !p.cfg.PriceLibraryExileCost || n <= 0 || st.seat == nil {
 		return false
 	}
-	return st.seat.Library.Count-n < p.cfg.DredgeLibraryFloor
+	return st.seat.Library.Count-n < p.libraryFloorOr(st, p.cfg.DredgeLibraryFloor)
 }
 
 // libraryExileCostValue is what exiling the top n cards of the bot's own

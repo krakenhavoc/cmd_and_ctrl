@@ -1978,6 +1978,32 @@ an upkeep no later than some live opponent (`upkeepsToDie`); at the
 table's highest life it is priced as before. `BaselineConfig()` turns
 it off; `heuristic-freedamage` seats today's heuristic without it.
 
+### The library is a clock (#6790, S75)
+
+`Config.PriceLibraryClock` (`library_clock.go`). In #3615's round 11 the
+bot decked itself in eight lost games on the wide tables, ahead on life
+in most: table E's group-hug seat draws for everyone (Howling Mine,
+Rites of Flourishing, Temple Bell, Folio of Fancies), and the bot kept
+drawing, dredging and exiling as if its library were full. Lord
+Windgrace's +2 was used with no card left (En-9042, judged wrong
+blind), Tezzeret's Gambit was cast at 0 cards, and Life from the Loam
+dredged a library from 26 to 4 in a turn. Two rules on the bot's own
+declared draws (`drawsValue`):
+
+- A draw of more cards than the library holds is refused: the bot loses
+  at the next state-based action check (CR 704.5b).
+- The clock is the cards the library lost per turn of the bot's own
+  over its last three turns (the table's draws, mills and its own
+  choices alike; one a turn with no history). Two turns of it are kept:
+  a card drawn under that floor is worth nothing, and the floors of a
+  dredge, a mill cost and an exile-the-top cost (`DredgeLibraryFloor`,
+  10) rise to it.
+
+Tezzeret's Gambit now declares its two draws. `BaselineConfig()` turns
+the switch off; `heuristic-nolibraryclock` seats today's heuristic
+without it. Not yet seen: a trigger's exile per land drop (Valakut
+Exploration) and an opponent's mill.
+
 ### A wipe kept for a board worth wiping (#6658, S75)
 
 `Config.KeepWipeReserve` (`wipe_reserve.go`) charges a cast that

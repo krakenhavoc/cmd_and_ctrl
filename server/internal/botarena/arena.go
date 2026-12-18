@@ -1120,6 +1120,14 @@ const VariantFreeDamage = "freedamage"
 // FreeDamageContestant is an arena name only.
 const FreeDamageContestant = string(tiers.Heuristic) + "-" + VariantFreeDamage
 
+// VariantNoLibraryClock is today's heuristic pricing its own draws
+// without the cards left in its library, as before #6790
+// (Config.PriceLibraryClock false), seated as `heuristic-nolibraryclock`.
+const VariantNoLibraryClock = "nolibraryclock"
+
+// NoLibraryClockContestant is an arena name only.
+const NoLibraryClockContestant = string(tiers.Heuristic) + "-" + VariantNoLibraryClock
+
 // VariantCastOnOwnStack is today's heuristic casting with only its own items on the stack, as before #6696
 // (Config.CastWaitsForOwnStack false), seated as `heuristic-castonownstack`.
 const VariantCastOnOwnStack = "castonownstack"
@@ -1724,6 +1732,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeLife}, nil
 	case FreeDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
+	case NoLibraryClockContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLibraryClock}, nil
 	case UpkeepActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case CastOnOwnStackContestant:
@@ -2129,6 +2139,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDamage:
 		return true
+	case VariantNoLibraryClock:
+		return true
 	case VariantUpkeepActivations:
 		return true
 	case VariantCastOnOwnStack:
@@ -2246,12 +2258,16 @@ type SeatResult struct {
 	// necessarily the tier that was asked for. A seat whose tier and
 	// policy disagree is the one bug this layer cannot otherwise
 	// show you, so it is recorded rather than assumed.
-	Policy     string           `json:"policy"`
-	Life       int              `json:"life"`
-	Eliminated bool             `json:"eliminated"`
-	Runner     aiseat.Stats     `json:"runner"`
-	Funnel     *model.Stats     `json:"funnel,omitempty"`
-	Meter      rules.MeterStats `json:"meter"`
+	Policy     string `json:"policy"`
+	Life       int    `json:"life"`
+	Eliminated bool   `json:"eliminated"`
+	// LossCause is why an eliminated seat left the game (#6790):
+	// "life", "empty_draw", "poison", "commander_damage", "effect" or
+	// "concede". A self-inflicted loss (a deck drawn out) shows here.
+	LossCause string           `json:"loss_cause,omitempty"`
+	Runner    aiseat.Stats     `json:"runner"`
+	Funnel    *model.Stats     `json:"funnel,omitempty"`
+	Meter     rules.MeterStats `json:"meter"`
 	// Decision and ModelCall are this seat's own latency
 	// distributions for this game, measured from the runner's
 	// decision events rather than from the runner's internal ring —
@@ -2533,6 +2549,7 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		live, alive := -1, 0
 		for i, p := range g.Seats {
 			seats[i].Life, seats[i].Eliminated = p.Life, p.Eliminated
+			seats[i].LossCause = string(p.LossCause)
 			if !p.Eliminated {
 				live, alive = i, alive+1
 			}
@@ -3176,6 +3193,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFreeDamage:
 		h := heuristic.DefaultConfig()
 		h.PriceSymmetricDamage = false
+		opt.Heuristic = &h
+	case VariantNoLibraryClock:
+		h := heuristic.DefaultConfig()
+		h.PriceLibraryClock = false
 		opt.Heuristic = &h
 	case VariantUpkeepActivations:
 		h := heuristic.DefaultConfig()
