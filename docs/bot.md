@@ -5513,6 +5513,25 @@ The sort is stable, so equal scores keep the engine's order and two
 enumerations of one board produce the same move list — which is what
 makes a decision log replayable.
 
+### The bot's own seat after its opponents (#6848, S75)
+
+With twelve or more candidates for a spell's first clause, the capped
+enumeration gives each first pick exactly one later pick, the first in
+`TargetOrder`'s order. Players were ranked by `Threat`, the bot's own
+seat included, so when the bot led the table every Arc Trail "creature
+and …" pair ended at its own face: 12 of 40 casts in round 12 hit the
+caster. With `Config.OwnSeatLast` (on) `TargetOrder` ranks the bot's own
+seat after every opponent, so each first pick is paired with an
+opponent first; the bot's own permanents keep their place (a pump's
+pick is chosen among the survivors by `Decide`). The ordering, not
+`legalStepSets`, is changed: it is the policy's view of which picks
+matter, and it leaves the enumerator's budget rule alone. The kill
+search also drops a card's option that damages the bot's own face when
+another option of the same card reaches as far without it (M4 30422's
+line sent Arc Trail's 2 at its caster while "heuristic2 and heuristic3"
+was offered). `heuristic-ownseatfirst` turns it off; `BaselineConfig`
+leaves it off.
+
 ### An "up to N targets" clause's fullest set (#6716, S75)
 
 The ordering decides which single picks survive the cap, but the walk

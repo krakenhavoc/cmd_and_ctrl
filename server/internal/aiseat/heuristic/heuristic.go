@@ -1168,6 +1168,14 @@ type Config struct {
 	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noownremoval`.
 	PriceOwnRemoval bool
+	// OwnSeatLast ranks the bot's own seat after every opponent in
+	// TargetOrder, so a capped multi-clause enumeration extends each
+	// first pick with an opponent, and the kill search drops a card's
+	// option that damages the bot's own face when another reaches as far
+	// without it (target_order.go, lethal_search.go, #6848): Arc Trail at a
+	// creature and the bot itself. Off (the baseline and the arena's
+	// `heuristic-ownseatfirst`) the bot's seat is ranked by its threat.
+	OwnSeatLast bool
 	// TokenRemovalShare is the share of its removal price an opposing
 	// token keeps when it is the only pick of a spell that declares it
 	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
@@ -2302,6 +2310,8 @@ func DefaultConfig() Config {
 		PriceWastedTargets: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
+		// #6848: the bot's own seat is no later pick's first choice.
+		OwnSeatLast: true,
 		// #6568: one-for-one removal at a token keeps half its price.
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -2841,6 +2851,7 @@ func BaselineConfig() Config {
 	c.HoldNinjas = false
 	c.PriceWastedTargets = false
 	c.PriceOwnRemoval = false
+	c.OwnSeatLast = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.PriceDestroyIndestructible = false

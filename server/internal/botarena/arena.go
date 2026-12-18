@@ -1289,6 +1289,13 @@ const VariantFullSurvive = "fullsurvive"
 // FullSurviveContestant is an arena name only.
 const FullSurviveContestant = string(tiers.Heuristic) + "-" + VariantFullSurvive
 
+// VariantOwnSeatFirst is today's heuristic ranking its own seat by its threat among a spell's targets and keeping a kill piece that damages its own face, as before #6848
+// (Config.OwnSeatLast false), seated as `heuristic-ownseatfirst`.
+const VariantOwnSeatFirst = "ownseatfirst"
+
+// OwnSeatFirstContestant is an arena name only.
+const OwnSeatFirstContestant = string(tiers.Heuristic) + "-" + VariantOwnSeatFirst
+
 // VariantNoOpenFree is today's heuristic holding an attack at a seat with nothing that can block it to PassThreshold,
 // as before #6795 (Config.AttackOpenFree false), seated as `heuristic-noopenfree`.
 const VariantNoOpenFree = "noopenfree"
@@ -1555,6 +1562,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nooneshotcasts` (#6666) is one too.
 // `heuristic-fullsurvive` (#6789) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
+// `heuristic-ownseatfirst` (#6848) is one too.
 // `heuristic-instantcounterbar` (#6657) is one too.
 // `heuristic-noninjutsu` (#6808) is one too.
 // `heuristic-castninjas` (#6879) is one too.
@@ -1882,6 +1890,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOneShotCasts}, nil
 	case FullSurviveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
+	case OwnSeatFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnSeatFirst}, nil
 	case NoOpenFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
 	case InstantCounterBarContestant:
@@ -2290,6 +2300,8 @@ func knownVariant(v string) bool {
 	case VariantNoOneShotCasts:
 		return true
 	case VariantFullSurvive:
+		return true
+	case VariantOwnSeatFirst:
 		return true
 	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas:
 		return true
@@ -3421,6 +3433,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullSurvive:
 		h := heuristic.DefaultConfig()
 		h.SurviveSavesByThreat = false
+		opt.Heuristic = &h
+	case VariantOwnSeatFirst:
+		h := heuristic.DefaultConfig()
+		h.OwnSeatLast = false
 		opt.Heuristic = &h
 	case VariantNoOpenFree:
 		h := heuristic.DefaultConfig()

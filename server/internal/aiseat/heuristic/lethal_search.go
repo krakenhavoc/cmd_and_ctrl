@@ -112,10 +112,13 @@ type killPiece struct {
 	// and dmgEach and dmgFace the part of eachOpp and face that is
 	// damage (not life loss), which an amplifier makes bigger, from a
 	// source of colours cols (damage_bonus.go, #6638).
-	amp     *protocol.DamageBonusView
-	dmgEach []int
-	dmgFace map[string]int
-	cols    []string
+	// selfDamage is the damage it deals the bot's own face (Arc Trail's
+	// second pick at its caster, #6848).
+	selfDamage int
+	amp        *protocol.DamageBonusView
+	dmgEach    []int
+	dmgFace    map[string]int
+	cols       []string
 	// noBlocks is a spell after which no opponent's creature can block
 	// this turn (Taunt from the Rampart, #6610): the line's attack meets
 	// no blockers.
@@ -285,6 +288,9 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 	out := make([][]*killPiece, 0, len(order))
 	for _, id := range order {
 		opts := byCard[id]
+		if p.cfg.OwnSeatLast {
+			opts = spareOwnFace(opts, b)
+		}
 		sort.SliceStable(opts, func(i, j int) bool { return pieceReach(opts[i], b) > pieceReach(opts[j], b) })
 		if len(opts) > lethalMaxOptions {
 			opts = opts[:lethalMaxOptions]
@@ -294,6 +300,27 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 	sort.SliceStable(out, func(i, j int) bool { return pieceReach(out[i][0], b) > pieceReach(out[j][0], b) })
 	if len(out) > lethalMaxCards {
 		out = out[:lethalMaxCards]
+	}
+	return out
+}
+
+// spareOwnFace drops each option of one card that damages the bot's own
+// face when another option of the card reaches as far without it
+// (Config.OwnSeatLast, #6848): M4 30422's kill line sent Arc Trail's 2 at
+// its caster while "heuristic2 and heuristic3" was on offer.
+func spareOwnFace(opts []*killPiece, b lethalBoard) []*killPiece {
+	best := -1 << 30
+	for _, k := range opts {
+		if k.selfDamage == 0 {
+			best = max(best, pieceReach(k, b))
+		}
+	}
+	out := opts[:0]
+	for _, k := range opts {
+		if k.selfDamage > 0 && best >= pieceReach(k, b) {
+			continue
+		}
+		out = append(out, k)
 	}
 	return out
 }
@@ -384,6 +411,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			continue
 		}
 		if t.Kind == "player" {
+			if t.ID == st.me {
+				k.selfDamage += e.Damage + e.LifeLoss
+			}
 			if o := st.evals[t.ID]; o != nil && t.ID != st.me && e.Damage+e.LifeLoss > 0 {
 				if k.face == nil {
 					k.face = map[string]int{}
