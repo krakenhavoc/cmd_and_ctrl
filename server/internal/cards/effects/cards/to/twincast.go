@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb",
 		Name:         "Twincast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(effects.CopiesTarget(0))}, // #6758
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve:    effects.CmdrB21CopyTheTargetSpell,
 	})

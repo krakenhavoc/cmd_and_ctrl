@@ -36,6 +36,7 @@ func init() {
 				Label:   "{3}, {T}: Copy target artifact spell you control.",
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 				Targets: effects.TargetSpell("target artifact spell you control", effects.Artifact(), effects.YouControl()),
+				Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 				Effect:  effects.CopyTargetedSpell,
 			},
 		},

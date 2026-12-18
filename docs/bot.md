@@ -2037,7 +2037,11 @@ declared draws (`drawsValue`):
   dredge, a mill cost and an exile-the-top cost (`DredgeLibraryFloor`,
   10) rise to it.
 
-Tezzeret's Gambit now declares its two draws. `BaselineConfig()` turns
+Tezzeret's Gambit now declares its two draws, and so do Teferi, Time
+Raveler's −3 and Vraska, Betrayal's Sting's 0 (one each) and Garruk, Primal
+Hunter's −3 (`draws_counted: greatest_power`, #6790). A "you may draw"
+prompt the library can't cover is declined (`may_draw.go`). Greater Good's
+draw (the sacrificed creature's power) is still undeclared. `BaselineConfig()` turns
 the switch off; `heuristic-nolibraryclock` seats today's heuristic
 without it. Not yet seen: a trigger's exile per land drop (Valakut
 Exploration) and an opponent's mill.
@@ -2371,6 +2375,41 @@ energy buys a lasting +1/+1. On an opponent's turn it stays under
 `InstantThreshold`, so the energy is kept for hexproof against removal.
 `BaselineConfig()` turns it off; `heuristic-nofreecounters` seats today's
 heuristic without it.
+
+`PriceSorcerySourceCounters` (#6665, on by default) prices it too for a
+row that may be activated only as a sorcery, tap or not: outlast (Abzan
+Falconer's "Outlast {W}"), whose 0.20 left it unused in every seat-game
+it was offered in. A sorcery-speed row has no end step to wait for, so
+the case against the switch does not apply; its tap is still charged by
+`tapCreatureCost` (the attack before combat, the blocker after).
+`RprB04Outlast` declares `source_counters: 1` for every outlast card.
+
+Two more activated rows that declared only what they answer are priced
+by what they put (#6665, #6809). Leyline of Abundance's "{6}{G}{G}: Put
+a +1/+1 counter on each creature you control" declares `team_counters:
+1` and, under `PriceTeamCounters` (`team_counters.go`), is worth a
+counter on each of the bot's creatures that can have one, times its
+counter doublers, and less than passing with no creature. Aftermath
+Analyst's "{3}{G}, Sacrifice this creature: Return all land cards from
+your graveyard to the battlefield tapped" declares
+`lands_from_graveyard`, and under `PriceGraveyardLands`
+(`graveyard_lands.go`) is priced as that many tapped lands, counted in
+the bot's graveyard, less its sacrificed source, and less than passing
+with none. Chivalric Alliance's Knight (`tokens: 1`) and Staff of the
+Storyteller's draw (`draws: 1`) are declared amounts the existing
+purpose price reads. `heuristic-noengines7` seats today's heuristic
+with the outlast and graveyard-land switches off.
+
+Tinybones, Bauble Burglar's "{3}{B}, {T}: Each opponent discards a card"
+declares `each_opponent_discards: 1` (#6665), and under
+`PriceOpponentDiscards` (`opponent_discard.go`) is priced as a targeted
+discard's entry is (`giftsValue`): each opponent with a card in hand
+loses `DiscardWeight`, at the opposition weights' share; with every
+opponent's hand empty it is below passing. `heuristic-noengines8` seats
+today's heuristic without it. Twitching Doll's Spider per counter is
+left out: declared creature tokens are priced at the flat `TokenWeight`,
+which knows no power or toughness, so three 2/2 Spiders priced below the
+2/2 Doll they replace.
 
 ### Mana on a counted resolution (#4980)
 
@@ -2741,6 +2780,39 @@ that phases out leaves combat (CR 702.26b). The bot's own pick keeps its
 ordinary price. Both switches are off in `BaselineConfig` and in the
 arena's `heuristic-walkermisuse`.
 
+### A copy of a spell or an ability (#6758, #6667, S75)
+
+Rows that copy a spell or an ability on the stack were never used: Stella
+Lee, Wild Card's "{T}: Copy target instant or sorcery spell you control"
+in 0 of 26 seat-games (`otc-quick-draw`), Strionic Resonator's "{2}, {T}:
+Copy target triggered ability you control" in 0 of 18. Nothing on the
+wire said the row copied its pick, so the bot's own spell was priced as
+countered (`cardTargetValue`, −2 × `CounterValue`, about −6.4) and an
+ability on the stack at nothing. The rows now declare
+`TargetPurpose.Copies` (`copies` on the wire, `effects.CopiesTarget`):
+Stella Lee, Twincast, Reverberate, Strionic Resonator, Peter Parker's
+Camera, Rootha, Kitsa, Overloaded Mage-Ring, Slick Imitator, Geistblast's
+graveyard row, Errant, Uyo, Twinning Staff, Resonance Technician and
+Drafna. With `Config.PriceCopies` (`copy_value.go`) a copied pick is
+worth:
+
+- a spell: what it is worth once it resolves (`resolvedValueFor`, the
+  price a cast of it reads), at the X and modes it was cast with, never
+  below zero. The copy is the row's controller's, so the same price
+  whoever controls the original. The original's picks are not priced
+  again;
+- an ability: what its source row's declared purpose does
+  (`purposeValue`), the row found by the stack item's label (an activated
+  row's label, or a triggered row's with the source's name dropped from
+  the front, as `ability_rows` spells it). A row that declares no purpose
+  (Pantlaza's "discover X", `judged-0b77ff66-863-s1`) keeps the old
+  price.
+
+Such a copy is made while its pick is on the stack or not at all, so it
+clears `LeftoverThreshold` rather than the instant-speed bar
+(`copyUseOrLose`), as a turn's loyalty activation does. Off in
+`BaselineConfig` and in the arena's `heuristic-nocopies`.
+
 ### Who leads the table: the threat model (#3615, S75)
 
 `table_threat.go` is one shared read of who is winning a four-player
@@ -2917,9 +2989,15 @@ bot's life price (`LifeCostValue`). It is charged on a draw spell or row
 (`drawsValue`: Pull from Tomorrow's X, Divination, Read the Bones) and on a
 payoff row's draw (`landfallRowValue`: Tatyova's landfall card), and a
 draw whose life is all the bot has left is refused. A "you may draw"
-prompt (Rhystic Study's offer, Solemn Simulacrum's death trigger) says
-nothing on the wire about drawing and is not charged yet.
-`heuristic-nodrawpunishers` turns it off; `BaselineConfig` leaves it off.
+prompt (Rhystic Study's offer, Solemn Simulacrum's death trigger) now says
+how many cards its yes draws (`accept_draws`), and `may_draw.go` answers it
+the same way: declined when the punisher's life is all the bot has, when
+the library can't cover it (`Config.PriceLibraryClock`), or when the cards
+under the clock's floor are worth less than the life; otherwise answered as
+before. Nekusar, the Mindrazer's ping declares `drawer_loses_life` 1.
+Orcish Bowmasters is not declared: its 1 damage goes to any target, not
+necessarily the drawer. `heuristic-nodrawpunishers` turns it off;
+`BaselineConfig` leaves it off.
 
 With `Config.PriceShrinkPicks` (`shrink_picks.go`, #6699), a Harmful
 `pick_target` of the bot's own creature whose label puts -1/-1 counters
@@ -4086,6 +4164,22 @@ thinnest kill`. `BaselineConfig()` turns both off;
 `heuristic-nolethalsearch` seats today's heuristic without them. The
 measurement is in
 [bot-testing.md](bot-testing.md#a-kill-this-turn-across-several-cards-6610-s75).
+
+### A creature that changes hands each upkeep (#6924, S75)
+
+Alexios, Deimos of Kosmos passes to the player whose upkeep begins, every
+upkeep, and attacks each combat. It now declares
+`control_passes_each_upkeep`. With `Config.PricePassingControl` (on,
+`passing_control.go`) a removal pick of such a permanent the bot controls
+is priced as a pick of the opponent's it becomes: it gets the removal
+price, a harmful pick of it is not charged as the loss of the bot's own
+permanent, and the token Beast Within gives its controller is the bot's.
+Attacks, blocks and the board's strength still read it as the bot's
+while it holds it. Before this, the bot held Alexios with Beast Within in
+hand, passed, and died to it the next turn as an opponent's 8/8 trampler
+(lost game E 13001 sw, #3615 round 13). Discard and the hold of an answer
+for it are not changed yet. `BaselineConfig()` turns it off;
+`heuristic-nopassingcontrol` seats today's heuristic without it.
 
 ### A drain by devotion (#6724, S75)
 
@@ -6344,6 +6438,29 @@ frozen view predates the field and so stays a known miss); it is now
 +1.48. The leftover window of the second main phase already cast it, so
 the change is mostly when, not whether.
 
+### A jump-start or retrace card cast from hand (#6639, S75)
+
+`Config.PriceHandRecastDiscard` (`hand_flashback.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-nohandrecast`). The sibling of
+`PriceHandFlashback` for the two graveyard casts that also discard a card:
+a hand card carries `jump_start_cost` or `retrace_cost`
+([protocol.md](protocol.md#a-hand-cards-jump-start-and-retrace-costs-and-a-graveyards-dredge-6639-6900)).
+The second cast pays its own card, so the cast from hand is credited
+`FuelRecast` × what the card does when it resolves, without flashback's
+`Weights.Hand` share: less than a flashback card, more than a card with
+neither.
+
+### A graveyard's dredge engines (#6900, S75)
+
+`Config.ExileReadsDredge` (`land_text.go`, `target_outcomes.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-nobogdredge`). A graveyard card
+with dredge carries its N on the wire (`CardView.dredge`). Bojuka Bog's
+land drop adds 0.08 per point of dredge in the fullest opposing graveyard
+to the reanimation targets `LandDropReadsText` already counts (Stinkweed
+Imp's dredge 5 is 0.40, Sheoldred's price; the sum stays capped at 1), and
+`graveyardHateValue` adds the same per point when it picks the graveyard a
+hate effect exiles.
+
 ### A God below its devotion (#6659, S75)
 
 `Config.PriceGodDevotion` (`god_devotion.go`, on; off in `BaselineConfig`
@@ -7367,6 +7484,20 @@ defender, or entered this turn without haste is worth nothing to crew.
 The view marks only creatures as summoning-sick, so "entered this turn"
 is read from the log: a zone event that put it onto the battlefield on
 this turn's `turn.seq`.
+
+**A saddle before the bot's own attackers is priced by what the saddled
+attack pays** (`Config.PriceSaddleAttacks`, `saddle_attack.go`, #6851;
+`heuristic-nosaddleattacks` turns it off). The crew price leaves saddle
+out, so a saddle kept the flat activation price less its saddlers, and
+Autarch Mammoth's Saddle 5 was offered in 59 windows of round 12 and
+taken in none. A row that fires when its Mount attacks while saddled
+declares `Fires: "saddled_attacks"` (Autarch Mammoth, Bridled Bighorn,
+Gilded Ghoda), and a purpose may declare its creature tokens' size
+(`CreatureTokenPower`, `CreatureTokenToughness`). In the bot's precombat
+main phase and beginning of combat a saddle of a Mount that is not
+saddled and could attack is worth one firing of those rows, a declared
+token priced as a body, when the Mount's attack with that payoff is
+worth sending. The saddlers pay `tapCreatureCost`, as crew does.
 
 The enumerator offers one crew payment (`legal.crewPayment`), and it
 used to take the creatures with the most power first, so Smuggler's

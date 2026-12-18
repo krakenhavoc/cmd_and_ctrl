@@ -80,3 +80,24 @@ func (c *PendingChoice) DevourIsX() bool {
 	spec := f.applicable[0].effect.EntryCardChoice
 	return spec != nil && spec.DevourX
 }
+
+// DredgeOf is N when the card, in a graveyard, has dredge N (CR
+// 702.52a) of its own: the largest Dredge among its catalog
+// replacements, the rows the drawing player's graveyard is searched for
+// when a draw is replaced (gatherGraveyardReplacementsLocked). Zero for
+// every other card. A dredge granted by another permanent (The
+// Necrobloom's lands) is not the card's own row and is not counted.
+// Read for the view (#6900): an opponent weighing a graveyard-exile
+// land reads which cards in a graveyard come back on a draw.
+func DredgeOf(c *Card) int {
+	if c == nil || c.FaceDown || CatalogReplacements == nil {
+		return 0
+	}
+	n := 0
+	for _, eff := range CatalogReplacements(catalogAbilityKeyOf(c)) {
+		if eff.FromGraveyard && eff.Dredge > n {
+			n = eff.Dredge
+		}
+	}
+	return n
+}

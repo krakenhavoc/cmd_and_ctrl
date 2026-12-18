@@ -571,6 +571,13 @@ that the decline puts elsewhere: Sylvan Library's "pay 4 life to keep it". A
 bot prices the keep by the room left in its hand. The field is omitted when
 false.
 
+**Draw hint (#6920):** a `confirm` or `trigger_prompt` pending choice may carry
+`accept_draws: N` when its "yes" draws N cards for the chooser: Rhystic
+Study's "draw a card?", Solemn Simulacrum's death trigger, Moon-Circuit
+Hacker's hit. A bot charges the draw what an opponent's per-draw punisher
+takes and declines one its library can't cover. The field is omitted when the
+prompt declares no draw.
+
 
 `activate_mana_ability` also accepts `tap_ids?: ["<uuid>", ...]` for a
 mana ability's `tap_others_options` cost (#758, #5447). This field is
@@ -3617,6 +3624,35 @@ as it did.
   with what the graveyard cast keeps (`Config.PriceHandFlashback`,
   docs/bot.md). Computed on every view, never stored, so no snapshot change.
 
+## A hand card's jump-start and retrace costs, and a graveyard's dredge (#6639, #6900)
+
+Three additive fields on `CardView`. A client that ignores them behaves
+exactly as it did.
+
+- **`CardView.jump_start_cost`** and **`CardView.retrace_cost`** (strings,
+  omitted when empty) are `flashback_cost`'s siblings for a card in a HAND
+  with jump-start (CR 702.133a) or retrace (CR 702.81a): the mana of the
+  graveyard cast, which is the card's own mana cost (Risk Factor carries
+  `jump_start_cost` `"{2}{R}"`, Monstrify `retrace_cost` `"{3}{G}"`). Both
+  casts also discard a card as a cost (jump-start any card, retrace a land
+  card); the field says the card is a cast again once it is in the
+  graveyard, at the price of another card. Read off the catalog's
+  `jump-start` and `retrace` alternative costs; a cost that asks for more
+  than the mana and the discard does not cross. Printed on the card, so a
+  viewer shown the card reads it too, and an unknown card never carries
+  it. Absent in every other zone.
+- **`CardView.dredge`** (int, omitted when zero) is N on a card in a
+  GRAVEYARD with dredge N of its own (CR 702.52a): Moldervine Cloak carries
+  `2`. A graveyard is public, so every viewer reads it. A dredge another
+  permanent grants (The Necrobloom's lands) is not the card's own and is
+  not counted. Absent in every other zone. This is not the
+  `optional_replacement` prompt's `dredge`, which says what one offered
+  dredge mills.
+
+The heuristic bot reads all three (`Config.PriceHandRecastDiscard`,
+`Config.ExileReadsDredge`, docs/bot.md). Computed on every view, never
+stored, so no snapshot change.
+
 ## The cost picker's own clock: `printed_cost_timing_closed` and `timing_closed` (#1686, 2026-09-28)
 
 Two additive fields, and a fix to a HAND-zone gap the ones above never
@@ -4530,7 +4566,7 @@ Every field is omitted when zero.
 |---|---|---|
 | `draws` | cards its controller draws (on an `any_player` row, the activator) | Night's Whisper 2 |
 | `draws_is_x` | on a card or a spell's mode: its controller draws the X the cast announces, so `draws` stays absent (#6593) | Pull from Tomorrow, Sphinx's Revelation |
-| `draws_counted` | on a card or a spell's mode: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls) or `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) | Shamanic Revelation `creatures` |
+| `draws_counted` | on a card, a spell's mode or an activated row: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls), `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593) or `greatest_power` (the greatest power among its creatures: Garruk, Primal Hunter's −3, #6790) | Shamanic Revelation `creatures` |
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
@@ -4591,6 +4627,9 @@ Every field is omitted when zero.
 | `extra_loyalty_activations` | on the card or an activated row of the controller's own: how many more times this turn each planeswalker its controller controls may activate a loyalty ability, as though none had been activated ([#4191](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4191)). The engine's own record is per player, so a planeswalker that comes under that player's control later in the turn has it too | The Chain Veil's {4}, {T} row 1 |
 | `impulse` | cards it exiles from the top of its controller's library that its controller may play this turn ([#2480](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2480)). Not a draw: the card is lost unless it is played that turn | Professional Face-Breaker 1 |
 | `doubles_team_counters` | on an activated row of the controller's own, or a triggered row that `fires` on `self_attacks` ([#6921](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6921)): it doubles the +1/+1 counters on each creature its controller controls, once, the amount counted from the board (#6595) | Bristly Bill, Spine Sower's {3}{G}{G} row; Kalonian Hydra's attack trigger |
+| `team_counters` | on an activated row of the controller's own only: the +1/+1 counters it puts on each creature its controller controls, to stay, the creatures counted from the board ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)) | Leyline of Abundance's {6}{G}{G} row 1 |
+| `lands_from_graveyard` | on an activated row of the controller's own only: it puts every land card in its controller's graveyard onto the battlefield, the amount counted from the graveyard ([#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809)) | Aftermath Analyst's {3}{G} row |
+| `each_opponent_discards` | on an activated row of the controller's own only: how many cards each opponent of its controller discards, with no target ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)). A target player's discard is that row's `targets` entry | Tinybones, Bauble Burglar's {3}{B}, {T} row 1 |
 | `source_counters` | on an activated row of the controller's own only: the +1/+1 counters it puts on its own source, to stay ([#5083](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5083)). A counter put on a target is not here, and a pump until end of turn is `pump` | Hangarback Walker's {1}, {T} row 1 |
 | `team_pump` | on an activated row of the controller's own, on the card (a spell's effect or a permanent's enters effect, [#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)), on a spell's mode ([#6610](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6610)), or on a triggered row with `fires` `self_attacks` ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)): what it gives each creature its controller controls until end of turn, with no target, in `pump`'s fields ([#4320](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4320)). A benefit with printed amounts, on a row whose whole effect it is; `pump` is what a row gives its own source | Purphoros, God of the Forge's {2}{R} row `{"power": 1}`; Overrun `{"power": 3, "toughness": 3, "keywords": ["trample"]}`; Akroma's Will's first mode `{"keywords": ["flying", "vigilance", "double strike"]}` |
 | `team_pump_min_power` | `team_pump` reaches only the creatures with at least this power as it resolves ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)) | Goreclaw, Terror of Qal Sisma's attack trigger: `team_pump` `{"power": 1, "toughness": 1, "keywords": ["trample"]}`, `team_pump_min_power` 4, `fires` `self_attacks` |
@@ -4791,6 +4830,7 @@ opponent.
 | `exile_grows` | beside `exiles`: `"permanent"` or `"creature"`, the card type an exiled pick must have for the effect to put a +1/+1 counter on its source (#4559); absent when the exile grows nothing | Lion Sash `"permanent"`, Scavenging Ooze `"creature"` |
 | `returns` | what the target's **controller** is given when the target is removed (#2679), an object below; absent when nothing comes back | Rapid Hybridization's 3/3 |
 | `phases_out` | `true` when the clause phases the picked permanent out until its controller's next untap step (CR 702.26, [#6788](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6788)). A bot prices the pick by the turns it is gone, not as removal. Only on a clause that can pick a permanent, beside no other change to it | Teferi, Master of Time's −3 |
+| `copies` | `true` when the clause copies the picked spell or ability on the stack for the row's controller (CR 707.10, [#6758](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6758)). A bot prices the pick by what the copy does, not as a counter of its own spell. Only on a clause that picks from the stack, beside no other change to it | Stella Lee, Twincast, Strionic Resonator |
 | `until_end_of_turn` | `"benefit"` or `"harm"`: which way a change to the picked permanent that ends with the turn cuts for that permanent's controller (#4302). A bot aims a benefit at its own permanent and a harm at an opponent's, and prices it by what it does this turn | Heliod, Sun-Crowned's lifelink `"benefit"`, Vilis's -1/-1 `"harm"` |
 | `pump` | that change in printed amounts, beside `until_end_of_turn`: `power` and `toughness` added (negative for a harm), the `keywords` a benefit grants (`protection` for protection from a quality chosen at resolution), and `cant_be_blocked: true` for "can't be blocked this turn" (#4312), and `cant_block: true` for a harm's "can't block this turn" ([#4977](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4977)), which an opt-in bot price (`PriceCantBlock`) reads as the attack it opens before blockers rather than as removal; absent for an amount counted at resolution (+X/+X) with nothing else printed. A spell or a mode declares the same entry (#4312) | Heliod `{"keywords": ["lifelink"]}`, Vilis `{"power": -1, "toughness": -1}`, Rogue's Passage `{"cant_be_blocked": true}`, Daring Discovery `{"cant_block": true}`, Giant Growth `{"power": 3, "toughness": 3}` |
 | `lasting` | `"benefit"` or `"harm"`: which way a change to the picked permanent that does not end with the turn (a counter, a type) cuts for that permanent's controller ([#6757](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6757)). A bot reads an opponent's item that declares a benefit on its creature as no removal threat; never beside damage, an exile or a removal's gift | Omo, Queen of Vesuva's everything counters `"benefit"` on both slots |

@@ -32,6 +32,7 @@ func init() {
 			Label:   "{1}{U}, {T}: Copy target spell you control that wasn't cast. You may choose new targets for the copy.",
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.TapCost()),
 			Targets: effects.TargetSpell("target spell you control that wasn't cast", effects.YouControl(), effects.S82SncSpellWasNotCast),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

@@ -77,9 +77,20 @@ var blockersStillToCome = map[string]bool{
 // puts is the whole of the trade, and such a row is not charged the
 // flat tappedBlocker a non-tap row of a creature otherwise pays
 // (moves.go). Its energy, mana or other cost is charged as before.
+//
+// Under PriceSorcerySourceCounters (#6665) a row that may be activated
+// only as a sorcery is priced too, tap or not: outlast (Abzan Falconer's
+// "{W}, {T}: Put a +1/+1 counter on this creature. Outlast only as a
+// sorcery"). The case against the switch is a row that could wait for
+// the end step before the bot's untap and tap for free there; a
+// sorcery-speed row has no such window, so the flat price only ever
+// left it unused (0 of 6 seat-games offered in #6665's sweep). Its tap
+// is still charged by tapCreatureCost: before combat the attack it
+// gives up, after combat the blocker.
 func (p *Policy) pricesSourceCounters(row *protocol.ActivatedAbilityView) bool {
 	if row == nil {
 		return false
 	}
-	return p.cfg.PriceSourceCounters || (p.cfg.PriceUntappedSourceCounters && !row.TapCost)
+	return p.cfg.PriceSourceCounters || (p.cfg.PriceUntappedSourceCounters && !row.TapCost) ||
+		(p.cfg.PriceSorcerySourceCounters && row.SorcerySpeed)
 }

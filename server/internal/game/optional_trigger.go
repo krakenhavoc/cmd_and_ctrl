@@ -197,6 +197,7 @@ func (g *Game) askOptionalTriggerLocked(item *StackItem) {
 		Reason:           o.Question,
 		NoLegalTarget:    g.optionalTriggerHasNoTargetLocked(item),
 		NoGain:           g.optionalNoGainLocked(item),
+		AcceptDraws:      g.optionalDrawsLocked(item),
 		AutoAnswerKey:    o.AnswerKey,
 		AutoAnswerCard:   o.AnswerCard,
 		AutoAnswerPrompt: o.AnswerPrompt,
@@ -213,15 +214,23 @@ func (g *Game) askOptionalTriggerLocked(item *StackItem) {
 // no catalog row, or a row that declares nothing, is asked as usual.
 // Caller must hold g.mu.
 func (g *Game) optionalDrawRefusedLocked(item *StackItem) bool {
+	n := g.optionalDrawsLocked(item)
+	return n > 0 && !g.CanChooseToDrawForEffect(optionalChooser(item), n)
+}
+
+// optionalDrawsLocked is how many cards an optional item's row declares
+// its "yes" draws (CatalogOptionalDraws), zero for an item with no
+// catalog row or a row that declares none. The prompt carries it on the
+// wire (PendingChoice.AcceptDraws, #6920). Caller must hold g.mu.
+func (g *Game) optionalDrawsLocked(item *StackItem) int {
 	if CatalogOptionalDraws == nil || item.Params.Ability == nil {
-		return false
+		return 0
 	}
 	row, _, outcome := resolveTriggeredAbilityRef(*item.Params.Ability)
 	if outcome == abilityRefLost || row.OptionalPrompt == nil {
-		return false
+		return 0
 	}
-	n := CatalogOptionalDraws(row, g, item)
-	return n > 0 && !g.CanChooseToDrawForEffect(optionalChooser(item), n)
+	return max(CatalogOptionalDraws(row, g, item), 0)
 }
 
 // FizzleCallCondition is Event.Call on the EventFizzle of an optional

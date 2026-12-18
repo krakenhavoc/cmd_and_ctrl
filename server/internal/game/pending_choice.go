@@ -1267,6 +1267,15 @@ type PendingChoice struct {
 	// hand, since a card kept past the hand size is discarded at cleanup.
 	AcceptKeepsCard bool
 
+	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
+	// "you may draw" confirm (MayChoice.Draws: Rhystic Study's offer) or
+	// an optional trigger whose row declares its yes a draw
+	// (CatalogOptionalDraws: Solemn Simulacrum's death). Zero when the
+	// prompt declares none. A hint on the wire, like AcceptKeepsCard
+	// (#6920): a policy charges the draw what an opponent's per-draw
+	// punisher takes, and refuses one its library can't cover.
+	AcceptDraws int
+
 	// private marks a prompt whose WORDS name a card in a hidden zone
 	// (ADR 0133: the question an opening-hand action asks names the
 	// card in the chooser's hand). The wire keeps the prompt — the

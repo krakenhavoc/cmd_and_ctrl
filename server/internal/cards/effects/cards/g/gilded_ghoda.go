@@ -25,7 +25,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Saddle(1)},
 		Triggered: []game.TriggeredAbility{
-			effects.AttacksWhileSaddled("Gilded Ghoda — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			effects.TriggerWithPurpose(effects.AttacksWhileSaddled("Gilded Ghoda — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{Fires: game.FiresSaddledAttacks, Tokens: 1}),
 		},
 	})
 }

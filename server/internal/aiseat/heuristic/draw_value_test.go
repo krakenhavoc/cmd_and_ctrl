@@ -170,3 +170,18 @@ func TestCountedDrawSwitchesAreOnOnlyInDefaultConfig(t *testing.T) {
 		t.Error("BaselineConfig prices counted draws or the draw room; want both off")
 	}
 }
+
+// #6790: Garruk, Primal Hunter's −3 counts every creature's power, a
+// Human's too.
+func TestGreatestPowerCountsEveryCreature(t *testing.T) {
+	cfg := heuristic.DefaultConfig()
+	w := sorcery(cardID(1), 0, "Garruk's draw", "{4}{G}",
+		&protocol.PurposeView{DrawsCounted: "greatest_power", Answers: &[]string{"value"}})
+	beast := creature(cardID(20), 0, "Beast", 4, 4)
+	human := creature(cardID(21), 0, "Knight", 6, 6)
+	human.TypeLine = "Creature — Human Knight"
+	withBeast := drawRank(t, cfg, w, -1, 1, beast)
+	if both := drawRank(t, cfg, w, -1, 1, beast, human); both <= withBeast {
+		t.Errorf("a 6-power Human: %.2f, a 4-power Beast alone: %.2f — want the Human counted", both, withBeast)
+	}
+}

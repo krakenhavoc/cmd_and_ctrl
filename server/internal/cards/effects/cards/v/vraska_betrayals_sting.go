@@ -65,6 +65,9 @@ func init() {
 				Label:  "0: You draw a card and lose 1 life. Proliferate.",
 				Cost:   effects.LoyaltyCost(0),
 				Effect: vraskaDrawLoseProliferate,
+				// #6790: its card, so the bot's library
+				// clock and draw punishers see it.
+				Purpose: game.Purpose{Draws: 1},
 			},
 			{
 				Label:   "−2: Target creature becomes a Treasure artifact with \"{T}, Sacrifice this artifact: Add one mana of any color\" and loses all other card types and abilities.",

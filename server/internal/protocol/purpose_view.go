@@ -61,8 +61,9 @@ type PurposeView struct {
 	// DrawsCounted names what a draw counted at resolution counts
 	// (#6593): "creatures" (a card for each creature its controller
 	// controls) or "greatest_power_non_human" (the greatest power among
-	// the non-Human creatures its controller controls). Draws is then
-	// zero.
+	// the non-Human creatures its controller controls) or
+	// "greatest_power" (the greatest power among its controller's
+	// creatures, #6790). Draws is then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
@@ -108,6 +109,11 @@ type PurposeView struct {
 	Tokens int `json:"tokens,omitempty"`
 	// CreatureTokens is how many of Tokens are creature tokens (#3165).
 	CreatureTokens int `json:"creature_tokens,omitempty"`
+	// CreatureTokenPower and CreatureTokenToughness are each creature
+	// token's printed size when declared (#6851). Not amounts: Priced
+	// ignores them.
+	CreatureTokenPower     int `json:"creature_token_power,omitempty"`
+	CreatureTokenToughness int `json:"creature_token_toughness,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -160,7 +166,8 @@ type PurposeView struct {
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
-	// "self_dies" (#6712) or "creature_attacks" (#6724), once per event. The row's other amounts are what one
+	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
+	// (#6851) or "player_attacks" (#6922), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -237,6 +244,9 @@ type PurposeView struct {
 	// creature dying causes it to, on the card of a permanent that
 	// doubles them (#6610): Teysa Karlov 1.
 	DeathExtraTriggers int `json:"death_extra_triggers,omitempty"`
+	// ControlPassesEachUpkeep: the permanent's control passes to the
+	// player whose upkeep begins, every upkeep (#6924: Alexios).
+	ControlPassesEachUpkeep bool `json:"control_passes_each_upkeep,omitempty"`
 	// ExtraLoyaltyActivations is how many more times this turn each
 	// planeswalker its controller controls may activate a loyalty
 	// ability (#4191): The Chain Veil's activated row 1.
@@ -252,6 +262,17 @@ type PurposeView struct {
 	// doubles the +1/+1 counters on each creature its controller
 	// controls, once (#6595): Bristly Bill, Spine Sower.
 	DoublesTeamCounters bool `json:"doubles_team_counters,omitempty"`
+	// TeamCounters is the +1/+1 counters an activated row of the
+	// controller's own puts on each creature its controller controls
+	// (#6665): Leyline of Abundance 1.
+	TeamCounters int `json:"team_counters,omitempty"`
+	// LandsFromGraveyard: an activated row of the controller's own puts
+	// every land card in its controller's graveyard onto the battlefield
+	// (#6809): Aftermath Analyst.
+	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
+	// EachOpponentDiscards is how many cards each opponent discards, on
+	// an activated row of the controller's own (#6665): Tinybones 1.
+	EachOpponentDiscards int `json:"each_opponent_discards,omitempty"`
 	// TeamBaseX: an activated row of the controller's own sets each
 	// creature its controller controls to base power and toughness X/X
 	// until end of turn, X the activation's X (#6693): Mirror Entity.
@@ -377,10 +398,18 @@ func (p *PurposeView) Priced() bool {
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
+	// So are counters on the team (team_counters.go, #6665).
+	q.TeamCounters = 0
+	// And the lands a graveyard holds (graveyard_lands.go, #6809).
+	q.LandsFromGraveyard = false
+	// And the opponents' discards (opponent_discard.go, #6665).
+	q.EachOpponentDiscards = 0
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX = false
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
+	// A creature token's size qualifies CreatureTokens (#6851).
+	q.CreatureTokenPower, q.CreatureTokenToughness = 0, 0
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -448,6 +477,10 @@ type TargetPurposeView struct {
 	// PhasesOut: the clause phases the picked permanent out until its
 	// controller's next untap step (CR 702.26, #6788).
 	PhasesOut bool `json:"phases_out,omitempty"`
+	// Copies: the clause copies the picked spell or ability on the stack
+	// for the row's controller (CR 707.10, #6758).
+	Copies bool `json:"copies,omitempty"`
+	// Copies: the clause copies the picked spell or ability on the stack
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
@@ -685,6 +718,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SelfMillTutor:               p.SelfMillTutor,
 		Tokens:                      p.Tokens,
 		CreatureTokens:              p.CreatureTokens,
+		CreatureTokenPower:          p.CreatureTokenPower,
+		CreatureTokenToughness:      p.CreatureTokenToughness,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy,
 		DeathPayoff:                 p.DeathPayoff,
@@ -708,11 +743,15 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandfallExtraTriggers:       p.LandfallExtraTriggers,
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers,
+		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep,
 		LoseLifeEachOpponent:        p.LoseLifeEachOpponent,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,
 		DoublesTeamCounters:         p.DoublesTeamCounters,
+		TeamCounters:                p.TeamCounters,
+		LandsFromGraveyard:          p.LandsFromGraveyard,
+		EachOpponentDiscards:        p.EachOpponentDiscards,
 		TeamBaseX:                   p.TeamBaseX,
 		Scry:                        p.Scry,
 		Learn:                       p.Learn,
@@ -801,6 +840,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut: t.PhasesOut, // #6788
+				Copies:    t.Copies,    // #6758
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

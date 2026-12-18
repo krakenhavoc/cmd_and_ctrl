@@ -31,6 +31,7 @@ func init() {
 			Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.ExileThis()),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
 			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedSpell,
 		}},
 	})

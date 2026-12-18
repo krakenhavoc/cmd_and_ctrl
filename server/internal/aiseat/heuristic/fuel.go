@@ -110,7 +110,7 @@ func (p *Policy) fuelValue(st *state, id string) float64 {
 			// enough — the price a discard cost charges (cardValue).
 			return st.w.Hand + st.cardValue(p.cfg, c)
 		}
-		return st.w.Hand + p.resolvedValue(st, c, 0)
+		return st.w.Hand + p.resolvedValue(st, c)
 	}
 	if c := st.bf[id]; c != nil {
 		// Daze's Island: a permanent, priced exactly as the rest of
@@ -145,7 +145,7 @@ func (p *Policy) fuelValue(st *state, id string) float64 {
 		}
 		return p.cfg.FuelIdle
 	}
-	return p.cfg.FuelIdle + p.cfg.FuelRecast*(st.w.Hand+p.resolvedValue(st, c, 0))
+	return p.cfg.FuelIdle + p.cfg.FuelRecast*(st.w.Hand+p.resolvedValue(st, c))
 }
 
 // castableFromHere reports whether the seat can still cast this card
@@ -168,15 +168,15 @@ func castableFromHere(c *protocol.CardView) bool {
 // wire does not carry.
 //
 // Lifted out of valueOfCast by #1013 so the fuel price and the cast
-// price agree about what a card is worth by construction. `x` is the
-// announced X, which is zero for a card nobody is casting yet.
+// price agree about what a card is worth by construction. The
+// announced X is zero: nobody is casting the card yet.
 //
 // This is the price of a card being SPENT (a pitch, an escape's fuel):
 // it reads the card's own purpose, and a sweep in it counts for no less
 // than nothing (purposeValue's clampSweep). A cast prices the purpose
 // of the slot it names through resolvedValueFor.
-func (p *Policy) resolvedValue(st *state, c *protocol.CardView, x int) float64 {
-	return p.resolvedValueFor(st, c, x, cardPurpose(c), true, false)
+func (p *Policy) resolvedValue(st *state, c *protocol.CardView) float64 {
+	return p.resolvedValueFor(st, c, 0, cardPurpose(c), true, false)
 }
 
 // resolvedValueFor is resolvedValue with the purpose to price passed in

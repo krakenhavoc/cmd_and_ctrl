@@ -57,12 +57,19 @@ import (
 //     or one that names an unknown kind of spell (#6610);
 //   - InstantSorceryExtraTriggers anywhere but the card, or on a card
 //     with no TriggerDoubler (#6610);
+//   - ControlPassesEachUpkeep anywhere but the card (#6924);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
 //     DeathPayoffOthersOnly without it (#6918), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
+//   - TeamCounters below zero or anywhere but an activated row of the
+//     controller's own (#6665);
+//   - LandsFromGraveyard anywhere but an activated row of the
+//     controller's own (#6809);
+//   - EachOpponentDiscards below zero or anywhere but an activated row
+//     of the controller's own (#6665);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693);
 //   - LoseLifeEachOpponent anywhere but a triggered row that says what
@@ -154,8 +161,11 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		fail("has a negative amount")
 	}
 	drawSlot := slot == PurposeOnCard || slot == PurposeOnSpellMode
-	if (p.DrawsIsX || p.DrawsCounted != "" || p.PileSplit != 0) && !drawSlot {
-		fail("sets DrawsIsX, DrawsCounted or PileSplit off the card or a spell's mode — they are what a spell draws (#6593)")
+	if (p.DrawsIsX || p.PileSplit != 0) && !drawSlot {
+		fail("sets DrawsIsX or PileSplit off the card or a spell's mode — they are what a spell draws (#6593)")
+	}
+	if p.DrawsCounted != "" && !drawSlot && slot != PurposeOnActivated {
+		fail("sets DrawsCounted off the card, a spell's mode or an activated row (#6593, #6790)")
 	}
 	if p.DrawsIsX && p.DrawsCounted != "" {
 		fail("sets both DrawsIsX and DrawsCounted (#6593)")
@@ -166,8 +176,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
-	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman {
-		fail("names a DrawsCounted other than creatures or greatest_power_non_human (#6593)")
+	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower {
+		fail("names a DrawsCounted other than creatures, greatest_power_non_human or greatest_power (#6593, #6790)")
 	}
 	if p.LandsUntapped > p.Lands {
 		fail("says more lands enter untapped (LandsUntapped) than it puts onto the battlefield (Lands) (ADR 0136 §2)")
@@ -183,6 +193,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.InstantSorceryExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets InstantSorceryExtraTriggers off the card — a cast-trigger doubler is the card's own static (#6610)")
+	}
+	if p.ControlPassesEachUpkeep && slot != PurposeOnCard {
+		fail("sets ControlPassesEachUpkeep off the card — who holds the permanent is the card's own fact (#6924)")
 	}
 	if p.DeathExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets DeathExtraTriggers off the card — a death-trigger doubler is the card's own static (#6610)")
@@ -218,6 +231,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	// triggered row, which says it fires on the attack.
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
+	}
+	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated) {
+		fail("sets TeamCounters off an activated row of its controller's own, or below zero — it is the counters a row puts on the activator's creatures (#6665)")
+	}
+	if p.EachOpponentDiscards < 0 || (p.EachOpponentDiscards != 0 && slot != PurposeOnActivated) {
+		fail("sets EachOpponentDiscards off an activated row of its controller's own, or below zero — it is what the activator's opponents discard (#6665)")
+	}
+	if p.LandsFromGraveyard && slot != PurposeOnActivated {
+		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
@@ -908,6 +930,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.PhasesOut && (e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("phases out slot %d beside another change to the same pick (#6788)", e.Slot))
 		}
+		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
+			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
+		}
+		if e.Copies && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("copies slot %d beside another change to the same pick (#6758)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -1103,6 +1131,15 @@ func CantBlockUntilEOT(slot, power, toughness int) game.TargetPurpose {
 // bot prices the pick by the turns it is gone, not as removal.
 func PhasesOutTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, PhasesOut: true}
+}
+
+// CopiesTarget is the target entry for a clause that copies its pick on
+// the stack for the row's controller (CR 707.10, #6758): Stella Lee's
+// "Copy target instant or sorcery spell you control" is
+// ForTargets(CopiesTarget(0)). The bot prices the pick by what the copy
+// does, not as a counter of the bot's own spell.
+func CopiesTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Copies: true}
 }
 
 // ForTargets is a Purpose that declares only what happens to the

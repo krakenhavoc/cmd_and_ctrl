@@ -9,7 +9,8 @@ func RprB04Outlast(cost string) ActivatedAbility {
 		Label:        "Outlast " + cost + " (" + cost + ", {T}: Put a +1/+1 counter on this creature. Outlast only as a sorcery.)",
 		Cost:         Plus(ManaCost(cost), TapCost()),
 		SorcerySpeed: true,
-		Purpose:      game.Purpose{},
+		// #6665: the counter it puts on its own source (source_counter.go).
+		Purpose: game.Purpose{SourceCounters: 1},
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: 1}.Apply(NewContext(g, item))
 		},

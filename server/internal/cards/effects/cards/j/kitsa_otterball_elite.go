@@ -43,6 +43,7 @@ func init() {
 				Label:     "{2}, {T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if Kitsa's power is 3 or greater.",
 				Cost:      effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 				Targets:   effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
+				Purpose:   effects.ForTargets(effects.CopiesTarget(0)), // #6758
 				Condition: kitsaPowerThreeOrGreater,
 				Effect:    effects.CopyTargetedSpell,
 			},

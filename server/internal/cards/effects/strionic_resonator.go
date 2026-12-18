@@ -36,6 +36,7 @@ func init() {
 			Label:   "{2}, {T}: Copy target triggered ability you control",
 			Cost:    Plus(ManaCost("{2}"), TapCost()),
 			Targets: AbilityOnStack("target triggered ability you control", AnAbilityYouControl(), TriggeredAbilityOnly()),
+			Purpose: ForTargets(CopiesTarget(0)), // #6758
 			Effect:  CopyTargetedAbility,
 		}},
 	})

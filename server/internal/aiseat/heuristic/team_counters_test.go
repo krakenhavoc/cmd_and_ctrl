@@ -100,3 +100,32 @@ func TestBloodArtistCountsTheOpponentsDeaths(t *testing.T) {
 		t.Errorf("Zulaport Cutthroat scored %.2f, %.2f without: want the same", with, without)
 	}
 }
+
+// #6665: Leyline of Abundance's "{6}{G}{G}: Put a +1/+1 counter on each
+// creature you control" with three creatures and eight lands open in the
+// bot's main phase is three counters, above the flat activation price
+// and above passing; with no creature it is below passing.
+func TestLeylineOfAbundancePutsACounterOnEachCreature(t *testing.T) {
+	leyline := protocol.CardView{InstanceID: cardID(1), Controller: seatID(0).String(), Name: "Leyline of Abundance", TypeLine: "Enchantment"}
+	leyline.ActivatedAbilities = []protocol.ActivatedAbilityView{{Index: 0,
+		Label:    "{6}{G}{G}: Put a +1/+1 counter on each creature you control.",
+		ManaCost: "{6}{G}{G}",
+		Purpose:  &protocol.PurposeView{Answers: &[]string{"pump"}, TeamCounters: 1},
+	}}
+	moves := []legal.Move{passMove(0),
+		activateMove(t, 0, cardID(1), "Leyline of Abundance: {6}{G}{G}: Put a +1/+1 counter on each creature you control.", nil)}
+	board := append(forests(8, 40), leyline, creature(cardID(2), 0, "Bear", 2, 2),
+		creature(cardID(3), 0, "Elf", 1, 1), creature(cardID(4), 0, "Wolf", 2, 2))
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1, withLife(40)), newSeat(2, withLife(40))},
+		withBattlefield(board...), withTurn(9, 0, "postcombat_main"))
+	with := valueOf(t, heuristic.New(), v, 1, moves...)
+	without := valueOf(t, noEngines6(), v, 1, moves...)
+	if with <= without || with < 3 {
+		t.Errorf("three counters scored %.2f, %.2f at the flat price: want at least 3 and more", with, without)
+	}
+	bare := newView([]protocol.PlayerView{newSeat(0), newSeat(1, withLife(40))},
+		withBattlefield(append(forests(8, 40), leyline)...), withTurn(9, 0, "postcombat_main"))
+	if got := valueOf(t, heuristic.New(), bare, 1, moves...); got >= 0 {
+		t.Errorf("counters on no creature scored %.2f, want below passing", got)
+	}
+}

@@ -31,6 +31,7 @@ func init() {
 			Label:   "{2}, {T}, Remove a film counter from this artifact: Copy target activated or triggered ability you control. You may choose new targets for the copy.",
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.RemoveCountersFromThis("film", 1)),
 			Targets: effects.AbilityOnStack("target activated or triggered ability you control", effects.AnAbilityYouControl()),
+			Purpose: effects.ForTargets(effects.CopiesTarget(0)), // #6758
 			Effect:  effects.CopyTargetedAbility,
 		}},
 	})

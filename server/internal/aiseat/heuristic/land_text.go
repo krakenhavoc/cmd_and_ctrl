@@ -36,7 +36,8 @@ import (
 // only for one it lacks; and a land whose entry exiles a player's
 // graveyard is worth landDropExileShare of each creature card of mana
 // value landDropExileMinMV or more in the fullest opposing graveyard,
-// capped at landDropExileCap. Which graveyard the Bog's trigger then
+// capped at landDropExileCap, plus (ExileReadsDredge, #6900)
+// landDropDredgeShare of each point of dredge in that graveyard. Which graveyard the Bog's trigger then
 // exiles is target_outcomes.go's graveyardHateValue; this prices only
 // whether the drop is worth making now, on the land drop's scale.
 
@@ -47,6 +48,11 @@ const (
 	landDropExileShare = 0.10
 	landDropExileMinMV = 4
 	landDropExileCap   = 1.0
+	// landDropDredgeShare is #6900's dredge engine: each point of a
+	// graveyard card's dredge N (CR 702.52a), so Stinkweed Imp's dredge
+	// 5 is 0.40, Sheoldred's price. A dredge card comes back on every
+	// draw its owner replaces, which exiling the graveyard ends.
+	landDropDredgeShare = 0.08
 )
 
 // opponentLandColoursRow reports whether a mana row's label says it makes
@@ -148,15 +154,19 @@ func (p *Policy) landDropExileValue(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.LandDropReadsText || !exilesGraveyardRow(c) {
 		return 0
 	}
-	best := 0
+	best := 0.0
 	for i := range st.view.Seats {
 		s := &st.view.Seats[i]
 		if s.ID == st.me || s.Eliminated {
 			continue
 		}
-		mv := 0
+		mv, dredge := 0, 0
 		for j := range s.Graveyard.Cards {
 			g := &s.Graveyard.Cards[j]
+			if p.cfg.ExileReadsDredge {
+				// #6900: the graveyard's dredge engines.
+				dredge += g.Dredge
+			}
 			if !isCreature(g) {
 				continue
 			}
@@ -164,7 +174,7 @@ func (p *Policy) landDropExileValue(st *state, c *protocol.CardView) float64 {
 				mv += v
 			}
 		}
-		best = max(best, mv)
+		best = max(best, landDropExileShare*float64(mv)+landDropDredgeShare*float64(dredge))
 	}
-	return min(landDropExileShare*float64(best), landDropExileCap)
+	return min(best, landDropExileCap)
 }

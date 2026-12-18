@@ -64,6 +64,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{3}{B}, {T}: Each opponent discards a card. Activate only as a sorcery.",
+			Purpose:      game.Purpose{EachOpponentDiscards: 1},
 			Cost:         effects.Plus(effects.ManaCost("{3}{B}"), effects.TapCost()),
 			SorcerySpeed: true,
 			Effect:       effects.EachOpponentDiscardsOne,

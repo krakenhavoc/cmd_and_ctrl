@@ -286,6 +286,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// cell.
 		FaceDownKind:        "exiled",
 		PhasedOut:           true,
+		Dredge:              2,
 		FaceVisible:         true,
 		KnownByYou:          true,
 		KnownBySeats:        []string{"stamped-by-the-filter"},
@@ -497,6 +498,9 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		AlternativeCostRequired: true,
 		// #6639: a hand card's printed flashback cost.
 		FlashbackCost: "{2}{R}",
+		// #6639: jump-start's and retrace's mana.
+		JumpStartCost: "{1}{U}",
+		RetraceCost:   "{R}",
 		// #1686: the printed cost's own timing-closed signal — see the
 		// field doc for why it is independent of AlternativeCostRequired
 		// (both may be true at once on a real card; this fixture just
@@ -964,6 +968,8 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	// #6639: the flashback cost is printed on the card, so a viewer
 	// shown the hand card reads it as it reads the mana cost.
 	"FlashbackCost": surfacePublicAnywhere,
+	"JumpStartCost": surfacePublicAnywhere,
+	"RetraceCost":   surfacePublicAnywhere,
 	// #1686: derived from whose turn it is, the stack, and the
 	// battlefield's own grants — all public, the same reasoning
 	// ActivatedAbilityView.TimingClosed's doc gives.
