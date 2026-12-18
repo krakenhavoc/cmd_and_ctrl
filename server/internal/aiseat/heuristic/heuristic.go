@@ -782,6 +782,14 @@ type Config struct {
 	// Pridemate's +1/+1 counter. Off (the zero value) prices the grant by
 	// its life alone.
 	PriceLifeGainPayoffs bool
+	// AttackPunishers prices the attacker that brings the bot's attack
+	// to an opponent's declared attack-count trigger (#6922,
+	// attack_punisher.go): Aurelia, the Law Above's 3 damage at five
+	// attackers. It is never sent when the damage kills the bot, nor as
+	// a spare attacker in a kill already made, nor when its attack is
+	// worth less than the trigger costs. Off (the zero value) reads such
+	// a permanent as its body.
+	AttackPunishers bool
 	// PriceSpareTokens prices a spare creature token sacrificed to pay a
 	// cost at the blocker it is rather than its body (#4991,
 	// spare_token.go): a token is spare when the bot still controls
@@ -2183,6 +2191,8 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
+		// #6922: Aurelia's five-attacker trigger.
+		AttackPunishers: true,
 		// #4991: spare tokens stay at their board value (the price lost
 		// in the arena); two copies kept when it is turned on.
 		SpareTokenKeep: 2,
@@ -2757,6 +2767,7 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
+	c.AttackPunishers = false
 	// #4991: every sacrificed token cost its board value.
 	c.PriceSpareTokens = false
 	c.SpareTokenKeep = 0
@@ -3273,6 +3284,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 	if anyKind(in.Moves, legal.KindAttack) {
 		if d, ok := p.decideAttack(st, in.Moves); ok {
+			// #6922: not the attacker that sets off an opponent's
+			// attack-count trigger for nothing (attack_punisher.go).
+			if d2, stop := p.attackPunisherGate(st, in.Moves, d); stop {
+				return d2, nil, nil
+			}
 			return d, nil, nil
 		}
 	}

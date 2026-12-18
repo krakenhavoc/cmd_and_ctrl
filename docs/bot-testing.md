@@ -6085,6 +6085,21 @@ dying-anyway bar at `LeftoverThreshold`, which the ping's own price
 that comment's "a doomed source's own activation needs a floor" asked
 for.
 
+## Attacks into Aurelia's trigger (#6922, S75)
+
+Aurelia, the Law Above's rows now declare `fires: player_attacks` with
+`attackers_at_least` 3 and 5 (ADR 0241's amendment of 2026-12-18), and
+with `AttackPunishers` the attacker that reaches an opponent's threshold
+is priced by the firing (`attack_punisher.go`).
+`judged-1db57769-1231-s3` is B-13026-sw R7 replayed: at 2 life with four
+attackers declared, the bot now passes instead of sending a fifth into
+Aurelia's 3 damage.
+
+Head to head on table B, `heuristic` against `heuristic-noattackpunishers`,
+seeds 13000–13047, both seatings: 51 / 45 (53.1%, 43.2–62.8), Elo +22
+(−47 to +91); same policy won both seatings in 3 deals, all for the
+change.
+
 ## Test knobs
 
 - **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across five runners by `scripts/ci-test-shard.sh`, the same flags on each, and `aiseat` is in the `rest` shard, #2766):

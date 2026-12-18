@@ -253,6 +253,10 @@ type Purpose struct {
 	// LandfallPayoff, CreatureEnterPayoff, LifeGainPayoff), and on a row
 	// that declares nothing one firing does.
 	Fires TriggerFrequency
+	// AttackersAtLeast is the creatures a player must attack with to
+	// fire a FiresPlayerAttacks row (#6922): Aurelia, the Law Above's 3
+	// and 5. Refused off such a row, and such a row needs it.
+	AttackersAtLeast int
 	// PerOpponent: one firing does its amounts once for each opponent
 	// of its controller (#6659): Adeline, Resplendent Cathar's attack
 	// trigger is {Fires: you_attack, Tokens: 1, CreatureTokens: 1,
@@ -670,12 +674,19 @@ const (
 	// The row's amounts are what that one death does; the bot charges
 	// an opponent's into a sweep that kills the source.
 	FiresSelfDies TriggerFrequency = "self_dies"
+	// FiresPlayerAttacks: once each combat ANY player attacks with at
+	// least AttackersAtLeast creatures (#6922; Aurelia, the Law Above's
+	// "whenever a player attacks with five or more creatures"). The
+	// row's amounts are what one firing does for its controller, and
+	// its DamageEachOpponent goes to its controller's opponents, the
+	// attacker among them, whoever attacked.
+	FiresPlayerAttacks TriggerFrequency = "player_attacks"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresPlayerAttacks:
 		return true
 	}
 	return false

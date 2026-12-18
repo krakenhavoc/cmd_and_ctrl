@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
-**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659).
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -63,3 +63,13 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 4. **The heuristic** multiplies one firing by the live opponents and prices `you_attack` like `combat_damage_to_player`: on half of its next turns, once it has or is casting a creature (`firingRowYield`). It reads the command zone's rows for its own commander's cast (`Config.PriceCommandZoneRows`). The arena seats that off as `heuristic-nocommanderrows`.
 5. As decision 7: nothing here is game state. The strength suite's frozen judged views of round 7 carry the command zone's rows, additively, as a live view of the same window does.
 
+## Amendment 2026-12-18: an attack of N creatures by any player
+
+**Context.** Aurelia, the Law Above draws its controller a card whenever a player attacks with three or more creatures, and deals 3 damage to each of its controller's opponents (gaining 3 life) whenever a player attacks with five or more. No frequency said so, so the heuristic read her as a body and attacked wide into her at 2 life (#6922, #3615 round 13).
+
+**Decisions.**
+
+1. **A new frequency, `player_attacks`** (`game.FiresPlayerAttacks`): once each combat ANY player, its controller included, attacks with at least `AttackersAtLeast` creatures. The row's amounts are what one firing does for its controller, and its `DamageEachOpponent` goes to its controller's opponents, whoever attacked.
+2. **`AttackersAtLeast`** (`attackers_at_least`): the threshold. Required on a `player_attacks` row and refused on any other (`checkFires`). Not an amount, so `Priced` ignores it.
+3. **The heuristic** reads an opponent's such row in the attack, not in an engine's yield: the attacker that brings its declared attackers to the threshold is priced by the firing, and kept home when the firing kills the bot, is spare in a kill already made, or costs more than its attack adds (`Config.AttackPunishers`, `attack_punisher.go`; arena `heuristic-noattackpunishers`). A row of its own is not yet priced as an engine.
+4. As decision 7: nothing here is game state.
