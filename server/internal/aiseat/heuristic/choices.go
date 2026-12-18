@@ -338,7 +338,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if p.cfg.PriceUnpaidWard {
 			targets = st.dropUnpaidWard(targets)
 			// A suspect or goad by the whole body it turns away.
-			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.pickText(ch)) {
+			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.ownPickText(ch)) {
 				return st.goadTargetsValue(p.cfg, targets), "pick target: goad the biggest body"
 			}
 		}

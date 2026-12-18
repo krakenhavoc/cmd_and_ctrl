@@ -114,29 +114,3 @@ func (st *state) goadTargetsValue(cfg Config, targets []targetRef) float64 {
 	}
 	return v
 }
-
-// pickText is the wording a pick_target prompt carries about what its
-// trigger does: its reason and its shared target key (which names the
-// row), or without a key the label of its source's only targeting
-// triggered row. Lower case.
-func (st *state) pickText(ch *protocol.PendingChoiceView) string {
-	if ch == nil {
-		return ""
-	}
-	parts := []string{ch.Reason, ch.SharedTargetKey}
-	if src := st.bf[ch.Source]; src != nil && ch.SharedTargetKey == "" {
-		var only string
-		n := 0
-		for i := range src.AbilityRows {
-			r := &src.AbilityRows[i]
-			if r.Kind == "triggered" && strings.Contains(strings.ToLower(r.Label), "target") {
-				only = r.Label
-				n++
-			}
-		}
-		if n == 1 {
-			parts = append(parts, only)
-		}
-	}
-	return strings.ToLower(strings.Join(parts, " "))
-}
