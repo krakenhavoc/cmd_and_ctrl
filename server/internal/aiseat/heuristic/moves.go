@@ -465,6 +465,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #6715, #6763: "+X/+X or -X/-X" prices an opposing creature
+		// only when -X/-X kills it (target_outcomes.go).
+		if p.cfg.PriceTargetOutcomes && !across && src != nil {
+			rowTargets = st.dropUnkilledShrinks(src, rowAt(src, cp.AbilityIndex), rowTargets)
+		}
 		// #6715: a Beneficial clause's pick that helps an opponent
 		// (beneficial_pick.go).
 		var benefitV float64

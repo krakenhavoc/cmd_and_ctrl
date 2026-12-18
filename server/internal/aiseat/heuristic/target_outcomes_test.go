@@ -184,3 +184,36 @@ func TestBojukaBogHitsTheGraveyardWorthExiling(t *testing.T) {
 		t.Errorf("with PriceTargetOutcomes off the heuristic chose %q; the test no longer shows the difference", got)
 	}
 }
+
+// judged-6a4f9843-2707-s2 (#6715's leftover): Liliana of the Dark Realms'
+// −3 with three Swamps does not kill a 25/23, so it is not priced as
+// removal of it; a 2/2 it does kill still is.
+func TestLilianasShrinkIsRemovalOnlyWhereItKills(t *testing.T) {
+	label := "−3: Target creature gets +X/+X or -X/-X until end of turn, where X is the number of Swamps you control."
+	minusThree := -3
+	lili := protocol.CardView{
+		InstanceID: cardID(1), Name: "Liliana of the Dark Realms", Owner: seatID(0).String(), Controller: seatID(0).String(),
+		TypeLine: "Legendary Planeswalker — Liliana", ManaCost: "{2}{B}{B}", KnownByYou: true, Counters: map[string]int{"loyalty": 3},
+		ActivatedAbilities: []protocol.ActivatedAbilityView{{Index: 0, Label: label, LoyaltyCost: &minusThree, SorcerySpeed: true, TargetMode: "creature"}},
+		AbilityRows:        []protocol.AbilityRowView{{Kind: "activated", Label: label}},
+	}
+	swamp := func(i int) protocol.CardView {
+		return land(cardID(10+i), 0, tapped(), func(c *protocol.CardView) { c.Name = "Swamp"; c.TypeLine = "Basic Land — Swamp" })
+	}
+	giant := creature(cardID(2), 1, "Swamp", 25, 23, func(c *protocol.CardView) { c.TypeLine = "Basic Land Creature — Swamp" })
+	bear := creature(cardID(3), 1, "Grizzly Bears", 2, 2, func(c *protocol.CardView) { c.ManaCost = "{1}{G}" })
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withBattlefield(lili, swamp(0), swamp(1), swamp(2), giant, bear),
+		withTurn(9, 0, "precombat_main"))
+	in := input(0, v,
+		activateMove(t, 0, lili.InstanceID, "−3 at the 25/23", nil, cardTarget(giant.InstanceID)),
+		activateMove(t, 0, lili.InstanceID, "−3 at the Bears", nil, cardTarget(bear.InstanceID)),
+		passMove(0),
+	)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "−3 at the Bears" {
+		t.Errorf("the heuristic chose %q, want the Bears, which -3/-3 kills", got)
+	}
+	if got := chose(t, in, decide(t, noTargetOutcomes(), in)); got != "−3 at the 25/23" {
+		t.Errorf("with PriceTargetOutcomes off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}

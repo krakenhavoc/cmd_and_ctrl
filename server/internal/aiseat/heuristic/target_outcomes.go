@@ -208,3 +208,40 @@ func (st *state) graveyardHateValue(cfg Config, targets []targetRef) float64 {
 	}
 	return v
 }
+
+// shrinkCount matches a row that gives its target "+X/+X or -X/-X" with X
+// a count of the controller's permanents of one type (Liliana of the Dark
+// Realms' −3, "where X is the number of Swamps you control").
+var shrinkCount = regexp.MustCompile(`[+]x/[+]x or [-−]x/[-−]x until end of turn, where x is the number of (\w+?)s? you control`)
+
+// dropUnkilledShrinks is the activation half of #6715's leftover (#6763's
+// flag): a "+X/+X or -X/-X" row's pick of an opposing creature is worth
+// its removal price only when -X/-X kills it. A creature that survives is
+// dropped from the picks priced, so Liliana's −3 is no longer priced as
+// removal of a 25/23 her three Swamps do not kill. A pick of the bot's
+// own creature (the pump) is left as it was.
+func (st *state) dropUnkilledShrinks(src *protocol.CardView, row *protocol.ActivatedAbilityView, targets []targetRef) []targetRef {
+	if src == nil || row == nil {
+		return targets
+	}
+	m := shrinkCount.FindStringSubmatch(strings.ToLower(row.Label))
+	if m == nil {
+		return targets
+	}
+	x := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == st.me && hasSubtypeWord(c, m[1]) {
+			x++
+		}
+	}
+	var out []targetRef
+	for _, t := range targets {
+		c := st.bf[t.ID]
+		if t.Kind == "card" && c != nil && c.Controller != st.me && isCreature(c) && x < effectiveToughness(c) {
+			continue
+		}
+		out = append(out, t)
+	}
+	return out
+}

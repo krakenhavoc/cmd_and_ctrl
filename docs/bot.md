@@ -2763,7 +2763,10 @@ round-10 judged study found priced as removal:
 - **"exile target player's graveyard"** (Bojuka Bog) is worth what is in
   the graveyard, a creature card more, not the seat's threat.
 
-The flag also gives declared damage at an opponent at or under
+An activated row that gives its target "+X/+X or -X/-X" with X a count
+of the bot's permanents (Liliana of the Dark Realms' −3, #6715) prices an
+opposing creature as removal only when -X/-X kills it, so three Swamps no
+longer read as an answer to a 25/23. The flag also gives declared damage at an opponent at or under
 `DangerLife` the danger premium an undeclared pick gets in `targetsValue`,
 so Niv-Mizzet's ping goes at the seat on 4 rather than the leader on 17.
 `heuristic-notargetoutcomes` turns it off; `BaselineConfig` leaves it off.
