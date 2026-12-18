@@ -117,8 +117,10 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 	if p.cfg.AttritionOpenSeats {
 		order = openSeatsFirst(st, moves, order)
 	}
+	// #6985: no slow line at a trailing seat while one runs away.
+	leader := p.runawayLeader(st, moves)
 	for _, def := range order {
-		if def.Life <= 0 || def.CantLoseLife {
+		if def.Life <= 0 || def.CantLoseLife || (leader != "" && def.ID != leader) {
 			continue
 		}
 		committed, joinable := raceSwing(st, moves, def)

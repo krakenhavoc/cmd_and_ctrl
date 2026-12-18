@@ -400,7 +400,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			// from everything.
 			continue
 		}
-		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) {
+		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) && ap.Target != p.runawayLeader(st, moves) {
 			continue
 		}
 		if keepHome > 0 && len(available) <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {

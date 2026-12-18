@@ -2152,6 +2152,17 @@ type Config struct {
 	// (attack_open_seat.go, #6609). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-attritionfocus`.
 	AttritionOpenSeats bool
+	// PressRunawayLeader (#6985, attack_runaway.go): with two or more
+	// opponents, one whose board power is at least RunawayLeaderPower
+	// and at least max(2×, +8) the next opponent's, and that no attacker
+	// going at it would die to one of its blockers, is pressed: an
+	// attack there is priced even while another seat is open, the
+	// attrition plan goes nowhere else, and of two races that end as
+	// soon the one at it is sent. Off (the zero value) chooses seats as
+	// before.
+	PressRunawayLeader bool
+	// RunawayLeaderPower is the least board power a runaway leader has.
+	RunawayLeaderPower int
 	// AttackTowardKill adds NextKillBonus, shared by the gap each
 	// attacker closes, to an attack nothing at its seat can block when
 	// the attacks on offer bring that seat within what the bot can deal
@@ -2978,6 +2989,9 @@ func DefaultConfig() Config {
 		AttackTowardKill: true,
 		NextKillBonus:    3.0,
 		RaceBestSeat:     true,
+		// #6985: a runaway leader is attacked, not ignored.
+		PressRunawayLeader: true,
+		RunawayLeaderPower: 10,
 		// #6611: a token trades up, an engine is worth killing.
 		BlockTradesByCard: true,
 		TokenLossShare:    0.6,
@@ -3194,6 +3208,7 @@ func BaselineConfig() Config {
 	c.AttackTokenTrades = false
 	c.FocusByDamage = false
 	c.AttritionOpenSeats = false
+	c.PressRunawayLeader = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.AttackTowardKill = false
@@ -3539,6 +3554,8 @@ type state struct {
 	// threat is the shared multiplayer threat model, built on first
 	// use by table() (table_threat.go).
 	threat *TableThreat
+	// leaderMemo is runawayLeader's answer for this decision (#6985).
+	leaderMemo *string
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only

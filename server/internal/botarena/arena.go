@@ -407,6 +407,14 @@ const VariantNoPickedRemoval = "nopickedremoval"
 // NoPickedRemovalContestant is an arena name only.
 const NoPickedRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoPickedRemoval
 
+// VariantNoPressLeader chooses an attack's seat without pressing a
+// runaway leader, as before #6985 (Config.PressRunawayLeader false),
+// seated as `heuristic-nopressleader`.
+const VariantNoPressLeader = "nopressleader"
+
+// NoPressLeaderContestant is an arena name only.
+const NoPressLeaderContestant = string(tiers.Heuristic) + "-" + VariantNoPressLeader
+
 // VariantNoLifelinkDrain prices a team lifelink grant after blocks as before #6919
 // (Config.LifelinkTeamDrain false), seated as `heuristic-nolifelinkdrain`.
 const VariantNoLifelinkDrain = "nolifelinkdrain"
@@ -2016,6 +2024,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPunishers}, nil
 	case NoPickedRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickedRemoval}, nil
+	case NoPressLeaderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPressLeader}, nil
 	case NoLifelinkDrainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkDrain}, nil
 	case NoDrawPunishersContestant:
@@ -2599,7 +2609,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks:
 		return true
-	case VariantNoPickedRemoval:
+	case VariantNoPickedRemoval, VariantNoPressLeader:
 		return true
 	case VariantNoLifelinkDrain:
 		return true
@@ -3490,6 +3500,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PricePickedRemoval = false
 		h.RemovalSeesAttackGrowth = false
+		opt.Heuristic = &h
+	case VariantNoPressLeader:
+		h := heuristic.DefaultConfig()
+		h.PressRunawayLeader = false
 		opt.Heuristic = &h
 	case VariantNoLifelinkDrain:
 		h := heuristic.DefaultConfig()
