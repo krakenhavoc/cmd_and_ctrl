@@ -2034,7 +2034,13 @@ wants it. The ceiling (`KeepMaxLands`) still counts every land.
 `MulliganNoLandTo` (5) mulligans a hand with no such land while the
 next hand holds at least five cards, past `MaxMulligans` and the stop
 at six: seven spells and no land cast nothing. The arena's
-`heuristic-oldkeeps` turns both off. `KeepTwoLandsNeedRamp` (off;
+`heuristic-oldkeeps` turns both off. `MulliganOneLandTo` (5) does the
+same for a hand with exactly one such land, but only where those stops
+would keep it (two mulligans taken, the first free, or the next hand at
+five); before them the land floor already ships it. A one-land six waits
+on its draws, and the judge shipped both kept in round 11's wide-table
+losses (Forest and Llanowar Elves; a lone Swamp). Off is the arena's
+`heuristic-keeponeland`. `KeepTwoLandsNeedRamp` (off;
 `heuristic-shiptwolands`) ships a hand at the land floor with no rock,
 dork or land search its lands can cast on the free mulligan; see
 [bot-testing.md](bot-testing.md#openings-and-mulligans-round-11-6702)
