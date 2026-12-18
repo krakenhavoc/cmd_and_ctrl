@@ -18,9 +18,9 @@ import (
 //     would be (resolvedValueFor), less the card it spends from hand;
 //   - before combat damage (the declare-blockers step), the Ninja deals
 //     its damage in place of the returned attacker's, and its own
-//     "deals combat damage to a player" triggers fire: one card's worth
-//     (Weights.Hand) for each triggered row the Ninja carries, since a
-//     Ninja's triggered row is, card for card, its hit trigger;
+//     "deals combat damage to a player" triggers fire in place of the
+//     returned attacker's: one card's worth (Weights.Hand) for each
+//     triggered row a Ninja carries (hitTriggers);
 //   - the returned attacker comes back as a card in hand, at the share
 //     of itself a returned permanent costs (selfReturnCost), all of a
 //     token;
@@ -92,16 +92,27 @@ func (p *Policy) ninjutsuValue(st *state, cp activateParams) (float64, string, b
 
 	body := p.resolvedValueFor(st, ninja, 0, castPurpose(ninja, castParams{}), false, false) - st.w.Hand
 	damage := float64(combatPower(ninja)-combatPower(ret)) * p.cfg.DamageToOpponent
-	hits := 0
-	if combatPower(ninja) > 0 {
-		for _, r := range ninja.AbilityRows {
-			if r.Kind == "triggered" {
-				hits++
-			}
+	trigger := st.w.Hand * float64(hitTriggers(ninja)-hitTriggers(ret))
+	return body + damage + trigger + manaV - returnV, "ninjutsu: swap an unblocked attacker for the Ninja and its hit", true
+}
+
+// hitTriggers is how many "deals combat damage to a player" triggers a
+// creature's connection fires, read as its triggered rows when it is a
+// Ninja with power: a Ninja's triggered row is, card for card, its hit
+// trigger. Any other creature counts none, so a creature given ninjutsu
+// by Satoru Umezawa is priced by its body, and a returned Ninja (Yuriko
+// sent back for a Mistblade Shinobi) gives up the hit it would have had.
+func hitTriggers(c *protocol.CardView) int {
+	if c == nil || combatPower(c) <= 0 || !strings.Contains(c.TypeLine, "Ninja") {
+		return 0
+	}
+	n := 0
+	for _, r := range c.AbilityRows {
+		if r.Kind == "triggered" {
+			n++
 		}
 	}
-	trigger := st.w.Hand * float64(hits)
-	return body + damage + trigger + manaV - returnV, "ninjutsu: swap an unblocked attacker for the Ninja and its hit", true
+	return n
 }
 
 // ninjutsuLosesKill reports whether the bot's unblocked attackers at

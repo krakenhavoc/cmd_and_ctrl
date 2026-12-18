@@ -110,3 +110,23 @@ func TestTheBotDoesNotNinjutsuAwayALethalAttack(t *testing.T) {
 		t.Fatalf("at 40 life the bot chose %q; the control needs the swap taken when it costs no kill", got)
 	}
 }
+
+func TestTheBotDoesNotTradeANinjasHitForAnotherOfTheSameSize(t *testing.T) {
+	// Round 11's logs: Yuriko, unblocked, returned for a 1/1 Mistblade
+	// Shinobi. Yuriko's own reveal is the hit given up for Mistblade's.
+	yuriko := creature(cardID(2), 0, "Yuriko, the Tiger's Shadow", 1, 3)
+	yuriko.TypeLine = "Legendary Creature — Human Ninja"
+	yuriko.ManaCost = "{1}{U}{B}"
+	yuriko.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Reveal the top card of your library"}}
+	mistblade := creature(cardID(1), 0, "Mistblade Shinobi", 1, 1)
+	mistblade.TypeLine = "Creature — Human Ninja"
+	mistblade.ManaCost = "{2}{U}"
+	mistblade.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Return target creature that player controls to its owner's hand"}}
+	mistblade.ZoneAbilities = []protocol.ActivatedAbilityView{{Index: 0, Label: "Ninjutsu {U}", ManaCost: "{U}"}}
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(mistblade)), newSeat(1)},
+		withBattlefield(unblockedAttacker(yuriko)), withTurn(6, 0, "declare_blockers"))
+	in := input(0, v, passMove(0), ninjutsuMove(t, cardID(1), cardID(2)))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != passMove(0).Label {
+		t.Errorf("the bot chose %q: one Ninja's hit for another's, and Yuriko back to hand", got)
+	}
+}
