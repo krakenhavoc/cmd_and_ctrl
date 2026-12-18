@@ -1215,6 +1215,15 @@ type Config struct {
 	// an opponent's creature wins as a removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialPicks bool
+	// DrainOthersOnly reads a death_payoff row declared
+	// death_payoff_others_only ("whenever another creature dies": Syr
+	// Konrad, #6918) as not seeing its own source's death: the drain
+	// kill search does not count it, sacrifices such a payoff last and
+	// never feeds the last drain to the outlet, and a sweep's drain
+	// loss leaves it out. Off, the arena's `heuristic-noothersonly`,
+	// every payoff counts its own death, as before. On in DefaultConfig;
+	// off in BaselineConfig.
+	DrainOthersOnly bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -1243,15 +1252,6 @@ type Config struct {
 	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	PriceTargetOutcomes bool
-	// DrainOthersOnly reads a death_payoff row declared
-	// death_payoff_others_only ("whenever another creature dies": Syr
-	// Konrad, #6918) as not seeing its own source's death: the drain
-	// kill search does not count it, sacrifices such a payoff last and
-	// never feeds the last drain to the outlet, and a sweep's drain
-	// loss leaves it out. Off, the arena's `heuristic-noothersonly`,
-	// every payoff counts its own death, as before. On in DefaultConfig;
-	// off in BaselineConfig.
-	DrainOthersOnly bool
 	// PriceBeneficialRows extends PriceBeneficialPicks to the bot's own
 	// activations (#6715, beneficial_pick.go): a pick of an activated
 	// row's Beneficial clause that helps an opponent, a permanent or a
@@ -2353,14 +2353,14 @@ func DefaultConfig() Config {
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
 		PriceBeneficialPicks: true,
+		// #6918: Syr Konrad does not see his own death.
+		DrainOthersOnly: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
-		// #6918: Syr Konrad does not see his own death.
-		DrainOthersOnly: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -2899,10 +2899,10 @@ func BaselineConfig() Config {
 	c.OwnSeatLast = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
+	c.DrainOthersOnly = false
 	c.PriceDestroyIndestructible = false
 	c.PriceFreeChoiceValue = false
 	c.PriceTargetOutcomes = false
-	c.DrainOthersOnly = false
 	c.PriceBeneficialRows = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
