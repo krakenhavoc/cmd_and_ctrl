@@ -28,8 +28,10 @@ import (
 // What an item does to its target is the purpose's RemovesByExile (#6789),
 // which the catalog declares on Path to Exile, Swords to Plowshares,
 // Anguished Unmaking and every other instant or sorcery whose Oracle text
-// opens by exiling its target. A steal or a tuck loses the death triggers
-// too but declares nothing yet.
+// opens by exiling its target. Removal that takes its target without it
+// dying in another way declares it too: Chaos Warp's tuck, and Vraska,
+// Betrayal's Sting's −2 row, which makes the creature a Treasure. A steal
+// loses the death triggers too but declares nothing yet.
 
 // exiledAnyway reports whether an opponent's spell or ability on the
 // stack targets permanent c and takes it without it dying.

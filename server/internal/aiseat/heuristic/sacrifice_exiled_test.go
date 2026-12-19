@@ -126,3 +126,31 @@ func TestADestroyIsNotReadAsAnExile(t *testing.T) {
 		t.Errorf("the sacrifice under a destroy priced %.3f, want %.3f as before", on, off)
 	}
 }
+
+// M3 30305: an opponent's Vraska, Betrayal's Sting −2 at Sun Titan, which
+// turns it into a Treasure without it dying. The row declares
+// RemovesByExile (#6850's steal, tuck and Treasure clause), so the bot
+// sacrifices the creature in response, as under an exile.
+func TestSunTitanIsSacrificedUnderVraskasMinusTwo(t *testing.T) {
+	const label = "−2: Target creature becomes a Treasure artifact with \"{T}, Sacrifice this artifact: Add one mana of any color\" and loses all other card types and abilities."
+	seer := viscera(cardID(1), 0)
+	titan := selfDeathPayoff(cardID(2), "Sun Titan", 6, 6)
+	vraska := creature(cardID(9), 1, "Vraska, Betrayal's Sting", 0, 0)
+	vraska.TypeLine = "Legendary Planeswalker — Vraska"
+	vraska.ActivatedAbilities = []protocol.ActivatedAbilityView{{Label: label,
+		Purpose: &protocol.PurposeView{RemovesByExile: true}}}
+	item := protocol.StackItemView{ID: "item-vraska", Kind: "activated", Controller: seatID(1).String(),
+		SourceCardID: vraska.InstanceID, Label: label, Targets: []protocol.TargetRefView{{Kind: "card", ID: titan.InstanceID}}}
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withBattlefield(seer, titan, vraska), withStackItems(item),
+		withTurn(8, 1, "precombat_main"))
+	in := input(0, v, passMove(0), sacMove(t, 0, cardID(1), "Sacrifice Sun Titan", cardID(2)))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Sacrifice Sun Titan" {
+		t.Errorf("the heuristic chose %q, want to sacrifice Sun Titan in response", got)
+	}
+	// Without the declaration the row reads as before: a pass.
+	in.View.Battlefield.Cards[2].ActivatedAbilities[0].Purpose = nil
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("with the row undeclared the heuristic chose %q; the test no longer shows #6850", got)
+	}
+}

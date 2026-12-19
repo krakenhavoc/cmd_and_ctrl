@@ -74,6 +74,12 @@ func init() {
 				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  vraskaTreasureify,
+				// #6850: the creature stops being one without
+				// dying, so its death triggers are lost as under
+				// an exile, and indestructible does not answer it.
+				// A loyalty row declares no Answers (ADR 0142), and
+				// this declares no price of its own.
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label:   "−9: If target player has fewer than nine poison counters, they get a number of poison counters equal to the difference.",

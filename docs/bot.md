@@ -2687,7 +2687,11 @@ credited at `DeathPayoff`. The Altars are mana abilities: Layer A's
 sets `rules.Options.ManaSacrificeAnswers` and Layer A escalates a window
 where a mana ability sacrifices a permanent an opponent's item targets,
 and the scorer prices that mana move as the sacrifice. A destroy keeps
-the dying-anyway price: the death triggers happen either way.
+the dying-anyway price: the death triggers happen either way. Removal
+that takes a creature without it dying in another way declares
+`RemovesByExile` too, for the same reasons: Chaos Warp's shuffle into a
+library, and the row of Vraska, Betrayal's Sting's −2, which turns the
+creature into a Treasure (M3 30305 had Sun Titan under it).
 `heuristic-noexiledsacrifice` turns it off; `BaselineConfig` leaves it
 off.
 
