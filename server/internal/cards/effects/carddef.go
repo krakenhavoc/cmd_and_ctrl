@@ -13,16 +13,32 @@ import (
 // target-mode hint.
 
 // defs is the engine-facing catalog, keyed exactly as registry is.
+// Written only through FileDef and ForgetDef, which keep LookupDef's
+// cache current (def_lookup_cache.go, #7006).
 var Defs = map[string]*game.CardDef{}
 
 // lookupDef is the game.CatalogLookup implementation. A derived key
 // ("all triggered abilities of <card>", #5683) is answered from the card
-// it names; every other key is a filed definition.
+// it names; every other key is a filed definition. Answered through the
+// key-identity cache (def_lookup_cache.go, #7006).
 func LookupDef(key string) *game.CardDef {
+	return cachedLookupDef(key)
+}
+
+// LookupDefUncached is LookupDef without the cache: the map, for the
+// tests and the benchmark that compare the two (#7006).
+func LookupDefUncached(key string) *game.CardDef {
 	if d, ok := Defs[key]; ok {
 		return d
 	}
 	return derivedTriggerDef(key)
+}
+
+// ForgetDef removes a filed definition: a test's cleanup of a fixture
+// it filed with FileDef.
+func ForgetDef(key string) {
+	delete(Defs, key)
+	defsChanged()
 }
 
 // fileDef is the one writer of `defs`: it stamps every triggered row of
@@ -36,6 +52,7 @@ func FileDef(key string, d *game.CardDef) {
 	classifySourceBlind(d)
 	classifyFootprint(d)
 	Defs[key] = d
+	defsChanged()
 }
 
 // activatedShapes projects declared activated abilities into the
