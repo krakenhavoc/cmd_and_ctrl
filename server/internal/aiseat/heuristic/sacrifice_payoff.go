@@ -68,6 +68,9 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 // tap that are this turn's only, the card, a commander's tax). A
 // commander that just came down is not a 10-point fling.
 func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []string) float64 {
+	if v, ok := p.surplusLandSacrifice(st, c); ok {
+		return v
+	}
 	v := p.sacrificeCost(st, named)
 	if c.IsToken {
 		return v
@@ -170,4 +173,28 @@ func (st *state) bestPopulateCopy(gone *protocol.CardView) float64 {
 		}
 	}
 	return best
+}
+
+// surplusLandSacrifice is what a land given up for a payoff costs once
+// the deck has the mana it wants (Config.SacrificeSurplusLands, #6984,
+// Yuma, Proud Protector's draw): the keep value of a surplus land
+// (landWantedValue past LandsWanted, #6816), when the bot's other mana
+// sources and the lands in its hand still reach RampWantCap and nothing
+// it holds needs more mana than it has. ok is false for anything else: a
+// creature land, a land that makes more than one mana, one the deck
+// still needs.
+func (p *Policy) surplusLandSacrifice(st *state, c *protocol.CardView) (float64, bool) {
+	if !p.cfg.SacrificeSurplusLands || !isLand(c) || isCreature(c) || repeatableMana(c) != 1 || len(c.AbilityRows) > 0 {
+		return 0, false
+	}
+	rest := st.manaSources() - 1
+	for _, h := range st.seatHand() {
+		if isLand(&h) {
+			rest++
+		}
+	}
+	if rest < p.cfg.RampWantCap || st.handNeedsMana() {
+		return 0, false
+	}
+	return st.landWantedValue(p.cfg, rest), true
 }

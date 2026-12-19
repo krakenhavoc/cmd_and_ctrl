@@ -873,6 +873,28 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// SacrificeSurplusLands prices a land given up for a declared
+	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
+	// surplus land's keep value (landWantedValue past LandsWanted) once
+	// the bot's other mana sources and the lands in its hand reach
+	// RampWantCap and nothing it holds needs more mana. Off (the zero
+	// value) charges the land its board value and the card, so a land
+	// never went for a card.
+	SacrificeSurplusLands bool
+	// PriceSelfEvasion prices an untargeted row that makes its own
+	// source unblockable this turn (Purpose.Pump with CantBeBlocked:
+	// Ghostly Pilferer's discard, #6809, self_evasion.go) by the attack
+	// it opens (pumpAttackGain), in place of ActivateBase or the answer
+	// price of a combat grant with nothing to answer. Off (the zero
+	// value) keeps those.
+	PriceSelfEvasion bool
+	// PricePlusMinusX prices a row that gives its target "+X/-X until end
+	// of turn" with X announced (Chatterfang, Squirrel General, #6809,
+	// plus_minus_x.go) pick by pick: an opposing creature it kills at its
+	// removal price, the bot's own it kills at what it is worth, a
+	// survivor at nothing. Off (the zero value) keeps the declared
+	// benefit's price, which reads an opposing pick as a gift.
+	PricePlusMinusX bool
 	// RemovalSeesAttackGrowth prices removing an opponent's creature
 	// whose own attack trigger doubles its +1/+1 counters (Kalonian
 	// Hydra, Purpose.DoublesTeamCounters on a self_attacks row) at the
@@ -2736,6 +2758,9 @@ func DefaultConfig() Config {
 		RemovalSeesAttackGrowth: true,
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
+		SacrificeSurplusLands: true,
+		PriceSelfEvasion:      true,
+		PricePlusMinusX:       true,
 		// #6919: Vito's team lifelink is the damage it gains and drains.
 		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
@@ -3454,6 +3479,9 @@ func BaselineConfig() Config {
 	c.AttackPunishers = false
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
+	c.SacrificeSurplusLands = false
+	c.PriceSelfEvasion = false
+	c.PricePlusMinusX = false
 	c.RemovalSeesAttackGrowth = false
 	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
