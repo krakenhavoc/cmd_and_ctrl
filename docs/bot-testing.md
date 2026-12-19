@@ -4979,8 +4979,9 @@ graveyard holds four 6/6s. `mass-return-6cbdd795-1300-s3` is the A 13012
 sw window, replayed on develop `2c5df9b77` with decision logs and Living
 Death's view carrying the new declaration. It passes, and the pin misses
 it. A graveyard card's view carries no ability rows, so a returning
-payoff (Witty Roastmaster) is not counted; Purphoros alone takes the bot's
-life there.
+payoff (Witty Roastmaster) was not counted; Purphoros alone takes the
+bot's life there. `Config.RememberEnterPayoffs` (below) now reads it from
+the rows the policy saw earlier in the game.
 
 Measured on develop `a50bef6da` plus the change, 2026-12-18 UTC, table A
 (mono-red-aggro, simic-ramp, esper-control, mono-black-aristocrats, the

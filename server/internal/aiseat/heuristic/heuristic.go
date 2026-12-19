@@ -1516,6 +1516,14 @@ type Config struct {
 	// the arena's `heuristic-nomassreturns`, the returns are priced at
 	// nothing. On in DefaultConfig; off in BaselineConfig.
 	PriceMassReturns bool
+	// RememberEnterPayoffs reads a returning graveyard creature's
+	// declared creature_enters damage (Witty Roastmaster, #6923) from
+	// the rows the policy saw on a card of the same name earlier in the
+	// game, on the battlefield, in a hand or on the stack: a graveyard
+	// card carries no ability rows on the wire. Read only with
+	// PriceMassReturns. Off (the zero value) counts only the payoffs
+	// that survive on the battlefield (Purphoros).
+	RememberEnterPayoffs bool
 	// PriceTargetOutcomes prices the pick of the bot's own trigger by
 	// what its label says happens to the pick, for five texts no row
 	// declares (target_outcomes.go, #6763): a fight by whether the bot's
@@ -2899,7 +2907,8 @@ func DefaultConfig() Config {
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
 		// #6923: Living Death by whose creatures come back.
-		PriceMassReturns: true,
+		PriceMassReturns:     true,
+		RememberEnterPayoffs: true,
 		// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
 		PriceTargetOutcomes: true,
 		// #6763: a kill takes a mana creature's mana too.
@@ -3545,6 +3554,7 @@ func BaselineConfig() Config {
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.PriceMassReturns = false
+	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
 	c.KillPricesManaCreatures = false
 	c.SurplusRocks = false
@@ -3679,6 +3689,12 @@ type Policy struct {
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
 	libGame  string
+	// enterSeen is the creature_enters damage each card name declared
+	// when the policy last saw its rows this game, and enterGame the
+	// game and seat it is for (#6923, mass_return.go). Copied on write:
+	// a state built from it may outlive the lock.
+	enterSeen map[string]int
+	enterGame string
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -3713,6 +3729,7 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.libMarks, p.libGame = nil, ""
+	p.enterSeen, p.enterGame = nil, ""
 }
 
 // state is everything one decision needs, computed once. Building it
@@ -3720,6 +3737,10 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// enterSeen is Policy.enterSeen as this decision began: the
+	// creature_enters damage a card name's rows declared when last seen
+	// this game (#6923, mass_return.go). Read only.
+	enterSeen map[string]int
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -3943,6 +3964,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.beforeMyMain = stackEmpty && st.myTurn && (st.step == "upkeep" || st.step == "draw") &&
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
 	p.noteLibrary(st)
+	p.noteEnterPayoffs(st)
 	return st
 }
 

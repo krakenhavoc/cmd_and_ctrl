@@ -4659,6 +4659,18 @@ Purphoros and Witty Roastmaster killed two seats (lost game A 13012 sw,
 `heuristic-nomassreturns` seats today's heuristic with the returns
 priced at nothing.
 
+A graveyard card's view carries no ability rows, so a returning payoff
+counted nothing at first. With `Config.RememberEnterPayoffs` (on,
+`mass_return.go`) the policy keeps, for the game and seat, the
+`creature_enter_payoff` damage each card name declared when it last saw
+the card's rows (on the battlefield, in its hand or on the stack), and a
+returning graveyard card with no rows of its own is read by its name: a
+Witty Roastmaster that died to the Day of Judgment counts. A card never
+seen with its rows (milled, or discarded from an unseen hand) still
+counts nothing. The map is replaced on write, so a decision's state never
+sees it change. `heuristic-noenterseen` seats today's heuristic with the
+switch off.
+
 ### Death drains (#6610, #6595, S75)
 
 An aristocrats deck kills by sacrificing creatures to its death
