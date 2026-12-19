@@ -195,8 +195,42 @@ func (g *Game) ImposedSacrificesExistForEffect() bool {
 //
 // Only for a pass that does not change the game: a permanent entering or
 // leaving, or a layer change, can change the answer.
+//
+// It carries the gather's other once-per-pass question too (#7005): does
+// any activation cost increase exist that could tax a mana ability
+// (manaTaxesExistLocked)?
 type ImposedSacrificeGate struct {
 	asked, exist bool
+
+	taxAsked, taxExist bool
+}
+
+// manaTaxesExistLocked reports whether any activation cost INCREASE on
+// the board could bear on a mana ability's activation (#5382, #7005):
+// costIncreaseApplicableLocked's list without its per-ability predicate.
+// A mana ability's query (manaAbilityCostQueryLocked) carries no clause
+// of its own, so every one of them reads the same modifiers, less at
+// most a spell on the stack that is the source itself; the list is read
+// with no source, which keeps them all. False means no mana ability's
+// activation is taxed, asked once per pass instead of once per ability.
+// A nil gate answers true: the caller asks per ability.
+//
+// Caller must hold g.mu (read or write).
+func (gt *ImposedSacrificeGate) manaTaxesExistLocked(g *Game) bool {
+	if gt == nil {
+		return true
+	}
+	if !gt.taxAsked {
+		gt.taxAsked = true
+		q := g.manaAbilityCostQueryLocked(uuid.Nil, Card{}, ManaAbilityShape{})
+		for _, bm := range g.activeCostModifiersLocked(q) {
+			if bm.modifier.Kind == CostIncrease {
+				gt.taxExist = true
+				break
+			}
+		}
+	}
+	return gt.taxExist
 }
 
 // existLocked is ImposedSacrificesExistForEffect through the gate.

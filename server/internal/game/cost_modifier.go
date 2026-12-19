@@ -1824,6 +1824,21 @@ func (g *Game) ManaAbilityChargesManaForEffect(activator uuid.UUID, source Card,
 	return err != nil || !priced.Empty()
 }
 
+// manaAbilityChargesManaGatedLocked is ManaAbilityChargesManaForEffect
+// with the gather's gate (#7005): a tap-only mana ability owes no mana
+// when no activation cost increase exists at all, which the gate asks
+// once per gather instead of once per ability. The same answer:
+// ManaAbilityManaCostForEffect returns the empty printed cost when no
+// increase applies.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) manaAbilityChargesManaGatedLocked(activator uuid.UUID, source Card, ab ManaAbilityShape, gate *ImposedSacrificeGate) bool {
+	if ab.ManaCost == "" && !gate.manaTaxesExistLocked(g) {
+		return false
+	}
+	return g.ManaAbilityChargesManaForEffect(activator, source, ab)
+}
+
 // ApplyCostModifiers is the read-locked public surface: price `base`
 // through the board's cost modifiers without casting anything. Used
 // by the auto-tap preview endpoint so the plan the client is shown

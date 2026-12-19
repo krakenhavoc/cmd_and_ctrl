@@ -107,7 +107,7 @@ const maxCostedChain = 4
 func (g *Game) autoTapCostedCost(asker uuid.UUID, source Card, a ManaAbilityShape, gate *ImposedSacrificeGate) (ParsedCost, bool) {
 	// #5382: a tap-only ability an activation cost increase taxes owes
 	// mana as surely as a Signet does.
-	if !g.ManaAbilityChargesManaForEffect(asker, source, a) || !g.autoTapAcceptsBesidesManaCost(asker, source, a, nil, gate) {
+	if !g.manaAbilityChargesManaGatedLocked(asker, source, a, gate) || !g.autoTapAcceptsBesidesManaCost(asker, source, a, nil, gate) {
 		return ParsedCost{}, false
 	}
 	return g.autoTapCostedPrice(asker, source, a)

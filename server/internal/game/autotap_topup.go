@@ -625,7 +625,22 @@ func (g *Game) AutoTapPlanToppingUpForEffect(
 	spend ManaSpendContext,
 	excluded map[uuid.UUID]bool,
 ) ([]AutoTapPlanEntry, bool) {
-	plan, _, ok := g.autoTapTopUpLocked(controller, cost, xValue, spend, excluded, 0)
+	return g.AutoTapPlanToppingUpForEffectMemo(nil, controller, cost, xValue, spend, excluded)
+}
+
+// AutoTapPlanToppingUpForEffectMemo is AutoTapPlanToppingUpForEffect
+// gathering through `memo` (#7005; nil for none): the same plan, with a
+// cast's sources gathered once for all of one cast move's keep-lock
+// probes (NewCastManaSourceMemo) instead of once per probe.
+func (g *Game) AutoTapPlanToppingUpForEffectMemo(
+	memo *ManaSourceMemo,
+	controller uuid.UUID,
+	cost ParsedCost,
+	xValue int,
+	spend ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+) ([]AutoTapPlanEntry, bool) {
+	plan, _, ok := g.autoTapTopUpMemoLocked(controller, cost, xValue, spend, excluded, 0, true, memo, false)
 	if !ok {
 		return nil, false
 	}

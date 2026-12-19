@@ -81,6 +81,20 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 	for id, v := range base {
 		excluded[id] = v
 	}
+	// #7005: every probe below is this one cast, at this X under this
+	// spend context, and only the exclusions change between them, so they
+	// share one gather of the cast's sources (game.NewCastManaSourceMemo).
+	// The affordability probes read it too, through e.sources, which is
+	// put back when the cast is priced; its neutral gathers still come
+	// from the pass's memo.
+	if !e.noCastMemo {
+		if e.sources == nil {
+			e.sources = game.NewManaSourceMemo(e.g)
+		}
+		pass := e.sources
+		e.sources = game.NewCastManaSourceMemo(e.g, pass)
+		defer func() { e.sources = pass }()
+	}
 	dear, ok := e.paymentDear(cost, x, spend, excluded)
 	if !ok {
 		return nil
@@ -122,7 +136,11 @@ func (e *enumerator) paymentDear(cost game.ParsedCost, x int, spend game.ManaSpe
 	if e.p.ManaPool.CanPayFor(cost, x, spend) {
 		return 0, true
 	}
-	plan, ok := e.g.AutoTapPlanToppingUpForEffect(e.seat, cost, x, spend, excluded)
+	memo := e.sources
+	if e.noCastMemo {
+		memo = nil
+	}
+	plan, ok := e.g.AutoTapPlanToppingUpForEffectMemo(memo, e.seat, cost, x, spend, excluded)
 	if !ok {
 		return 0, false
 	}
