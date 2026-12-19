@@ -524,6 +524,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	}
 	// #6710 (plan_sweep.go): the bot's own bodies after its sweep.
 	p.orderBodiesAfterSweeps(st, out)
+	// #6655 (plan_counted_draw.go): a counted draw after what it counts.
+	p.orderCountedDrawsLast(st, out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out

@@ -7962,3 +7962,51 @@ printings flattened, lockstep, rotation, Wilson 95% intervals:
 Against the pin, 5 of 96 games played differently and one changed
 winner. The change is inside noise in games. It is kept for the clearly
 wrong price it removes (`TestAntQueenMakesATokenWithSpareMana`).
+
+## A counted draw after what it counts: Armorcraft Judge (#6655, S75)
+
+`judged-f542c2b6-444-s3` (#6655's opening windows): under Grumgully, the
+Generous, with Armorcraft Judge, Birds of Paradise and Elvish Mystic all
+castable, the turn plan cast the Judge first (`Armorcraft Judge → Birds
+of Paradise → Elvish Mystic`, +3.91) and drew one card. Cast after the
+dorks, each entering with Grumgully's counter, it draws three. Neither
+card declared what it does: the Judge's draw is counted at resolution,
+and Grumgully's counter is a replacement.
+
+- Armorcraft Judge declares `draws_counted: creatures_with_plus_one_counter`,
+  a new count on #6593's seam, and Grumgully declares #6595's
+  `creature_entry_counters: 1` (Rhythm of the Wild's field; the guard now
+  accepts it on a card with a Replacement as well as a Static). Grumgully's
+  counter skips Humans, the one case the field overstates.
+- `Config.PlanCountedDrawsLast` (`plan_counted_draw.go`) orders a plan
+  member whose draw counts the bot's creatures (`creatures`), or those
+  with a +1/+1 counter, after the creature members that add to the count,
+  and counts a creature whose counted draw reads its own counter (the Judge
+  under Grumgully). Off in `heuristic-nocounteddrawslast`.
+
+The frozen views of the 236 suite positions that hold either card now
+carry its purpose, as a live view sends (additive, as the `help-opp`
+re-capture was). Three known misses pass, and none is lost:
+`judged-f542c2b6-444-s3` (plan: Birds of Paradise → Elvish Mystic →
+Armorcraft Judge, +5.11), `judged-5e0944e9-1292-s1` (#6659: recast
+Grumgully, then Hardened Scales, now that Grumgully's counters are priced
+as its yield) and `judged-221bc386-580-s1` (Farseek over Voracious Hydra
+for X=1, by +4.14 to +4.13). The suite goes from 891 to 894 of 1032; the
+pin stays at 454.
+
+Measured on develop `2414d1280` plus the change, 2026-12-19 UTC,
+lockstep, rotation, turn budget 60, both seatings of every deal, Wilson
+95% intervals:
+
+| run | tables | seeds | games | result | deal pairs (current / other / split) |
+|---|---|---|---:|---|---|
+| head to head, `--baseline heuristic-nocounteddrawslast` | curated C, mixed M6 (both hold gruul-counters) | 71000–71015 | 64 | 32 / 32, 50.0% (38.1–61.9) | 0 / 0 / 32 |
+| against the pin, this change | mixed M1–M8 | 1000–1003 | 64 | 34 / 30, 53.1% (41.1–64.8), Elo +22 | 5 / 3 / 24 |
+| against the pin, develop, same deals | mixed M1–M8 | 1000–1003 | 64 | 35 / 29, 54.7% (42.6–66.3), Elo +33 | 5 / 2 / 25 |
+
+The head to head is noise: every deal split. Against the pin one game
+changed winner (M4, seed 1002, the current chairs not swapped), on a
+table that holds none of the three cards; replayed alone, that deal
+gives the same winners and turns for both builds, so it is run-to-run
+variation under `--parallel 4`. The change is kept for the judged
+decisions it fixes, with no regression in the games or the suite.
