@@ -86,7 +86,11 @@ func (p *Policy) triggerOrderValue(st *state, order []string) (float64, string, 
 func (st *state) pendingTriggerTraits(id string) (protocol.TriggerTraits, bool) {
 	for i := range st.view.PendingTriggers {
 		if item := &st.view.PendingTriggers[i]; item.ID == id {
-			return protocol.TriggerTraitsOf(item, st.pendingTriggerPurpose(item)), true
+			t := protocol.TriggerTraitsOf(item, st.pendingTriggerPurpose(item))
+			if st.seat != nil {
+				t.Graveyard = protocol.ZoneSize(&st.seat.Graveyard)
+			}
+			return t, true
 		}
 	}
 	return protocol.TriggerTraits{}, false

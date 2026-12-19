@@ -55,8 +55,10 @@ import (
 //   - a mill or a sacrifice before what counts the cards or card types
 //     in a graveyard, and an optional exile of a dying card (Mimic Vat)
 //     before that card's own "put it on the bottom of its owner's
-//     library" (#6964). A surveil is not moved ahead of a graveyard
-//     count: the cards it keeps on top are what a later mill takes.
+//     library" (#6964). A surveil goes before a self-mill's "twenty or
+//     more cards in your graveyard" (Cemetery Tampering) only when its
+//     cards are what bring the graveyard there; otherwise the mill goes
+//     first, as the cards a surveil keeps on top are what it takes.
 //   - energy ("you get {E}{E}") before what pays energy ("you may pay
 //     {E}{E}") or reads how much its controller has ("the amount of {E}
 //     you have"), #6942: Satya, Aetherflux Genius before Razorfield
@@ -129,6 +131,16 @@ type TriggerTraits struct {
 	// counts the {E} it has just given.
 	MakesEnergy bool
 	ReadsEnergy bool
+	// Surveils is a surveil's N, MillsSelf a trigger's "mill N cards"
+	// of its controller's own library, and GraveyardAtLeast a check of
+	// "N or more cards in your graveyard" (#6964: Aminatou's surveil 2
+	// with Cemetery Tampering). Graveyard is the number of cards in the
+	// controller's graveyard as the batch is ordered: TriggerTraitsOf
+	// does not read it, the caller fills it from the view.
+	Surveils         int
+	MillsSelf        int
+	GraveyardAtLeast int
+	Graveyard        int
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -289,7 +301,64 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.MovesDyingCard = true
 	}
 	t.MakesEnergy, t.ReadsEnergy = energyUse(text)
+	t.Surveils = numberAfter(text, "surveil ")
+	if !has("target player mills") && !has("each opponent mills") && !has("target opponent mills") {
+		t.MillsSelf = numberAfter(text, "mill ")
+	}
+	t.GraveyardAtLeast = numberBefore(text, " or more cards in your graveyard")
 	return t
+}
+
+// smallNumbers spells the counts card text prints as words.
+var smallNumbers = []string{"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+	"eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"}
+
+// numberWord reads a count written as digits or as a word, or 0.
+func numberWord(w string) int {
+	if n := atoiSafe(w); n > 0 {
+		return n
+	}
+	for i, x := range smallNumbers {
+		if w == x {
+			return i
+		}
+	}
+	return 0
+}
+
+// numberAfter is the count written right after key, "surveil 2", "mill
+// three cards", or 0.
+func numberAfter(text, key string) int {
+	i := strings.Index(text, key)
+	if i < 0 {
+		return 0
+	}
+	rest := text[i+len(key):]
+	end := strings.IndexAny(rest, " ,.;)")
+	if end < 0 {
+		end = len(rest)
+	}
+	return numberWord(rest[:end])
+}
+
+// numberBefore is the count written right before key, "twenty or more
+// cards in your graveyard", or 0.
+func numberBefore(text, key string) int {
+	i := strings.Index(text, key)
+	if i < 0 {
+		return 0
+	}
+	head := text[:i]
+	return numberWord(head[strings.LastIndexByte(head, ' ')+1:])
+}
+
+// surveilReachesThreshold reports whether a surveil resolving before a
+// self-mill threshold check (#6964, Cemetery Tampering) is the only way
+// the check passes: the graveyard stays short after the check's own mill
+// but the surveil's cards bring it there.
+func surveilReachesThreshold(surveil, check TriggerTraits) bool {
+	after := check.Graveyard + check.MillsSelf
+	return after < check.GraveyardAtLeast && after+surveil.Surveils >= check.GraveyardAtLeast
 }
 
 // energyUse reads whether a trigger gives its controller energy and
@@ -477,6 +546,21 @@ var triggerOrderRules = []triggerOrderRule{
 		// feeds too (Cemetery Tampering's own mill) is weighed both
 		// ways and cancels against another such trigger.
 		return b2f(a.FeedsGraveyard && b.CountsGraveyard)
+	}},
+	{"a surveil before a graveyard check only its cards can reach", func(a, b TriggerTraits, _ int) float64 {
+		// #6964: Aminatou's surveil 2 before Cemetery Tampering when
+		// Tampering's own mill leaves the graveyard short of twenty
+		// and the surveil's cards close the gap.
+		return b2f(a.Surveils > 0 && !a.FeedsGraveyard && b.GraveyardAtLeast > 0 &&
+			surveilReachesThreshold(a, b))
+	}},
+	{"a self-mill check before a surveil it would mill", func(a, b TriggerTraits, _ int) float64 {
+		// #6964: otherwise the mill goes first. Surveiling first only
+		// sets up the cards the mill then takes, and adds no more to
+		// the graveyard than surveiling after it; surveiling after
+		// sets up the next draw.
+		return b2f(a.GraveyardAtLeast > 0 && a.MillsSelf > 0 && b.Surveils > 0 && !b.FeedsGraveyard &&
+			!surveilReachesThreshold(b, a))
 	}},
 	{"an optional take of a dying card before its own move", func(a, b TriggerTraits, _ int) float64 {
 		// #6964: Mimic Vat may exile Murderous Rider before the
@@ -746,7 +830,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		if c.Kind != "trigger_order" || len(c.TriggerOptions) < 2 {
 			continue
 		}
-		life := 0
+		life, yard := 0, 0
 		owner := c.Chooser
 		if c.OnBehalfOf != "" {
 			owner = c.OnBehalfOf
@@ -754,6 +838,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		for i := range v.Seats {
 			if v.Seats[i].ID == owner {
 				life = v.Seats[i].Life
+				yard = ZoneSize(&v.Seats[i].Graveyard)
 			}
 		}
 		n := len(c.TriggerOptions)
@@ -766,6 +851,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 				item = &StackItemView{ID: base[i], Label: c.TriggerOptions[n-1-i].Label}
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
+			traits[i].Graveyard = yard
 		}
 		order, sorted := SuggestTriggerOrder(traits, life)
 		c.TriggerOrderSuggested = make([]string, n)
@@ -778,6 +864,12 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
 		}
 	}
+}
+
+// ZoneSize is how many cards a zone holds: its count, or its cards
+// when the count is not filled.
+func ZoneSize(z *ZoneView) int {
+	return max(z.Count, len(z.Cards))
 }
 
 func pendingTriggerView(v *GameView, id string) *StackItemView {

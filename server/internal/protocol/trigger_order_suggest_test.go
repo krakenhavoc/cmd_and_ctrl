@@ -558,9 +558,10 @@ func TestSuggestTriggerOrderPumpsBeforeAFight(t *testing.T) {
 // #6964: what only adds to a graveyard resolves before what counts it,
 // and Mimic Vat's optional imprint before a dying card's own move to the
 // bottom of its library. The labels are the engine's own stack labels.
-// A surveil is not moved ahead of Cemetery Tampering: surveilling first
-// can bring the graveyard to twenty, but the cards it keeps on top are
-// what the mill then takes, so neither order is always better.
+// Aminatou's surveil 2 goes ahead of Cemetery Tampering only when its
+// cards are what bring the graveyard to twenty after Tampering's mill
+// (15 or 16 cards before it); otherwise Tampering's mill goes first and
+// the surveil sets up the next draw (TestSuggestTriggerOrderReadsTheGraveyardForTampering).
 func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 	annihilator := [2]string{"Annihilator 2 — defending player sacrifices 2 permanents", ""}
 	altar := [2]string{"Altar of the Goyf — the lone attacker gets +X/+X until end of turn, where X is the number of card types among cards in all graveyards",
@@ -571,7 +572,6 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 		"When this creature dies, put it on the bottom of its owner's library."}
 	tampering := [2]string{"Cemetery Tampering — you may mill three cards; then if there are twenty or more cards in your graveyard, you may play the exiled card",
 		"At the beginning of your upkeep, you may mill three cards. Then if there are twenty or more cards in your graveyard, you may play the exiled card without paying its mana cost."}
-	surveil := [2]string{"Aminatou, Veil Piercer — surveil 2", "At the beginning of your upkeep, surveil 2."}
 	mill := [2]string{"Sidisi, Brood Tyrant — mill three cards", "Whenever Sidisi enters or attacks, mill three cards."}
 	for _, tc := range []struct {
 		name   string
@@ -582,8 +582,6 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 		{"Annihilator before Altar of the Goyf", [][2]string{altar, annihilator}, annihilator[0], "graveyard feeders before what counts the graveyard"},
 		{"Mimic Vat before Murderous Rider", [][2]string{rider, vat}, vat[0], "an optional take of a dying card before its own move"},
 		{"a mill before Cemetery Tampering", [][2]string{tampering, mill}, mill[0], "graveyard feeders before what counts the graveyard"},
-		{"Aminatou's surveil and Cemetery Tampering kept as given", [][2]string{tampering, surveil}, "", ""},
-		{"Cemetery Tampering and Aminatou's surveil kept as given", [][2]string{surveil, tampering}, "", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, sorted := suggestFor(30, tc.batch...)
@@ -604,6 +602,52 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 				t.Errorf("why %q does not name %q", why, tc.reason)
 			}
 		})
+	}
+}
+
+// #6964: Aminatou's surveil 2 and Cemetery Tampering (seeds 20403,
+// 20405, 20406, 20416, 20428 of the passaudit run). The surveil goes
+// first only inside the window where Tampering's mill of three leaves the
+// graveyard short of twenty and the surveil's two cards reach it (15 or
+// 16 before). Elsewhere Tampering's mill goes first: a surveil before it
+// only arranges the cards the mill takes, and after it picks the next
+// draw. Both batch orders are checked, and the graveyard is the
+// controller's, as the view fills it.
+func TestSuggestTriggerOrderReadsTheGraveyardForTampering(t *testing.T) {
+	tampering := [2]string{"Cemetery Tampering — you may mill three cards; then if there are twenty or more cards in your graveyard, you may play the exiled card",
+		"At the beginning of your upkeep, you may mill three cards. Then if there are twenty or more cards in your graveyard, you may play the exiled card without paying its mana cost."}
+	surveil := [2]string{"Aminatou, Veil Piercer — surveil 2", "At the beginning of your upkeep, surveil 2."}
+	for _, tc := range []struct {
+		yard  int
+		first [2]string
+		why   string
+	}{
+		{0, tampering, "a self-mill check before a surveil it would mill"},
+		{14, tampering, "a self-mill check before a surveil it would mill"},
+		{15, surveil, "a surveil before a graveyard check only its cards can reach"},
+		{16, surveil, "a surveil before a graveyard check only its cards can reach"},
+		{17, tampering, "a self-mill check before a surveil it would mill"},
+		{30, tampering, "a self-mill check before a surveil it would mill"},
+	} {
+		for _, batch := range [][][2]string{{tampering, surveil}, {surveil, tampering}} {
+			traits := make([]TriggerTraits, len(batch))
+			for i, tr := range batch {
+				traits[i] = TriggerTraitsOf(&StackItemView{Label: tr[0], AbilityText: tr[1]}, nil)
+				traits[i].Graveyard = tc.yard
+			}
+			order, _ := SuggestTriggerOrder(traits, 30)
+			if batch[order[0]] != tc.first {
+				t.Errorf("graveyard %d, batch %q first: %q must resolve first", tc.yard, batch[0][0], tc.first[0])
+			}
+			ordered := []TriggerTraits{traits[order[0]], traits[order[1]]}
+			if why := TriggerOrderSuggestedWhy(ordered, 30); !strings.Contains(why, tc.why) {
+				t.Errorf("graveyard %d: why %q does not name %q", tc.yard, why, tc.why)
+			}
+		}
+	}
+	tr := TriggerTraitsOf(&StackItemView{Label: tampering[0], AbilityText: tampering[1]}, nil)
+	if tr.MillsSelf != 3 || tr.GraveyardAtLeast != 20 {
+		t.Errorf("Tampering reads mill %d, threshold %d; want 3 and 20", tr.MillsSelf, tr.GraveyardAtLeast)
 	}
 }
 
