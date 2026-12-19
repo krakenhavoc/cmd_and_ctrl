@@ -392,6 +392,15 @@ const VariantNoMassReturns = "nomassreturns"
 // NoMassReturnsContestant is an arena name only.
 const NoMassReturnsContestant = string(tiers.Heuristic) + "-" + VariantNoMassReturns
 
+// VariantNoEnterSeen counts only the entry payoffs that survive on the
+// battlefield when Living Death's returns are priced, as before #6923's
+// leftover: a returning Witty Roastmaster counts nothing
+// (Config.RememberEnterPayoffs false), seated as `heuristic-noenterseen`.
+const VariantNoEnterSeen = "noenterseen"
+
+// NoEnterSeenContestant is an arena name only.
+const NoEnterSeenContestant = string(tiers.Heuristic) + "-" + VariantNoEnterSeen
+
 // VariantNoTargetOutcomes prices a trigger's fight, undeclared ping,
 // Terastodon, Druid Class and Bojuka Bog picks as before #6763
 // (Config.PriceTargetOutcomes false), seated as
@@ -2192,6 +2201,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
 	case NoMassReturnsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMassReturns}, nil
+	case NoEnterSeenContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnterSeen}, nil
 	case NoTargetOutcomesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTargetOutcomes}, nil
 	case NoKillManaContestant:
@@ -2802,6 +2813,8 @@ func knownVariant(v string) bool {
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
 	case VariantNoMassReturns:
+		return true
+	case VariantNoEnterSeen:
 		return true
 	case VariantNoUtilityBodies, VariantNoLethalTrim:
 		return true
@@ -3730,6 +3743,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoMassReturns:
 		h := heuristic.DefaultConfig()
 		h.PriceMassReturns = false
+		opt.Heuristic = &h
+	case VariantNoEnterSeen:
+		h := heuristic.DefaultConfig()
+		h.RememberEnterPayoffs = false
 		opt.Heuristic = &h
 	case VariantNoTargetOutcomes:
 		h := heuristic.DefaultConfig()

@@ -47,6 +47,68 @@ func enterDamage(c *protocol.CardView) int {
 	return n
 }
 
+// returningEnterDamage is enterDamage for a graveyard card, which
+// carries no ability rows on the wire: its own rows when it has them,
+// else what a card of its name declared when the policy last saw its
+// rows this game (Config.RememberEnterPayoffs, #6923). A card never seen
+// outside a graveyard or a library (milled, discarded from an unseen
+// hand) still counts nothing.
+func (st *state) returningEnterDamage(c *protocol.CardView) int {
+	if c == nil || len(c.AbilityRows) > 0 {
+		return enterDamage(c)
+	}
+	return st.enterSeen[c.Name]
+}
+
+// noteEnterPayoffs records the creature_enters damage of every card
+// whose rows this decision shows (the battlefield, the bot's hand, the
+// stack), by name, for the game and seat (Config.RememberEnterPayoffs).
+// Called with p.mu held. The map is replaced, never written in place,
+// so a state that holds the old one keeps reading it safely.
+func (p *Policy) noteEnterPayoffs(st *state) {
+	if !p.cfg.PriceMassReturns || !p.cfg.RememberEnterPayoffs || st.view == nil {
+		return
+	}
+	game := st.view.ID + "/" + st.me
+	if game != p.enterGame {
+		// Another game or seat on a reused policy.
+		p.enterGame, p.enterSeen = game, nil
+	}
+	var next map[string]int
+	note := func(c *protocol.CardView) {
+		if c == nil || c.Name == "" || len(c.AbilityRows) == 0 {
+			return
+		}
+		d := enterDamage(c)
+		if d <= 0 || p.enterSeen[c.Name] == d {
+			return
+		}
+		if next == nil {
+			next = make(map[string]int, len(p.enterSeen)+1)
+			for k, v := range p.enterSeen {
+				next[k] = v
+			}
+		}
+		next[c.Name] = d
+	}
+	v := st.view
+	for i := range v.Battlefield.Cards {
+		note(&v.Battlefield.Cards[i])
+	}
+	for i := range v.Stack.Cards {
+		note(&v.Stack.Cards[i])
+	}
+	for i := range v.Seats {
+		for j := range v.Seats[i].Hand.Cards {
+			note(&v.Seats[i].Hand.Cards[j])
+		}
+	}
+	if next != nil {
+		p.enterSeen = next
+	}
+	st.enterSeen = p.enterSeen
+}
+
 // massReturnLoss is the damage the opponents' creature_enters payoffs
 // deal the bot when every seat's graveyard creatures return.
 func (st *state) massReturnLoss() int {
@@ -76,7 +138,7 @@ func (st *state) massReturnLoss() int {
 			}
 		}
 		for _, c := range back {
-			loss += enterDamage(c) * (n - 1)
+			loss += st.returningEnterDamage(c) * (n - 1)
 		}
 	}
 	return loss
