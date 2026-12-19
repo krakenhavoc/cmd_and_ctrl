@@ -859,6 +859,13 @@ type Config struct {
 	// worth less than the trigger costs. Off (the zero value) reads such
 	// a permanent as its body.
 	AttackPunishers bool
+	// PunisherKill makes an all-in kill with attackers that stay under
+	// an opponent's attack-count trigger when such a kill exists (#6922,
+	// attack_punisher_kill.go): four 3/3s at a seat on 9, not a 1/1
+	// first and a fifth attacker that sets off Aurelia, the Law Above.
+	// Needs AttackPunishers. Off (the zero value) declares the kill's
+	// attackers in the push's own order.
+	PunisherKill bool
 	// PricePickedRemoval prices a cast whose card declares an
 	// untargeted pick (Purpose.PickedRemoval, #6921, picked_removal.go)
 	// as removal of the best permanent it may pick, and scores an object
@@ -2731,6 +2738,7 @@ func DefaultConfig() Config {
 		PriceLifeGainPayoffs:   true,
 		// #6922: Aurelia's five-attacker trigger.
 		AttackPunishers: true,
+		PunisherKill:    true,
 		// #6921: Council's Judgment is removal at its best pick.
 		PricePickedRemoval:      true,
 		RemovalSeesAttackGrowth: true,
@@ -3452,6 +3460,7 @@ func BaselineConfig() Config {
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
 	c.AttackPunishers = false
+	c.PunisherKill = false
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
 	c.RemovalSeesAttackGrowth = false
@@ -4055,6 +4064,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 			return d, nil, nil
 		}
 		if d, ok := p.decideAttack(st, in.Moves); ok {
+			// #6922: the kill made under an opponent's attack-count
+			// trigger when it can be (attack_punisher_kill.go).
+			if d2, ok := p.punisherKillPick(st, in.Moves, d); ok {
+				return d2, nil, nil
+			}
 			// #6922: not the attacker that sets off an opponent's
 			// attack-count trigger for nothing (attack_punisher.go).
 			if d2, stop := p.attackPunisherGate(st, in.Moves, d); stop {
