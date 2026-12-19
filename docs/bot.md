@@ -4481,6 +4481,27 @@ whose line's attack meets no blockers. `BaselineConfig()` turns it off;
 stop only some blockers (Falter's "creatures without flying") declare
 nothing yet.
 
+### Removing a blocker opens the kill (#6699, S75)
+
+The kill search counted a line's spells toward the swing (pumps, hasty
+bodies, Taunt) but never a removal spell that takes a blocker out of
+its way. In `judged-848aa8f2-1122-s2` heuristic0 was at 4 with two
+untapped blockers, Trostani and a summoning-sick Wurmcoil Engine,
+against Meren, Warren Soultrader and a Human, and the bot cast Damnation.
+With `Config.KillRemovesBlockers` (on, `lethal_search.go`), a cast whose
+pick `removalPick` reads as removal of an opposing untapped creature is
+a piece of the kill search before combat, and its line's attack meets
+the defender's blockers without that creature. Damage counts only when
+it reaches the creature's toughness left. An indestructible creature is
+never counted, because an exile is not told apart from a destroy. A
+removal that hands its controller a creature (Pongify's Ape) is not
+counted, and neither is a creature whose trigger makes creature tokens.
+The bot now exiles Wurmcoil with Withering Torment, which is lethal: if
+Wurmcoil were left to block, its lifelink would gain 7 during the
+swing's damage. The judged label (Trostani) was written without that, so
+the position accepts both picks. `BaselineConfig()` turns it off;
+`heuristic-noblockerremoval` seats today's heuristic without it.
+
 ### The swing that kills goes before a sweep (#6724, S75)
 
 In two games the heuristic lost to the pin, its all-in swing already
