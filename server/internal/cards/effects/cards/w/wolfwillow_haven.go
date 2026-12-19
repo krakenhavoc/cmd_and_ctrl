@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{4}{G}, Sacrifice this Aura: Create a 2/2 green Wolf creature token. Activate only during your turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerMakesBlocker},
+			Purpose:   game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 			Cost:      effects.Plus(effects.ManaCost("{4}{G}"), effects.SacrificeThis()),
 			Condition: effects.DuringYourTurn(),
 			Effect:    effects.Cmdr2B01MakeToken("2/2 green Wolf"),

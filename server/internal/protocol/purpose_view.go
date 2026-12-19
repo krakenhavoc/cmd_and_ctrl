@@ -120,6 +120,10 @@ type PurposeView struct {
 	// ignores them.
 	CreatureTokenPower     int `json:"creature_token_power,omitempty"`
 	CreatureTokenToughness int `json:"creature_token_toughness,omitempty"`
+	// CreatureTokenKeywords is each such token's keyword abilities,
+	// comma separated and lowercase ("flying"), when declared (#7011).
+	// Not an amount.
+	CreatureTokenKeywords string `json:"creature_token_keywords,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -435,7 +439,7 @@ func (p *PurposeView) Priced() bool {
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
-	q.CreatureTokenPower, q.CreatureTokenToughness = 0, 0
+	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
 	// Tokens its source counts are read by their own price (#6917,
 	// victim_dies.go).
 	q.TokensCounted = ""
@@ -779,6 +783,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureTokens:              p.CreatureTokens,
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
+		CreatureTokenKeywords:       p.CreatureTokenKeywords,
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,

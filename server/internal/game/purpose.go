@@ -190,6 +190,10 @@ type Purpose struct {
 	// flat token weight. Not an amount.
 	CreatureTokenPower     int
 	CreatureTokenToughness int
+	// CreatureTokenKeywords is each such token's keyword abilities, comma
+	// separated and lowercase ("flying"), when the row declares its body
+	// (#7011: Migratory Route's Birds). Not an amount.
+	CreatureTokenKeywords string
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -1573,6 +1577,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
+		CreatureTokenKeywords:       p.CreatureTokenKeywords,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,

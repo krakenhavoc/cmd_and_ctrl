@@ -87,7 +87,12 @@ type purposeSet struct {
 	// Config.PriceTokenPayoffs.
 	creatureTokens int
 	tokensPer      string
-	sweeps         []protocol.SweepView
+	// tokenBody is the creature token a purpose declares the body of,
+	// and bodiedTokens how many of creatureTokens are it (#7011,
+	// token_body.go). Priced under Config.PriceTokenBodies.
+	tokenBody    *protocol.CardView
+	bodiedTokens int
+	sweeps       []protocol.SweepView
 	// sweepSpares are the permanents a counted sweep spares on this cast
 	// (#6703): Showstopping Surprise's target, which deals the damage to
 	// each other creature. Set by valueOfCast under Config.CountSweeps.
@@ -126,6 +131,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.selfMill += p.SelfMillTutor
 	ps.tokens += p.Tokens
 	ps.creatureTokens += p.CreatureTokens
+	if b := tokenBody(p); b != nil && min(p.CreatureTokens, p.Tokens) > 0 {
+		ps.tokenBody = b
+		ps.bodiedTokens += min(p.CreatureTokens, p.Tokens)
+	}
 	if p.TokensPerControlled != "" {
 		ps.tokensPer = p.TokensPerControlled
 	}
@@ -270,7 +279,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		// (discard_payoff.go): Mary Read's loot with an Island in hand
 		// makes a Treasure.
 		v += st.resolutionDiscardPayoff(p.cfg, ps.discards, self)
-		v += p.cfg.TokenWeight * float64(ps.tokens)
+		// #7011: a creature token with a declared body is priced by it
+		// (token_body.go).
+		v += p.tokensValue(st, ps)
 		// ADR 0129 §7: energy the effect gives, at the flat weight a
 		// move spending it is charged.
 		v += st.w.Energy * float64(ps.energy)

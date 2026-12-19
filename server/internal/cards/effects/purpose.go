@@ -302,6 +302,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 			fail("sets TokensCounted beside Tokens, CreatureTokens or TokensPerControlled, or without each token's CreatureTokenPower/CreatureTokenToughness (#6917)")
 		}
 	}
+	if p.CreatureTokenKeywords != "" && (p.CreatureTokenToughness <= 0 || p.CreatureTokenKeywords != strings.ToLower(p.CreatureTokenKeywords) || strings.Contains(p.CreatureTokenKeywords, " ")) {
+		fail("sets CreatureTokenKeywords without each token's CreatureTokenToughness, or not as lowercase comma-separated keywords (#7011)")
+	}
 	onSource := slot == PurposeOnTriggered || slot == PurposeOnFaceUp || slot == PurposeOnActivated || slot == PurposeOnAnyPlayerActivated
 	if p.Pump != nil && !onSource {
 		fail("sets Pump off a triggered or activated row — a pump is what an ability gives its own source")

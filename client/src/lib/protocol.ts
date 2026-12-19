@@ -5290,6 +5290,9 @@ export interface PurposeView {
   // "source_plus_one_counters" (Hangarback Walker's dies trigger),
   // "source_counters" (Twitching Doll), "source_power" (Elenda).
   tokens_counted?: string;
+  // #7011: each creature token's keyword abilities, comma separated and
+  // lowercase ("flying"), beside its declared power and toughness.
+  creature_token_keywords?: string;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   sweep?: SweepView;

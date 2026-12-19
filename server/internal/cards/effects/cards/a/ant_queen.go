@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}: Create a 1/1 green Insect creature token.",
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, Answers: game.AnswerMakesBlocker},
 			Cost:    effects.ManaCost("{1}{G}"),
 			Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect"), N: 1}),
 		}},

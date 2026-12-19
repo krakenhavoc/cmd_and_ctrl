@@ -48,7 +48,11 @@ func Monstrous() game.Designation { return game.Monstrous() }
 // "{5}{R}{R}: Monstrosity 3.", which is what
 // TestAbilitiesMatchOracleText compares.
 func Monstrosity(cost game.AbilityCost, n int) ActivatedAbility {
-	return monstrosityAbility(cost, strconv.Itoa(n), func(*game.StackItem) int { return n })
+	a := monstrosityAbility(cost, strconv.Itoa(n), func(*game.StackItem) int { return n })
+	// #7010: N +1/+1 counters on its own source, once. The heuristic
+	// reads the view's Monstrous to price a second activation as idle.
+	a.Purpose.SourceCounters = n
+	return a
 }
 
 // MonstrosityX is "[cost]: Monstrosity X." — N is the X announced when

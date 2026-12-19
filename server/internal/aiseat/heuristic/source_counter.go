@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // source_counter.go prices the +1/+1 counters an activated row of the
 // bot's own puts on its own source, to stay (#5083): Hangarback
@@ -57,7 +61,18 @@ func (p *Policy) sourceCounterValue(st *state, src *protocol.CardView, row *prot
 	if !st.myTurn && blockersStillToCome[st.step] {
 		return 0, false
 	}
+	// #7010: a monstrosity row puts its counters once (CR 701.37a): a
+	// creature already monstrous gets none.
+	if src.Monstrous && monstrosityRow(row) {
+		return idleAdapt, true
+	}
 	return (st.w.Power + st.w.Toughness) * float64(row.Purpose.SourceCounters), true
+}
+
+// monstrosityRow reports whether row is a "Monstrosity N." row
+// (effects.Monstrosity's label).
+func monstrosityRow(row *protocol.ActivatedAbilityView) bool {
+	return row != nil && strings.Contains(row.Label, "Monstrosity ")
 }
 
 // blockersStillToCome is the set of steps of an opponent's turn in which
