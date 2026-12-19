@@ -65,26 +65,34 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 // sacrifice-outlet price (sacrificeCost: a spare token, a creature dying
 // anyway, the bot's death payoffs), plus, for a card, what losing it for
 // good adds to its board value (sacrificeLoss: the summoning sickness and
-// tap that are this turn's only, the card, a commander's tax). A
-// commander that just came down is not a 10-point fling.
+// tap that are this turn's only, the card, a commander's tax), plus the
+// mana a mana engine's tap makes past the first (Config.PayoffManaEngines).
+// A commander that just came down is not a 10-point fling.
 func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []string) float64 {
 	if v, ok := p.surplusLandSacrifice(st, c); ok {
 		return v
 	}
 	v := p.sacrificeCost(st, named)
+	keep := 1.0
+	if p.cfg.SacrificeDyingAnyway {
+		keep -= p.dyingAnyway(st, c)
+	}
+	if p.exiledAnyway(st, c) {
+		keep = 0
+	}
+	// #6724: the mana its tap makes past the first, which the board
+	// value counts as one source (Config.PayoffManaEngines).
+	if p.cfg.PayoffManaEngines {
+		if n := repeatableMana(c); n > 1 {
+			v += keep * st.w.ManaSource * float64(n-1)
+		}
+	}
 	if c.IsToken {
 		return v
 	}
 	cfg := p.cfg
 	cfg.PriceSacrificeLoss = true
 	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c); extra > 0 {
-		keep := 1.0
-		if p.cfg.SacrificeDyingAnyway {
-			keep -= p.dyingAnyway(st, c)
-		}
-		if p.exiledAnyway(st, c) {
-			keep = 0
-		}
 		v += keep * extra
 	}
 	return v

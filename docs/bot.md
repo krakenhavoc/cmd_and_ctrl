@@ -4570,6 +4570,35 @@ every blocker and sparing the Vampires, Austere Command's artifacts and
 enchantments) is cast as before. `BaselineConfig()` turns it off;
 `heuristic-sweepfirst` seats today's heuristic without it.
 
+### Menace past a single blocker (#6610, S75)
+
+The combat block model (`matchBlocks`, behind every "does the swing
+kill" check: the push, the kill search, the race and the crack-back)
+let any one blocker stop any one attacker, menace included. A menace
+attacker at a seat with one untapped blocker was not a kill, so in
+`judged-2f7be6bc-1300-s2` the bot, all-in at a seat on 4, opened with a
+0/1 Plant and not the menace 5/4 that kills past the lone 2/2. With
+`Config.MenaceBlocks` (on), a menace attacker that fewer than two of the
+defender's blockers could block goes through (CR 702.111b). Two
+blockers on one menace attacker are still not charged, so the model
+keeps erring toward "not lethal". `BaselineConfig()` turns it off;
+`heuristic-nomenaceblocks` seats today's heuristic without it.
+
+### A mana engine is dear fodder for a sacrifice payoff (#6724, S75)
+
+#6984 prices an optional "you may sacrifice X. When you do, <payoff>"
+prompt as the payoff less X (`sacrifice_payoff.go`), which is what
+flings Ziatora, the Incinerator's end-step sacrifice into a seat it
+kills. Its cost of X is the board value plus what losing the card adds,
+and the board value counts a mana creature as one source. In
+`judged-2a7bade5-1417-s0`, with a seat at 2, the tapped Jegantha, the
+Wellspring (five mana a turn) read as cheaper fodder than Lurking Green
+Dragon, a 4/4 that could not attack. With `Config.PayoffManaEngines`
+(on), the fodder is also charged a mana source for each mana past the
+first its tap makes, as `ownPermanentKeep` counts a karoo, scaled like the rest
+of the loss when it is dying or exiled anyway. `BaselineConfig()` turns
+it off; `heuristic-nopayoffmana` seats today's heuristic without it.
+
 ### The bot's own attack pumps in its swing (#6724, S75)
 
 #6608 taught the crack-back that an opponent's Goreclaw, Terror of Qal

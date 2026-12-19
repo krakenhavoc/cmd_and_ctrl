@@ -685,11 +685,13 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 // defender's true best, so their maximum is too, and a swing without a
 // trampler never computes the second.
 //
-// Still deliberately simple about the rest of combat: menace would
-// only make the defender's job harder, and damage prevention is not
-// modelled, so it errs toward "not lethal" wherever it errs.
+// Still deliberately simple about the rest of combat: menace is read
+// only where it leaves a single eligible blocker (Config.MenaceBlocks,
+// matchBlocks); two blockers on one menace attacker would only make
+// the defender's job harder, and damage prevention is not modelled, so
+// it errs toward "not lethal" wherever it errs.
 func unblockedPower(st *state, defender string, attackers, blockers []*protocol.CardView) int {
-	through, _ := matchBlocks(attackers, blockers, func(a, b *protocol.CardView) bool {
+	through, _ := matchBlocks(st.menaceBlocks, attackers, blockers, func(a, b *protocol.CardView) bool {
 		return couldBlock(st, defender, a, b)
 	})
 	for _, a := range attackers {
@@ -708,12 +710,22 @@ func unblockedPower(st *state, defender string, attackers, blockers []*protocol.
 // ones that hold a trampler in full. It returns the power that goes
 // unblocked and, per attacker, the index of the blocker stopping it
 // (-1 when none does).
-func matchBlocks(attackers, blockers []*protocol.CardView, can func(a, b *protocol.CardView) bool) (int, []int) {
+func matchBlocks(menace bool, attackers, blockers []*protocol.CardView, can func(a, b *protocol.CardView) bool) (int, []int) {
 	edges := make([][]int, len(attackers))
 	for ai, a := range attackers {
 		for bi, b := range blockers {
 			if can(a, b) {
 				edges[ai] = append(edges[ai], bi)
+			}
+		}
+	}
+	if menace {
+		// CR 702.111b: a menace attacker can't be blocked except by two
+		// or more creatures. One that fewer than two of these blockers
+		// could block goes through (Config.MenaceBlocks, #6610).
+		for ai, a := range attackers {
+			if len(edges[ai]) < 2 && hasKeyword(a, "menace") {
+				edges[ai] = nil
 			}
 		}
 	}

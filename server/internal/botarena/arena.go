@@ -877,6 +877,23 @@ const VariantSweepFirst = "sweepfirst"
 // SweepFirstContestant is an arena name only.
 const SweepFirstContestant = string(tiers.Heuristic) + "-" + VariantSweepFirst
 
+// VariantNoMenaceBlocks is today's heuristic counting one blocker as
+// stopping a menace attacker, as before #6610's slice
+// (Config.MenaceBlocks false), seated as `heuristic-nomenaceblocks`.
+const VariantNoMenaceBlocks = "nomenaceblocks"
+
+// NoMenaceBlocksContestant is an arena name only.
+const NoMenaceBlocksContestant = string(tiers.Heuristic) + "-" + VariantNoMenaceBlocks
+
+// VariantNoPayoffMana is today's heuristic charging a sacrifice payoff's
+// fodder nothing for the mana its tap makes past the first, as before
+// #6724's slice (Config.PayoffManaEngines false), seated as
+// `heuristic-nopayoffmana`.
+const VariantNoPayoffMana = "nopayoffmana"
+
+// NoPayoffManaContestant is an arena name only.
+const NoPayoffManaContestant = string(tiers.Heuristic) + "-" + VariantNoPayoffMana
+
 // VariantNoOwnAttackPumps is today's heuristic blind to its own attack
 // triggers' team pumps (Goreclaw) in its swing, as before #6724's slice
 // (Config.OwnAttackPumps false), seated as `heuristic-noownattackpumps`.
@@ -2015,6 +2032,8 @@ const PinnedContestant = pinned.Name
 // `heuristic-noamplifiers` (#6638) is one too.
 // `heuristic-nocantblock` (#6610) is one too.
 // `heuristic-sweepfirst` (#6724) is one too.
+// `heuristic-nomenaceblocks` (#6610) is one too.
+// `heuristic-nopayoffmana` (#6724) is one too.
 // `heuristic-noownattackpumps` (#6724) is one too.
 // `heuristic-noattackpings` (#6724) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
@@ -2313,6 +2332,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCantBlock}, nil
 	case SweepFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepFirst}, nil
+	case NoMenaceBlocksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMenaceBlocks}, nil
+	case NoPayoffManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPayoffMana}, nil
 	case NoOwnAttackPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOwnAttackPumps}, nil
 	case NoAttackPingsContestant:
@@ -2939,6 +2962,8 @@ func knownVariant(v string) bool {
 	case VariantNoFinishers, VariantNoLethalSearch, VariantNoDeathDrains:
 		return true
 	case VariantNoDevotionDrains, VariantNoAmplifiers, VariantNoCantBlock, VariantSweepFirst:
+		return true
+	case VariantNoMenaceBlocks, VariantNoPayoffMana:
 		return true
 	case VariantNoOwnAttackPumps, VariantNoAttackPings:
 		return true
@@ -3975,6 +4000,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSweepFirst:
 		h := heuristic.DefaultConfig()
 		h.SweepAfterKill = false
+		opt.Heuristic = &h
+	case VariantNoMenaceBlocks:
+		h := heuristic.DefaultConfig()
+		h.MenaceBlocks = false
+		opt.Heuristic = &h
+	case VariantNoPayoffMana:
+		h := heuristic.DefaultConfig()
+		h.PayoffManaEngines = false
 		opt.Heuristic = &h
 	case VariantNoOwnAttackPumps:
 		h := heuristic.DefaultConfig()
