@@ -152,23 +152,40 @@ func TestKrarksThumbOnlyAffectsItsController(t *testing.T) {
 	}
 }
 
-// Rakdos, the Showstopper under Krark's Thumb: the flipper keeps heads for
-// their own creatures and tails for everyone else's, so far more of theirs
-// survive and far more of the opponent's die than the plain 50/50.
-func TestKrarksThumbUnderRakdosKeepsTheFlippersPreference(t *testing.T) {
+// rakdosFlips casts Rakdos, the Showstopper for the active seat over 40
+// creatures of theirs and 40 of the next seat's, with `thumbs` Krark's
+// Thumbs under the caster, and counts the caster's creatures that survived
+// and the opponent's that died.
+//
+// The flip stream is keyed by the game's key (seeded by NewCatalogGame),
+// the flipper's seat and the source. A card pushed into a hand has no
+// source ordinal, so the source is its instance ID: CastCatalogSpell's
+// uuid.New() gave every run a different stream, and a rate bound failed
+// about 1 run in 100 (#7018). A fixed ID draws the same coins on every run.
+func rakdosFlips(t *testing.T, thumbs int) (survived, died int) {
+	t.Helper()
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
 	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
-	thumbOn(g, me.ID)
+	for i := 0; i < thumbs; i++ {
+		thumbOn(g, me.ID)
+	}
 	var mine, theirs []uuid.UUID
 	for i := 0; i < 40; i++ {
 		mine = append(mine, effectstest.B12Permanent(g, me.ID, "Bear", "Creature — Bear"))
 		theirs = append(theirs, effectstest.B12Permanent(g, opp.ID, "Elk", "Creature — Elk"))
 	}
-	effectstest.CastCatalogSpell(t, g, "Rakdos, the Showstopper", "Legendary Creature — Demon", "03a4b997-4738-41a9-933f-e1f765e3a75a", nil)
+	rakdos := uuid.MustParse("6b2f0c1e-5a0d-4e7b-9c3a-0d1e2f3a4b5c")
+	me.Hand.PushTop(game.Card{
+		InstanceID: rakdos, Name: "Rakdos, the Showstopper", TypeLine: "Legendary Creature — Demon",
+		OracleID: "03a4b997-4738-41a9-933f-e1f765e3a75a", Owner: me.ID, Controller: me.ID,
+	})
+	effectstest.AdvanceToMain(t, g)
+	if err := g.CastSpell(me.ID, rakdos, game.CastSpellParams{}); err != nil {
+		t.Fatalf("CastSpell: %v", err)
+	}
 	effectstest.PassPriorityAroundTable(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
-	survived, died := 0, 0
 	for _, id := range mine {
 		if effectstest.BattlefieldHas(g, id) {
 			survived++
@@ -179,7 +196,24 @@ func TestKrarksThumbUnderRakdosKeepsTheFlippersPreference(t *testing.T) {
 			died++
 		}
 	}
+	return survived, died
+}
+
+// Rakdos, the Showstopper under Krark's Thumb: the flipper keeps heads for
+// their own creatures and tails for everyone else's, so far more of theirs
+// survive and far more of the opponent's die than the plain 50/50. The
+// same pinned stream without the Thumb is the baseline, so a Thumb that
+// stopped applying fails here rather than passing on a lucky draw.
+func TestKrarksThumbUnderRakdosKeepsTheFlippersPreference(t *testing.T) {
+	survived, died := rakdosFlips(t, 1)
 	if survived < 23 || died < 23 {
 		t.Errorf("%d of 40 of mine survived and %d of 40 of theirs died, want about 30 each (3 in 4)", survived, died)
+	}
+	plainSurvived, plainDied := rakdosFlips(t, 0)
+	if plainSurvived > 26 || plainDied > 26 {
+		t.Errorf("without the Thumb %d of 40 of mine survived and %d of 40 of theirs died, want about 20 each (the plain 50/50)", plainSurvived, plainDied)
+	}
+	if survived <= plainSurvived || died <= plainDied {
+		t.Errorf("the Thumb kept %d of mine and killed %d of theirs, no better than %d and %d without it", survived, died, plainSurvived, plainDied)
 	}
 }
