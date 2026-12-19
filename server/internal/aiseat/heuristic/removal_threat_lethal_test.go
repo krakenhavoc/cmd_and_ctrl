@@ -3,6 +3,7 @@ package heuristic_test
 import (
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -91,5 +92,52 @@ func TestRemovalGoesAtTheTableLeader(t *testing.T) {
 	}
 	if got := chose(t, in, decide(t, noRemovalThreat(), in)); got != "Murder the Ogre" {
 		t.Errorf("with RemovalByThreat off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}
+
+// #6660's Adeline shape (Config.CommanderSwingLethal): an opposing 8/4
+// commander beside six 2/2s, the bot on 12 with one 3/3 blocker. Her
+// seat's swing puts 12 through with her (the 3/3 blocks her) and 10
+// without (it blocks a 2/2), so removing her is not capped at her tax.
+// With the bot on 20 neither swing kills, and the cap stands.
+func TestRemovalGoesAtTheCommanderThatMakesTheSwingLethal(t *testing.T) {
+	cmdr := creature(cardID(1), 1, "Adeline", 8, 4, commander())
+	bf := []protocol.CardView{cmdr, creature(cardID(2), 0, "Bear", 3, 3)}
+	for i := range 6 {
+		bf = append(bf, creature(cardID(30+i), 1, "Human", 2, 2))
+	}
+	bf = append(bf, manaLands(5, 0, 100)...)
+	build := func(life int) aiseat.Input {
+		me := newSeat(0, withHand(mySorceryRemoval(cardID(20)), func() protocol.CardView {
+			c := creature(cardID(21), 0, "Gearhulk", 5, 5)
+			c.ManaCost = "{3}{G}{G}"
+			return c
+		}()))
+		me.Life = life
+		v := newView(
+			[]protocol.PlayerView{me, newSeat(1, withHandCount(3))},
+			withBattlefield(bf...),
+			withTurn(9, 0, "precombat_main"),
+		)
+		return input(0, v, passMove(0),
+			castMove(t, 0, cardID(20), "Murder the commander", cardTarget(cmdr.InstanceID)),
+			castMove(t, 0, cardID(21), "Cast Gearhulk"))
+	}
+	noSwing := func() *heuristic.Policy {
+		c := heuristic.DefaultConfig()
+		c.CommanderSwingLethal = false
+		return heuristic.NewWithConfig(c)
+	}
+	in := build(12)
+	on := rankValue(t, heuristic.New(), in, "Murder the commander")
+	off := rankValue(t, noSwing(), in, "Murder the commander")
+	if on <= off+1e-9 {
+		t.Errorf("at 12 life removing the commander that makes the swing lethal priced %.3f, want above %.3f", on, off)
+	}
+	in = build(20)
+	on = rankValue(t, heuristic.New(), in, "Murder the commander")
+	off = rankValue(t, noSwing(), in, "Murder the commander")
+	if on > off+1e-9 {
+		t.Errorf("at 20 life (no lethal swing) removing the commander priced %.3f, want no more than %.3f", on, off)
 	}
 }

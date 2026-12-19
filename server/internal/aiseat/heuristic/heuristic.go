@@ -1103,6 +1103,16 @@ type Config struct {
 	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolifelethal`.
 	LethalHitByLife bool
+	// CommanderSwingLethal counts an opposing commander as one hit from
+	// lethal when its controller's next all-in swing at the bot (every
+	// creature it has and its declared attack tokens, against the bot's
+	// blockers, crackBackPower) reaches the bot's life with the
+	// commander and not without it:
+	// Adeline, 19/4 beside fifteen Humans at a bot on 32
+	// (judged-c3ad5edc-1189-s2, removal_threat.go, #6660). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noswinglethal`.
+	CommanderSwingLethal bool
 	// LethalClockFloor is the least a removal pick of an opposing
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
@@ -2806,6 +2816,8 @@ func DefaultConfig() Config {
 		LethalClockFloor: lethalClockFloor,
 		// #6771: a commander whose hit takes the bot's last life.
 		LethalHitByLife: true,
+		// #6660: a commander that makes its seat's swing lethal.
+		CommanderSwingLethal: true,
 		// #6771: a kill that needs this turn's marked damage is not held.
 		ReleaseMarkedKills: true,
 		// #6770: held removal keeps its mana when that is worth more.
@@ -3496,6 +3508,7 @@ func BaselineConfig() Config {
 	c.KeepBestPick = false
 	c.RemovalByThreat = false
 	c.LethalHitByLife = false
+	c.CommanderSwingLethal = false
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false

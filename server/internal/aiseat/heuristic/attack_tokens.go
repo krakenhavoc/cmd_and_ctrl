@@ -33,10 +33,17 @@ import (
 // attackTokens is the creature tokens the bot's "whenever you attack"
 // rows put into an attack at def, as 1/1 stand-ins.
 func (st *state) attackTokens(def string) []*protocol.CardView {
+	return st.attackTokensOf(st.me, def)
+}
+
+// attackTokensOf is the creature tokens seat ctrl's "whenever you attack"
+// rows put into an attack at def, as 1/1 stand-ins. An opponent's are
+// part of its swing at the bot (commanderMakesSwingLethal, #6660).
+func (st *state) attackTokensOf(ctrl, def string) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.Unimplemented {
+		if c.Controller != ctrl || c.Unimplemented {
 			continue
 		}
 		for ri := range c.AbilityRows {
@@ -49,8 +56,8 @@ func (st *state) attackTokens(def string) []*protocol.CardView {
 				out = append(out, &protocol.CardView{
 					InstanceID:      fmt.Sprintf("attack-token:%s:%d:%d", c.InstanceID, ri, k),
 					Name:            "Token",
-					Controller:      st.me,
-					Owner:           st.me,
+					Controller:      ctrl,
+					Owner:           ctrl,
 					TypeLine:        "Token Creature",
 					Power:           1,
 					Toughness:       1,

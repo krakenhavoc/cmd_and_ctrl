@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // removal_threat.go is Config.RemovalByThreat (#6719, #6660): a removal
 // target priced by the threat its controller poses to the bot.
@@ -48,7 +52,9 @@ func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
 
 // commanderLethalNext reports whether opposing commander c kills the bot
 // with its next hit by commander damage (CR 903.10a, 704.6c), or, with
-// Config.LethalHitByLife, by the life it has left (CR 704.5a).
+// Config.LethalHitByLife, by the life it has left (CR 704.5a), or, with
+// Config.CommanderSwingLethal, whether it is what makes its seat's next
+// swing lethal (commanderMakesSwingLethal).
 func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if !cfg.RemovalByThreat || c == nil || !c.IsCommander || c.Controller == st.me || st.seat == nil || !isCreature(c) {
 		return false
@@ -67,7 +73,57 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	// #6771: a hit for the bot's whole life total kills it as surely
 	// (CR 704.5a), and the commander is no less back in time for it.
 	// Ureni's 6 at 2 life went at a Lyra and left Adeline, 9 power.
-	return cfg.LethalHitByLife && st.seat.Life > 0 && p >= st.seat.Life
+	if cfg.LethalHitByLife && st.seat.Life > 0 && p >= st.seat.Life {
+		return true
+	}
+	return cfg.CommanderSwingLethal && st.commanderMakesSwingLethal(c)
+}
+
+// commanderMakesSwingLethal reports whether opposing commander c's
+// controller kills the bot by life with its next swing only with c in
+// it (#6660): every creature that seat controls (no defender) attacks
+// the bot, against every creature the bot controls as a blocker, and
+// what goes through (crackBackPower, which errs toward lethal) reaches
+// the bot's life with c and falls short without it. The seat's
+// declared "whenever you attack" tokens join the swing (attackTokensOf,
+// #6723's seam from the other side), as 1/1s, when anything attacks.
+// The bot's creatures all blocking errs the other way, toward
+// "survivable". In judged-c3ad5edc-1189-s2 a 19/4 Adeline beside
+// fifteen Humans against three blockers at 32 life is that commander:
+// 29 goes through without her, 31 and her Human with her. Her removal
+// is the bot's next turn, and #2679's "it comes back" is too late.
+func (st *state) commanderMakesSwingLethal(c *protocol.CardView) bool {
+	life := st.seat.Life
+	if life <= 0 {
+		return false
+	}
+	var theirs, without, mine []*protocol.CardView
+	for i := range st.view.Battlefield.Cards {
+		x := &st.view.Battlefield.Cards[i]
+		if !isCreature(x) {
+			continue
+		}
+		switch {
+		case x.Controller == st.me:
+			mine = append(mine, x)
+		case x.Controller == c.Controller && !hasKeyword(x, "defender"):
+			theirs = append(theirs, x)
+			if x.InstanceID != c.InstanceID {
+				without = append(without, x)
+			}
+		}
+	}
+	tokens := st.attackTokensOf(c.Controller, st.me)
+	theirs = append(theirs, tokens...)
+	if len(without) > 0 {
+		own := "attack-token:" + c.InstanceID + ":"
+		for _, t := range tokens {
+			if !strings.HasPrefix(t.InstanceID, own) {
+				without = append(without, t)
+			}
+		}
+	}
+	return crackBackPower(st, theirs, mine) >= life && crackBackPower(st, without, mine) < life
 }
 
 // threatRemovalValue is the price of removing opposing permanent c whose
