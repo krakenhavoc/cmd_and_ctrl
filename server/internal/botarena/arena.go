@@ -2792,7 +2792,9 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
-	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoTaxRelief:
+	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters:
+		return true
+	case VariantNoTaxRelief:
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
 		return true
