@@ -104,17 +104,17 @@ func TestGrantAbilitiesGivesACreatureTheBundlesManaAbility(t *testing.T) {
 		Mana: []effects.ManaAbility{{Cost: effects.ManaAbilityCost{Tap: true}, Produced: "{G}", Label: "Add {G}"}},
 		Text: "{T}: Add {G}.",
 	}
-	effects.Defs[grantor] = effects.BuildDef(effects.Spec{
+	effects.FileDef(grantor, effects.BuildDef(effects.Spec{
 		OracleID: grantor,
 		Name:     "Fixture Rite",
 		Static: []game.StaticAbility{effects.GrantAbilities(func(target *game.Card, _ *game.Game, source *game.Card) bool {
 			return target.IsCreature() && target.Controller == source.Controller
 		}, bundle.Key)},
-	})
-	effects.Defs[game.GrantKey(bundle.Key)] = effects.BuildGrantDef(bundle)
+	}))
+	effects.FileDef(game.GrantKey(bundle.Key), effects.BuildGrantDef(bundle))
 	t.Cleanup(func() {
-		delete(effects.Defs, grantor)
-		delete(effects.Defs, game.GrantKey(bundle.Key))
+		effects.ForgetDef(grantor)
+		effects.ForgetDef(game.GrantKey(bundle.Key))
 	})
 
 	g := effectstest.NewCatalogGame(t)
