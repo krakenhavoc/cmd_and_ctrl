@@ -4573,7 +4573,7 @@ Every field is omitted when zero.
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `power_counts_creatures` | a creature whose power is the number of creatures its controller controls, so the tokens it makes as it attacks add to its damage (#6723) | Adeline, Resplendent Cathar |
 | `upkeep_damage_each_player_grows` | the counters it puts on itself in its controller's upkeep before dealing damage equal to its counters to each player, its controller among them (#6793) | Descent into Avernus 2 |
-| `removes_by_exile` | its removal of its target permanent exiles it, which indestructible and regeneration do not answer (#6789) | Deadly Rollick, Swords to Plowshares |
+| `removes_by_exile` | its removal of its target permanent exiles it, or takes it without it dying another way (#6850: into a library, into a Treasure), which indestructible and regeneration do not answer and which sets off no death trigger (#6789); also on an activated row's purpose | Deadly Rollick, Swords to Plowshares, Chaos Warp, Vraska, Betrayal's Sting's −2 |
 | `survive_needs_gift` | its `survive` answer holds only when its gift was promised (#6789) | Dawn's Truce |
 | `each_player_draws_x` | each player, its controller among them, draws the X the move announces, so `draws` stays absent (#6714) | Folio of Fancies |
 | `discards` | cards its controller discards on resolution (a discard paid as a cost is `additional_cost`'s) | Faithless Looting 2 |

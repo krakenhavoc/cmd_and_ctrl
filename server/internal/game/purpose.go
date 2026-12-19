@@ -135,7 +135,12 @@ type Purpose struct {
 	// RemovesByExile is set on a spell whose removal of its target
 	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
 	// Indestructible and regeneration do not answer it, so a reader does
-	// not pay for them against it. Declared on the card only.
+	// not pay for them against it. Since #6850 it is also set on removal
+	// that takes its target away without it dying in some other way, for
+	// the same two reasons (no death triggers, no indestructible save):
+	// Chaos Warp's shuffle into a library, and Vraska, Betrayal's Sting's
+	// −2 row turning a creature into a Treasure. Declared on the card, or
+	// on an activated row's purpose.
 	RemovesByExile bool
 	// SurviveNeedsGift is set on a spell whose `survive` answer holds only
 	// when its gift was promised (#6789): Dawn's Truce's "if the gift was
