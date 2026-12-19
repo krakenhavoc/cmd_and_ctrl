@@ -1436,6 +1436,12 @@ type Config struct {
 	// the mana saved over a cast. Off (the baseline and the arena's
 	// `heuristic-noninjutsu`) it is a flat ActivateBase, as before.
 	PriceNinjutsu bool
+	// PriceGraveyardReturns prices a graveyard row that declares
+	// returns_source (encore, unearth, Skeleton Crew) by the creature it
+	// gets back, in place of the flat ActivateBase (#7009,
+	// graveyard_return.go). Off (BaselineConfig and the arena's
+	// `heuristic-flatgraveyard`) leaves it at ActivateBase.
+	PriceGraveyardReturns bool
 	// HoldNinjas keeps a Ninja in hand in the bot's first main phase when
 	// this turn's attack can bring it in by ninjutsu for less: an
 	// attacker some opponent cannot block, and the mana for the row
@@ -2964,6 +2970,8 @@ func DefaultConfig() Config {
 		PricePowerSweeps:     true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
+		// #7009: encore, unearth and Skeleton Crew by what they return.
+		PriceGraveyardReturns: true,
 		// #6879: a Ninja waits in hand for this turn's ninjutsu.
 		HoldNinjas: true,
 		// #6788: cast before a loot, and a phase-out is not removal.
@@ -3650,6 +3658,7 @@ func BaselineConfig() Config {
 	c.PriceCopies = false
 	c.SurviveSavesByThreat = false
 	c.PriceNinjutsu = false
+	c.PriceGraveyardReturns = false
 	c.HoldNinjas = false
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
