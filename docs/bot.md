@@ -3179,6 +3179,18 @@ over a tapped Palladium Myr. Only fights read it: on damage spells it
 made a turn-two Arc Trail at a mana dork outbid a Talisman.
 `heuristic-nokillmana` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceAttackTaxRelief` (`attack_tax_relief.go`, #6767), an
+opponent's permanent whose static row taxes attacks at a fixed `{N}` a
+creature (Propaganda, Ghostly Prison, Windborn Muse) is priced as a
+removal target with the attacks it stops: for each creature of the bot's
+that could attack (power above zero, no defender, no `cant_attack`
+restriction), the lesser of N at `AttackTaxPenalty` and one hit at
+`DamageToOpponent`. One combat's worth, since the bot can attack another
+seat instead. A tax of `{X}` or of life is not read. Before, Ugin, Eye of
+the Storms exiled a 2/1 Ninja over a Propaganda that taxed three Soldiers,
+an Elephant and a morph (`judged-d7c8e7e3-2292-s1`).
+`heuristic-notaxrelief` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.SurplusRocks` (`surplus_rock.go`, #6764), once the bot's
 mana sources reach `RampWantCap`, a mana rock in hand with no ability row
 besides its mana keeps, in the bot's own discard, at most half of what a
