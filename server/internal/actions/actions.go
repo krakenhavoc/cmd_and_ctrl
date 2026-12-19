@@ -721,6 +721,9 @@ var playerScopedActions = map[Type]struct{}{
 // also recorded as a step (loop.go), and TendLoopRecording ends a
 // recording the action moved the game past.
 func Dispatch(g *game.Game, a Action) error {
+	if CastProbe != nil && a.Type == TypeCastSpell {
+		CastProbe(g, a)
+	}
 	draft := beginLoopStep(g, a)
 	err := dispatch(g, a)
 	g.SettleResolution()

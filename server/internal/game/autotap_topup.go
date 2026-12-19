@@ -488,17 +488,22 @@ func (g *Game) autoTapTopUpMemoLocked(
 	cost = cost.unfolded()
 	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
 		if plan, ok, spends := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {
+			if !probe {
+				g.auditTraceLocked("ordinary "+short.String(), plan, gatherWishedSources(g, controller, excluded, wish))
+			}
 			// #6857, #6858: a plan of the same cost that leaves more of
 			// the held cards payable, or taps fewer utility sources, and
 			// spends nothing more. Kept only when it funds the cost.
 			if !probe {
 				if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
+					g.auditTraceLocked("held", better, nil)
 				}
 				// The plans that hill-climb cannot reach: every Keep
 				// source left out at once, and a permanent tapped for
 				// less than it makes left out (autotap_costed_better.go).
 				if better, ok := g.fullerPlanLocked(controller, plan, short, excluded, wish); ok && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
+					g.auditTraceLocked("fuller", better, nil)
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
 				}
 			}
@@ -509,6 +514,7 @@ func (g *Game) autoTapTopUpMemoLocked(
 			// and keep it when the payment would fund the cost with it.
 			if spends.keep {
 				if cplan, cok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					g.auditTraceLocked("costed-keep", cplan, nil)
 					return cplan, cost, true
 				}
 			}
@@ -521,12 +527,20 @@ func (g *Game) autoTapTopUpMemoLocked(
 				if cplan, cok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, cheapSource); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
 					return cplan, cost, true
 				}
+				// tapaudit7: one dear candidate is unavoidable, and a
+				// Signet may still spare a second.
+				if !probe {
+					if cplan, cok := g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+						return cplan, cost, true
+					}
+				}
 			}
 			// #6931: the plan taps the lands a Signet needed and
 			// strands it. A costed plan that funds it and leaves more
 			// mana is kept when the payment would fund the cost with it.
 			if !probe {
 				if cplan, cok := g.unstrandCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					g.auditTraceLocked("unstrand", cplan, nil)
 					return cplan, cost, true
 				}
 			}
