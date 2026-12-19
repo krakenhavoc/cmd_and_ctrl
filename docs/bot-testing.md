@@ -3206,6 +3206,15 @@ the 5 that two blockers cannot stop kill a seat at 7, where the bot
 without the pings sent Purphoros at the other opponent. It passes with
 the change and fails without it.
 
+`attack-pings-c40a093d-1069-s3` is #6868's own window, re-captured on
+develop `2414d1280` (table A, seed 11007, the seating of game 7 of the
+round-11 run: `heuristic-pinned,heuristic,heuristic-pinned,heuristic`
+with simic-ramp, esper-control, mono-black-aristocrats and
+mono-red-aggro, lockstep, `--block-grace 0`). At turn 7, seq 1069,
+Hellrider and five Goblins face one blocker at each seat; today's
+heuristic sends the swing at Tatyova's seat (`a swing of 6 at a seat
+with fewer blockers, 7 through`) and the pin passes.
+
 Measured on develop `11a61a107` plus #6724's attack-pump slice and this
 change, 2026-12-18 UTC, decks from the `work/s82-cards` dump with its 35
 `reversible_card` printings flattened, lockstep, rotation, Wilson 95%
@@ -6826,6 +6835,17 @@ Head to head on table B, `heuristic` against `heuristic-noattackpunishers`,
 seeds 13000–13047, both seatings: 51 / 45 (53.1%, 43.2–62.8), Elo +22
 (−47 to +91); same policy won both seatings in 3 deals, all for the
 change.
+
+**The kill under the threshold** (`PunisherKill`, done-when item 2).
+`TestKillUnderAureliasThreshold` (`attack_punisher_kill_test.go`) plays
+the declarations one at a time: a seat on 9 with a 2/2 blocker and a
+tapped Aurelia, the bot with a 1/1 and four 3/3s. The four 3/3s go and
+the 1/1 stays home; with the switch off the 1/1 went first, the fifth
+attacker set off Aurelia, and her 3 life left the seat alive on 2.
+Head to head on table B, `heuristic` against
+`heuristic-nopunisherkill`, seeds 13000–13023, both seatings: 24 / 24
+(50.0%, 36.4–63.6), every deal split, so the rule did not fire in those
+games; it ships for the decision it corrects.
 
 ## Test knobs
 

@@ -432,6 +432,15 @@ const VariantNoAttackPunishers = "noattackpunishers"
 // NoAttackPunishersContestant is an arena name only.
 const NoAttackPunishersContestant = string(tiers.Heuristic) + "-" + VariantNoAttackPunishers
 
+// VariantNoPunisherKill declares an all-in kill's attackers in the
+// push's own order, past an opponent's Aurelia threshold, as before
+// #6922's item 2 (Config.PunisherKill false), seated as
+// `heuristic-nopunisherkill`.
+const VariantNoPunisherKill = "nopunisherkill"
+
+// NoPunisherKillContestant is an arena name only.
+const NoPunisherKillContestant = string(tiers.Heuristic) + "-" + VariantNoPunisherKill
+
 // VariantNoPickedRemoval leaves Council's Judgment at the cast floor,
 // votes by board value and prices Kalonian Hydra at its size now, as
 // before #6921 (Config.PricePickedRemoval and RemovalSeesAttackGrowth
@@ -2164,6 +2173,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPunishers}, nil
+	case NoPunisherKillContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPunisherKill}, nil
 	case NoPickedRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickedRemoval}, nil
 	case NoSacrificePayoffsContestant:
@@ -2777,7 +2788,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoLifelinkDrain:
 		return true
-	case VariantNoAttackPunishers:
+	case VariantNoAttackPunishers, VariantNoPunisherKill:
 		return true
 	case VariantNoDrawPunishers:
 		return true
@@ -3698,6 +3709,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoAttackPunishers:
 		h := heuristic.DefaultConfig()
 		h.AttackPunishers = false
+		opt.Heuristic = &h
+	case VariantNoPunisherKill:
+		h := heuristic.DefaultConfig()
+		h.PunisherKill = false
 		opt.Heuristic = &h
 	case VariantNoPickedRemoval:
 		h := heuristic.DefaultConfig()
