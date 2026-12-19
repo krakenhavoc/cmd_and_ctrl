@@ -42,8 +42,10 @@ func init() {
 				"Olivia, Opulent Outlaw — create a Treasure", Do(CreateToken{Template: TreasureToken(), N: 1})),
 		},
 		Activated: []ActivatedAbility{{
-			Label:        "{3}, Sacrifice two Treasures: Put two +1/+1 counters on each creature you control. Activate only as a sorcery.",
-			Cost:         Plus(ManaCost("{3}"), SacrificeN(2, "two Treasures", IsTreasure)),
+			Label: "{3}, Sacrifice two Treasures: Put two +1/+1 counters on each creature you control. Activate only as a sorcery.",
+			Cost:  Plus(ManaCost("{3}"), SacrificeN(2, "two Treasures", IsTreasure)),
+			// #7010: two +1/+1 counters on each creature she controls.
+			Purpose:      game.Purpose{TeamCounters: 2},
 			SorcerySpeed: true,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return B11PutCountersOnEachCreatureYouControl(g, item, 2)

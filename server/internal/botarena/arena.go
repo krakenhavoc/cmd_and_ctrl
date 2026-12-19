@@ -1039,6 +1039,15 @@ const VariantRowBlocker = "rowblocker"
 // RowBlockerContestant is an arena name only.
 const RowBlockerContestant = string(tiers.Heuristic) + "-" + VariantRowBlocker
 
+// VariantFlatTokens is today's heuristic pricing every creature token a
+// purpose declares at the flat TokenWeight, whatever its declared body,
+// as before #7011 (Config.PriceTokenBodies false), seated as
+// `heuristic-flattokens`.
+const VariantFlatTokens = "flattokens"
+
+// FlatTokensContestant is an arena name only.
+const FlatTokensContestant = string(tiers.Heuristic) + "-" + VariantFlatTokens
+
 // VariantNoEngines7 is today's heuristic pricing a sorcery-speed +1/+1
 // counter row of a creature's own (outlast, #6665) and a return of the
 // lands in its graveyard (Aftermath Analyst, #6809) at the flat
@@ -2007,6 +2016,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-nofreecounters` (#6809) is one too.
 // `heuristic-rowblocker` (#7008) is one too.
+// `heuristic-flattokens` (#7011) is one too.
 // `heuristic-holdland` (#6787) is one too.
 // `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-castbeforefetch` (#6903) is one too.
@@ -2337,6 +2347,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeCounters}, nil
 	case RowBlockerContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRowBlocker}, nil
+	case FlatTokensContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatTokens}, nil
 	case NoEngines7Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines7}, nil
 	case NoEngines8Contestant:
@@ -2871,6 +2883,8 @@ func knownVariant(v string) bool {
 	case VariantNoFreeCounters:
 		return true
 	case VariantRowBlocker:
+		return true
+	case VariantFlatTokens:
 		return true
 	case VariantNoEngines7:
 		return true
@@ -4047,6 +4061,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRowBlocker:
 		h := heuristic.DefaultConfig()
 		h.PurposedRowsKeepBlocker = false
+		opt.Heuristic = &h
+	case VariantFlatTokens:
+		h := heuristic.DefaultConfig()
+		h.PriceTokenBodies = false
 		opt.Heuristic = &h
 	case VariantNoEngines7:
 		h := heuristic.DefaultConfig()

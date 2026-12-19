@@ -2449,6 +2449,32 @@ it, Lion Sash's graveyard exile crossed that bar by 0.02 in a judged
 position whose answer is to hold the mana. `BaselineConfig()` turns it
 off; `heuristic-rowblocker` seats today's heuristic without it.
 
+Monstrosity (#7010) declares its counters too: `effects.Monstrosity`
+gives every "Monstrosity N." row `source_counters: N`, so Giggling
+Skitterspike's "{5}: Monstrosity 5." prices five counters in the bot's
+own main phase where it priced the flat 0.50 and was never used. A
+monstrosity row puts its counters once (CR 701.37a): on a creature the
+view marks `monstrous` it prices `idleAdapt`, under passing. Monstrosity
+X keeps the flat price (its counters are the announced X). Bloodtracker's
+"{B}, Pay 2 life: Put a +1/+1 counter on this creature." declares
+`source_counters: 1`, and Olivia, Opulent Outlaw's "{3}, Sacrifice two
+Treasures: Put two +1/+1 counters on each creature you control."
+declares `team_counters: 2`, priced by `teamCountersPutValue` (where it
+priced −0.50, and was offered 85 times in 12 seat-games without a use).
+
+`PriceTokenBodies` (#7011, on by default, `token_body.go`) prices each
+creature token a purpose declares with its body
+(`creature_token_power`, `creature_token_toughness` and the new
+`creature_token_keywords`) as the board prices a creature of that body,
+summoning-sick, times `TokenBodyShare` (0.80: it has no card behind it
+and a bounce ends it), never below `TokenWeight`. A token with no
+declared body keeps the flat `TokenWeight` (0.50). Migratory Route's four
+1/1 fliers priced 0.80 against the 2–8 a five-mana creature prices, and
+were never cast in 5 precon seat-games; Migratory Route, Wolfwillow
+Haven's Wolf and Ant Queen's Insect now declare their bodies.
+`BaselineConfig()` turns it off; `heuristic-flattokens` seats today's
+heuristic without it.
+
 `PriceSorcerySourceCounters` (#6665, on by default) prices it too for a
 row that may be activated only as a sorcery, tap or not: outlast (Abzan
 Falconer's "Outlast {W}"), whose 0.20 left it unused in every seat-game

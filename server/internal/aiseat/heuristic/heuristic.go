@@ -943,6 +943,17 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-rowblocker`.
 	PurposedRowsKeepBlocker bool
+	// PriceTokenBodies prices each creature token a purpose declares
+	// with its body (CreatureTokenPower/CreatureTokenToughness and
+	// CreatureTokenKeywords) as the board prices a creature of that body,
+	// summoning-sick, times TokenBodyShare, never below TokenWeight
+	// (#7011, token_body.go). Off (BaselineConfig and the arena's
+	// `heuristic-flattokens`) prices it at the flat TokenWeight.
+	PriceTokenBodies bool
+	// TokenBodyShare is the share of a creature's value a token of the
+	// same body is worth (#7011): it dies to the same removal and a
+	// bounce ends it (CR 111.7), and it has no card behind it.
+	TokenBodyShare float64
 	// PriceSorcerySourceCounters prices those counters for a row that
 	// may be activated only as a sorcery, whatever PriceSourceCounters
 	// says (#6665, source_counter.go): outlast (Abzan Falconer) was never
@@ -2757,6 +2768,9 @@ func DefaultConfig() Config {
 		// #7008: nor is any other priced row that leaves its creature
 		// untapped.
 		PurposedRowsKeepBlocker: true,
+		// #7011: a creature token priced by its declared body.
+		PriceTokenBodies: true,
+		TokenBodyShare:   0.80,
 		// #6665: so is a sorcery-speed row (outlast), which has no end
 		// step to wait for.
 		PriceSorcerySourceCounters: true,
@@ -3472,6 +3486,8 @@ func BaselineConfig() Config {
 	c.PriceSourceCounters = false
 	c.PriceUntappedSourceCounters = false
 	c.PurposedRowsKeepBlocker = false
+	c.PriceTokenBodies = false
+	c.TokenBodyShare = 0
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false
