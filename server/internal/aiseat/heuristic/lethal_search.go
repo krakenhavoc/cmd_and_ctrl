@@ -123,6 +123,10 @@ type killPiece struct {
 	// this turn (Taunt from the Rampart, #6610): the line's attack meets
 	// no blockers.
 	noBlocks bool
+	// removes are the opposing creatures the cast removes before
+	// combat (Config.KillRemovesBlockers, #6699): the line's attack
+	// meets the defender's blockers without them.
+	removes []string
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -256,7 +260,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 	if b.precomb {
 		b.baseHits = map[string]int{}
 		for _, o := range b.opps {
-			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil, nil, false)
+			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil, nil, false, nil)
 		}
 	}
 	return b
@@ -360,6 +364,7 @@ func pieceReach(k *killPiece, b lethalBoard) int {
 	if k.noBlocks {
 		n += 6
 	}
+	n += 2 * len(k.removes)
 	for _, pay := range k.payoffs {
 		n += pay.DamageEachOpponent + pay.LoseLifeEachOpponent
 	}
@@ -445,6 +450,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			k.targetPump[t.ID] = mergePump(k.targetPump[t.ID], e.Pump)
 		}
 	}
+	if p.cfg.KillRemovesBlockers && b.precomb {
+		k.removes = p.blockersRemoved(st, card, cp)
+	}
 	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented {
 		k.amp = card.Purpose.DamageBonus
 	}
@@ -492,7 +500,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	if k.drain != nil || (b.drains && k.tokens > 0) {
 		return k
 	}
-	if b.precomb && (k.pump != nil || len(k.targetPump) > 0 || k.noBlocks) {
+	if b.precomb && (k.pump != nil || len(k.targetPump) > 0 || k.noBlocks || len(k.removes) > 0) {
 		return k
 	}
 	if k.creature && b.onEnter > 0 {
@@ -505,6 +513,64 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		return k
 	}
 	return nil
+}
+
+// blockersRemoved is the opposing creatures a cast removes before
+// combat (Config.KillRemovesBlockers, #6699): each pick removalPick
+// reads as removal, an opposing untapped creature that the removal
+// really takes. Damage must reach its toughness left; an indestructible
+// creature is never counted, whatever the removal (an exile it would
+// survive is not told apart from a destroy, so the search stays on the
+// safe side), and neither is a removal that hands its controller a
+// creature (Pongify) or a creature whose trigger makes tokens
+// (leavesABlocker).
+func (p *Policy) blockersRemoved(st *state, card *protocol.CardView, cp castParams) []string {
+	var out []string
+	for _, t := range cp.Targets {
+		if t.Kind != "card" {
+			continue
+		}
+		c := st.bf[t.ID]
+		if c == nil || c.Controller == st.me || !isCreature(c) || c.Tapped || hasKeyword(c, "indestructible") {
+			continue
+		}
+		if !removalPick(card, cp, t) || leavesABlocker(c) {
+			continue
+		}
+		e := castEntryFor(card, cp, t)
+		if e != nil && e.Returns != nil && e.Returns.CreatureTokens > 0 {
+			// Pongify's 3/3 Ape blocks in its place.
+			continue
+		}
+		if e != nil && !e.Exiles && (e.Damage > 0 || e.DamageIsX) {
+			dmg := e.Damage
+			if e.DamageIsX {
+				dmg = max(cp.XValue, 0)
+			}
+			if dmg < c.Toughness-c.DamageMarked {
+				continue
+			}
+		}
+		out = append(out, t.ID)
+	}
+	return out
+}
+
+// leavesABlocker reports whether a creature declares a trigger that
+// makes creature tokens (Wurmcoil Engine's death, a Hangarback's
+// Thopters): removing it may leave new blockers, so the search does not
+// count it as a blocker gone.
+func leavesABlocker(c *protocol.CardView) bool {
+	if c.Purpose != nil && c.Purpose.CreatureTokens > 0 && c.Purpose.Fires != "" {
+		return true
+	}
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureTokens > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // handHasCastPayoff reports whether a creature card in the bot's hand
@@ -736,6 +802,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	var targetPump map[string]*protocol.PumpView
 	var bodies []*protocol.CardView
 	noBlocks := false
+	var removed map[string]bool
 	// #6638: the amplifiers on the battlefield and the line's, which go
 	// first (lethalRank), make every damage event after them bigger.
 	amps := b.amps
@@ -800,6 +867,12 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 			bodies = append(bodies, k.body)
 		}
 		noBlocks = noBlocks || k.noBlocks
+		for _, id := range k.removes {
+			if removed == nil {
+				removed = map[string]bool{}
+			}
+			removed[id] = true
+		}
 	}
 	if perCreature && pump != nil {
 		n := len(bodies)
@@ -817,7 +890,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	for _, k := range line {
 		wiped = wiped || k.wipesOwn
 	}
-	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil || lineAmps != nil || noBlocks
+	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil || lineAmps != nil || noBlocks || removed != nil
 	var plan lethalPlan
 	newKill := false
 	hitOf := func(o *SeatEval) int { return eachOpp + face[o.ID] }
@@ -828,7 +901,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		if b.precomb && !wiped {
 			combat = b.baseHits[o.ID]
 			if combatChanged {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped, lineAmps, noBlocks)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped, lineAmps, noBlocks, removed)
 			}
 		}
 		total := hit + combat
@@ -867,7 +940,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		for _, o := range b.opps {
 			combat := 0
 			if b.precomb && !wiped {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt, lineAmps, noBlocks)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt, lineAmps, noBlocks, removed)
 			}
 			n := o.Life - hitOf(o) - combat
 			if n <= 0 || n > b.pings {
@@ -909,8 +982,8 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 // teamDamage is what an all-in swing of the bot's whole team at def
 // connects for, each creature given pump and its own targetPump, with
 // bodies beside them, against def's best blocks (lethalCombat), or no
-// blocks at all when noBlocks.
-func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, amps []*protocol.DamageBonusView, noBlocks bool) int {
+// blocks at all when noBlocks, and without the blockers removed takes.
+func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, amps []*protocol.DamageBonusView, noBlocks bool, removed map[string]bool) int {
 	var attackers []*protocol.CardView
 	add := func(c *protocol.CardView) {
 		if tapped[c.InstanceID] {
@@ -943,6 +1016,16 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 	if noBlocks {
 		// #6610: a line's Taunt from the Rampart leaves none.
 		blockers = nil
+	}
+	if len(removed) > 0 {
+		// #6699: a line's removal takes its blockers first.
+		kept := blockers[:0:0]
+		for _, c := range blockers {
+			if !removed[c.InstanceID] {
+				kept = append(kept, c)
+			}
+		}
+		blockers = kept
 	}
 	return lethalCombatWith(st, def.ID, attackers, blockers, amps)
 }

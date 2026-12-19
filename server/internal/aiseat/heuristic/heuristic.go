@@ -1065,6 +1065,15 @@ type Config struct {
 	// (lethal_search.go, #6610). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nocantblock`.
 	CantBlockSpells bool
+	// KillRemovesBlockers makes a cast that removes an opposing
+	// creature (removalPick: damage that kills it, an exile, a declared
+	// removal; never an indestructible one) a piece of the kill search
+	// before combat: the line's attack meets the defender's blockers
+	// without it (lethal_search.go, #6699: Withering Torment on
+	// Trostani leaves one blocker against a lethal swing). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noblockerremoval`.
+	KillRemovesBlockers bool
 	// SweepAfterKill keeps a sweep for the second main phase when the
 	// bot's all-in swing already kills a seat this turn and the sweep's
 	// line kills no more (sweep_after_kill.go, #6724). On in
@@ -2857,6 +2866,8 @@ func DefaultConfig() Config {
 		DamageAmplifiers: true,
 		// #6610: Taunt from the Rampart opens a kill.
 		CantBlockSpells: true,
+		// #6699: removing a blocker opens a kill.
+		KillRemovesBlockers: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
 		// #6610: one blocker cannot stop a menace attacker.
@@ -3573,6 +3584,7 @@ func BaselineConfig() Config {
 	c.LifelinkBlocks = false
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
+	c.KillRemovesBlockers = false
 	c.SweepAfterKill = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
