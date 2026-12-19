@@ -521,6 +521,13 @@ func (g *Game) autoTapTopUpMemoLocked(
 				if cplan, cok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, cheapSource); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
 					return cplan, cost, true
 				}
+				// tapaudit7 (#7030): one dear candidate is unavoidable, and
+				// a Signet may still spare a second.
+				if !probe {
+					if cplan, cok := g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+						return cplan, cost, true
+					}
+				}
 			}
 			// #6931: the plan taps the lands a Signet needed and
 			// strands it. A costed plan that funds it and leaves more

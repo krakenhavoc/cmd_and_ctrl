@@ -431,6 +431,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-19: a neighbour left out for a fuller ability; a Signet spares a second dear source ([#7029](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7029), [#7030](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7030))
+
+**Why.** A round-15 audit (tapaudit7: 209 four-seat games on the eleven tapaudit6 tables, seeds 37000 and up, every auto-tapped cast replayed without locks and compared with the payments reachable by locking sources) found 44 worse payments in 12,704; 27 are the rider tier the owner set, and the two commonest of the rest are these. First, a land enchanted with Weirding Wood was still tapped for its own one mana beside two neighbours: #6989's alternative leaves the enchanted land out, and then the planner reaches for a utility land, which scores no better, so Final-Word Phantom's {2}{U} took Command Tower, the Island's {U} and a Plains where the Island's two and the Plains pay (seeds 37211, 37213, 37403). Second, #6779's retry asks the costed planner for a plan with no dear candidate at all; when one is unavoidable that retry fails, so a Signet that spares a second was never tried. Cyclonic Rift cracked a Treasure beside City of Brass where an Orzhov Signet paid, The Ur-Dragon paid Mana Confluence's life beside City of Brass where a Dimir Signet did, and Wildsear and Bane of Progress tapped a Saproling's granted mana where a Gruul Signet did (seeds 37114, 37106, 37412).
+
+**What changes.** When the plan taps a permanent for less than its largest ability, `fullerPlanLocked` also weighs the plans with each other planned permanent left out, alone and with the `Keep` sources, under the same score and thrift rule. When a plan spends two or more dear candidates and #6779's cheap-only retry finds nothing, `lessDearCostedLocked` asks the costed planner once per dear permanent the plan spends, with that one left out and every other candidate allowed, and takes a plan that spends strictly fewer dear candidates and no more life, energy, frozen sources or riders, with as many held cards payable: the fewest sacrifices first, then the fewest dear candidates, then the least life. It may tap more permanents, the trade #6779 already makes.
+
+**Never weaker.** Both are ordering: the same cost from the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips both, and a changed plan is carried out on a clone first (`planFundsLocked`). A dear source the cost needs is still spent.
+
+**Back-outs** are in `autotap_fuller_neighbour_test.go` and `autotap_dear_costed_partial_test.go`. Dropping the neighbour loop fails `TestAutoTapPaysWithAWeirdingWoodLandsTwoBesideANeighbour` and `TestAutoTapPaysAGenericCostWithAWeirdingWoodLandsTwo`; dropping `lessDearCostedLocked` fails `TestAutoTapFundsASignetToSpareASecondDearSource` and `TestAutoTapFundsASignetToSpareASecondPoint`. `TestAutoTapStillTapsBothWhenTheWeirdingWoodLandCannotSpareOne` and `TestAutoTapStillSpendsTwoDearSourcesWhenNoSignetPlanSparesOne` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
