@@ -409,6 +409,14 @@ const VariantNoKillMana = "nokillmana"
 // NoKillManaContestant is an arena name only.
 const NoKillManaContestant = string(tiers.Heuristic) + "-" + VariantNoKillMana
 
+// VariantNoTaxRelief prices the removal of an opponent's attack tax as
+// any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
+// as `heuristic-notaxrelief`.
+const VariantNoTaxRelief = "notaxrelief"
+
+// NoTaxReliefContestant is an arena name only.
+const NoTaxReliefContestant = string(tiers.Heuristic) + "-" + VariantNoTaxRelief
+
 // VariantNoSurplusRocks keeps a mana rock in hand at its board price in
 // the bot's own discard, as before #6764's Config.SurplusRocks, seated
 // as `heuristic-nosurplusrocks`.
@@ -2169,6 +2177,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillMana}, nil
 	case NoSurplusRocksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSurplusRocks}, nil
+	case NoTaxReliefContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxRelief}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -2782,7 +2792,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
-	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters:
+	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoTaxRelief:
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
 		return true
@@ -3701,6 +3711,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSurplusRocks:
 		h := heuristic.DefaultConfig()
 		h.SurplusRocks = false
+		opt.Heuristic = &h
+	case VariantNoTaxRelief:
+		h := heuristic.DefaultConfig()
+		h.PriceAttackTaxRelief = false
 		opt.Heuristic = &h
 	case VariantNoEnteredCounters:
 		h := heuristic.DefaultConfig()

@@ -1618,6 +1618,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		}
 		// #6658, #6719 (engine_growth.go): the board an engine grows.
 		base += st.engineGrowth(cfg, c)
+		// #6767 (attack_tax_relief.go): the attacks a tax stops.
+		base += st.attackTaxRelief(cfg, c)
 		// #2679: a commander comes back from the command zone, unless
 		// its next hit kills the bot (removal_threat.go, #6660).
 		return st.threatRemovalValue(cfg, c, base)

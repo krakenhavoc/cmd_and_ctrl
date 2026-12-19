@@ -1542,6 +1542,13 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokillmana`.
 	KillPricesManaCreatures bool
+	// PriceAttackTaxRelief adds to the removal price of an opponent's
+	// fixed attack tax (Propaganda, Ghostly Prison) the attacks it stops
+	// the bot's creatures making, one combat's worth
+	// (attack_tax_relief.go, #6767): Ugin exiled a 2/1 Ninja over
+	// Propaganda. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-notaxrelief`.
+	PriceAttackTaxRelief bool
 	// SurplusRocks caps a mana rock's keep value in the bot's own
 	// discard below a surplus land's once its sources reach RampWantCap
 	// (surplus_rock.go, #6764): the cleanup discard threw away Exotic
@@ -2912,6 +2919,8 @@ func DefaultConfig() Config {
 		PriceTargetOutcomes: true,
 		// #6763: a kill takes a mana creature's mana too.
 		KillPricesManaCreatures: true,
+		// #6767: an attack tax is priced with the attacks it stops.
+		PriceAttackTaxRelief: true,
 		// #6764: a rock is no keeper past the mana wanted.
 		SurplusRocks: true,
 		// #6715: Oran-Rief by what entered this turn.
@@ -3556,6 +3565,7 @@ func BaselineConfig() Config {
 	c.PriceMassReturns = false
 	c.PriceTargetOutcomes = false
 	c.KillPricesManaCreatures = false
+	c.PriceAttackTaxRelief = false
 	c.SurplusRocks = false
 	c.PriceEnteredCounters = false
 	c.PriceShrinkPicks = false
