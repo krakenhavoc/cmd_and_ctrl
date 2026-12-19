@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature can't be blocked this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{CantBeBlocked: true}},
 			Cost:    effects.DiscardACard(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.RestrictUntilEOT{

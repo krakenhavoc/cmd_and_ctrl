@@ -1057,6 +1057,17 @@ const VariantNoEngines8 = "noengines8"
 // NoEngines8Contestant is an arena name only.
 const NoEngines8Contestant = string(tiers.Heuristic) + "-" + VariantNoEngines8
 
+// VariantNoEngines9 is today's heuristic charging a land given up for
+// Yuma's draw its board value, pricing Ghostly Pilferer's "can't be
+// blocked this turn" as an answer with nothing to answer, and Chatterfang's
+// "+X/-X" as a benefit, as before #6984 and #6809
+// (Config.SacrificeSurplusLands, PriceSelfEvasion and PricePlusMinusX
+// false), seated as `heuristic-noengines9`.
+const VariantNoEngines9 = "noengines9"
+
+// NoEngines9Contestant is an arena name only.
+const NoEngines9Contestant = string(tiers.Heuristic) + "-" + VariantNoEngines9
+
 // VariantNoWalkerAttacks is today's heuristic never attacking a
 // planeswalker, as before #6633 (Config.AttackPlaneswalkers
 // false), seated as `heuristic-nowalkerattacks`.
@@ -2341,6 +2352,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines7}, nil
 	case NoEngines8Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines8}, nil
+	case NoEngines9Contestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines9}, nil
 	case HoldLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
 	case CastBeforeFetchContestant:
@@ -2875,6 +2888,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines7:
 		return true
 	case VariantNoEngines8:
+		return true
+	case VariantNoEngines9:
 		return true
 	case VariantHoldLand, VariantXBeforeLand:
 		return true
@@ -4056,6 +4071,12 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEngines8:
 		h := heuristic.DefaultConfig()
 		h.PriceOpponentDiscards = false
+		opt.Heuristic = &h
+	case VariantNoEngines9:
+		h := heuristic.DefaultConfig()
+		h.SacrificeSurplusLands = false
+		h.PriceSelfEvasion = false
+		h.PricePlusMinusX = false
 		opt.Heuristic = &h
 	case VariantHoldLand:
 		h := heuristic.DefaultConfig()

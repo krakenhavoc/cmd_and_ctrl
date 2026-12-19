@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -134,5 +135,45 @@ func TestZiatoraKeepsItsCommander(t *testing.T) {
 	in := sacrificePrompt(t, v, zia, ur)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose nothing" {
 		t.Errorf("the heuristic chose %q, want The Ur-Dragon kept", got)
+	}
+}
+
+// yumaPrompt is Yuma's attack trigger over the bot's lands, with lands
+// in play and a hand of the given cards.
+func yumaPrompt(t *testing.T, lands int, hand ...protocol.CardView) aiseat.Input {
+	t.Helper()
+	yuma := creature(cardID(1), 0, "Yuma, Proud Protector", 3, 3, attacking(1),
+		withSacrificePayoff("Yuma, Proud Protector — you may sacrifice a land; if you do, draw a card", protocol.SacrificePayoffView{Draws: 1}))
+	bf := []protocol.CardView{yuma}
+	var opts []protocol.CardView
+	for i := range lands {
+		l := land(cardID(10+i), 0, func(c *protocol.CardView) { c.Name = fmt.Sprintf("Mountain %d", i) })
+		bf = append(bf, l)
+		opts = append(opts, l)
+	}
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1)},
+		withBattlefield(bf...),
+		withTurn(9, 0, "declare_attackers"))
+	return sacrificePrompt(t, v, yuma, opts...)
+}
+
+// Yuma, Proud Protector (judged13, otc-desert-bloom): with eight lands and
+// nothing in hand to spend them on, a land is worth less than a card.
+func TestYumaTradesASpareLandForACard(t *testing.T) {
+	in := yumaPrompt(t, 8)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "choose nothing" {
+		t.Errorf("the heuristic chose %q with eight lands and an empty hand, want a land for a card", got)
+	}
+	if got := chose(t, in, decide(t, noSacrificePayoffs(), in)); got != "choose nothing" {
+		t.Errorf("with PriceSacrificePayoffs off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}
+
+// With three lands and a five-drop in hand, Yuma keeps its land.
+func TestYumaKeepsALandItNeeds(t *testing.T) {
+	big := creature(cardID(50), 0, "Big Thing", 5, 5, func(c *protocol.CardView) { c.ManaCost = "{4}{G}" })
+	in := yumaPrompt(t, 3, big)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose nothing" {
+		t.Errorf("the heuristic chose %q with three lands and a five-drop in hand, want the lands kept", got)
 	}
 }
