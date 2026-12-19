@@ -1892,9 +1892,13 @@ sacrifice (an annihilator, an edict) resolves before what counts the
 cards or card types in a graveyard (Annihilator before Altar of the
 Goyf), and Mimic Vat's optional imprint before a dying card's own "put
 it on the bottom of its owner's library" (Murderous Rider) (#6964). A
-surveil is not moved ahead of a graveyard count such as Cemetery
-Tampering's: the cards it keeps on top are what the mill then takes, so
-that order is left to the player. The expert check behind these is
+surveil goes before a self-mill's "twenty or more cards in your
+graveyard" (Aminatou's surveil 2 before Cemetery Tampering) only when
+the graveyard, after the mill, is short of the count by no more than
+the surveil's N, which the pre-sort reads from the controller's
+graveyard in the view; otherwise the mill goes first, as a surveil
+before it only arranges the cards it takes, and after it picks the next
+draw. The expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 
